@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-28T19:19:12.925Z",
+ "generatedAt": "2026-11-28T20:17:44.670Z",
  "forecastGeneratedAt": "2026-11-28T06:07:45.178Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-28T19:19:08.347Z",
+ "blendGeneratedAt": "2026-11-28T20:17:42.298Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-11-28T14:18:15.556Z",
+ "writtenAt": "2026-11-28T20:17:44.670Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-28",
@@ -13,44 +13,83 @@
   "days": 5,
   "toLabel": "Wednesday Dec 2"
  },
- "overview": "A run of Pacific systems keeps the Northwest in a wet, windy pattern from Sunday through Wednesday, with snow levels high for the first half. The Sierra and southern Rockies get a stronger, colder push through the middle of the week, while the Coast Mountains stay mostly rain.",
+ "overview": "A run of systems is coming in from the Pacific. Western Washington gets rain and mountain snow Sunday into Monday, with another round Tuesday into Wednesday, while the Sierra and the Southwest see a strong storm Monday night through Wednesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low moving inland Monday brings rain and wind to the Washington Cascades, with snow at higher elevations. Snow levels stay high through the weekend. Mt. Baker is the top resort, with 9\" forecast for the week. The NWS is calling for more, 8 to 16 inches Monday through Wednesday night.",
+   "text": "A low moves inland Monday, bringing rain, wind and high-elevation snow to the Cascades. The snow levels stay high, so most of the snow falls above about 4000 feet. A second system follows Tuesday into Wednesday. Mt. Baker has the best numbers, with 9\" in its five-day total and a peak of 6\" on Monday. The NWS is calling for more, 8 to 16 inches Monday through Wednesday night.",
    "basis": "bxwcmu"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong southwest winds build Sunday, with ridge gusts above 95 mph. Snow arrives Sunday afternoon and continues into Tuesday as the system moves through. Mammoth expects about 8\" this week. The NWS is calling for more, 5 to 12 inches Sunday night through Tuesday night.",
+   "text": "Sunday night brings strong winds to Tahoe and Mono County, with gusts above 50 mph expected. Snow lines sit around 7000 to 8000 feet for the Sunday to Monday system, so Mammoth gets mostly wet snow. A colder storm arrives Monday night into Tuesday. Mammoth's total is 8\" with a peak of 5\" on Monday. The NWS is calling for more, 5 to 12 inches Sunday night through Tuesday night.",
    "basis": "ors3p3"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Rain and snow arrive Sunday afternoon, with thunderstorms possible early in the evening. Snow levels start near 8,000 feet and fall toward 7,000 by Monday. A second, colder system brings light snow and breezy north winds Tuesday into Wednesday. Sugar Bowl is the top resort, with about 8\" for the week. The NWS is calling for more, 5 to 15 inches at Kirkwood Sunday through Tuesday.",
+   "text": "Sunday brings a mix of rain and snow, with thunderstorms possible in the afternoon. The snow falls mainly above about 7000 feet. A colder system arrives Tuesday and brings breezy to strong northerly winds. Sugar Bowl leads with a total of 8\" and a peak of 5\" on Sunday. The NWS is calling for more, 5 to 15 inches Sunday through Tuesday at Kirkwood.",
    "basis": "1s0bgc6"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A fast upper system brings strong winds behind a cold front Saturday, with snow over the central mountains. A second storm arrives Wednesday with snow showers on the mountains. Wolf Creek is forecast for 9\" on Wednesday alone. Taos is also expected to see about 5\" that day.",
+   "text": "A fast upper system brings strong winds and snow to the Central Mountains of Colorado on Sunday. The main event comes Wednesday, when a storm moves in from southern California and wraps moisture into the region. Wolf Creek is expected to get 9\" on Wednesday alone. Taos adds 5\" that same day.",
    "basis": "r6ijb7"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the Coast Mountains through midweek, with few snow totals at resort elevations. Cypress Mountain is forecast for 6\" on Monday. Whistler has a steady chance of showers through Wednesday.",
+   "text": "Rain dominates the Coast Mountains this week, with a mix of showers and periods of rain. Whistler gets snow on the higher slopes early in the week. Cypress Mountain's total is 7\", with a peak of 6\" on Monday. Snow falls mostly above the rain line, so expect slushy conditions at lower elevations.",
    "basis": "rrj916"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center expects a strong upper low to bring heavy rain and mountain snow to the Sierra Nevada and the Southwest on Tuesday, with Pacific moisture pushing through midweek. Its forecast covers through Saturday Dec 5, and the agency says the pattern is uncertain late next week.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-11-28T18:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-11-28T20:02:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-11-28T08:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-11-28T18:25:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-11-28T19:40:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-11-28T18:22:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-11-28T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-28T19:19:08.347Z"
+   "issuedAt": "2026-11-28T20:17:42.298Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -62,7 +101,7 @@
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-11-28T09:36:00+00:00"
+   "issuedAt": "2026-11-28T20:02:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -74,16 +113,16 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-11-28T17:18:00+00:00"
+   "issuedAt": "2026-11-28T19:40:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-28T19:19:12.925Z"
+   "issuedAt": "2026-11-28T20:17:44.670Z"
   }
  ],
  "api": {
   "day": "2026-11-28",
-  "calls": 6
+  "calls": 7
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
