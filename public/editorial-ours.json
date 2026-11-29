@@ -1,92 +1,150 @@
 {
- "generatedAt": "2026-11-29T21:14:29.511Z",
+ "generatedAt": "2026-11-29T21:19:16.953Z",
  "forecastGeneratedAt": "2026-11-29T21:07:43.399Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T19:17:33.951Z",
+ "blendGeneratedAt": "2026-11-29T21:19:13.734Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-11-29T21:19:16.953Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-04",
   "days": 6,
   "toLabel": "Friday Dec 4"
  },
- "overview": null,
+ "overview": "A Pacific storm brings rain and mountain snow to much of the West Monday and Tuesday, then a drier spell. Systems keep arriving through the week, with the Rockies and Cascades catching the next waves late Wednesday and Thursday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 37\". Sugar Bowl and Kirkwood follow."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 21\". Whitewater and Revelstoke follow. Environment Canada has rain mixed in at RED Mountain Monday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Crystal Mountain is forecast for about 19\", 11\" of it Monday. Mt. Bachelor and Mt. Baker follow. The National Weather Service has rain mixed in at Crystal Mountain Monday and Monday night."
-  },
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 16\". The NWS is calling for more at Mammoth: 14 to 29 inches Sunday night through Friday night."
+   "text": "A system brings showers, gusty southwest winds and mountain snow above 7000 feet through Monday, with thunderstorms possible. A second, lighter system follows Monday night into Tuesday. Palisades leads the region with 35\" over the period, with a big day of 9\" on Sunday.",
+   "basis": "1i7bt04"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 16\". Powder Mountain and Snowbird follow."
+   "text": "A weak disturbance brings light snow to the high peaks Monday, and another system clips the area Tuesday, mostly staying to the south. Alta leads with 20\" over the period, including 12\" on Tuesday. Expect light, steady snow rather than a big storm.",
+   "basis": "8wqm9m"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Warm, wet air keeps snow levels high, so most precipitation falls as rain through Tuesday. Snow levels rise to 1500 metres Monday afternoon. RED Mountain leads with 19\", with 10\" on Monday, and the total is mostly from a brief cold spell.",
+   "basis": "1qysggp"
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A Pacific storm brings heavy rain Monday and windy conditions, with snow levels near 4000 feet. Tuesday's showers focus on the Cascades, with a few inches in the central and northern ranges. Crystal Mountain leads with 19\", and Mt. Bachelor has 12\" Monday.",
+   "basis": "qy9esf"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "A strong southwest wind arrives this afternoon, with gusts to 50 to 60 mph in wind-prone spots. A colder storm follows Monday night into Tuesday with snow down to foothill elevations. Mammoth leads with 16\", and the NWS is calling for more, 14 to 29 inches Sunday night through Friday night.",
+   "basis": "tqu1gh"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 15\". Cypress Mountain follows."
+   "text": "Rain dominates the coast through Thursday, with snow levels too high for much snow at the resorts. Whistler leads with 16\" and is best viewed as a long rain-and-snow week with a dry, mixed Friday.",
+   "basis": "gvv7ll"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 13\". Big White and SilverStar follow. Environment Canada has rain mixed in at Sun Peaks Monday."
+   "text": "Rain and mixed precipitation dominate, with rain mixing with snow Monday and snow levels rising to 1300 metres. Big White leads with 14\", with 7\" Monday, and most of the rest of the week is rain.",
+   "basis": "1712a3c"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 11\", 6\" of it Monday. Jackson Hole and Sun Valley follow."
+   "text": "A weak system brings light snow to the higher western peaks Monday, then a dry, slightly warmer stretch. The next system favors the western mountains on Friday and into the weekend. Grand Targhee leads with 12\", with 6\" on Monday.",
+   "basis": "qn6ra1"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 9\", 5\" of it Monday. Jay Peak and Tremblant follow. The National Weather Service has rain mixed in at Jay Peak Monday."
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 7\", 5\" of it Wednesday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Tuesday night through Wednesday night."
+   "text": "A quick system brings gusty south winds, rain and high-elevation snow Monday, followed by a cold front and cold air through Wednesday. Mont-Sainte-Anne leads with 10\", and Jay Peak has 6\" with a wind-driven second round Monday night.",
+   "basis": "1ybtovi"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 7\", 5\" of it Wednesday. Crested Butte and Aspen Highlands follow."
+   "text": "Quiet and mild through Monday, with light snow only on the highest peaks. A more active pattern starts midweek, with a system moving through southern Colorado Wednesday and Thursday. Telluride leads with 9\", with 7\" on Wednesday.",
+   "basis": "1oa66rn"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Dry and breezy through Tuesday, then a Pacific storm brings mountain snow Wednesday and Thursday. The NWS is calling for more, 8 to 16 inches at Wolf Creek from Tuesday night through Wednesday night. Wolf Creek leads with 7\".",
+   "basis": "137wrqm"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 6\", 3\" of it Monday. Lake Louise and Marmot Basin follow."
+   "text": "Light snow and flurries Monday, with wind chills in the morning, then a mix of sun and cloud midweek. Sunshine Village leads with 7\", with 4\" Monday.",
+   "basis": "14jolz9"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T19:17:33.951Z"
+   "issuedAt": "2026-11-29T21:19:13.734Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-11-29T21:14:20.103Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-11-29T20:00:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:34:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-11-29T17:55:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-11-29T17:15:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-11-29T08:33:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:00:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:35:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-11-29T18:30:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:43:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:43:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-11-29T19:55:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T21:14:29.511Z"
+   "issuedAt": "2026-11-29T21:19:16.953Z"
   }
  ],
  "api": {
