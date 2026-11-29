@@ -1,79 +1,67 @@
 {
- "generatedAt": "2026-11-29T06:14:44.373Z",
+ "generatedAt": "2026-11-29T06:17:37.530Z",
  "forecastGeneratedAt": "2026-11-29T06:07:48.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T05:17:33.030Z",
+ "blendGeneratedAt": "2026-11-29T06:17:34.314Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-11-29T06:14:44.373Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-03",
   "days": 5,
   "toLabel": "Thursday Dec 3"
  },
- "overview": "A series of systems from the Pacific brings snow to the Sierra and Pacific Northwest early in the week, with a warm, wet system for the Cascades Monday and a cooler, stormier pattern across the Rockies and Wasatch midweek.",
+ "overview": null,
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A system arrives Sunday afternoon with snow above about 7,500 feet and gusty southerly winds, mostly Sunday night into Monday. Snow levels drop Monday, and a second cold system brings snow Tuesday. Palisades leads with about 28 inches for the week, and Sugar Bowl is close behind at 26\".",
-   "basis": "1a0h45e"
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "A low moves in from the Pacific on Monday with the heaviest rain and mountain snow, and snow levels between roughly 3,700 and 5,000 feet. Mt. Baker is the top resort at 26\" for the week, with Mt. Bachelor expecting its biggest day, 14\", on Monday. Coastal flooding is a concern for the lowlands.",
-   "basis": "1u4ode0"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Mixed rain and snow runs through the week, with the heaviest snow arriving in pulses Tuesday and again Thursday. Revelstoke leads at 21\" for the week, with a big 9\" day Thursday.",
-   "basis": "181ss2q"
+   "text": "Kirkwood is forecast for about 25\". Palisades and Sugar Bowl follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain at the coast early in the week, with snow arriving later as temperatures slip. Cypress Mountain and Whistler see their better snow Wednesday and Thursday. Cypress leads at 19\" for the week.",
-   "basis": "z398fr"
+   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "Mt. Baker is forecast for about 27\". Mt. Bachelor and Crystal Mountain follow."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke is forecast for about 22\". Whitewater and RED Mountain follow. Environment Canada has rain mixed in at Revelstoke Thursday and Thursday night."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A weak system brings light snow to high terrain Monday, then a stronger trough brings the best snow Tuesday night into Wednesday. Brighton and Solitude both expect around 11 to 12 inches Tuesday, with Brighton at 16\" for the week.",
-   "basis": "11hve2u"
+   "text": "Brighton is forecast for about 18\", 13\" of it Tuesday. Solitude and Park City follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Rain changes to snow at higher elevations Monday, with mostly rain and mixed precipitation through Tuesday. Sun Peaks leads at 15\" for the week, with a 5\" day Monday.",
-   "basis": "bcc9vj"
+   "text": "Sun Peaks is forecast for about 15\". SilverStar and Big White follow. Environment Canada has rain mixed in at Sun Peaks Monday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong winds with gusts over 50 mph arrive Sunday night and Monday morning, with snow showers following. Mammoth expects the heaviest snow Monday night into Tuesday, with a 5\" day Tuesday. The week's total is 13\".",
-   "basis": "u06x8x"
+   "text": "Mammoth is forecast for about 12\"."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A cold front brings strong winds and snow bands Sunday, then the storm track shifts south. Wolf Creek expects snow showers Wednesday and Thursday, and the National Weather Service is calling for more, 19 inches. The NWS is also calling for 14 inches at Taos Wednesday through Thursday.",
-   "basis": "11e5ine"
+   "text": "Wolf Creek is forecast for about 8\", 6\" of it Wednesday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 19 inches Tuesday night through Thursday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Dry weather holds through Sunday, then a weak system brings snow showers to the western mountains Monday. Grand Targhee leads at 8\" for the week, with a 6\" day Monday. Jackson Hole and Sun Valley see lighter snow with a chance of more Thursday.",
-   "basis": "1avgfpn"
+   "text": "Grand Targhee is forecast for about 8\", 6\" of it Monday. Jackson Hole and Sun Valley follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A brief ridge keeps things quiet Sunday, then a system brings snow showers to the mountains Tuesday night through Thursday. Telluride is the top resort at 9\" for the week, with its best day Wednesday at 8\".",
-   "basis": "3q20s4"
+   "text": "Telluride is forecast for about 7\", 5\" of it Wednesday. Crested Butte and Aspen Highlands follow. The NWS is calling for more at Telluride: 8 to 13 inches Tuesday night through Thursday."
   }
  ],
  "ahead": {
@@ -144,55 +132,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T05:17:33.030Z"
+   "issuedAt": "2026-11-29T06:17:34.314Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-11-29T06:14:30.273Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-11-29T04:01:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-11-29T04:34:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-11-29T05:46:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-11-29T05:35:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-11-28T20:02:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-11-29T05:25:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-11-29T05:34:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-11-29T04:55:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-11-29T04:49:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-11-29T05:09:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T06:14:44.373Z"
+   "issuedAt": "2026-11-29T06:17:37.530Z"
   }
  ],
  "api": {
