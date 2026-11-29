@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-29T18:17:34.472Z",
+ "generatedAt": "2026-11-29T19:17:38.542Z",
  "forecastGeneratedAt": "2026-11-29T06:07:48.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T18:17:29.794Z",
+ "blendGeneratedAt": "2026-11-29T19:17:33.951Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-11-29T11:17:48.392Z",
@@ -88,7 +88,7 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-11-29T07:41:00.000Z",
+    "issuedAt": "2026-11-29T18:54:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -101,7 +101,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T18:17:29.794Z"
+   "issuedAt": "2026-11-29T19:17:33.951Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -129,7 +129,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T18:17:34.472Z"
+   "issuedAt": "2026-11-29T19:17:38.542Z"
   }
  ],
  "api": {
