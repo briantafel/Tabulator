@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-29T07:17:39.374Z",
+ "generatedAt": "2026-11-29T08:17:50.305Z",
  "forecastGeneratedAt": "2026-11-29T06:07:48.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T07:17:36.403Z",
+ "blendGeneratedAt": "2026-11-29T08:17:47.151Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -14,19 +14,14 @@
  "overview": null,
  "regions": [
   {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 25\". Palisades and Sugar Bowl follow."
-  },
-  {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 27\". Mt. Bachelor and Crystal Mountain follow."
+   "text": "Mt. Baker is forecast for about 15\", 10\" of it Monday. Stevens Pass and Crystal Mountain follow. The National Weather Service has rain mixed in at Mt. Baker Monday and Monday night. The NWS is calling for more at Stevens Pass: 10 to 22 inches Sunday through Thursday night."
   },
   {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 12\"."
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Palisades is forecast for about 10\", 5\" of it Monday. Sugar Bowl and Kirkwood follow. The National Weather Service has rain mixed in at Sugar Bowl Monday and Monday night."
   },
   {
    "key": "the Kootenays",
@@ -58,7 +53,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T07:17:36.403Z"
+   "issuedAt": "2026-11-29T08:17:47.151Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -66,7 +61,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T07:17:39.374Z"
+   "issuedAt": "2026-11-29T08:17:50.305Z"
   }
  ],
  "api": {
