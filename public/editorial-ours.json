@@ -1,72 +1,140 @@
 {
- "generatedAt": "2026-11-29T10:17:47.722Z",
+ "generatedAt": "2026-11-29T11:17:48.392Z",
  "forecastGeneratedAt": "2026-11-29T06:07:48.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T10:17:44.757Z",
+ "blendGeneratedAt": "2026-11-29T11:17:45.199Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-11-29T11:17:48.392Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-29",
   "to": "2026-12-03",
   "days": 5,
   "toLabel": "Thursday Dec 3"
  },
- "overview": null,
+ "overview": "A Pacific storm brings rain and wind to Washington on Monday, then a brief break Wednesday before another chance of rain Thursday. Snow comes to the Sierra, southern Rockies and Colorado midweek as a low swings through the Southwest.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 15\", 10\" of it Monday. Stevens Pass and Crystal Mountain follow. The National Weather Service has rain mixed in at Mt. Baker Monday and Monday night. The NWS is calling for more at Stevens Pass: 10 to 22 inches Sunday through Thursday night."
+   "text": "A Pacific storm moves inland Monday, bringing rain and wind to the Cascades, with the snow level around 4000 feet. Tuesday's showers turn to snow as the level drops to 3000 to 3500 feet. Mt. Baker leads with about 15 inches in total, with 10 of that on Monday. Stevens Pass is expected to get more, 10 to 22 inches Sunday through Thursday night, according to the NWS.",
+   "basis": "zh8dy"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 10\", 5\" of it Monday. Sugar Bowl and Kirkwood follow. The National Weather Service has rain mixed in at Sugar Bowl Monday and Monday night."
+   "text": "Monday's storm brings snow above 7000 feet, and the snow level sits high enough that the lower slopes stay rain. Palisades leads with about 10 inches, with 5 on Monday. Gusts could reach 63 mph on Monday. A second system arrives Tuesday with lighter amounts and strong northerly winds into Wednesday.",
+   "basis": "qwqmy5"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 10\". Revelstoke and RED Mountain follow. Environment Canada has rain mixed in at Whitewater Monday."
+   "text": "The Kootenays see mostly rain and mixed snow through Tuesday, with the snow level rising and falling. Whitewater leads with about 10 inches. Revelstoke is more of a snow-and-rain mix, with 8 inches in total.",
+   "basis": "1wg9rw6"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 9\". Cypress Mountain follows."
+   "text": "Rain dominates the Coast Mountains through midweek. Snow arrives at the higher elevations on Wednesday as temperatures drop. Whistler gets about 9 inches in total, with the most on Wednesday, and Cypress Mountain sees the rest in the form of rain.",
+   "basis": "1xwkuu"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 7\", 4\" of it Monday. SilverStar and Big White follow. Environment Canada has rain mixed in at Sun Peaks Monday."
+   "text": "Mixed rain and snow falls in the Okanagan Sunday and Monday, with the heaviest amounts Monday. Tuesday brings mostly showers, then a mix of sun and cloud Wednesday. Sun Peaks has the most at about 7 inches, with 4 on Monday.",
+   "basis": "13w740e"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 7\", all of it Wednesday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 19 inches Tuesday night through Thursday."
+   "text": "A storm arriving Tuesday night brings snow showers to the southern Rockies from Wednesday through Thursday. Wolf Creek sees about 7 inches in total, all on Wednesday, and the NWS calls for more, 8 to 19 inches Tuesday night through Thursday. Taos is expected to get 6 to 14 inches Wednesday through Thursday, according to the NWS.",
+   "basis": "h9p69t"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 8\", all of it Wednesday. Crested Butte and Aspen Highlands follow. The NWS is calling for more at Telluride: 8 to 13 inches Tuesday night through Thursday."
+   "text": "Light snow fades Sunday as high pressure briefly builds in. A system arrives Tuesday night and brings snow showers mainly Wednesday. Telluride leads with about 8 inches, all on Wednesday, and the NWS expects 8 to 13 inches from Tuesday night through Thursday. Crested Butte gets lighter amounts.",
+   "basis": "17h2j2o"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a more uncertain upper trough could reach the West late Friday into Saturday Dec 4 to 5, with precipitation possible.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-11-29T10:27:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-11-29T08:17:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-11-29T07:08:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-11-29T08:13:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-11-29T05:09:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-11-29T07:41:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-11-28T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T10:17:44.757Z"
+   "issuedAt": "2026-11-29T11:17:45.199Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-11-29T06:14:30.273Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-11-29T10:27:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-11-29T08:17:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-11-29T07:08:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-11-29T08:13:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-29T05:09:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T10:17:47.722Z"
+   "issuedAt": "2026-11-29T11:17:48.392Z"
   }
  ],
  "api": {
   "day": "2026-11-29",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
