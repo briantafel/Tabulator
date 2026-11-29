@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-29T06:17:37.530Z",
+ "generatedAt": "2026-11-29T07:17:39.374Z",
  "forecastGeneratedAt": "2026-11-29T06:07:48.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-29T06:17:34.314Z",
+ "blendGeneratedAt": "2026-11-29T07:17:36.403Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -19,29 +19,9 @@
    "text": "Kirkwood is forecast for about 25\". Palisades and Sugar Bowl follow."
   },
   {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
-  },
-  {
    "key": "the Cascades",
    "title": "Cascades",
    "text": "Mt. Baker is forecast for about 27\". Mt. Bachelor and Crystal Mountain follow."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 22\". Whitewater and RED Mountain follow. Environment Canada has rain mixed in at Revelstoke Thursday and Thursday night."
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Brighton is forecast for about 18\", 13\" of it Tuesday. Solitude and Park City follow."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 15\". SilverStar and Big White follow. Environment Canada has rain mixed in at Sun Peaks Monday."
   },
   {
    "key": "the Eastern Sierra",
@@ -49,90 +29,36 @@
    "text": "Mammoth is forecast for about 12\"."
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 8\", 6\" of it Wednesday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 19 inches Tuesday night through Thursday."
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater is forecast for about 10\". Revelstoke and RED Mountain follow. Environment Canada has rain mixed in at Whitewater Monday."
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 8\", 6\" of it Monday. Jackson Hole and Sun Valley follow."
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 9\". Cypress Mountain follows."
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Sun Peaks is forecast for about 7\", 4\" of it Monday. SilverStar and Big White follow. Environment Canada has rain mixed in at Sun Peaks Monday."
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 7\", all of it Wednesday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 19 inches Tuesday night through Thursday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 7\", 5\" of it Wednesday. Crested Butte and Aspen Highlands follow. The NWS is calling for more at Telluride: 8 to 13 inches Tuesday night through Thursday."
+   "text": "Telluride is forecast for about 8\", all of it Wednesday. Crested Butte and Aspen Highlands follow. The NWS is calling for more at Telluride: 8 to 13 inches Tuesday night through Thursday."
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a storm may bring more precipitation to the mountains around Friday Dec 4 and Saturday Dec 5, though it has not yet settled on a track.",
-  "sources": [
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-11-29T04:01:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-11-29T04:34:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-11-29T05:46:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-11-29T05:35:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-11-28T20:02:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-11-29T05:25:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
-   },
-   {
-    "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-11-29T05:34:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-11-29T04:55:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-11-29T04:49:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-11-29T05:09:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-11-28T18:22:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-11-28T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-29T06:17:34.314Z"
+   "issuedAt": "2026-11-29T07:17:36.403Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -140,12 +66,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-29T06:17:37.530Z"
+   "issuedAt": "2026-11-29T07:17:39.374Z"
   }
  ],
  "api": {
   "day": "2026-11-29",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
