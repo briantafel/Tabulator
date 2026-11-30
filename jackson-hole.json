@@ -1,0 +1,254 @@
+{
+ "resort": "jackson-hole",
+ "ski_area": "Jackson Hole Mountain Resort",
+ "date_utc": "2026-11-30",
+ "frame_km": 9.953,
+ "px": 4096,
+ "m_per_px": 2.43,
+ "frame_bbox_lonlat": [
+  -110.911182,
+  43.54741,
+  -110.787738,
+  43.636816
+ ],
+ "crop": [
+  -110.88289250708681,
+  43.57171732678242,
+  -110.8165063929132,
+  43.61979567321758
+ ],
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m)",
+  "native_res_deg": 9.259259259259259e-05,
+  "native_res_m": [
+   10.3,
+   7.5
+  ],
+  "native_res_m_note": "N-S x E-W",
+  "native_shape": [
+   1024,
+   1414
+  ],
+  "voids_filled_fraction": 0.0,
+  "heightmap_px": 2171,
+  "heightmap_spacing_m": 4.86,
+  "heightmap_z_m": [
+   1894.7,
+   3329.1
+  ],
+  "heightmap_quantisation_m": 0.022,
+  "upsample_note": "bicubic from the native grid; detail is limited by the native DEM, not the mesh"
+ },
+ "snow": {
+  "nbm_checked": true,
+  "cross_check": null,
+  "source": "NBM",
+  "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+  "run": "2026-11-30T12:00:00+00:00",
+  "grid": "NBM 2.5 km",
+  "slr": "NBM's own snow ratio",
+  "nbm_check": "inside the NBM grid, values present"
+ },
+ "caption_source": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+ "relief": {
+  "clipped_pct": 0.0,
+  "darkest1pct_grey_pct": 54.9,
+  "darkest1pct_value": 140.0,
+  "median_value": 208.3,
+  "raw_clipped_pct": 0.0,
+  "raw_p_lo": 154.33,
+  "raw_p_hi": 213.33,
+  "lights": "even",
+  "key_az_el": [
+   160,
+   33
+  ],
+  "exposure": -0.9,
+  "exaggeration": 2.0,
+  "levels": {
+   "p_lo": 0.5,
+   "p_hi": 99.7,
+   "out_lo": 0.52,
+   "out_hi": 0.975,
+   "gamma": 0.85
+  },
+  "samples": 48,
+  "mesh_vertex_spacing_m": 8.24
+ },
+ "blender": {
+  "displacement_check": "displacement check: max error 3.35e-06 of the height range, 41159 distinct 16-bit levels sampled",
+  "blend_mb": 5.9,
+  "render_s": 1279.0,
+  "blender_wall_s": 1280
+ },
+ "svg_scale_vs_1800px_maps": 1.224,
+ "nosnow": false,
+ "low": false,
+ "inside_range_in": [
+  2.5,
+  12.0
+ ],
+ "levels_in": [
+  4.0,
+  6.0,
+  8.0,
+  10.0
+ ],
+ "base": [
+  1925.6,
+  2.5
+ ],
+ "top": [
+  3171.0,
+  11.9
+ ],
+ "lifts": 17,
+ "lifts_dropped": [],
+ "runs_dropped": [],
+ "runs": 138,
+ "outline": "skiable terrain from runs",
+ "outline_acres": 2076,
+ "app": {
+  "ref_viewport": [
+   402.0,
+   874.0
+  ],
+  "band": {
+   "side": 10.0,
+   "top": 64.0,
+   "bottom": 118.0
+  },
+  "m_per_ref_px": 11.388,
+  "full": {
+   "img": "jackson-hole-full.webp",
+   "px": [
+    2043,
+    4096
+   ],
+   "ref": [
+    435.93,
+    874.0
+   ],
+   "focus": {
+    "x0": 0.0621,
+    "y0": 0.2905,
+    "x1": 0.9384,
+    "y1": 0.6478
+   },
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.6844,
+      "y": 0.5027,
+      "in": 4.0
+     },
+     {
+      "x": 0.5712,
+      "y": 0.4583,
+      "in": 6.0
+     },
+     {
+      "x": 0.4126,
+      "y": 0.4829,
+      "in": 8.0
+     },
+     {
+      "x": 0.2394,
+      "y": 0.488,
+      "in": 10.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.8506,
+      "y": 0.5511,
+      "kind": "base",
+      "in": 2.5,
+      "ft": 6317
+     },
+     {
+      "x": 0.1607,
+      "y": 0.4434,
+      "kind": "top",
+      "in": 11.9,
+      "ft": 10403
+     }
+    ]
+   }
+  },
+  "sheet": {
+   "img_clean": "jackson-hole-sheet.webp",
+   "img": "jackson-hole-sheet-baked.webp",
+   "side_m": 4650,
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.6966,
+      "y": 0.5719,
+      "in": 4.0
+     },
+     {
+      "x": 0.5758,
+      "y": 0.4767,
+      "in": 6.0
+     },
+     {
+      "x": 0.4065,
+      "y": 0.5296,
+      "in": 8.0
+     },
+     {
+      "x": 0.2215,
+      "y": 0.5405,
+      "in": 10.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.8739,
+      "y": 0.6756,
+      "kind": "base",
+      "in": 2.5,
+      "ft": 6317
+     },
+     {
+      "x": 0.1375,
+      "y": 0.4449,
+      "kind": "top",
+      "in": 11.9,
+      "ft": 10403
+     }
+    ]
+   }
+  }
+ },
+ "busiest_crop_xy": [
+  1748,
+  1316,
+  1024
+ ],
+ "timing_s": {
+  "setup_s": 27,
+  "dem_s": 2,
+  "relief_s": 1282,
+  "snow_s": 27,
+  "vectors_s": 10,
+  "compose_s": 90,
+  "total_s": 1438
+ },
+ "files": [
+  "jackson-hole-full.webp",
+  "jackson-hole-heightmap16.png",
+  "jackson-hole-meta.json",
+  "jackson-hole-relief.png",
+  "jackson-hole-sheet-baked.webp",
+  "jackson-hole-sheet.webp",
+  "jackson-hole-tiles.json",
+  "jackson-hole-vectors.svg",
+  "jackson-hole.blend",
+  "jackson-hole.png",
+  "jackson-hole.svg"
+ ]
+}

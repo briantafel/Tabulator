@@ -1,0 +1,22 @@
+{
+ "tag": "terrain-pilot-2026-11-30-r46501706399",
+ "release": "https://github.com/briantafel/Tabulator/releases/tag/terrain-pilot-2026-11-30-r46501706399",
+ "rows": [
+  {
+   "resort": "jackson-hole",
+   "dem": "USGS 3DEP 1/3 arc-sec (10 m), native 10.3 x 7.5 m (heightmap 4.86 m)",
+   "snow": "NBM 2026-11-30 12Z",
+   "frame_km": 9.953,
+   "m_per_px": 2.43,
+   "clipped_pct": 0.0,
+   "darkest1_pct": 54.9,
+   "blend_mb": 5.9,
+   "render_min": 21.3,
+   "total_min": 24.0,
+   "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+   "nbm_check": "inside the NBM grid, values present",
+   "slr": "NBM's own snow ratio"
+  }
+ ],
+ "failed": []
+}
