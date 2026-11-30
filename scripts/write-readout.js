@@ -23,7 +23,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, REUSE_HOURS } from "../src/lib/readout.js";
+import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, REUSE_HOURS } from "../src/lib/readout.js";
 import { callClaude, parseReply, HAIKU, SONNET } from "./readout-api.js";
 import { gatherAhead } from "./discussions.js";
 import { buoyNow } from "./buoy-now.js";
@@ -59,7 +59,10 @@ export function callsAllowedBy(now, cap = DAILY_CAP) {
   const share = h < NIGHT_END_UTC_H
     ? NIGHT_SHARE * (Math.floor(h) + 1) / NIGHT_END_UTC_H
     : NIGHT_SHARE + (1 - NIGHT_SHARE) * Math.min(1, (Math.floor(h) - NIGHT_END_UTC_H + 1) / (24 - NIGHT_END_UTC_H));
-  return Math.min(cap, Math.ceil(cap * share));
+  // Never less than one full try (the draft and its retry): the day resets at
+  // 7 PM ET, when people are reading, and one call there bought only a single
+  // attempt (2026-11-29).
+  return Math.min(cap, Math.max(MAX_ATTEMPTS, Math.ceil(cap * share)));
 }
 export const MAX_INPUT_CHARS = 60000; // the forecasters' discussions roughly double the fact sheet
 export const MAX_TOKENS = 2000;
@@ -134,6 +137,8 @@ export async function run({
 
   let out = null, writer = "template", model = null;
   let noAhead = null; // a draft whose only problems were in "ahead", kept without it
+  const drafts = []; // every parsed reply, for piece-by-piece salvage
+  let salvaged = null;
   const key = env.ANTHROPIC_API_KEY;
   const fitted = facts.quiet ? null : fitForWriter(facts);
 
@@ -166,6 +171,7 @@ export async function run({
         const res = await callClaude({ key, model, user, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, fetchImpl });
         Object.assign(rec, { raw: res.text, usage: res.usage, stop: res.stop });
         const parsed = parseReply(res.text);
+        drafts.push(parsed);
         const problems = validateReadout(parsed, facts);
         rec.problems = problems;
         // In the run log too: the debug artifact can't be downloaded from CI.
@@ -189,6 +195,21 @@ export async function run({
     if (!out && noAhead && !validateReadout(noAhead, facts).length) {
       out = noAhead; writer = "claude";
       status.warnings.push("the look-ahead did not pass the check — read-out shipped without it");
+    }
+    /* Some pieces failed. Keep the ones that pass (regions, overview), swap
+       the rest for the template sentence or Claude's last unchanged text,
+       rather than send every region to the template. */
+    if (!out && drafts.length) {
+      salvaged = salvageReadout(drafts, facts, carried);
+      if (salvaged) {
+        out = salvaged; writer = "claude";
+        const bits = [`kept ${salvaged.kept.length} of ${facts.regions.length} regions from the draft${salvaged.usedCarried ? " and the last read-out" : ""}`];
+        if (salvaged.swapped.length) bits.push(`${salvaged.swapped.length} swapped for the template sentence (${salvaged.swapped.join(", ")})`);
+        if (salvaged.overviewDropped) bits.push("overview dropped");
+        if (salvaged.aheadDropped) bits.push("look-ahead dropped");
+        status.warnings.push(`the read-out did not pass the check whole — ${bits.join("; ")}`);
+        if (salvaged.usedCarried && carried) writtenAt = carried.writtenAt;
+      }
     }
     if (!out && !status.fatal) status.warnings.push("the API's read-out did not pass the check — template used (see the readout-debug artifact)");
 
@@ -220,7 +241,7 @@ export async function run({
   if (writer === "claude" && !writtenAt) writtenAt = now.toISOString();
   // Only regions Claude actually wrote get a basis, so a template sentence
   // is never mistaken later for one worth carrying.
-  const claudeKeys = new Set(writer !== "claude" ? [] : out === carried ? carried.kept : out.regions.map((r) => r.key));
+  const claudeKeys = new Set(writer !== "claude" ? [] : out === carried || out === salvaged ? out.kept : out.regions.map((r) => r.key));
 
   if (!out) {
     out = templateReadout(facts);

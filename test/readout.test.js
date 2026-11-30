@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { parse } from "yaml";
-import { readoutFacts, templateReadout, validateReadout, readoutMatches, accumulation, CUTOFF_IN, carryForward, regionBasis } from "../src/lib/readout.js";
+import { readoutFacts, templateReadout, validateReadout, readoutMatches, accumulation, CUTOFF_IN, carryForward, regionBasis, salvageReadout } from "../src/lib/readout.js";
 import { outlook } from "../src/lib/outlook.js";
 import { issuedAt, isFresh, afdAhead, cpcAhead } from "../scripts/discussions.js";
 import { parseReply } from "../scripts/readout-api.js";
@@ -353,13 +353,52 @@ test("drafts that fail only on the look-ahead ship without it, not as the templa
   assert.match(status.warnings.join(), /shipped without it/);
 });
 
-test("a draft with a region problem still falls back to the template", async () => {
+test("a draft with one bad region keeps the good regions and swaps only that one", async () => {
   const root = await sandbox();
   const bad = JSON.parse(goodText());
   bad.regions[0].text += ' Somewhere gets 999".';
   const api = fakeApi(() => ({ text: JSON.stringify(bad) }));
-  const { editorial } = await run({ root, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl: api.fetchImpl, gather: noAhead, log: quiet });
-  assert.equal(editorial.writer, "template");
+  const { editorial, status } = await run({ root, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl: api.fetchImpl, gather: noAhead, log: quiet });
+  const t = templateReadout(facts0());
+  assert.equal(editorial.writer, "claude");
+  assert.equal(editorial.regions[0].text, t.regions[0].text, "the failing region is the template sentence");
+  assert.equal(editorial.regions[0].basis, undefined, "and carries no basis, so it is never mistaken for Claude's");
+  assert.ok(editorial.regions.slice(1).every((r) => r.basis && r.text !== t.regions[0].text));
+  assert.match(status.warnings.join(), /swapped for the template sentence/);
+});
+
+test("salvage: a too-long overview, a missing region and a third inch figure each cost only their own piece", () => {
+  const facts = facts0();
+  const good = JSON.parse(goodText());
+  const draft = structuredClone(good);
+  draft.overview = "x".repeat(400);
+  draft.regions = draft.regions.slice(1);                       // the writer dropped region 1
+  draft.regions[0].text += ' 1" 2" 3"';                          // and broke the inch limit on the next
+  const s = salvageReadout([draft], facts);
+  assert.ok(s);
+  assert.equal(s.regions.length, facts.regions.length);
+  assert.deepEqual(validateReadout(s, facts), []);
+  assert.equal(s.overview, null);
+  assert.ok(s.overviewDropped);
+  assert.ok(s.swapped.length >= 2 && s.kept.length === facts.regions.length - s.swapped.length);
+});
+
+test("salvage: nothing of Claude's survives, so nothing is salvaged", () => {
+  const facts = facts0();
+  assert.equal(salvageReadout([{ regions: [] }], facts), null);
+  assert.equal(salvageReadout([], facts), null);
+  const allBad = JSON.parse(goodText());
+  allBad.regions.forEach((r) => { r.text += " 999\""; });
+  assert.equal(salvageReadout([allBad], facts), null);
+});
+
+test("salvage: a later draft's good region beats an earlier draft's bad one, and carried text fills a gap", () => {
+  const facts = facts0();
+  const a = JSON.parse(goodText()); a.regions[0].text += " 999\"";
+  const b = JSON.parse(goodText()); b.regions[1].text += " 999\"";
+  const s = salvageReadout([a, b], facts);
+  assert.deepEqual(validateReadout(s, facts), []);
+  assert.equal(s.swapped.length, 0, "each region was good in one draft or the other");
 });
 
 // --- carrying the last Claude read-out forward -------------------------
@@ -441,8 +480,8 @@ test("past the reuse window, a fresh draft still wins over a carried one", async
 
 test("the day's calls are paced: little overnight, all of them by the end of the UTC day", () => {
   const at = (hhmm) => callsAllowedBy(new Date(`2026-11-26T${hhmm}:00Z`));
-  assert.equal(at("00:07"), 1);
-  assert.ok(at("04:22") <= 2, "04:22Z (11:22 PM ET) was when the cap ran out on 11-26");
+  assert.equal(at("00:07"), MAX_ATTEMPTS, "a full try (draft + retry) even in the first hour of the day");
+  assert.ok(at("04:22") <= 3, "04:22Z (11:22 PM ET) was when the cap ran out on 11-26");
   assert.equal(at("10:59"), 3);   // 6 AM ET: the night's share is 30 %
   assert.equal(at("11:07"), 4);
   assert.ok(at("17:00") >= 6 && at("17:00") <= 8);

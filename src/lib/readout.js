@@ -503,3 +503,82 @@ export function carryForward(prev, facts, now = new Date()) {
     && out.overview === (prev.overview ?? null) && out.ahead === (prev.ahead?.text ?? null);
   return { ...out, kept: [...keep], complete, writtenAt: new Date(writtenAt).toISOString() };
 }
+
+/* --------------------------------------------------------------- salvage */
+
+/**
+ * Accept a rejected draft piece by piece instead of all or nothing.
+ *
+ * 2026-11-26/29 logs: one region with a third inch figure, an overview of 308
+ * characters, or a writer that dropped one of twelve regions threw away the
+ * whole read-out, and every region fell to "X is forecast for about N".
+ * Here each region takes the first of: the writer's text (latest draft first),
+ * the last Claude text still carried for it (same numbers), the template
+ * sentence; the overview and the look-ahead are dropped if they fail. Each
+ * piece is judged by the same validator, so nothing ships that the check
+ * would have rejected. Returns null when no piece of Claude's text survives.
+ *
+ * `drafts` are parsed replies; `carried` is carryForward()'s result, if any.
+ */
+export function salvageReadout(drafts, facts, carried = null) {
+  const list = (drafts ?? []).filter((d) => d && Array.isArray(d.regions)).reverse();
+  if (!list.length || facts.quiet) return null;
+  const template = new Map(templateReadout(facts).regions.map((r) => [r.key, r.text]));
+  const carriedText = new Map((carried?.kept ?? []).map((k) => [k, carried.regions.find((r) => r.key === k)?.text]).filter(([, t]) => t));
+
+  const cands = new Map(facts.regions.map((g) => {
+    const c = [];
+    for (const d of list) {
+      const r = d.regions.find((x) => x?.key === g.key);
+      if (typeof r?.text === "string" && !c.some((x) => x.text === r.text)) c.push({ text: r.text, from: "claude" });
+    }
+    if (carriedText.has(g.key) && !c.some((x) => x.text === carriedText.get(g.key))) c.push({ text: carriedText.get(g.key), from: "carried" });
+    c.push({ text: template.get(g.key), from: "template" });
+    return [g.key, c];
+  }));
+  const pieces = (get) => {
+    const c = [];
+    for (const d of list) { const v = get(d); if (v != null && !c.includes(v)) c.push(v); }
+    const v = get(carried ?? {}); if (v != null && !c.includes(v)) c.push(v);
+    return [...c, null];
+  };
+  const overviews = pieces((d) => d.overview), aheads = pieces((d) => (typeof d.ahead === "string" ? d.ahead : d.ahead?.text));
+
+  const at = new Map(facts.regions.map((g) => [g.key, 0]));
+  let oi = 0, ai = 0;
+  const draft = () => ({
+    regions: facts.regions.map((g) => ({ key: g.key, text: cands.get(g.key)[at.get(g.key)].text })),
+    overview: overviews[oi], ahead: aheads[ai],
+  });
+  for (let round = 0; round < 40; round++) {
+    const out = draft();
+    const problems = validateReadout(out, facts);
+    if (!problems.length) {
+      const from = (k) => cands.get(k)[at.get(k)].from;
+      const kept = facts.regions.map((g) => g.key).filter((k) => from(k) !== "template");
+      if (!kept.length) return null;
+      return {
+        ...out, kept,
+        fresh: kept.filter((k) => from(k) === "claude"),
+        swapped: facts.regions.map((g) => g.key).filter((k) => from(k) === "template"),
+        overviewDropped: out.overview == null && list.some((d) => d.overview != null),
+        aheadDropped: out.ahead == null && list.some((d) => d.ahead != null),
+        usedCarried: kept.some((k) => from(k) === "carried"),
+      };
+    }
+    // One step per piece per round, however many problems it has.
+    const badRegions = new Set(), bad = { overview: false, ahead: false };
+    for (const p of problems) {
+      const m = p.match(/^region (\d+) \(/);
+      if (m) { const key = facts.regions[Number(m[1]) - 1]?.key; if (key) badRegions.add(key); }
+      else if (p.startsWith("overview")) bad.overview = true;
+      else if (p.startsWith("ahead")) bad.ahead = true;
+    }
+    let moved = false;
+    for (const key of badRegions) if (at.get(key) < cands.get(key).length - 1) { at.set(key, at.get(key) + 1); moved = true; }
+    if (bad.overview && oi < overviews.length - 1) { oi++; moved = true; }
+    if (bad.ahead && ai < aheads.length - 1) { ai++; moved = true; }
+    if (!moved) return null;
+  }
+  return null;
+}
