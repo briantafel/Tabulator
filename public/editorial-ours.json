@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-30T21:16:41.348Z",
+ "generatedAt": "2026-11-30T21:20:45.259Z",
  "forecastGeneratedAt": "2026-11-30T21:09:59.032Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-30T20:19:47.435Z",
+ "blendGeneratedAt": "2026-11-30T21:20:41.368Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-11-30T21:16:41.348Z",
+ "writtenAt": "2026-11-30T21:20:45.259Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-30",
@@ -13,86 +13,86 @@
   "days": 6,
   "toLabel": "Saturday Dec 5"
  },
- "overview": "A storm system brings rain and mountain snow to the Great Basin and Desert Southwest Tuesday into Wednesday, with southern Utah favored. Systems then keep arriving from the Pacific through the weekend, and the Northwest and Northern Rockies see the most reliable snow Tuesday and Thursday.",
+ "overview": "A storm system moves through the Desert Southwest Tuesday and Wednesday, bringing the heaviest snow to southern Utah and the mountains of the Southwest. Forecasters expect an active pattern through the weekend, with systems favoring the south and the Sierra and Cascades turning colder on Friday.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A storm moving through the Desert Southwest brings snow to the mountains Tuesday, with the heaviest totals falling farther south in Utah. Forecasters say the pattern stays active through the weekend, though details of each system are uncertain. Alta leads the region at 34\" for the week, with Friday and Saturday each expected to add 12\".",
-   "basis": "12m5y08"
+   "text": "A storm system from the Pacific will bring rain to the valleys and snow to the mountains Tuesday, with the heaviest precipitation staying in southern Utah through Wednesday. Forecasters say the pattern stays active through the weekend, though details of individual systems remain uncertain. Alta leads the region with 34\" total, and Brighton is forecast to get 12\" on Friday.",
+   "basis": "1nibpau"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A weak system brings light snow west of the Divide Monday, then a stronger round arrives Tuesday night, favoring the Salt River and Wyoming Ranges and the western Wind River slopes. Forecasters expect a dry, mild stretch midweek, then another weak system Friday into the weekend. Grand Targhee leads the region at 24\".",
-   "basis": "19kt5sx"
+   "text": "A weak system brings light snow west of the Divide today and again Tuesday evening, with the Teton and Wind River ranges favored. Dry, milder weather follows through midweek, with another weak system possible Friday night into the weekend. Grand Targhee leads the region with 25\" total.",
+   "basis": "66tju3"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the coast through Tuesday, with mountain snow only at higher elevations. Snow levels then fall and showers return Wednesday and Thursday. Cypress Mountain leads at 23\" as its wet, showery pattern holds through midweek.",
-   "basis": "1wn8pg6"
+   "text": "Rain dominates the coast through Tuesday, with mountain snow more likely later in the week as temperatures drop. Cypress Mountain has the strongest snow outlook, with 9\" possible Thursday.",
+   "basis": "1sdrxpx"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Showers and high-elevation snow continue Monday and Tuesday, with thunderstorms possible over the Sierra and Shasta County. Breezy north to east winds follow Tuesday, then drier weather arrives Wednesday. Snow returns to the Sierra Thursday and Friday. Kirkwood leads at 19\".",
-   "basis": "1rndgr1"
+   "text": "Showers and thunderstorms move through the northern Sierra and Shasta County into Wednesday, with snow levels falling to around 6,000 to 7,000 feet overnight. Gusty north to east winds build Tuesday and Wednesday, and unsettled weather returns late in the week. Kirkwood leads with 19\" total, and Thursday is the best snow day in the forecast.",
+   "basis": "1kpex36"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Warm rain is the story here, with snow levels near 1,500 metres for much of Monday and Tuesday. Colder air brings flurries and a chance of showers later in the week. RED Mountain and Whitewater lead the region at 15\" and 18\".",
-   "basis": "1yrmk60"
+   "text": "Rain falls at lower elevations through Tuesday, with snow levels around 1,500 metres. Showers and flurries return by Thursday and Friday. Whitewater leads the region with 18\" total.",
+   "basis": "1n98hfe"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A series of mid-level troughs moves over the mountains through the next 10 days, with the biggest impacts in the high country. Wolf Creek is the snow leader at 23\", with its heaviest totals expected Wednesday and Saturday.",
-   "basis": "1tzugza"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Mostly dry and mild weather holds through Tuesday. A closed low to the south brings snow to the southwest San Juans Wednesday into Thursday, while lower valleys get rain. Telluride leads at 21\", with its biggest day expected Wednesday.",
-   "basis": "1cg1xud"
-  },
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Strong winds ease Monday, then a colder storm brings snow to the Sierra passes Monday night through Tuesday. A brief dry spell follows Wednesday and Thursday before an active, colder pattern returns Friday through the weekend. Mammoth leads at 16\", and the National Weather Service is calling for 10 to 24 inches there Monday night through Friday night.",
-   "basis": "u5868"
+   "text": "A series of mid-level troughs crosses the region over the next ten days, with the strongest effects in the mountains. Wolf Creek is in line for 10\" on Wednesday and 11\" on Saturday. Telluride also gets snow Wednesday and again Saturday.",
+   "basis": "ufous7"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low moves inland Monday with rain, gusty winds and snow in the Cascades. Snow levels drop to around 3,500 to 4,000 feet Tuesday, and a brief break follows Wednesday before a generally drier end of the week. Mt. Baker leads at 17\".",
-   "basis": "hc9uv6"
+   "text": "Strong winds and rain arrive Monday ahead of a low that moves inland. Snow levels drop Tuesday, bringing a few inches to the central and northern Cascades. Drier weather is likely Wednesday, with weak systems possible later in the week. Mt. Baker leads with 17\" total.",
+   "basis": "kafkcj"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Strong winds are the main concern this morning, with gusts of 40 to 50 mph in valleys and higher on exposed slopes. A colder storm brings snow to Sierra passes Monday night through Tuesday, and an active winter pattern returns Friday through the weekend. The NWS is calling for more, 10 to 24 inches at Mammoth Monday night through Friday night. Mammoth totals 16\" so far.",
+   "basis": "1n71fe7"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Mostly dry and mild weather holds through Tuesday. A closed low brings snow to the San Juans Wednesday afternoon through Thursday morning, with rain at lower elevations along and south of I-70. Forecasters are unsure of the exact track, so totals could shift. Telluride leads with 18\" total.",
+   "basis": "36obel"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Rain and mountain snow continue through the early week, with snow levels climbing near 1,000 metres Monday before dropping. Showers and flurries return by Friday. Sun Peaks leads at 13\".",
-   "basis": "37opz7"
+   "text": "Rain and mountain showers dominate early in the week, with snow levels climbing to about 1,300 metres Monday. Conditions turn to snow Friday. Sun Peaks leads with 12\" total.",
+   "basis": "1rydmp"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Gusty winds and light snow showers hit the mountains Monday evening, then Tuesday brings a calmer, cold stretch. A weak storm brings rain and possible snow to northern New England Saturday. Jay Peak leads at 11\" and Stowe is expected to get 7\" Saturday.",
-   "basis": "17clmj"
+   "text": "A cold front brings gusty winds Monday evening, with light snow possible on the summits. Quiet weather follows through midweek. A weak storm moving up the St. Lawrence Valley Saturday will bring mostly rain, with some snow possible at the start in northern areas. Jay Peak leads with 10\" total.",
+   "basis": "1cs1tit"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow and wind chill linger Monday, then quieter weather takes over with a mix of sun and cloud Thursday and Friday. A system brings snow or rain Thursday. Sunshine Village leads at 7\".",
-   "basis": "331kam"
+   "text": "Periods of snow cross the region Monday, with wind chills near minus 8 Celsius. Milder, mostly dry weather follows, with a chance of snow or rain Thursday. Sunshine Village leads with 7\" total.",
+   "basis": "kk3xqx"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-30T20:19:47.435Z"
+   "issuedAt": "2026-11-30T21:20:41.368Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -123,14 +123,6 @@
    "issuedAt": "2026-11-30T19:19:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-11-30T17:20:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-11-30T09:25:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-11-30T17:43:00+00:00"
   },
@@ -139,12 +131,20 @@
    "issuedAt": "2026-11-30T18:13:00+00:00"
   },
   {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-11-30T09:25:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T17:20:00+00:00"
+  },
+  {
    "name": "NWS BTV Area Forecast Discussion",
    "issuedAt": "2026-11-30T18:35:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-30T21:16:41.348Z"
+   "issuedAt": "2026-11-30T21:20:45.259Z"
   }
  ],
  "api": {
