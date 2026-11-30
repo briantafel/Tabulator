@@ -21,10 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install duckdb==2.0.0 "numpy>=2,<3"
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pandas
       - name: Fetch latest pairs
         run: |
           aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
           ls -la pairs.parquet
       - name: Signal check
+        shell: bash   # pipefail: a crash must not hide behind tee
         run: python3 scripts/model/resort_signal.py pairs.parquet public/blend.json | tee -a "$GITHUB_STEP_SUMMARY"
