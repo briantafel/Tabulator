@@ -89,6 +89,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   terrain.live (2026-11-22) the map drawn by the app from per-day grids for the sheet's days.
  *   terrain.freshCycle (2026-11-23) the terrain map (and its refresh plan, in Actions) may use NOAA NBM's 06z/18z cycles, not
  *     only 00z/12z, so a map is at most ~9 h behind a run instead of ~15 h. Read by scripts/maps, not by the app.
+ *   forecast.blendRefit (2026-11-29) our blend is built from the weekly refit (public/blend-refit.json, scripts/model/refit.py)
+ *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
+ *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
+ *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
  *     (components/LongRange.jsx, public/longrange.json). No parent yet: the plan gives it forecast.projections
  *     in step 6, together with the day-11 floor. Adding the parent here would hide today's odds on every phone
@@ -108,6 +112,7 @@ export const FLAGS = Object.freeze([
   F("terrain.live", "file", "terrainLive", { parent: "terrain.vectors" }),
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
+  F("forecast.blendRefit", "file", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

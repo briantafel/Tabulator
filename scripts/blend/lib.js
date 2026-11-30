@@ -141,3 +141,18 @@ export function bandFor(bands, lead, f) {
   b.p10 = Math.min(b.p10, b.p25); b.p90 = Math.max(b.p90, b.p75);
   return b;
 }
+
+/** Which parameter set builds the blend (2026-11-29, scheduled refit). v1 is the default and the fallback; the weekly
+ *  refit (scripts/model/refit.py -> public/blend-refit.json) is used only when the site-wide switch
+ *  forecast.blendRefit is on AND the file is a judged refit that has not been reverted and is fresh. Anything else
+ *  falls back to v1 and says why: a bad refit must never block the blend or put a wrong number in the app. */
+export function chooseParams({ v1, refit, refitOn, now = Date.now(), maxAgeDays = 10 }) {
+  if (!refitOn) return { params: v1, used: v1.version ?? "blend-v1", note: null };
+  const bad = (why) => ({ params: v1, used: v1.version ?? "blend-v1", note: `forecast.blendRefit is on but ${why}; using ${v1.version ?? "blend-v1"}` });
+  if (!refit?.weights || !refit?.factors || refit.version !== "blend-v1-refit") return bad("public/blend-refit.json is missing or not a refit");
+  if (refit.status === "reverted") return bad(`the refit was auto-reverted (${refit.reason ?? "no reason recorded"})`);
+  if (refit.status !== "ok") return bad(`its status is "${refit.status}", not "ok"`);
+  const made = Date.parse(refit.generatedAt ?? "");
+  if (!Number.isFinite(made) || now - made > maxAgeDays * 864e5) return bad(`the refit is older than ${maxAgeDays} days (generated ${refit.generatedAt ?? "unknown"})`);
+  return { params: refit, used: refit.version, note: null };
+}

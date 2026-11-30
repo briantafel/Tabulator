@@ -1,0 +1,64 @@
+name: Scheduled refit of the blend (shadow candidate)
+# 2026-11-29 (Brian: "go for it"). Weekly, plain arithmetic, public data only (scripts/model/refit.py).
+# Refits blend-v1's region x model x lead factors and weights on 2025-26 plus this season through the last Sunday,
+# scores that candidate forward on days it never saw (walk-forward, and the "official" record from 2026-11-30),
+# and writes public/blend-refit.json + public/refit-report.json. The app does NOT use it until the site-wide switch
+# forecast.blendRefit in public/flags.json is "on" (scripts/blend/build.js). If the official record shows the refit
+# losing CSI at leads 1-3 (90% range wholly below 0 at 2.5 or 10 mm), status becomes "reverted", the blend builder
+# falls back to v1 by itself, and this run goes RED. Reads verify/latest/pairs.parquet from R2 (verify runs daily).
+# Monday 14:17 UTC: after the Sunday cutoff, after the daily verify has scored the weekend.
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refit-blend
+  cancel-in-progress: false
+
+jobs:
+  refit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3"
+      - name: Tests
+        run: python3 scripts/model/test_refit.py
+      - name: Fetch latest pairs
+        run: |
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          ls -la pairs.parquet
+      - name: Refit and judge
+        id: refit
+        continue-on-error: true
+        shell: bash   # pipefail, so exit 3 survives the tee
+        run: python3 scripts/model/refit.py pairs.parquet public/blend.json public | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit the candidate and report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/blend-refit.json public/refit-report.json
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "refit: weekly blend candidate"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      - name: Fail loudly if the refit failed or was reverted
+        if: steps.refit.outcome == 'failure'
+        run: |
+          echo "::error title=refit::the refit script failed or auto-reverted (exit 3); see the Refit and judge step"
+          exit 1

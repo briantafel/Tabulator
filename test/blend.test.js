@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dailyFromHourly, blendDay, snowFrom, resortDays } from "../scripts/blend/lib.js";
+import { dailyFromHourly, blendDay, snowFrom, resortDays, chooseParams } from "../scripts/blend/lib.js";
 import { splitModels, forecastToRows, trimToFetchDay, collect as omCollect } from "../scripts/archive/om-forecast.js";
 import { applyOurs, applySnowfall } from "../src/lib/ours.js";
 import { dropPast } from "../src/lib/forecast.js";
@@ -163,4 +163,22 @@ test("om-forecast collect: a resort that times out once is retried at the end; a
     assert.deepEqual(res.failures.map((f) => f.split(":")[0]), ["b"]);
     assert.ok(logs.some((l) => l.includes("retrying after")));
   } finally { globalThis.fetch = realFetch; }
+});
+
+test("chooseParams: v1 unless the switch is on and the refit is judged ok and fresh; every fallback says why", () => {
+  const v1 = { version: "blend-v1", weights: { 1: { a: 1 } }, factors: {} };
+  const now = Date.parse("2026-12-01T12:00Z");
+  const ok = { version: "blend-v1-refit", status: "ok", generatedAt: "2026-11-30T14:00Z", weights: { 1: { a: 1 } }, factors: { "a|1|Utah": 1.2 }, cutoff: "2026-11-29" };
+  const pick = (refit, refitOn = true) => chooseParams({ v1, refit, refitOn, now });
+  assert.equal(pick(ok, false).params, v1);                       // switch off: v1, no note
+  assert.equal(pick(ok, false).note, null);
+  assert.equal(pick(ok).params, ok);                              // on, ok, fresh: the refit
+  assert.equal(pick(ok).used, "blend-v1-refit");
+  for (const [refit, why] of [[null, "missing"], [{ ...ok, version: "blend-v1" }, "missing or not a refit"],
+    [{ ...ok, status: "reverted", reason: "CSI below" }, "auto-reverted"], [{ ...ok, status: "shadow" }, "not \"ok\""],
+    [{ ...ok, generatedAt: "2026-11-01T00:00Z" }, "older than 10 days"], [{ ...ok, generatedAt: "garbage" }, "older than 10 days"]]) {
+    const r = pick(refit);
+    assert.equal(r.params, v1, why);
+    assert.match(r.note, new RegExp(why), why);
+  }
 });
