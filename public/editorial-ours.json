@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-11-30T10:17:41.050Z",
+ "generatedAt": "2026-11-30T11:17:40.807Z",
  "forecastGeneratedAt": "2026-11-30T06:07:42.014Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-11-30T10:17:38.456Z",
+ "blendGeneratedAt": "2026-11-30T11:17:37.489Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-11-30T07:17:49.995Z",
+ "writtenAt": "2026-11-30T11:17:40.807Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-30",
@@ -13,23 +13,24 @@
   "days": 5,
   "toLabel": "Friday Dec 4"
  },
- "overview": null,
+ "overview": "A low moves inland over western Washington on Monday, with wind and rain easing that evening. Mid-week is a brief break, then a Pacific system clips the region late Thursday and Friday, with high pressure returning for the weekend.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 16\", 8\" of it Monday. Stevens Pass and Crystal Mountain follow. The National Weather Service has rain mixed in at Mt. Baker Monday and Monday night."
+   "text": "A low pressure system pushing inland Monday brings rain and gusty wind, with the Cascades getting the heaviest snow once cooler air arrives Tuesday, as showers ride onshore flow into a convergence zone. Snow levels drop to around 3,500 to 4,000 feet. Mt. Baker leads the region with 16\" for the week, with a second round of light snow expected Wednesday through Thursday.",
+   "basis": "1adkcs3"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain falls on the Kootenays Monday and Tuesday as the snow level climbs to around 1500 metres, so valley bases get rain before showers return Thursday. Whitewater leads with 11\" total, mostly from early in the week.",
+   "text": "Warm, wet air keeps the BC Interior mostly rain Monday and Tuesday, with the snow level rising to around 1,500 metres. Whitewater leads with 11\" for the week, but most of that falls as snow only late in the week, when cloud and showers return Thursday.",
    "basis": "15cswgp"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates Whistler and Cypress through Tuesday, with showers into Wednesday. Snow is unlikely at most elevations until the end of the week. Whistler has 10\" total and Cypress 9\", both coming early in the window.",
+   "text": "The Coast Mountains stay wet and mild, with rain through Tuesday and showers returning Wednesday and Thursday. Whistler leads with 10\" for the week, most of it in the Wednesday to Thursday window.",
    "basis": "tdo46a"
   }
  ],
@@ -37,7 +38,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-11-30T10:17:38.456Z"
+   "issuedAt": "2026-11-30T11:17:37.489Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -49,12 +50,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-30T10:17:41.050Z"
+   "issuedAt": "2026-11-30T11:17:40.807Z"
   }
  ],
  "api": {
   "day": "2026-11-30",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
