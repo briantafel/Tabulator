@@ -181,6 +181,15 @@ def wet_days(pairs: str) -> pd.DataFrame:
           AND obs IS NOT NULL AND obs >= 2.5 AND local_date >= DATE '2020-11-01' AND local_date <= DATE '2024-04-30'""").df()
 
 
+def census(pairs: str) -> None:
+    """Counts only (resort-days with an observation by split / pair quality / tier): printed when the wet-day set is empty."""
+    import duckdb
+    d = duckdb.connect().execute(f"""SELECT split, space, pair_quality, tier, count(DISTINCT resort_id || CAST(local_date AS VARCHAR)) AS resort_days,
+        count(DISTINCT resort_id || CAST(local_date AS VARCHAR)) FILTER (WHERE obs >= 2.5) AS wet_days, min(local_date) AS first, max(local_date) AS last
+        FROM read_parquet('{pairs}') WHERE obs IS NOT NULL GROUP BY ALL ORDER BY ALL""").df()
+    print("pairs census (rows with an observation):\n" + d.to_string(index=False))
+
+
 def thermal_splits(daily: pd.DataFrame, wet: pd.DataFrame) -> tuple[dict, float, dict]:
     """Per-region split: median T700 on SNOTEL wet days of the hist winters; a region with < 100 such days uses the all-region median."""
     w = wet.assign(local_date=pd.to_datetime(wet["local_date"]))
@@ -247,6 +256,7 @@ def main() -> int:
     wet = wet_days(a.pairs)
     print(f"{len(resorts)} resorts; SNOTEL/BC wet days (obs >= 2.5 mm, strict mid-tier, hist winters 2020-21..2023-24): {len(wet)} resort-days")
     if len(wet) == 0:
+        census(a.pairs)
         raise SystemExit("the pairs file has no wet day in the hist winters: thermal split cannot be built (nothing was read from ERA5)")
     t = time.time()
     ds = retry(open_groups)
