@@ -55,6 +55,7 @@ const calibration = { updatedAt: generatedAt, method: `EWMA α=${EWMA_ALPHA} of 
   resorts: { ...(prevCal.resorts ?? {}) } };
 
 let built = 0, skipped = [];
+const modelsSeen = new Set(); // models that actually had ensemble data this run (gfs025 is paused: see below)
 for (const resort of resorts) {
   const sf = sfById[resort.id];
   const tz = resort.tz;
@@ -70,6 +71,7 @@ for (const resort of resorts) {
     } catch (e) { log(`  ✗ ${resort.id}/${model}: ${e.message}`); }
   }
   if (!Object.keys(byModel).length) { skipped.push(`${resort.id}: no ensemble data`); continue; }
+  for (const m of Object.keys(byModel)) modelsSeen.add(m);
 
   const pooled = pool(byModel);
   const summary = new Map([...pooled].map(([d, p]) => [d, summarize(p)]));
@@ -135,6 +137,11 @@ for (const resort of resorts) {
   } else lost.push(resort.id);
 }
 
+/* gfs025 was paused 2026-11-11 (claude/lean-data-plan.md, Phase 0; GEFS now comes from dynamical.org), so the label
+   lists only the models that really had members this run. Says so out loud if a configured model is absent. */
+projections.models = MODELS.filter((m) => modelsSeen.has(m));
+const absent = MODELS.filter((m) => !modelsSeen.has(m));
+if (absent.length) log(`models with no ensemble data this run (not in projections.models): ${absent.join(", ")}`);
 await writeFile(`${pub}/projections.json`, JSON.stringify(projections));
 await writeFile(`${pub}/calibration.json`, `${JSON.stringify(calibration, null, 1)}\n`);
 log(`projections: ${built}/${resorts.length} resorts fresh, ${carried.length} carried forward, ${lost.length} without`);
