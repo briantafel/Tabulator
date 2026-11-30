@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ERA5 crest-level flow at our resort points, labelled with storm type st-1 (spec: docs/storm-type-spec-2026-11-30.md).
 
-    python3 scripts/archive/era5_flow.py <workDir> --pairs <pairs.parquet> [--winters 2020-2025] [--upload]
+    python3 scripts/archive/era5_flow.py <workDir> --truth <truth_daily.parquet> [--winters 2020-2025] [--upload]
 
 Reads Earthmover's anonymous ERA5 copy (s3://earthmover-icechunk-era5/icechunkV2, pressure/temporal and single/temporal; CC BY 4.0;
 "ERA5, Copernicus Climate Change Service, via Earthmover") at the nearest 0.25 degree cell to each resort's `latlon`, else `nws`
@@ -174,20 +174,21 @@ def build_daily_winter(T: np.ndarray, arr: dict, resorts: list[dict], w: int) ->
     return pd.concat(frames, ignore_index=True)
 
 
-def wet_days(pairs: str) -> pd.DataFrame:
+def wet_days(truth: str) -> pd.DataFrame:
+    """SNOTEL / BC ASWS wet days (liquid gain >= 2.5 mm, strict mid-tier station pairs) of the hist winters 2020-21 .. 2023-24, from
+    verify's truth_daily.parquet (pairs.parquet holds no hist-winter rows: it only has days some forecast covers)."""
     import duckdb
     return duckdb.connect().execute(f"""SELECT DISTINCT resort_id, CAST(local_date AS DATE) AS local_date
-        FROM read_parquet('{pairs}') WHERE split = 'hist' AND space = 'liquid' AND pair_quality = 'strict' AND tier = 'mid'
-          AND obs IS NOT NULL AND obs >= 2.5 AND local_date >= DATE '2020-11-01' AND local_date <= DATE '2024-04-30'""").df()
+        FROM read_parquet('{truth}') WHERE obs IS NOT NULL AND obs >= 2.5
+          AND local_date >= DATE '2020-11-01' AND local_date <= DATE '2024-04-30'""").df()
 
 
-def census(pairs: str) -> None:
-    """Counts only (resort-days with an observation by split / pair quality / tier): printed when the wet-day set is empty."""
+def census(truth: str) -> None:
+    """Counts only: resort-days with truth, and wet days, per winter."""
     import duckdb
-    d = duckdb.connect().execute(f"""SELECT split, space, pair_quality, tier, count(DISTINCT resort_id || CAST(local_date AS VARCHAR)) AS resort_days,
-        count(DISTINCT resort_id || CAST(local_date AS VARCHAR)) FILTER (WHERE obs >= 2.5) AS wet_days, min(local_date) AS first, max(local_date) AS last
-        FROM read_parquet('{pairs}') WHERE obs IS NOT NULL GROUP BY ALL ORDER BY ALL""").df()
-    print("pairs census (rows with an observation):\n" + d.to_string(index=False))
+    d = duckdb.connect().execute(f"""SELECT winter, count(*) AS resort_days, count(*) FILTER (WHERE obs >= 2.5) AS wet_days,
+        min(local_date) AS first, max(local_date) AS last FROM read_parquet('{truth}') WHERE obs IS NOT NULL GROUP BY ALL ORDER BY ALL""").df()
+    print("truth_daily census:\n" + d.to_string(index=False))
 
 
 def thermal_splits(daily: pd.DataFrame, wet: pd.DataFrame) -> tuple[dict, float, dict]:
@@ -244,7 +245,7 @@ def s3_put(local: Path, key: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("work")
-    ap.add_argument("--pairs", required=True)
+    ap.add_argument("--truth", required=True, help="verify's truth_daily.parquet (for the thermal split only)")
     ap.add_argument("--winters", default="2020-2025", help="first-last winter start years; the upload needs all six")
     ap.add_argument("--upload", action="store_true")
     a = ap.parse_args()
@@ -253,11 +254,11 @@ def main() -> int:
         raise SystemExit("--upload needs all six winters (2020-2025)")
     work = Path(a.work)
     resorts = resort_points()
-    wet = wet_days(a.pairs)
-    print(f"{len(resorts)} resorts; SNOTEL/BC wet days (obs >= 2.5 mm, strict mid-tier, hist winters 2020-21..2023-24): {len(wet)} resort-days")
+    wet = wet_days(a.truth)
+    print(f"{len(resorts)} resorts; truth_daily sha256 {st.sha256_of(a.truth)}; SNOTEL/BC wet days (obs >= 2.5 mm, strict mid-tier, hist winters 2020-21..2023-24): {len(wet)} resort-days")
+    census(a.truth)
     if len(wet) == 0:
-        census(a.pairs)
-        raise SystemExit("the pairs file has no wet day in the hist winters: thermal split cannot be built (nothing was read from ERA5)")
+        raise SystemExit("truth_daily has no wet day in the hist winters: thermal split cannot be built (nothing was read from ERA5)")
     t = time.time()
     ds = retry(open_groups)
     log(f"opened ERA5 anonymously in {time.time() - t:.1f} s")
