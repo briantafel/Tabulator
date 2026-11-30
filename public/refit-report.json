@@ -1,0 +1,76 @@
+{
+ "generatedAt": "2026-11-30T00:41Z",
+ "cutoffs": [
+  "2026-11-08",
+  "2026-11-15",
+  "2026-11-22"
+ ],
+ "status": "ok",
+ "reason": "0 of 14 official forward days scored; nothing to judge yet",
+ "official": {
+  "leads_1_3": {
+   "leads": "1-3",
+   "rows": 0,
+   "days": 0
+  },
+  "leads_4_7": {
+   "leads": "4-7",
+   "rows": 0,
+   "days": 0
+  }
+ },
+ "walk_forward": {
+  "leads_1_3": {
+   "leads": "1-3",
+   "rows": 1566,
+   "days": 18,
+   "volume_v1": 0.959,
+   "volume_refit": 0.847,
+   "dry_false_alarms_v1": 83,
+   "dry_false_alarms_refit": 68,
+   "csi2.5": {
+    "v1": 0.501,
+    "refit": 0.501,
+    "diff": 0.001,
+    "lo90": -0.006,
+    "hi90": 0.009,
+    "events": 609
+   },
+   "csi10": {
+    "v1": 0.743,
+    "refit": 0.722,
+    "diff": -0.022,
+    "lo90": -0.058,
+    "hi90": 0.005,
+    "events": 234
+   }
+  },
+  "leads_4_7": {
+   "leads": "4-7",
+   "rows": 2088,
+   "days": 18,
+   "volume_v1": 1.104,
+   "volume_refit": 1.018,
+   "dry_false_alarms_v1": 341,
+   "dry_false_alarms_refit": 312,
+   "csi2.5": {
+    "v1": 0.408,
+    "refit": 0.41,
+    "diff": 0.003,
+    "lo90": -0.008,
+    "hi90": 0.012,
+    "events": 812
+   },
+   "csi10": {
+    "v1": 0.432,
+    "refit": 0.412,
+    "diff": -0.02,
+    "lo90": -0.048,
+    "hi90": 0.01,
+    "events": 312
+   }
+  }
+ },
+ "factors_moved_over_0.3_vs_v1": 43,
+ "factors_jumped_since_last_refit": []
+}
