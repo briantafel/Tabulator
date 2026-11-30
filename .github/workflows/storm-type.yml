@@ -1,0 +1,113 @@
+name: storm-type
+# Read-only, manual only. Storm type (crest-level flow) pre-registered test: docs/storm-type-spec-2026-11-30.md (spec commit 6ba9f69).
+#   step=flow   ERA5 700/850 hPa at resort points -> era5/flow/instants/winter=YYYY.parquet and era5/flow/daily/st-1.parquet (R2)
+#   step=stage1 the stage 1 separation test on a kept snapshot of pairs.parquet, blend.json and st-1.parquet
+#   step=probe  Open-Meteo Previous Runs 700 hPa history probe (version F check); prints only
+# Stage 2 and the agreement step are NOT built; choosing them fails loudly. No scheduled workflow is touched; verify.yml excludes these scripts.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "flow | stage1 | probe"
+        required: true
+        default: stage1
+        type: choice
+        options: [flow, stage1, probe, agree, stage2]
+      pairs_key:
+        description: "R2 key of the pairs file (default verify/latest/pairs.parquet; a kept snapshot is storm-type/snapshots/pairs-<sha16>.parquet)"
+        required: false
+      expect_sha:
+        description: "sha256 the pairs file must have (refuses any other input)"
+        required: false
+      flow_expect_sha:
+        description: "sha256 the st-1.parquet must have (stage1; fetched from storm-type/snapshots/st1-<sha16>.parquet when given)"
+        required: false
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PAIRS_KEY: ${{ inputs.pairs_key }}
+      EXPECT_PAIRS_SHA: ${{ inputs.expect_sha }}
+      EXPECT_FLOW_SHA: ${{ inputs.flow_expect_sha }}
+      STEP: ${{ inputs.step }}
+    steps:
+      - name: Refuse steps that are not built
+        if: inputs.step == 'agree' || inputs.step == 'stage2'
+        shell: bash
+        run: |
+          echo "step '$STEP' is not built: stage 2 and the agreement step wait for Brian's decision after stage 1" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pandas
+      - name: Install ERA5 readers
+        if: inputs.step == 'flow'
+        run: pip install icechunk xarray "zarr>=3" numcodecs pcodec
+      - name: Synthetic tests (before any real data)
+        if: inputs.step == 'flow' || inputs.step == 'stage1'
+        shell: bash
+        run: python3 scripts/model/test_storm_type.py 2>&1 | tail -20
+      - name: Fetch pairs and keep a snapshot
+        if: inputs.step == 'flow' || inputs.step == 'stage1'
+        shell: bash
+        run: |
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/${PAIRS_KEY:-verify/latest/pairs.parquet}" pairs.parquet --endpoint-url "$EP" --only-show-errors
+          ls -la pairs.parquet
+          SHA=$(sha256sum pairs.parquet | cut -d' ' -f1)
+          KEY="storm-type/snapshots/pairs-${SHA:0:16}.parquet"
+          aws configure set default.s3.multipart_threshold 4GB   # R2 rejected multipart for a file this size (2026-11-24)
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "snapshot already kept"
+          else aws s3 cp pairs.parquet "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors; fi
+          aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" --query ContentLength --output text
+          BSHA=$(sha256sum public/blend.json | cut -d' ' -f1)
+          BKEY="storm-type/snapshots/blend-${BSHA:0:16}.json"
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$BKEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "blend snapshot already kept"
+          else aws s3 cp public/blend.json "s3://$R2_BUCKET/$BKEY" --endpoint-url "$EP" --only-show-errors; fi
+          { echo "Pairs snapshot: R2 key \`$KEY\`, sha256 \`$SHA\`; blend.json: R2 key \`$BKEY\`, sha256 \`$BSHA\`; code commit \`$GITHUB_SHA\`"
+            echo "To repeat: pairs_key=\`$KEY\` expect_sha=\`$SHA\`."; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build ERA5 flow labels (st-1) and upload
+        if: inputs.step == 'flow'
+        shell: bash
+        run: |
+          aws configure set default.s3.multipart_threshold 4GB
+          python3 scripts/archive/era5_flow.py work --pairs pairs.parquet --upload 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch st-1 labels and keep a snapshot
+        if: inputs.step == 'stage1'
+        shell: bash
+        run: |
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          if [ -n "$EXPECT_FLOW_SHA" ]; then FKEY="storm-type/snapshots/st1-${EXPECT_FLOW_SHA:0:16}.parquet"; else FKEY="era5/flow/daily/st-1.parquet"; fi
+          aws s3 cp "s3://$R2_BUCKET/$FKEY" st-1.parquet --endpoint-url "$EP" --only-show-errors
+          SHA=$(sha256sum st-1.parquet | cut -d' ' -f1)
+          KEY="storm-type/snapshots/st1-${SHA:0:16}.parquet"
+          aws configure set default.s3.multipart_threshold 4GB
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "st-1 snapshot already kept"
+          else aws s3 cp st-1.parquet "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors; fi
+          { echo "st-1 labels: read \`$FKEY\`, kept as R2 key \`$KEY\`, sha256 \`$SHA\`"
+            echo "To repeat: flow_expect_sha=\`$SHA\`."; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stage 1
+        if: inputs.step == 'stage1'
+        shell: bash   # pipefail: a crash must not hide behind tee
+        run: python3 scripts/model/storm_type.py stage1 pairs.parquet public/blend.json st-1.parquet out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Previous Runs 700 hPa probe
+        if: inputs.step == 'probe'
+        shell: bash
+        run: python3 scripts/model/storm_type.py probe-forecast-flow 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'stage1'
+        with:
+          name: storm-type-report
+          path: out/storm-type-report.json
