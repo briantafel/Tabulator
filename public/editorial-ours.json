@@ -1,37 +1,91 @@
 {
- "generatedAt": "2026-11-30T20:19:50.701Z",
- "forecastGeneratedAt": "2026-11-30T06:07:42.014Z",
+ "generatedAt": "2026-11-30T21:16:41.348Z",
+ "forecastGeneratedAt": "2026-11-30T21:09:59.032Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-11-30T20:19:47.435Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-11-30T11:17:40.807Z",
+ "writtenAt": "2026-11-30T21:16:41.348Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-11-30",
-  "to": "2026-12-04",
-  "days": 5,
-  "toLabel": "Friday Dec 4"
+  "to": "2026-12-05",
+  "days": 6,
+  "toLabel": "Saturday Dec 5"
  },
- "overview": "A low moves inland over western Washington on Monday, with wind and rain easing that evening. Mid-week is a brief break, then a Pacific system clips the region late Thursday and Friday, with high pressure returning for the weekend.",
+ "overview": "A storm system brings rain and mountain snow to the Great Basin and Desert Southwest Tuesday into Wednesday, with southern Utah favored. Systems then keep arriving from the Pacific through the weekend, and the Northwest and Northern Rockies see the most reliable snow Tuesday and Thursday.",
  "regions": [
   {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "A low pressure system pushing inland Monday brings rain and gusty wind, with the Cascades getting the heaviest snow once cooler air arrives Tuesday, as showers ride onshore flow into a convergence zone. Snow levels drop to around 3,500 to 4,000 feet. Mt. Baker leads the region with 16\" for the week, with a second round of light snow expected Wednesday through Thursday.",
-   "basis": "1adkcs3"
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A storm moving through the Desert Southwest brings snow to the mountains Tuesday, with the heaviest totals falling farther south in Utah. Forecasters say the pattern stays active through the weekend, though details of each system are uncertain. Alta leads the region at 34\" for the week, with Friday and Saturday each expected to add 12\".",
+   "basis": "12m5y08"
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Warm, wet air keeps the BC Interior mostly rain Monday and Tuesday, with the snow level rising to around 1,500 metres. Whitewater leads with 11\" for the week, but most of that falls as snow only late in the week, when cloud and showers return Thursday.",
-   "basis": "15cswgp"
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "A weak system brings light snow west of the Divide Monday, then a stronger round arrives Tuesday night, favoring the Salt River and Wyoming Ranges and the western Wind River slopes. Forecasters expect a dry, mild stretch midweek, then another weak system Friday into the weekend. Grand Targhee leads the region at 24\".",
+   "basis": "19kt5sx"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "The Coast Mountains stay wet and mild, with rain through Tuesday and showers returning Wednesday and Thursday. Whistler leads with 10\" for the week, most of it in the Wednesday to Thursday window.",
-   "basis": "tdo46a"
+   "text": "Rain dominates the coast through Tuesday, with mountain snow only at higher elevations. Snow levels then fall and showers return Wednesday and Thursday. Cypress Mountain leads at 23\" as its wet, showery pattern holds through midweek.",
+   "basis": "1wn8pg6"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Showers and high-elevation snow continue Monday and Tuesday, with thunderstorms possible over the Sierra and Shasta County. Breezy north to east winds follow Tuesday, then drier weather arrives Wednesday. Snow returns to the Sierra Thursday and Friday. Kirkwood leads at 19\".",
+   "basis": "1rndgr1"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Warm rain is the story here, with snow levels near 1,500 metres for much of Monday and Tuesday. Colder air brings flurries and a chance of showers later in the week. RED Mountain and Whitewater lead the region at 15\" and 18\".",
+   "basis": "1yrmk60"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "A series of mid-level troughs moves over the mountains through the next 10 days, with the biggest impacts in the high country. Wolf Creek is the snow leader at 23\", with its heaviest totals expected Wednesday and Saturday.",
+   "basis": "1tzugza"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Mostly dry and mild weather holds through Tuesday. A closed low to the south brings snow to the southwest San Juans Wednesday into Thursday, while lower valleys get rain. Telluride leads at 21\", with its biggest day expected Wednesday.",
+   "basis": "1cg1xud"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Strong winds ease Monday, then a colder storm brings snow to the Sierra passes Monday night through Tuesday. A brief dry spell follows Wednesday and Thursday before an active, colder pattern returns Friday through the weekend. Mammoth leads at 16\", and the National Weather Service is calling for 10 to 24 inches there Monday night through Friday night.",
+   "basis": "u5868"
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A low moves inland Monday with rain, gusty winds and snow in the Cascades. Snow levels drop to around 3,500 to 4,000 feet Tuesday, and a brief break follows Wednesday before a generally drier end of the week. Mt. Baker leads at 17\".",
+   "basis": "hc9uv6"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Rain and mountain snow continue through the early week, with snow levels climbing near 1,000 metres Monday before dropping. Showers and flurries return by Friday. Sun Peaks leads at 13\".",
+   "basis": "37opz7"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Gusty winds and light snow showers hit the mountains Monday evening, then Tuesday brings a calmer, cold stretch. A weak storm brings rain and possible snow to northern New England Saturday. Jay Peak leads at 11\" and Stowe is expected to get 7\" Saturday.",
+   "basis": "17clmj"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow and wind chill linger Monday, then quieter weather takes over with a mix of sun and cloud Thursday and Friday. A system brings snow or rain Thursday. Sunshine Village leads at 7\".",
+   "basis": "331kam"
   }
  ],
  "ahead": null,
@@ -42,20 +96,60 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-11-30T06:14:13.143Z"
+   "issuedAt": "2026-11-30T21:16:26.944Z"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-11-30T19:37:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-11-30T18:41:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-11-30T17:26:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-11-30T20:50:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-11-30T19:47:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-11-30T19:19:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T17:20:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-11-30T09:25:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-11-30T17:43:00+00:00"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T18:13:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-11-30T18:35:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-11-30T20:19:50.701Z"
+   "issuedAt": "2026-11-30T21:16:41.348Z"
   }
  ],
  "api": {
   "day": "2026-11-30",
-  "calls": 4
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
