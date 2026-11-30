@@ -49,6 +49,12 @@ with tempfile.TemporaryDirectory() as t:
     assert rep["gate"]["2"]["pass"], rep["gate"]["2"]
     a = rep["results"]["A"]["1a"]["2.5"]["1-3"]
     assert a["v1"]["bias"] < 0.9 and abs(a["new"]["bias"] - 1) < abs(a["v1"]["bias"] - 1), a
+    pv = rep["provenance"]; assert len(pv["pairs_sha256"]) == 64 and pv["pairs_bytes"] > 0, pv
+    m = rep["results"]["A"]["matched"]["2.5"]["1-3"]; mr = rep["results"]["A"]["matched_region"]["2.5"]["1-3"]
+    assert abs(m["v1"]["bias"] - m["new"]["bias"]) < 0.02 and abs(mr["v1"]["bias"] - mr["new"]["bias"]) < 0.02, (m, mr)   # same call count
+    assert m["weeks"] > 20, m   # (the synthetic gain is mostly rate, so the matched diff is small there: the check is sensitive)
+    rl = rep["results"]["A"]["reliability"]["2.5"]["1-3"]
+    assert rl["ece"] < 0.08 and 0.7 < rl["slope"] < 1.3, rl         # probabilities verify on a world where the model is right
     co = rep["coefficients_foldA"]["2.5"]
     assert co["log_nb_m1"] > 0 or co["log_nb_p1"] > 0, co       # neighbour day carries the late storms
 with tempfile.TemporaryDirectory() as t:
@@ -56,8 +62,14 @@ with tempfile.TemporaryDirectory() as t:
     em.main(str(t / "p.parquet"), str(t / "b.json"), str(t))
     rep = json.loads((t / "event-report.json").read_text())
     assert not rep["gate"]["2"]["pass"], "noise forecasts must not pass"
+    nm = rep["results"]["A"]["matched"]["2.5"]["1-3"]
+    assert nm["lo90"] < 0.02, nm            # at the same call rate, noise gets no real win
 with tempfile.TemporaryDirectory() as t:
     t = Path(t); make(t)
+    import os
+    os.environ["EXPECT_PAIRS_SHA"] = "0" * 64
+    assert em.main(str(t / "p.parquet"), str(t / "b.json"), str(t)) == 2     # a different input is refused, loudly
+    del os.environ["EXPECT_PAIRS_SHA"]
     con = duckdb.connect(); con.execute(f"COPY (SELECT * FROM '{t / 'p.parquet'}' WHERE split = 'live') TO '{t / 'q.parquet'}'")
     assert em.main(str(t / "q.parquet"), str(t / "b.json"), str(t)) == 2   # NO DATA is loud
 print("event model tests passed")

@@ -41,10 +41,22 @@ vs blend-v1 with a 90% weekly-block bootstrap range (1000 draws, same rows):
     frequency bias of the new calls <= 1.5 at leads 1-3 in folds A and B; for method 2, Brier skill vs climatology
     with its 90% range wholly above 0 at leads 1-3, both thresholds, folds A and B.
 PASS only if all hold. A PASS is a candidate for a switch, not a ship: it still needs the verifier agent and Brian.
+
+DIAGNOSTICS (added 2026-11-30 after the verifier's caveats; NOT part of the gate, which is unchanged):
+  - matched rate: blend-v1 cut at the threshold that makes it call exactly as many events as method 2 on the judged winter
+    (per lead group, and the stricter per region x lead group), then CSI of method 2 minus that. This gives v1 the
+    judged winter's own call rate, so it is generous to v1: if method 2 still wins, the gain is not just calling more.
+  - provenance: sha256 and size of the pairs file and blend.json go in the report; set EXPECT_PAIRS_SHA to refuse any other
+    input, so a run can be repeated on identical data (the workflow keeps a copy of the snapshot in R2).
+  - block counts: weekly blocks, rows and events behind every range (the 90% ranges are percentile bootstraps over weeks).
+  - reliability: do forecast probabilities verify? Per probability bin (observed frequency with a weekly-block 90% range),
+    ECE, and the calibration intercept and slope (logistic fit of outcome on logit(p); slope 1 and intercept 0 = calibrated).
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -110,9 +122,9 @@ def csi_parts(f, o, wi, nw):
     return h, fa, mi
 
 
-def compare(x: pd.DataFrame, calls_new: np.ndarray, t: float, rng) -> dict:
+def compare(x: pd.DataFrame, calls_new: np.ndarray, t: float, rng, base: np.ndarray | None = None) -> dict:
     o = x["obs"].to_numpy() >= t
-    base = x["bl"].to_numpy() >= t
+    base = x["bl"].to_numpy() >= t if base is None else base
     weeks = np.sort(x["week"].unique()); wi = np.searchsorted(weeks, x["week"].to_numpy()); nw = len(weeks)
     W = np.stack([np.bincount(rng.integers(0, nw, nw), minlength=nw) for _ in range(N_BOOT)])
     out = {"rows": int(len(x)), "events": int(o.sum()), "weeks": int(nw)}
@@ -272,6 +284,54 @@ def brier(x, p, mdl, t, rng) -> dict:
             "bss_hi90": round(float(np.percentile(bss, 95)), 3)}
 
 
+# ---------------------------------------------------------------- diagnostics (not gated)
+def matched_calls(x: pd.DataFrame, calls_new: np.ndarray, by_region: bool) -> np.ndarray:
+    """blend-v1 called exactly as often as `calls_new`: the top-k blend amounts in each cell (k = new calls there)."""
+    out = np.zeros(len(x), bool)
+    bl = x["bl"].to_numpy()
+    cells = x["region"].to_numpy() if by_region else np.zeros(len(x), int)
+    for c in np.unique(cells):
+        idx = np.flatnonzero(cells == c)
+        k = int(calls_new[idx].sum())
+        if k:
+            out[idx[np.argsort(-bl[idx], kind="stable")[:k]]] = True
+    return out
+
+
+REL_EDGES = [0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0001]
+
+
+def reliability(x: pd.DataFrame, p: np.ndarray, t: float, rng) -> dict:
+    o = x["obs"].to_numpy() >= t
+    weeks = np.sort(x["week"].unique()); wi = np.searchsorted(weeks, x["week"].to_numpy()); nw = len(weeks)
+    W = np.stack([np.bincount(rng.integers(0, nw, nw), minlength=nw) for _ in range(N_BOOT)])
+    b = np.digitize(p, REL_EDGES) - 1
+    rows = []
+    for i in range(len(REL_EDGES) - 1):
+        m = b == i
+        n = int(m.sum())
+        if not n:
+            continue
+        kc, nc = np.bincount(wi, m & o, nw), np.bincount(wi, m, nw)
+        bt = (W @ kc) / np.maximum(W @ nc, 1)
+        rows.append({"lo": REL_EDGES[i], "hi": min(REL_EDGES[i + 1], 1.0), "n": n, "mean_p": round(float(p[m].mean()), 3),
+                     "obs": round(float(o[m].mean()), 3), "lo90": round(float(np.percentile(bt, 5)), 3),
+                     "hi90": round(float(np.percentile(bt, 95)), 3)})
+    ece = sum(r["n"] * abs(r["mean_p"] - r["obs"]) for r in rows) / max(len(p), 1)
+    lg = np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))
+    w = logistic(np.column_stack([np.ones(len(lg)), lg]), o.astype(float), lam=1e-6)
+    return {"bins": rows, "ece": round(float(ece), 4), "intercept": round(float(w[0]), 3), "slope": round(float(w[1]), 3),
+            "rows": int(len(p)), "weeks": int(nw)}
+
+
+def sha256_of(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 # ---------------------------------------------------------------- gate
 def gate(res: dict, method: str) -> tuple[bool, list[str]]:
     why = []
@@ -299,6 +359,13 @@ def gate(res: dict, method: str) -> tuple[bool, list[str]]:
 
 
 def main(pairs: str, blend_path: str, out_dir: str) -> int:
+    prov = {"pairs_sha256": sha256_of(pairs), "pairs_bytes": os.path.getsize(pairs),
+            "blend_sha256": sha256_of(blend_path), "script": "scripts/model/event_model.py"}
+    print(f"input: pairs sha256 {prov['pairs_sha256']} ({prov['pairs_bytes']:,} bytes); blend.json sha256 {prov['blend_sha256'][:16]}...")
+    want = os.environ.get("EXPECT_PAIRS_SHA", "").strip()
+    if want and want != prov["pairs_sha256"]:
+        print(f"WRONG INPUT: pairs sha256 {prov['pairs_sha256']} is not the expected {want}")
+        return 2
     df = load(pairs, blend_path)
     if df.empty or not {"train", "test"} <= set(df["split"]):
         print("NO DATA: need both the 2024-25 and 2025-26 winters")
@@ -308,7 +375,7 @@ def main(pairs: str, blend_path: str, out_dir: str) -> int:
     res, coefs = {}, {}
     for fold, (fit_s, judge_s) in folds.items():
         fit, jud = df[df["split"].isin(fit_s)], df[df["split"] == judge_s]
-        res[fold] = {"1a": {}, "1b": {}, "2": {}, "brier": {}}
+        res[fold] = {"1a": {}, "1b": {}, "2": {}, "brier": {}, "matched": {}, "matched_region": {}, "reliability": {}}
         if jud.empty:
             continue
         for t in THR:
@@ -321,6 +388,16 @@ def main(pairs: str, blend_path: str, out_dir: str) -> int:
                 for lo, hi in GROUPS:
                     m = ((jud["lead"] >= lo) & (jud["lead"] <= hi)).to_numpy()
                     res[fold][meth][k][f"{lo}-{hi}"] = compare(jud[m], calls[meth][m], t, rng)
+            for tag, byreg in (("matched", False), ("matched_region", True)):
+                res[fold][tag][k] = {}
+                for lo, hi in GROUPS:
+                    m = ((jud["lead"] >= lo) & (jud["lead"] <= hi)).to_numpy()
+                    xs = jud[m]
+                    res[fold][tag][k][f"{lo}-{hi}"] = compare(xs, calls2[m], t, rng, base=matched_calls(xs, calls2[m], byreg))
+            res[fold]["reliability"][k] = {}
+            for lo, hi in GROUPS:
+                m = ((jud["lead"] >= lo) & (jud["lead"] <= hi)).to_numpy()
+                res[fold]["reliability"][k][f"{lo}-{hi}"] = reliability(jud[m], p[m], t, rng)
             res[fold]["brier"][k] = {f"{lo}-{hi}": brier(jud[m := ((jud["lead"] >= lo) & (jud["lead"] <= hi)).to_numpy()], p[m], mdl, t, rng)
                                      for lo, hi in GROUPS}
             res[fold]["2"][k]["cuts"] = {g: {r: round(v, 3) for r, v in d["cuts"].items()} for g, d in mdl["groups"].items()}
@@ -346,6 +423,43 @@ def main(pairs: str, blend_path: str, out_dir: str) -> int:
             for g, b in gs.items():
                 print(f"  2 as a probability {k:>4} mm leads {g}: Brier {b['brier']:.4f} vs climatology {b['brier_clim']:.4f}, "
                       f"skill {b['bss']:+.3f} [{b['bss_lo90']:+.3f} to {b['bss_hi90']:+.3f}]")
+    print("\nMATCHED RATE (diagnostic): blend-v1 given exactly as many calls as method 2 on the judged winter")
+    print("  'v1m' = v1 cut to the same number of calls (all regions pooled); 'v1r' = same number in each region. diff = method 2 minus v1m/v1r")
+    for fold in ("A", "B", "L"):
+        for k in [f"{t:g}" for t in THR]:
+            for g in ("1-3", "4-7"):
+                a, b = res[fold]["matched"].get(k, {}).get(g), res[fold]["matched_region"].get(k, {}).get(g)
+                if not a:
+                    continue
+                print(f"  fold {fold} {k:>4} mm leads {g}: plain v1 {res[fold]['2'][k][g]['v1']['csi']:.3f}  v1m {a['v1']['csi']:.3f}  v1r {b['v1']['csi']:.3f}  "
+                      f"method 2 {a['new']['csi']:.3f} (bias {a['new']['bias']:.2f})  diff vs v1m {a['diff']:+.3f} [{a['lo90']:+.3f} to {a['hi90']:+.3f}]  "
+                      f"vs v1r {b['diff']:+.3f} [{b['lo90']:+.3f} to {b['hi90']:+.3f}]")
+    print("\nBLOCK COUNTS (weekly blocks behind each 90% range; rows = resort-day-leads; events = observed at the threshold)")
+    for fold in ("A", "B", "L"):
+        for k in [f"{t:g}" for t in THR]:
+            for g in ("1-3", "4-7"):
+                c = res[fold]["2"].get(k, {}).get(g)
+                if c:
+                    print(f"  fold {fold} {k:>4} mm leads {g}: {c['weeks']} weeks, {c['rows']} rows, {c['events']} events")
+    print("\nRELIABILITY (do forecast probabilities verify?) calibration slope 1 and intercept 0 = perfect; ECE = mean |predicted - observed|")
+    for fold in ("A", "B", "L"):
+        for k in [f"{t:g}" for t in THR]:
+            for g in ("1-3", "4-7"):
+                r = res[fold]["reliability"].get(k, {}).get(g)
+                if not r:
+                    continue
+                mid = [b for b in r["bins"] if b["lo"] >= 0.5 - 1e-9 and b["hi"] <= 0.7 + 1e-9]
+                n = sum(b["n"] for b in mid)
+                mp = sum(b["mean_p"] * b["n"] for b in mid) / n if n else float("nan")
+                ob = sum(b["obs"] * b["n"] for b in mid) / n if n else float("nan")
+                print(f"  fold {fold} {k:>4} mm leads {g}: ECE {r['ece']:.3f}, slope {r['slope']:.2f}, intercept {r['intercept']:+.2f}; "
+                      f"forecasts of 50-70%: {n} of them, average {mp:.2f}, verified {ob:.2f}")
+    for fold in ("A", "B"):
+        r = res[fold]["reliability"].get("2.5", {}).get("1-3")
+        if r:
+            print(f"\n  Reliability detail, fold {fold}, 2.5 mm, leads 1-3 (weekly-block 90% range on the observed frequency):")
+            for b in r["bins"]:
+                print(f"    forecast {b['lo']:.2f}-{b['hi']:.2f}: n {b['n']:6d}  average forecast {b['mean_p']:.2f}  verified {b['obs']:.2f} [{b['lo90']:.2f} to {b['hi90']:.2f}]")
     print("\nGATE (pre-registered)")
     verdict = {}
     for meth in ("1a", "2"):
@@ -356,7 +470,7 @@ def main(pairs: str, blend_path: str, out_dir: str) -> int:
     for n, v in sorted(coefs.get("2.5", {}).items(), key=lambda kv: -abs(kv[1]))[:14]:
         print(f"  {n:16} {v:+.3f}")
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
-    (out / "event-report.json").write_text(json.dumps({"results": res, "gate": verdict, "coefficients_foldA": coefs},
+    (out / "event-report.json").write_text(json.dumps({"provenance": prov, "results": res, "gate": verdict, "coefficients_foldA": coefs},
                                                        indent=1, default=lambda o: o if not isinstance(o, tuple) else list(o)) + "\n")
     return 0
 

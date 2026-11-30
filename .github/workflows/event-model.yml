@@ -1,7 +1,14 @@
 name: event-model
 # Read-only: hit-rate fixes phase A: event-frequency calibration and event-probability model, pre-registered gate (public sources only). Prints only.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      pairs_key:
+        description: "R2 key of the pairs file (default verify/latest/pairs.parquet; a saved snapshot is event-model/snapshots/pairs-<sha16>.parquet)"
+        required: false
+      expect_sha:
+        description: "sha256 the pairs file must have (refuses any other input); use it to repeat a run on identical data"
+        required: false
 permissions:
   contents: read
 jobs:
@@ -16,6 +23,8 @@ jobs:
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PAIRS_KEY: ${{ inputs.pairs_key }}
+      EXPECT_PAIRS_SHA: ${{ inputs.expect_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -24,8 +33,19 @@ jobs:
       - run: pip install duckdb==2.0.0 "numpy>=2,<3" pandas
       - name: Fetch latest pairs
         run: |
-          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          aws s3 cp "s3://$R2_BUCKET/${PAIRS_KEY:-verify/latest/pairs.parquet}" pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
           ls -la pairs.parquet
+      - name: Keep the input snapshot (so this run can be repeated on identical data)
+        run: |
+          SHA=$(sha256sum pairs.parquet | cut -d' ' -f1)
+          KEY="event-model/snapshots/pairs-${SHA:0:16}.parquet"
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws configure set default.s3.multipart_threshold 4GB   # R2 rejected multipart for a file this size (2026-11-24)
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "snapshot already kept"
+          else aws s3 cp pairs.parquet "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors; fi
+          aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" --query ContentLength --output text
+          { echo "Input snapshot: R2 key \`$KEY\`, sha256 \`$SHA\`, code commit \`$GITHUB_SHA\`"
+            echo "To repeat: run this workflow with pairs_key=\`$KEY\` and expect_sha=\`$SHA\`."; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test, fit and judge
         shell: bash   # pipefail: a crash must not hide behind tee
         run: python3 scripts/model/test_event_model.py && python3 scripts/model/event_model.py pairs.parquet public/blend.json out | tee -a "$GITHUB_STEP_SUMMARY"
