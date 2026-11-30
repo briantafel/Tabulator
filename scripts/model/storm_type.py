@@ -504,22 +504,21 @@ def probe_forecast_flow() -> int:
     models = {"ecmwf_ifs025": ["ecmwf_ifs025"], "gfs_seamless": ["gfs_seamless"], "gem_seamless": ["gem_seamless", "cmc_gem_seamless"]}
     stems = ["wind_speed_700hPa", "wind_direction_700hPa", "temperature_700hPa"]
     windows = ["2024-11-01", "2024-12-15", "2025-02-01", "2025-04-01", "2025-11-15", "2026-01-15", "2026-03-01", "2026-11-15"]
-    hourly = ",".join(f"{s}_previous_day{n}" for s in stems for n in range(1, 8))
     avail: dict = {}
     errors: dict = {}
     net_fail = 0
 
-    def fetch(model_id: str, start: str) -> tuple[int, dict | str]:
+    def fetch(model_id: str, start: str, stem: str) -> tuple[int, dict | str]:
         end = (pd.Timestamp(start) + pd.Timedelta(days=6)).strftime("%Y-%m-%d")
-        q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "hourly": hourly, "models": model_id, "start_date": start,
-                                    "end_date": end, "wind_speed_unit": "ms", "timezone": "UTC"})
+        q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "hourly": ",".join(f"{stem}_previous_day{n}" for n in range(1, 8)),
+                                    "models": model_id, "start_date": start, "end_date": end, "wind_speed_unit": "ms", "timezone": "UTC"})
         url = f"https://previous-runs-api.open-meteo.com/v1/forecast?{q}"
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "storm-type-probe"}), timeout=60) as r:
                     return r.status, json.loads(r.read())
             except urllib.error.HTTPError as e:
-                body = e.read().decode("utf-8", "replace")[:300]
+                body = e.read().decode("utf-8", "replace")[:600]
                 if e.code == 429 and attempt < 3:
                     time.sleep(20 * (attempt + 1)); continue
                 return e.code, body
@@ -531,38 +530,50 @@ def probe_forecast_flow() -> int:
 
     for model, ids in models.items():
         for start in windows:
-            status, body = 0, ""
-            for mid in ids:
-                status, body = fetch(mid, start)
-                if status == 400 and len(ids) > 1 and "model" in str(body).lower():
-                    continue
-                break
-            time.sleep(1.0)
-            if status == -1:
-                net_fail += 1; errors[(model, start)] = f"network: {body}"; continue
-            if status != 200:
-                errors[(model, start)] = f"HTTP {status}: {str(body)[:200]}"; continue
-            h = body.get("hourly", {})
-            for s in stems:
+            for stem in stems:             # one request per variable, so one rejected name cannot hide the others
+                status, body = 0, ""
+                for mid in ids:
+                    status, body = fetch(mid, start, stem)
+                    if status == 400 and len(ids) > 1 and "model" in str(body).lower():
+                        continue
+                    break
+                time.sleep(0.7)
+                if status == -1:
+                    net_fail += 1; errors[(model, start, stem)] = f"network: {body}"; continue
+                if status != 200:
+                    errors[(model, start, stem)] = f"HTTP {status}: {str(body)[:600]}"; continue
+                h = body.get("hourly", {})
                 for n in range(1, 8):
-                    arr = h.get(f"{s}_previous_day{n}")
-                    frac = float(np.mean([x is not None for x in arr])) if arr else 0.0
-                    avail[(model, start, s, n)] = frac
+                    arr = h.get(f"{stem}_previous_day{n}")
+                    avail[(model, start, stem, n)] = float(np.mean([x is not None for x in arr])) if arr else 0.0
     print("OPEN-METEO PREVIOUS RUNS: 700 hPa forecast flow, Alta point, 7-day windows; share of hours non-null (min over days 1-7) per variable")
     ok_all = True
     for model in models:
         for start in windows:
-            if (model, start) in errors:
-                print(f"  {model:13} {start}: {errors[(model, start)]}")
-                ok_all = False
-                continue
             cells = []
-            for s in stems:
-                per = [avail.get((model, start, s, n), 0.0) for n in range(1, 8)]
-                cells.append(f"{s.split('_700')[0][:9]} min {min(per):.2f} (day1 {per[0]:.2f}, day7 {per[6]:.2f})")
+            for s_ in stems:
+                if (model, start, s_) in errors:
+                    cells.append(f"{s_}: {errors[(model, start, s_)]}"); ok_all = False; continue
+                per = [avail.get((model, start, s_, n), 0.0) for n in range(1, 8)]
+                cells.append(f"{s_} min {min(per):.2f} (day1 {per[0]:.2f}, day7 {per[6]:.2f})")
                 if min(per) < 0.9:
                     ok_all = False
             print(f"  {model:13} {start}: " + "; ".join(cells))
+    print("\nControl (not part of the verdict): the same variables as plain current-run hourly series, no previous-day suffix, window 2026-11-15")
+    for model, ids in models.items():
+        for stem in stems:
+            q = urllib.parse.urlencode({"latitude": lat, "longitude": lon, "hourly": stem, "models": ids[0], "start_date": "2026-11-15",
+                                        "end_date": "2026-11-17", "wind_speed_unit": "ms", "timezone": "UTC"})
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"https://previous-runs-api.open-meteo.com/v1/forecast?{q}",
+                                                                   headers={"User-Agent": "storm-type-probe"}), timeout=60) as r:
+                    h = json.loads(r.read()).get("hourly", {}).get(stem)
+                    print(f"  {model:13} {stem}: HTTP 200, {sum(x is not None for x in h) if h else 0} of {len(h) if h else 0} hours non-null")
+            except urllib.error.HTTPError as e:
+                print(f"  {model:13} {stem}: HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}")
+            except Exception as e:  # noqa: BLE001
+                net_fail += 1; print(f"  {model:13} {stem}: network {type(e).__name__}: {e}")
+            time.sleep(0.7)
     if net_fail:
         print(f"PROBE FAILED: {net_fail} requests failed on the network, so the answer is not known")
         return 1
