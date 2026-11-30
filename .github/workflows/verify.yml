@@ -27,6 +27,7 @@ on:
       - "!scripts/model/test_blend_nbm.py"
       - "!scripts/model/bias_diag.py"
       - "!scripts/model/resort_signal.py"
+      - "!scripts/model/miss_decomp.py"
       - "!scripts/model/refit.py"
       - "!scripts/model/test_refit.py"
       - "!scripts/model/diag_region.py"
