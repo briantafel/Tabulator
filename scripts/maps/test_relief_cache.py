@@ -56,3 +56,8 @@ with tempfile.TemporaryDirectory() as t:
         (seed / "z.json").write_text(json.dumps({**j, **bad}))
         assert tp.relief_from_cache("z", fp, h16, PX, meta) is None, f"a seed with {list(bad)} must be refused"
 print("relief cache tests passed")
+
+# Per-resort light (2026-11-30): only Jackson differs, and a different light must change the relief fingerprint.
+assert tp.lights_for("alta") is tp.LIGHTS and tp.lights_for("jackson-hole") != tp.LIGHTS
+assert tp.relief_fp(h16, {**meta, "light": tp.lights_for("jackson-hole")}) != tp.relief_fp(h16, meta)
+print("per-resort light ok")

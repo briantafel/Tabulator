@@ -49,6 +49,18 @@ EXAG = 2.0
 HIRES_HM = 4096               # heightmap samples per side in hires mode (= the mesh: 256 x 2^4)
 EXPOSURE = -0.9
 LIGHTS = [["even", 315, 45, 2.3, 18, 0.42, [135, 40, 0.9]]]      # settled 2026-11-19
+# Per-resort light overrides (Brian 2026-11-30). The default key sun is NW, which backlights east-facing
+# terrain. Jackson's skiable face drops east off Rendezvous Mountain, so it sat in the shadow it only has
+# after the lifts close. Lift-hours light = key from the S/SE at a mid-winter lift-day sun height (~33 deg), so the
+# east face is lit and N/S aspects still separate; the shadowless fill moves to the opposite side so nothing
+# goes black. Same name ("even") and the same levels step. Restore the old look: delete the entry, re-render.
+LIGHTS_BY_RESORT = {
+    "jackson-hole": [["even", 160, 33, 2.3, 18, 0.42, [340, 40, 0.9]]],
+}
+
+
+def lights_for(rid):
+    return LIGHTS_BY_RESORT.get(rid, LIGHTS)
 LEVELS = dict(p_lo=0.5, p_hi=99.7, out_lo=0.52, out_hi=0.975, gamma=0.85)   # settled levels step
 RAMP = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"]
 SLR_IFS = 12.0                # placeholder snow-to-liquid ratio for IFS (same as sketch.SLR)
@@ -1012,7 +1024,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     # --- relief (Blender) at px x px
     t0 = time.time()
     meta = {"id": rid, "region_m": region_m, "frame_m": side_m, "px": px, "z_min": zmin, "z_max": zmax, "exag": EXAG,
-            "light": LIGHTS, "exposure": EXPOSURE, "samples": int(os.environ.get("SAMPLES", "48")),
+            "light": lights_for(rid), "exposure": EXPOSURE, "samples": int(os.environ.get("SAMPLES", "48")),
             "noise_scale": 2500.0 / OLD_PX * px * region_m / side_m,      # same grain size per pixel as the 1800 px maps
             "bump_distance": 0.0005 * m_px / m_old,
             "mesh_base": 256 if hires else 160, "render_levels": 4 if hires else 3, "viewport_levels": 1, "levels": LEVELS,
@@ -1273,7 +1285,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
         "frame_bbox_lonlat": [round(v, 6) for v in fbox], "crop": crop,
         "dem": dem_info, "snow": snow_info, "caption_source": snow_info["caption"],
         **({"anchor": anc["record"]} if anc else {}),
-        "relief": {**st, "lights": "even", "exposure": EXPOSURE, "exaggeration": EXAG, "levels": LEVELS, "samples": meta["samples"],
+        "relief": {**st, "lights": "even", "key_az_el": lights_for(rid)[0][1:3], "exposure": EXPOSURE, "exaggeration": EXAG, "levels": LEVELS, "samples": meta["samples"],
                    "mesh_vertex_spacing_m": round(region_m / (meta["mesh_base"] * 2 ** meta["render_levels"]), 2)},
         "blender": bl,
         "svg_scale_vs_1800px_maps": round(s, 3),
