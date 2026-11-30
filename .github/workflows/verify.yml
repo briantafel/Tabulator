@@ -28,6 +28,8 @@ on:
       - "!scripts/model/bias_diag.py"
       - "!scripts/model/resort_signal.py"
       - "!scripts/model/miss_decomp.py"
+      - "!scripts/model/event_model.py"
+      - "!scripts/model/test_event_model.py"
       - "!scripts/model/refit.py"
       - "!scripts/model/test_refit.py"
       - "!scripts/model/diag_region.py"
