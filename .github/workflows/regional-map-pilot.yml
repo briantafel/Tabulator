@@ -1,0 +1,109 @@
+name: Regional snowfall map pilot (one-off)
+
+# Pilot of a regional "snow by terrain" map for the Radar read-out (claude/state-2026-12-01-regional-map-pilot.md).
+# Manual only; NOT part of the app, no flags. Publishes the PNG / layered SVG / JSON / README to the orphan branch
+# `regional-maps` (a single forced commit; main is untouched). A failed run publishes FAILED.txt there and no picture.
+#
+#   facts   node scripts/maps/regional_facts.mjs : the read-out's own totals (blend only), fails on a stale blend
+#   relief  Blender plaster render of the region's square frame; cached (key = terrain + frame + recipe + scripts)
+#   snow    NBM + blend anchored field composited on the cached relief; fails on a stale NBM
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "region id in scripts/maps/regional-regions.json"
+        default: "wasatch-cottonwoods"
+      px:
+        description: "square render size in px"
+        default: "3072"
+      allow_paragraph_mismatch:
+        description: "draw from the blend even when the committed read-out paragraph quotes other numbers (recorded in the README and JSON)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      REGION: ${{ inputs.region }}
+      PX: ${{ inputs.px }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Install
+        run: |
+          sudo apt-get install -y -q fonts-inter >/dev/null || true
+          pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
+      - name: Tests (eligibility rule, anchoring, synthetic render)
+        run: |
+          node --test test/regional-maps.test.js
+          python3 scripts/maps/test_regional_anchor.py
+          python3 scripts/maps/regional_map.py selftest /tmp/selftest
+      - name: Facts (the read-out's numbers, blend only)
+        run: |
+          mkdir -p out
+          flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" = "true" ] && flag="--allow-paragraph-mismatch"
+          node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
+      - name: Cache terrain and relief (they do not depend on the forecast)
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: regional-${{ inputs.region }}-${{ inputs.px }}-${{ hashFiles('scripts/maps/regional_map.py', 'scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
+      - name: Blender (only when the relief is not cached)
+        run: |
+          mkdir -p cache
+          if [ -f "cache/$REGION-relief-cache.png" ]; then echo "relief cached: Blender not needed"; exit 0; fi
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
+          f=Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          for u in https://download.blender.org/release/$f https://mirrors.ocf.berkeley.edu/blender/release/$f https://ftp.nluug.nl/pub/graphics/blender/release/$f; do
+            curl -fsSL --retry 4 --retry-delay 10 -o b.tar.xz "$u" && xz -t b.tar.xz && break
+            echo "download failed from $u"; rm -f b.tar.xz
+          done
+          [ -f b.tar.xz ] || { echo "Blender could not be downloaded from any mirror"; exit 1; }
+          tar -xf b.tar.xz
+          echo "BLENDER=$PWD/blender-4.2.3-linux-x64/blender" >> $GITHUB_ENV
+      - name: Render (relief stage, then snow stage)
+        env:
+          DEM_CACHE: cache
+          RELIEF_CACHE: cache
+        run: python3 scripts/maps/regional_map.py all out --region "$REGION" --facts out/facts.json --px "$PX"
+      - name: Summary
+        if: always()
+        run: |
+          [ -f out/README.md ] && cat out/README.md >> "$GITHUB_STEP_SUMMARY"
+          [ -f out/FAILED.txt ] && { echo '### FAILED'; echo '```'; head -c 3000 out/FAILED.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-map-${{ inputs.region }}
+          path: |
+            out/*.png
+            out/*.svg
+            out/*.json
+            out/README.md
+            out/FAILED.txt
+            !out/*-heightmap16.png
+          retention-days: 14
+      - name: Publish to the regional-maps branch
+        if: always()
+        run: |
+          [ -d out ] || exit 0
+          mkdir pub
+          for f in out/*.png out/*.svg out/*.json out/README.md out/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/; done
+          rm -f pub/*-heightmap16.png
+          cd pub
+          git init -q -b regional-maps
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Regional map pilot from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-maps
