@@ -8,6 +8,7 @@ import { readoutFacts, templateReadout, validateReadout, readoutMatches, accumul
 import { outlook } from "../src/lib/outlook.js";
 import { issuedAt, isFresh, afdAhead, cpcAhead } from "../scripts/discussions.js";
 import { parseReply } from "../scripts/readout-api.js";
+import { fitLengths } from "../src/lib/readout.js";
 import { run, DAILY_CAP, MAX_ATTEMPTS, MAX_INPUT_CHARS, callsAllowedBy } from "../scripts/write-readout.js";
 import resortData from "../src/data/resorts.json" with { type: "json" };
 
@@ -347,7 +348,7 @@ test("drafts that fail only on the look-ahead ship without it, not as the templa
   const draft = { ...JSON.parse(goodText()), ahead: "A storm arrives early next week." };
   const api = fakeApi(() => ({ text: JSON.stringify(draft) }));
   const { editorial, status } = await run({ root, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl: api.fetchImpl, gather: noAhead, log: quiet });
-  assert.equal(api.calls.length, MAX_ATTEMPTS, "it still retries for a clean draft first");
+  assert.equal(api.calls.length, 1, "a failed look-ahead is not worth a second call (0 of 14 retries passed, 11-26..30)");
   assert.equal(editorial.writer, "claude");
   assert.equal(editorial.ahead, null);
   assert.match(status.warnings.join(), /shipped without it/);
@@ -482,8 +483,8 @@ test("the day's calls are paced: little overnight, all of them by the end of the
   const at = (hhmm) => callsAllowedBy(new Date(`2026-11-26T${hhmm}:00Z`));
   assert.equal(at("00:07"), MAX_ATTEMPTS, "a full try (draft + retry) even in the first hour of the day");
   assert.ok(at("04:22") <= 3, "04:22Z (11:22 PM ET) was when the cap ran out on 11-26");
-  assert.equal(at("10:59"), 3);   // 6 AM ET: the night's share is 30 %
-  assert.equal(at("11:07"), 4);
+  assert.equal(at("10:59"), 5);   // 6 AM ET: the night's share is 50 %
+  assert.equal(at("11:07"), 6);
   assert.ok(at("17:00") >= 6 && at("17:00") <= 8);
   assert.equal(at("23:30"), DAILY_CAP);
   let last = 0;
@@ -520,4 +521,37 @@ test("the fingerprint ignores days the text may not quote, but not totals, the b
   assert.notEqual(regionBasis(peak), base);
   const alert = structuredClone(g); alert.resorts[0].alerts = [{ event: "Winter Storm Warning", from: "x", to: "y" }];
   assert.notEqual(regionBasis(alert), base);
+});
+
+// --- length trimming and the look-ahead's covered days (2026-11-30) -------
+
+test("fitLengths drops trailing sentences of a long overview, never rewords, and leaves short text alone", () => {
+  const long = "A Pacific storm brings rain and snow to the Sierra through Monday. " + "A second system clips Utah on Tuesday and favors the high terrain. ".repeat(3) + "The Northeast gets a windy front.";
+  assert.ok(long.length > 300);
+  const notes = [];
+  const out = fitLengths({ overview: long, ahead: "Short." }, notes);
+  assert.ok(out.overview.length <= 300);
+  assert.ok(long.startsWith(out.overview), "a prefix of the original, nothing reworded");
+  assert.match(out.overview, /[.!?]$/);
+  assert.equal(out.ahead, "Short.");
+  assert.equal(notes.length, 1);
+  // one sentence that is itself too long cannot be trimmed: left for the check to reject
+  const one = { overview: "x".repeat(400) };
+  fitLengths(one);
+  assert.equal(one.overview.length, 400);
+});
+
+test("the look-ahead is only offered days a discussion covers, and none when none reaches past the window", () => {
+  const to = facts0().window.to;
+  const plus = (n) => { const d = new Date(`${to}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d; };
+  const wpc = (end) => [{ source: "WPC Extended Forecast Discussion", issuedAt: NOW.toISOString(), url: "u",
+    excerpt: `Valid 12Z Fri Oct 30 2026 - 12Z ${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][end.getUTCDay()]} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][end.getUTCMonth()]} ${String(end.getUTCDate()).padStart(2, "0")} ${end.getUTCFullYear()}\nPacific trough.` }];
+  const mk = (end) => readoutFacts({ resorts: feed(WEEK), weather: WX, generatedAt: "2026-10-30T22:16:00Z", now: NOW, ahead: wpc(end) });
+  const two = mk(plus(2));
+  assert.equal(two.afterWindow.length, 2);
+  assert.ok(two.afterWindow.every((d) => d.date > to && d.date <= plus(2).toISOString().slice(0, 10)));
+  const none = mk(plus(0));
+  assert.deepEqual(none.afterWindow, []);
+  const draft = { ...JSON.parse(goodText()), ahead: `A storm arrives around ${two.afterWindow[0].label}, says the Weather Prediction Center.` };
+  assert.match(validateReadout(draft, none).join(), /no day after the radar's window/);
 });

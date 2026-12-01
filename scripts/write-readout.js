@@ -23,7 +23,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, REUSE_HOURS } from "../src/lib/readout.js";
+import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, fitLengths, REUSE_HOURS } from "../src/lib/readout.js";
 import { callClaude, parseReply, HAIKU, SONNET } from "./readout-api.js";
 import { gatherAhead } from "./discussions.js";
 import { buoyNow } from "./buoy-now.js";
@@ -53,7 +53,7 @@ export const DAILY_CAP = 10; // was 6; raised 2026-11-18 (Brian) for the two rea
  * ET daytime. Same total spend, spread to when the screen is read.
  */
 export const NIGHT_END_UTC_H = 11;
-export const NIGHT_SHARE = 0.3;
+export const NIGHT_SHARE = 0.5;
 export function callsAllowedBy(now, cap = DAILY_CAP) {
   const h = now.getUTCHours() + now.getUTCMinutes() / 60;
   const share = h < NIGHT_END_UTC_H
@@ -167,17 +167,30 @@ export async function run({
       if (api.calls >= allowedNow) { status.warnings.push(`call budget for this hour used (${api.calls} of ${allowedNow} allowed by now, cap ${DAILY_CAP}/day)`); break; }
       api.calls++;
       const rec = { attempt, model };
+      let enough = false;
       try {
         const res = await callClaude({ key, model, user, maxTokens: MAX_TOKENS, timeoutMs: TIMEOUT_MS, fetchImpl });
         Object.assign(rec, { raw: res.text, usage: res.usage, stop: res.stop });
         const parsed = parseReply(res.text);
+        const trims = [];
+        fitLengths(parsed, trims);
+        if (trims.length) log(`readout: attempt ${attempt} ${trims.join("; ")}`);
         drafts.push(parsed);
         const problems = validateReadout(parsed, facts);
         rec.problems = problems;
         // In the run log too: the debug artifact can't be downloaded from CI.
         if (problems.length) log(`readout: attempt ${attempt} rejected — ${problems.slice(0, 4).join(" | ")}`);
         if (onlyAheadProblems(problems) && !noAhead) noAhead = { ...parsed, ahead: null };
-        if (problems.length) {
+        /* No retry when little is lost: a look-ahead that failed (it passed in
+           0 of 14 retries, 11-26..30), or at most a fifth of the regions
+           failing and swappable for the template. A retry costs a call and
+           rarely fixes the same writer's habit. */
+        const early = problems.length && (onlyAheadProblems(problems) ||
+          (salvageReadout(drafts, facts, carried)?.swapped.length ?? Infinity) <= Math.floor(facts.regions.length * 0.2));
+        if (early) {
+          log(`readout: attempt ${attempt} kept without a retry — only a small part failed`);
+          enough = true;
+        } else if (problems.length) {
           user = `Fact sheet:\n${fitted.text}\n\nYour previous reply was rejected:\n- ${problems.join("\n- ")}\nWrite it again, fixing those.`;
         } else {
           out = parsed; writer = "claude";
@@ -188,6 +201,7 @@ export async function run({
         if (e.fatal) status.fatal = e.message;
       }
       debug.attempts.push(rec);
+      if (enough) break;
     }
     /* The regions passed; only the look-ahead didn't. Ship them without it
        rather than fall back to the template (2026-11-18: 3 of 3 drafts failed

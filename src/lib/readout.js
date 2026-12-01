@@ -244,13 +244,19 @@ export function readoutFacts({ resorts, weather = {}, generatedAt = null, now = 
   /* The look-ahead may only talk about these days. Spelled out so the writer
      can turn a forecaster's "Friday" into a date, and so the check knows
      which dates are fair. */
-  const afterWindow = window.to && ahead.length
+  /* Only days some discussion speaks to. 2026-11-26..30: the radar window
+     ended Dec 4–5 and WPC's extended discussion ends about Dec 7, so most of
+     the nine days were not covered; the writer reached for Dec 9, or wrote
+     "this week", and the look-ahead failed in every one of 26 runs. With no
+     covered day after the window, no look-ahead is asked for. */
+  const lastCovered = ahead.map((a) => a.coversThrough).filter(Boolean).sort().pop() ?? null;
+  const afterWindow = window.to && ahead.length && lastCovered
     ? Array.from({ length: 9 }, (_, i) => {
       const d = new Date(`${window.to}T12:00:00Z`);
       d.setUTCDate(d.getUTCDate() + i + 1);
       const iso = d.toISOString().slice(0, 10);
       return { date: iso, label: dateLabel(iso) };
-    })
+    }).filter((d) => d.date <= lastCovered)
     : [];
 
   return { generatedAt, window, quiet: false, regions, ahead, afterWindow, offLimits };
@@ -397,6 +403,7 @@ export function validateReadout(out, facts) {
 
   if (out.ahead != null) {
     if (!facts.ahead?.length) problems.push("ahead: written with no fresh discussion to draw on");
+    else if (!facts.afterWindow?.length) problems.push("ahead: no day after the radar's window is covered by a discussion — leave it null");
     else {
       check("ahead", out.ahead, AHEAD_TEXT_MAX);
       /* Brian's rule 5: past the radar's window, never inside it. It must
@@ -581,4 +588,22 @@ export function salvageReadout(drafts, facts, carried = null) {
     if (!moved) return null;
   }
   return null;
+}
+
+/**
+ * Trim an overview or look-ahead that runs past its limit by dropping whole
+ * trailing sentences (never rewording). 2026-11-26..12-01: overviews of
+ * 308–380 chars against a limit of 300 were rejected in 6 of 26 runs and each
+ * cost a retry. Mutates and returns `out`; `notes` lists what was cut.
+ */
+export function fitLengths(out, notes = []) {
+  for (const [field, max] of [["overview", OVERVIEW_TEXT_MAX], ["ahead", AHEAD_TEXT_MAX]]) {
+    const text = out?.[field];
+    if (typeof text !== "string" || text.length <= max) continue;
+    const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) ?? [text];
+    while (sentences.length > 1 && sentences.join("").trim().length > max) sentences.pop();
+    const cut = sentences.join("").trim();
+    if (cut.length <= max && cut.length > 0) { notes.push(`${field}: ${text.length} → ${cut.length} chars (trailing sentences dropped)`); out[field] = cut; }
+  }
+  return out;
 }
