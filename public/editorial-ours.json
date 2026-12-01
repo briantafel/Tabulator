@@ -1,92 +1,149 @@
 {
- "generatedAt": "2026-12-01T03:17:44.103Z",
+ "generatedAt": "2026-12-01T04:17:50.553Z",
  "forecastGeneratedAt": "2026-11-30T21:09:59.032Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-01T03:17:40.703Z",
+ "blendGeneratedAt": "2026-12-01T04:17:47.183Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-01T04:17:50.553Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-01",
   "to": "2026-12-05",
   "days": 5,
   "toLabel": "Saturday Dec 5"
  },
- "overview": null,
+ "overview": "A storm sliding through the Desert Southwest brings snow to the Rockies and Sierra early in the week. A second, stronger system reaches the Sierra and Utah around Friday. The Pacific Northwest and Northeast get a mix of rain and snow.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 32\", 16\" of it Friday. Alta and Snowbird follow."
+   "text": "Snow comes to the Wasatch Tuesday as a storm passes south. The heaviest totals fall to the south, so the northern Wasatch gets less. The best day is Friday, with Brighton at 16\" that day and 32\" for the stretch. Alta and Snowbird are close behind.",
+   "basis": "6q6591"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 23\". Taos follows."
+   "text": "A run of cold troughs keeps snow coming to the southern Rockies through the week. Wolf Creek gets the biggest day, 11\" on Wednesday, with 24\" for the stretch. Taos follows, with more snow on Wednesday and again Saturday.",
+   "basis": "1ny8dki"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 15\", 11\" of it Tuesday."
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Telluride is forecast for about 18\", 9\" of it Wednesday. Crested Butte and Aspen Highlands follow."
+   "text": "Light rain and snow move through Tuesday, then a stronger storm arrives late Thursday or early Friday. Mammoth gets 11\" Tuesday and 15\" for the stretch. The weekend storm could bring a foot or more along the crest by Saturday morning.",
+   "basis": "1y0nk0y"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 13\", 8\" of it Thursday. Sugar Bowl and Kirkwood follow."
+   "text": "Snow falls Tuesday, then a break midweek. Sugar Bowl and Mt. Rose get snow back Thursday into Friday. Sugar Bowl has 8\" on Thursday for 15\" total, with the weekend storm adding more. The Sierra crest gets the most.",
+   "basis": "19xv19q"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Mostly dry through Tuesday. A closed low brings snow to the southwest San Juans from Wednesday afternoon to Thursday morning, with rain lower down. Telluride gets 9\" Wednesday for 18\" total. Crested Butte and Aspen Highlands get smaller amounts, with a bigger push Saturday.",
+   "basis": "1q3tptr"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 14\". Jackson Hole and Big Sky follow."
+   "text": "Light snow in western Wyoming and Montana stays light through Tuesday. Friday and into the weekend brings a stronger system, heaviest over southwest Montana. Grand Targhee leads with 14\" for the stretch, and Jackson Hole has 12\".",
+   "basis": "vyhi0g"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 14\", 8\" of it Thursday. Whistler follows."
+   "text": "Rain is the main story Tuesday through Thursday, with snow mixing in at the higher elevations. Cypress Mountain gets 8\" Thursday, and Whistler sees periods of rain or snow midweek.",
+   "basis": "catlpy"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 11\", 10\" of it Tuesday. Revelstoke and RED Mountain follow."
+   "text": "Rain is the main story here Tuesday, with the snow level high. Whitewater gets 9\" Tuesday and Revelstoke gets 7\". Snow returns in flurries and showers later in the week.",
+   "basis": "1jyreme"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Killington is forecast for about 9\", 6\" of it Saturday. Stowe and Jay Peak follow. The National Weather Service has rain mixed in at Killington Saturday."
+   "text": "Gusty cold front passes Tuesday evening, with light snow on the summits. The weekend storm favors rain, but Killington and Stowe may start as snow. Killington has 6\" Saturday and Stowe 7\", with the rain-snow line deciding the totals.",
+   "basis": "15d9le5"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 8\", 7\" of it Tuesday. Mt. Bachelor and Stevens Pass follow."
+   "text": "Showers and mountain snow linger Tuesday, then drier Wednesday. A closed low may arrive late Thursday and Friday. Mt. Baker gets 6\" Tuesday and light snow through Thursday. Mt. Bachelor has 5\" Thursday.",
+   "basis": "1iolmkz"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 7\". SilverStar and Big White follow."
+   "text": "Mixed showers and flurries through the week. Sun Peaks gets 3\" Tuesday and 2\" Thursday, with more flurries Friday.",
+   "basis": "1wp6hew"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-01T03:17:40.703Z"
+   "issuedAt": "2026-12-01T04:17:47.183Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-11-30T21:16:26.944Z"
   },
   {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:52:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:34:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:30:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-11-30T22:09:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-11-30T20:50:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:34:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-01T00:15:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-01T02:26:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:50:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:33:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:24:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T03:17:44.103Z"
+   "issuedAt": "2026-12-01T04:17:50.553Z"
   }
  ],
  "api": {
   "day": "2026-12-01",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
