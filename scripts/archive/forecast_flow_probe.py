@@ -435,7 +435,7 @@ def main() -> int:
         H = "https://ecmwf-forecasts.s3.amazonaws.com"
         ecmwf_decode(H, "ecmwf-aws", DATES, ("00", "12"))
     elif mode == "era5":
-        era5_compare(["20241116T00", "20241122T00", "20250202T00", "20250208T00", "20251216T00", "20251222T00", "20260302T00", "20260308T00"])
+        era5_compare(["2024-11-16T00", "2024-11-22T00", "2025-02-02T00", "2025-02-08T00", "2025-12-16T00", "2025-12-22T00", "2026-03-02T00", "2026-03-08T00"])
     elif mode == "dyn":
         dyn()
     else:
