@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-01T21:14:26.857Z",
+ "generatedAt": "2026-12-01T21:17:35.565Z",
  "forecastGeneratedAt": "2026-12-01T21:07:44.717Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-01T20:17:42.024Z",
+ "blendGeneratedAt": "2026-12-01T21:17:30.997Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-01T21:14:26.857Z",
+ "writtenAt": "2026-12-01T21:17:35.565Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-01",
@@ -13,73 +13,74 @@
   "days": 6,
   "toLabel": "Sunday Dec 6"
  },
- "overview": "A Pacific storm brings rain and high-elevation snow to the Utah and Colorado mountains through Wednesday. A second, colder system pushes snow into the Rockies, Sierra and Northeast from Friday into the weekend.",
+ "overview": "A string of Pacific systems keeps the West wet and snowy this week.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A storm from the Pacific crosses southern Utah Tuesday into Wednesday, with the heaviest snow falling in the southwest mountains. A colder system arrives Friday into Saturday, bringing widespread valley rain and potentially significant snow to all Utah mountains. Brighton leads the Wasatch with 30\" in the forecast total, including about 18\" on Friday. Snow levels are near 7000 to 8000 feet.",
-   "basis": "140k647"
+   "text": "A cutoff low tracks through the Desert Southwest Tuesday into Wednesday, bringing rain and mostly high-elevation snow, with the focus shifting south. The forecasters say a colder system arrives Friday into Saturday, bringing valley rain and potentially significant snow to all Utah mountains. Brighton leads at 27\" total, with its biggest day Friday at 17\".",
+   "basis": "lytpg1"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A closed low over Arizona lifts northeast Wednesday night, bringing a mix of rain and snow favoring the I-70 corridor, with a few inches possible in the mountains. Friday is a lull. Active weather returns Friday night through Sunday with rising potential for widespread snow. Breckenridge leads with about 22\" over the period, and Telluride's peak day is Wednesday at 13\".",
-   "basis": "1b80jgn"
+   "text": "Mild and mostly dry until a deep trough pushes moisture north from Arizona and New Mexico, favoring the southern San Juans. Snow rates may reach an inch an hour Wednesday morning, with very difficult travel. Telluride leads at 20\" total. Unsettled weather lingers through the weekend.",
+   "basis": "1huqc92"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wednesday into Thursday, a low tracks east from the Southwest, bringing heavy snow to the San Juans as the system moves in and out within about a day. Wolf Creek leads with 29\", and a Winter Weather Advisory runs Wednesday through Thursday. Taos is forecast for 8 to 18 inches by the NWS from Tuesday night through Saturday night, and the weekend storm looks colder and wetter.",
-   "basis": "1bgxd3q"
+   "text": "A closed low tracks from Arizona toward the plains Wednesday night into Thursday, bringing heavy snow to the mountains and a chance of accumulating snow on the Palmer Divide. Wolf Creek leads at 26\" total, with its best day Saturday at 13\". A Winter Weather Advisory is in effect at Wolf Creek Wednesday through Thursday, and the NWS calls Taos 8 to 18 inches Tuesday night through Saturday night.",
+   "basis": "152w908"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Coastal B.C. stays wet and mild. Rain dominates the lower slopes through midweek, and the snow line sits well up the mountain. Cypress Mountain leads with 21\", with its biggest day Thursday at 10\" as a weather system moves through.",
+   "text": "Mostly rain at the coastal resorts, with the heaviest snow arriving as rain and cold air come and go through Thursday. Cypress leads at 21\" total, with its best day Thursday at 10\".",
    "basis": "14mh1fv"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings snow to the western mountains of Wyoming and Montana Tuesday night into Wednesday, mostly near Targhee Pass and the Tetons. Light snow and rain showers reach southern and central Wyoming. A second system arrives Friday into the weekend with more widespread precipitation. Grand Targhee leads with 13\" and Jackson Hole with 12\".",
-   "basis": "1psax18"
+   "text": "Snow returns to the western mountains late Tuesday, favoring the Tetons and Pitchstone Plateau. A stronger system arrives Friday into the weekend, with precipitation chances rising across the region. Jackson Hole leads at 14\" total.",
+   "basis": "wiu0ze"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 13\", 8\" of it Thursday. Sugar Bowl and Palisades follow."
+   "text": "Dry Wednesday, then a colder system brings snow above about 5,500 feet Thursday into Friday, with the bulk of precipitation falling Thursday. Kirkwood leads at 14\" total, with its biggest day Thursday at 9\".",
+   "basis": "14h8pw"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Light snow and mountain rain continue through Tuesday as a deep trough passes south. Wednesday is dry and mild before another storm brings travel impacts Thursday afternoon into Friday. Mammoth leads with 11\", including 6\" on Tuesday, and its winds may gust to 35 mph Thursday.",
-   "basis": "1ltzx9s"
+   "text": "A slow-moving low brings light snow through Tuesday, with the Sierra crest seeing the most. Dry and mild Wednesday, then another storm arrives Thursday afternoon into Friday, with gusty south winds. Mammoth leads at 12\" total, with its biggest day Tuesday at 6\".",
+   "basis": "19ltv3n"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain falls to fairly high snow levels around 1500 metres, with a mix of sun and cloud by Friday. Whitewater and RED Mountain both report 9\" so far in the period, with most of it on Tuesday. Revelstoke is at 9\".",
+   "text": "Rain at the lower elevations, with snow levels around 1,500 metres, keeps the snowfall modest. Whitewater leads at 9\" total, with its biggest day Tuesday at 8\".",
    "basis": "ecj8s1"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "The week stays mostly dry and mild. A quick system Friday night into Saturday brings rain, with some snow at the onset, and a larger system may follow early next week. Jay Peak leads with 9\", with 8\" expected Saturday, and the snow may mix with rain.",
+   "text": "A mostly dry, mild week, with only light showers Thursday night at the highest elevations. A quick system Friday night into Saturday brings rain and some early snow, then warms. Jay Peak leads at 9\" total, with its best day Saturday at 8\".",
    "basis": "1wa84kt"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light snow lingers Tuesday, then another weak system brings rain on the coast and mountain snow Wednesday night into Thursday. Snow levels sit near 3500 to 4000 feet. Mt. Baker leads with 10\", and Mt. Bachelor's 5\" comes Thursday.",
-   "basis": "uqsqv9"
+   "text": "Light mountain snow tapers through Wednesday as a weak front arrives. Rain and mountain snow return Wednesday night into Thursday, with snow levels around 3,500 to 4,000 feet. Mt. Baker leads at 10\" total, with its biggest day Tuesday at 5\".",
+   "basis": "vkj9q0"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-01T20:17:42.024Z"
+   "issuedAt": "2026-12-01T21:17:30.997Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -90,12 +91,12 @@
    "issuedAt": "2026-12-01T19:40:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-01T19:41:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-01T18:04:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-01T19:41:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -135,7 +136,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T21:14:26.857Z"
+   "issuedAt": "2026-12-01T21:17:35.565Z"
   }
  ],
  "api": {
