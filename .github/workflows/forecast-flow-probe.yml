@@ -1,0 +1,40 @@
+name: Forecast 700 hPa flow archive probe (no upload, no login)
+
+# Added 2026-11-30. PROBE ONLY: do public archives (ECMWF open data on AWS, GEFS, GFS, dynamical.org) hold past
+# FORECASTS of 700 hPa wind for winters 2024-25 and 2025-26? Prints only; nothing archived, no secrets. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "discover | decode | scan | dyn"
+        type: choice
+        default: discover
+        options: [discover, decode, scan, dyn]
+      cands:
+        description: "comma list: ecmwf,gefs,gfs,ncei,clouds"
+        type: string
+        default: "ecmwf,gefs,gfs,ncei,clouds"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev
+          pip install eccodes numpy icechunk "xarray" "zarr>=3" numcodecs pcodec fsspec aiohttp requests
+      - name: Probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/archive/forecast_flow_probe.py "${{ inputs.mode }}" --cands "${{ inputs.cands }}" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
