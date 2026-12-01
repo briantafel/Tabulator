@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-01T06:14:21.408Z",
+ "generatedAt": "2026-12-01T06:17:39.077Z",
  "forecastGeneratedAt": "2026-12-01T06:07:45.055Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-01T05:17:35.880Z",
+ "blendGeneratedAt": "2026-12-01T06:17:35.700Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-01T06:14:21.408Z",
+ "writtenAt": "2026-12-01T06:17:39.077Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-01",
@@ -13,66 +13,66 @@
   "days": 5,
   "toLabel": "Saturday Dec 5"
  },
- "overview": "An active, progressive pattern runs through the week: a Pacific system brushes Utah and the Desert Southwest midweek, then a stronger storm arrives across the West near Friday into the weekend. Southern Utah and the Sierra favor the most snow.",
+ "overview": "A storm track crosses the West this week, favoring the southern Rockies and the Sierra. Systems move in quick succession through the weekend, with a stronger storm for the Sierra late Thursday into Friday.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snow comes from a Pacific storm that tracks south of the Wasatch midweek, so the Wasatch gets only light amounts Tuesday and Wednesday. Snow levels run high. The sharper push is Friday and Saturday, when light snow is likely. Brighton leads with 32 inches over the window, with its biggest day Friday at 16 inches.",
-   "basis": "6q6591"
+   "text": "Most of the snow stays south. A storm tracks through Arizona and New Mexico Wednesday into Thursday, with snow levels high at 7,000 to 8,000 feet, so accumulations stay near the highest terrain. Brighton leads with 26 inches over the week, with its biggest day Friday at 13 inches. Alta and Solitude are close behind.",
+   "basis": "1de4bhx"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A parade of weak troughs crosses the region over about ten days, with the mountains taking the most impact. Snow showers are likely Wednesday, with a Winter Weather Advisory for Wednesday and Thursday. Wolf Creek leads at 24 inches, with 11 inches on Wednesday. Mild, breezy weather covers the plains through Wednesday.",
-   "basis": "1fc9al0"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "A weak Pacific storm brings rain and mountain snow Tuesday, with a dry stretch Wednesday and Thursday. The NWS calls the next storm stronger, arriving late Thursday or early Friday, with a high chance of a foot or more along the Sierra crest by Saturday morning. Sugar Bowl leads with 14 inches, with 8 inches on Thursday. Expect travel disruption as the weekend approaches.",
-   "basis": "1430twd"
+   "text": "A parade of weak storms crosses the region over the next ten days, hitting the mountains hardest. Wolf Creek leads at 21 inches, with Wednesday its biggest day at 10 inches. A Winter Weather Advisory covers Wednesday into Thursday. Taos gets 14 inches, with Saturday its best day at 6 inches.",
+   "basis": "2kuocb"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Dry and mild weather holds through Tuesday. A closed low tracking across Arizona brings snow to the southwest San Juans Wednesday and Thursday, with rain at lower elevations south of I-70. A Winter Weather Advisory covers the southwest San Juans. Telluride leads at 18 inches, with 9 inches on Wednesday.",
-   "basis": "1q3tptr"
+   "text": "Winds stay strong and the air stays mild through Tuesday. A storm from Wednesday morning into Thursday favors the mountains south of I-70, with snow levels high enough that lower valleys get rain. Telluride leads with 22 inches, including 10 inches Saturday. Aspen Highlands has 12 inches and Crested Butte 11.",
+   "basis": "q898zy"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Light snow and rain arrive Tuesday, then a brief dry spell runs from Wednesday morning through Thursday evening. A stronger storm arrives late Thursday or early Friday, with a high chance of at least a foot along the Sierra crest by Saturday morning. Mt. Rose leads at 16 inches, and Sugar Bowl and Kirkwood each have about 15.",
+   "basis": "52m9ax"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Light rain and mountain snow fall through Tuesday. A break arrives Wednesday and Thursday, then a stronger storm from late Thursday brings travel impacts into the weekend. The NWS says the storm will likely bring a foot or more along the Sierra crest. Mammoth leads with an NWS-forecast range of 20 inches for Tuesday through Friday night.",
-   "basis": "z1tn93"
+   "text": "The same storm sequence reaches the eastern side. Light snow runs through Tuesday, a brief break follows, and the next storm arrives late Thursday or early Friday with travel disruption possible into the weekend. Mammoth leads at 14 inches, with Tuesday its biggest day at 8 inches.",
+   "basis": "99rpbv"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A Pacific trough brings light snow to the western mountains Tuesday, with the Tetons and Wind Rivers favored. Mild weather returns Wednesday and Thursday before the next system arrives Friday and runs into the weekend. Grand Targhee leads with 13 inches, with 5 inches on Saturday.",
-   "basis": "1mfmczl"
+   "text": "Snow falls west of the Divide, favoring the Tetons, Wind Rivers and Salt River ranges. Dry, mild weather holds through Thursday, then a system moves in from the west Friday into the weekend. Grand Targhee leads at 14 inches, with Saturday its best day at 6 inches. Jackson Hole has 11.",
+   "basis": "1p8ddja"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates on the coast Tuesday and Wednesday, with snow mixing in at higher elevations later in the week. Cypress Mountain leads with 13 inches, with 8 inches on Thursday, although the forecast is mostly rain for that day.",
-   "basis": "catlpy"
+   "text": "Rain dominates the coast this week, with snow only at higher elevations. Cypress Mountain leads at 14 inches, with Thursday its best day at 9 inches. Whistler, at 8 inches, gets periods of snow or rain Wednesday night.",
+   "basis": "7tyyk0"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain and snow mix on Tuesday, with a snow level near 1500 metres. Flurries and showers continue on Thursday and Friday. Whitewater leads with 10 inches, all of it on Tuesday.",
-   "basis": "3pptq7"
+   "text": "Rain and snow alternate in the Kootenays, with a snow level near 1,500 metres Tuesday. Whitewater leads at 10 inches, all of it Tuesday. Revelstoke has 8 and RED Mountain 7, with flurries and rain showers returning late in the week.",
+   "basis": "1ybe9ni"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low brings showers and wind Tuesday, with a brief dry spell Wednesday. Another system arrives Thursday, with snow levels around 3500 to 4000 feet. The weekend should be mostly dry. Mt. Baker leads with 7 inches, with 6 inches on Tuesday.",
-   "basis": "pjhwsw"
+   "text": "Unsettled rain and mountain snow continue through Tuesday, then a brief drying trend Wednesday. Another system arrives Wednesday night into Thursday but splits as it reaches land, so it brings little snow. Mt. Baker leads at 7 inches, and Mt. Bachelor gets 6, mostly Thursday.",
+   "basis": "qnkj68"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers and mixed precipitation run through midweek, with a mix of sun and cloud by the weekend. Sun Peaks leads with 6 inches, with 3 inches on Tuesday.",
+   "text": "Showers and a few flurries mark the week, with the most active stretch Wednesday night into Friday. Sun Peaks leads at 6 inches, with Tuesday its biggest day at 3 inches. SilverStar has 5 and Big White 3.",
    "basis": "1y3myjt"
   }
  ],
@@ -80,7 +80,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-01T05:17:35.880Z"
+   "issuedAt": "2026-12-01T06:17:35.700Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -99,16 +99,16 @@
    "issuedAt": "2026-12-01T05:09:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-11-30T20:50:00+00:00"
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-01T05:37:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-11-30T22:09:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-01T05:37:00+00:00"
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-11-30T20:50:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -128,7 +128,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T06:14:21.408Z"
+   "issuedAt": "2026-12-01T06:17:39.077Z"
   }
  ],
  "api": {
