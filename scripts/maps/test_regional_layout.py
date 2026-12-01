@@ -16,7 +16,11 @@ pts = [(res[i]["nws"][0], res[i]["nws"][1], res[i]["name"]) for i in ids]
 tot = dict(zip(ids, [18, 19, 20, 20, 16, 16, 16]))
 fbox, side_m = RM.frame_for_points([(a, b) for a, b, _ in pts])
 PX = 3072
-assert 95_000 < side_m < 105_000, side_m                    # 88.5 km of resorts + 2 x 6 km
+assert 105_000 < side_m < 112_000, side_m                   # 88.5 km of resorts + 2 x 10 km
+for (la, lo, _n) in pts:   # every resort at least 10 km inside the frame on all four sides
+    k_ = math.cos(math.radians(la))
+    for d_ in ((la - fbox[1]) * 111320.0, (fbox[3] - la) * 111320.0, (lo - fbox[0]) * 111320.0 * k_, (fbox[2] - lo) * 111320.0 * k_):
+        assert d_ >= 9_900, d_
 assert RM.SIZES["chip"] == 54 and RM.SIZES["contour"] == 40, "label sizes are settled: they must not shrink"
 
 

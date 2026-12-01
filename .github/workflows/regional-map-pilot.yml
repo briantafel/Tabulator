@@ -51,7 +51,8 @@ jobs:
           pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
       - name: Tests (eligibility rule, anchoring, synthetic render)
         run: |
-          node --test test/regional-maps.test.js
+          node --test test/regional-maps.test.js test/regional-live.test.js
+          python3 scripts/maps/regional_live.py selftest /tmp/rlive
           python3 scripts/maps/test_regional_anchor.py
           python3 scripts/maps/regional_map.py selftest /tmp/selftest
           python3 scripts/maps/test_regional_map.py
@@ -64,7 +65,7 @@ jobs:
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
       - name: Frame key, the relief depends on the region's resort points
         id: frame
-        run: echo "h=$(python3 -c "import json,hashlib;f=json.load(open('out/facts.json'));print(hashlib.sha256(json.dumps(sorted((r['id'],r['lat'],r['lon']) for r in f['resorts'])).encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
+        run: echo "h=$(python3 -c "import json,hashlib;f=json.load(open('out/facts.json'));import re;m=re.search(r'FRAME_MARGIN_KM = ([0-9.]+)',open('scripts/maps/regional_map.py').read()).group(1);print(hashlib.sha256((m+json.dumps(sorted((r['id'],r['lat'],r['lon']) for r in f['resorts']))).encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
       - name: Cache terrain and relief (they do not depend on the forecast)
         id: cache
         uses: actions/cache@v4
@@ -92,6 +93,8 @@ jobs:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
         run: python3 scripts/maps/regional_map.py all out --region "$REGION" --facts out/facts.json --px "$PX"
+      - name: App parity, every day (JS field vs the Python twin on the real bytes)
+        run: node scripts/maps/regional_parity.mjs out/app
       - name: Animation, running total per day (GIF and MP4)
         env:
           DEM_CACHE: cache
@@ -115,6 +118,8 @@ jobs:
             out/README.md
             out/FAILED.txt
             out/animation/**
+            out/app/**
+            !out/app/regional-twin-*
             !out/*-heightmap16.png
           retention-days: 14
       - name: Publish to the regional-maps branch
@@ -124,9 +129,16 @@ jobs:
           mkdir pub
           for f in out/*.png out/*.svg out/*.json out/README.md out/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/; done
           rm -f pub/*-heightmap16.png
+          # keep the 6 km-margin wide render (archive-wide-6km) and the earlier Cottonwoods-frame render for comparison
           # keep the earlier Cottonwoods-frame render for comparison: once, from the branch as it stood before the first wide-frame run
           if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
             git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
+            if [ -d prev/archive-wide-6km ]; then cp -r prev/archive-wide-6km pub/
+            elif [ -f prev/wasatch.json ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('prev/wasatch.json')).get('frame_margin_km')==6 else 1)"; then
+              mkdir pub/archive-wide-6km
+              cp -r prev/. pub/archive-wide-6km/ && rm -rf pub/archive-wide-6km/.git pub/archive-wide-6km/app pub/archive-wide-6km/archive-cottonwoods-frame
+              echo "archived the 6 km-margin wide render"
+            fi
             if [ -d prev/archive-cottonwoods-frame ]; then cp -r prev/archive-cottonwoods-frame pub/
             elif [ -f prev/wasatch-cottonwoods.png ]; then
               mkdir pub/archive-cottonwoods-frame
@@ -134,6 +146,7 @@ jobs:
               echo "archived the Cottonwoods-frame render"
             fi
           fi
+          [ -d out/app ] && { mkdir pub/app; cp -r out/app/. pub/app/; rm -f pub/app/regional-twin-*; }
           [ -d out/animation ] && { mkdir pub/animation; cp -r out/animation/. pub/animation/; rm -rf pub/animation/work; }
           cd pub
           git init -q -b regional-maps

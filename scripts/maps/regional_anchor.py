@@ -25,6 +25,8 @@ A_RANGE = (0.5, 2.0)    # allowed per-resort scale from the exact solve
 WEIGHT_POWER = 3.0      # Shepard exponent: sharper than 2 so a neighbour 2 km away does not wash out a resort
 TOL_IN = 0.02           # the solved field at a chip pixel must be within this of the blend total
 ZERO_CHIP_MAX_IN = 1.0
+CAP_NEAR_M = 25_000.0   # within this of the nearest chip the field is the anchored blend of resorts
+CAP_FADE_M = 10_000.0   # then it fades over this much to NBM's own terrain-adjusted field (no anchoring)
 EPS_M = 1.0             # metres, floor on the distance so a pixel on a chip does not divide by zero
 
 
@@ -97,3 +99,25 @@ def snap_to_height(H_m, ij0, z_m, px_m, radius_m=2000.0, dist_weight=0.02):
     cost = np.where(d <= radius_m, cost, np.inf)
     k = np.unravel_index(int(np.argmin(cost)), cost.shape)
     return int(ii[k]), int(jj[k]), float(sub[k]), float(d[k])
+
+
+def cap_weight(d_m, near_m=CAP_NEAR_M, fade_m=CAP_FADE_M):
+    """Weight of the anchored field at distance d_m from the NEAREST chip: 1 up to near_m, then a smoothstep down to 0 at
+    near_m + fade_m. Far interior terrain is then NBM's own terrain-adjusted field, not a distance-weighted mix of resorts
+    that are 40+ km away (2026-12-01: the blend across ~80 km has no support). The chips are at d = 0, so they stay exact."""
+    t = np.clip((np.asarray(d_m, float) - near_m) / fade_m, 0.0, 1.0)
+    return 1.0 - t * t * (3.0 - 2.0 * t)
+
+
+def distance_to_chips_m(shape, chip_ij, px_m):
+    from scipy.ndimage import distance_transform_edt
+    m = np.ones(shape, bool)
+    for i, j in chip_ij:
+        m[i, j] = False
+    return distance_transform_edt(m) * px_m
+
+
+def apply_cap(F, N, d_m):
+    """c * anchored + (1 - c) * NBM's field N, c = cap_weight(distance to the nearest chip). Returns (field, c)."""
+    c = cap_weight(d_m)
+    return c * F + (1.0 - c) * N, c

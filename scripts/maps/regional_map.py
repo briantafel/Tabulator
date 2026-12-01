@@ -77,7 +77,7 @@ def utcnow():
 
 
 # ---------------------------------------------------------------- geometry
-FRAME_MARGIN_KM = 6.0           # frame = the resorts' bounding box (longer side) + this on every side, square, centred
+FRAME_MARGIN_KM = 10.0          # frame = the resorts' bounding box (longer side) + this on every side, square, centred (6 km hugged the edge: Brian 2026-12-01)
 
 
 def frame_for_points(points, margin_km=FRAME_MARGIN_KM):
@@ -261,6 +261,8 @@ def nbm_pattern(A, tz, start, end, wide, W_PX_):
     if "terrain_adjusted" in info:
         info["caption"] = CAPTION_FLAT
     sample = tp._sampler(fine_w, grad_w, dem_w, wide)
+    LAST_NBM_CTX.clear()
+    LAST_NBM_CTX.update(cycle=run, lat=lat, lon=lon, blocks=blocks, to_in=to_in, dem_w=dem_w, wide=wide)
     log(f"NBM {run:%Y-%m-%d %HZ} ({age_h:.1f} h old), {len(blocks)} blocks over the window; box max {float(tin.max()):.1f} in")
     return sample, {"nbm_cycle": run.isoformat(), "nbm_age_h": round(age_h, 1), "blocks": [b[0] for b in blocks],
                     "nbm_box_max_in": round(float(tin.max()), 2), "caption": info["caption"],
@@ -269,6 +271,7 @@ def nbm_pattern(A, tz, start, end, wide, W_PX_):
 
 # ---------------------------------------------------------------- the anchored field (pure given its inputs)
 LAST_BLEND_DIAG = {}
+LAST_NBM_CTX = {}                # the run's NBM inputs, kept for the app dataset (regional_live.export_real)
 
 
 def blend_diag(Fs, W_, a, F):
@@ -323,6 +326,19 @@ def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m, check_range=
     F, a, res = RA.anchored_field(Fs, W_, totals, chip_ij, check_range=check_range)
     LAST_BLEND_DIAG.clear()
     LAST_BLEND_DIAG.update(blend_diag(Fs, W_, a, F))
+    # beyond ~25 km from the nearest chip, fade over 10 km to NBM's own terrain-adjusted field (no anchoring)
+    d_m = RA.distance_to_chips_m(F.shape, chip_ij, px_m)
+    F_anch = F
+    F, cw = RA.apply_cap(F_anch, N, d_m)
+    band = (cw < 1) & (cw > 0)
+    cold = (cw < 1)
+    LAST_BLEND_DIAG["cap"] = {"near_km": RA.CAP_NEAR_M / 1000, "fade_km": RA.CAP_FADE_M / 1000,
+                              "share_of_frame_faded_or_unanchored": round(float(cold.mean()), 3),
+                              "share_fully_unanchored": round(float((cw == 0).mean()), 3),
+                              "fade_band_mean_abs_diff_in": round(float(np.abs(F_anch - N)[band].mean()), 3) if band.any() else 0.0,
+                              "fade_band_max_abs_diff_in": round(float(np.abs(F_anch - N)[band].max()), 3) if band.any() else 0.0,
+                              "unanchored_mean_abs_diff_in": round(float(np.abs(F_anch - N)[cw == 0].mean()), 3) if (cw == 0).any() else 0.0,
+                              "max_abs_change_in": round(float(np.abs(F - F_anch).max()), 3)}
     if not np.isfinite(F).all():
         raise SystemExit("anchored field has missing values")
     return F, N, chip_ij, snaps, prof_rec, a, res
@@ -614,6 +630,10 @@ def stage_snow(region, out, facts, relief, px):
     dem_f = dem_at(dem, lon0, lat1, res, s_lat, s_lon)
     px_m = side_m / sn
     F, N, chip_ij, snaps, prof_rec, a, residual = build_field(A, rec, bl, slr, sample, dem_f, fbox, max(1.0, 60.0 / px_m), px_m)
+    import regional_live as RL                      # the app's dataset (grids + index) and its twin, checked against this static field
+    app_rep = RL.export_real(out, region, facts, rec, bl, slr, A, fbox, side_m, lambda la, lo: dem_at(dem, lon0, lat1, res, la, lo),
+                             LAST_NBM_CTX, F, out / f"{region}-relief.png", px, nbm, tz)
+    LAST_BLEND_DIAG["app"] = {k: app_rep[k] for k in ("sizes", "final_vs_static") if k in app_rep}
     return finish(out, region, facts, relief, rec, outside, F, N, chip_ij, snaps, prof_rec, a, residual, fbox, side_m,
                   nbm, dem_info, px, time.time() - t0, blend_age_h)
 
@@ -791,6 +811,8 @@ def main():
         (out / "FAILED.txt").write_text(f"{type(e).__name__}: {e}\n\n{traceback.format_exc()}")
         for stale in (f"{a.region}.png", f"{a.region}-1024.png", f"{a.region}.svg", f"{a.region}-vectors.svg"):
             (out / stale).unlink(missing_ok=True)       # never leave a picture next to a failure
+        import shutil
+        shutil.rmtree(out / "app", ignore_errors=True)
         print(f"FAILED: {e}", file=sys.stderr)
         sys.exit(1)
 

@@ -66,4 +66,15 @@ i, j, z, d = R.snap_to_height(H, (60, 60), float(H[60, 70]), px_m, radius_m=1500
 assert d <= 1500 and abs(z - H[60, 70]) <= abs(H[60, 60] - H[60, 70]) + 1e-6
 i2, j2, z2, d2 = R.snap_to_height(H, (60, 60), 99999.0, px_m, radius_m=500)
 assert d2 <= 500, "never leaves the radius, whatever the target height"
+
+# distance cap: anchored near the chips, NBM's own field far away, smooth between, chips stay exact
+d = R.distance_to_chips_m(F.shape, chips, px_m)
+c = R.cap_weight(d)
+assert np.all(c[d <= R.CAP_NEAR_M] == 1.0) and np.all(c[d >= R.CAP_NEAR_M + R.CAP_FADE_M] == 0.0)
+assert np.all(np.diff(R.cap_weight(np.linspace(0, 60000, 500))) <= 1e-12), "monotone"
+Fc, cw = R.apply_cap(F, N, d)
+for k, (i, j) in enumerate(chips):
+    assert abs(Fc[i, j] - totals[k]) < 1e-9, "the cap must not move a chip"
+assert np.allclose(Fc[cw == 0], N[cw == 0]) and np.allclose(Fc[cw == 1], F[cw == 1])
+print("cap: share unanchored", round(float((cw == 0).mean()), 3))
 print("ok")
