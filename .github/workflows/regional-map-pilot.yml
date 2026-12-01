@@ -44,27 +44,32 @@ jobs:
         with: {node-version: "22"}
       - name: Install
         run: |
-          sudo apt-get install -y -q fonts-inter >/dev/null || true
+          sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null || true
           pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
       - name: Tests (eligibility rule, anchoring, synthetic render)
         run: |
           node --test test/regional-maps.test.js
           python3 scripts/maps/test_regional_anchor.py
           python3 scripts/maps/regional_map.py selftest /tmp/selftest
+          python3 scripts/maps/test_regional_map.py
+          python3 scripts/maps/test_regional_anim.py
       - name: Facts (the read-out's numbers, blend only)
         run: |
           mkdir -p out
           flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
       - name: Cache terrain and relief (they do not depend on the forecast)
+        id: cache
         uses: actions/cache@v4
         with:
           path: cache
-          key: regional-${{ env.REGION }}-${{ env.PX }}-${{ hashFiles('scripts/maps/regional_map.py', 'scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
+          # Only what changes the relief is in the key; the relief's own fingerprint (terrain + frame + recipe) is checked again at use.
+          key: regional-${{ env.REGION }}-${{ env.PX }}-${{ hashFiles('scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
+          restore-keys: regional-${{ env.REGION }}-${{ env.PX }}-
       - name: Blender (only when the relief is not cached)
         run: |
           mkdir -p cache
-          if [ -f "cache/$REGION-relief-cache.png" ]; then echo "relief cached: Blender not needed"; exit 0; fi
+          if [ "${{ steps.cache.outputs.cache-hit }}" = "true" ] && [ -f "cache/$REGION-relief-cache.png" ]; then echo "relief cached: Blender not needed"; exit 0; fi
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
           f=Blender4.2/blender-4.2.3-linux-x64.tar.xz
@@ -80,10 +85,16 @@ jobs:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
         run: python3 scripts/maps/regional_map.py all out --region "$REGION" --facts out/facts.json --px "$PX"
+      - name: Animation (running total per day: GIF + MP4)
+        env:
+          DEM_CACHE: cache
+          RELIEF_CACHE: cache
+        run: python3 scripts/maps/regional_anim.py out/animation --region "$REGION" --facts out/facts.json --relief "out/$REGION-relief.png" --px "$PX"
       - name: Summary
         if: always()
         run: |
           [ -f out/README.md ] && cat out/README.md >> "$GITHUB_STEP_SUMMARY"
+          [ -f out/animation/README-animation.md ] && cat out/animation/README-animation.md >> "$GITHUB_STEP_SUMMARY"
           [ -f out/FAILED.txt ] && { echo '### FAILED'; echo '```'; head -c 3000 out/FAILED.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit 0
       - uses: actions/upload-artifact@v4
@@ -96,6 +107,7 @@ jobs:
             out/*.json
             out/README.md
             out/FAILED.txt
+            out/animation/**
             !out/*-heightmap16.png
           retention-days: 14
       - name: Publish to the regional-maps branch
@@ -105,6 +117,7 @@ jobs:
           mkdir pub
           for f in out/*.png out/*.svg out/*.json out/README.md out/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/; done
           rm -f pub/*-heightmap16.png
+          [ -d out/animation ] && { mkdir pub/animation; cp -r out/animation/. pub/animation/; rm -rf pub/animation/work; }
           cd pub
           git init -q -b regional-maps
           git config user.name "github-actions[bot]"

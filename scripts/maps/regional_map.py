@@ -222,7 +222,7 @@ def nbm_pattern(A, tz, start, end, wide, W_PX_):
 
 
 # ---------------------------------------------------------------- the anchored field (pure given its inputs)
-def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m):
+def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m, check_range=True):
     sn_h, sn_w = dem_f.shape
     s_lat = fbox[3] - (np.arange(sn_h) + 0.5) * (fbox[3] - fbox[1]) / sn_h
     s_lon = fbox[0] + (np.arange(sn_w) + 0.5) * (fbox[2] - fbox[0]) / sn_w
@@ -251,7 +251,7 @@ def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m):
     Y, X = np.mgrid[0:sn_h, 0:sn_w] * px_m
     W_ = RA.shepard_weights([(j * px_m, i * px_m) for i, j in chip_ij], X, Y)
     totals = np.array([r["total_in"] for r in rec])
-    F, a, res = RA.anchored_field(Fs, W_, totals, chip_ij)
+    F, a, res = RA.anchored_field(Fs, W_, totals, chip_ij, check_range=check_range)
     if not np.isfinite(F).all():
         raise SystemExit("anchored field has missing values")
     return F, N, chip_ij, snaps, prof_rec, a, res
@@ -332,8 +332,10 @@ def place_chips(chips_px, px, fs):
     return out, boxes
 
 
-def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info, extra, px, selftest=False):
-    """relief (px, px, 3) + the anchored field F -> PNG, layered SVG, vectors SVG. Returns the drawn chips."""
+def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info, extra, px, selftest=False,
+            svg=True, window_text=None, day=None):
+    """relief (px, px, 3) + the anchored field F -> layered SVG, vectors SVG (svg=True). Returns (drawn chips, final PIL image);
+    the caller saves the picture. window_text / day: the animation's per-frame caption and day label ((big, small) text)."""
     import cairosvg
     sn = F.shape[0]
     sc = px / sn
@@ -403,7 +405,7 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
     d0, d1 = facts["window"]["from"], facts["window"]["to"]
     cy = ly + s(SIZES["legend"]) * 1.35
     cap_lines = [(snow_info["caption"], SIZES["caption"], 700, 0.95),
-                 (f'Snow over {fmt_window(d0, d1)}  ·  NBM {fmt_cycle(snow_info["nbm_cycle"])}  ·  Tabulator blend {fmt_cycle(facts["issued"]["blendFetchedAt"])}', SIZES["note"], 500, 0.85),
+                 (f'{window_text or "Snow over " + fmt_window(d0, d1)}  ·  NBM {fmt_cycle(snow_info["nbm_cycle"])}  ·  Tabulator blend {fmt_cycle(facts["issued"]["blendFetchedAt"])}', SIZES["note"], 500, 0.85),
                  ("Visual pilot. The terrain downscale is NOT yet scored against SNOTEL.", SIZES["note"], 500, 0.85)]
     if selftest:
         cap_lines.append(("SELFTEST: synthetic terrain and numbers, not a forecast", SIZES["note"], 700, 1.0))
@@ -411,21 +413,26 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
         leg += halo(x0, cy, text, f'font-size="{s(size):.1f}" font-weight="{wt}" fill="{INK}" dominant-baseline="middle"', s(7))
         cy += s(size) * 1.35
     over += layer("legend and caption", leg)
+    if day:
+        dl = []
+        dl += halo(s(60), s(130), day[0], f'font-size="{s(120):.1f}" font-weight="700" fill="{INK}" dominant-baseline="auto"', s(12))
+        for n_, t_ in enumerate(day[1:]):
+            dl += halo(s(64), s(130) + s(56) * (n_ + 1), t_, f'font-size="{s(40):.1f}" font-weight="600" fill="{INK}" dominant-baseline="auto"', s(8))
+        over += layer("day label", dl)
 
     rbuf = io.BytesIO(); Image.fromarray(relief).save(rbuf, "PNG", optimize=True)
     b64 = base64.b64encode(rbuf.getvalue()).decode()
     img_layer = layer("relief (raster)", [f'<image width="{px}" height="{px}" xlink:href="data:image/png;base64,{b64}"/>'])
-    (out / f"{region}.svg").write_text("\n".join([head] + img_layer + fill_layer + over + ["</svg>"]))
-    (out / f"{region}-vectors.svg").write_text("\n".join([head] + fill_layer + over + ["</svg>"]))
+    if svg:
+        (out / f"{region}.svg").write_text("\n".join([head] + img_layer + fill_layer + over + ["</svg>"]))
+        (out / f"{region}-vectors.svg").write_text("\n".join([head] + fill_layer + over + ["</svg>"]))
     fpng = cairosvg.svg2png(bytestring="\n".join([head] + fill_layer + ["</svg>"]).encode(), output_width=px, output_height=px)
     Fa = np.asarray(Image.open(io.BytesIO(fpng)).convert("RGBA")).astype("float32") / 255.0
     kk = 0.85 * Fa[..., 3:4]
     comp = (relief.astype("float32") / 255.0 * (1 - kk + kk * Fa[..., :3]) * 255).clip(0, 255).astype("uint8")
     vpng = cairosvg.svg2png(bytestring="\n".join([head] + over + ["</svg>"]).encode(), output_width=px, output_height=px)
     final = Image.alpha_composite(Image.fromarray(comp).convert("RGBA"), Image.open(io.BytesIO(vpng)).convert("RGBA")).convert("RGB")
-    final.save(out / f"{region}.png", optimize=True)
-    final.resize((1024, 1024), Image.LANCZOS).save(out / f"{region}-1024.png")
-    return drawn
+    return drawn, final
 
 
 def fmt_cycle(iso):
@@ -466,7 +473,9 @@ def stage_snow(region, out, facts, relief, px):
 
 def finish(out, region, facts, relief, rec, outside, F, N, chip_ij, snaps, prof_rec, a, residual, fbox, side_m, nbm, dem_info, px, secs, blend_age_h, selftest=False):
     log(f"field {F.min():.1f}-{F.max():.1f} in; NBM pattern field {N.min():.1f}-{N.max():.1f} in; scales a={np.round(a, 2).tolist()}")
-    drawn = compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, nbm, {}, px, selftest)
+    drawn, final = compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, nbm, {}, px, selftest)
+    final.save(out / f"{region}.png", optimize=True)
+    final.resize((1024, 1024), Image.LANCZOS).save(out / f"{region}-1024.png")
     # ---- verification, from the numbers actually drawn
     chip_rows = []
     for i, r in enumerate(rec):

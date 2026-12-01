@@ -58,9 +58,10 @@ def solve_scales(A_matrix, totals):
     return a
 
 
-def anchored_field(Fs, weights, totals, chip_ij):
+def anchored_field(Fs, weights, totals, chip_ij, check_range=True):
     """Fs (n, h, w) local fields, weights (n, h, w), totals (n,) blend totals in inches, chip_ij [(row, col)] pixel of each
-    chip. Returns (F, a, residual) with F the region's field and residual[i] = F[chip i] - totals[i] (inches)."""
+    chip. check_range=False skips the A_RANGE test (the animation's first days, when every total is under the colour scale's
+    first step and nothing is coloured); the exact solve and the tolerance checks always run. Returns (F, a, residual) with F the region's field and residual[i] = F[chip i] - totals[i] (inches)."""
     Fs, weights = np.asarray(Fs, float), np.asarray(weights, float)
     if not (np.isfinite(Fs).all() and np.isfinite(weights).all()):
         raise RegionalAnchorError("regional anchor: a local field has missing values; refusing (missing is not zero)")
@@ -69,7 +70,7 @@ def anchored_field(Fs, weights, totals, chip_ij):
     A = np.array([[wF[j][chip_ij[i]] for j in range(n)] for i in range(n)])   # A[i, j] = w_j(chip i) F_j(chip i)
     a = solve_scales(A, totals)
     live = np.asarray(totals) > 1e-9
-    if live.any() and (a[live].min() < A_RANGE[0] or a[live].max() > A_RANGE[1]):
+    if check_range and live.any() and (a[live].min() < A_RANGE[0] or a[live].max() > A_RANGE[1]):
         raise RegionalAnchorError(f"regional anchor: per-resort scale {np.round(a, 2).tolist()} outside {A_RANGE}: the blend and "
                                   "NBM's pattern disagree too much here to draw one anchored map")
     F = np.tensordot(a, wF, axes=1)
