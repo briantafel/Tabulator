@@ -517,7 +517,8 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
     for (label, x, y, tx, ty, anc, box, leader), (_, _, _, r) in zip(placed, chips_px):
         moved = math.hypot(tx - x, ty - y)
         if leader:
-            chip_body.append(f'<path d="M{x:.1f},{y:.1f} L{tx:.1f},{ty:.1f}" stroke="{INK}" stroke-width="{s(1.6):.1f}" fill="none"/>')
+            chip_body.append(f'<path d="M{x:.1f},{y:.1f} L{tx:.1f},{ty:.1f}" stroke="#ffffff" stroke-width="{s(6.4):.1f}" stroke-linecap="round" fill="none"/>')
+            chip_body.append(f'<path d="M{x:.1f},{y:.1f} L{tx:.1f},{ty:.1f}" stroke="{INK}" stroke-width="{s(3.2):.1f}" stroke-linecap="round" fill="none"/>')
             n_ = max(2, int(moved / 20))
             taken_extra += [(x + (tx - x) * q / n_ - 8, y + (ty - y) * q / n_ - 8, x + (tx - x) * q / n_ + 8, y + (ty - y) * q / n_ + 8) for q in range(n_ + 1)]
         chip_body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s(SIZES["marker"]):.1f}" fill="#ffffff" stroke="{INK}" stroke-width="{s(3):.1f}"/>')
