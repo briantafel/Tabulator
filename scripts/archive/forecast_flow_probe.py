@@ -24,6 +24,7 @@ import numpy as np
 DATES = ["20241115", "20250201", "20251215", "20260301"]
 POINTS = {"alta": (40.588, -111.638), "crested-butte": (38.899, -106.965), "whistler": (50.115, -122.948)}
 problems: list[str] = []
+T0 = time.time()
 
 
 def say(m: str = "") -> None:
@@ -35,7 +36,7 @@ def problem(m: str) -> None:
     say(f"  !! {m}")
 
 
-def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False, tries: int = 6, timeout: int = 90) -> bytes | dict:
+def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False, tries: int = 4, timeout: int = 30) -> bytes | dict:
     last = None
     for i in range(tries):
         try:
@@ -52,7 +53,7 @@ def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False,
             last = e
         except Exception as e:  # noqa: BLE001
             last = e
-        time.sleep(4 * (i + 1) ** 2)   # S3 answers 503 SlowDown when hit hard: back off 4, 16, 36 ... s
+        time.sleep(3 * (i + 1) ** 2)   # S3 answers 503 SlowDown when hit hard: back off 3, 12, 27 s
     raise RuntimeError(f"{url}: {last}")
 
 
@@ -167,9 +168,14 @@ def ecmwf_aws(mode: str) -> None:
 def ecmwf_decode(bucket_host: str, label: str, dates: list[str], cycles=("00",)) -> dict:
     """For one date/cycle: find oper and enfo control files, read index, byte-range u/v/t/gh at 700 for steps 24 and 168."""
     summary = {}
+    import os
+    streams = [x for x in (("oper", "fc", None), ("enfo", "ef", ("cf",))) if x[0] in os.environ.get("STREAMS", "oper,enfo").split(",")]
     for d in dates:
         for cc in cycles:
-            for stream, ftype, types in (("oper", "fc", None), ("enfo", "ef", ("cf",))):
+            for stream, ftype, types in streams:
+                if time.time() - T0 > 1500:
+                    problem("time budget (25 min) used up; stopping early")
+                    return summary
                 # layouts: ifs/0p25 (2025+), ifs/0p4-beta (earlier), aifs ignored
                 found = False
                 for res in ("0p25", "0p4-beta"):
@@ -183,7 +189,7 @@ def ecmwf_decode(bucket_host: str, label: str, dates: list[str], cycles=("00",))
                         continue
                     found = True
                     steps = sorted({int(m.group(1)) for k, _ in keys if (m := re.search(r"-(\d+)h-", k)) and k.endswith(".grib2")})
-                    say(f"\n  [{label}] {pre}: {len(keys)} files; steps {steps[:4]}..{steps[-3:]} (n={len(steps)}); sample {keys[0][0].split('/')[-1]} {keys[0][1]} B; total {sum(s for _, s in keys)/1e9:.2f} GB")
+                    say(f"\n  [{label}] t+{time.time()-T0:.0f}s {pre}: {len(keys)} files; steps {steps[:4]}..{steps[-3:]} (n={len(steps)}); sample {keys[0][0].split('/')[-1]} {keys[0][1]} B; total {sum(s for _, s in keys)/1e9:.2f} GB")
                     tot = {}
                     for st in (24, 168):
                         kk = [k for k, _ in keys if re.search(rf"-{st}h-{stream}-{ftype}\.grib2$", k)]
@@ -245,7 +251,7 @@ def idx_candidate(label: str, bucket_host: str, prefix: str, fname_re: str, date
         except Exception as e:  # noqa: BLE001
             say(f"  [{label}] {pre}: list failed {e}")
             continue
-        say(f"\n  [{label}] {pre}: {len(subs)} subdirs {subs[:8]}, {len(keys)} files")
+        say(f"\n  [{label}] t+{time.time()-T0:.0f}s {pre}: {len(subs)} subdirs {subs[:8]}, {len(keys)} files")
         files = [k for k, _ in keys if re.search(fname_re, k) and not k.endswith(idx_suffix)]
         steps = sorted({int(m.group(1)) for k in files if (m := re.search(r"f(\d{3})$", k))})
         say(f"    matching files {len(files)}; forecast hours {steps[:3]}..{steps[-3:]} (n={len(steps)}); example {files[:1]}")
@@ -428,6 +434,7 @@ def main() -> int:
     elif mode == "decode":
         H = "https://ecmwf-forecasts.s3.amazonaws.com"
         ecmwf_decode(H, "ecmwf-aws", DATES, ("00", "12"))
+    elif mode == "era5":
         era5_compare(["20241116T00", "20241122T00", "20250202T00", "20250208T00", "20251216T00", "20251222T00", "20260302T00", "20260308T00"])
     elif mode == "dyn":
         dyn()
