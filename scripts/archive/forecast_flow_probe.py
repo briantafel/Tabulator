@@ -35,7 +35,7 @@ def problem(m: str) -> None:
     say(f"  !! {m}")
 
 
-def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False, tries: int = 3, timeout: int = 60) -> bytes | dict:
+def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False, tries: int = 6, timeout: int = 90) -> bytes | dict:
     last = None
     for i in range(tries):
         try:
@@ -52,7 +52,7 @@ def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False,
             last = e
         except Exception as e:  # noqa: BLE001
             last = e
-        time.sleep(2 * (i + 1))
+        time.sleep(4 * (i + 1) ** 2)   # S3 answers 503 SlowDown when hit hard: back off 4, 16, 36 ... s
     raise RuntimeError(f"{url}: {last}")
 
 
@@ -202,8 +202,12 @@ def ecmwf_decode(bucket_host: str, label: str, dates: list[str], cycles=("00",))
                         nbytes = sum(l for _, l, _ in sel)
                         say(f"    700 hPa u/v/t/gh messages: {len(sel)}, {nbytes} bytes ({nbytes/1e6:.2f} MB); whole file {dict(get(f'{bucket_host}/{kk[0]}', head=True)).get('Content-Length')} B")
                         blob = b""
-                        for off, ln, r in sel:
-                            blob += get(f"{bucket_host}/{kk[0]}", rng=(off, off + ln - 1))
+                        try:
+                            for off, ln, r in sel:
+                                blob += get(f"{bucket_host}/{kk[0]}", rng=(off, off + ln - 1))
+                        except Exception as e:  # noqa: BLE001
+                            problem(f"{label} {kk[0]}: byte-range read failed: {e}")
+                            continue
                         try:
                             show_rows(decode_points(blob, f"{label}/{stream}/{d}/{cc}z"))
                         except Exception as e:  # noqa: BLE001
