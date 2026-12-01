@@ -383,6 +383,35 @@ def ecmwf_direct(host: str, label: str, dates: list[str], cycles: tuple[str, ...
                     problem(f"{label} decode: {type(e).__name__}: {e}")
 
 
+def gaps() -> None:
+    """HEAD the .index/.idx of the +24 h and +168 h file for every cycle 00/12 on every day 2024-11-01..2026-04-30."""
+    days = [(np.datetime64("2024-11-01") + np.timedelta64(i, "D")).astype(str).replace("-", "") for i in range(546)]
+    srcs = {
+        "ecmwf-gcs-oper": lambda d, c, st: f"https://storage.googleapis.com/ecmwf-open-data/{d}/{c}z/ifs/0p25/oper/{d}{c}0000-{st}h-oper-fc.index",
+        "gfs-aws-0p25": lambda d, c, st: f"https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{d}/{c}/atmos/gfs.t{c}z.pgrb2.0p25.f{st:03d}.idx",
+        "gefs-aws-ctl-0p5": lambda d, c, st: f"https://noaa-gefs-pds.s3.amazonaws.com/gefs.{d}/{c}/atmos/pgrb2ap5/gec00.t{c}z.pgrb2a.0p50.f{st:03d}.idx",
+        "gefs-aws-avg-0p5": lambda d, c, st: f"https://noaa-gefs-pds.s3.amazonaws.com/gefs.{d}/{c}/atmos/pgrb2ap5/geavg.t{c}z.pgrb2a.0p50.f{st:03d}.idx",
+    }
+    def head_ok(url: str) -> bool:
+        try:
+            get(url, head=True)
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                return False
+            raise
+    for name, fn in srcs.items():
+        t = time.time()
+        jobs = [(d, c, st) for d in days for c in ("00", "12") for st in (24, 168)]
+        with ThreadPoolExecutor(12) as ex:
+            res = list(ex.map(lambda j: (j, head_ok(fn(*j))), jobs))
+        miss = [(j, ) for j, ok in res if not ok]
+        by = {}
+        for (d, c, st), in miss:
+            by.setdefault(f"{c}z", []).append(f"{d}+{st}")
+        say(f"  {name}: {len(jobs)} checks in {time.time()-t:.0f}s; missing {len(miss)}; " + "; ".join(f"{k}: {len(v)} e.g. {v[:12]}" for k, v in by.items()))
+
+
 def other_clouds() -> None:
     say("\n================ CANDIDATE 1b: ECMWF open data on GCS and Azure")
     try:
@@ -469,6 +498,9 @@ def main() -> int:
         G = "https://storage.googleapis.com/ecmwf-open-data"
         ecmwf_direct(G, "ecmwf-gcs", DATES, ("00", "12"), "oper", (24, 168))
         ecmwf_direct(G, "ecmwf-gcs", DATES[:2], ("00",), "enfo", (24, 168))
+        say(f"  STATS {STATS}")
+    elif mode == "gaps":
+        gaps()
         say(f"  STATS {STATS}")
     elif mode == "ecmwf-aws":
         A = "https://ecmwf-forecasts.s3.amazonaws.com"
