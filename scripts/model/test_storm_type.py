@@ -382,6 +382,19 @@ def test_hres_reader():
     assert np.allclose(r["u"], ii / 10.0, atol=1e-4) and np.allclose(r["t"], -10.0, atol=1e-3) and np.allclose(r["gh"], 3000, atol=1e-2), r
     assert np.allclose(r["cell_lat"], [40.5, 39.0]) and np.allclose(r["cell_lon"], [-111.75, -107.0]), (r["cell_lat"], r["cell_lon"])
     h.check_values({k: r[k] for k in ("u", "v", "t", "gh")}, "test")
+    # a resort exactly midway between two cells takes the ERA5 cell (identical by construction) and the pull checks it is the nearest
+    with tempfile.TemporaryDirectory() as tt:
+        rs = [{"id": "tie", "lat": 39.63, "lon": -105.875}, {"id": "ok", "lat": 40.0, "lon": -111.0}]
+        ce = pd.DataFrame({"resort_id": ["tie", "ok"], "cell_lat": [39.75, 40.0], "cell_lon": [-105.75, -111.0]})
+        con = duckdb.connect(); con.register("ce", ce); con.execute(f"COPY ce TO '{tt}/c.parquet' (FORMAT parquet)")
+        la, lo = h.read_cell_points(rs, f"{tt}/c.parquet")
+        assert list(la) == [39.75, 40.0] and list(lo) == [-105.75, -111.0]
+        con.execute(f"COPY (SELECT 'tie' AS resort_id, 41.0 AS cell_lat, -105.75 AS cell_lon UNION ALL SELECT 'ok', 40.0, -111.0) TO '{tt}/bad.parquet' (FORMAT parquet)")
+        try:
+            h.read_cell_points(rs, f"{tt}/bad.parquet")
+            raise AssertionError("an ERA5 cell that is not the nearest cell must fail")
+        except SystemExit:
+            pass
     for k, bad in (("u", 130.0), ("t", 320.0), ("gh", 1000.0)):
         try:
             h.check_values({"u": np.array([bad]), "v": np.array([0.0])} if k == "u" else {k: np.array([bad])}, "test")

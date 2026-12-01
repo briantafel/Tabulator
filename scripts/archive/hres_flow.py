@@ -25,6 +25,8 @@ Readings of the addendum chosen before any data (the most conservative where it 
     A run with only some steps absent is a (b) case for the rows that lose an instant. The 12z fallback files are fetched for every step
     absent from a 00z run (covers every row that could need rule (a)).
   * Rule (a) is followed by (b) on the fallback run when it, too, lacks instants (both flags are then set).
+  * The grid cell of a resort is the cell stored in era5/flow/instants (checked to be the nearest 0.25 degree cell), not recomputed: a resort
+    exactly midway between two cells (arapahoe-basin, lon -105.875) is rounded differently by numpy and xarray, and the smoke run caught it.
   * Rows whose resort time zone makes the rule pick a 12z run (Europe, Japan: no truth in event_model's rows) are NOT labelled
     (status run_not_pulled): the pull fixes 00z runs only.
 """
@@ -262,9 +264,31 @@ def run_tasks(tasks: list[tuple[pd.Timestamp, int]], lats: np.ndarray, lons: np.
     return data, status, cells.get("c")
 
 
+def read_cell_points(resorts: list[dict], era5_instants: str) -> tuple[np.ndarray, np.ndarray]:
+    """The ERA5 cell centre of every resort (era5/flow/instants), checked to be the nearest 0.25 degree cell of the resort point.
+    Using the ERA5 cell itself makes 'identical cells' true by construction, including for a resort that sits exactly midway between two
+    cells (arapahoe-basin lon -105.875: xarray's tie-break and numpy.rint disagree; the smoke run of 2026-12-01 caught it)."""
+    import duckdb
+    e = duckdb.connect().execute(f"SELECT DISTINCT resort_id, cell_lat, cell_lon FROM read_parquet('{era5_instants}')").df().set_index("resort_id")
+    ids = [r["id"] for r in resorts]
+    if set(ids) - set(e.index):
+        raise SystemExit(f"ERA5 instants lack resorts {sorted(set(ids) - set(e.index))[:5]}")
+    if e.index.duplicated().any():
+        raise SystemExit("an ERA5 resort has more than one cell")
+    e = e.loc[ids]
+    la, lo = e["cell_lat"].to_numpy(float), e["cell_lon"].to_numpy(float)
+    dl = np.abs(la - np.array([r["lat"] for r in resorts])); dn = np.abs(((lo - np.array([r["lon"] for r in resorts])) + 180) % 360 - 180)
+    if dl.max() > 0.125 + 1e-9 or dn.max() > 0.125 + 1e-9:
+        raise SystemExit(f"an ERA5 cell is not the nearest 0.25 degree cell of its resort: {[ids[j] for j in np.where((dl > 0.125 + 1e-9) | (dn > 0.125 + 1e-9))[0]][:5]}")
+    return la, lo
+
+
 def pull_winter(w: int, resorts: list[dict], smoke: int = 0, era5_cells: str | None = None) -> tuple[pd.DataFrame, dict]:
     t_start = time.time()
-    lats = np.array([r["lat"] for r in resorts]); lons = np.array([r["lon"] for r in resorts])
+    if era5_cells:
+        lats, lons = read_cell_points(resorts, era5_cells)
+    else:
+        lats = np.array([r["lat"] for r in resorts]); lons = np.array([r["lon"] for r in resorts])
     inits = winter_inits(w)
     if smoke:
         inits = inits[len(inits) // 2: len(inits) // 2 + smoke]
