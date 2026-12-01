@@ -26,7 +26,7 @@ assert RM.FIXED_LEVELS_IN[0] == 2 and RM.FIXED_LEVELS_IN[-1] == 32
 
 # a failure writes FAILED.txt, exits non-zero, and removes any older picture
 with tempfile.TemporaryDirectory() as t:
-    for n in ("wasatch-cottonwoods.png", "wasatch-cottonwoods.svg"):
+    for n in ("wasatch.png", "wasatch.svg"):
         (Path(t) / n).write_bytes(b"old")
     sys.argv = ["regional_map.py", "snow", t, "--facts", str(Path(t) / "nope.json")]
     try:
@@ -35,5 +35,5 @@ with tempfile.TemporaryDirectory() as t:
     except SystemExit as e:
         assert e.code == 1
     assert (Path(t) / "FAILED.txt").exists()
-    assert not (Path(t) / "wasatch-cottonwoods.png").exists(), "no stale picture next to a failure"
+    assert not (Path(t) / "wasatch.png").exists(), "no stale picture next to a failure"
 print("ok")

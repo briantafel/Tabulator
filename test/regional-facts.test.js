@@ -7,7 +7,7 @@ import { regionalFacts } from "../scripts/maps/regional_facts.mjs";
 
 const NOW = new Date("2026-12-01T12:00:00Z");
 const dates = ["2026-12-01", "2026-12-02", "2026-12-03"];
-const regions = { wasatch: { title: "W", readoutKey: "the Wasatch", bbox: [-111.95, 40.5, -111.4, 40.8] } };
+const regions = { wasatch: { title: "W", readoutKey: "the Wasatch", frame: "x" } };
 
 async function fixture({ blendDays = dates, sfSnow = [0, 0, 2], blendSnow = [10, 10, 10], editorialText, blendFetched = "2026-12-01T11:00:00.000Z", stamp } = {}) {
   const dir = await mkdtemp(join(tmpdir(), "rm-"));

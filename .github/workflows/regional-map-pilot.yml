@@ -17,7 +17,7 @@ on:
     inputs:
       region:
         description: "region id in scripts/maps/regional-regions.json"
-        default: "wasatch-cottonwoods"
+        default: "wasatch"
       px:
         description: "square render size in px"
         default: "3072"
@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      REGION: ${{ inputs.region || 'wasatch-cottonwoods' }}
+      REGION: ${{ inputs.region || 'wasatch' }}
       PX: ${{ inputs.px || '3072' }}
     steps:
       - uses: actions/checkout@v4
@@ -55,20 +55,24 @@ jobs:
           python3 scripts/maps/test_regional_anchor.py
           python3 scripts/maps/regional_map.py selftest /tmp/selftest
           python3 scripts/maps/test_regional_map.py
+          python3 scripts/maps/test_regional_layout.py
           python3 scripts/maps/test_regional_anim.py
       - name: Facts (the read-out's numbers, blend only)
         run: |
           mkdir -p out
           flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
+      - name: Frame key, the relief depends on the region's resort points
+        id: frame
+        run: echo "h=$(python3 -c "import json,hashlib;f=json.load(open('out/facts.json'));print(hashlib.sha256(json.dumps(sorted((r['id'],r['lat'],r['lon']) for r in f['resorts'])).encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
       - name: Cache terrain and relief (they do not depend on the forecast)
         id: cache
         uses: actions/cache@v4
         with:
           path: cache
           # Only what changes the relief is in the key; the relief's own fingerprint (terrain + frame + recipe) is checked again at use.
-          key: regional-${{ env.REGION }}-${{ env.PX }}-${{ hashFiles('scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
-          restore-keys: regional-${{ env.REGION }}-${{ env.PX }}-
+          key: regional-${{ env.REGION }}-${{ env.PX }}-${{ steps.frame.outputs.h }}-${{ hashFiles('scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
+          restore-keys: regional-${{ env.REGION }}-${{ env.PX }}-${{ steps.frame.outputs.h }}-
       - name: Blender (only when the relief is not cached)
         run: |
           mkdir -p cache
@@ -120,6 +124,16 @@ jobs:
           mkdir pub
           for f in out/*.png out/*.svg out/*.json out/README.md out/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/; done
           rm -f pub/*-heightmap16.png
+          # keep the earlier Cottonwoods-frame render for comparison: once, from the branch as it stood before the first wide-frame run
+          if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
+            git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
+            if [ -d prev/archive-cottonwoods-frame ]; then cp -r prev/archive-cottonwoods-frame pub/
+            elif [ -f prev/wasatch-cottonwoods.png ]; then
+              mkdir pub/archive-cottonwoods-frame
+              cp -r prev/. pub/archive-cottonwoods-frame/ && rm -rf pub/archive-cottonwoods-frame/.git
+              echo "archived the Cottonwoods-frame render"
+            fi
+          fi
           [ -d out/animation ] && { mkdir pub/animation; cp -r out/animation/. pub/animation/; rm -rf pub/animation/work; }
           cd pub
           git init -q -b regional-maps

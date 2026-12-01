@@ -1,6 +1,6 @@
 """Regional snowfall map PILOT (2026-12-01): the resort "Snow by terrain" look, for a whole region.
 
-  python3 regional_map.py relief OUTDIR [--region wasatch-cottonwoods] [--px 3072]      (BLENDER required; cacheable)
+  python3 regional_map.py relief OUTDIR [--region wasatch] [--px 3072]      (BLENDER required; cacheable)
   python3 regional_map.py snow   OUTDIR --facts facts.json [--region ...] [--px 3072]    (relief from OUTDIR/RELIEF_CACHE)
   python3 regional_map.py all    OUTDIR --facts facts.json ...
   python3 regional_map.py selftest OUTDIR                                              (synthetic world, no network, no Blender)
@@ -46,6 +46,7 @@ import regional_anchor as RA  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 FT = 3.28084
 CM_PER_IN = 2.54
+RM_FIRST = 2.0                  # = FIXED_LEVELS_IN[0], the first coloured step
 
 # ---- look / judgment constants (all in one place) --------------------------------------------------------------------
 FIXED_LEVELS_IN = [2, 4, 8, 12, 18, 24, 32]      # band edges, inches; ramp colour k starts at FIXED_LEVELS_IN[k]. Same for every region.
@@ -76,18 +77,64 @@ def utcnow():
 
 
 # ---------------------------------------------------------------- geometry
-def frame_for(bbox):
-    """Square frame (W, S, E, N) around the bbox: side = longer side x FRAME_PAD, centred. Returns (fbox, side_m)."""
-    W, S, E, N = bbox
-    lat_c, lon_c = (S + N) / 2, (W + E) / 2
+FRAME_MARGIN_KM = 6.0           # frame = the resorts' bounding box (longer side) + this on every side, square, centred
+
+
+def frame_for_points(points, margin_km=FRAME_MARGIN_KM):
+    """General frame rule: the square around the bounding box of the region's resorts [(lat, lon)] plus margin_km on every
+    side (square: the longer of the two spans decides). Returns (fbox (W, S, E, N), side_m). Nothing hand-set per region."""
+    if not points:
+        raise SystemExit("frame: no resort points")
+    lats, lons = [p[0] for p in points], [p[1] for p in points]
+    lat_c, lon_c = (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2
     k = math.cos(math.radians(lat_c))
-    side_m = max((N - S) * 111320.0, (E - W) * 111320.0 * k) * FRAME_PAD
+    span_m = max((max(lats) - min(lats)) * 111320.0, (max(lons) - min(lons)) * 111320.0 * k)
+    side_m = span_m + 2 * margin_km * 1000.0
     return box_for(lon_c, lat_c, side_m), side_m
+
+
+def frame_from_facts(facts):
+    return frame_for_points([(r["lat"], r["lon"]) for r in facts["resorts"]])
 
 
 def box_for(lon_c, lat_c, side_m):
     k = math.cos(math.radians(lat_c))
     return (lon_c - side_m / 2 / (111320 * k), lat_c - side_m / 2 / 111320, lon_c + side_m / 2 / (111320 * k), lat_c + side_m / 2 / 111320)
+
+
+DEM_RES_DEG = 1 / 5400          # ~20 m N-S, ~16 m E-W: finer than the render pixel (32 m at 3072 px over ~100 km); 3DEP's own is 10 m
+
+
+def load_dem(rbox, lat_c, lon_c, rid):
+    """Terrain over rbox for a REGION-sized frame, at DEM_RES_DEG (area-averaged from the native 10 m 3DEP, or 30 m Copernicus outside
+    the US). A region is too big to hold at 10 m in the npz cache, so it is read once at this resolution, cached by box + res."""
+    import terrain_pilot as tp
+    from rasterio.enums import Resampling
+    key = json.dumps({"v": 1, "bbox": [round(float(x), 6) for x in rbox], "res": DEM_RES_DEG})
+    f = Path(os.environ["DEM_CACHE"]) / f"{rid}-dem-regional.npz" if os.environ.get("DEM_CACHE") else None
+    if f is not None and f.exists():
+        try:
+            with np.load(f, allow_pickle=False) as d:
+                if str(d["key"]) == key:
+                    z = d["z"].astype("float32")
+                    log(f"DEM: reused from the cache ({f.stat().st_size / 1e6:.1f} MB), {z.shape}, {z.min():.0f}-{z.max():.0f} m")
+                    return z, float(d["lon0"]), float(d["lat1"]), float(d["res"]), json.loads(str(d["info"]))
+            log("  regional DEM cache is for a different box: reading the network")
+        except Exception as e:  # noqa: BLE001
+            log(f"  regional DEM cache unreadable ({e}): reading the network")
+    us = tp.is_us(lat_c, lon_c)
+    urls = tp.tiles_usgs(rbox) if us else tp.tiles_cop(rbox)
+    z = tp.retry(lambda: tp.merge_tiles(urls, rbox, DEM_RES_DEG, Resampling.average, False), "regional DEM")
+    src = "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m" if us else "Copernicus GLO-30 (30 m DSM), resampled to ~20 m"
+    info = {"source": src, "res_deg": DEM_RES_DEG, "res_m_NS_EW": [round(DEM_RES_DEG * 111320, 1), round(DEM_RES_DEG * 111320 * math.cos(math.radians(lat_c)), 1)],
+            "shape": list(z.shape), "native_res_m": 10 if us else 30}
+    log(f"DEM {src}: {z.shape}, {z.min():.0f}-{z.max():.0f} m")
+    if f is not None:
+        try:
+            np.savez_compressed(f, z=z.astype("float32"), lon0=rbox[0], lat1=rbox[3], res=DEM_RES_DEG, key=key, info=json.dumps(info))
+        except Exception as e:  # noqa: BLE001
+            log(f"  WARNING could not cache the regional DEM: {e}")
+    return z, rbox[0], rbox[3], DEM_RES_DEG, info
 
 
 def dem_at(dem, lon0, lat1, res, lats, lons):
@@ -100,17 +147,16 @@ def dem_at(dem, lon0, lat1, res, lats, lons):
 
 
 # ---------------------------------------------------------------- stage 1: relief (cacheable)
-def stage_relief(region, out, px):
+def stage_relief(region, out, px, facts):
     import terrain_pilot as tp
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    cfg = regions()[region]
-    fbox, side_m = frame_for(cfg["bbox"])
+    fbox, side_m = frame_from_facts(facts)
     lat_c, lon_c = (fbox[1] + fbox[3]) / 2, (fbox[0] + fbox[2]) / 2
     region_m = side_m + 2 * MARGIN_M
     rbox = box_for(lon_c, lat_c, region_m)
     m_px = side_m / px
     t0 = time.time()
-    dem, lon0, lat1, res, dem_info = tp.load_dem_native(rbox, lat_c, lon_c, fine=False, rid=region)
+    dem, lon0, lat1, res, dem_info = load_dem(rbox, lat_c, lon_c, region)
     hn = int(round(px * region_m / side_m))
     hlat = rbox[3] - (np.arange(hn) + 0.5) * (rbox[3] - rbox[1]) / hn
     hlon = rbox[0] + (np.arange(hn) + 0.5) * (rbox[2] - rbox[0]) / hn
@@ -125,7 +171,7 @@ def stage_relief(region, out, px):
             "light": tp.LIGHTS, "exposure": tp.EXPOSURE, "samples": int(os.environ.get("SAMPLES", "48")),
             # grain and bump sized per rendered pixel, as the resort maps do (noise ~0.2 px, bump 0.0005 km per 1.7 m px)
             "noise_scale": 5.0 / (m_px / 1000.0), "bump_distance": 0.0005 * m_px / 1.7,
-            "mesh_base": 256, "render_levels": 3, "viewport_levels": 1, "levels": tp.LEVELS, "tiles": 2 if px >= 2048 else 1}
+            "mesh_base": 192, "render_levels": 4, "viewport_levels": 1, "levels": tp.LEVELS, "tiles": 2 if px >= 2048 else 1}
     fp = tp.relief_fp(h16, meta)
     got = tp.relief_from_cache(region, fp, h16, px, meta)
     if got:
@@ -222,6 +268,29 @@ def nbm_pattern(A, tz, start, end, wide, W_PX_):
 
 
 # ---------------------------------------------------------------- the anchored field (pure given its inputs)
+LAST_BLEND_DIAG = {}
+
+
+def blend_diag(Fs, W_, a, F):
+    """Is blending resort fields by distance sensible? Where two resorts' fields are mixed (neither weight over 0.9) and the
+    map is coloured (>= 2 in), how far apart are the two strongest resorts' own fields (relative to their mean)? Large = the
+    blend is hiding a disagreement between resorts. Also how far the nearest resort is from the pixels in the mixed zone."""
+    Fs, W_ = np.asarray(Fs), np.asarray(W_)
+    order = np.argsort(-W_, axis=0)
+    i1, i2 = order[0], order[1]
+    r, c = np.indices(i1.shape)
+    w1, w2 = W_[i1, r, c], W_[i2, r, c]
+    f1, f2 = Fs[i1, r, c] * a[i1], Fs[i2, r, c] * a[i2]
+    zone = (w1 < 0.9) & (F >= RM_FIRST) & (np.maximum(f1, f2) > 0)
+    if not zone.any():
+        return {"mixed_pixels": 0}
+    rel = np.abs(f1 - f2)[zone] / np.maximum((f1 + f2)[zone] / 2, 1e-6)
+    return {"mixed_pixels": int(zone.sum()), "mixed_share_of_coloured": round(float(zone.sum() / max(1, (F >= RM_FIRST).sum())), 3),
+            "top2_relative_disagreement": {"median": round(float(np.median(rel)), 3), "p95": round(float(np.percentile(rel, 95)), 3), "max": round(float(rel.max()), 3)},
+            "note": "|F_i - F_j| / mean of the two strongest resorts' own fields, where they are mixed and the map is >= 2 in"}
+
+
+
 def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m, check_range=True):
     sn_h, sn_w = dem_f.shape
     s_lat = fbox[3] - (np.arange(sn_h) + 0.5) * (fbox[3] - fbox[1]) / sn_h
@@ -252,6 +321,8 @@ def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m, check_range=
     W_ = RA.shepard_weights([(j * px_m, i * px_m) for i, j in chip_ij], X, Y)
     totals = np.array([r["total_in"] for r in rec])
     F, a, res = RA.anchored_field(Fs, W_, totals, chip_ij, check_range=check_range)
+    LAST_BLEND_DIAG.clear()
+    LAST_BLEND_DIAG.update(blend_diag(Fs, W_, a, F))
     if not np.isfinite(F).all():
         raise SystemExit("anchored field has missing values")
     return F, N, chip_ij, snaps, prof_rec, a, res
@@ -301,35 +372,106 @@ def overlaps(b, boxes, pad=6):
     return any(not (b[2] + pad < o[0] or b[0] - pad > o[2] or b[3] + pad < o[1] or b[1] - pad > o[3]) for o in boxes)
 
 
-def place_chips(chips_px, px, fs):
-    """chips_px [(label, x, y)] -> [(label, x, y, tx, ty, anchor, box)]: text beside its marker, the first free spot of a
-    ladder of offsets (leader line when it had to move away). Strongest chip first (caller sorts)."""
-    mk = SIZES["marker"] * px / 3072
-    boxes = [(x - mk - 4, y - mk - 4, x + mk + 4, y + mk + 4) for _, x, y in chips_px]
-    out = []
-    for label, x, y in chips_px:
-        w, h = 0.60 * fs * len(label), fs * 1.05
-        cands = []
-        for r in (1.7, 3.2, 5.0, 7.2):
-            d = r * mk
-            cands += [(d, 0, "start"), (-d, 0, "end"), (d * 0.9, -d * 0.9, "start"), (-d * 0.9, -d * 0.9, "end"),
-                      (d * 0.9, d * 0.9, "start"), (-d * 0.9, d * 0.9, "end"), (0, -d - h * 0.4, "middle"), (0, d + h * 0.9, "middle")]
+ANGLES_DEG = [0, 180, -35, 35, -145, 145, -90, 90, -60, 60, -120, 120, -15, 15, -165, 165, -75, 75, -105, 105]
+RADII_X = [1.7, 3.0, 4.5, 6.5, 9.0, 12.0, 16.0, 21.0]     # x marker radius: the label moves out only as far as it must
+LEADER_MIN_X = 2.4                                         # a leader line is drawn once the label is this far (x marker radius)
+
+
+def _seg_hits(x0, y0, x1, y1, boxes, pad=4):
+    n = max(2, int(math.hypot(x1 - x0, y1 - y0) / 6))
+    for i in range(n + 1):
+        x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+        if any(b[0] - pad <= x <= b[2] + pad and b[1] - pad <= y <= b[3] + pad for b in boxes):
+            return True
+    return False
+
+
+def _place_once(order, chips_px, px, fs, mk, reserved):
+    kk = mk / SIZES["marker"]
+    marks = {i: (x - mk - 4 * kk, y - mk - 4 * kk, x + mk + 4 * kk, y + mk + 4 * kk) for i, (_, x, y) in enumerate(chips_px)}
+    label_boxes = {}
+    leaders = {}
+    out = {}
+    for i in order:
+        label, x, y = chips_px[i]
+        w, h = 0.62 * fs * len(label), fs * 1.05
+        others = [marks[j] for j in marks if j != i] + list(label_boxes.values()) + list(reserved)
         pick = None
-        for dx, dy, anc in cands:
-            tx, ty = x + dx, y + dy
-            x0 = tx if anc == "start" else tx - w if anc == "end" else tx - w / 2
-            box = (x0, ty - h * 0.55, x0 + w, ty + h * 0.45)
-            if box[0] < 8 or box[2] > px - 8 or box[1] < 8 or box[3] > px - 8:
-                continue
-            if overlaps(box, boxes):
-                continue
-            pick = (tx, ty, anc, box, math.hypot(dx, dy) > 2.4 * mk)
-            break
+        for rx in RADII_X:
+            for ang in ANGLES_DEG:
+                d = rx * mk
+                dx, dy = d * math.cos(math.radians(ang)), d * math.sin(math.radians(ang))
+                anc = "middle" if abs(math.cos(math.radians(ang))) < 0.35 else ("start" if dx > 0 else "end")
+                tx, ty = x + dx, y + dy
+                if anc == "middle":
+                    ty += (h * 0.6) * (1 if dy > 0 else -1)
+                x0 = tx if anc == "start" else tx - w if anc == "end" else tx - w / 2
+                box = (x0, ty - h * 0.55, x0 + w, ty + h * 0.45)
+                if box[0] < 8 * kk or box[2] > px - 8 * kk or box[1] < 8 * kk or box[3] > px - 8 * kk:
+                    continue
+                if overlaps(box, others + [marks[i]], 4 * kk):
+                    continue
+                leader = d > LEADER_MIN_X * mk
+                if leader and _seg_hits(x, y, tx, ty, [b for j, b in label_boxes.items()] + [marks[j] for j in marks if j != i] + list(reserved), 2):
+                    continue
+                if any(_seg_hits(*leaders[j], [box], 2 * kk) for j in leaders):     # an earlier leader may not cross this label
+                    continue
+                pick = (tx, ty, anc, box, leader)
+                break
+            if pick:
+                break
         if pick is None:
-            raise SystemExit(f"no free place for the chip '{label}': refusing to draw overlapping labels")
-        boxes.append(pick[3])
-        out.append((label, x, y, *pick))
-    return out, boxes
+            return None
+        label_boxes[i] = pick[3]
+        if pick[4]:
+            leaders[i] = (x, y, pick[0], pick[1])
+        out[i] = pick
+    return out
+
+
+def place_chips(chips_px, px, fs, reserved=()):
+    """chips_px [(label, x, y)] (marker positions, px) -> ([(label, x, y, tx, ty, anchor, box, leader)] in input order, all boxes).
+    Deterministic: the label goes beside its dot, then moves out along a fixed ladder of distances and directions to the first
+    spot that overlaps no other label, no dot, nothing in `reserved` (legend, caption, day label), stays in the frame, and (when
+    it needed a leader line) whose leader crosses no other label. Orders tried in turn (strongest first, then north to south,
+    then west to east); fails loudly if none works. Labels never shrink."""
+    mk = SIZES["marker"] * px / 3072
+    n = len(chips_px)
+    orders = [list(range(n)), sorted(range(n), key=lambda i: chips_px[i][2]), sorted(range(n), key=lambda i: chips_px[i][1])]
+    for order in orders:
+        got = _place_once(order, chips_px, px, fs, mk, reserved)
+        if got is not None:
+            marks = [(x - mk - 4 * mk / SIZES["marker"], y - mk - 4 * mk / SIZES["marker"], x + mk + 4 * mk / SIZES["marker"], y + mk + 4 * mk / SIZES["marker"]) for _, x, y in chips_px]
+            out = [(chips_px[i][0], chips_px[i][1], chips_px[i][2], *got[i]) for i in range(n)]
+            check_layout([(f"label {chips_px[i][0]}", got[i][3]) for i in range(n)] + [(f"dot {chips_px[i][0]}", marks[i]) for i in range(n)]
+                         + [(f"reserved {j}", r) for j, r in enumerate(reserved)])
+            return out, marks + [got[i][3] for i in range(n)]
+    raise SystemExit("no free place for every chip label: refusing to draw overlapping labels")
+
+
+def check_layout(named_boxes, pad=0):
+    """Raise if any two boxes overlap (label vs label, label vs dot, label vs legend/caption/day label)."""
+    for i in range(len(named_boxes)):
+        for j in range(i + 1, len(named_boxes)):
+            (na, a), (nb, b) = named_boxes[i], named_boxes[j]
+            if (na.startswith("reserved") or na.startswith("dot")) and (nb.startswith("reserved") or nb.startswith("dot")):
+                continue
+            if not (a[2] + pad <= b[0] or a[0] - pad >= b[2] or a[3] + pad <= b[1] or a[1] - pad >= b[3]):
+                raise SystemExit(f"layout: '{na}' overlaps '{nb}'")
+
+
+def reserved_boxes(px, cap_texts, day, legend_top, legend_w):
+    """Boxes (px) the chip labels must stay out of: the legend + caption block (bottom-left) and the animation's day label (top-left)."""
+    k = px / 3072.0
+    s = lambda v: v * k  # noqa: E731
+    out = []
+    x0 = s(60)
+    wmax = max([legend_w] + [0.58 * s(sz) * len(t) for t, sz in cap_texts])
+    out.append((x0 - s(20), legend_top - s(20), x0 + wmax + s(20), px - s(10)))
+    if day:
+        w = max(0.62 * s(120) * len(day[0]), *[0.58 * s(40) * len(t) for t in day[1:]]) if len(day) > 1 else 0.62 * s(120) * len(day[0])
+        out.append((0, 0, s(64) + w + s(20), s(130) + s(56) * (len(day) - 1) + s(20)))
+    return out
 
 
 def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info, extra, px, selftest=False,
@@ -354,32 +496,45 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
         f'<path d="{d}" fill="{ramp_for[l]}" fill-rule="evenodd"/>' for l, d in fill if d] + ["</g>"])
     over = layer("snow lines", [f'<path d="{" ".join(ds)}" fill="none" stroke="{LINE_BLUE}" stroke-opacity="0.75" stroke-width="{s(SIZES["line"]):.2f}" '
                                 f'stroke-linejoin="round"/>' for l, ds in lines if ds])
-    # chips first (so contour labels avoid them)
+    # legend + caption (bottom-left) laid out first: the chip labels keep out of it
+    sw_w, x0, y0 = s(120), s(60), px - s(60) - s(30) * 1.6 - s(SIZES["note"]) * 3.4 - s(SIZES["caption"]) * 1.3 - s(SIZES["legend"]) * 2.0
+    d0, d1 = facts["window"]["from"], facts["window"]["to"]
+    cap_lines = [(snow_info["caption"], SIZES["caption"], 700, 0.95),
+                 (f'{window_text or "Snow over " + fmt_window(d0, d1)}  \u00b7  NBM {fmt_cycle(snow_info["nbm_cycle"])}  \u00b7  Tabulator blend {fmt_cycle(facts["issued"]["blendFetchedAt"])}', SIZES["note"], 500, 0.85),
+                 ("Visual pilot. The terrain downscale is NOT yet scored against SNOTEL.", SIZES["note"], 500, 0.85)]
+    if selftest:
+        cap_lines.append(("SELFTEST: synthetic terrain and numbers, not a forecast", SIZES["note"], 700, 1.0))
+    reserved = reserved_boxes(px, [(t, sz) for t, sz, _, _ in cap_lines], day, y0, sw_w * len(FIXED_LEVELS_IN))
+    # chips (so contour labels avoid them): dot at the resort point, label beside it or out on a thin leader line
     chips_px = []
     order = sorted(range(len(rec)), key=lambda i: -rec[i]["totalIn"])
     for i in order:
         r = rec[i]; ci, cj = chip_ij[i]
         chips_px.append((f'{r["name"]} {r["totalIn"]}"', (cj + 0.5) * sc, (ci + 0.5) * sc, r))
     fs = s(SIZES["chip"])
-    placed, boxes = place_chips([(a, b, c) for a, b, c, _ in chips_px], px, fs)
-    chip_body, drawn = [], []
+    placed, boxes = place_chips([(a_, b_, c_) for a_, b_, c_, _ in chips_px], px, fs, reserved)
+    chip_body, drawn, taken_extra = [], [], []
     for (label, x, y, tx, ty, anc, box, leader), (_, _, _, r) in zip(placed, chips_px):
+        moved = math.hypot(tx - x, ty - y)
         if leader:
-            chip_body.append(f'<path d="M{x:.1f},{y:.1f} L{tx:.1f},{ty:.1f}" stroke="{INK}" stroke-width="{s(2):.1f}" fill="none"/>')
+            chip_body.append(f'<path d="M{x:.1f},{y:.1f} L{tx:.1f},{ty:.1f}" stroke="{INK}" stroke-width="{s(1.6):.1f}" fill="none"/>')
+            n_ = max(2, int(moved / 20))
+            taken_extra += [(x + (tx - x) * q / n_ - 8, y + (ty - y) * q / n_ - 8, x + (tx - x) * q / n_ + 8, y + (ty - y) * q / n_ + 8) for q in range(n_ + 1)]
         chip_body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s(SIZES["marker"]):.1f}" fill="#ffffff" stroke="{INK}" stroke-width="{s(3):.1f}"/>')
         chip_body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{s(5):.1f}" fill="{INK}"/>')
         chip_body += halo(tx, ty, label,
                           f'font-size="{fs:.1f}" font-weight="700" fill="{INK}" text-anchor="{anc}" dominant-baseline="middle"', s(9))
-        drawn.append({"id": r["id"], "label": label, "int_in": r["totalIn"]})
-    # contour labels: one or two per fixed level, on its longest stretches, away from chips and each other
-    lab_body, taken = [], list(boxes)
+        drawn.append({"id": r["id"], "label": label, "int_in": r["totalIn"], "dot_px": [round(x, 1), round(y, 1)], "label_px": [round(tx, 1), round(ty, 1)],
+                      "label_moved_px": round(moved, 1), "label_moved_m": round(moved * side_m / px), "leader": bool(leader), "box": [round(v, 1) for v in box]})
+    # contour labels: one or two per fixed level, on its longest stretches, away from chips, leaders, legend and each other
+    lab_body, taken = [], list(boxes) + taken_extra + list(reserved)
     cf = s(SIZES["contour"])
     for level, ds in lines:
-        segs = sorted((parse_path(d) for d in ds), key=len, reverse=True)[:2]
+        segs = sorted((parse_path(d) for d in ds), key=len, reverse=True)[:3]
         for seg in segs:
             if len(seg) < 40:
                 continue
-            for frac in (0.5, 0.3, 0.7):
+            for frac in (0.5, 0.3, 0.7, 0.15, 0.85):
                 x, y = seg[int(len(seg) * frac)]
                 tw = 0.6 * cf * len(str(level)) + cf * 0.5
                 b = (x - tw / 2, y - cf * 0.55, x + tw / 2, y + cf * 0.55)
@@ -389,8 +544,6 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
                     break
     over += layer("contour labels", lab_body)
     over += layer("resort chips", chip_body)
-    # legend + caption, bottom-left
-    sw_w, x0, y0 = s(120), s(60), px - s(60) - s(30) * 1.6 - s(SIZES["note"]) * 3.4 - s(SIZES["caption"]) * 1.3 - s(SIZES["legend"]) * 2.0
     leg = [f'<g>']
     for i, l in enumerate(FIXED_LEVELS_IN):
         mult = [0.93 * (1 - 0.85 + 0.85 * int(ramp_for[l][j:j + 2], 16) / 255) for j in (1, 3, 5)]
@@ -402,13 +555,7 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
     for i, l in enumerate(FIXED_LEVELS_IN):
         lab = f'{l}"' + ("+" if i == len(FIXED_LEVELS_IN) - 1 else "")
         leg += halo(x0 + i * sw_w, ly, lab, f'font-size="{s(SIZES["legend"]):.1f}" font-weight="600" fill="{INK}" text-anchor="middle" dominant-baseline="middle"', s(7))
-    d0, d1 = facts["window"]["from"], facts["window"]["to"]
     cy = ly + s(SIZES["legend"]) * 1.35
-    cap_lines = [(snow_info["caption"], SIZES["caption"], 700, 0.95),
-                 (f'{window_text or "Snow over " + fmt_window(d0, d1)}  ·  NBM {fmt_cycle(snow_info["nbm_cycle"])}  ·  Tabulator blend {fmt_cycle(facts["issued"]["blendFetchedAt"])}', SIZES["note"], 500, 0.85),
-                 ("Visual pilot. The terrain downscale is NOT yet scored against SNOTEL.", SIZES["note"], 500, 0.85)]
-    if selftest:
-        cap_lines.append(("SELFTEST: synthetic terrain and numbers, not a forecast", SIZES["note"], 700, 1.0))
     for text, size, wt, op in cap_lines:
         leg += halo(x0, cy, text, f'font-size="{s(size):.1f}" font-weight="{wt}" fill="{INK}" dominant-baseline="middle"', s(7))
         cy += s(size) * 1.35
@@ -449,8 +596,7 @@ def fmt_window(a, b):
 def stage_snow(region, out, facts, relief, px):
     t0 = time.time()
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    cfg = regions()[region]
-    fbox, side_m = frame_for(cfg["bbox"])
+    fbox, side_m = frame_from_facts(facts)
     A, fc, bl, slr, blend_age_h = load_inputs(facts)
     chips, outside = chips_in_frame(facts, fbox)
     rec, tz, start, end = anchor_inputs(A, fc, bl, slr, chips, facts)
@@ -460,7 +606,7 @@ def stage_snow(region, out, facts, relief, px):
     import terrain_pilot as tp
     lat_c, lon_c = (fbox[1] + fbox[3]) / 2, (fbox[0] + fbox[2]) / 2
     rbox = box_for(lon_c, lat_c, side_m + 2 * MARGIN_M)
-    dem, lon0, lat1, res, dem_info = tp.load_dem_native(rbox, lat_c, lon_c, fine=False, rid=region)
+    dem, lon0, lat1, res, dem_info = load_dem(rbox, lat_c, lon_c, region)
     sn = px // 2
     s_lat = fbox[3] - (np.arange(sn) + 0.5) * (fbox[3] - fbox[1]) / sn
     s_lon = fbox[0] + (np.arange(sn) + 0.5) * (fbox[2] - fbox[0]) / sn
@@ -508,7 +654,7 @@ def finish(out, region, facts, relief, rec, outside, F, N, chip_ij, snaps, prof_
         "method": {"snow": "NBM 6 h ASNOW summed over the sheet's local days, terrain-downscaled (sketch.downscale), pattern only",
                    "amount": "Tabulator blend (blend-forecast.json) at every height (anchor.height_profile) x NBM local pattern, per resort, Shepard-weighted, scales solved exact at the chips (regional_anchor.py)",
                    "snow_forecast_data": "never read", "scored": "NO: the terrain downscale is not scored against SNOTEL yet; visual pilot"},
-        "nbm": nbm, "dem": dem_info, "field_range_in": [round(float(F.min()), 1), round(float(F.max()), 1)],
+        "nbm": nbm, "dem": dem_info, "distance_blend": dict(LAST_BLEND_DIAG), "frame_margin_km": FRAME_MARGIN_KM, "m_per_px": round(side_m / px, 2), "field_range_in": [round(float(F.min()), 1), round(float(F.max()), 1)],
         "seconds": round(secs),
     }
     (out / f"{region}.json").write_text(json.dumps(info, indent=1, default=float))
@@ -614,7 +760,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["relief", "snow", "all", "selftest"])
     ap.add_argument("out")
-    ap.add_argument("--region", default="wasatch-cottonwoods")
+    ap.add_argument("--region", default="wasatch")
     ap.add_argument("--facts")
     ap.add_argument("--px", type=int, default=3072)
     a = ap.parse_args()
@@ -623,13 +769,13 @@ def main():
         if a.stage == "selftest":
             selftest(out)
             return
+        if not a.facts:
+            raise SystemExit("--facts is required (the frame is derived from the region's resorts)")
+        facts = json.loads(Path(a.facts).read_text())
         relief = None
         if a.stage in ("relief", "all"):
-            relief, _ = stage_relief(a.region, out, a.px)
+            relief, _ = stage_relief(a.region, out, a.px, facts)
         if a.stage in ("snow", "all"):
-            if not a.facts:
-                raise SystemExit("--facts is required for the snow stage")
-            facts = json.loads(Path(a.facts).read_text())
             if relief is None:
                 p = out / f"{a.region}-relief.png"
                 if not p.exists():

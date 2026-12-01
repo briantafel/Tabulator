@@ -1,6 +1,6 @@
 """Regional map ANIMATION pilot: the Wasatch map's running total, one frame per local day (Dec 1..5), as GIF + MP4.
 
-  python3 regional_anim.py OUTDIR --facts facts.json --relief wasatch-cottonwoods-relief.png [--region ...] [--px 3072]
+  python3 regional_anim.py OUTDIR --facts facts.json --relief wasatch-relief.png [--region ...] [--px 3072]
   python3 regional_anim.py selftest OUTDIR
 
 Frame k = the RUNNING TOTAL through day k, drawn exactly as the static map (regional_map.py: same look, caption, fixed
@@ -225,8 +225,7 @@ def run(out, region, facts_path, relief_path, px):
     relief = np.asarray(Image.open(relief_path).convert("RGB"))
     if relief.shape != (px, px, 3):
         raise SystemExit(f"relief is {relief.shape}, expected {(px, px, 3)}")
-    cfg = RM.regions()[region]
-    fbox, side_m = RM.frame_for(cfg["bbox"])
+    fbox, side_m = RM.frame_from_facts(facts)
     A, fc, bl, slr, blend_age_h = RM.load_inputs(facts)
     chips, outside = RM.chips_in_frame(facts, fbox)
     rec, tz, start, end = RM.anchor_inputs(A, fc, bl, slr, chips, facts)
@@ -235,7 +234,7 @@ def run(out, region, facts_path, relief_path, px):
     import terrain_pilot as tp
     lat_c, lon_c = (fbox[1] + fbox[3]) / 2, (fbox[0] + fbox[2]) / 2
     rbox = RM.box_for(lon_c, lat_c, side_m + 2 * RM.MARGIN_M)
-    dem, lon0, lat1, res, dem_info = tp.load_dem_native(rbox, lat_c, lon_c, fine=False, rid=region)
+    dem, lon0, lat1, res, dem_info = RM.load_dem(rbox, lat_c, lon_c, region)
     sn = px // 2
     s_lat = fbox[3] - (np.arange(sn) + 0.5) * (fbox[3] - fbox[1]) / sn
     s_lon = fbox[0] + (np.arange(sn) + 0.5) * (fbox[2] - fbox[0]) / sn
@@ -342,7 +341,7 @@ def synthetic_world(px=512, days=5, drop_day=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    ap.add_argument("--region", default="wasatch-cottonwoods")
+    ap.add_argument("--region", default="wasatch")
     ap.add_argument("--facts")
     ap.add_argument("--relief")
     ap.add_argument("--px", type=int, default=3072)

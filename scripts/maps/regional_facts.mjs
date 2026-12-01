@@ -107,7 +107,7 @@ export async function regionalFacts({ region, now = new Date(), pub = `${root}pu
   const pick = pickRegionalMaps(roDemo.map((g) => ({ ...g, mappable: mappable.has(g.key) })));
 
   return {
-    region, title: cfg.title, readoutKey: cfg.readoutKey, bbox: cfg.bbox,
+    region, title: cfg.title, readoutKey: cfg.readoutKey,
     generatedAt: now.toISOString(),
     issued: {
       forecastJson: forecast.generatedAt, blendFetchedAt: blend.fetchedAt, blendGeneratedAt: blend.generatedAt,
@@ -127,7 +127,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     if (!out) throw new Error("usage: regional_facts.mjs OUT.json [--region ID] [--now ISO]");
     const regions = await readJson(`${root}scripts/maps/regional-regions.json`);
-    const facts = await regionalFacts({ region: opt("--region", "wasatch-cottonwoods"), now: new Date(opt("--now", new Date().toISOString())), regions, allowMismatch: args.includes("--allow-paragraph-mismatch") });
+    const facts = await regionalFacts({ region: opt("--region", "wasatch"), now: new Date(opt("--now", new Date().toISOString())), regions, allowMismatch: args.includes("--allow-paragraph-mismatch") });
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, JSON.stringify(facts, null, 1));
     console.log(`regional facts: ${facts.region} ${facts.window.from}..${facts.window.to}; ` +
