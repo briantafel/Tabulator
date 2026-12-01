@@ -1,63 +1,57 @@
 {
- "generatedAt": "2026-12-01T01:17:41.879Z",
+ "generatedAt": "2026-12-01T02:17:36.185Z",
  "forecastGeneratedAt": "2026-11-30T21:09:59.032Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-01T01:17:37.127Z",
+ "blendGeneratedAt": "2026-12-01T02:17:33.108Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-01T00:17:45.161Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-01",
   "to": "2026-12-05",
   "days": 5,
   "toLabel": "Saturday Dec 5"
  },
- "overview": "A string of storms moves over the West this week. Southern Utah, Colorado and New Mexico get the first systems Tuesday and Wednesday, and the northern Rockies and Sierra follow later in the week.",
+ "overview": null,
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snow from a storm moving through the Desert Southwest is spreading into northern Utah Tuesday, and the forecasters say the heaviest precipitation will stay farther south, over the southwest Utah mountains. Snow at the Wasatch resorts is light to moderate Tuesday through Wednesday. Brighton leads with 33\" and its biggest day is Friday, at 16\" as an active pattern takes hold.",
-   "basis": "1kt2kly"
+   "text": "Brighton is forecast for about 32\", 16\" of it Friday. Alta and Snowbird follow."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A parade of weak troughs crosses the southern Rockies over the next ten days, with the most impact in the mountains. The storms are light to moderate and snow showers are the main concern. Wolf Creek leads with 23\", and its biggest day is Wednesday at 11\".",
-   "basis": "1w2p8s6"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Light snow showers continue west of the Divide, and Wind River and Teton ranges get the most. A stronger push on the Tetons, the Wind River Range and the Salt and Wyoming ranges has snow chances. Grand Targhee leads with 18\", with its biggest day at 7\" on Tuesday.",
-   "basis": "hmfnma"
-  },
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 15\", 10\" of it Tuesday."
+   "text": "Wolf Creek is forecast for about 23\". Taos follows."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Mostly dry and mild through Tuesday. A closed low over Southern California brings snow to the San Juans and rain at lower elevations along and south of I-70 Wednesday through Thursday morning. The forecasters say the exact amounts depend on the track of the low and remain uncertain. Telluride leads with 17\", with its biggest day at 9\" on Wednesday.",
-   "basis": "1je0ldq"
+   "text": "Telluride is forecast for about 18\", 9\" of it Wednesday. Crested Butte and Aspen Highlands follow."
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Mammoth is forecast for about 14\", 10\" of it Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Sugar Bowl is forecast for about 13\", 7\" of it Thursday. Palisades and Kirkwood follow."
+   "text": "Palisades is forecast for about 13\", 8\" of it Thursday. Sugar Bowl and Mt. Rose follow."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Grand Targhee is forecast for about 14\". Jackson Hole and Big Sky follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 16\", 8\" of it Thursday. Whistler follows."
+   "text": "Cypress Mountain is forecast for about 14\", 8\" of it Thursday. Whistler follows."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 10\", 9\" of it Tuesday. Revelstoke and RED Mountain follow."
+   "text": "Whitewater is forecast for about 10\", all of it Tuesday. Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Northeast",
@@ -67,7 +61,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 8\", 6\" of it Tuesday. Mt. Bachelor and Stevens Pass follow."
+   "text": "Mt. Baker is forecast for about 8\", 7\" of it Tuesday. Mt. Bachelor and Stevens Pass follow."
   },
   {
    "key": "the Okanagan",
@@ -79,59 +73,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-01T01:17:37.127Z"
+   "issuedAt": "2026-12-01T02:17:33.108Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-11-30T21:16:26.944Z"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:52:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:34:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:30:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-01T00:15:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:26:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-11-30T22:09:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:34:00+00:00"
-  },
-  {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-11-30T20:50:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:50:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:33:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:24:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T01:17:41.879Z"
+   "issuedAt": "2026-12-01T02:17:36.185Z"
   }
  ],
  "api": {
