@@ -24,3 +24,11 @@ Branch `regional-map-pilot` (code), orphan branch `regional-maps` (render). Not 
 2. Brian judges the look; adjust type sizes (SIZES in regional_map.py), chip placement (Sonnet).
 3. Second region to test the fixed scale and eligibility (Sonnet); Canada needs an NBM coverage check (Opus for the method).
 4. Score the downscale against SNOTEL before any accuracy claim (Opus for the design, Sonnet for the run).
+
+## Update: animation (same day)
+- `scripts/maps/regional_anim.py` (+ `test_regional_anim.py`): running total per local day, Dec 1-5, as GIF (1024, 5.0 MB) and MP4 (1080, H.264), frames kept. Published under `animation/` on `regional-maps`; static files untouched.
+- Per day: blend's per-day snow height profile summed over days <= k x NBM 6 h blocks summed over the same days (terrain-downscaled on the sum), solved exact at the chips each day. A missing blend day or NBM day fails loudly.
+- Final frame == static map, asserted in the build (max field difference 0.0 in, chips 18/19/20/20/16, field at chip 0.000 in) and compared with the published static JSON.
+- Chose not to draw per-resort increments (clutter); each frame says the range added that day at the chips; full table in animation.json and README-animation.md.
+- Surprising: Dec 1-3 are under 2 in at every chip (the storm is Dec 4: +11 to +14 in); Dec 1 frame has no colour. The first days' per-resort scale test is skipped when nothing is coloured.
+- `test_terrain_pilot.py` also fails on clean main (fake_dem lacks `rid`).
