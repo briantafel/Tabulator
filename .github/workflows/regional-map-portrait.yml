@@ -1,0 +1,140 @@
+name: Regional snowfall map, portrait scenes (pilot)
+
+# Portrait (402:874, 1206 x 2622 px) layered assets of the two Wasatch scenes, for Figma. Pilot only: not part of the app, no flags.
+# Same data, anchoring, colour scale and relief renderer as regional-map-pilot.yml; only the frame changes.
+# Publishes to portrait/ on the orphan branch `regional-maps` and keeps every other folder there as it is.
+# A workflow file can only be dispatched once it is on the default branch, so it also runs on a push to the pilot branch.
+# Delete the `push:` block before any merge.
+on:
+  push:
+    branches: [regional-map-pilot]
+    paths:
+      - "scripts/maps/regional_map.py"
+      - "scripts/maps/regional_portrait.py"
+      - "scripts/maps/test_regional_portrait.py"
+      - ".github/workflows/regional-map-portrait.yml"
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "region id in scripts/maps/regional-regions.json"
+        default: "wasatch"
+      allow_paragraph_mismatch:
+        description: "draw from the blend even when the committed read-out paragraph quotes other numbers"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regional-maps-publish
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      REGION: ${{ inputs.region || 'wasatch' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Install
+        run: |
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q fonts-inter >/dev/null || true
+          pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
+      - name: Tests
+        run: |
+          python3 scripts/maps/test_regional_scenes.py
+          python3 scripts/maps/test_regional_anchor.py
+          python3 scripts/maps/test_regional_layout.py
+          python3 scripts/maps/test_regional_anim.py
+          python3 scripts/maps/test_regional_portrait.py
+      - name: Facts (the read-out's numbers, blend only)
+        run: |
+          mkdir -p out
+          flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
+          node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
+      - name: Scenes (single linkage, 25 km)
+        id: scenes
+        run: |
+          ids=$(python3 scripts/maps/regional_scenes.py out/facts.json out/scenes --region "$REGION")
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          cat out/scenes/scenes.json
+      - name: Cache terrain and relief
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: regional-portrait-${{ env.REGION }}-${{ github.run_id }}
+          restore-keys: regional-portrait-${{ env.REGION }}-
+      - name: Blender
+        run: |
+          mkdir -p cache
+          sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
+          f=Blender4.2/blender-4.2.3-linux-x64.tar.xz
+          for u in https://download.blender.org/release/$f https://mirrors.ocf.berkeley.edu/blender/release/$f https://ftp.nluug.nl/pub/graphics/blender/release/$f; do
+            curl -fsSL --retry 4 --retry-delay 10 -o b.tar.xz "$u" && xz -t b.tar.xz && break
+            echo "download failed from $u"; rm -f b.tar.xz
+          done
+          [ -f b.tar.xz ] || { echo "Blender could not be downloaded from any mirror"; exit 1; }
+          tar -xf b.tar.xz
+          echo "BLENDER=$PWD/blender-4.2.3-linux-x64/blender" >> $GITHUB_ENV
+      - name: Render each scene in the portrait frame
+        env:
+          DEM_CACHE: cache
+          RELIEF_CACHE: cache
+        run: |
+          n=0
+          for s in ${{ steps.scenes.outputs.ids }}; do
+            n=$((n+1))
+            python3 scripts/maps/regional_portrait.py out/portrait/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json || echo "scene $n failed (FAILED.txt)"
+          done
+          [ -f out/portrait/scene-1/scene.json ] && [ -f out/portrait/scene-2/scene.json ] || { echo "a portrait scene failed"; exit 1; }
+      - name: Summary
+        if: always()
+        run: |
+          for f in out/portrait/scene-*/README.md; do [ -f "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY"; done
+          for f in out/portrait/scene-*/FAILED.txt; do [ -f "$f" ] && { echo "### FAILED $f"; echo '```'; head -c 3000 "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; done
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regional-map-portrait
+          path: |
+            out/portrait/**
+            out/facts.json
+            out/scenes/*.json
+            !out/portrait/**/*-heightmap16.png
+          retention-days: 14
+      - name: Publish to the regional-maps branch (portrait/)
+        if: always()
+        run: |
+          [ -d out/portrait ] || exit 0
+          mkdir pub
+          if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
+            git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
+            cp -r prev/. pub/ && rm -rf pub/.git pub/portrait
+          fi
+          mkdir -p pub/portrait
+          cp -r out/portrait/. pub/portrait/
+          rm -f pub/portrait/*/*-heightmap16.png pub/portrait/*/*-relief-cache.png
+          cp out/facts.json pub/portrait/facts.json
+          mkdir -p pub/portrait/scenes && cp out/scenes/*.json pub/portrait/scenes/
+          python3 - <<'PY'
+          import glob, os
+          parts = ["# Portrait scenes 402:874 (1206 x 2622 px), pilot\n\nVisual pilot: the terrain downscale is NOT scored against SNOTEL. Blend + public NBM only. One folder per scene; each has its own README.md and scene.json.\n"]
+          for f in sorted(glob.glob("pub/portrait/scene-*/README.md")):
+              parts.append(open(f).read())
+          open("pub/portrait/README.md", "w").write("\n".join(parts))
+          PY
+          cd pub
+          git init -q -b regional-maps
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Regional map pilot, portrait scenes, from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-maps

@@ -151,10 +151,12 @@ def dem_at(dem, lon0, lat1, res, lats, lons):
 
 
 # ---------------------------------------------------------------- stage 1: relief (cacheable)
-def stage_relief(region, out, px, facts):
+def stage_relief(region, out, px, facts, frame=None):
+    """frame = (fbox, side_m) overrides the frame derived from the facts (the portrait scenes render a SQUARE relief of the frame's
+    height and crop its middle columns)."""
     import terrain_pilot as tp
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    fbox, side_m = frame_from_facts(facts)
+    fbox, side_m = frame if frame else frame_from_facts(facts)
     lat_c, lon_c = (fbox[1] + fbox[3]) / 2, (fbox[0] + fbox[2]) / 2
     region_m = side_m + 2 * MARGIN_M
     rbox = box_for(lon_c, lat_c, region_m)
@@ -398,8 +400,9 @@ def _seg_hits(x0, y0, x1, y1, boxes, pad=4):
     return False
 
 
-def _place_once(order, chips_px, px, fs, mk, reserved):
+def _place_once(order, chips_px, px, fs, mk, reserved, bounds=None):
     kk = mk / SIZES["marker"]
+    bx0, by0, bx1, by1 = bounds if bounds else (8 * kk, 8 * kk, px - 8 * kk, px - 8 * kk)
     marks = {i: (x - mk - 4 * kk, y - mk - 4 * kk, x + mk + 4 * kk, y + mk + 4 * kk) for i, (_, x, y) in enumerate(chips_px)}
     label_boxes = {}
     leaders = {}
@@ -419,7 +422,7 @@ def _place_once(order, chips_px, px, fs, mk, reserved):
                     ty += (h * 0.6) * (1 if dy > 0 else -1)
                 x0 = tx if anc == "start" else tx - w if anc == "end" else tx - w / 2
                 box = (x0, ty - h * 0.55, x0 + w, ty + h * 0.45)
-                if box[0] < 8 * kk or box[2] > px - 8 * kk or box[1] < 8 * kk or box[3] > px - 8 * kk:
+                if box[0] < bx0 or box[2] > bx1 or box[1] < by0 or box[3] > by1:
                     continue
                 if overlaps(box, others + [marks[i]], 4 * kk):
                     continue
@@ -441,17 +444,17 @@ def _place_once(order, chips_px, px, fs, mk, reserved):
     return out
 
 
-def place_chips(chips_px, px, fs, reserved=()):
+def place_chips(chips_px, px, fs, reserved=(), bounds=None, k=None):
     """chips_px [(label, x, y)] (marker positions, px) -> ([(label, x, y, tx, ty, anchor, box, leader)] in input order, all boxes).
     Deterministic: the label goes beside its dot, then moves out along a fixed ladder of distances and directions to the first
     spot that overlaps no other label, no dot, nothing in `reserved` (legend, caption, day label), stays in the frame, and (when
     it needed a leader line) whose leader crosses no other label. Orders tried in turn (strongest first, then north to south,
     then west to east); fails loudly if none works. Labels never shrink."""
-    mk = SIZES["marker"] * px / 3072
+    mk = SIZES["marker"] * (k if k else px / 3072)
     n = len(chips_px)
     orders = [list(range(n)), sorted(range(n), key=lambda i: chips_px[i][2]), sorted(range(n), key=lambda i: chips_px[i][1])]
     for order in orders:
-        got = _place_once(order, chips_px, px, fs, mk, reserved)
+        got = _place_once(order, chips_px, px, fs, mk, reserved, bounds)
         if got is not None:
             marks = [(x - mk - 4 * mk / SIZES["marker"], y - mk - 4 * mk / SIZES["marker"], x + mk + 4 * mk / SIZES["marker"], y + mk + 4 * mk / SIZES["marker"]) for _, x, y in chips_px]
             out = [(chips_px[i][0], chips_px[i][1], chips_px[i][2], *got[i]) for i in range(n)]

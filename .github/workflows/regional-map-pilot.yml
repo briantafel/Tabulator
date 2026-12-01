@@ -13,6 +13,11 @@ name: Regional snowfall map pilot (one-off)
 on:
   push:
     branches: [regional-map-pilot]
+    paths-ignore:        # the portrait scenes' files, and the no-op generalisation of regional_map.py they need (frame=, bounds=, k= default to the old behaviour)
+      - "scripts/maps/regional_map.py"
+      - "scripts/maps/regional_portrait.py"
+      - "scripts/maps/test_regional_portrait.py"
+      - ".github/workflows/regional-map-portrait.yml"
   workflow_dispatch:
     inputs:
       region:
@@ -28,6 +33,11 @@ on:
 
 permissions:
   contents: write
+
+# the portrait workflow publishes to the same orphan branch: one at a time, each keeps the other's folder
+concurrency:
+  group: regional-maps-publish
+  cancel-in-progress: false
 
 jobs:
   render:
@@ -141,10 +151,11 @@ jobs:
           if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
             git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
             [ -d prev/archive-cottonwoods-frame ] && cp -r prev/archive-cottonwoods-frame pub/
+            [ -d prev/portrait ] && cp -r prev/portrait pub/
             if [ -d prev/archive-wide-6km ]; then cp -r prev/archive-wide-6km pub/
             elif [ -f prev/wasatch.json ]; then
               mkdir pub/archive-wide-6km
-              cp -r prev/. pub/archive-wide-6km/ && rm -rf pub/archive-wide-6km/.git pub/archive-wide-6km/archive-cottonwoods-frame pub/archive-wide-6km/two-scene pub/archive-wide-6km/app
+              cp -r prev/. pub/archive-wide-6km/ && rm -rf pub/archive-wide-6km/.git pub/archive-wide-6km/archive-cottonwoods-frame pub/archive-wide-6km/two-scene pub/archive-wide-6km/app pub/archive-wide-6km/portrait
               echo "archived the previous wide render and animation"
             fi
           fi
