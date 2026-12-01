@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-01T00:17:45.161Z",
+ "generatedAt": "2026-12-01T01:17:41.879Z",
  "forecastGeneratedAt": "2026-11-30T21:09:59.032Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-01T00:17:40.316Z",
+ "blendGeneratedAt": "2026-12-01T01:17:37.127Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-01T00:17:45.161Z",
@@ -34,59 +34,52 @@
    "basis": "hmfnma"
   },
   {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Mammoth is forecast for about 15\", 10\" of it Tuesday."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
    "text": "Mostly dry and mild through Tuesday. A closed low over Southern California brings snow to the San Juans and rain at lower elevations along and south of I-70 Wednesday through Thursday morning. The forecasters say the exact amounts depend on the track of the low and remain uncertain. Telluride leads with 17\", with its biggest day at 9\" on Wednesday.",
    "basis": "1je0ldq"
   },
   {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "A weak Pacific storm brings snow to the Sierra passes Tuesday, then a stronger storm arrives late Thursday or early Friday with a 70% chance of a foot or more along the Sierra crest by Saturday morning. Mammoth has 14\" so far, with 9\" on Tuesday.",
-   "basis": "1tgwryy"
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Sugar Bowl is forecast for about 13\", 7\" of it Thursday. Palisades and Kirkwood follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain at lower elevations dominates Tuesday, with a mix of rain and snow Wednesday as a system moves through. Thursday brings more periods of rain before the weekend turns mostly sunny. Cypress Mountain leads with 17\", and its biggest day is Thursday at 8\".",
-   "basis": "1qb43qr"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Showers and mountain snow arrive Tuesday, then a dry, windy stretch follows Tuesday afternoon into Wednesday. Snow returns Thursday and continues Friday. Sugar Bowl and Palisades each total 12\", and Kirkwood 11\".",
-   "basis": "1hg15hn"
+   "text": "Cypress Mountain is forecast for about 16\", 8\" of it Thursday. Whistler follows."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain falls at most elevations Tuesday, with the snow level rising to around 1,400 to 1,500 metres. Showers and flurries continue through Wednesday and Friday, and Saturday brings sun and cloud. Revelstoke leads with 10\", and its biggest day is Tuesday at 8\".",
-   "basis": "uufl6"
+   "text": "Whitewater is forecast for about 10\", 9\" of it Tuesday. Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Gusty winds and a cold front bring a brief wind-driven period Tuesday evening, with light snow on summits. Tuesday night and Wednesday are cold but quiet. A weak storm arrives Saturday, mostly as rain at lower elevations and a mix at the higher resorts. Jay Peak leads with 8\", and its biggest day is Saturday at 7\".",
-   "basis": "15h9q9b"
+   "text": "Killington is forecast for about 9\", 6\" of it Saturday. Stowe and Jay Peak follow. The National Weather Service has rain mixed in at Killington Saturday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low brings rain and gusty winds to western Washington through tonight, with mountain snow lingering Tuesday. Weak high pressure brings a drier Wednesday before the next system arrives Thursday. Forecasters are uncertain about a closed low developing later in the week. Mt. Baker leads with 8\", and its biggest day is Tuesday at 5\".",
-   "basis": "qdzr0"
+   "text": "Mt. Baker is forecast for about 8\", 6\" of it Tuesday. Mt. Bachelor and Stevens Pass follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Rain and snow showers are on and off through Tuesday and Wednesday. Snow levels around 1,500 metres bring a mix at times. Sun Peaks leads with 7\", and its biggest day is Tuesday at 3\".",
-   "basis": "1wp6hew"
+   "text": "Sun Peaks is forecast for about 7\". SilverStar and Big White follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-01T00:17:40.316Z"
+   "issuedAt": "2026-12-01T01:17:37.127Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -106,19 +99,19 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:06:00+00:00"
+   "issuedAt": "2026-12-01T00:15:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
    "issuedAt": "2026-11-30T23:26:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-11-30T23:34:00+00:00"
-  },
-  {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-11-30T22:09:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-11-30T23:34:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -138,7 +131,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T00:17:45.161Z"
+   "issuedAt": "2026-12-01T01:17:41.879Z"
   }
  ],
  "api": {
