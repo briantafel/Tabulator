@@ -23,6 +23,7 @@ import numpy as np
 
 DATES = ["20241115", "20250201", "20251215", "20260301"]
 POINTS = {"alta": (40.588, -111.638), "crested-butte": (38.899, -106.965), "whistler": (50.115, -122.948)}
+STATS = {"req": 0, "http503": 0, "retries": 0, "bytes": 0}
 problems: list[str] = []
 T0 = time.time()
 
@@ -43,16 +44,21 @@ def get(url: str, rng: tuple[int, int | None] | None = None, head: bool = False,
             req = urllib.request.Request(url, method="HEAD" if head else "GET", headers={"User-Agent": "forecast-flow-probe"})
             if rng:
                 req.add_header("Range", f"bytes={rng[0]}-{'' if rng[1] is None else rng[1]}")
+            STATS["req"] += 1
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 if head:
                     return dict(r.headers)
-                return r.read()
+                data = r.read()
+                STATS["bytes"] += len(data)
+                return data
         except urllib.error.HTTPError as e:
             if e.code in (403, 404):       # a real answer: not there / not allowed
                 raise
             last = e
+            STATS["http503"] += int(e.code == 503)
         except Exception as e:  # noqa: BLE001
             last = e
+        STATS["retries"] += 1
         time.sleep(3 * (i + 1) ** 2)   # S3 answers 503 SlowDown when hit hard: back off 3, 12, 27 s
     raise RuntimeError(f"{url}: {last}")
 
@@ -352,6 +358,31 @@ def ncei() -> None:
                     say(f"    head/inv failed: {e}")
 
 
+def ecmwf_direct(host: str, label: str, dates: list[str], cycles: tuple[str, ...], stream: str, steps: tuple[int, ...]) -> None:
+    """Construct file names directly (no listing). Reads the index and the 700 hPa u/v/t/gh messages by byte range."""
+    ftype, types = ("fc", None) if stream == "oper" else ("ef", ("cf",))
+    for d in dates:
+        for cc in cycles:
+            for st in steps:
+                base = f"{host}/{d}/{cc}z/ifs/0p25/{stream}/{d}{cc}0000-{st}h-{stream}-{ftype}"
+                t = time.time()
+                before = dict(STATS)
+                try:
+                    idx = ecmwf_index_rows(get(base + ".index"))
+                    sel = pick_ranges(idx, {"u", "v", "t", "gh"}, "700", types)
+                    blob = b"".join(get(base + ".grib2", rng=(o, o + l - 1)) for o, l, _ in sel)
+                except Exception as e:  # noqa: BLE001
+                    problem(f"{label} {d} {cc}z {stream} step {st}: {str(e)[:160]}")
+                    continue
+                say(f"  [{label}] {d} {cc}z {stream} +{st}h: {len(sel)} msgs {len(blob)/1e6:.2f} MB in {time.time()-t:.1f}s "
+                    f"(requests {STATS['req']-before['req']}, 503s {STATS['http503']-before['http503']}, retries {STATS['retries']-before['retries']})")
+                try:
+                    if st in (24, 168) and cc == "00":
+                        show_rows(decode_points(blob, f"{label}/{stream}/{d}/{cc}z"))
+                except Exception as e:  # noqa: BLE001
+                    problem(f"{label} decode: {type(e).__name__}: {e}")
+
+
 def other_clouds() -> None:
     say("\n================ CANDIDATE 1b: ECMWF open data on GCS and Azure")
     try:
@@ -434,6 +465,21 @@ def main() -> int:
     elif mode == "decode":
         H = "https://ecmwf-forecasts.s3.amazonaws.com"
         ecmwf_decode(H, "ecmwf-aws", DATES, ("00", "12"))
+    elif mode == "ecmwf-gcs":
+        G = "https://storage.googleapis.com/ecmwf-open-data"
+        ecmwf_direct(G, "ecmwf-gcs", DATES, ("00", "12"), "oper", (24, 168))
+        ecmwf_direct(G, "ecmwf-gcs", DATES[:2], ("00",), "enfo", (24, 168))
+        say(f"  STATS {STATS}")
+    elif mode == "ecmwf-aws":
+        A = "https://ecmwf-forecasts.s3.amazonaws.com"
+        ecmwf_direct(A, "ecmwf-aws", DATES, ("00", "12"), "oper", (24, 168))
+        say(f"  STATS {STATS}")
+    elif mode == "ecmwf-rate":
+        # 7 daily steps x 8 cycles on each host: failure rate and throughput of a realistic pull
+        for host, lab in (("https://storage.googleapis.com/ecmwf-open-data", "ecmwf-gcs"), ("https://ecmwf-forecasts.s3.amazonaws.com", "ecmwf-aws")):
+            before = dict(STATS); t = time.time()
+            ecmwf_direct(host, lab, ["20250115", "20260115"], ("00", "12"), "oper", (24, 48, 72, 96, 120, 144, 168))
+            say(f"  {lab}: 28 step-files in {time.time()-t:.0f}s; requests {STATS['req']-before['req']}; 503s {STATS['http503']-before['http503']}; MB {(STATS['bytes']-before['bytes'])/1e6:.1f}")
     elif mode == "era5":
         era5_compare(["2024-11-16T00", "2024-11-22T00", "2025-02-02T00", "2025-02-08T00", "2025-12-16T00", "2025-12-22T00", "2026-03-02T00", "2026-03-08T00"])
     elif mode == "dyn":

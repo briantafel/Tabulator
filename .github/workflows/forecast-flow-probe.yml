@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "discover | decode | scan | dyn | era5"
+        description: "discover | decode | scan | dyn | era5 | ecmwf-gcs | ecmwf-aws | ecmwf-rate"
         type: choice
         default: discover
-        options: [discover, decode, scan, dyn, era5]
+        options: [discover, decode, scan, dyn, era5, ecmwf-gcs, ecmwf-aws, ecmwf-rate]
       cands:
         description: "comma list: ecmwf,gefs,gfs,ncei,clouds"
         type: string
