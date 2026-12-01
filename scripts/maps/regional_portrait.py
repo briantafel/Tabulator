@@ -239,6 +239,38 @@ def composite(relief, parts, pw, ph, extra=""):
 
 
 # ---------------------------------------------------------------- the scene
+def far_stats(F, chip_ij, px_m):
+    """How far each pixel is from the nearest chip (whole portrait frame; the coloured part on the final day)."""
+    d_m = RA.distance_to_chips_m(F.shape, chip_ij, px_m)
+    coloured = F >= RM.RM_FIRST
+    ry, rx = np.unravel_index(int(np.argmax(d_m)), d_m.shape)
+    sn_h, sn_w = d_m.shape
+    return {"max_any_pixel_km": round(float(d_m.max()) / 1000, 2), "max_coloured_pixel_km_final_day": round(float(d_m[coloured].max()) / 1000, 2) if coloured.any() else None,
+            "farthest_pixel_render_px": [int(rx * 2), int(ry * 2)], "mean_km": round(float(d_m.mean()) / 1000, 2),
+            "corner_km": {n: round(float(d_m[j, i]) / 1000, 2) for n, (j, i) in {"top_left": (0, 0), "top_right": (0, sn_w - 1), "bottom_left": (sn_h - 1, 0), "bottom_right": (sn_h - 1, sn_w - 1)}.items()},
+            "share_of_frame_over_5km": round(float((d_m > 5000).mean()), 3), "share_of_frame_over_10km": round(float((d_m > 10000).mean()), 3),
+            "share_of_frame_over_20km": round(float((d_m > 20000).mean()), 3),
+            "blend_radius_cap": "NOT enabled: the field is the anchored blend everywhere (Shepard weights over this scene's chips)"}
+
+
+def readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes):
+    return f"""# {scene}, portrait {pw} x {ph} px (402 x 874 css at 3x)
+
+Visual pilot. **The terrain downscale is NOT scored against SNOTEL**; no accuracy claim. Blend + public NBM only; Snow-Forecast data is never read.
+
+- Frame {w_m / 1000:.2f} x {h_m / 1000:.2f} km, {mpp:.2f} m per px ({mpp * DPR:.1f} m per css px), centred on the chips' bounding box.
+- Farthest pixel from any chip: {far['max_any_pixel_km']} km (corners {far['corner_km']}); share of the frame over 10 km: {far['share_of_frame_over_10km']:.0%}, over 20 km: {far['share_of_frame_over_20km']:.0%}. Blend radius cap not enabled.
+- Labels flipped left of their dot: {flipped or 'none'}; on a leader line: {leaders or 'none'}.
+- Final frame equals the static map to {diff:.1e} in; chips equal the blend.
+- `day-MMDD-composite.png` relief + bands + contours + numbers + chips, nothing else; `-labels.png`; `-bands-contours.png` (bands as 85 % normal blend);
+  `-bands-multiply.png` (opaque ramp colours: Figma layer set to Multiply, 85 % opacity gives the exact composite look); `-vectors.svg` (bands, contours, numbers, chips; real text).
+  `relief.png` no snow, no labels. `final-captioned.png` and `scene.gif` carry the legend, caption, scene name and day label. `far-corner-*.png`, `scene.json`.
+- Fonts: Inter if installed (the Actions runner installs it), else a sans fallback.
+
+{sizes}
+"""
+
+
 def run_scene(out, region, facts_path, pw=PW, ph=PH):
     t0 = time.time()
     out = Path(out)
@@ -282,15 +314,8 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     RM.log(f"final frame == static map: max |field difference| {diff:.2e} in")
     last = frames[-1]
     # 4. distance to the nearest chip over the whole frame
-    d_m = RA.distance_to_chips_m(last["F"].shape, last["chip_ij"], px_m)
-    coloured = last["F"] >= RM.RM_FIRST
-    ry, rx = np.unravel_index(int(np.argmax(d_m)), d_m.shape)
-    sn_h, sn_w = d_m.shape
-    far = {"max_any_pixel_km": round(float(d_m.max()) / 1000, 2), "max_coloured_pixel_km_final_day": round(float(d_m[coloured].max()) / 1000, 2) if coloured.any() else None,
-           "farthest_pixel_render_px": [int(rx * 2), int(ry * 2)], "mean_km": round(float(d_m.mean()) / 1000, 2),
-           "corner_km": {n: round(float(d_m[j, i]) / 1000, 2) for n, (j, i) in {"top_left": (0, 0), "top_right": (0, sn_w - 1), "bottom_left": (sn_h - 1, 0), "bottom_right": (sn_h - 1, sn_w - 1)}.items()},
-           "share_of_frame_over_5km": round(float((d_m > 5000).mean()), 3), "share_over_10km": round(float((d_m > 10000).mean()), 3), "share_over_20km": round(float((d_m > 20000).mean()), 3),
-           "blend_radius_cap": "NOT enabled: the field is the anchored blend everywhere (Shepard weights over this scene's chips)"}
+    far = far_stats(last["F"], last["chip_ij"], px_m)
+    sn_h, sn_w = last["F"].shape
     # 5. labels laid out once, from the final day's (widest) text; the same positions every day
     sc = pw / sn_w
     dots = dots_for(rec0, {rid: ij[rid] for rid in ij}, sc)
@@ -364,21 +389,7 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     flipped = [c["id"] for c in drawn_last if c["text_anchor"] == "end"]
     leaders = [c["id"] for c in drawn_last if c["leader"]]
     sizes = "\n".join(f"- `{p.name}` {p.stat().st_size / 1e3:.0f} kB" for p in sorted(out.glob("*")) if p.suffix in (".png", ".svg", ".gif", ".json"))
-    (out / "README.md").write_text(f"""# {scene}, portrait {pw} x {ph} px (402 x 874 css at 3x)
-
-Visual pilot. **The terrain downscale is NOT scored against SNOTEL**; no accuracy claim. Blend + public NBM only; Snow-Forecast data is never read.
-
-- Frame {w_m / 1000:.2f} x {h_m / 1000:.2f} km, {mpp:.2f} m per px ({mpp * DPR:.1f} m per css px), centred on the chips' bounding box.
-- Farthest pixel from any chip: {far['max_any_pixel_km']} km (corners {far['corner_km']}); share of the frame over 10 km: {far['share_of_frame_over_10km']:.0%}, over 20 km: {far['share_over_20km']:.0%}. Blend radius cap not enabled.
-- Labels flipped left of their dot: {flipped or 'none'}; on a leader line: {leaders or 'none'}.
-- Final frame equals the static map to {diff:.1e} in; chips equal the blend.
-- `day-MMDD-composite.png` relief + bands + contours + numbers + chips, nothing else; `-labels.png`; `-bands-contours.png` (bands as 85 % normal blend);
-  `-bands-multiply.png` (opaque ramp colours: Figma layer set to Multiply, 85 % opacity gives the exact composite look); `-vectors.svg` (bands, contours, numbers, chips; real text).
-  `relief.png` no snow, no labels. `final-captioned.png` and `scene.gif` carry the legend, caption, scene name and day label. `far-corner-*.png`, `scene.json`.
-- Fonts: Inter if installed (the Actions runner installs it), else a sans fallback.
-
-{sizes}
-""")
+    (out / "README.md").write_text(readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes))
     RM.log(f"portrait scene done in {info['seconds']} s")
     return info
 

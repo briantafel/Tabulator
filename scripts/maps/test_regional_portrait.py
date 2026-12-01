@@ -116,4 +116,8 @@ for k in (0, 4):
         assert bounds[0] <= x0 and x1 <= bounds[2] and bounds[1] <= y0 and y1 <= bounds[3], c
 # the per-day running totals: the first day has no band >= 2 in or it is a real frame, never a missing one
 assert [len(fr["rec"]) for fr in frames] == [5] * 5
+far = P.far_stats(frames[-1]["F"], frames[-1]["chip_ij"], px_m)
+assert far["max_any_pixel_km"] >= far["mean_km"] > 0 and set(far["corner_km"]) == {"top_left", "top_right", "bottom_left", "bottom_right"}
+txt = P.readme_text(scene, P.PW, P.PH, w_m, h_m, w_m / P.PW, far, ["park-city"], [], 0.0, "- x")
+assert "Blend radius cap not enabled" in txt and "NOT scored against SNOTEL" in txt
 print("ok: portrait frame search, label layout (flip-left), synthetic portrait scene and layered outputs")
