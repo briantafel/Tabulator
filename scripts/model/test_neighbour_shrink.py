@@ -301,6 +301,8 @@ def test_fail_loud(tmp):
 
 def main():
     only = sys.argv[1:]
+    for k in ("EXPECT_PAIRS_SHA", "EXPECT_BLEND_SHA"):   # the workflow sets these for the real inputs; synthetic worlds must not see them
+        os.environ.pop(k, None)
     with tempfile.TemporaryDirectory() as tmp:
         for name, fn, args in (("spec", test_spec_table, ()), ("nesting", test_nesting, ()), ("missing", test_missing, ()),
                                ("planted", test_planted, (tmp,)), ("noise", test_noise, (tmp,)), ("wrong", test_wrong_groups, (tmp,)),
