@@ -51,21 +51,28 @@ jobs:
           pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
       - name: Tests (eligibility rule, anchoring, synthetic render)
         run: |
-          node --test test/regional-maps.test.js test/regional-live.test.js
-          python3 scripts/maps/regional_live.py selftest /tmp/rlive
+          node --test test/regional-maps.test.js
+          python3 scripts/maps/test_regional_scenes.py
           python3 scripts/maps/test_regional_anchor.py
           python3 scripts/maps/regional_map.py selftest /tmp/selftest
           python3 scripts/maps/test_regional_map.py
           python3 scripts/maps/test_regional_layout.py
           python3 scripts/maps/test_regional_anim.py
+          python3 scripts/maps/test_regional_two_scene.py
       - name: Facts (the read-out's numbers, blend only)
         run: |
           mkdir -p out
           flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
-      - name: Frame key, the relief depends on the region's resort points
+      - name: Scenes, one per cluster of resorts (single linkage, 25 km)
+        id: scenes
+        run: |
+          ids=$(python3 scripts/maps/regional_scenes.py out/facts.json out/scenes --region "$REGION")
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          cat out/scenes/scenes.json
+      - name: Frame key, the relief depends on the scenes' frames
         id: frame
-        run: echo "h=$(python3 -c "import json,hashlib;f=json.load(open('out/facts.json'));import re;m=re.search(r'FRAME_MARGIN_KM = ([0-9.]+)',open('scripts/maps/regional_map.py').read()).group(1);print(hashlib.sha256((m+json.dumps(sorted((r['id'],r['lat'],r['lon']) for r in f['resorts']))).encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
+        run: echo "h=$(python3 -c "import json,hashlib;s=json.load(open('out/scenes/scenes.json'));print(hashlib.sha256(json.dumps([(x['id'],x['frame_bbox_lonlat']) for x in s['scenes']]).encode()).hexdigest()[:12])")" >> "$GITHUB_OUTPUT"
       - name: Cache terrain and relief (they do not depend on the forecast)
         id: cache
         uses: actions/cache@v4
@@ -77,7 +84,8 @@ jobs:
       - name: Blender (only when the relief is not cached)
         run: |
           mkdir -p cache
-          if [ "${{ steps.cache.outputs.cache-hit }}" = "true" ] && [ -f "cache/$REGION-relief-cache.png" ]; then echo "relief cached: Blender not needed"; exit 0; fi
+          all=1; for s in ${{ steps.scenes.outputs.ids }}; do [ -f "cache/$s-relief-cache.png" ] || all=0; done
+          if [ "${{ steps.cache.outputs.cache-hit }}" = "true" ] && [ "$all" = "1" ]; then echo "reliefs cached: Blender not needed"; exit 0; fi
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
           f=Blender4.2/blender-4.2.3-linux-x64.tar.xz
@@ -88,70 +96,71 @@ jobs:
           [ -f b.tar.xz ] || { echo "Blender could not be downloaded from any mirror"; exit 1; }
           tar -xf b.tar.xz
           echo "BLENDER=$PWD/blender-4.2.3-linux-x64/blender" >> $GITHUB_ENV
-      - name: Render (relief stage, then snow stage)
+      - name: Render each scene (relief, snow, running-total animation), then the two-scene animation
         env:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
-        run: python3 scripts/maps/regional_map.py all out --region "$REGION" --facts out/facts.json --px "$PX"
-      - name: App parity, every day (JS field vs the Python twin on the real bytes)
-        run: node scripts/maps/regional_parity.mjs out/app
-      - name: Animation, running total per day (GIF and MP4)
-        env:
-          DEM_CACHE: cache
-          RELIEF_CACHE: cache
-        run: python3 scripts/maps/regional_anim.py out/animation --region "$REGION" --facts out/facts.json --relief "out/$REGION-relief.png" --px "$PX"
+        run: |
+          n=0
+          for s in ${{ steps.scenes.outputs.ids }}; do
+            n=$((n+1))
+            python3 scripts/maps/regional_map.py all out/scene-$n --region "$s" --facts out/scenes/scene-$n-facts.json --px "$PX"
+            python3 scripts/maps/regional_anim.py out/scene-$n/animation --region "$s" --facts out/scenes/scene-$n-facts.json --relief "out/scene-$n/$s-relief.png" --px "$PX"
+          done
+          cp out/scenes/scenes.json out/scenes.json
+          python3 scripts/maps/regional_two_scene.py out
       - name: Summary
         if: always()
         run: |
-          [ -f out/README.md ] && cat out/README.md >> "$GITHUB_STEP_SUMMARY"
-          [ -f out/animation/README-animation.md ] && cat out/animation/README-animation.md >> "$GITHUB_STEP_SUMMARY"
-          [ -f out/FAILED.txt ] && { echo '### FAILED'; echo '```'; head -c 3000 out/FAILED.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          for f in out/scene-*/README.md out/scene-*/animation/README-animation.md out/README-two-scene.md; do [ -f "$f" ] && cat "$f" >> "$GITHUB_STEP_SUMMARY"; done
+          for f in out/scene-*/FAILED.txt; do [ -f "$f" ] && { echo "### FAILED $f"; echo '```'; head -c 3000 "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; done
           exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: regional-map
           path: |
-            out/*.png
-            out/*.svg
-            out/*.json
-            out/README.md
-            out/FAILED.txt
-            out/animation/**
-            out/app/**
-            !out/app/regional-twin-*
-            !out/*-heightmap16.png
+            out/scene-*/*.png
+            out/scene-*/*.svg
+            out/scene-*/*.json
+            out/scene-*/README.md
+            out/scene-*/FAILED.txt
+            out/scene-*/animation/**
+            out/two-scene.*
+            out/README-two-scene.md
+            out/scenes.json
+            out/facts.json
+            !out/scene-*/*-heightmap16.png
           retention-days: 14
-      - name: Publish to the regional-maps branch
+      - name: Publish to the regional-maps branch (two-scene/)
         if: always()
         run: |
           [ -d out ] || exit 0
           mkdir pub
-          for f in out/*.png out/*.svg out/*.json out/README.md out/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/; done
-          rm -f pub/*-heightmap16.png
-          # keep the 6 km-margin wide render (archive-wide-6km) and the earlier Cottonwoods-frame render for comparison
-          # keep the earlier Cottonwoods-frame render for comparison: once, from the branch as it stood before the first wide-frame run
+          # the branch as it stood: its top-level wide render goes to archive-wide-6km (once); archive-cottonwoods-frame stays as it is
           if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
             git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
+            [ -d prev/archive-cottonwoods-frame ] && cp -r prev/archive-cottonwoods-frame pub/
             if [ -d prev/archive-wide-6km ]; then cp -r prev/archive-wide-6km pub/
-            elif [ -f prev/wasatch.json ] && python3 -c "import json,sys;sys.exit(0 if json.load(open('prev/wasatch.json')).get('frame_margin_km')==6 else 1)"; then
+            elif [ -f prev/wasatch.json ]; then
               mkdir pub/archive-wide-6km
-              cp -r prev/. pub/archive-wide-6km/ && rm -rf pub/archive-wide-6km/.git pub/archive-wide-6km/app pub/archive-wide-6km/archive-cottonwoods-frame
-              echo "archived the 6 km-margin wide render"
-            fi
-            if [ -d prev/archive-cottonwoods-frame ]; then cp -r prev/archive-cottonwoods-frame pub/
-            elif [ -f prev/wasatch-cottonwoods.png ]; then
-              mkdir pub/archive-cottonwoods-frame
-              cp -r prev/. pub/archive-cottonwoods-frame/ && rm -rf pub/archive-cottonwoods-frame/.git
-              echo "archived the Cottonwoods-frame render"
+              cp -r prev/. pub/archive-wide-6km/ && rm -rf pub/archive-wide-6km/.git pub/archive-wide-6km/archive-cottonwoods-frame pub/archive-wide-6km/two-scene pub/archive-wide-6km/app
+              echo "archived the previous wide render and animation"
             fi
           fi
-          [ -d out/app ] && { mkdir pub/app; cp -r out/app/. pub/app/; rm -f pub/app/regional-twin-*; }
-          [ -d out/animation ] && { mkdir pub/animation; cp -r out/animation/. pub/animation/; rm -rf pub/animation/work; }
+          mkdir -p pub/two-scene/scenes; cp out/scenes/*.json pub/two-scene/scenes/ 2>/dev/null || true
+          for f in out/two-scene.gif out/two-scene.mp4 out/two-scene.json out/README-two-scene.md out/scenes.json out/facts.json; do [ -f "$f" ] && cp "$f" pub/two-scene/; done
+          for d in out/scene-*; do
+            [ -d "$d" ] || continue
+            b=$(basename "$d"); mkdir -p pub/two-scene/$b
+            for f in $d/*.png $d/*.svg $d/*.json $d/README.md $d/FAILED.txt; do [ -f "$f" ] && cp "$f" pub/two-scene/$b/; done
+            rm -f pub/two-scene/$b/*-heightmap16.png
+            [ -d $d/animation ] && { mkdir pub/two-scene/$b/animation; cp -r $d/animation/. pub/two-scene/$b/animation/; rm -rf pub/two-scene/$b/animation/work; }
+          done
           cd pub
           git init -q -b regional-maps
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Regional map pilot from run ${{ github.run_id }}"
+          git commit -q -m "Regional map pilot, two scenes, from run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-maps

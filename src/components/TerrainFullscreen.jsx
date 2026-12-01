@@ -33,7 +33,14 @@ const SQUARE = [874, 874];
 const inner = (txt) => txt.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
 const COMMIT_MS = 140;
 
-export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by terrain", labels = null, metric = false, legend = null, pic = null, focus = null, vec = null }) {
+/* Additive props for the regional map (2026-12-01; nothing changes when they are absent):
+     overlay    labels drawn by the caller in the labels layer, positioned from the CSS var --k (px per picture px), never scaled
+     bottom     replaces the legend card (the regional map's day strip, play button and scale)
+     onInteract called when the viewer touches the map (pointer down, wheel, a zoom/pan key): the regional map pauses on it
+     onSettle   called with (view, geometry) once a pan/zoom has settled (the same moment the vectors are redrawn)
+     imgBox     {x, y, w, h} fractions of the picture box the <img> fills (the regional picture has blank margins above and below) */
+export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by terrain", labels = null, metric = false, legend = null, pic = null, focus = null, vec = null,
+  overlay = null, bottom = null, onInteract = null, onSettle = null, imgBox = null }) {
   const root = useRef(null);
   const stage = useRef(null);
   const img = useRef(null);
@@ -52,7 +59,12 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
   const fillEl = useRef(null), fillG = useRef(null), linesEl = useRef(null), linesG = useRef(null), labEl = useRef(null);
   const done = useRef(null);
   const commitTimer = useRef(0);
+  const onSettleRef = useRef(onSettle);
+  onSettleRef.current = onSettle;
+  const interactRef = useRef(onInteract);
+  interactRef.current = onInteract;
   const [layers, setLayers] = useState(null);     // { fill, lines } markup, once fetched
+  const hasLayers = !!layers;                     // the view is fitted when the layers first appear, not whenever their markup changes
 
   const commit = useCallback(() => {
     const v = view.current, { vw, vh, pw } = dims.current;
@@ -62,6 +74,7 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
     for (const g of [fillG.current, linesG.current]) g?.setAttribute("transform", tf);
     for (const e of [fillEl.current, linesEl.current]) if (e) { e.style.transition = "none"; e.style.transform = "none"; }
     done.current = { ...v };
+    onSettleRef.current?.(v, dims.current);
   }, [vec]);
 
   const apply = useCallback((v, animate = false) => {
@@ -147,7 +160,7 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
     };
     window.addEventListener("resize", onResize);
     return () => { window.removeEventListener("resize", onResize); clearTimeout(settle.current); clearTimeout(commitTimer.current); };
-  }, [apply, measure, commit, layers]);
+  }, [apply, measure, commit, hasLayers]);
 
   /* Escape closes only this layer. Capture + stopImmediatePropagation: the
      resort sheet underneath also listens for Escape and would close too. */
@@ -159,6 +172,7 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
       const v = view.current;
       const c = { x: vw / 2, y: vh / 2 };
       if (e.key === "Escape") { e.stopImmediatePropagation(); e.preventDefault(); onClose(); return; }
+      if ("+=-_0".includes(e.key) || e.key.startsWith("Arrow")) interactRef.current?.();
       if (e.key === "+" || e.key === "=") apply(zoomAt(v, v.s * 1.5, c.x, c.y, g), true);
       else if (e.key === "-" || e.key === "_") apply(zoomAt(v, v.s / 1.5, c.x, c.y, g), true);
       else if (e.key === "0") apply(fit.current, true);
@@ -182,6 +196,7 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
     if (!el) return;
     const w = (e) => {
       e.preventDefault();
+      interactRef.current?.();
       const g = dims.current;
       const r = el.getBoundingClientRect();
       /* ctrl+wheel is a trackpad pinch: its deltas are small, so it needs more gain. */
@@ -206,6 +221,7 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
   const down = (e) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     stage.current.setPointerCapture?.(e.pointerId);
+    interactRef.current?.();
     const at = local(e);
     pointers.current.set(e.pointerId, { ...at, sx: at.x, sy: at.y });
     if (pointers.current.size === 1) moved.current = false;
@@ -254,7 +270,8 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       >
         <div ref={img} className="tmf-img">
-          <img src={src} alt={alt} draggable={false} />
+          <img src={src} alt={alt} draggable={false}
+            style={imgBox ? { position: "absolute", left: `${imgBox.x * 100}%`, top: `${imgBox.y * 100}%`, width: `${imgBox.w * 100}%`, height: `${imgBox.h * 100}%` } : undefined} />
         </div>
         {vec && layers && (
           <>
@@ -262,13 +279,13 @@ export default function TerrainFullscreen({ src, alt, onClose, title = "Snow by 
             <svg ref={linesEl} className="tmf-vec" aria-hidden="true" focusable="false"><g ref={linesG} dangerouslySetInnerHTML={{ __html: layers.lines }} /></svg>
           </>
         )}
-        {labels && (
+        {(labels || overlay) && (
           <div ref={labEl} className="tmf-labs">
-            <TerrainLabels labels={labels} metric={metric} S={{ ...FULL, w: ref[0], h: ref[1] }} screen />
+            {labels ? <TerrainLabels labels={labels} metric={metric} S={{ ...FULL, w: ref[0], h: ref[1] }} screen /> : overlay}
           </div>
         )}
       </div>
-      {legend && <TerrainLegend {...legend} metric={metric} />}
+      {bottom ? <div className="tmf-legend rm-bottom">{bottom}</div> : legend && <TerrainLegend {...legend} metric={metric} />}
       <div className="tmf-top">
         <h3>{title}</h3>
         <button type="button" className="tmf-x" ref={closeBtn} onClick={onClose} aria-label="Close full screen map">

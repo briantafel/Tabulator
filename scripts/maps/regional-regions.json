@@ -2,6 +2,10 @@
   "wasatch": {
     "title": "Wasatch: Cottonwoods to Powder Mountain",
     "readoutKey": "the Wasatch",
-    "frame": "square around the bounding box of the read-out region's resorts + FRAME_MARGIN_KM (scripts/maps/regional_map.py)"
+    "frame": "one square frame per cluster of resorts (single linkage, 25 km gap): the cluster's bounding box + FRAME_MARGIN_KM (scripts/maps/regional_scenes.py)",
+    "sceneNames": {
+      "alta,brighton,park-city,snowbird,solitude": "Cottonwoods + Park City",
+      "powder-mountain,snowbasin": "Northern Wasatch"
+    }
   }
 }

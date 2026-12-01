@@ -1764,3 +1764,29 @@ body { background: #F2F2F2; }
 .lr .lr-band { margin-top: calc(6 * var(--u)); grid-template-columns: 112px minmax(0, 1fr) 48px; }
 .lr .lr-band i.lr-on { background: #9B59D0; }
 .lr .lr-p { font-size: calc(14 * var(--u)); line-height: calc(19 * var(--u)); color: var(--ink); }
+
+/* Regional snowfall map (2026-12-01, components/RegionalMap.jsx; flag radar.regionalMap, off). Labels are screen elements of fixed size:
+   their dots follow the map through the CSS var --k (px per picture px), their type and leader lines do not scale. */
+.rm-labs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; font-family: Inter, system-ui, sans-serif; }
+.tm-img .rm-labs { width: 1px; height: 1px; }
+.rm-still-fill { mix-blend-mode: multiply; opacity: .85; }
+.rm-chip { font-weight: 700; fill: #2b2f33; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
+.rm-cn { font-weight: 700; fill: #0d3fb0; paint-order: stroke; stroke: rgba(255,255,255,.85); stroke-width: 3px; stroke-linejoin: round; }
+.rm-dot { fill: #fff; stroke: #2b2f33; stroke-width: 1.4px; }
+.rm-dot-i { fill: #2b2f33; }
+.rm-lead { stroke: #2b2f33; stroke-width: 1.2px; stroke-linecap: round; }
+.rm-lead-h { stroke: #fff; stroke-width: 3.2px; stroke-linecap: round; }
+.tmf-legend.rm-bottom { pointer-events: auto; padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(9 * var(--u)); }
+.rm-days { display: flex; gap: calc(5 * var(--u)); margin-top: calc(8 * var(--u)); align-items: stretch; }
+.rm-play, .rm-day {
+  font: inherit; font-size: calc(12 * var(--u)); font-weight: 600; color: #1e1e1e; background: #f1f1f1; border: 0; border-radius: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) 0; cursor: pointer; flex: 1 1 0; min-width: 0; min-height: calc(36 * var(--u)); white-space: nowrap;
+}
+.rm-play { flex: 0 0 calc(40 * var(--u)); display: grid; place-items: center; background: #000; color: #fff; }
+.rm-play svg { width: calc(14 * var(--u)); height: calc(14 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.rm-day.on { background: #1d5ccc; color: #fff; }
+.rm-scale { display: flex; height: calc(9 * var(--u)); margin-top: calc(10 * var(--u)); border-radius: calc(5 * var(--u)); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+.rm-scale i { flex: 1; }
+.rm-scale-l { display: flex; margin-top: calc(3 * var(--u)); }
+.rm-scale-l span { flex: 1; font-size: calc(10 * var(--u)); color: #6e6e6e; text-align: left; }
+.rm-note { font-size: calc(10 * var(--u)); color: #6e6e6e; margin-top: calc(2 * var(--u)); min-height: calc(12 * var(--u)); }

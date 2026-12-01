@@ -93,6 +93,8 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
  *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
  *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file.
+ *   radar.regionalMap (2026-12-01) the regional snowfall map with the Dec-by-day animation (components/RegionalMap.jsx). File-only for
+ *     now: the pilot is not wired into Radar, so there is no Settings row yet; add one (kind "row") when it is wired. Off by default.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
  *     (components/LongRange.jsx, public/longrange.json). No parent yet: the plan gives it forecast.projections
  *     in step 6, together with the day-11 floor. Adding the parent here would hide today's odds on every phone
@@ -113,6 +115,7 @@ export const FLAGS = Object.freeze([
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
+  F("radar.regionalMap", "file", "regionalMap"),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

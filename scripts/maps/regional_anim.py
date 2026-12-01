@@ -186,7 +186,7 @@ def render_frames(out, region, frames, facts, relief, fbox, side_m, nbm, flats, 
         info = {**nbm, "caption": RM.CAPTION_FLAT if flats[k] else RM.CAPTION}
         wtext = "Running total " + RM.fmt_window(dates[0], dates[k]) if k else f"Snow on {d0:%b} {d0.day}"
         _, im = RM.compose(out, region, relief, fr["F"], fbox, side_m, fr["chip_ij"], fr["rec"], facts, info, {}, px,
-                           svg=False, window_text=wtext, day=day_text(fr["rec"], k, dates))
+                           svg=False, window_text=wtext, day=day_text(fr["rec"], k, dates), scene=facts.get("scene_name"))
         im.resize((MP4_PX, MP4_PX), Image.LANCZOS).save(f1080 / f"frame-{k + 1:02d}.png", optimize=True)
         im1024 = im.resize((GIF_PX, GIF_PX), Image.LANCZOS)
         im1024.save(f1024 / f"frame-{k + 1:02d}.png", optimize=True)

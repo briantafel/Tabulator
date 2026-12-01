@@ -61,6 +61,8 @@ NBM_MAX_AGE_H = 30.0            # NBM cycle older than this: fail (cycles come e
 BLEND_MAX_AGE_H = 36.0          # = src/lib/ours.js MAX_AGE_H
 CAPTION = "NOAA NBM • Tabulator terrain-adjusted"
 CAPTION_FLAT = "NOAA NBM • not terrain-adjusted"
+SCENE_FONT = 58                 # px at 3072: the scene's name, top left
+DAY_DROP = 80                   # the animation's day label moves down this much under the scene's name
 SIZES = dict(chip=54, contour=40, legend=38, caption=38, note=30, line=3.2, marker=14)   # px at 3072 wide; scaled by px/3072
 
 
@@ -77,7 +79,7 @@ def utcnow():
 
 
 # ---------------------------------------------------------------- geometry
-FRAME_MARGIN_KM = 10.0          # frame = the resorts' bounding box (longer side) + this on every side, square, centred (6 km hugged the edge: Brian 2026-12-01)
+FRAME_MARGIN_KM = 8.0           # a scene's frame = its cluster's bounding box (longer side) + this on every side, square, centred (Brian 2026-12-01: two scenes)
 
 
 def frame_for_points(points, margin_km=FRAME_MARGIN_KM):
@@ -102,6 +104,7 @@ def box_for(lon_c, lat_c, side_m):
     return (lon_c - side_m / 2 / (111320 * k), lat_c - side_m / 2 / 111320, lon_c + side_m / 2 / (111320 * k), lat_c + side_m / 2 / 111320)
 
 
+DEM_RES_FINE_DEG = 1 / 10800      # frames up to 60 km: 3DEP's own 10 m, so a 3072 px relief (about 10 m a pixel) is not oversampled
 DEM_RES_DEG = 1 / 5400          # ~20 m N-S, ~16 m E-W: finer than the render pixel (32 m at 3072 px over ~100 km); 3DEP's own is 10 m
 
 
@@ -110,7 +113,8 @@ def load_dem(rbox, lat_c, lon_c, rid):
     the US). A region is too big to hold at 10 m in the npz cache, so it is read once at this resolution, cached by box + res."""
     import terrain_pilot as tp
     from rasterio.enums import Resampling
-    key = json.dumps({"v": 1, "bbox": [round(float(x), 6) for x in rbox], "res": DEM_RES_DEG})
+    res_deg = DEM_RES_FINE_DEG if (rbox[2] - rbox[0]) * 111320.0 * math.cos(math.radians(lat_c)) <= 62000 else DEM_RES_DEG
+    key = json.dumps({"v": 1, "bbox": [round(float(x), 6) for x in rbox], "res": res_deg})
     f = Path(os.environ["DEM_CACHE"]) / f"{rid}-dem-regional.npz" if os.environ.get("DEM_CACHE") else None
     if f is not None and f.exists():
         try:
@@ -124,17 +128,17 @@ def load_dem(rbox, lat_c, lon_c, rid):
             log(f"  regional DEM cache unreadable ({e}): reading the network")
     us = tp.is_us(lat_c, lon_c)
     urls = tp.tiles_usgs(rbox) if us else tp.tiles_cop(rbox)
-    z = tp.retry(lambda: tp.merge_tiles(urls, rbox, DEM_RES_DEG, Resampling.average, False), "regional DEM")
+    z = tp.retry(lambda: tp.merge_tiles(urls, rbox, res_deg, Resampling.average, False), "regional DEM")
     src = "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m" if us else "Copernicus GLO-30 (30 m DSM), resampled to ~20 m"
-    info = {"source": src, "res_deg": DEM_RES_DEG, "res_m_NS_EW": [round(DEM_RES_DEG * 111320, 1), round(DEM_RES_DEG * 111320 * math.cos(math.radians(lat_c)), 1)],
+    info = {"source": src, "res_deg": res_deg, "res_m_NS_EW": [round(res_deg * 111320, 1), round(res_deg * 111320 * math.cos(math.radians(lat_c)), 1)],
             "shape": list(z.shape), "native_res_m": 10 if us else 30}
     log(f"DEM {src}: {z.shape}, {z.min():.0f}-{z.max():.0f} m")
     if f is not None:
         try:
-            np.savez_compressed(f, z=z.astype("float32"), lon0=rbox[0], lat1=rbox[3], res=DEM_RES_DEG, key=key, info=json.dumps(info))
+            np.savez_compressed(f, z=z.astype("float32"), lon0=rbox[0], lat1=rbox[3], res=res_deg, key=key, info=json.dumps(info))
         except Exception as e:  # noqa: BLE001
             log(f"  WARNING could not cache the regional DEM: {e}")
-    return z, rbox[0], rbox[3], DEM_RES_DEG, info
+    return z, rbox[0], rbox[3], res_deg, info
 
 
 def dem_at(dem, lon0, lat1, res, lats, lons):
@@ -326,19 +330,11 @@ def build_field(A, rec, bl, slr, sample, dem_f, fbox, sig_px, px_m, check_range=
     F, a, res = RA.anchored_field(Fs, W_, totals, chip_ij, check_range=check_range)
     LAST_BLEND_DIAG.clear()
     LAST_BLEND_DIAG.update(blend_diag(Fs, W_, a, F))
-    # beyond ~25 km from the nearest chip, fade over 10 km to NBM's own terrain-adjusted field (no anchoring)
+    # how far is any coloured pixel from the nearest chip? (a scene is local, so the distance blend reaches only a few km)
     d_m = RA.distance_to_chips_m(F.shape, chip_ij, px_m)
-    F_anch = F
-    F, cw = RA.apply_cap(F_anch, N, d_m)
-    band = (cw < 1) & (cw > 0)
-    cold = (cw < 1)
-    LAST_BLEND_DIAG["cap"] = {"near_km": RA.CAP_NEAR_M / 1000, "fade_km": RA.CAP_FADE_M / 1000,
-                              "share_of_frame_faded_or_unanchored": round(float(cold.mean()), 3),
-                              "share_fully_unanchored": round(float((cw == 0).mean()), 3),
-                              "fade_band_mean_abs_diff_in": round(float(np.abs(F_anch - N)[band].mean()), 3) if band.any() else 0.0,
-                              "fade_band_max_abs_diff_in": round(float(np.abs(F_anch - N)[band].max()), 3) if band.any() else 0.0,
-                              "unanchored_mean_abs_diff_in": round(float(np.abs(F_anch - N)[cw == 0].mean()), 3) if (cw == 0).any() else 0.0,
-                              "max_abs_change_in": round(float(np.abs(F - F_anch).max()), 3)}
+    col = F >= RM_FIRST
+    LAST_BLEND_DIAG["max_dist_coloured_pixel_to_nearest_chip_km"] = round(float(d_m[col].max()) / 1000, 2) if col.any() else None
+    LAST_BLEND_DIAG["max_dist_any_pixel_to_nearest_chip_km"] = round(float(d_m.max()) / 1000, 2)
     if not np.isfinite(F).all():
         raise SystemExit("anchored field has missing values")
     return F, N, chip_ij, snaps, prof_rec, a, res
@@ -476,7 +472,7 @@ def check_layout(named_boxes, pad=0):
                 raise SystemExit(f"layout: '{na}' overlaps '{nb}'")
 
 
-def reserved_boxes(px, cap_texts, day, legend_top, legend_w):
+def reserved_boxes(px, cap_texts, day, legend_top, legend_w, scene=None):
     """Boxes (px) the chip labels must stay out of: the legend + caption block (bottom-left) and the animation's day label (top-left)."""
     k = px / 3072.0
     s = lambda v: v * k  # noqa: E731
@@ -484,14 +480,17 @@ def reserved_boxes(px, cap_texts, day, legend_top, legend_w):
     x0 = s(60)
     wmax = max([legend_w] + [0.58 * s(sz) * len(t) for t, sz in cap_texts])
     out.append((x0 - s(20), legend_top - s(20), x0 + wmax + s(20), px - s(10)))
+    sc_w = 0.6 * s(SCENE_FONT) * len(scene) if scene else 0.0
     if day:
         w = max(0.62 * s(120) * len(day[0]), *[0.58 * s(40) * len(t) for t in day[1:]]) if len(day) > 1 else 0.62 * s(120) * len(day[0])
-        out.append((0, 0, s(64) + w + s(20), s(130) + s(56) * (len(day) - 1) + s(20)))
+        out.append((0, 0, s(64) + max(w, sc_w) + s(20), (s(DAY_DROP) if scene else 0) + s(130) + s(56) * (len(day) - 1) + s(20)))
+    elif scene:
+        out.append((0, 0, s(60) + sc_w + s(20), s(SCENE_FONT) * 1.6 + s(30)))
     return out
 
 
 def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info, extra, px, selftest=False,
-            svg=True, window_text=None, day=None):
+            svg=True, window_text=None, day=None, scene=None):
     """relief (px, px, 3) + the anchored field F -> layered SVG, vectors SVG (svg=True). Returns (drawn chips, final PIL image);
     the caller saves the picture. window_text / day: the animation's per-frame caption and day label ((big, small) text)."""
     import cairosvg
@@ -520,7 +519,7 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
                  ("Visual pilot. The terrain downscale is NOT yet scored against SNOTEL.", SIZES["note"], 500, 0.85)]
     if selftest:
         cap_lines.append(("SELFTEST: synthetic terrain and numbers, not a forecast", SIZES["note"], 700, 1.0))
-    reserved = reserved_boxes(px, [(t, sz) for t, sz, _, _ in cap_lines], day, y0, sw_w * len(FIXED_LEVELS_IN))
+    reserved = reserved_boxes(px, [(t, sz) for t, sz, _, _ in cap_lines], day, y0, sw_w * len(FIXED_LEVELS_IN), scene)
     # chips (so contour labels avoid them): dot at the resort point, label beside it or out on a thin leader line
     chips_px = []
     order = sorted(range(len(rec)), key=lambda i: -rec[i]["totalIn"])
@@ -577,11 +576,14 @@ def compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, snow_info
         leg += halo(x0, cy, text, f'font-size="{s(size):.1f}" font-weight="{wt}" fill="{INK}" dominant-baseline="middle"', s(7))
         cy += s(size) * 1.35
     over += layer("legend and caption", leg)
+    if scene:
+        over += layer("scene name", halo(s(60), s(SCENE_FONT) * 1.15, scene, f'font-size="{s(SCENE_FONT):.1f}" font-weight="700" fill="{INK}" dominant-baseline="auto"', s(9)))
     if day:
         dl = []
-        dl += halo(s(60), s(130), day[0], f'font-size="{s(120):.1f}" font-weight="700" fill="{INK}" dominant-baseline="auto"', s(12))
+        dy0 = s(DAY_DROP) if scene else 0.0
+        dl += halo(s(60), s(130) + dy0, day[0], f'font-size="{s(120):.1f}" font-weight="700" fill="{INK}" dominant-baseline="auto"', s(12))
         for n_, t_ in enumerate(day[1:]):
-            dl += halo(s(64), s(130) + s(56) * (n_ + 1), t_, f'font-size="{s(40):.1f}" font-weight="600" fill="{INK}" dominant-baseline="auto"', s(8))
+            dl += halo(s(64), s(130) + dy0 + s(56) * (n_ + 1), t_, f'font-size="{s(40):.1f}" font-weight="600" fill="{INK}" dominant-baseline="auto"', s(8))
         over += layer("day label", dl)
 
     rbuf = io.BytesIO(); Image.fromarray(relief).save(rbuf, "PNG", optimize=True)
@@ -630,17 +632,13 @@ def stage_snow(region, out, facts, relief, px):
     dem_f = dem_at(dem, lon0, lat1, res, s_lat, s_lon)
     px_m = side_m / sn
     F, N, chip_ij, snaps, prof_rec, a, residual = build_field(A, rec, bl, slr, sample, dem_f, fbox, max(1.0, 60.0 / px_m), px_m)
-    import regional_live as RL                      # the app's dataset (grids + index) and its twin, checked against this static field
-    app_rep = RL.export_real(out, region, facts, rec, bl, slr, A, fbox, side_m, lambda la, lo: dem_at(dem, lon0, lat1, res, la, lo),
-                             LAST_NBM_CTX, F, out / f"{region}-relief.png", px, nbm, tz)
-    LAST_BLEND_DIAG["app"] = {k: app_rep[k] for k in ("sizes", "final_vs_static") if k in app_rep}
     return finish(out, region, facts, relief, rec, outside, F, N, chip_ij, snaps, prof_rec, a, residual, fbox, side_m,
                   nbm, dem_info, px, time.time() - t0, blend_age_h)
 
 
 def finish(out, region, facts, relief, rec, outside, F, N, chip_ij, snaps, prof_rec, a, residual, fbox, side_m, nbm, dem_info, px, secs, blend_age_h, selftest=False):
     log(f"field {F.min():.1f}-{F.max():.1f} in; NBM pattern field {N.min():.1f}-{N.max():.1f} in; scales a={np.round(a, 2).tolist()}")
-    drawn, final = compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, nbm, {}, px, selftest)
+    drawn, final = compose(out, region, relief, F, fbox, side_m, chip_ij, rec, facts, nbm, {}, px, selftest, scene=facts.get("scene_name"))
     final.save(out / f"{region}.png", optimize=True)
     final.resize((1024, 1024), Image.LANCZOS).save(out / f"{region}-1024.png")
     # ---- verification, from the numbers actually drawn
