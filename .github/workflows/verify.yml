@@ -40,6 +40,8 @@ on:
       - "!scripts/verify/member_coverage.py"
       - "!scripts/verify/truth_coverage.py"
       - "!scripts/verify/open-report.sh"
+      - "!scripts/archive/forecast_flow_probe.py"
+      - "!.github/workflows/forecast-flow-probe.yml"
   # scheduled by workers/scheduler (Cloudflare); GitHub cron removed 2026-11-23
 
 permissions:
