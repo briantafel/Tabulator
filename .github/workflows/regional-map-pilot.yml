@@ -7,7 +7,12 @@ name: Regional snowfall map pilot (one-off)
 #   facts   node scripts/maps/regional_facts.mjs : the read-out's own totals (blend only), fails on a stale blend
 #   relief  Blender plaster render of the region's square frame; cached (key = terrain + frame + recipe + scripts)
 #   snow    NBM + blend anchored field composited on the cached relief; fails on a stale NBM
+#
+# A workflow file can only be dispatched once it is on the default branch, and this pilot must not touch main. So it also
+# runs on a push to the pilot branch (inputs fall back to the defaults). Delete the `push:` block before any merge.
 on:
+  push:
+    branches: [regional-map-pilot]
   workflow_dispatch:
     inputs:
       region:
@@ -29,8 +34,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      REGION: ${{ inputs.region }}
-      PX: ${{ inputs.px }}
+      REGION: ${{ inputs.region || 'wasatch-cottonwoods' }}
+      PX: ${{ inputs.px || '3072' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,13 +54,13 @@ jobs:
       - name: Facts (the read-out's numbers, blend only)
         run: |
           mkdir -p out
-          flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" = "true" ] && flag="--allow-paragraph-mismatch"
+          flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
       - name: Cache terrain and relief (they do not depend on the forecast)
         uses: actions/cache@v4
         with:
           path: cache
-          key: regional-${{ inputs.region }}-${{ inputs.px }}-${{ hashFiles('scripts/maps/regional_map.py', 'scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
+          key: regional-${{ env.REGION }}-${{ env.PX }}-${{ hashFiles('scripts/maps/regional_map.py', 'scripts/maps/regional-regions.json', 'scripts/maps/relief_heightmap.py', 'scripts/maps/terrain_pilot.py') }}
       - name: Blender (only when the relief is not cached)
         run: |
           mkdir -p cache
@@ -84,7 +89,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: regional-map-${{ inputs.region }}
+          name: regional-map
           path: |
             out/*.png
             out/*.svg
