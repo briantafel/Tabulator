@@ -1,0 +1,105 @@
+name: neighbour-shrink
+# Read-only, manual only. Neighbour-shrinkage pre-registered test: docs/neighbour-shrinkage-spec-2026-12-01.md (spec commit 762ce94).
+#   step=census  group membership, station units, wet-day counts, active groups. No scores.
+#   step=run     the full test once (arms a, b10, b40, b20, c; arm d NOT RUN); folds A/B decide, L is descriptive; verdicts and report JSON.
+# Inputs default to the kept snapshots (R2 storm-type/snapshots) and are sha256-checked in the job. No scheduled workflow is touched;
+# verify.yml excludes these scripts.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: "census | run"
+        required: true
+        default: census
+        type: choice
+        options: [census, run]
+      pairs_key:
+        description: "R2 key of the pairs snapshot"
+        required: false
+        default: "storm-type/snapshots/pairs-bf3cfa139bf76afc.parquet"
+      expect_sha:
+        description: "sha256 the pairs file must have (refuses any other input)"
+        required: false
+        default: "bf3cfa139bf76afc78286b4a47581416b52e647bab6f1205fa1fa9cc44445c3a"
+      blend_key:
+        description: "R2 key of the kept blend.json copy"
+        required: false
+        default: "storm-type/snapshots/blend-b1393bcfb161b5c1.json"
+      blend_sha:
+        description: "sha256 the blend.json must have"
+        required: false
+        default: "b1393bcfb161b5c198b9f42e1ed13b700709b2d85c11d8acd6b2fb0ab437947d"
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PAIRS_KEY: ${{ inputs.pairs_key }}
+      EXPECT_PAIRS_SHA: ${{ inputs.expect_sha }}
+      BLEND_KEY: ${{ inputs.blend_key }}
+      EXPECT_BLEND_SHA: ${{ inputs.blend_sha }}
+      STEP: ${{ inputs.step }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pandas
+      - name: Synthetic tests (before any real data)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/test_neighbour_shrink.py 2>&1 | tail -60
+      - name: Fetch inputs, verify sha256, keep snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          [ -n "$PAIRS_KEY" ] && [ -n "$EXPECT_PAIRS_SHA" ] && [ -n "$BLEND_KEY" ] && [ -n "$EXPECT_BLEND_SHA" ] || { echo "all four inputs are required"; exit 1; }
+          aws s3 cp "s3://$R2_BUCKET/$PAIRS_KEY" pairs.parquet --endpoint-url "$EP" --only-show-errors
+          aws s3 cp "s3://$R2_BUCKET/$BLEND_KEY" blend.json --endpoint-url "$EP" --only-show-errors
+          ls -la pairs.parquet blend.json
+          SHA=$(sha256sum pairs.parquet | cut -d' ' -f1); BSHA=$(sha256sum blend.json | cut -d' ' -f1)
+          [ "$SHA" = "$EXPECT_PAIRS_SHA" ] || { echo "pairs sha256 $SHA is not the expected $EXPECT_PAIRS_SHA"; exit 1; }
+          [ "$BSHA" = "$EXPECT_BLEND_SHA" ] || { echo "blend sha256 $BSHA is not the expected $EXPECT_BLEND_SHA"; exit 1; }
+          aws configure set default.s3.multipart_threshold 4GB   # R2 rejected multipart for a file this size (2026-11-24)
+          KEY="storm-type/snapshots/pairs-${SHA:0:16}.parquet"; BKEY="storm-type/snapshots/blend-${BSHA:0:16}.json"
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$KEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "pairs snapshot already kept"
+          else aws s3 cp pairs.parquet "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors; fi
+          if aws s3api head-object --bucket "$R2_BUCKET" --key "$BKEY" --endpoint-url "$EP" >/dev/null 2>&1; then echo "blend snapshot already kept"
+          else aws s3 cp blend.json "s3://$R2_BUCKET/$BKEY" --endpoint-url "$EP" --only-show-errors; fi
+          { echo "Inputs verified: pairs R2 key \`$KEY\` sha256 \`$SHA\`; blend R2 key \`$BKEY\` sha256 \`$BSHA\`; groups \`$(sha256sum scripts/model/neighbour_groups.json | cut -d' ' -f1)\`; code commit \`$GITHUB_SHA\`"
+            echo "To repeat: pairs_key=\`$KEY\` expect_sha=\`$SHA\` blend_key=\`$BKEY\` blend_sha=\`$BSHA\`."; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Census (no scores)
+        if: inputs.step == 'census'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/neighbour_shrink.py census pairs.parquet blend.json scripts/model/neighbour_groups.json out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Run (census, b10/b40 reproduction, scoring, verdicts)
+        if: inputs.step == 'run'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/neighbour_shrink.py run pairs.parquet blend.json scripts/model/neighbour_groups.json out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'census'
+        with:
+          name: neighbour-census
+          path: out/neighbour-census.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'run'
+        with:
+          name: neighbour-report
+          path: out/neighbour-report.json
+          if-no-files-found: ignore

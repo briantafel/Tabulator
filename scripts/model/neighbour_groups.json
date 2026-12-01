@@ -1,0 +1,152 @@
+{
+ "version": "ng-1",
+ "spec": "docs/neighbour-shrinkage-spec-2026-12-01.md",
+ "spec_commit": "762ce94",
+ "groups": {
+  "CA-W": {
+   "position": "California, on or west of the Sierra crest (edge)",
+   "members": [
+    "sugar-bowl",
+    "palisades",
+    "kirkwood",
+    "sierra-at-tahoe"
+   ]
+  },
+  "CA-L": {
+   "position": "California, Tahoe basin / Carson Range (lee)",
+   "members": [
+    "homewood",
+    "northstar",
+    "heavenly"
+   ]
+  },
+  "CA-M": {
+   "position": "California, Mammoth gap (isolated)",
+   "members": [
+    "mammoth"
+   ]
+  },
+  "CO-E": {
+   "position": "Colorado, first barrier to W/SW/NW flow (edge)",
+   "members": [
+    "crested-butte",
+    "telluride",
+    "wolf-creek",
+    "steamboat"
+   ]
+  },
+  "CO-I": {
+   "position": "Colorado, behind the Elks/Gore, Divide (interior)",
+   "members": [
+    "aspen-highlands",
+    "vail",
+    "breckenridge",
+    "arapahoe-basin"
+   ]
+  },
+  "UT-F": {
+   "position": "Utah, west-facing high Wasatch (edge)",
+   "members": [
+    "alta",
+    "snowbird",
+    "brighton",
+    "solitude",
+    "snowbasin"
+   ]
+  },
+  "UT-B": {
+   "position": "Utah, east of the front crest (lee)",
+   "members": [
+    "park-city",
+    "powder-mountain"
+   ]
+  },
+  "WY-W": {
+   "position": "Wyoming, Teton west side (edge)",
+   "members": [
+    "grand-targhee"
+   ]
+  },
+  "WY-E": {
+   "position": "Wyoming, Teton east face (lee)",
+   "members": [
+    "jackson-hole"
+   ]
+  },
+  "CAN-C": {
+   "position": "Canada, Coast Mountains (maritime edge)",
+   "members": [
+    "whistler",
+    "cypress"
+   ]
+  },
+  "CAN-W": {
+   "position": "Canada, Columbia/Rockies wet edge",
+   "members": [
+    "revelstoke",
+    "whitewater",
+    "red-mountain",
+    "fernie"
+   ]
+  },
+  "CAN-P": {
+   "position": "Canada, Purcells, Trench side (lee)",
+   "members": [
+    "kicking-horse",
+    "panorama",
+    "kimberley"
+   ]
+  },
+  "CAN-O": {
+   "position": "Canada, Okanagan/Shuswap plateau (interior)",
+   "members": [
+    "big-white",
+    "silverstar",
+    "sun-peaks"
+   ]
+  },
+  "CAN-R": {
+   "position": "Canada, Rockies Divide (continental lee)",
+   "members": [
+    "lake-louise",
+    "sunshine",
+    "norquay",
+    "marmot"
+   ]
+  },
+  "CAN-E": {
+   "position": "Canada, east (no truth)",
+   "members": [
+    "tremblant",
+    "mont-sainte-anne",
+    "le-massif",
+    "blue-mountain"
+   ]
+  },
+  "VT-G": {
+   "position": "Vermont, Green Mountains (no truth)",
+   "members": [
+    "jay-peak",
+    "stowe",
+    "killington"
+   ]
+  }
+ },
+ "single_resort": [
+  "sun-valley",
+  "big-sky",
+  "mt-rose",
+  "taos",
+  "mt-bachelor",
+  "whiteface"
+ ],
+ "washington": [
+  "mt-baker",
+  "crystal",
+  "stevens-pass"
+ ],
+ "no_truth_groups": [
+  "CAN-E",
+  "VT-G"
+ ]
+}
