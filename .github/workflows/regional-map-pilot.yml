@@ -44,7 +44,10 @@ jobs:
         with: {node-version: "22"}
       - name: Install
         run: |
-          sudo apt-get install -y -q fonts-inter ffmpeg >/dev/null || true
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q fonts-inter >/dev/null || true
+          sudo apt-get install -y -q ffmpeg >/dev/null
+          ffmpeg -version | head -1
           pip install rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata ijson numpy
       - name: Tests (eligibility rule, anchoring, synthetic render)
         run: |
