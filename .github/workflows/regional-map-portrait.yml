@@ -121,7 +121,7 @@ jobs:
           fi
           mkdir -p pub/portrait
           cp -r out/portrait/. pub/portrait/
-          rm -f pub/portrait/*/*-heightmap16.png pub/portrait/*/*-relief-cache.png
+          rm -f pub/portrait/*/*-heightmap16.png pub/portrait/*/*-relief-cache.png pub/portrait/*/*.blend pub/portrait/*/*-portrait-relief.* pub/portrait/*/*-portrait-tiles.json pub/portrait/*/*-portrait-meta.json
           cp out/facts.json pub/portrait/facts.json
           mkdir -p pub/portrait/scenes && cp out/scenes/*.json pub/portrait/scenes/
           python3 - <<'PY'
