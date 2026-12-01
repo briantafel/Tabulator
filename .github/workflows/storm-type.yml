@@ -3,16 +3,32 @@ name: storm-type
 #   step=flow   ERA5 700/850 hPa at resort points -> era5/flow/instants/winter=YYYY.parquet and era5/flow/daily/st-1.parquet (R2)
 #   step=stage1 the stage 1 separation test on a kept snapshot of pairs.parquet, blend.json and st-1.parquet
 #   step=probe  Open-Meteo Previous Runs 700 hPa history probe (version F check); prints only
-# Stage 2 and the agreement step are NOT built; choosing them fails loudly. No scheduled workflow is touched; verify.yml excludes these scripts.
+# Stage 2 and the old agreement step are NOT built; choosing them fails loudly. No scheduled workflow is touched; verify.yml excludes these scripts.
+# Addendum F (docs/storm-type-spec-2026-11-30-addendum-forecast-flow.md, commit 6b85c0d), stage 1F on ECMWF HRES forecast flow:
+#   step=hres-flow  winter=smoke|2024|2025|labels  ECMWF open data (Google Cloud mirror) 700 hPa u, v, t, gh -> R2 forecast-flow/ifs-hres/ (labels: st-1f.parquet)
+#   step=agree-f    HRES class vs ERA5 class, flow only (kept snapshots; pairs_key, expect_sha, blend_sha, flow_expect_sha, flowf_expect_sha required)
+#   step=stage1f    stage 1F on the kept stage-1 snapshots of run 46502121724 plus st-1f (same inputs required)
 on:
   workflow_dispatch:
     inputs:
       step:
-        description: "flow | stage1 | probe"
+        description: "flow | stage1 | probe | hres-flow | agree-f | stage1f"
         required: true
         default: stage1
         type: choice
-        options: [flow, stage1, probe, agree, stage2]
+        options: [flow, stage1, probe, agree, stage2, hres-flow, agree-f, stage1f]
+      winter:
+        description: "hres-flow only: smoke (3 runs, nothing uploaded) | 2024 | 2025 | labels (builds st-1f from both winters)"
+        required: false
+        default: smoke
+        type: choice
+        options: [smoke, "2024", "2025", labels]
+      blend_sha:
+        description: "agree-f / stage1f: sha256 of the kept blend.json copy (storm-type/snapshots/blend-<sha16>.json)"
+        required: false
+      flowf_expect_sha:
+        description: "agree-f / stage1f: sha256 of st-1f.parquet (fetched from storm-type/snapshots/st1f-<sha16>.parquet)"
+        required: false
       pairs_key:
         description: "R2 key of the pairs file (default verify/latest/pairs.parquet; a kept snapshot is storm-type/snapshots/pairs-<sha16>.parquet)"
         required: false
@@ -39,6 +55,9 @@ jobs:
       PAIRS_KEY: ${{ inputs.pairs_key }}
       EXPECT_PAIRS_SHA: ${{ inputs.expect_sha }}
       EXPECT_FLOW_SHA: ${{ inputs.flow_expect_sha }}
+      EXPECT_FLOWF_SHA: ${{ inputs.flowf_expect_sha }}
+      BLEND_SHA: ${{ inputs.blend_sha }}
+      WINTER: ${{ inputs.winter }}
       STEP: ${{ inputs.step }}
     steps:
       - name: Refuse steps that are not built
@@ -55,10 +74,29 @@ jobs:
       - name: Install ERA5 readers
         if: inputs.step == 'flow'
         run: pip install icechunk xarray "zarr>=3" numcodecs pcodec
+      - name: Install eccodes (GRIB reader)
+        if: inputs.step == 'hres-flow' || inputs.step == 'agree-f' || inputs.step == 'stage1f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq libeccodes-dev
+          pip install eccodes
       - name: Synthetic tests (before any real data)
         if: inputs.step == 'flow' || inputs.step == 'stage1'
         shell: bash
         run: python3 scripts/model/test_storm_type.py 2>&1 | tail -20
+      - name: Synthetic tests, quick set (before the ECMWF pull)
+        if: inputs.step == 'hres-flow'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/test_storm_type.py quick 2>&1 | tail -20
+      - name: Synthetic tests, full set including stage 1F worlds (before any real data)
+        if: inputs.step == 'agree-f' || inputs.step == 'stage1f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/test_storm_type.py 2>&1 | tail -40
       - name: Fetch pairs and keep a snapshot
         if: inputs.step == 'stage1'
         shell: bash
@@ -118,6 +156,101 @@ jobs:
         if: inputs.step == 'probe'
         shell: bash
         run: python3 scripts/model/storm_type.py probe-forecast-flow 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: ERA5 grid cells (the HRES cells must be identical)
+        if: inputs.step == 'hres-flow'
+        shell: bash
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/era5/flow/instants/winter=2024.parquet" era5_instants.parquet --endpoint-url "$EP" --only-show-errors
+          echo "ERA5 instants winter=2024 sha256 $(sha256sum era5_instants.parquet | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: HRES 700 hPa forecast flow pull (one winter, or the smoke test)
+        if: inputs.step == 'hres-flow' && inputs.winter != 'labels'
+        timeout-minutes: 180
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws configure set default.s3.multipart_threshold 4GB    # single PUT (R2 rejected multipart for large files, 2026-11-24)
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          mkdir -p work
+          if [ "$WINTER" = "smoke" ]; then
+            python3 scripts/archive/hres_flow.py pull work --winter 2024 --era5-cells era5_instants.parquet --smoke 3 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python3 scripts/archive/hres_flow.py pull work --winter "$WINTER" --era5-cells era5_instants.parquet --upload 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+            F="work/forecast-flow/ifs-hres/instants/winter=$WINTER.parquet"
+            SHA=$(sha256sum "$F" | cut -d' ' -f1)
+            KEY="storm-type/snapshots/hresflow-w$WINTER-${SHA:0:16}.parquet"
+            aws s3 cp "$F" "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors
+            echo "HRES flow instants winter $WINTER: R2 key forecast-flow/ifs-hres/instants/winter=$WINTER.parquet, kept copy \`$KEY\`, sha256 \`$SHA\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build st-1f labels from both winters and upload
+        if: inputs.step == 'hres-flow' && inputs.winter == 'labels'
+        timeout-minutes: 60
+        shell: bash
+        run: |
+          set -euo pipefail
+          aws configure set default.s3.multipart_threshold 4GB
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          mkdir -p work/forecast-flow/ifs-hres/instants
+          for W in 2024 2025; do
+            aws s3 cp "s3://$R2_BUCKET/forecast-flow/ifs-hres/instants/winter=$W.parquet" "work/forecast-flow/ifs-hres/instants/winter=$W.parquet" --endpoint-url "$EP" --only-show-errors
+          done
+          FKEY="storm-type/snapshots/st1-f4bb6b98941a89b9.parquet"
+          aws s3 cp "s3://$R2_BUCKET/$FKEY" st-1.parquet --endpoint-url "$EP" --only-show-errors
+          SHA1=$(sha256sum st-1.parquet | cut -d' ' -f1)
+          [ "$SHA1" = "f4bb6b98941a89b967d2cada4c3f2533c436b403b51b148a9f602e242bba782c" ] || { echo "st-1 snapshot sha256 $SHA1 is not the stage-1 input"; exit 1; }
+          python3 scripts/archive/hres_flow.py labels work --st1 st-1.parquet --era5-cells era5_instants.parquet --upload 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          F="work/forecast-flow/ifs-hres/daily/st-1f.parquet"
+          SHA=$(sha256sum "$F" | cut -d' ' -f1)
+          KEY="storm-type/snapshots/st1f-${SHA:0:16}.parquet"
+          aws s3 cp "$F" "s3://$R2_BUCKET/$KEY" --endpoint-url "$EP" --only-show-errors
+          { echo "st-1f labels: R2 key forecast-flow/ifs-hres/daily/st-1f.parquet, kept copy \`$KEY\`, sha256 \`$SHA\`"
+            echo "To use: flowf_expect_sha=\`$SHA\`."; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Fetch the stage-1 snapshots and st-1f (kept copies, sha256 checked)
+        if: inputs.step == 'agree-f' || inputs.step == 'stage1f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for V in PAIRS_KEY EXPECT_PAIRS_SHA BLEND_SHA EXPECT_FLOW_SHA EXPECT_FLOWF_SHA; do
+            [ -n "${!V}" ] || { echo "input for $V is required for this step (the inputs are fixed by the addendum)"; exit 1; }
+          done
+          get () { aws s3 cp "s3://$R2_BUCKET/$1" "$2" --endpoint-url "$EP" --only-show-errors; }
+          chk () { [ "$(sha256sum "$1" | cut -d' ' -f1)" = "$2" ] || { echo "sha256 of $1 is not $2"; exit 1; }; }
+          get "$PAIRS_KEY" pairs.parquet;                                          chk pairs.parquet "$EXPECT_PAIRS_SHA"
+          get "storm-type/snapshots/blend-${BLEND_SHA:0:16}.json" blend.json;      chk blend.json "$BLEND_SHA"
+          get "storm-type/snapshots/st1-${EXPECT_FLOW_SHA:0:16}.parquet" st-1.parquet;   chk st-1.parquet "$EXPECT_FLOW_SHA"
+          get "storm-type/snapshots/st1f-${EXPECT_FLOWF_SHA:0:16}.parquet" st-1f.parquet; chk st-1f.parquet "$EXPECT_FLOWF_SHA"
+          ls -la pairs.parquet blend.json st-1.parquet st-1f.parquet
+          echo "inputs verified: pairs $EXPECT_PAIRS_SHA; blend $BLEND_SHA; st-1 $EXPECT_FLOW_SHA; st-1f $EXPECT_FLOWF_SHA; code commit $GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Agreement, HRES class vs ERA5 class (flow only)
+        if: inputs.step == 'agree-f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/storm_type.py agree st-1.parquet st-1f.parquet pairs.parquet blend.json out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stage 1F
+        if: inputs.step == 'stage1f'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/model/storm_type.py stage1 pairs.parquet blend.json st-1.parquet out --flow-source hres st-1f.parquet 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'agree-f'
+        with:
+          name: storm-type-agree-report
+          path: out/storm-type-agree.json
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'stage1f'
+        with:
+          name: storm-type-1f-report
+          path: out/storm-type-report-1f.json
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.step == 'hres-flow'
+        with:
+          name: hres-flow-report-${{ inputs.winter }}
+          path: work/hres-pull-report-*.json
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always() && inputs.step == 'stage1'
         with:
