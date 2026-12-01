@@ -85,7 +85,7 @@ jobs:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
         run: python3 scripts/maps/regional_map.py all out --region "$REGION" --facts out/facts.json --px "$PX"
-      - name: Animation (running total per day: GIF + MP4)
+      - name: Animation, running total per day (GIF and MP4)
         env:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
