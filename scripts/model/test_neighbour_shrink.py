@@ -235,6 +235,18 @@ def test_missing():
     check("missing rows are absent, not zero", len(U) == 10 and (U["obs"] == 2.0).all())
 
 
+def test_cross_group(tmp):
+    df, blend = world(groups=("UT-F", "UT-B", "CO-E", "CO-I", "CA-W", "CA-L"), seed=9)
+    df.loc[df["resort_id"] == "park-city", "station_id"] = "st-alta"      # alta is UT-F, park-city is UT-B: one station, two groups
+    p, bp = write(tmp, df, blend, "cross")
+    cen = quiet(ns.main_census, p, bp, GROUPS, os.path.join(tmp, "xc"))
+    n_all = sum(len(G["json"]["groups"][g]["members"]) for g in ("UT-F", "UT-B", "CO-E", "CO-I", "CA-W", "CA-L"))
+    check("cross-group station: excluded and listed, not scored", list(cen["excluded_cross_group"]) == ["st-alta"] and "st-alta" not in cen["units"]
+          and len(cen["units"]) == n_all - 2, f"{len(cen['units'])} units of {n_all} resorts")
+    rep = quiet(ns.main_run, p, bp, GROUPS, os.path.join(tmp, "xr"))
+    check("cross-group station: the run completes", "verdict" in rep)
+
+
 def test_reproduction_stops(tmp):
     df, blend = world(groups=("CO-E", "CO-I", "UT-F", "UT-B", "CA-W", "CA-L"), seed=6)
     p, bp = write(tmp, df, blend, "repro")
@@ -306,7 +318,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for name, fn, args in (("spec", test_spec_table, ()), ("nesting", test_nesting, ()), ("missing", test_missing, ()),
                                ("planted", test_planted, (tmp,)), ("noise", test_noise, (tmp,)), ("wrong", test_wrong_groups, (tmp,)),
-                               ("trap", test_shared_trap, (tmp,)), ("repro", test_reproduction_stops, (tmp,)), ("loud", test_fail_loud, (tmp,))):
+                               ("trap", test_shared_trap, (tmp,)), ("cross", test_cross_group, (tmp,)), ("repro", test_reproduction_stops, (tmp,)), ("loud", test_fail_loud, (tmp,))):
             if only and name not in only:
                 continue
             print(f"--- {name}", flush=True)

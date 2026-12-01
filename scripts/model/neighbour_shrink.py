@@ -132,11 +132,16 @@ def collapse_units(b: pd.DataFrame, G: dict) -> tuple[pd.DataFrame, dict]:
     drop = set(gj["single_resort"]) | set(gj["washington"])
     b = b[~b["resort_id"].isin(drop)].copy()
     b["group"] = b["resort_id"].map(G["member_group"])
-    for col in ("region", "group", "split"):
-        bad = b.groupby("station_id")[col].nunique()
-        bad = bad[bad > 1]
-        if len(bad) and col != "split":
-            die(f"station(s) {list(bad.index)} are shared by resorts in different {col}s; a unit must sit in one {col}")
+    bad = b.groupby("station_id")["region"].nunique()
+    if (bad > 1).any():
+        die(f"station(s) {list(bad[bad > 1].index)} are shared by resorts in different regions; a unit must sit in one region")
+    # A station shared by resorts of DIFFERENT groups cannot say anything about one group's position (the spec has no rule for it).
+    # Conservative reading: the unit is excluded from estimation and scoring and listed in the census (not zeroed, not assigned).
+    ngrp = b.groupby("station_id")["group"].nunique()
+    cross = {u: sorted(g["resort_id"].unique()) for u, g in b[b["station_id"].isin(ngrp[ngrp > 1].index)].groupby("station_id")}
+    cross_groups = {u: sorted(set(b[b["station_id"] == u]["group"])) for u in cross}
+    b = b[~b["station_id"].isin(cross)].copy()
+    collapse_units.excluded = {u: {"resorts": cross[u], "groups": cross_groups[u]} for u in cross}
     for r, g in b.groupby("resort_id")["group"].first().items():
         if G["region_of"][r] != b.loc[b["resort_id"] == r, "region"].iloc[0]:
             die(f"resort {r}: region in pairs differs from resorts.json")
@@ -475,7 +480,7 @@ def verdicts(rep: dict) -> dict:
 # ------------------------------------------------------------------ census
 def census(b: pd.DataFrame, U: pd.DataFrame, meta: dict, G: dict) -> dict:
     gj = G["json"]
-    cen = {"groups": {}, "units": {}, "resorts_without_pairs": [], "single_or_washington": sorted(set(gj["single_resort"]) | set(gj["washington"]))}
+    cen = {"groups": {}, "units": {}, "excluded_cross_group": getattr(collapse_units, "excluded", {}), "resorts_without_pairs": [], "single_or_washington": sorted(set(gj["single_resort"]) | set(gj["washington"]))}
     have = set(b["resort_id"])
     wetU = U[U["obs"] >= 1.0]
     for u, m in meta.items():
@@ -523,6 +528,10 @@ def print_census(cen: dict):
     print(f"\nshared-station units (counted once): {len(sh)}")
     for u, c in sh.items():
         print(f"   {u}: {' + '.join(c['resorts'])}")
+    ex = cen["excluded_cross_group"]
+    print(f"\nEXCLUDED station units shared across groups (no spec rule; conservative: not estimated, not scored): {len(ex)}")
+    for u, e in ex.items():
+        print(f"   {u}: {' + '.join(e['resorts'])} (groups {', '.join(e['groups'])})")
     print(f"\nscored station units: {len(cen['units'])}; resorts with strict pairs: {sum(len(c['resorts']) for c in cen['units'].values())}")
     print(f"single-resort regions / Washington (excluded): {', '.join(cen['single_or_washington'])}")
     print(f"resorts in groups without strict pairs: {len(cen['resorts_without_pairs'])}: {', '.join(sorted(cen['resorts_without_pairs']))}")
