@@ -37,6 +37,11 @@ jobs:
     timeout-minutes: 120
     env:
       REGION: ${{ inputs.region || 'wasatch' }}
+      # run config (edit here: this file is ignored by the two-scene workflow, so changing it fires only this one)
+      PORTRAIT_SCENES: "2"
+      GEOMETRY_ONLY: "1"           # "1" = geometry check only (no Blender, no publish); "0" = render + publish
+      WINDOW_FROM_ROWS: "1"        # pilot opt-in: the read-out is a day behind the rows; take the window from the rows (logged loudly)
+      EXPECT_SCENE_2: "Northern Wasatch"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,6 +64,7 @@ jobs:
         run: |
           mkdir -p out
           flag=""; [ "${{ inputs.allow_paragraph_mismatch }}" != "false" ] && flag="--allow-paragraph-mismatch"
+          [ "$WINDOW_FROM_ROWS" = "1" ] && flag="$flag --window-from-rows"
           node scripts/maps/regional_facts.mjs out/facts.json --region "$REGION" $flag
       - name: Scenes (single linkage, 25 km)
         id: scenes
@@ -66,11 +72,18 @@ jobs:
           ids=$(python3 scripts/maps/regional_scenes.py out/facts.json out/scenes --region "$REGION")
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
           cat out/scenes/scenes.json
-      - name: Run config (scripts/maps/portrait-run.json)
+      - name: Run config
         id: cfg
         run: |
-          echo "scenes=$(python3 -c "import json;print(' '.join(map(str,json.load(open('scripts/maps/portrait-run.json'))['scenes'])))")" >> "$GITHUB_OUTPUT"
-          echo "geo=$(python3 -c "import json;print('1' if json.load(open('scripts/maps/portrait-run.json'))['geometry_only'] else '0')")" >> "$GITHUB_OUTPUT"
+          echo "scenes=$PORTRAIT_SCENES" >> "$GITHUB_OUTPUT"
+          echo "geo=$GEOMETRY_ONLY" >> "$GITHUB_OUTPUT"
+          echo "config: scenes=$PORTRAIT_SCENES geometry_only=$GEOMETRY_ONLY window_from_rows=$WINDOW_FROM_ROWS"
+          python3 - <<'PY'
+          import json, os
+          n = json.load(open("out/scenes/scene-2-facts.json"))["scene_name"]
+          assert n == os.environ["EXPECT_SCENE_2"], f"scene 2 is {n!r}, expected {os.environ['EXPECT_SCENE_2']!r}: scene order changed"
+          print("scene 2 =", n)
+          PY
       - name: Geometry only (frame, dots, labels, safe band; no Blender)
         if: steps.cfg.outputs.geo == '1'
         env:
