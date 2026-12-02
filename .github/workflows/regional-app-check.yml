@@ -1,0 +1,46 @@
+name: Regional map app data check (TEMPORARY, branch regional-map-app only; deleted before merge)
+
+# One run to prove scripts/maps/regional_app.py build on real NBM + 3DEP + blend data and to give the branch a dataset to
+# screenshot. Pushes the output and the exact public/*.json it used to the orphan branch `regional-app-data`.
+on:
+  push:
+    branches: [regional-map-app]
+    paths: [".github/workflows/regional-app-check.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Newest forecast, blend and ratios from main
+        run: |
+          git fetch -q --depth 1 origin main
+          git checkout FETCH_HEAD -- public/forecast.json public/blend-forecast.json public/slr.json
+          git log -1 --format='main %h %cI' FETCH_HEAD
+      - name: Build
+        run: |
+          pip install -q rasterio scipy pillow eccodes eccodeslib numpy
+          mkdir -p cache out/regional
+          gh release download terrain-base -p "*-regional-H.npz" -D cache --clobber 2>/dev/null || true
+          /usr/bin/time -v env DEM_CACHE=cache python3 scripts/maps/regional_app.py build out/regional 2> time.txt || { cat time.txt; exit 1; }
+          grep -E "Elapsed|Maximum resident" time.txt
+          python3 scripts/maps/regional_app.py verify out/regional
+          cp public/forecast.json public/blend-forecast.json public/slr.json out/
+          ls -la out out/regional
+      - name: Publish to regional-app-data
+        run: |
+          cd out
+          git init -q -b regional-app-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "regional app data from run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-app-data
