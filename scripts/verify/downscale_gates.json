@@ -1,0 +1,135 @@
+{
+  "_note": "PRE-REGISTERED 2026-12-01, before any downscale score was computed. Changing a number after a score is seen invalidates the verdict; add a new dated version instead. Doc: claude/downscale-gates-2026-12-01.md. Read by scripts/verify/downscale_score.py.",
+  "version": "dsg-1",
+  "registered": "2026-12-01",
+  "truth": {
+    "station_network": "NRCS SNOTEL (public AWDB); Synoptic/UDOT boards may be ADDED as a separately reported truth, never mixed into the SNOTEL tables",
+    "primary_variable": "daily positive SWE change, WTEQ(D+1 00 LST) - WTEQ(D 00 LST), mm",
+    "day_window_utc": "06Z-06Z (NBM 6 h blocks ending 12,18,00,06Z), 1 h off SNOTEL LST midnight in the Mountain zone, stated not corrected",
+    "qc_drop_station_day_if": [
+      "either WTEQ reading missing (dropped, never zero)",
+      "dSWE < -5 mm (melt or sensor jump: accumulation unknowable)",
+      "dSWE > 125 mm (sensor spike)",
+      "TMAX > 4 C at the station (melt can hide accumulation)"
+    ],
+    "negative_dSWE_between_-5_and_0": "scored as 0 accumulation (observed no-gain), not dropped"
+  },
+  "forecasts_compared": {
+    "cell": "NBM liquid (APCP, sum of the valid day's four 6 h blocks) at the NBM cell nearest the station",
+    "ds": "cell + (ASNOW_ds - ASNOW_cell) / r, r = the cell's own ASNOW/APCP for the day; ASNOW_ds = sketch.downscale_parts exactly (nearest cell, cell-mean DEM height, Gaussian WLS slope over 10 km, slope >= 0, cells < 0.5 in excluded) at the station's surveyed elevation. ASNOW_cell < 0.1 in: ds = cell (no pattern to convert), counted and reported",
+    "anchored_map": "S(H_station) x rho (anchor.py / live_grid.field_prof). Prospective only: needs the blend as issued (git, from 2026-11-17) and anchoring exists only from 2026-11-23"
+  },
+  "strata": {
+    "nbm_version": {
+      "v4.2": [
+        "2024-11-01",
+        "2025-04-30"
+      ],
+      "v4.3": [
+        "2025-11-01",
+        "2026-04-30"
+      ],
+      "v5.0": [
+        "2026-05-05",
+        null
+      ]
+    },
+    "never_pool_versions_for_a_verdict": true,
+    "cycles": {
+      "primary": "12z",
+      "replication": "00z"
+    },
+    "lead_bins_h_to_window_end": [
+      [
+        24,
+        48
+      ],
+      [
+        48,
+        72
+      ],
+      [
+        72,
+        96
+      ]
+    ],
+    "unique_station_day": "one score per (station, valid day, cycle, lead bin); 00z and 12z are never summed into one count"
+  },
+  "thresholds_mm_per_day": {
+    "primary": 7.6,
+    "secondary": [
+      2.5,
+      15.0
+    ]
+  },
+  "storm_total": {
+    "definition": "region-day is a storm day when >= 50% of reporting stations have dSWE >= 2.5 mm; consecutive storm days merge, gaps of 1 day merge",
+    "forecast": "sum of the day forecasts at the SAME lead bin over the storm's days (no mixing of leads)",
+    "thresholds_mm": [
+      12.7,
+      25.4
+    ]
+  },
+  "gates": {
+    "G0_integrity": {
+      "min_cycle_presence": 0.9,
+      "min_station_day_qc_pass": 0.8,
+      "parity_tolerance_in": 0.05,
+      "parity_cases_required": 2,
+      "paid_sources_allowed": false,
+      "fail_means": "no scores reported at all"
+    },
+    "G1_sample": {
+      "per": "NBM version x cycle, lead bin 24-48 h, primary threshold",
+      "min_obs_yes_station_days": 150,
+      "min_distinct_7day_blocks_with_event": 20,
+      "min_stations": 8,
+      "min_discordant_pairs": 30,
+      "fail_means": "report 'sample too small' with the shortfall and the projected wait; no better/worse claim"
+    },
+    "G2_q1_threshold_skill": {
+      "metric": "dCSI = CSI(ds) - CSI(cell) at the primary threshold",
+      "bootstrap": {
+        "block_days": 7,
+        "resamples": 2000,
+        "ci": 0.95,
+        "blocks_shared_across_stations": true
+      },
+      "better_if_all": [
+        "bootstrap CI lower bound of dCSI > 0",
+        "leave-one-station-out dCSI > 0 in >= 70% of folds",
+        "discordant pairs favour ds: exact two-sided binomial p < 0.05 (McNemar on correct-vs-wrong)",
+        "same sign of dCSI in 12z and 00z",
+        "same sign in every NBM version that passes G1"
+      ],
+      "worse_if_all": "the mirror of every better condition",
+      "else": "no detectable difference",
+      "also_reported_not_gated": [
+        "POD",
+        "FAR",
+        "Brier (deterministic = error rate, stated)",
+        "secondary thresholds",
+        "storm-total CSI",
+        "per-lead",
+        "per elevation tier: station above vs below its NBM cell-mean height"
+      ]
+    },
+    "G3_q2_elevation_gradient": {
+      "unit": "storm event (storm_total definition) with >= 6 reporting stations spanning >= 1500 ft",
+      "min_storms": 15,
+      "metric_a": "per storm, |slope_fcst - slope_obs| of storm-total liquid vs station elevation (mm per 1000 ft, OLS across stations); improvement = |cell err| - |ds err|",
+      "metric_b": "per storm, Spearman rank correlation across stations, ds minus cell",
+      "better_if_all": [
+        "7-day-block bootstrap CI of mean improvement in metric_a excludes 0 on the positive side",
+        "metric_a improves in >= 60% of storms",
+        "metric_b median > 0"
+      ],
+      "else": "no detectable effect (or worse, by the mirror)"
+    },
+    "G4_anchored_map": {
+      "comparison": "anchored map S(H)xrho at the station vs S(H) alone (blend height profile, no NBM pattern) vs the sheet number (blend at mid, no height). Same G1 and G2 rules, prospective archive only",
+      "status": "not scorable until the as-issued station-point archive exists (see doc)"
+    }
+  },
+  "multiple_comparisons": "only G2 primary and G3 metric_a carry verdicts; everything else is descriptive"
+}
