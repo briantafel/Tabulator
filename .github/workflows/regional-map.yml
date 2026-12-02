@@ -16,9 +16,6 @@ name: Regional map grids (build and fast publish, after every new sheet)
 # build are still published. The app hides any scene whose numbers differ from the sheet, so a stale scene is never shown.
 
 on:
-  push:   # TEMPORARY (testing from the branch, removed before the PR is final): a branch-only workflow cannot be dispatched
-    branches: [regional-fast-publish]
-    paths: [".github/workflows/regional-map.yml"]
   workflow_dispatch:
     inputs:
       dry:
@@ -41,7 +38,7 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      DRY: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[real]')) || inputs.dry == true }}
+      DRY: ${{ inputs.dry == true }}
     steps:
       - uses: actions/checkout@v4
       - id: gate
@@ -94,7 +91,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-live
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Redeploy the site
-        if: steps.pub.outputs.pushed == 'true' && github.event_name != 'push'
+        if: steps.pub.outputs.pushed == 'true'
         run: gh workflow run pages.yml --ref main
       - name: Loud failure
         if: always() && env.DRY != 'true' && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on') && (steps.build.outcome != 'success' || steps.pub.outputs.rc != '0' || steps.pub.outputs.pushed != 'true')
@@ -109,4 +106,3 @@ jobs:
             if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ ...context.repo, title, body });
             core.setFailed("regional grids were not fully refreshed");
-
