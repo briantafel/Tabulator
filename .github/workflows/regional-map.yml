@@ -16,6 +16,9 @@ name: Regional map grids (build and fast publish, after every new sheet)
 # build are still published. The app hides any scene whose numbers differ from the sheet, so a stale scene is never shown.
 
 on:
+  push:   # TEMPORARY (testing from the branch, removed before the PR is final): a branch-only workflow cannot be dispatched
+    branches: [regional-fast-publish]
+    paths: [".github/workflows/regional-map.yml"]
   workflow_dispatch:
     inputs:
       dry:
@@ -38,6 +41,7 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
+      DRY: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[real]')) || inputs.dry == true }}
     steps:
       - uses: actions/checkout@v4
       - id: gate
@@ -80,7 +84,7 @@ jobs:
           python3 scripts/maps/refresh_publish.py --regional-only live stage || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           if ! ls live/regional/*.json >/dev/null 2>&1; then echo "::error::no regional scene to publish"; exit 1; fi
-          if [ "${{ inputs.dry }}" = "true" ]; then echo "dry run: built and folded, nothing pushed"; ls -l live/regional | head -20; exit 0; fi
+          if [ "$DRY" = "true" ]; then echo "dry run: built and folded, nothing pushed"; ls -l live/regional | head -20; exit 0; fi
           cd live
           git init -q -b regional-live
           git config user.name "github-actions[bot]"
@@ -90,10 +94,10 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-live
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Redeploy the site
-        if: steps.pub.outputs.pushed == 'true'
+        if: steps.pub.outputs.pushed == 'true' && github.event_name != 'push'
         run: gh workflow run pages.yml --ref main
       - name: Loud failure
-        if: always() && inputs.dry != true && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on') && (steps.build.outcome != 'success' || steps.pub.outputs.rc != '0' || steps.pub.outputs.pushed != 'true')
+        if: always() && env.DRY != 'true' && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on') && (steps.build.outcome != 'success' || steps.pub.outputs.rc != '0' || steps.pub.outputs.pushed != 'true')
         uses: actions/github-script@v7
         with:
           script: |
