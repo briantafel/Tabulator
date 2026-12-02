@@ -78,6 +78,9 @@ body { background: #F2F2F2; }
   display: flex;
   flex-direction: column;
   position: relative;
+  /* Room for the fixed tab bar (see .tabs), measured at 86. */
+  padding-bottom: var(--tabs-h);
+  --tabs-h: 86px;
 }
 
 /* header
@@ -676,8 +679,15 @@ body { background: #F2F2F2; }
 /* z-index: above the page (the trip rows sit at z 1 for swipe-to-remove and
    painted over the bar, Brian 2026-11-18), level with the header, below the
    sheets and dialogs (50, 60). */
+/* FIXED, not sticky. `position: sticky; bottom: 0` rides the end of the
+   page's own flow, so on the trips screens (long, animated in with a
+   transform) the bar scrolled up with the content instead of staying on the
+   glass (Brian, 2026-12-02, iPhone home-screen app). Fixed pins it to the
+   viewport; the 402 cap and centring match the .phone frame. `.phone` pads
+   its bottom by the bar's height so the last row is never hidden under it. */
 .tabs {
-  position: sticky; bottom: 0; z-index: 20; background: #fff;
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 402px; z-index: 20; background: #fff;
   display: grid; grid-template-columns: repeat(3, 1fr);
   border-top: 1px solid var(--line); padding: 12px 0 26px;
 }
