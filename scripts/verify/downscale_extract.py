@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Retrospective extractor for the terrain-downscale-vs-SNOTEL gates (claude/downscale-gates-2026-12-01.md, dsg-1).
 
-    downscale_extract.py OUT --start 2025-12-01 --end 2026-03-31 [--hour 12] [--stride 1] [--max-cycles N]
+    downscale_extract.py OUT --start 2025-12-01 --end 2026-03-31 [--hour 12] [--bin 24] [--stride 1] [--max-cycles N]
                          [--gate] [--no-score] [--no-parity]
 
 Gridded NBM (NOAA open bucket) -> station values through scripts/maps/downscale_points.py, which calls the map's own
 terrain_pilot.per_day_snow (sketch.downscale_parts inside) -- nothing is reimplemented here. Truth: NRCS AWDB daily WTEQ
 (and TMAX for the melt QC), dSWE(D) = WTEQ(D+1 00 LST) - WTEQ(D 00 LST) for the local day D = the 06Z-06Z NBM window.
-Lead: the cycle's block ending at 06Z two days later = 42 h (the gates' 24-48 h bin), 12z cycle by default.
+Lead: the 06Z-06Z window whose end lies in [bin, bin + 24) h after the cycle: 12z cycle, bin 24 -> the window ending 42 h out
+(the gates' 24-48 h bin); 00z -> 30 h. --bin 48 / 72 give the other two bins.
 
 Writes to OUT: station_days.csv (the scorer's input plus extra columns for people), cycles.json (which cycles were present,
 gaps), parity.json (G0 parity cases), g0.json, accumulation.json (discordant pairs as the days go by), score.json (scorer
@@ -30,8 +31,14 @@ sys.path.insert(0, str(ROOT / "scripts" / "maps"))
 sys.path.insert(0, str(HERE))
 import downscale_points as D  # noqa: E402
 
-LEAD_BLOCKS = [24, 30, 36, 42]     # blocks of local day C+1 for a cycle on day C (12z: ends 06Z two days after = 42 h)
-LEAD_H = 42.0
+
+
+def lead_for(hour: int, bin_lo: int) -> int:
+    """End lead (h) of the 06Z-06Z window that falls in [bin_lo, bin_lo + 24): 12z -> 42 / 66 / 90, 00z -> 30 / 54 / 78."""
+    e = bin_lo + ((6 - hour - bin_lo) % 24)
+    return e
+
+
 FIELDS = ["station", "elev_ft", "date", "cycle", "lead_h", "nbm_version", "obs_mm", "cell_mm", "ds_mm", "paid",
           "cell_asnow_in", "ds_asnow_in", "base_in", "grad_in_per_kft", "zbar_ft", "no_pattern", "flat_day",
           "wteq0_mm", "wteq1_mm", "dswe_mm", "tmax_c", "qc", "cycle_utc"]
@@ -101,10 +108,10 @@ def production_box(lat_c, lon_c):
     return (lon_c - half_lon - 0.16, lat_c - half_lat - 0.12, lon_c + half_lon + 0.16, lat_c + half_lat + 0.12)
 
 
-def parity_case(cfg, st, cycle, crop, tol):
+def parity_case(cfg, st, cycle, crop, tol, blocks):
     """The same cycle and station, computed in the map's own production geometry (a resort-centred box at 1400 px)
     instead of the Wasatch-wide box: the two ASNOW_ds values must agree to `tol` inches."""
-    fetched = D.fetch_cycle(cycle, LEAD_BLOCKS, crop)
+    fetched = D.fetch_cycle(cycle, blocks, crop)
     resort = D.resort_record(st["resort"]) if st.get("resort") else None
     la, lo = (resort.get("nws") or resort["latlon"]) if resort else (st["lat"], st["lon"])
     out = {"station": st["triplet"], "cycle": cycle.isoformat()}
@@ -132,6 +139,11 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     start, end = date.fromisoformat(arg("--start")), date.fromisoformat(arg("--end"))
     hour, stride, maxc = int(arg("--hour", 12)), int(arg("--stride", 1)), int(arg("--max-cycles", 0))
+    bin_lo = int(arg("--bin", 24))
+    if bin_lo not in (24, 48, 72) or hour not in (0, 12):
+        raise Fail("--bin must be 24, 48 or 72 and --hour 0 or 12 (the gates' cycles and lead bins)")
+    LEAD_H = float(lead_for(hour, bin_lo))
+    LEAD_BLOCKS = [int(LEAD_H) - 18, int(LEAD_H) - 12, int(LEAD_H) - 6, int(LEAD_H)]
     gate = "--gate" in a
     gates = json.loads(D.GATES.read_text())
     G0 = gates["gates"]["G0_integrity"]
@@ -235,7 +247,7 @@ def main() -> int:
         t = time.time()
         for r in picked:
             c = datetime.strptime(r["cycle_utc"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
-            parity.append(parity_case(cfg, stmap[r["station"]], c, crop, G0["parity_tolerance_in"]))
+            parity.append(parity_case(cfg, stmap[r["station"]], c, crop, G0["parity_tolerance_in"], LEAD_BLOCKS))
             D.log(f"  parity {parity[-1]['station']} {parity[-1]['cycle']}: diff {parity[-1]['abs_diff_in']} in "
                   f"({'pass' if parity[-1]['pass'] else 'FAIL'})")
         T["parity_s"] = round(time.time() - t, 1)

@@ -60,7 +60,7 @@ jobs:
           mkdir -p "$out"
           set +e
           python3 scripts/verify/downscale_extract.py "$out" --start "${{ steps.c.outputs.start }}" --end "${{ steps.c.outputs.end }}" \
-            --hour 12 --stride "${{ steps.c.outputs.stride }}" $extra 2>&1 | tee "$out/run.log"
+            --hour "${{ steps.c.outputs.hour || '12' }}" --bin "${{ steps.c.outputs.bin || '24' }}" --stride "${{ steps.c.outputs.stride }}" $extra 2>&1 | tee "$out/run.log"
           rc=${PIPESTATUS[0]}
           echo "exit code $rc" | tee -a "$out/run.log"
           git config user.name "downscale-pilot"; git config user.email "actions@users.noreply.github.com"

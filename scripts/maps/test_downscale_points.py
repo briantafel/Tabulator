@@ -77,6 +77,7 @@ def test_station_value_is_the_maps_own_arithmetic(geo):
     # the identity base + grad x (H - zbar) = A + G x H when the day has a gradient
     assert abs(day["base_in"] + day["grad_raw_in_per_kft"] * (9200.0 - day["zbar_ft"]) / 1000.0 - (day["A_in"] + day["grad_in_per_kft"] * 9.2)) < 5e-3
     assert r["paid"] == 0 and r["nbm_version"] == "v4.3" and r["schema"] == D.SCHEMA
+    assert day["window_utc"] == ["2025-12-11T06:00Z", "2025-12-12T06:00Z"] and day["lead_end_h"] == 42   # 12z cycle: the gates' 24-48 h bin
 
 
 def test_liquid_follows_the_gates_definition(geo):
@@ -120,6 +121,13 @@ def test_days_and_blocks():
     assert all(len(d["blocks"]) == 4 for d in full)
     # 12z cycle: the local day that ends 06Z two days after is lead 42 h: the gates' 24-48 h bin
     assert 42 in {d["lead_end_h"] for d in full}
+
+
+def test_lead_for_each_cycle_and_bin():
+    sys.path.insert(0, str(HERE.parent / "verify"))
+    import downscale_extract as X
+    assert [X.lead_for(12, b) for b in (24, 48, 72)] == [42, 66, 90]
+    assert [X.lead_for(0, b) for b in (24, 48, 72)] == [30, 54, 78]
 
 
 def test_nbm_version_by_cycle_date():

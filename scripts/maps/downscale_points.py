@@ -369,8 +369,8 @@ def cycle_records(cfg, geo: Geometry, cycle: datetime, fetched: dict, anchors: d
             p_mm = float(sum(fetched["apcp"][l][ci] for l in d["blocks"]))
             if not (math.isfinite(a_in) and math.isfinite(p_mm)):
                 raise PointsError(f"{st['triplet']} {d['date']}: NBM value missing at the station's cell (missing is not zero)")
-            start = datetime.combine(datetime.fromisoformat(d["date"]).date(), datetime.min.time(), ZoneInfo(tz)).astimezone(timezone.utc)
-            per_day.append({"date": d["date"], "window_utc": [start.strftime("%Y-%m-%dT%H:%MZ"), (start + timedelta(hours=24)).strftime("%Y-%m-%dT%H:%MZ")],
+            v0, v1 = cycle + timedelta(hours=d["blocks"][0] - 6), cycle + timedelta(hours=d["blocks"][-1])   # the blocks' own valid period
+            per_day.append({"date": d["date"], "window_utc": [v0.strftime("%Y-%m-%dT%H:%MZ"), v1.strftime("%Y-%m-%dT%H:%MZ")],
                             "blocks_end_lead_h": d["blocks"], "lead_end_h": d["lead_end_h"], "complete": d["complete"],
                             **station_day_values(geo, st, parts, captured, i, a_in, p_mm)})
         rec = {"schema": SCHEMA, "extract_version": EXTRACT_VERSION, "paid": 0,
