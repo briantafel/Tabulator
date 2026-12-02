@@ -1,0 +1,68 @@
+[
+ {
+  "station": "1308:UT:SNTL",
+  "cycle": "2025-12-07T12:00:00+00:00",
+  "extract_box": {
+   "box": [
+    -112.15,
+    40.45,
+    -111.35,
+    41.45
+   ],
+   "px": 1400,
+   "asnow_ds_in": 0.3335,
+   "base_in": 0.3335,
+   "grad_in_per_kft": 0.0,
+   "zbar_ft": 9509.6
+  },
+  "production_box": {
+   "box": [
+    -111.8373,
+    40.4241,
+    -111.4227,
+    40.7359
+   ],
+   "px": 1400,
+   "asnow_ds_in": 0.3414,
+   "base_in": 0.3414,
+   "grad_in_per_kft": 0.0,
+   "zbar_ft": 9498.8
+  },
+  "abs_diff_in": 0.0079,
+  "tolerance_in": 0.05,
+  "pass": true
+ },
+ {
+  "station": "366:UT:SNTL",
+  "cycle": "2025-12-09T12:00:00+00:00",
+  "extract_box": {
+   "box": [
+    -112.15,
+    40.45,
+    -111.35,
+    41.45
+   ],
+   "px": 1400,
+   "asnow_ds_in": 0.1181,
+   "base_in": 0.1181,
+   "grad_in_per_kft": 0.0,
+   "zbar_ft": 9105.8
+  },
+  "production_box": {
+   "box": [
+    -111.7923,
+    40.4361,
+    -111.3777,
+    40.7479
+   ],
+   "px": 1400,
+   "asnow_ds_in": 0.1181,
+   "base_in": 0.1181,
+   "grad_in_per_kft": 0.0,
+   "zbar_ft": 9149.6
+  },
+  "abs_diff_in": 0.0,
+  "tolerance_in": 0.05,
+  "pass": true
+ }
+]
