@@ -322,7 +322,7 @@ await check("the grabber maximizes the sheet and the reports scroll", async () =
 
 await check("the mode pill does not move between days and calendar", async () => {
   // Brian: "when I switch to calendar view it jumps down. That's bad UX."
-  await page.getByRole("button", { name: /mountains/ }).click();
+  await page.getByRole("button", { name: /snow finder/ }).click();
   const where = () => page.evaluate(() => {
     const go = document.querySelector(".go").getBoundingClientRect();
     const pill = document.querySelector(".pill").getBoundingClientRect();
@@ -416,7 +416,7 @@ await check("trips screen renders empty state", async () => {
 });
 
 await check("the star favourites; the calendar-plus opens the trip panel", async () => {
-  await page.getByRole("button", { name: /mountains/ }).click();
+  await page.getByRole("button", { name: /snow finder/ }).click();
   await page.locator('.viewtoggle button[aria-label="Table"]').click();
   await page.waitForSelector(".t-row", { timeout: 5000 });
   await page.locator(".t-row").first().click();
@@ -521,7 +521,7 @@ await check("the star favourites; the calendar-plus opens the trip panel", async
   assert.ok(fav.starFirst, "the star must come before the name");
   assert.match(fav.starColour, /17,\s*17,\s*17/, `star should be ink, got ${fav.starColour}`);
 
-  await page.getByRole("button", { name: /mountains/ }).click();
+  await page.getByRole("button", { name: /snow finder/ }).click();
   await page.waitForSelector(".t-row");
 });
 
@@ -529,7 +529,7 @@ await check("a finger over the big numerals can still scroll the page", async ()
   // Brian: "the page will not scroll, leaving users with a very small window
   // at the bottom". touch-action: pan-x ALONE forbids the vertical gesture
   // instead of passing it to the page; both axes have to be named.
-  await page.getByRole("button", { name: /mountains/ }).click();
+  await page.getByRole("button", { name: /snow finder/ }).click();
   const ta = await page.evaluate(() =>
     getComputedStyle(document.querySelector(".wheel")).touchAction);
   assert.ok(/pan-x/.test(ta) && /pan-y/.test(ta),
@@ -711,7 +711,7 @@ await check("no console or page errors throughout", () => {
   assert.deepEqual(errors, []);
 });
 
-await page.getByRole("button", { name: /mountains/ }).click();
+await page.getByRole("button", { name: /snow finder/ }).click();
 // The chart page is still selected from an earlier check — go back to the
 // table so the screenshot shows the primary screen.
 await page.locator(".dots button").first().click();

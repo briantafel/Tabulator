@@ -23,7 +23,7 @@ never in app chrome.
 
 ## Information architecture
 
-Bottom tab bar, three tabs: **trips / mountains / radar**. Mountains is the
+Bottom tab bar, three tabs: **trips / snow finder / radar** (the snow finder tab was "mountains" until 2026-12-02; its route id is still `mountains`). Mountains is the
 default and the core.
 
 ### Mountains
