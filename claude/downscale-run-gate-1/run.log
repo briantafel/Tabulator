@@ -1,0 +1,21 @@
+3 cycles 2025-12-07 12Z..2025-12-09 12Z, 14 stations
+AWDB: 1680 WTEQ daily values, 2.1 s
+  downscale: gradient median 0.4 in/1000 ft, max 0.5; cell max 1.0 in
+  day 2025-12-08: 4 blocks, NBM 1.0 in max on the box
+  downscale: gradient median 0.3 in/1000 ft, max 0.4; cell max 1.2 in
+  day 2025-12-09: 4 blocks, NBM 1.2 in max on the box
+  downscale: gradient median 0.0 in/1000 ft, max 0.0; cell max 0.4 in
+  day 2025-12-10: 4 blocks, NBM 0.3 in max on the box; no height gradient
+  downscale: gradient median 0.4 in/1000 ft, max 0.5; cell max 1.0 in
+  day 2025-12-08: 4 blocks, NBM 1.0 in max on the box
+  downscale: gradient median 0.0 in/1000 ft, max 0.0; cell max 0.4 in
+  day 2025-12-08: 4 blocks, NBM 0.4 in max on the box; no height gradient
+  parity 1308:UT:SNTL 2025-12-07T12:00:00+00:00: diff 0.0079 in (pass)
+  downscale: gradient median 0.0 in/1000 ft, max 0.0; cell max 0.4 in
+  day 2025-12-10: 4 blocks, NBM 0.3 in max on the box; no height gradient
+  downscale: gradient median 0.0 in/1000 ft, max 0.0; cell max 0.3 in
+  day 2025-12-10: 4 blocks, NBM 0.3 in max on the box; no height gradient
+  parity 366:UT:SNTL 2025-12-09T12:00:00+00:00: diff 0.0 in (pass)
+G0: {"cycle_presence": 1.0, "min_cycle_presence": 0.9, "station_day_qc_pass": 0.37, "min_station_day_qc_pass": 0.8, "qc_reasons": {"ok": 18, "tmax_above_4C": 23, "dswe_below_-5mm": 1}, "paid_rows": 0, "rows": 42, "no_pattern_rows": 22, "ds_missing_rows": 15, "parity_cases": 2, "parity_pass": true, "pass": false}
+timing: {"start": 1796188046.7746992, "awdb_s": 2.1, "geometry_s": 10.0, "dem_s": 9.5, "fetch_s": 3.7, "compute_s": 13.4, "parity_s": 11.7, "total_s": 31.0}
+exit code 0

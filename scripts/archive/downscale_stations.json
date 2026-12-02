@@ -1,0 +1,175 @@
+{
+ "version": "dsp-1",
+ "_note": "The ONE station list for the terrain-downscale scoring (scripts/maps/downscale_points.py, downscale_archive.py, scripts/verify/downscale_extract.py). Start: the Wasatch SNOTEL set inside `box` (sketch.py's default box). `stations` is frozen by `python3 scripts/maps/downscale_archive.py --resolve` (AWDB, active stations of `resolve.state` inside the box, each with its nearest app resort within resort_max_km); edit `resolve.exclude` and resolve again to drop one. To add a region later: add another config of the same shape, do not mix boxes in one file. Doc: scripts/archive/downscale-points-README.md",
+ "tz": "America/Denver",
+ "box": [
+  -112.15,
+  40.45,
+  -111.35,
+  41.45
+ ],
+ "px": 1400,
+ "resort_max_km": 8.0,
+ "resolve": {
+  "state": "UT",
+  "network": "SNTL",
+  "exclude": []
+ },
+ "resolved_at": "2026-12-02T05:05:08Z",
+ "stations": [
+  {
+   "triplet": "1054:UT:SNTL",
+   "name": "Farmington Lower",
+   "lat": 40.992,
+   "lon": -111.81702,
+   "elev_ft": 6850.0,
+   "resort": null,
+   "resort_km": 24.1,
+   "begin_date": "2003-11-20 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "1308:UT:SNTL",
+   "name": "Atwater",
+   "lat": 40.59124,
+   "lon": -111.63775,
+   "elev_ft": 8750.0,
+   "resort": "alta",
+   "resort_km": 1.4,
+   "begin_date": "2022-08-25 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "1321:UT:SNTL",
+   "name": "Mill Creek Canyon",
+   "lat": 40.69656,
+   "lon": -111.67712,
+   "elev_ft": 6960.0,
+   "resort": null,
+   "resort_km": 11.5,
+   "begin_date": "2024-06-18 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "366:UT:SNTL",
+   "name": "Brighton",
+   "lat": 40.59936,
+   "lon": -111.58167,
+   "elev_ft": 8790.0,
+   "resort": "brighton",
+   "resort_km": 0.9,
+   "begin_date": "1986-09-24 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "474:UT:SNTL",
+   "name": "Farmington",
+   "lat": 40.97462,
+   "lon": -111.80975,
+   "elev_ft": 7920.0,
+   "resort": null,
+   "resort_km": 26.1,
+   "begin_date": "1978-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "596:UT:SNTL",
+   "name": "Lookout Peak",
+   "lat": 40.83731,
+   "lon": -111.70965,
+   "elev_ft": 8150.0,
+   "resort": null,
+   "resort_km": 26.8,
+   "begin_date": "1988-06-23 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "628:UT:SNTL",
+   "name": "Mill-D North",
+   "lat": 40.65883,
+   "lon": -111.63683,
+   "elev_ft": 8940.0,
+   "resort": "solitude",
+   "resort_km": 6.2,
+   "begin_date": "1988-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "684:UT:SNTL",
+   "name": "Parleys Summit",
+   "lat": 40.76184,
+   "lon": -111.62917,
+   "elev_ft": 7590.0,
+   "resort": null,
+   "resort_km": 16.2,
+   "begin_date": "1978-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "766:UT:SNTL",
+   "name": "Snowbird",
+   "lat": 40.56914,
+   "lon": -111.65852,
+   "elev_ft": 9170.0,
+   "resort": "snowbird",
+   "resort_km": 1.4,
+   "begin_date": "1989-08-23 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "814:UT:SNTL",
+   "name": "Thaynes Canyon",
+   "lat": 40.6235,
+   "lon": -111.53322,
+   "elev_ft": 9260.0,
+   "resort": "park-city",
+   "resort_km": 1.7,
+   "begin_date": "1988-06-20 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "856:UT:SNTL",
+   "name": "Parleys Upper",
+   "lat": 40.70194,
+   "lon": -111.60619,
+   "elev_ft": 8330.0,
+   "resort": null,
+   "resort_km": 9.7,
+   "begin_date": "2019-08-21 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "896:UT:SNTL",
+   "name": "Hardscrabble",
+   "lat": 40.86833,
+   "lon": -111.71865,
+   "elev_ft": 7270.0,
+   "resort": null,
+   "resort_km": 30.2,
+   "begin_date": "1993-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "971:UT:SNTL",
+   "name": "Parrish Creek",
+   "lat": 40.93417,
+   "lon": -111.81372,
+   "elev_ft": 7760.0,
+   "resort": null,
+   "resort_km": 30.5,
+   "begin_date": "1999-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  },
+  {
+   "triplet": "972:UT:SNTL",
+   "name": "Louis Meadow",
+   "lat": 40.83033,
+   "lon": -111.76457,
+   "elev_ft": 6740.0,
+   "resort": null,
+   "resort_km": 28.0,
+   "begin_date": "1999-10-01 00:00",
+   "data_tz_offset_h": -8.0
+  }
+ ]
+}

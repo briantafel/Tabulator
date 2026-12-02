@@ -1,0 +1,38 @@
+{
+ "gates_version": "dsg-1",
+ "threshold_mm": 7.6,
+ "rows_with_all_three_values": 760,
+ "rows_dropped_missing": 934,
+ "strata": {
+  "v4.3 12z 24-48h": {
+   "G1_pass": false,
+   "have": {
+    "obs_yes": 135,
+    "event_blocks": 10,
+    "stations": 14,
+    "discordant": 8
+   },
+   "short": {
+    "obs_yes": 15,
+    "event_blocks": 10,
+    "discordant": 22
+   },
+   "discordant_by_month": {
+    "2025-12": 3,
+    "2026-01": 4,
+    "2026-02": 1,
+    "2026-03": 0,
+    "2026-04": 0
+   },
+   "discordant_cumulative": {
+    "2025-12": 3,
+    "2026-01": 7,
+    "2026-02": 8,
+    "2026-03": 8,
+    "2026-04": 8
+   },
+   "station_days_where_ds_differs_from_cell_at_any_amount": 351,
+   "station_days_either_ge_2.5mm": 265
+  }
+ }
+}

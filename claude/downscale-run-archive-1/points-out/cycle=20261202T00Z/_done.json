@@ -1,0 +1,19 @@
+{
+ "schema": "downscale-points/1",
+ "cycle": "2026-12-02T00:00:00Z",
+ "nbm_version": "v5.0",
+ "stations": 14,
+ "stations_anchored": 5,
+ "rows_bytes": 63328,
+ "config_sha": "b7da1c30",
+ "extract_version": "dsp-1",
+ "seconds": {
+  "fetch": 6.4,
+  "compute": 22.5,
+  "total": 34.1
+ },
+ "archived_at": "2026-12-02T05:23:39Z",
+ "git_sha": "82ba01f2af1a",
+ "github_run": "46816246354",
+ "trigger": "push"
+}

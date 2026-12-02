@@ -55,6 +55,7 @@ jobs:
       count: ${{ steps.p.outputs.count }}
       cycle: ${{ steps.p.outputs.cycle }}
       anchor: ${{ steps.p.outputs.anchor }}
+      points: ${{ steps.pts.outputs.points }}
     env:
       GH_TOKEN: ${{ github.token }}
       ONLY: ${{ inputs.resorts }}
@@ -87,6 +88,11 @@ jobs:
           [ -n "$ONLY" ] && args+=(--only $ONLY)
           python3 scripts/maps/refresh_plan.py index.json "${args[@]}"
           echo "anchor=$ANCHOR_RESORTS" >> "$GITHUB_OUTPUT"
+      # Site-wide switch for the per-station archive (public/flags.json "terrain.pointArchive"; missing or anything but "on" = off).
+      - id: pts
+        run: |
+          v=$(python3 -c "import json;print(json.load(open('public/flags.json')).get('terrain.pointArchive',''))" 2>/dev/null || true)
+          [ "$v" = "on" ] && echo "points=on" >> "$GITHUB_OUTPUT" || echo "points=off" >> "$GITHUB_OUTPUT"
 
   render-first:
     needs: plan
@@ -114,6 +120,23 @@ jobs:
       prefix: stage-first
       cycle: ${{ needs.plan.outputs.cycle }}
       render-result: ${{ needs.render-first.result }}
+
+  # Per-station archive of what the maps said (terrain-points.yml). A ~10 s dispatch of a separate workflow with its own concurrency
+  # group: no render or publish job waits for it, and its runtime never holds this run's group. Off unless the switch is on.
+  archive-points:
+    needs: plan
+    if: needs.plan.result == 'success' && needs.plan.outputs.points == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CYCLE: ${{ needs.plan.outputs.cycle }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/terrain-points.yml/dispatches" -f ref="${{ github.ref_name }}" -f "inputs[cycle]=$CYCLE"
 
   # Starts only after publish-first has finished (success or not): both force-push terrain-live, and the second must
   # build on what the first pushed, never on the branch as it was before.
