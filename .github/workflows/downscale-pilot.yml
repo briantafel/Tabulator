@@ -1,4 +1,4 @@
-name: Downscale pilot (BRANCH ONLY: station resolve, retrospective SNOTEL scoring run, archiver test)
+name: "Downscale pilot (BRANCH ONLY - station resolve, retrospective SNOTEL scoring run, archiver test)"
 
 # Added 2026-12-02 on branch downscale-archive for ONE purpose: run the downscale-vs-SNOTEL plumbing against NOAA, AWDB and R2,
 # which no sandbox can reach. DELETE THIS FILE before the PR is marked ready. It never touches the live app, terrain-live or
