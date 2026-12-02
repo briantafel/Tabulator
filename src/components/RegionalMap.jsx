@@ -245,16 +245,20 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <svg viewBox="0 0 32 32" aria-hidden="true"><path d={CLOSE} transform="translate(8 8)" /></svg>
           </button>
         </div>
-        <div className="rmf-dots" aria-hidden="true">
-          {rm.scenes.map((s) => <i key={s.cfg.id} className={s.cfg.id === sc.cfg.id ? "on" : ""} />)}
-        </div>
-        <div className="rmf-bottom">
-          <div className="rmf-tabs" role="tablist">
-            {rm.scenes.map((s) => (
-              <button key={s.cfg.id} type="button" role="tab" aria-selected={s.cfg.id === sc.cfg.id}
-                className={s.cfg.id === sc.cfg.id ? "on" : ""} onClick={() => pick(s.cfg.id)}>{s.cfg.tab}</button>
-            ))}
+        {rm.scenes.length > 1 && (            /* one scene left: no dots, no tab (a scene that cannot be shown leaves no trace) */
+          <div className="rmf-dots" aria-hidden="true">
+            {rm.scenes.map((s) => <i key={s.cfg.id} className={s.cfg.id === sc.cfg.id ? "on" : ""} />)}
           </div>
+        )}
+        <div className="rmf-bottom">
+          {rm.scenes.length > 1 && (
+            <div className="rmf-tabs" role="tablist">
+              {rm.scenes.map((s) => (
+                <button key={s.cfg.id} type="button" role="tab" aria-selected={s.cfg.id === sc.cfg.id}
+                  className={s.cfg.id === sc.cfg.id ? "on" : ""} onClick={() => pick(s.cfg.id)}>{s.cfg.tab}</button>
+              ))}
+            </div>
+          )}
           <div className="rmf-card">
             <div className="rmf-player">
               <button type="button" className="rmf-pp" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
