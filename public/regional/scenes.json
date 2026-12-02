@@ -1,0 +1,126 @@
+{
+ "_note": "Regional snowfall maps (switch radar.regionalMap). Scene geometry is DATA: a second region or a Canada scene is a new entry here plus its relief; no code change. bbox_lonlat (W, S, E, N) and the relief are the pilot's portrait renders (orphan branch regional-maps, portrait/scene-N, 2026-12-01). Chip dots are fixed at the pilot's snapped positions (css px on the 402 x 874 frame) so the layout does not move between runs; the field is anchored exactly at those cells. Per-run grids come from scripts/maps/regional_app.py in terrain-refresh.yml and are served from terrain/regional/.",
+ "v": 1,
+ "css": [
+  402,
+  874
+ ],
+ "dpr": 3,
+ "safe_css": {
+  "x": [
+   16,
+   386
+  ],
+  "y": [
+   72,
+   684
+  ]
+ },
+ "regions": {
+  "wasatch": {
+   "readoutKey": "the Wasatch",
+   "title": "Wasatch",
+   "scenes": [
+    "wasatch-s1",
+    "wasatch-s2"
+   ],
+   "still": "wasatch-s1"
+  }
+ },
+ "scenes": [
+  {
+   "id": "wasatch-s1",
+   "region": "wasatch",
+   "title": "Cottonwoods + Park City",
+   "tab": "Cottonwoods",
+   "relief": "wasatch-s1-relief.webp",
+   "bbox_lonlat": [
+    -111.669013,
+    40.482052,
+    -111.515187,
+    40.735948
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "dot_css": [
+      21.7,
+      514.3
+     ]
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "dot_css": [
+      101.7,
+      537.0
+     ]
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "dot_css": [
+      212.3,
+      509.0
+     ]
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "dot_css": [
+      176.3,
+      421.0
+     ]
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "dot_css": [
+      366.3,
+      345.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wasatch-s2",
+   "region": "wasatch",
+   "title": "Snowbasin + Powder Mtn",
+   "tab": "Snowbasin",
+   "relief": "wasatch-s2-relief.webp",
+   "bbox_lonlat": [
+    -111.916624,
+    41.1186,
+    -111.728376,
+    41.426205
+   ],
+   "frame_m": [
+    15750.0,
+    34242.5
+   ],
+   "chips": [
+    {
+     "id": "snowbasin",
+     "name": "Snowbasin",
+     "dot_css": [
+      101.7,
+      627.0
+     ]
+    },
+    {
+     "id": "powder-mountain",
+     "name": "Powder Mountain",
+     "dot_css": [
+      301.0,
+      149.7
+     ]
+    }
+   ]
+  }
+ ]
+}

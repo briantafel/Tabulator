@@ -6,6 +6,7 @@ import { readoutMatches } from "../lib/readout.js";
 import { GLASS, STAR } from "./tripIcons.js";
 import ResortSearch from "./ResortSearch.jsx";
 import { useResortSearch } from "../lib/useResortSearch.js";
+import { RegionalStill } from "./RegionalMap.jsx";
 
 /** Where and when snow lands across the whole network.
  *
@@ -19,6 +20,8 @@ export default function Radar({
      days (purple, lightness-matched). The paragraph, the ranking and the
      search stay on the forecast. */
   gridResorts = resorts, gridDates = dates,
+  /* The regional snowfall map (switch radar.regionalMap): ready data, or null for the read-out exactly as it was. */
+  regional = null, onRegional,
 }) {
   /* Resort search — "if I just want to know how much it's going to snow at
      a specific resort." The grid shows the top twelve; this finds the rest.
@@ -160,6 +163,9 @@ export default function Radar({
             <div key={g.key} className="rd-read-g">
               <h3 className="rd-read-h">{g.title}</h3>
               <p className="rd-read-p">{g.text}</p>
+              {regional && g.key === regional.region.readoutKey && (
+                <RegionalStill rm={regional} onOpen={() => onRegional?.(regional.still.cfg.id)} />
+              )}
             </div>
           ))}
           {(editorial.ahead || editorial.buoy?.text) && (

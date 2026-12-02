@@ -1,0 +1,189 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, STILL_CAPTION, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+} from "../lib/regionalDraw.js";
+
+/* The regional snowfall map (switch radar.regionalMap), built to Brian's Figma (file bVflJsT7BKiMyMFNddfyQi, page 3):
+   4281:705  the still under the Wasatch read-out: square, full content width, no rounded corners, a black play button
+             bottom right, a caption under it. It never animates; a tap opens the fullscreen view, playing.
+   4261:516 / 4261:552  the fullscreen view: full-bleed map, title + close + scene dots on top, scene tabs and a card with the
+             player (play / pause + day pills) and the legend at the bottom. Each scene loops its own days; a tab switches
+             scene; nothing jumps between scenes by itself.
+   Bands and contour lines are vectors over the static relief; chip labels and contour numbers are laid out at a FIXED type size
+   (lib/regionalDraw.js, twin-tested against scripts/maps/regional_app.py). Numbers are the Tabulator blend's, nothing else. */
+
+const W = 402, H = 874;                          // the reference frame (css px)
+const SAFE = { top: 72, bottom: 190, side: 16 };  // header + dots above, tabs + card below (Figma safe zones)
+const STEP_MS = 700, HOLD_MS = 1400;             // per day; the last day holds (Figma is silent: chosen, see the state doc)
+const INK = "#2b2f33";
+
+/* Exact Figma vectors (3 decimals): play 4278:474 and pause 4278:466 ("note the icon change"), the still's play glyph 4278:452,
+   close 4261:521 (16 x 16, drawn at 8,8 of a 32 box). */
+const PLAY = "M 18 0 C 14.44 0 10.96 1.056 8 3.034 C 5.04 5.011 2.733 7.823 1.37 11.112 C 0.008 14.401 -0.349 18.02 0.346 21.512 C 1.04 25.003 2.755 28.211 5.272 30.728 C 7.789 33.245 10.997 34.96 14.488 35.654 C 17.98 36.349 21.599 35.992 24.888 34.63 C 28.177 33.267 30.989 30.96 32.966 28 C 34.944 25.04 36 21.56 36 18 C 36 13.226 34.104 8.648 30.728 5.272 C 27.352 1.896 22.774 0 18 0 Z M 27.575 19.15 L 12.147 26.864 C 11.951 26.962 11.733 27.009 11.514 26.999 C 11.295 26.989 11.082 26.923 10.895 26.808 C 10.709 26.693 10.555 26.532 10.448 26.34 C 10.342 26.149 10.286 25.933 10.286 25.714 L 10.286 10.286 C 10.286 10.067 10.342 9.851 10.448 9.66 C 10.555 9.468 10.709 9.307 10.895 9.192 C 11.082 9.077 11.295 9.011 11.514 9.001 C 11.733 8.991 11.951 9.038 12.147 9.136 L 27.575 16.85 C 27.789 16.957 27.968 17.121 28.094 17.324 C 28.22 17.527 28.286 17.761 28.286 18 C 28.286 18.239 28.22 18.473 28.094 18.676 C 27.968 18.879 27.789 19.043 27.575 19.15 Z";
+const PAUSE = "M 18 0 C 14.44 0 10.96 1.056 8 3.034 C 5.04 5.011 2.733 7.823 1.37 11.112 C 0.008 14.401 -0.349 18.02 0.346 21.512 C 1.04 25.003 2.755 28.211 5.272 30.728 C 7.789 33.245 10.997 34.96 14.488 35.654 C 17.98 36.349 21.599 35.992 24.888 34.63 C 28.177 33.267 30.989 30.96 32.966 28 C 34.944 25.04 36 21.56 36 18 C 36 13.226 34.104 8.648 30.728 5.272 C 27.352 1.896 22.774 0 18 0 Z M 15.429 25.714 L 12.857 25.714 L 12.857 10.286 L 15.429 10.286 L 15.429 25.714 Z M 23.143 25.714 L 20.571 25.714 L 20.571 10.286 L 23.143 10.286 L 23.143 25.714 Z";
+const STILL_PLAY = "M 0.545 13.091 C 0.401 13.091 0.262 13.033 0.16 12.931 C 0.057 12.829 0 12.69 0 12.545 L 0 0.545 C 0 0.451 0.025 0.358 0.072 0.275 C 0.119 0.193 0.186 0.124 0.268 0.076 C 0.349 0.028 0.442 0.002 0.537 0 C 0.632 -0.001 0.725 0.022 0.808 0.068 L 11.717 6.068 C 11.803 6.115 11.874 6.184 11.924 6.268 C 11.974 6.352 12 6.448 12 6.545 C 12 6.643 11.974 6.739 11.924 6.823 C 11.874 6.907 11.803 6.976 11.717 7.023 L 0.808 13.023 C 0.728 13.068 0.637 13.091 0.545 13.091 Z";
+const CLOSE = "M 9.414 8 L 16 1.414 L 14.586 0 L 8 6.586 L 1.414 0 L 0 1.414 L 6.586 8 L 0 14.586 L 1.414 16 L 8 9.414 L 14.586 16 L 16 14.586 L 9.414 8 Z";
+
+/* ---------------------------------------------------------------- shared pieces */
+function MapLayers({ geo }) {
+  const bands = useMemo(() => bandPaths(geo), [geo]);
+  const lines = useMemo(() => geo.levels.map((t) => ({ t, d: pathData(geo.lines[t], false) })).filter((l) => l.d), [geo]);
+  return (
+    <>
+      <g className="rm-bands">{bands.map((b) => <path key={b.level} d={b.d} fill={b.fill} fillRule="evenodd" />)}</g>
+      <g fill="none" stroke={LINE} strokeOpacity="0.75" strokeWidth="0.77" strokeLinejoin="round" vectorEffect="non-scaling-stroke">
+        {lines.map((l) => <path key={l.t} d={l.d} vectorEffect="non-scaling-stroke" />)}
+      </g>
+    </>
+  );
+}
+
+function Labels({ chips, placed, numbers, k = 1 }) {
+  return (
+    <g fontFamily="Inter, system-ui, sans-serif" fontWeight="700">
+      {numbers.map((n, i) => (
+        <text key={`n${i}`} x={n.x} y={n.y} fontSize={NUM_FS * k} fill={LINE} textAnchor="middle" dominantBaseline="central"
+          stroke="#fff" strokeWidth={1.7 * k} paintOrder="stroke" strokeLinejoin="round">{n.text}</text>
+      ))}
+      {chips.map((c, i) => (
+        <g key={c.id}>
+          <circle cx={c.x} cy={c.y} r={DOT_R * k} fill="#fff" stroke={INK} strokeWidth={0.73 * k} />
+          <circle cx={c.x} cy={c.y} r={1.2 * k} fill={INK} />
+          <text x={placed[i].x} y={placed[i].y} fontSize={CHIP_FS * k} fill={INK} textAnchor={placed[i].anchor} dominantBaseline="central"
+            stroke="#fff" strokeWidth={2.17 * k} paintOrder="stroke" strokeLinejoin="round">{c.label}</text>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Chips and numbers in a given screen space: dots at frame position x sc + offset, type at its fixed size. */
+function layout(sc, day, k, ox, oy, bounds) {
+  const chips = sc.L.resorts.map((r, i) => ({ id: r.id, label: chipLabel(r.name, day.totals[i]), x: ox + (r.chip[1] + 0.5) * day.k * k, y: oy + (r.chip[0] + 0.5) * day.k * k }));
+  const { placed, ok } = layoutChips(chips, bounds);
+  if (!ok) console.warn(`regional map: ${sc.cfg.id}: a chip label could not be placed clear of the others`);
+  const taken = [...placed.map((p) => p.box), ...chips.map((c) => [c.x - DOT_R, c.y - DOT_R, c.x + DOT_R, c.y + DOT_R])];
+  const lines = {};
+  for (const t of day.geo.levels) lines[t] = day.geo.lines[t].map((p) => p.map((v, i) => (i % 2 ? oy : ox) + v * k));
+  return { chips, placed, numbers: layoutNumbers(lines, taken, bounds) };
+}
+
+/* ---------------------------------------------------------------- the still (editorial) */
+export function RegionalStill({ rm, onOpen }) {
+  const sc = rm.still, day = rm.stillDay;
+  /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width). */
+  const lay = useMemo(() => layout(sc, day, 1, 0, 0, [SAFE.side, SAFE.top, W - SAFE.side, H - SAFE.bottom]), [sc, day]);
+  const y0 = useMemo(() => {
+    const ys = lay.placed.flatMap((p) => [p.box[1], p.box[3]]).concat(lay.chips.map((c) => c.y));
+    const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return Math.max(0, Math.min(H - W, mid - W / 2));
+  }, [lay]);
+  /* contour numbers that fall inside the crop and clear of the play button */
+  const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + W - 8 && !(n.x > W - 56 && n.y > y0 + W - 56));
+  const n = sc.win.dates.length;
+  const label = `${sc.cfg.title}, snowfall ${rangeText(sc.win.dates[0], sc.win.dates[n - 1])}. Play the day-by-day map.`;
+  return (
+    <figure className="rm-still">
+      <button type="button" className="rm-still-map" onClick={onOpen} aria-label={label}>
+        <svg viewBox={`0 ${y0.toFixed(2)} ${W} ${W}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <image href={rm.relief(sc)} x="0" y="0" width={W} height={H} preserveAspectRatio="none" />
+          <MapLayers geo={day.geo} />
+          <Labels chips={lay.chips} placed={lay.placed} numbers={nums} />
+        </svg>
+        {/* Figma 4278:446 "maximize 1" with Brian's play glyph (4278:452), 28 x 28, radius 4, 12 from the edges */}
+        <span className="rm-still-btn" aria-hidden="true">
+          <svg viewBox="0 0 28 28"><path d={STILL_PLAY} transform="translate(9 7)" fill="#fff" fillOpacity="0.85" /></svg>
+        </span>
+      </button>
+      <figcaption className="rm-still-cap">{STILL_CAPTION}</figcaption>
+    </figure>
+  );
+}
+
+/* ---------------------------------------------------------------- fullscreen */
+export function RegionalFullscreen({ rm, startScene, onClose }) {
+  const [sid, setSid] = useState(startScene ?? rm.still.cfg.id);
+  const sc = rm.scenes.find((s) => s.cfg.id === sid) ?? rm.scenes[0];
+  const n = sc.win.dates.length;
+  const [q, setQ] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const frame = useRef(null);
+  const [box, setBox] = useState({ w: W, h: H });
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return undefined;
+    const read = () => setBox({ w: el.clientWidth || W, h: el.clientHeight || H });
+    read();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", read);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", read); };
+  }, []);
+  useEffect(() => {                                  // loop this scene's days while playing; never jump scenes
+    if (!playing) return undefined;
+    const t = setTimeout(() => setQ((v) => (v + 1) % n), q === n - 1 ? HOLD_MS : STEP_MS);
+    return () => clearTimeout(t);
+  }, [playing, q, n]);
+  useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+
+  const day = rm.day(sc.cfg.id, Math.min(q, n - 1));
+  const k = Math.max(box.w / W, box.h / H);            // cover
+  const ox = (box.w - W * k) / 2, oy = (box.h - H * k) / 2;
+  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k, ox, oy, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom]) : null),
+    [sc, day, k, ox, oy, box]);
+  const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); } };
+
+  return createPortal(
+    <div className="rmf" role="dialog" aria-modal="true" aria-label={`${sc.cfg.title}, snowfall map`}>
+      <div className="rmf-frame" ref={frame}>
+        {day && !day.hidden && lay && (
+          <svg className="rmf-map" width={box.w} height={box.h} aria-hidden="true" focusable="false">
+            <g transform={`translate(${ox} ${oy}) scale(${k})`}>
+              <image href={rm.relief(sc)} x="0" y="0" width={W} height={H} preserveAspectRatio="none" />
+              <MapLayers geo={day.geo} />
+            </g>
+            <Labels chips={lay.chips} placed={lay.placed} numbers={lay.numbers} />
+          </svg>
+        )}
+        <div className="rmf-top">
+          <h3>{sc.cfg.title}</h3>
+          <button type="button" className="rmf-x" onClick={onClose} aria-label="Close the snowfall map">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d={CLOSE} transform="translate(8 8)" /></svg>
+          </button>
+        </div>
+        <div className="rmf-dots" aria-hidden="true">
+          {rm.scenes.map((s) => <i key={s.cfg.id} className={s.cfg.id === sc.cfg.id ? "on" : ""} />)}
+        </div>
+        <div className="rmf-bottom">
+          <div className="rmf-tabs" role="tablist">
+            {rm.scenes.map((s) => (
+              <button key={s.cfg.id} type="button" role="tab" aria-selected={s.cfg.id === sc.cfg.id}
+                className={s.cfg.id === sc.cfg.id ? "on" : ""} onClick={() => pick(s.cfg.id)}>{s.cfg.tab}</button>
+            ))}
+          </div>
+          <div className="rmf-card">
+            <div className="rmf-player">
+              <button type="button" className="rmf-pp" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause" : "Play"}>
+                <svg viewBox="0 0 36 36" aria-hidden="true"><path d={playing ? PAUSE : PLAY} /></svg>
+              </button>
+              {sc.win.dates.map((d, i) => (
+                <button key={d} type="button" className={`rmf-day${i === q ? " on" : ""}`} aria-pressed={i === q}
+                  onClick={() => { setPlaying(false); setQ(i); }}>{shortDay(d)}</button>
+              ))}
+            </div>
+            <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
+            <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
+            <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

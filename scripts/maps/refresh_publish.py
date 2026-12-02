@@ -60,6 +60,43 @@ def publish(live, stage):
     return done, bad
 
 
+REGIONAL = ["{id}.json", "{id}-grid.png", "{id}-days.png"]   # the regional map's per-run files (regional_app.py)
+
+
+def publish_regional(live, stage):
+    """Regional scenes (stage/**/regional/<scene>.json + its two grids) into LIVE/regional/. A scene replaces the live one only
+    when all three files are there and it was built from an NBM run no older than the live one. Returns (done, bad)."""
+    live, stage = Path(live), Path(stage)
+    done, bad = [], []
+    for j in sorted(stage.rglob("regional/*.json")):
+        try:
+            L = json.loads(j.read_text())
+        except Exception as ex:  # noqa: BLE001
+            print(f"SKIPPED regional {j.name}: {ex}", file=sys.stderr); bad.append(j.stem); continue
+        if not isinstance(L, dict) or "scene" not in L:
+            continue
+        sid = L["scene"]
+        try:
+            names = [n.format(id=sid) for n in REGIONAL]
+            missing = [n for n in names if not (j.parent / n).exists() or (j.parent / n).stat().st_size == 0]
+            if missing:
+                raise FileNotFoundError(f"missing or empty: {', '.join(missing)}")
+            cur = live / "regional" / f"{sid}.json"
+            if cur.exists():
+                old = json.loads(cur.read_text())
+                if (old.get("nbm_cycle"), old.get("built_at")) > (L["nbm_cycle"], L["built_at"]):
+                    raise ValueError(f"built from {L['nbm_cycle']}, older than the live {old.get('nbm_cycle')}: keeping the live scene")
+            (live / "regional").mkdir(exist_ok=True)
+            for n in names:
+                shutil.copy(j.parent / n, live / "regional" / n)
+            done.append(sid)
+            print(f"published regional {sid}: NBM {L['nbm_cycle']}, days {L['dates'][0]}..{L['dates'][-1]}")
+        except Exception as ex:  # noqa: BLE001
+            print(f"SKIPPED regional {sid}: {ex}", file=sys.stderr)
+            bad.append(sid)
+    return done, bad
+
+
 def fold_in(live, other):
     """Maps OTHER has that LIVE lacks or has older (by run)."""
     live, other = Path(live), Path(other)
@@ -93,6 +130,8 @@ if __name__ == "__main__":
     if also:
         print(f"folded in from {also}: {fold_in(args[0], also) or 'nothing'}")
     done, bad = publish(args[0], args[1])
-    print(f"{len(done)} published, {len(bad)} skipped")
+    rdone, rbad = publish_regional(args[0], args[1])
+    bad += [f"regional:{x}" for x in rbad]
+    print(f"{len(done)} published, {len(rdone)} regional, {len(bad)} skipped")
     if bad:
         sys.exit(f"{len(bad)} skipped: {' '.join(bad)}")

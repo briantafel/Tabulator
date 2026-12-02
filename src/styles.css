@@ -1764,3 +1764,77 @@ body { background: #F2F2F2; }
 .lr .lr-band { margin-top: calc(6 * var(--u)); grid-template-columns: 112px minmax(0, 1fr) 48px; }
 .lr .lr-band i.lr-on { background: #9B59D0; }
 .lr .lr-p { font-size: calc(14 * var(--u)); line-height: calc(19 * var(--u)); color: var(--ink); }
+
+/* ------------------------------------------------------------------
+ * Regional snowfall map (switch radar.regionalMap; components/RegionalMap.jsx). Brian's Figma, page 3:
+ * 4281:705 (still in the read-out) and 4261:516 / 4261:552 (fullscreen). Sizes are the Figma's at 402 wide.
+ * ------------------------------------------------------------------ */
+.rm-bands { mix-blend-mode: multiply; opacity: .85; }        /* Figma group "bands": MULTIPLY at 85 % */
+/* The still: square, the content width, NO rounded corners (Brian's notes on 4281:838 / 4281:841). */
+.rm-still { margin: calc(10 * var(--u)) 0 0; padding: 0; }
+/* The read-out keeps 40 px on the right for its text; the still spans the full content width, 16 to 386 (Figma 4281:835). */
+.rd-read .rm-still { margin-right: -24px; }
+.rm-still-map {
+  position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 0;
+  background: #ededed; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.rm-still-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; isolation: isolate; }
+.rm-still-btn {
+  position: absolute; right: calc(12 * var(--u)); bottom: calc(12 * var(--u));
+  width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: calc(4 * var(--u)); background: #000;
+}
+.rm-still-btn svg { display: block; width: 100%; height: 100%; }
+.rm-still-map:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.rm-still-cap { margin: calc(8 * var(--u)) 0 0; font-size: calc(11 * var(--u)); line-height: calc(14 * var(--u)); color: #8a8a8a; }
+
+.rmf {
+  --u: min(1px, 100vw / 402);
+  position: fixed; inset: 0; z-index: 80; background: #E6E6E6; color: #111; overflow: hidden;
+  overscroll-behavior: contain; font-family: Inter, system-ui, sans-serif; animation: fade .18s both;
+}
+.rmf-frame { position: relative; width: 100%; max-width: 402px; height: 100%; margin: 0 auto; overflow: hidden; background: #E6E6E6; }
+.rmf-map { position: absolute; left: 0; top: 0; display: block; isolation: isolate; }
+.rmf-top {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start;
+  padding: calc(12 * var(--u) + env(safe-area-inset-top, 0px)) calc(9 * var(--u)) 0 calc(15 * var(--u));
+}
+.rmf-top h3 { margin: 0; font-size: calc(21 * var(--u)); font-weight: 700; letter-spacing: -.02em; line-height: calc(32 * var(--u)); color: #111; }
+.rmf-x { flex: none; width: calc(32 * var(--u)); height: calc(32 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.rmf-x svg { width: 100%; height: 100%; fill: #000; }
+.rmf-dots { position: absolute; left: calc(15 * var(--u)); top: calc(52 * var(--u) + env(safe-area-inset-top, 0px)); display: flex; gap: calc(6 * var(--u)); }
+.rmf-dots i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: #121212; opacity: .3; }
+.rmf-dots i.on { opacity: 1; }
+.rmf-bottom { position: absolute; left: calc(15 * var(--u)); right: calc(15 * var(--u)); bottom: calc(15 * var(--u) + env(safe-area-inset-bottom, 0px)); }
+/* Scene tabs sit on the card's top edge (Figma: 110 x 33 at y 718, the card at 739): the chosen one is white and joins the card. */
+.rmf-tabs { position: relative; display: flex; height: calc(33 * var(--u)); margin-bottom: calc(-12 * var(--u)); }
+.rmf-tabs button {
+  width: calc(110 * var(--u)); height: calc(33 * var(--u)); padding: calc(5 * var(--u)) 0 0 calc(14 * var(--u)); border: 0;
+  border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; background: #ececec; color: #4d4d54; text-align: left;
+  font: 600 calc(12 * var(--u)) / calc(15 * var(--u)) Inter, system-ui, sans-serif; cursor: pointer; position: relative; z-index: 0;
+  display: flex; align-items: flex-start;            /* a button centres its text by default; Figma has it 5 px from the top */
+}
+.rmf-tabs button.on { background: #fff; z-index: 2; }
+.rmf-card {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(6 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u)) calc(11 * var(--u)); background: #fff; border-radius: calc(14 * var(--u));
+  box-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.16);
+}
+.rmf-tabs button:first-child { border-top-left-radius: calc(14 * var(--u)); }
+.rmf-player { display: flex; align-items: center; gap: calc(4 * var(--u)); height: calc(36 * var(--u)); }
+.rmf-pp { flex: none; width: calc(36 * var(--u)); height: calc(36 * var(--u)); padding: 0; border: 0; background: none; cursor: pointer; }
+.rmf-pp svg { display: block; width: 100%; height: 100%; fill: #1a1a1a; }
+/* Day pills, Brian's recolour so they do not compete with the snow: grey on light grey; the shown day reversed. */
+.rmf-day {
+  flex: none; width: calc(54 * var(--u)); height: calc(36 * var(--u)); padding: 0; border: 0; border-radius: calc(18 * var(--u));
+  background: #f0f0f2; color: #8a8a8a; font: 600 calc(12 * var(--u)) / 1 Inter, system-ui, sans-serif; cursor: pointer;
+}
+.rmf-day.on { background: #8a8a8a; color: #fff; }
+.rmf-lg-h { display: flex; justify-content: space-between; align-items: flex-end; height: calc(15 * var(--u)); }
+.rmf-lg-h b { font-size: calc(12 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(15 * var(--u)); }
+.rmf-lg-h span { font-size: calc(11 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
+.rmf-ramp { height: calc(12 * var(--u)); border-radius: calc(6 * var(--u)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+/* The source line sits on the same baseline as 2" and 32" (Brian's note on 4261:569). */
+.rmf-lg-f { display: flex; justify-content: space-between; align-items: baseline; height: calc(16 * var(--u)); }
+.rmf-lg-f b { font-size: calc(13 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(16 * var(--u)); }
+.rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .rmf { animation: none; } }

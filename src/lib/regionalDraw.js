@@ -1,0 +1,191 @@
+/* The regional snowfall map, drawn by the app as vectors over a static relief (switch radar.regionalMap).
+   Twin of scripts/maps/regional_app.py draw_geometry / layout_chips / layout_numbers (test/regional-app.test.js, 1e-6).
+
+   Everything is laid out in SCREEN px at a fixed type size: bands and contour lines come from the field (marching squares,
+   terrainContours.js, at the FIXED levels 2 4 8 12 18 24 32 in), chips sit at their fixed dots with the label beside them
+   (Brian's Figma 4261:516: right of the dot, flipped left at the edge), contour numbers go on each level's longest stretches
+   inside the SAFE BAND only (the pilot's fix: never under the header, the tabs or the card). */
+import { contourRings, splitAtFrame, workspace } from "./terrainContours.js";
+import { simplify } from "./terrainLive.js";
+import { CM_PER_IN } from "./terrainField.js";
+
+export const LEVELS_IN = [2, 4, 8, 12, 18, 24, 32];
+/* Band fills: Figma 4271:517-520 (2, 4, 8, 12 in) and the pilot ramp above that (18, 24, 32 in: deeper than any Figma frame),
+   drawn as one group, multiply at 85 % (Figma group "bands": MULTIPLY, opacity 0.85). */
+export const BAND = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"];
+export const LINE = "#0d3fb0";                 // contours: stroke #0d3fb0 at 75 %, 0.77 px (Figma 4271:522)
+/* The legend ramp, Brian's own stops (Figma 4261:529 "note the color change across this bar"). */
+export const LEGEND_RAMP = "linear-gradient(90deg, #d0dded 0%, #acc3df 25%, #6f99d9 50%, #5781cf 75%, #425797 100%)";
+/* One string: final wording is Brian's (Figma 4281:897 had a date in it; the brief dropped it). */
+export const STILL_CAPTION = "Snowfall by terrain · NOAA NBM, Tabulator terrain-adjusted";
+export const LEGEND_SOURCE = "NOAA NBM • Tabulator terrain-adjusted";
+
+export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
+export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;
+const NUM_FRACS = [0.5, 0.3, 0.7, 0.15, 0.85];
+const LADDER = [[1, 0], [-1, 0], [1, -14], [-1, -14], [1, 14], [-1, 14], [1, -28], [-1, -28], [1, 28], [-1, 28]];
+
+export const polyLen = (p) => { let s = 0; for (let i = 2; i < p.length; i += 2) s += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return s; };
+export const estWidth = (text, fs) => CHIP_CHAR * fs * text.length;
+const hit = (a, b, pad) => !(a[2] + pad <= b[0] || a[0] - pad >= b[2] || a[3] + pad <= b[1] || a[1] - pad >= b[3]);
+
+/** Bands and lines in screen px (k = screen px per field cell). */
+export function drawGeometry(F, gw, gh, k) {
+  let mx = -Infinity;
+  for (let p = 0; p < F.length; p++) if (F[p] > mx) mx = F[p];
+  const levels = LEVELS_IN.filter((l) => l < mx);
+  const ws = workspace(gw, gh);
+  const bands = {}, lines = {};
+  for (const t of levels) {
+    const rings = contourRings(F, gw, gh, t, ws);
+    bands[t] = rings.map((r) => simplify(r).map((v) => v * k));
+    lines[t] = rings.flatMap((r) => splitAtFrame(r, gw, gh)).filter((p) => p.length >= 8).map((p) => simplify(p).map((v) => v * k));
+  }
+  return { levels, bands, lines, maxIn: mx };
+}
+
+/** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
+export function layoutChips(chips, bounds, fs = CHIP_FS) {
+  const k = fs / CHIP_FS;
+  const dots = chips.map((c) => [c.x - DOT_R - 1, c.y - DOT_R - 1, c.x + DOT_R + 1, c.y + DOT_R + 1]);
+  const boxes = [], placed = [];
+  let ok = true;
+  chips.forEach((c, i) => {
+    const w = estWidth(c.label, fs);
+    let pick = null;
+    for (const [side, dy] of LADDER) {
+      const ty = c.y + (CHIP_DY + dy) * k;
+      let tx, box;
+      if (side > 0) { tx = c.x + CHIP_DX * k; box = [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2]; }
+      else { tx = c.x - CHIP_DX * k; box = [tx - w, ty - (CHIP_H * k) / 2, tx, ty + (CHIP_H * k) / 2]; }
+      if (box[0] < bounds[0] || box[2] > bounds[2] || box[1] < bounds[1] || box[3] > bounds[3]) continue;
+      if (boxes.some((b) => hit(box, b, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
+      pick = { id: c.id, x: tx, y: ty, anchor: side > 0 ? "start" : "end", box };
+      break;
+    }
+    if (!pick) {
+      ok = false;
+      const tx = c.x + CHIP_DX * k, ty = c.y + CHIP_DY * k;
+      pick = { id: c.id, x: tx, y: ty, anchor: "start", box: [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2] };
+    }
+    boxes.push(pick.box);
+    placed.push(pick);
+  });
+  return { placed, ok };
+}
+
+/** Contour numbers inside the SAFE BAND, clear of `taken` boxes and of each other. */
+export function layoutNumbers(lines, taken0, bounds, fs = NUM_FS, minLen = NUM_MIN_LEN) {
+  const taken = taken0.map((b) => [...b]);
+  const out = [];
+  const levels = Object.keys(lines).map(Number).sort((a, b) => a - b);
+  for (const lv of levels) {
+    const polys = [...lines[lv]].map((p) => ({ p, len: polyLen(p) })).sort((a, b) => b.len - a.len);
+    let n = 0;
+    for (const { p, len } of polys) {
+      if (n >= NUM_PER_LEVEL || len < minLen) break;
+      const np = p.length / 2;
+      const tw = 0.6 * fs * String(lv).length + fs * 0.5;
+      for (const fr of NUM_FRACS) {
+        const q = Math.trunc(np * fr);
+        const x = p[2 * q], y = p[2 * q + 1];
+        const b = [x - tw / 2, y - fs * 0.55, x + tw / 2, y + fs * 0.55];
+        if (!(bounds[0] < b[0] && b[2] < bounds[2] && bounds[1] < b[1] && b[3] < bounds[3])) continue;
+        if (taken.some((t) => hit(b, t, NUM_PAD))) continue;
+        taken.push(b);
+        out.push({ level: lv, text: `${lv}"`, x, y });
+        n++;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** The chip's words: resort and the blend's running total, rounded half up (regional_app.chip_label). */
+export const chipLabel = (name, totalIn) => `${name} ${Math.floor(totalIn + 0.5)}"`;
+
+/** One day, everything to draw, at k screen px per field cell with the frame's origin at (ox, oy). */
+export function sceneDrawing(L, F, totalsIn, k, bounds, ox = 0, oy = 0) {
+  const geo = drawGeometry(F, L.gw, L.gh, k);
+  if (ox || oy) {
+    const sh = (a) => a.map((v, i) => v + (i % 2 ? oy : ox));
+    for (const t of geo.levels) { geo.bands[t] = geo.bands[t].map(sh); geo.lines[t] = geo.lines[t].map(sh); }
+  }
+  const chips = L.resorts.map((r, i) => ({ id: r.id, label: chipLabel(r.name, totalsIn[i]), x: ox + (r.chip[1] + 0.5) * k, y: oy + (r.chip[0] + 0.5) * k }));
+  const { placed, ok } = layoutChips(chips, bounds);
+  const taken = [...placed.map((p) => p.box), ...chips.map((c) => [c.x - DOT_R, c.y - DOT_R, c.x + DOT_R, c.y + DOT_R])];
+  const numbers = layoutNumbers(geo.lines, taken, bounds);
+  return { ...geo, chips, placed, layoutOk: ok, numbers };
+}
+
+/** SVG path data for rings (closed) or polylines (open). */
+export function pathData(polys, close) {
+  let s = "";
+  for (const q of polys) {
+    for (let i = 0; i < q.length; i += 2) s += `${i ? "L" : (s ? " M" : "M")}${q[i].toFixed(1)},${q[i + 1].toFixed(1)}`;
+    if (close) s += "Z";
+  }
+  return s;
+}
+
+/** Band paths: the area between level i and level i+1, evenodd, each in its own colour. */
+export function bandPaths(geo) {
+  return geo.levels.map((t, i) => {
+    const next = geo.levels[i + 1];
+    return { level: t, fill: BAND[LEVELS_IN.indexOf(t)], d: pathData([...geo.bands[t], ...(next != null ? geo.bands[next] : [])], true) };
+  }).filter((b) => b.d);
+}
+
+/* ------------------------------------------------------------------ the checks that decide whether the map is shown */
+export const MAX_NBM_AGE_H = 30;               // = the terrain map's rule (TerrainMap.jsx)
+export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };
+export const rangeText = (a, b) => {
+  const x = shortDay(a), y = shortDay(b);
+  if (a === b) return x;
+  return x.slice(0, 3) === y.slice(0, 3) ? `${x}–${y.slice(4)}` : `${x}–${y}`;
+};
+
+/** The window the phone can show, or { problem }. L = the scene's live json; sheets = { [resortId]: resort as the app has it
+ *  (after dropPast + applySnowfall) }. The map's days must be the sheet's own days (from the sheet's first day, at most
+ *  MAX_DAYS), every chip's per-day blend snow must equal the sheet's to 0.05 cm, the sheet must be showing OUR forecast,
+ *  and the NBM run must be under MAX_NBM_AGE_H old. */
+export function sceneWindow(L, sheets, now = Date.now()) {
+  if (!L || !Array.isArray(L.dates) || !L.dates.length || !Array.isArray(L.resorts) || !L.resorts.length) return { problem: "the map's index is incomplete" };
+  const cyc = new Date(L.nbm_cycle).getTime();
+  if (!(cyc > 0)) return { problem: "the map has no NBM run time" };
+  const age = (now - cyc) / 3.6e6;
+  if (age > MAX_NBM_AGE_H) return { problem: `the NBM run is ${age.toFixed(1)} h old (limit ${MAX_NBM_AGE_H} h)` };
+  let first = null, days = null;
+  for (const r of L.resorts) {
+    const sh = sheets?.[r.id];
+    if (!sh) return { problem: `${r.id}: no sheet` };
+    if (sh.snowfall !== "tabulator") return { problem: `${r.id}: the sheet is not showing the Tabulator blend` };
+    const sd = (sh.days ?? []).filter((d) => !d.projected);
+    if (!sd.length) return { problem: `${r.id}: the sheet has no days` };
+    if (first == null) first = sd[0].date;
+    if (sd[0].date !== first) return { problem: `${r.id}: its sheet starts ${sd[0].date}, another ${first}` };
+    const j = L.dates.indexOf(first);
+    if (j < 0) return { problem: `the map's days ${L.dates[0]}..${L.dates.at(-1)} do not include the sheet's first day ${first} (stale)` };
+    const n = Math.min(MAX_DAYS, L.dates.length - j, sd.length);
+    if (n < 1) return { problem: "no day in common" };
+    days = days == null ? n : Math.min(days, n);
+  }
+  const j = L.dates.indexOf(first);
+  const dates = L.dates.slice(j, j + days);
+  const cm = L.resorts.map((r) => {
+    const byDate = new Map((sheets[r.id].days ?? []).map((d) => [d.date, d.snow]));
+    return dates.map((d, q) => {
+      const s = byDate.get(d), m = r.day_cm?.[j + q];
+      if (typeof s !== "number" || !Number.isFinite(s)) return { bad: `${r.id}: the sheet has no snow for ${d}` };
+      if (typeof m !== "number" || Math.abs(s - m) > 0.05) return { bad: `${r.id} ${d}: the map was built from ${m} cm, the sheet shows ${s} cm` };
+      return s;
+    });
+  });
+  for (const row of cm) for (const v of row) if (v?.bad) return { problem: v.bad };
+  /* running totals per day, inches, from the SHEET's numbers */
+  const totals = dates.map((_, q) => cm.map((row) => row.slice(0, q + 1).reduce((s, v) => s + v, 0) / CM_PER_IN));
+  return { j, dates, totals };
+}

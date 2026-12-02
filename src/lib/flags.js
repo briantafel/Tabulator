@@ -93,6 +93,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
  *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
  *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file.
+ *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
+ *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
+ *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
+ *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
  *     (components/LongRange.jsx, public/longrange.json). No parent yet: the plan gives it forecast.projections
  *     in step 6, together with the day-11 floor. Adding the parent here would hide today's odds on every phone
@@ -113,6 +117,7 @@ export const FLAGS = Object.freeze([
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
+  F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a
