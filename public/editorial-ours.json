@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-02T07:18:30.028Z",
+ "generatedAt": "2026-12-02T08:18:36.114Z",
  "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T07:18:27.015Z",
+ "blendGeneratedAt": "2026-12-02T08:18:32.820Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T06:22:56.554Z",
+ "writtenAt": "2026-12-02T08:18:36.114Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-02",
@@ -13,7 +13,7 @@
   "days": 5,
   "toLabel": "Sunday Dec 6"
  },
- "overview": null,
+ "overview": "A storm off California sends moisture into Utah this week. A colder system follows Friday into Saturday, bringing snow to Utah's mountains and the central Rockies, while Tahoe gets its snow Thursday.",
  "regions": [
   {
    "key": "the Wasatch",
@@ -23,80 +23,26 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 14\". Vail and Aspen Highlands follow. The NWS is calling for more at Vail: 11 to 22 inches Wednesday through Saturday night."
+   "text": "A system moves through the southwest San Juans Wednesday, with snow heaviest through midday. Telluride leads the region at 14\" for the week. The NWS is calling for more at Vail, 22 inches Wednesday through Saturday night. Wolf Creek has a Winter Weather Advisory from Wednesday to Thursday.",
+   "basis": "1xaqyq9"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A dry Wednesday gives way to a Thursday system that brings snow to the Sierra above about 5,500 feet, with the heaviest totals early in the week. Sugar Bowl, Kirkwood and Palisades each show about 10 inches, mostly Thursday. The National Weather Service calls for more at Kirkwood, 15 inches over Thursday through Friday.",
-   "basis": "1x62pdd"
+   "text": "Thursday brings the snow to the Sierra after a dry Wednesday. Kirkwood and Palisades see snow Thursday and Friday. The NWS is calling for more at Kirkwood, 15 inches Thursday through Friday. Sugar Bowl's total is 9\".",
+   "basis": "6enx00"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
    "text": "Wolf Creek is forecast for about 12\". Taos follows. The NWS is calling for more at Wolf Creek: 16 to 31 inches Wednesday through Saturday night. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Light showers taper off Wednesday, then a system brings lowland rain and mountain snow Thursday, with snow levels around 2,500 to 3,500 feet. Mt. Baker is the top resort at 8 inches, peaking at 6 Thursday, with Mt. Bachelor and Stevens Pass each near 5 to 7 inches.",
-   "basis": "d3tz2w"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a more active pattern may reach the Pacific Northwest around Tuesday December 8, bringing heavy mountain snow and strong winds, though timing remains uncertain.",
-  "sources": [
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-01T20:08:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:14:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
-   },
-   {
-    "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-02T04:23:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:32:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-01T20:00:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-01T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T07:18:27.015Z"
+   "issuedAt": "2026-12-02T08:18:32.820Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -116,28 +62,20 @@
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:14:00+00:00"
+   "issuedAt": "2026-12-02T07:50:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:53:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-02T04:23:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:32:00+00:00"
+   "issuedAt": "2026-12-02T07:51:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T07:18:30.028Z"
+   "issuedAt": "2026-12-02T08:18:36.114Z"
   }
  ],
  "api": {
   "day": "2026-12-02",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
