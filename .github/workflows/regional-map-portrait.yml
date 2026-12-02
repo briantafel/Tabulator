@@ -42,6 +42,8 @@ jobs:
       GEOMETRY_ONLY: "1"           # "1" = geometry check only (no Blender, no publish); "0" = render + publish
       WINDOW_FROM_ROWS: "1"        # pilot opt-in: the read-out is a day behind the rows; take the window from the rows (logged loudly)
       EXPECT_SCENE_2: "Northern Wasatch"
+      SHIFT_SOUTH_CSS: "50"        # frame centre moved south by 50 css px: the content sits 50 css px higher on the screen
+      FIXED_WIDTH_KM: "15.75"      # frame width kept from the previous render (must still fit, else the run fails)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -93,7 +95,7 @@ jobs:
           mkdir -p cache
           for n in ${{ steps.cfg.outputs.scenes }}; do
             s=$(echo "${{ steps.scenes.outputs.ids }}" | cut -d' ' -f$n)
-            python3 scripts/maps/regional_portrait.py out/geo/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json --geometry-only | tee -a geo.txt
+            python3 scripts/maps/regional_portrait.py out/geo/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json --shift-south-css "$SHIFT_SOUTH_CSS" --fixed-width-km "$FIXED_WIDTH_KM" --geometry-only | tee -a geo.txt
           done
           { echo '```'; grep GEOMETRY geo.txt | cut -c1-3000; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Cache terrain and relief
@@ -124,7 +126,7 @@ jobs:
         run: |
           for n in ${{ steps.cfg.outputs.scenes }}; do
             s=$(echo "${{ steps.scenes.outputs.ids }}" | cut -d' ' -f$n)
-            python3 scripts/maps/regional_portrait.py out/portrait/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json || { echo "scene $n failed (FAILED.txt); not retrying"; exit 1; }
+            python3 scripts/maps/regional_portrait.py out/portrait/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json --shift-south-css "$SHIFT_SOUTH_CSS" --fixed-width-km "$FIXED_WIDTH_KM" || { echo "scene $n failed (FAILED.txt); not retrying"; exit 1; }
           done
       - name: Summary
         if: always()

@@ -48,6 +48,8 @@ SAFE_TOP_CSS = 72                       # header + scene dots cover y < 72 css p
 SAFE_BOTTOM_CSS = 190                   # tabs 33 + card 120 + 15 margin + 22 breathing room: nothing below y = 874 - 190 = 684
 SAFE_TOP_PX, SAFE_BOTTOM_PX = SAFE_TOP_CSS * DPR, SAFE_BOTTOM_CSS * DPR
 STEP_M = 250.0
+CENTRE_SHIFT_SOUTH_CSS = 0.0            # move the frame centre SOUTH by this many css px (content moves up on screen); set by --shift-south-css
+FIXED_WIDTH_M = None                    # when set (--fixed-width-km) the width is not searched: it must fit, else the run fails
 FONT = 'font-family="Inter, Helvetica, Arial, sans-serif"'
 S = lambda v: v * KP  # noqa: E731
 
@@ -107,7 +109,13 @@ def try_layout(dots, scene, pw=PW, ph=PH):
         return None
 
 
+def eff_lat(lat_c, w_m, pw=PW):
+    """Frame centre latitude: the chips' centre moved south by CENTRE_SHIFT_SOUTH_CSS css px at this width."""
+    return lat_c - CENTRE_SHIFT_SOUTH_CSS * DPR * (w_m / pw) / 111320.0
+
+
 def plain_dots(rec, lon_c, lat_c, w_m, pw=PW, ph=PH):
+    lat_c = eff_lat(lat_c, w_m, pw)
     mpp, k = w_m / pw, math.cos(math.radians(lat_c))
     order = sorted(range(len(rec)), key=lambda i: -rec[i]["totalIn"])
     return [(label_text(rec[i]), pw / 2 + (rec[i]["lon"] - lon_c) * 111320 * k / mpp, ph / 2 - (rec[i]["lat"] - lat_c) * 111320 / mpp, rec[i]) for i in order]
@@ -117,6 +125,7 @@ def frame_on_grid(dem_pack, rec, lon_c, lat_c, w_m, pw=PW, ph=PH):
     """The portrait frame of width w_m: its field grid (half the render px), terrain, and each chip's snapped pixel (as build_field)."""
     dem, lon0, lat1, res = dem_pack
     h_m = w_m * ph / pw
+    lat_c = eff_lat(lat_c, w_m, pw)
     fbox = box_wh(lon_c, lat_c, w_m, h_m)
     sn_w, sn_h = pw // 2, ph // 2
     s_lat = fbox[3] - (np.arange(sn_h) + 0.5) * (fbox[3] - fbox[1]) / sn_h
@@ -246,6 +255,35 @@ def composite(relief, parts, pw, ph, extra=""):
 
 
 # ---------------------------------------------------------------- the scene
+def plan_frame(rec0, scene, region, pw=PW, ph=PH):
+    """Width (searched, or FIXED_WIDTH_M), the DEM it is read from, the snapped chip pixels, and how far the DEM reaches past the frame."""
+    lats, lons = [r["lat"] for r in rec0], [r["lon"] for r in rec0]
+    lat_c, lon_c = (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2          # the chips' bounding box centre
+    w_est = FIXED_WIDTH_M or search_width(rec0, scene, lon_c, lat_c)
+    cover_w = w_est + 4000.0
+    lat_cov = eff_lat(lat_c, cover_w, pw)
+    cover = RM.box_for(lon_c, lat_cov, cover_w * ph / pw + 2 * RM.MARGIN_M)
+    dem, lon0, lat1, res, dem_info = RM.load_dem(cover, lat_cov, lon_c, region + "-search")
+    pack = (dem, lon0, lat1, res)
+    if FIXED_WIDTH_M:
+        w_m = FIXED_WIDTH_M
+        _, _, _, _, ij0 = frame_on_grid(pack, rec0, lon_c, lat_c, w_m)
+        if try_layout(dots_for(rec0, ij0, pw / (pw // 2)), scene) is None:
+            raise SystemExit(f"the fixed width {w_m / 1000:.2f} km does not fit every dot and label in the safe band")
+    else:
+        w_m = search_width(rec0, scene, lon_c, lat_c, dem_pack=pack, start_m=max(3000.0, w_est - 3000.0), stop_m=cover_w)
+    fbox, h_m, dem_f, px_m, ij = frame_on_grid(pack, rec0, lon_c, lat_c, w_m)
+    k = math.cos(math.radians(lat_cov))
+    margins_km = {"west": (fbox[0] - cover[0]) * 111320 * k / 1000, "east": (cover[2] - fbox[2]) * 111320 * k / 1000,
+                  "south": (fbox[1] - cover[1]) * 111320 / 1000, "north": (cover[3] - fbox[3]) * 111320 / 1000}
+    if min(margins_km.values()) < 1.0:
+        raise SystemExit(f"the frame comes within {min(margins_km.values()):.2f} km of the edge of the terrain read: {margins_km}")
+    centre_lat = (fbox[1] + fbox[3]) / 2
+    return {"lat_c_chips": lat_c, "lon_c": lon_c, "lat_centre": centre_lat, "w_m": w_m, "h_m": h_m, "fbox": fbox, "dem_f": dem_f, "px_m": px_m, "ij": ij,
+            "dem_info": dem_info, "w_est": w_est, "dem_margins_km": {k_: round(v, 2) for k_, v in margins_km.items()},
+            "centre_shift_south_km": round((lat_c - centre_lat) * 111320 / 1000, 3), "cover_w": cover_w}
+
+
 def far_stats(F, chip_ij, px_m):
     """How far each pixel is from the nearest chip (whole portrait frame; the coloured part on the final day)."""
     d_m = RA.distance_to_chips_m(F.shape, chip_ij, px_m)
@@ -288,16 +326,9 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     dates = facts["dates"]
     A, fc, bl, slr, blend_age_h = RM.load_inputs(facts)
     rec0, tz, start, end = RM.anchor_inputs(A, fc, bl, slr, facts["resorts"], facts)
-    lats, lons = [r["lat"] for r in rec0], [r["lon"] for r in rec0]
-    lat_c, lon_c = (min(lats) + max(lats)) / 2, (min(lons) + max(lons)) / 2          # centred on the chips' bounding box
-    # 1. first estimate of the width from the forecast points, then the real search with each chip on its snapped pixel
-    w_est = search_width(rec0, scene, lon_c, lat_c)
-    cover_w = w_est + 4000.0
-    cover = RM.box_for(lon_c, lat_c, cover_w * ph / pw + 2 * RM.MARGIN_M)
-    dem, lon0, lat1, res, dem_info = RM.load_dem(cover, lat_c, lon_c, region + "-search")
-    pack = (dem, lon0, lat1, res)
-    w_m = search_width(rec0, scene, lon_c, lat_c, dem_pack=pack, start_m=max(3000.0, w_est - 3000.0), stop_m=cover_w)
-    fbox, h_m, dem_f, px_m, ij = frame_on_grid(pack, rec0, lon_c, lat_c, w_m)
+    pl = plan_frame(rec0, scene, region, pw, ph)
+    w_m, h_m, fbox, dem_f, px_m, ij, w_est, dem_info = pl["w_m"], pl["h_m"], pl["fbox"], pl["dem_f"], pl["px_m"], pl["ij"], pl["w_est"], pl["dem_info"]
+    lon_c, lat_c = pl["lon_c"], pl["lat_centre"]
     mpp = w_m / pw
     RM.log(f"{scene}: portrait frame {w_m / 1000:.2f} x {h_m / 1000:.2f} km, {mpp:.2f} m per render px ({px_m:.2f} m per field px), estimate from points {w_est / 1000:.2f} km")
     chips, outside = RM.chips_in_frame(facts, fbox)
@@ -389,7 +420,7 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     info = {"region": region, "scene": scene, "render_px": [pw, ph], "css_px": [CSS_W, CSS_H], "dpr": DPR,
             "frame": {"width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "width_m": round(w_m, 1), "height_m": round(h_m, 1),
                       "m_per_render_px": round(mpp, 3), "m_per_css_px": round(mpp * DPR, 2), "m_per_field_px": round(px_m, 3),
-                      "bbox_lonlat_west_south_east_north": [round(v, 6) for v in fbox], "centre_lonlat": [round(lon_c, 6), round(lat_c, 6)],
+                      "bbox_lonlat_west_south_east_north": [round(v, 6) for v in fbox], "centre_lonlat": [round(lon_c, 6), round(lat_c, 6)], "centre_shift_south_css": CENTRE_SHIFT_SOUTH_CSS, "centre_shift_south_km": pl["centre_shift_south_km"], "dem_margins_km": pl["dem_margins_km"],
                       "centred_on": "the chips' bounding box (forecast points), not on the snow",
                       "rule": "narrowest width in 0.25 km steps with every chip, dot and label inside and 48 px (16 css px) clear of each edge, no label overlap; height = width x 874/402",
                       "width_from_forecast_points_km": round(w_est / 1000, 2)},
@@ -424,16 +455,8 @@ def geometry_only(out, region, facts_path, pw=PW, ph=PH):
     scene = facts["scene_name"]
     A, fc, bl, slr, _ = RM.load_inputs(facts)
     rec0, tz, start, end = RM.anchor_inputs(A, fc, bl, slr, facts["resorts"], facts)
-    lat_c, lon_c = (min(r["lat"] for r in rec0) + max(r["lat"] for r in rec0)) / 2, (min(r["lon"] for r in rec0) + max(r["lon"] for r in rec0)) / 2
-    w_est = search_width(rec0, scene, lon_c, lat_c)
-    cover_w = w_est + 4000.0
-    cover = RM.box_for(lon_c, lat_c, cover_w * ph / pw + 2 * RM.MARGIN_M)
-    dem, lon0, lat1, res, _ = RM.load_dem(cover, lat_c, lon_c, region + "-search")
-    pack = (dem, lon0, lat1, res)
-    w_m = search_width(rec0, scene, lon_c, lat_c, dem_pack=pack, start_m=max(3000.0, w_est - 3000.0), stop_m=cover_w)
-    fbox, h_m, dem_f, px_m, ij = frame_on_grid(pack, rec0, lon_c, lat_c, w_m)
-    if h_m > cover_w * ph / pw:
-        raise SystemExit("frame leaves the DEM coverage")
+    pl = plan_frame(rec0, scene, region, pw, ph)
+    w_m, h_m, fbox, dem_f, px_m, ij = pl["w_m"], pl["h_m"], pl["fbox"], pl["dem_f"], pl["px_m"], pl["ij"]
     placed, _ = try_layout(dots_for(rec0, ij, pw / (pw // 2)), scene)
     b = safe_bounds(pw, ph)
     rows = []
@@ -446,7 +469,7 @@ def geometry_only(out, region, facts_path, pw=PW, ph=PH):
     d_m = RA.distance_to_chips_m(dem_f.shape, list(ij.values()), px_m)
     sh, sw = d_m.shape
     far = {"max_pixel_to_nearest_chip_km": round(float(d_m.max()) / 1000, 2), "corner_km": {n: round(float(d_m[j, i]) / 1000, 2) for n, (j, i) in {"TL": (0, 0), "TR": (0, sw - 1), "BL": (sh - 1, 0), "BR": (sh - 1, sw - 1)}.items()}}
-    g = {"scene": scene, "dates": facts["dates"], "window_note": facts.get("windowNote"), "frame_on_dem": True, **far, "width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "m_per_px": round(w_m / pw, 3), "dem_cover_height_km": round(cover_w * ph / pw / 1000, 2),
+    g = {"scene": scene, "dates": facts["dates"], "window_note": facts.get("windowNote"), "frame_on_dem": True, "centre_shift_south_css": CENTRE_SHIFT_SOUTH_CSS, "centre_shift_south_km": pl["centre_shift_south_km"], "dem_margins_km": pl["dem_margins_km"], **far, "width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "m_per_px": round(w_m / pw, 3), "dem_cover_height_km": round(pl["cover_w"] * ph / pw / 1000, 2),
          "safe_band_css_y": [SAFE_TOP_CSS, CSS_H - SAFE_BOTTOM_CSS], "chips": rows}
     (out / "geometry.json").write_text(json.dumps(g, indent=1))
     print("GEOMETRY " + json.dumps(g))
@@ -459,7 +482,12 @@ def main():
     ap.add_argument("--scene-facts", required=True)
     ap.add_argument("--region", required=True)
     ap.add_argument("--geometry-only", action="store_true")
+    ap.add_argument("--shift-south-css", type=float, default=0.0)
+    ap.add_argument("--fixed-width-km", type=float, default=None)
     a = ap.parse_args()
+    global CENTRE_SHIFT_SOUTH_CSS, FIXED_WIDTH_M
+    CENTRE_SHIFT_SOUTH_CSS = a.shift_south_css
+    FIXED_WIDTH_M = a.fixed_width_km * 1000.0 if a.fixed_width_km else None
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     try:
