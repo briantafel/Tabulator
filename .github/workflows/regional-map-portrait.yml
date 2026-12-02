@@ -10,6 +10,7 @@ on:
     branches: [regional-map-pilot]
     paths:
       - "scripts/maps/regional_map.py"
+      - "scripts/maps/portrait-run.json"
       - "scripts/maps/regional_portrait.py"
       - "scripts/maps/test_regional_portrait.py"
       - ".github/workflows/regional-map-portrait.yml"
@@ -65,13 +66,31 @@ jobs:
           ids=$(python3 scripts/maps/regional_scenes.py out/facts.json out/scenes --region "$REGION")
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
           cat out/scenes/scenes.json
+      - name: Run config (scripts/maps/portrait-run.json)
+        id: cfg
+        run: |
+          echo "scenes=$(python3 -c "import json;print(' '.join(map(str,json.load(open('scripts/maps/portrait-run.json'))['scenes'])))")" >> "$GITHUB_OUTPUT"
+          echo "geo=$(python3 -c "import json;print('1' if json.load(open('scripts/maps/portrait-run.json'))['geometry_only'] else '0')")" >> "$GITHUB_OUTPUT"
+      - name: Geometry only (frame, dots, labels, safe band; no Blender)
+        if: steps.cfg.outputs.geo == '1'
+        env:
+          DEM_CACHE: cache
+        run: |
+          mkdir -p cache
+          for n in ${{ steps.cfg.outputs.scenes }}; do
+            s=$(echo "${{ steps.scenes.outputs.ids }}" | cut -d' ' -f$n)
+            python3 scripts/maps/regional_portrait.py out/geo/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json --geometry-only | tee -a geo.txt
+          done
+          { echo '```'; grep GEOMETRY geo.txt | cut -c1-3000; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Cache terrain and relief
+        if: steps.cfg.outputs.geo != '1'
         uses: actions/cache@v4
         with:
           path: cache
           key: regional-portrait-${{ env.REGION }}-${{ github.run_id }}
           restore-keys: regional-portrait-${{ env.REGION }}-
       - name: Blender
+        if: steps.cfg.outputs.geo != '1'
         run: |
           mkdir -p cache
           sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
@@ -84,16 +103,15 @@ jobs:
           tar -xf b.tar.xz
           echo "BLENDER=$PWD/blender-4.2.3-linux-x64/blender" >> $GITHUB_ENV
       - name: Render each scene in the portrait frame
+        if: steps.cfg.outputs.geo != '1'
         env:
           DEM_CACHE: cache
           RELIEF_CACHE: cache
         run: |
-          n=0
-          for s in ${{ steps.scenes.outputs.ids }}; do
-            n=$((n+1))
-            python3 scripts/maps/regional_portrait.py out/portrait/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json || echo "scene $n failed (FAILED.txt)"
+          for n in ${{ steps.cfg.outputs.scenes }}; do
+            s=$(echo "${{ steps.scenes.outputs.ids }}" | cut -d' ' -f$n)
+            python3 scripts/maps/regional_portrait.py out/portrait/scene-$n --region "$s-portrait" --scene-facts out/scenes/scene-$n-facts.json || { echo "scene $n failed (FAILED.txt); not retrying"; exit 1; }
           done
-          [ -f out/portrait/scene-1/scene.json ] && [ -f out/portrait/scene-2/scene.json ] || { echo "a portrait scene failed"; exit 1; }
       - name: Summary
         if: always()
         run: |
@@ -106,20 +124,22 @@ jobs:
           name: regional-map-portrait
           path: |
             out/portrait/**
+            out/geo/**
             out/facts.json
             out/scenes/*.json
             !out/portrait/**/*-heightmap16.png
           retention-days: 14
-      - name: Publish to the regional-maps branch (portrait/)
-        if: always()
+      - name: Publish to the regional-maps branch (portrait/, only the scenes rendered)
+        if: always() && steps.cfg.outputs.geo != '1'
         run: |
           [ -d out/portrait ] || exit 0
           mkdir pub
           if git ls-remote --exit-code --heads origin regional-maps >/dev/null 2>&1; then
             git clone -q --depth 1 -b regional-maps "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prev
-            cp -r prev/. pub/ && rm -rf pub/.git pub/portrait
+            cp -r prev/. pub/ && rm -rf pub/.git
           fi
           mkdir -p pub/portrait
+          for d in out/portrait/scene-*; do rm -rf pub/portrait/$(basename $d); done
           cp -r out/portrait/. pub/portrait/
           rm -f pub/portrait/*/*-heightmap16.png pub/portrait/*/*-relief-cache.png pub/portrait/*/*.blend pub/portrait/*/*-portrait-relief.* pub/portrait/*/*-portrait-tiles.json pub/portrait/*/*-portrait-meta.json
           cp out/facts.json pub/portrait/facts.json

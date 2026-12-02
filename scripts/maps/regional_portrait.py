@@ -416,16 +416,51 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     return info
 
 
+def geometry_only(out, region, facts_path, pw=PW, ph=PH):
+    """Frame + dot + label geometry and the safe-band check alone: no Blender, no NBM, no relief. Prints the numbers, writes geometry.json,
+    and fails loudly when a dot or label box lies outside the safe band or the frame leaves the DEM it was searched on."""
+    out = Path(out); out.mkdir(parents=True, exist_ok=True)
+    facts = json.loads(Path(facts_path).read_text())
+    scene = facts["scene_name"]
+    A, fc, bl, slr, _ = RM.load_inputs(facts)
+    rec0, tz, start, end = RM.anchor_inputs(A, fc, bl, slr, facts["resorts"], facts)
+    lat_c, lon_c = (min(r["lat"] for r in rec0) + max(r["lat"] for r in rec0)) / 2, (min(r["lon"] for r in rec0) + max(r["lon"] for r in rec0)) / 2
+    w_est = search_width(rec0, scene, lon_c, lat_c)
+    cover_w = w_est + 4000.0
+    cover = RM.box_for(lon_c, lat_c, cover_w * ph / pw + 2 * RM.MARGIN_M)
+    dem, lon0, lat1, res, _ = RM.load_dem(cover, lat_c, lon_c, region + "-search")
+    pack = (dem, lon0, lat1, res)
+    w_m = search_width(rec0, scene, lon_c, lat_c, dem_pack=pack, start_m=max(3000.0, w_est - 3000.0), stop_m=cover_w)
+    fbox, h_m, dem_f, px_m, ij = frame_on_grid(pack, rec0, lon_c, lat_c, w_m)
+    if h_m > cover_w * ph / pw:
+        raise SystemExit("frame leaves the DEM coverage")
+    placed, _ = try_layout(dots_for(rec0, ij, pw / (pw // 2)), scene)
+    b = safe_bounds(pw, ph)
+    rows = []
+    for p in placed:
+        ok = b[0] <= p[6][0] and p[6][2] <= b[2] and b[1] <= p[6][1] and p[6][3] <= b[3] and b[1] <= p[2] <= b[3]
+        rows.append({"label": p[0], "dot_css": [round(p[1] / DPR, 1), round(p[2] / DPR, 1)], "label_box_y_css": [round(p[6][1] / DPR, 1), round(p[6][3] / DPR, 1)],
+                     "side": p[5], "leader": bool(p[7]), "inside_safe_band": bool(ok)})
+        if not ok:
+            raise SystemExit(f"outside the safe band: {rows[-1]}")
+    g = {"scene": scene, "width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "m_per_px": round(w_m / pw, 3), "dem_cover_height_km": round(cover_w * ph / pw / 1000, 2),
+         "safe_band_css_y": [SAFE_TOP_CSS, CSS_H - SAFE_BOTTOM_CSS], "chips": rows}
+    (out / "geometry.json").write_text(json.dumps(g, indent=1))
+    print("GEOMETRY " + json.dumps(g))
+    return g
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--scene-facts", required=True)
     ap.add_argument("--region", required=True)
+    ap.add_argument("--geometry-only", action="store_true")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     try:
-        run_scene(out, a.region, a.scene_facts)
+        (geometry_only if a.geometry_only else run_scene)(out, a.region, a.scene_facts)
     except BaseException as e:   # noqa: BLE001
         if isinstance(e, SystemExit) and e.code in (0, None):
             raise
