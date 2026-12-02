@@ -89,6 +89,17 @@ def test_liquid_follows_the_gates_definition(geo):
         assert abs(d["ds_liquid_mm"] - (d["cell_apcp_mm"] + (d["asnow_ds_in"] - d["cell_asnow_in"]) * 25.4 / rr)) < 0.01
 
 
+def test_zero_apcp_with_snow_gives_zero_not_missing(geo):
+    f = fetched()
+    ci = D.to_station_idx(CFG, f["lat"], f["lon"])[0][0]
+    for l in (24, 30, 36, 42):
+        f["apcp"][l][ci] = 0.0
+        f["asnow"][l][ci] = 0.01        # 10 mm of snow in each block, no liquid
+    r = D.cycle_records(CFG, geo, CYCLE, f, None, {})[0]
+    d = next(x for x in r["days"] if x["lead_end_h"] == 42)
+    assert d["ds_liquid_mm"] == 0.0 and d.get("ratio_undefined") is True and d["cell_apcp_mm"] == 0.0
+
+
 def test_missing_cell_value_stops_the_run(geo):
     f = fetched()
     ci = D.to_station_idx(CFG, f["lat"], f["lon"])[0][0]

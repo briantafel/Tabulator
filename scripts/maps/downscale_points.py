@@ -282,7 +282,9 @@ def station_day_values(geo, st, parts, captured, day_i, cell_asnow_in, cell_apcp
     if cell_asnow_in < 0.1:
         out.update(no_pattern=True, ratio_mm_per_mm=None, ds_liquid_mm=round(cell_apcp_mm, 3))
     elif cell_apcp_mm <= 0:
-        out.update(no_pattern=False, ratio_mm_per_mm=None, ds_liquid_mm=None, note="ASNOW without APCP in the cell: ratio undefined, ds left missing")
+        # ASNOW >= 0.1 in with APCP exactly 0 (NBM quantises APCP to 0.254 mm): the ratio r is undefined, but the gates' ds =
+        # cell + (ASNOW_ds - ASNOW_cell) x APCP / ASNOW_cell is APCP x ASNOW_ds / ASNOW_cell = 0, a computed value, not a gap.
+        out.update(no_pattern=False, ratio_mm_per_mm=None, ds_liquid_mm=0.0, ratio_undefined=True)
     else:
         r = cell_asnow_in * 25.4 / cell_apcp_mm
         out.update(no_pattern=False, ratio_mm_per_mm=round(r, 3), ds_liquid_mm=round(cell_apcp_mm * ds_in / cell_asnow_in, 3))

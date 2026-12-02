@@ -164,9 +164,10 @@ def main() -> int:
         t = time.time()
         try:
             f = D.fetch_cycle(c, LEAD_BLOCKS, crop)
-        except D.Gap as e:
-            gaps.append({"cycle": c.isoformat(), "why": str(e)[:200]})       # a recorded gap, never filled
+        except (D.Gap, RuntimeError) as e:       # the file/block is not on the bucket, or the download failed after http()'s own retries
+            gaps.append({"cycle": c.isoformat(), "why": str(e)[:200]})       # a recorded gap, never filled; counts against G0's presence
             D.log(f"  GAP {c:%Y-%m-%d %HZ}: {str(e)[:120]}")
+            print(f"::warning::gap in the NBM cycle {c:%Y-%m-%d %HZ}: {str(e)[:100]}")
             t_fetch += time.time() - t
             continue
         t_fetch += time.time() - t
@@ -217,7 +218,8 @@ def main() -> int:
     g0 = {"cycle_presence": round(presence, 3), "min_cycle_presence": G0["min_cycle_presence"],
           "station_day_qc_pass": round(qc_pass, 3), "min_station_day_qc_pass": G0["min_station_day_qc_pass"],
           "qc_reasons": reasons, "paid_rows": sum(int(r["paid"]) for r in rows), "rows": len(rows),
-          "no_pattern_rows": sum(r["no_pattern"] for r in rows), "ds_missing_rows": len(rows) - len(nbm_rows)}
+          "no_pattern_rows": sum(r["no_pattern"] for r in rows), "ds_missing_rows": len(rows) - len(nbm_rows),
+          "qc_pass_if_melt_filter_ignored": round(sum(1 for r in nbm_rows if r["qc"] != "wteq_missing" and not r["qc"].startswith("dswe")) / max(1, len(nbm_rows)), 3)}
     parity = []
     if "--no-parity" not in a:
         # two non-trivial cases: the largest downscaled amounts on two different cycles
