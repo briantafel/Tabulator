@@ -1,0 +1,20 @@
+{
+ "cycle_presence": 1.0,
+ "min_cycle_presence": 0.9,
+ "station_day_qc_pass": 0.449,
+ "min_station_day_qc_pass": 0.8,
+ "qc_reasons": {
+  "ok": 757,
+  "tmax_above_4C": 695,
+  "dswe_below_-5mm": 239,
+  "ok_tmax_missing": 3
+ },
+ "paid_rows": 0,
+ "rows": 1694,
+ "no_pattern_rows": 1067,
+ "ds_missing_rows": 0,
+ "qc_pass_if_melt_filter_ignored": 0.859,
+ "parity_cases": 2,
+ "parity_pass": true,
+ "pass": false
+}
