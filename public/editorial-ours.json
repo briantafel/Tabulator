@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-02T21:14:42.606Z",
+ "generatedAt": "2026-12-02T21:17:41.875Z",
  "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T20:17:42.147Z",
+ "blendGeneratedAt": "2026-12-02T21:17:38.286Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T21:14:42.606Z",
+ "writtenAt": "2026-12-02T21:17:41.875Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-02",
@@ -13,54 +13,54 @@
   "days": 6,
   "toLabel": "Monday Dec 7"
  },
- "overview": "A closed low and a stronger Pacific storm move through the West this week. The Wasatch and Sierra get the bigger snow Thursday and Friday, while the southern and central Rockies see it from Saturday into Sunday. Canada's Quebec mountains get a sharp cold-front snow Monday.",
+ "overview": "A deep low over the desert Southwest is driving storms across the Rockies and Great Basin through Thursday, with a second, colder system bringing heavy snow to Utah's mountains and the central and southern Rockies this weekend and into Monday. The Pacific Northwest and Sierra see a lighter pattern.",
  "regions": [
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Snow returns to Quebec this weekend. Saturday brings light snow, then a stronger band arrives Monday with snow changing to rain at lower elevations. Mont-Sainte-Anne is the top resort, with 26 inches expected Monday alone. Le Massif and Tremblant follow with similar Monday totals.",
+   "text": "Cold, unsettled air brings snow showers on and off through Thursday and Friday, then steadier snow from Saturday into Monday. Monday looks like the biggest day, with Mont-Sainte-Anne and Le Massif both expecting around 26 inches. Tremblant is expected to see 18 inches on Monday.",
    "basis": "1tfnadk"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A significant winter storm moves into the Great Basin Thursday night and lingers through Sunday morning. Mountain snow is the main story, and forecasters say the central and northern mountains will see the most. Snowbasin leads with 19 inches on Friday, and the storm favors the slopes that do well in southerly flow.",
+   "text": "A strong storm moves into the Great Basin Thursday night and stays through Sunday morning. Snow levels start near 7,000 to 7,500 feet and fall to the valley floors by Friday night, so the heaviest snow comes in the central and northern mountains. Snowbasin is expected to see about 19 inches on Friday, with Snowbird and Powder Mountain close behind.",
    "basis": "1n8ednr"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A closed low brings mountain snow and valley rain Wednesday into Thursday, favoring the San Juans and areas south of I-70. Aspen Highlands and Telluride pick up snow showers through the weekend. Breckenridge's best day is Thursday. Winter Weather Advisories cover Wednesday and Thursday.",
-   "basis": "14wcec5"
+   "text": "A closed low moving over the Four Corners brings heavy wet snow to the southwest San Juans on Wednesday, with snow spreading across the central mountains Wednesday night. Telluride is the top resort at 18 inches over the stretch, with Aspen Highlands close behind. A Winter Weather Advisory covers Aspen Highlands through Thursday.",
+   "basis": "1slee39"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the Coast Mountains through Thursday, with snow at higher elevations. Cypress Mountain's biggest day is Thursday, when rain ends by late afternoon. Whistler sees snow mixed with rain Wednesday night and periods of snow Sunday, with a mix of sun and cloud Monday.",
-   "basis": "12zulw3"
+   "text": "Mild, wet air keeps the lower mountains mostly rain through Thursday. Cypress Mountain is the top resort at 23 inches, with the bulk coming Wednesday and Thursday. Whistler gets mostly snow and rain mixed Wednesday night and light snow again Sunday.",
+   "basis": "12pvnqp"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A storm hits the Pikes Peak region first, with strong winds and snow above about 6000 feet. A second, colder system arrives Saturday and Sunday, and forecasters expect the first significant snow of the season for the plains. Wolf Creek sees its biggest day Wednesday, and Taos has a stretch of snow showers through the weekend. A Winter Weather Advisory covers Wolf Creek Wednesday and Thursday, and NWS calls for Taos to get 16 inches Wednesday through Saturday night.",
-   "basis": "kcsd66"
+   "text": "Wind-driven snow hits the Pikes Peak region Wednesday night and Thursday morning, making travel over the Palmer Divide difficult. A weekend storm is expected to bring the first significant snow of the season to the plains and heavier amounts to the mountains. Wolf Creek is the top resort at 21 inches. The National Weather Service calls for more at Taos, 16 inches, from Wednesday through Saturday night.",
+   "basis": "fne2ik"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings light snow to Wyoming and Montana from Friday into the weekend, with winds picking up. Jackson Hole's best day is Friday, with snow showers likely Friday night and Saturday. Grand Targhee sees similar weather. Bitter cold follows Sunday into early next week.",
+   "text": "Dry weather holds through Thursday, then a cold front and Pacific moisture bring snow Friday and into the weekend. Jackson Hole is the top resort at 12 inches, with Grand Targhee similar. Bitter cold is expected to follow for Sunday into early next week.",
    "basis": "2obwh2"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front arrives Thursday with snow above about 5500 feet, dropping to 4500 feet Friday. Palisades and Sugar Bowl both see their biggest day Thursday, and Homewood sees a similar amount. Snow amounts on the Sierra crest are higher than on the passes and the communities.",
+   "text": "Rain and mountain snow arrive Thursday, with snow levels starting near 6,000 feet and dropping to 4,500 feet by Friday. Palisades is the top resort at 12 inches, with Sugar Bowl and Homewood close behind. The weekend looks dry, with gusty north to east winds Sunday night into Monday.",
    "basis": "ywtnus"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light rain and snow move through Thursday into Friday, with snow levels low enough for the higher mountains. Mt. Bachelor's best day is Thursday, and NWS calls for 15 inches there Wednesday night through Thursday night. Stevens Pass and Mt. Baker get lighter snow, with Mt. Baker seeing a chance of snow Sunday and Monday.",
+   "text": "A cold front brings light rain and mountain snow Thursday into Friday, with the best snow in the eastern mountains. Mt. Bachelor is expected to see 15 inches Thursday night and Friday, the top figure in the region. Mt. Baker and Stevens Pass see lighter totals, and the weekend looks mostly dry.",
    "basis": "ixgfxz"
   }
  ],
@@ -68,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T20:17:42.147Z"
+   "issuedAt": "2026-12-02T21:17:38.286Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -120,12 +120,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T21:14:42.606Z"
+   "issuedAt": "2026-12-02T21:17:41.875Z"
   }
  ],
  "api": {
   "day": "2026-12-02",
-  "calls": 9
+  "calls": 8
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
