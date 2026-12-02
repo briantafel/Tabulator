@@ -109,3 +109,4 @@ jobs:
             if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ ...context.repo, title, body });
             core.setFailed("regional grids were not fully refreshed");
+
