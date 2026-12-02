@@ -89,6 +89,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   terrain.live (2026-11-22) the map drawn by the app from per-day grids for the sheet's days.
  *   terrain.freshCycle (2026-11-23) the terrain map (and its refresh plan, in Actions) may use NOAA NBM's 06z/18z cycles, not
  *     only 00z/12z, so a map is at most ~9 h behind a run instead of ~15 h. Read by scripts/maps, not by the app.
+ *   terrain.pointArchive (2026-12-02) after each terrain refresh, archive the maps' per-SNOTEL-station values as drawn (nearest NBM cell,
+ *     downscale, S(H), anchored F, every input) to R2 under downscale-points/v1/ (scripts/maps/downscale_archive.py, terrain-points.yml),
+ *     so the downscale and the anchored map can be scored against SNOTEL later. Off by default; read by Actions only, not by the app.
  *   forecast.blendRefit (2026-11-29) our blend is built from the weekly refit (public/blend-refit.json, scripts/model/refit.py)
  *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
  *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
@@ -112,6 +115,7 @@ export const FLAGS = Object.freeze([
   F("terrain.live", "file", "terrainLive", { parent: "terrain.vectors" }),
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
+  F("terrain.pointArchive", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
 ]);
 
