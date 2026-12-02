@@ -184,19 +184,17 @@ def nearest_cell(lat, lon, st_lat, st_lon, lat0):
     return int(i[0]), float(d[0])
 
 
-def local_days(cycle: datetime, tz: str, max_lead: int) -> list[dict]:
-    """Local days with at least one 6 h block (block mid inside the day): {date, blocks: [end leads], complete}."""
+def local_days(cycle: datetime, tz: str, leads) -> list[dict]:
+    """Local days with at least one of the given 6 h blocks (block mid inside the day): {date, blocks: [end leads], complete}.
+    `leads`: the block end-leads available (a list), or the last lead (an int: 6, 12 ... up to it)."""
     z = ZoneInfo(tz)
-    out, t = {}, 6
-    while t <= max_lead:
+    ls_all = list(range(6, leads + 1, 6)) if isinstance(leads, int) else sorted(leads)
+    out = {}
+    for t in ls_all:
         mid = (cycle + timedelta(hours=t - 3)).astimezone(z)
         out.setdefault(mid.date().isoformat(), []).append(t)
-        t += 6
-    days = []
-    for d, ls in sorted(out.items()):
-        # complete = all four 6 h blocks that make the day exist in this cycle (the first and last day usually are not)
-        days.append({"date": d, "blocks": ls, "complete": len(ls) == 4, "lead_end_h": ls[-1]})
-    return days
+    # complete = all four 6 h blocks that make the day exist in this cycle (the first and last day usually are not)
+    return [{"date": d, "blocks": ls, "complete": len(ls) == 4, "lead_end_h": ls[-1]} for d, ls in sorted(out.items())]
 
 
 def apcp_for_day(blocks_apcp: dict, ls: list[int]) -> np.ndarray:
@@ -349,7 +347,9 @@ def cycle_records(cfg, geo: Geometry, cycle: datetime, fetched: dict, anchors: d
     """anchors: {resort id: terrain_pilot.anchor_setup result} or None (no anchoring, e.g. the retrospective run)."""
     tz = cfg["tz"]
     leads = sorted(fetched["asnow"])
-    days = local_days(cycle, tz, max(leads))
+    if leads != list(range(leads[0], leads[-1] + 1, 6)) or sorted(fetched["apcp"]) != leads:
+        raise PointsError(f"6 h blocks are not contiguous or ASNOW/APCP differ: {leads} vs {sorted(fetched['apcp'])} (a gap is never filled)")
+    days = local_days(cycle, tz, leads)
     for d in days:
         missing = [l for l in d["blocks"] if l not in fetched["asnow"]]
         if missing:
