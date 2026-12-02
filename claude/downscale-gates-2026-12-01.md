@@ -87,5 +87,7 @@ cannot be scored retrospectively at all.
 
 `scripts/verify/downscale_score.py`: the scoring core (contingency scores, 7-day block bootstrap, LOSO, McNemar,
 storm totals, G1/G2/G3 evaluation, loud failures). It reads a station-day table (schema in its docstring) that the
-extractor must produce. Unit-tested on synthetic data. The extractor (gridded NBM -> station values) is NOT written:
+extractor must produce. Unit-tested on synthetic data (6 tests: finds a planted improvement, CI [0.06, 0.19]; a null is not called better; small samples say so; missing rows dropped not zeroed; paid rows and duplicates refused).
+
+Note found while testing, gates unchanged: a Dec-Mar window is ~17 seven-day blocks, so G1's 20 event weeks can only be met by a full Nov-Apr season. And if the downscale rarely flips a threshold call, G1 fails on discordant pairs; that itself means the downscale barely matters at station thresholds. The extractor (gridded NBM -> station values) is NOT written:
 it must reuse sketch.downscale_parts exactly and pass the G0 parity check, and it needs a workflow (ops).
