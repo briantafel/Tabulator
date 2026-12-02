@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-02T04:22:43.611Z",
+ "generatedAt": "2026-12-02T05:18:20.295Z",
  "forecastGeneratedAt": "2026-12-01T21:07:44.717Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T04:22:40.146Z",
+ "blendGeneratedAt": "2026-12-02T05:18:16.932Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-02T04:22:43.611Z",
@@ -18,26 +18,22 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A colder system arrives Friday and runs into Saturday, bringing widespread valley rain and potentially significant snow to all Utah mountains. Snow levels stay low enough to favor the high terrain. Alta leads the range with 32 inches over the week, and its biggest day is Friday with 20 inches. Brighton and Snowbird follow closely. The Wednesday and Thursday storm mostly targets southern Utah and stays light up north.",
-   "basis": "1a973v"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A deep trough sends a storm through the Desert Southwest Wednesday, with snow in the mountains and wintry mix along the front. The forecasters say the weekend system looks colder and wetter. Wolf Creek leads with 28 inches, peaking at 12 inches Wednesday. The NWS is calling for more, 17 inches, at Taos over Wednesday through Saturday night. Winter Weather Advisory for Wolf Creek, Wednesday to Thursday.",
-   "basis": "12efoch"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A deep trough brings a strong southwest flow Wednesday into Thursday, and the moisture hangs up on the southern slopes of the San Juans. Snow rates may reach an inch an hour at times, with travel difficult Wednesday. Vail leads with 19 inches, and Telluride has 17 inches with a big Wednesday. Forecasters also expect unsettled weather through the weekend.",
-   "basis": "8ie7bg"
+   "text": "Alta is forecast for about 33\", 20\" of it Friday. Brighton and Snowbird follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the coast midweek, with snow mostly confined to higher elevations. Cypress Mountain gets 24 inches, and its biggest day is Thursday with 14 inches, though much of that falls as rain at lower levels. Whistler sees 11 inches, with snow or rain on and off through Thursday.",
-   "basis": "u40bgp"
+   "text": "Cypress Mountain is forecast for about 25\", 14\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Vail is forecast for about 19\". Aspen Highlands and Telluride follow."
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 25\". Taos follows. The NWS is calling for more at Taos: 7 to 17 inches Wednesday through Saturday night. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   },
   {
    "key": "Tahoe",
@@ -52,23 +48,16 @@
    "basis": "rcp4v3"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "A mostly dry week with a warming trend, then a quick system Friday night into Saturday brings mainly rain, with some snow at the onset. Jay Peak has 8 inches, all on Saturday, and Stowe has 8 inches. Blue Mountain in Ontario sees 9 inches on Sunday.",
-   "basis": "1fcvzqj"
-  },
-  {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A short dry break Wednesday gives way to a low-pressure system Thursday through Friday, with snow levels around 2,500 to 3,500 feet. Mt. Baker leads with 8 inches. Mt. Bachelor adds 7 inches, mostly Thursday. Drier weather returns over the weekend, with a more active pattern possible next week.",
-   "basis": "1w4c5ho"
+   "text": "Mt. Baker is forecast for about 8\", 6\" of it Thursday. Mt. Bachelor and Crystal Mountain follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T04:22:40.146Z"
+   "issuedAt": "2026-12-02T05:18:16.932Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -79,16 +68,16 @@
    "issuedAt": "2026-12-02T00:37:00+00:00"
   },
   {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-01T23:52:00+00:00"
+  },
+  {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-01T23:39:00+00:00"
+   "issuedAt": "2026-12-02T05:14:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-02T00:15:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-01T23:52:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -96,19 +85,15 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-02T01:05:00+00:00"
+   "issuedAt": "2026-12-02T04:30:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
    "issuedAt": "2026-12-02T00:55:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-01T23:40:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-01T22:07:00+00:00"
+   "issuedAt": "2026-12-02T04:23:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -116,7 +101,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T04:22:43.611Z"
+   "issuedAt": "2026-12-02T05:18:20.295Z"
   }
  ],
  "api": {
