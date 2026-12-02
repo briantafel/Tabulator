@@ -1,0 +1,92 @@
+name: Downscale pilot (BRANCH ONLY: station resolve, retrospective SNOTEL scoring run, archiver test)
+
+# Added 2026-12-02 on branch downscale-archive for ONE purpose: run the downscale-vs-SNOTEL plumbing against NOAA, AWDB and R2,
+# which no sandbox can reach. DELETE THIS FILE before the PR is marked ready. It never touches the live app, terrain-live or
+# the refresh. Controlled by scripts/verify/downscale_pilot.json (a push to that file starts it), so no dispatch from a
+# non-default branch is needed. Results are committed back to the branch under claude/downscale-run-<id>/ with [skip ci].
+on:
+  push:
+    branches: [downscale-archive]
+    paths: [scripts/verify/downscale_pilot.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: downscale-pilot
+  cancel-in-progress: false
+
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14        # budget: hard stop 20 Actions minutes across the whole task
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: downscale-archive}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install
+        run: pip install -q numpy scipy rasterio eccodes eccodeslib pillow matplotlib pytest
+      - name: Read the control file
+        id: c
+        run: |
+          jq -r 'to_entries[] | "\(.key)=\(.value)"' scripts/verify/downscale_pilot.json | tee -a "$GITHUB_OUTPUT"
+      - name: Unit tests (offline)
+        run: python3 -m pytest -q scripts/maps/test_downscale_points.py scripts/verify/test_downscale_score.py
+      - name: Resolve the station list (AWDB) and commit it
+        if: steps.c.outputs.mode == 'resolve'
+        run: |
+          python3 scripts/maps/downscale_archive.py --resolve | tee resolve.log
+          git config user.name "downscale-pilot"; git config user.email "actions@users.noreply.github.com"
+          git add scripts/archive/downscale_stations.json
+          git commit -m "Wasatch SNOTEL stations resolved from AWDB [skip ci]" || echo "no change"
+          git pull -q --rebase origin downscale-archive && git push origin HEAD:downscale-archive
+      - name: Retrospective run (gate or full)
+        if: steps.c.outputs.mode == 'gate' || steps.c.outputs.mode == 'run'
+        run: |
+          extra=""
+          [ "${{ steps.c.outputs.mode }}" = "gate" ] && extra="--gate"
+          [ -n "${{ steps.c.outputs.max_cycles }}" ] && extra="$extra --max-cycles ${{ steps.c.outputs.max_cycles }}"
+          out="claude/downscale-run-${{ steps.c.outputs.id }}"
+          mkdir -p "$out"
+          set +e
+          python3 scripts/verify/downscale_extract.py "$out" --start "${{ steps.c.outputs.start }}" --end "${{ steps.c.outputs.end }}" \
+            --hour 12 --stride "${{ steps.c.outputs.stride }}" $extra 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          echo "exit code $rc" | tee -a "$out/run.log"
+          git config user.name "downscale-pilot"; git config user.email "actions@users.noreply.github.com"
+          git add "$out"
+          git commit -m "Downscale retrospective ${{ steps.c.outputs.mode }} ${{ steps.c.outputs.id }} (exit $rc) [skip ci]" || true
+          git pull -q --rebase origin downscale-archive && git push origin HEAD:downscale-archive
+          exit $rc
+      - name: Archiver test (fresh main's blend files, local output; R2 only in mode archive-r2)
+        if: steps.c.outputs.mode == 'archive-dry' || steps.c.outputs.mode == 'archive-r2'
+        env:
+          POINT_ARCHIVE: "on"
+          POINTS_PREFIX: downscale-points/v1-pilot
+        run: |
+          git fetch -q --depth 1 origin main
+          mkdir -p pub-main
+          for f in forecast.json blend-forecast.json slr.json flags.json; do git show FETCH_HEAD:public/$f > pub-main/$f; done
+          export ANCHOR_PUBLIC="$PWD/pub-main"
+          out="claude/downscale-run-${{ steps.c.outputs.id }}"
+          mkdir -p "$out"
+          flag=""; [ "${{ steps.c.outputs.mode }}" = "archive-dry" ] && flag="--dry-run"
+          set +e
+          python3 scripts/maps/downscale_archive.py $flag --out "$out/points-out" 2>&1 | tee "$out/run.log"
+          rc=${PIPESTATUS[0]}
+          echo "exit code $rc" | tee -a "$out/run.log"
+          git config user.name "downscale-pilot"; git config user.email "actions@users.noreply.github.com"
+          git add "$out"
+          git commit -m "Downscale archiver ${{ steps.c.outputs.mode }} ${{ steps.c.outputs.id }} (exit $rc) [skip ci]" || true
+          git pull -q --rebase origin downscale-archive && git push origin HEAD:downscale-archive
+          exit $rc
