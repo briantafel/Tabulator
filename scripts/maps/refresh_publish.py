@@ -2,6 +2,7 @@
 """Publish step of terrain-refresh.yml: fold freshly built maps into the live terrain folder.
 
     refresh_publish.py LIVE_DIR STAGE_DIR [--also OTHER_TERRAIN_DIR]
+    refresh_publish.py --regional-only LIVE_DIR STAGE_DIR      (regional-map.yml: only the regional scenes, into LIVE_DIR/regional/)
 
 --also folds in maps that OTHER (public/terrain on main) has and LIVE lacks or has older, so a map published by hand to
 main is never lost when the site starts serving terrain-live.
@@ -127,6 +128,13 @@ if __name__ == "__main__":
         i = args.index("--also")
         also = args[i + 1]
         del args[i:i + 2]
+    if "--regional-only" in args:      # regional-map.yml: LIVE is the regional-live checkout (no index.json, files under regional/)
+        args.remove("--regional-only")
+        rdone, rbad = publish_regional(args[0], args[1])
+        print(f"{len(rdone)} regional published, {len(rbad)} skipped")
+        if rbad or not rdone:
+            sys.exit(f"regional: {len(rbad)} skipped ({' '.join(rbad)}), {len(rdone)} published")
+        sys.exit(0)
     if also:
         print(f"folded in from {also}: {fold_in(args[0], also) or 'nothing'}")
     done, bad = publish(args[0], args[1])

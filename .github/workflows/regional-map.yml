@@ -1,0 +1,107 @@
+name: Regional map grids (build and fast publish, after every new sheet)
+
+# The regional snowfall map (switch radar.regionalMap) is hidden by the app unless every chip's per-day numbers equal the
+# forecast sheet's. The sheet reaches the site seconds after blend.yml / forecast.yml push it, so the grids built from it
+# must reach the site within minutes too. They used to ride on terrain-refresh.yml and were published only after all ~60
+# resort renders finished (14-18 min), so the map was hidden about a third of every hour (2026-12-02).
+#
+# This workflow builds the grids (~1 min, no Blender) and publishes ONLY terrain/regional/* to the orphan branch
+# `regional-live` (one commit, force-pushed), then redeploys the site. pages.yml folds that branch into public/terrain/regional/
+# at deploy time. Nothing here touches `terrain-live`, and terrain-refresh.yml no longer writes regional files, so the two
+# publishers can never overwrite or delete each other's files.
+#
+# Started by blend.yml and forecast.yml right after they push a new sheet (only when the switch is not "off"; the dispatching
+# step checks too, so an off switch costs no Actions minutes). Own concurrency group: it never waits behind the terrain refresh.
+# Loud: a scene that fails to build, or a publish that falls short, fails this run red and opens an issue; scenes that did
+# build are still published. The app hides any scene whose numbers differ from the sheet, so a stale scene is never shown.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Dry run: build the grids and test the publish, but push nothing and redeploy nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: regional-map
+  cancel-in-progress: false
+
+jobs:
+  regional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        run: |
+          mode=$(python3 -c "import json; f=json.load(open('public/flags.json')); print(f.get('radar.regionalMap', f.get('regionalMap', 'off')))")
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "radar.regionalMap is $mode"
+          [ "$mode" = "preview" ] || [ "$mode" = "on" ] || echo "::notice::radar.regionalMap is off: nothing built, nothing published"
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
+        with: {python-version: "3.12"}
+      - name: Build the regional grids
+        id: build
+        if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
+        continue-on-error: true
+        run: |
+          pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib numpy
+          mkdir -p cache stage/regional
+          gh release download terrain-base -p "*-regional-H.npz" -p "*-regional-demwide-cache.npz" -D cache --clobber 2>/dev/null || true
+          before=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
+          rc=0
+          DEM_CACHE=cache python3 scripts/maps/regional_app.py build stage/regional || rc=$?
+          after=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
+          if [ "$after" != "$before" ]; then gh release upload terrain-base --clobber cache/*-regional-*.npz || echo "::warning::could not save the regional terrain cache"; fi
+          cat stage/regional/regional-report.json >> "$GITHUB_STEP_SUMMARY" || true
+          exit $rc
+      # Publish whatever built (a scene replaces the live one only if all three of its files are there and it is not from
+      # an older NBM run), from what regional-live holds NOW. Only this workflow writes that branch, and its concurrency
+      # group runs one at a time, so there is no second writer to race with.
+      - name: Publish to regional-live
+        id: pub
+        if: always() && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on')
+        run: |
+          mkdir live
+          if git ls-remote --exit-code --heads origin regional-live >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin regional-live
+            git archive FETCH_HEAD | tar -x -C live
+          fi
+          rc=0
+          python3 scripts/maps/refresh_publish.py --regional-only live stage || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if ! ls live/regional/*.json >/dev/null 2>&1; then echo "::error::no regional scene to publish"; exit 1; fi
+          if [ "${{ inputs.dry }}" = "true" ]; then echo "dry run: built and folded, nothing pushed"; ls -l live/regional | head -20; exit 0; fi
+          cd live
+          git init -q -b regional-live
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Regional grids (run ${{ github.run_id }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-live
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Redeploy the site
+        if: steps.pub.outputs.pushed == 'true'
+        run: gh workflow run pages.yml --ref main
+      - name: Loud failure
+        if: always() && inputs.dry != true && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on') && (steps.build.outcome != 'success' || steps.pub.outputs.rc != '0' || steps.pub.outputs.pushed != 'true')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "Regional map: grids not refreshed";
+            const body = `Run: ${runUrl}\n\nBuild: ${{ steps.build.outcome }}; publish rc: ${{ steps.pub.outputs.rc }}; pushed: ${{ steps.pub.outputs.pushed }}.\nScenes that did build were still published. A scene that did not keeps its old grids, and the app hides it as soon as the sheet's numbers differ (Settings shows why).`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 50 });
+            const existing = open.data.find((i) => i.title === title);
+            if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body });
+            core.setFailed("regional grids were not fully refreshed");

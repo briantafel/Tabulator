@@ -21,11 +21,11 @@ trig = lambda d: d.get("on", d.get(True))  # noqa: E731
 main, rnd, pub = y("terrain-refresh.yml"), y("terrain-render.yml"), y("terrain-publish.yml")
 assert "workflow_call" in trig(rnd) and "workflow_call" in trig(pub)
 J = main["jobs"]
-assert set(J) == {"plan", "render-first", "render-rest", "publish-first", "publish-rest", "regional"}, set(J)
+assert set(J) == {"plan", "render-first", "render-rest", "publish-first", "publish-rest"}, set(J)
 need = lambda j: [J[j]["needs"]] if isinstance(J[j]["needs"], str) else J[j]["needs"]  # noqa: E731
 assert "publish-first" in need("publish-rest"), "the second publish must wait for the first (both force-push terrain-live)"
 assert "render-first" in need("publish-first") and "render-rest" in need("publish-rest")
-assert "regional" in need("publish-first") and "regional" not in need("publish-rest"), "regional grids publish with the anchored wave"
+assert "regional" not in J and "regional" not in need("publish-first"), "regional grids no longer wait for (or ride on) the resort renders"
 assert "render-rest" not in need("publish-first"), "the anchored publish must NOT wait for the slow wave"
 assert "render-first" not in need("render-rest"), "the waves render in parallel"
 for j in ("publish-first", "publish-rest"):
@@ -83,4 +83,32 @@ with tempfile.TemporaryDirectory() as t:
     assert rpub.publish_regional(live, t / "b") == ([], ["s1"]), "an older scene never replaces a newer one"
     d = rstage(t / "c", "s2", "2026-12-01T12:00:00+00:00"); (d / "s2-grid.png").unlink()
     assert rpub.publish_regional(live, t / "c") == ([], ["s2"]), "a scene missing a file is refused"
+
+# ---- regional-map.yml: fast, separate publisher; terrain-live and regional-live never share a writer
+rm = y("regional-map.yml")
+assert set(trig(rm)) == {"workflow_dispatch"}
+assert rm["concurrency"]["group"] == "regional-map" and rm["concurrency"]["cancel-in-progress"] is False
+assert rm["concurrency"]["group"] not in ("terrain-refresh", "pages", "blend"), "must not queue behind other work"
+rtext = (WF / "regional-map.yml").read_text()
+assert "regional-live" in rtext and "pages.yml" in rtext
+assert "push" not in rtext.replace("pushed", "").replace("git push -q -f", "").split("on:")[1].split("permissions")[0]
+assert rtext.count("git push") == 1 and "terrain-live" not in rtext.replace("`terrain-live`", "").replace("Nothing here touches", ""), "regional-map.yml must never push terrain-live"
+assert "regional-live" not in (WF / "terrain-publish.yml").read_text() and "regional-live" not in text, "the slow publisher never writes regional-live"
+assert "radar.regionalMap" in rtext, "the switch gates the build"
+pg = (WF / "pages.yml").read_text()
+assert "regional-live" in pg and pg.index("terrain-live") < pg.index("regional-live") < pg.index("npm run build"), "regional-live is folded in after terrain-live"
+for f in ("blend.yml", "forecast.yml"):
+    t = (WF / f).read_text()
+    assert "regional-map.yml" in t and "radar.regionalMap" in t, f"{f} must start the regional build only while the switch is on"
+# regional-only publish: no index.json needed, files land under regional/, an empty result is an error
+with tempfile.TemporaryDirectory() as t:
+    import subprocess
+    t = Path(t); live = t / "live"; live.mkdir()
+    d = t / "stage" / "regional"; d.mkdir(parents=True)
+    (d / "s1.json").write_text(json.dumps({"scene": "s1", "nbm_cycle": "2026-12-02T06:00:00+00:00", "built_at": "2026-12-02T12:20:00+00:00", "dates": ["2026-12-02"]}))
+    for n in ("s1-grid.png", "s1-days.png"):
+        (d / n).write_bytes(b"x")
+    run = lambda *a: subprocess.run([sys.executable, str(HERE / "refresh_publish.py"), "--regional-only", *a], capture_output=True, text=True).returncode  # noqa: E731
+    assert run(str(live), str(t / "stage")) == 0 and (live / "regional" / "s1.json").exists() and not (live / "index.json").exists()
+    assert run(str(live), str(t / "empty")) != 0, "nothing to publish is loud"
 print("refresh workflow tests passed")

@@ -49,6 +49,25 @@ jobs:
           else
             echo "::warning::no terrain-live branch; deploying the maps committed on main"
           fi
+      # The regional map's grids are published by regional-map.yml (a minute or two after each new sheet, independent of the
+      # resort renders) to the orphan branch `regional-live`. They replace whatever terrain/regional the step above brought in:
+      # one source for these files, so nothing here can mix files of two builds. No branch (switch never on): nothing changes.
+      - name: Live regional grids (regional-live branch)
+        run: |
+          if git ls-remote --exit-code --heads origin regional-live >/dev/null 2>&1; then
+            git fetch -q --depth 1 origin regional-live
+            rm -rf /tmp/rlive && mkdir /tmp/rlive
+            git archive FETCH_HEAD | tar -x -C /tmp/rlive
+            if ls /tmp/rlive/regional/*.json >/dev/null 2>&1; then
+              rm -rf public/terrain/regional && mkdir -p public/terrain/regional
+              cp /tmp/rlive/regional/* public/terrain/regional/
+              echo "regional grids from regional-live: $(ls public/terrain/regional/*.json | wc -l) scenes, built $(python3 -c "import json,glob;print(sorted(json.load(open(f))['built_at'] for f in glob.glob('public/terrain/regional/*.json'))[-1])")"
+            else
+              echo "::warning::regional-live has no scenes; deploying without regional grids"
+            fi
+          else
+            echo "no regional-live branch yet; no regional grids in this deploy"
+          fi
       - run: npm run build
         env:
           # Project pages serve from /<repo>/, so the bundle needs that base.
