@@ -47,14 +47,14 @@ for s in SC.scenes_for({"resorts": rs}, NAMES):
     RM.check_layout([(f"label {p[0]}", p[6]) for p in placed] + [(f"reserved {i}", r) for i, r in enumerate(res_b)])
     for p in placed:
         x0, y0, x1, y1 = p[6]
-        assert P.EDGE_PX <= x0 and x1 <= P.PW - P.EDGE_PX and P.EDGE_PX <= y0 and y1 <= P.PH - P.EDGE_PX, (name, p[0], p[6])
+        assert P.EDGE_PX <= x0 and x1 <= P.PW - P.EDGE_PX and 72 * 3 <= y0 and y1 <= (874 - 190) * 3, (name, p[0], p[6])
         assert abs((x1 - x0) - 0.62 * 39 * len(p[0])) < 1e-6          # label size never shrinks
         flipped_seen |= p[5] == "end"
     for _, x, y, _ in dots:
-        assert P.EDGE_PX <= x <= P.PW - P.EDGE_PX and P.EDGE_PX <= y <= P.PH - P.EDGE_PX
+        assert P.EDGE_PX <= x <= P.PW - P.EDGE_PX and 72 * 3 <= y <= (874 - 190) * 3
     # a label that would run off the right edge is flipped, never clipped: put a dot 40 px from the right edge
     far = [(f"Powder Mountain 16\"", P.PW - 90.0, 1300.0)]
-    pl, _ = RM.place_chips(far, P.PW, 39.0, P.reserved_portrait(P.PW, P.PH, name), bounds=(P.EDGE_PX, P.EDGE_PX, P.PW - P.EDGE_PX, P.PH - P.EDGE_PX), k=P.KP)
+    pl, _ = RM.place_chips(far, P.PW, 39.0, P.reserved_portrait(P.PW, P.PH, name), bounds=P.safe_bounds(), k=P.KP)
     assert pl[0][5] == "end" and pl[0][6][2] <= P.PW - P.EDGE_PX
 assert flipped_seen, "no label flipped left in either scene (Park City / Powder Mountain sit on the east side)"
 assert P.try_layout(P.plain_dots([{**rs[0], "name": "X" * 60}], lon_c, lat_c, 4000.0), "x") is None      # a label that cannot fit is refused
@@ -81,7 +81,7 @@ assert {r["id"]: tuple(p) for r, p in zip(rec, frames[-1]["chip_ij"])} == ij, "t
 scene = "Cottonwoods + Park City"
 dots = P.dots_for(rec, ij, 2.0)
 reserved = P.reserved_portrait(P.PW, P.PH, scene)
-bounds = (P.EDGE_PX, P.EDGE_PX, P.PW - P.EDGE_PX, P.PH - P.EDGE_PX)
+bounds = P.safe_bounds()
 placed, boxes = RM.place_chips([(a, b, c) for a, b, c, _ in dots], P.PW, P.S(54), reserved, bounds=bounds, k=P.KP)
 anchors = {d[3]["id"]: p for d, p in zip(dots, placed)}
 order_ids = [d[3]["id"] for d in dots]
@@ -103,6 +103,7 @@ for k in (0, 4):
                           scene, AN.day_text(frames[k]["rec"], k, W["dates"]))
     capped = P.composite(relief, parts, P.PW, P.PH, extra=cap)
     top, _, bottom = P.caption_geometry(P.PW, P.PH)
+    assert top >= bounds[3], "legend block must sit in the bottom UI zone"
     # the plain composite has nothing in the legend block's area; the captioned one does
     blk = (slice(int(top), int(bottom)), slice(P.EDGE_PX, P.PW - P.EDGE_PX))
     a_, b_ = np.asarray(comp)[blk].astype(int), np.asarray(capped)[blk].astype(int)
@@ -118,6 +119,6 @@ for k in (0, 4):
 assert [len(fr["rec"]) for fr in frames] == [5] * 5
 far = P.far_stats(frames[-1]["F"], frames[-1]["chip_ij"], px_m)
 assert far["max_any_pixel_km"] >= far["mean_km"] > 0 and set(far["corner_km"]) == {"top_left", "top_right", "bottom_left", "bottom_right"}
-txt = P.readme_text(scene, P.PW, P.PH, w_m, h_m, w_m / P.PW, far, ["park-city"], [], 0.0, "- x")
+txt = P.readme_text(scene, P.PW, P.PH, w_m, h_m, w_m / P.PW, far, ["park-city"], [], 0.0, "- x", {"a": 300.0})
 assert "Blend radius cap not enabled" in txt and "NOT scored against SNOTEL" in txt
 print("ok: portrait frame search, label layout (flip-left), synthetic portrait scene and layered outputs")

@@ -44,6 +44,9 @@ CSS_W, CSS_H, DPR = 402, 874, 3
 PW, PH = CSS_W * DPR, CSS_H * DPR
 KP = 39.0 / RM.SIZES["chip"]            # the square maps' sizes x KP: chip text is 13 css px at 3x
 EDGE_PX = 16 * DPR                      # 16 css px clear of every edge
+SAFE_TOP_CSS = 72                       # header + scene dots cover y < 72 css px of the 402x874 screen
+SAFE_BOTTOM_CSS = 190                   # tabs 33 + card 120 + 15 margin + 22 breathing room: nothing below y = 874 - 190 = 684
+SAFE_TOP_PX, SAFE_BOTTOM_PX = SAFE_TOP_CSS * DPR, SAFE_BOTTOM_CSS * DPR
 STEP_M = 250.0
 FONT = 'font-family="Inter, Helvetica, Arial, sans-serif"'
 S = lambda v: v * KP  # noqa: E731
@@ -63,11 +66,14 @@ def caption_geometry(pw, ph):
     return top, S(120), ph - EDGE_PX
 
 
+def safe_bounds(pw=PW, ph=PH):
+    """Where every dot AND its whole label box must lie (px): 16 css px from left/right, below the header, above the bottom card."""
+    return (EDGE_PX, SAFE_TOP_PX, pw - EDGE_PX, ph - SAFE_BOTTOM_PX)
+
+
 def reserved_portrait(pw, ph, scene):
-    top, sw_w, bottom = caption_geometry(pw, ph)
-    wleg = sw_w * len(RM.FIXED_LEVELS_IN)
-    wtxt = 0.58 * S(RM.SIZES["note"]) * 78            # the longest caption line (NBM + blend stamps)
-    out = [(EDGE_PX - 20, top - 20, EDGE_PX + max(wleg, wtxt) + 20, ph - 10)]
+    """Boxes the labels keep out of: the scene name / day label (top left). The legend and caption sit in the bottom UI zone, outside the safe band."""
+    out = []
     wname = 0.6 * S(RM.SCENE_FONT) * len(scene)
     wday = 0.62 * S(120) * 8
     out.append((0, 0, EDGE_PX + max(wname, wday, 0.58 * S(40) * 40) + 20, S(RM.DAY_DROP) + S(130) + S(56) * 2 + S(20)))
@@ -89,13 +95,14 @@ def try_layout(dots, scene, pw=PW, ph=PH):
     """True and the placement when every dot + label fits the portrait frame (see the module note)."""
     mk = S(RM.SIZES["marker"])
     res = reserved_portrait(pw, ph, scene)
+    b0 = safe_bounds(pw, ph)
     for _, x, y, _ in dots:
-        if not (EDGE_PX + mk <= x <= pw - EDGE_PX - mk and EDGE_PX + mk <= y <= ph - EDGE_PX - mk):
+        if not (b0[0] + mk <= x <= b0[2] - mk and b0[1] + mk <= y <= b0[3] - mk):
             return None
         if any(b[0] <= x + mk and x - mk <= b[2] and b[1] <= y + mk and y - mk <= b[3] for b in res):
             return None
     try:
-        return RM.place_chips([(a, b, c) for a, b, c, _ in dots], pw, S(RM.SIZES["chip"]), res, bounds=(EDGE_PX, EDGE_PX, pw - EDGE_PX, ph - EDGE_PX), k=KP)
+        return RM.place_chips([(a, b, c) for a, b, c, _ in dots], pw, S(RM.SIZES["chip"]), res, bounds=b0, k=KP)
     except SystemExit:
         return None
 
@@ -253,18 +260,19 @@ def far_stats(F, chip_ij, px_m):
             "blend_radius_cap": "NOT enabled: the field is the anchored blend everywhere (Shepard weights over this scene's chips)"}
 
 
-def readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes):
+def readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes, dot_y=None):
     return f"""# {scene}, portrait {pw} x {ph} px (402 x 874 css at 3x)
 
 Visual pilot. **The terrain downscale is NOT scored against SNOTEL**; no accuracy claim. Blend + public NBM only; Snow-Forecast data is never read.
 
 - Frame {w_m / 1000:.2f} x {h_m / 1000:.2f} km, {mpp:.2f} m per px ({mpp * DPR:.1f} m per css px), centred on the chips' bounding box.
 - Farthest pixel from any chip: {far['max_any_pixel_km']} km (corners {far['corner_km']}); share of the frame over 10 km: {far['share_of_frame_over_10km']:.0%}, over 20 km: {far['share_of_frame_over_20km']:.0%}. Blend radius cap not enabled.
+- Safe zones (css px on 402x874): top {SAFE_TOP_CSS} reserved (header + scene dots), bottom {SAFE_BOTTOM_CSS} reserved (tabs + card + margin), 16 left/right. Every dot and its whole label box lies in y {SAFE_TOP_CSS} to {CSS_H - SAFE_BOTTOM_CSS}; dot y (css): {dot_y}. Terrain and bands run full bleed behind the UI; `debug-safe-band.png` shows the band.
 - Labels flipped left of their dot: {flipped or 'none'}; on a leader line: {leaders or 'none'}.
 - Final frame equals the static map to {diff:.1e} in; chips equal the blend.
 - `day-MMDD-composite.png` relief + bands + contours + numbers + chips, nothing else; `-labels.png`; `-bands-contours.png` (bands as 85 % normal blend);
   `-bands-multiply.png` (opaque ramp colours: Figma layer set to Multiply, 85 % opacity gives the exact composite look); `-vectors.svg` (bands, contours, numbers, chips; real text).
-  `relief.png` no snow, no labels. `final-captioned.png` and `scene.gif` carry the legend, caption, scene name and day label. `far-corner-*.png`, `scene.json`.
+  `relief.png` no snow, no labels. `final-captioned.png` and `scene.gif` carry the legend, caption, scene name and day label. `far-corner-*.png`, `debug-safe-band.png`, `scene.json`.
 - Fonts: Inter if installed (the Actions runner installs it), else a sans fallback.
 
 {sizes}
@@ -361,6 +369,17 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     dur = [500] * len(pal)
     dur[-1] += 2000
     pal[0].save(out / "scene.gif", save_all=True, append_images=pal[1:], duration=dur, loop=0, optimize=True, disposal=1)
+    dbg = Image.open(out / f"day-{dates[-1][5:7]}{dates[-1][8:10]}-composite.png").convert("RGBA")
+    shade = Image.new("RGBA", dbg.size, (0, 0, 0, 0))
+    from PIL import ImageDraw
+    dr = ImageDraw.Draw(shade)
+    dr.rectangle((0, 0, pw, SAFE_TOP_PX), fill=(220, 0, 0, 110))
+    dr.rectangle((0, ph - SAFE_BOTTOM_PX, pw, ph), fill=(220, 0, 0, 110))
+    dr.rectangle((0, 0, EDGE_PX, ph), fill=(220, 0, 0, 70))
+    dr.rectangle((pw - EDGE_PX, 0, pw, ph), fill=(220, 0, 0, 70))
+    for c in drawn_last:
+        dr.rectangle(tuple(c["label_box_px"]), outline=(0, 160, 0, 255), width=3)
+    Image.alpha_composite(dbg, shade).convert("RGB").save(out / "debug-safe-band.png", optimize=True)
     # 7. the farthest corners, as they look (final day, no caption)
     final_comp = Image.open(out / f"day-{dates[-1][5:7]}{dates[-1][8:10]}-composite.png")
     for name, _ in sorted(far["corner_km"].items(), key=lambda kv: -kv[1])[:2]:
@@ -374,6 +393,9 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
                       "centred_on": "the chips' bounding box (forecast points), not on the snow",
                       "rule": "narrowest width in 0.25 km steps with every chip, dot and label inside and 48 px (16 css px) clear of each edge, no label overlap; height = width x 874/402",
                       "width_from_forecast_points_km": round(w_est / 1000, 2)},
+            "safe_zones_css_px": {"screen": [CSS_W, CSS_H], "top_reserved": SAFE_TOP_CSS, "bottom_reserved": SAFE_BOTTOM_CSS, "left_right_margin": 16,
+                                  "dots_and_labels_must_lie_in_y": [SAFE_TOP_CSS, CSS_H - SAFE_BOTTOM_CSS], "dot_y_css": {c["id"]: c["dot_css"][1] for c in drawn_last},
+                                  "label_box_y_css": {c["id"]: [round(c["label_box_px"][1] / DPR, 1), round(c["label_box_px"][3] / DPR, 1)] for c in drawn_last}},
             "sizes_at_3x_px": {"chip_text": round(S(RM.SIZES["chip"]), 1), "contour_number": round(S(RM.SIZES["contour"]), 1), "dot_radius": round(S(RM.SIZES["marker"]), 1),
                                "css_equivalent": {"chip_text": round(S(RM.SIZES["chip"]) / DPR, 1), "contour_number": round(S(RM.SIZES["contour"]) / DPR, 1)}},
             "distance_to_nearest_chip": far, "chips": drawn_last, "chip_snaps": last["snaps"], "days": day_rows,
@@ -389,7 +411,7 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     flipped = [c["id"] for c in drawn_last if c["text_anchor"] == "end"]
     leaders = [c["id"] for c in drawn_last if c["leader"]]
     sizes = "\n".join(f"- `{p.name}` {p.stat().st_size / 1e3:.0f} kB" for p in sorted(out.glob("*")) if p.suffix in (".png", ".svg", ".gif", ".json"))
-    (out / "README.md").write_text(readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes))
+    (out / "README.md").write_text(readme_text(scene, pw, ph, w_m, h_m, mpp, far, flipped, leaders, diff, sizes, {c['id']: c['dot_css'][1] for c in drawn_last}))
     RM.log(f"portrait scene done in {info['seconds']} s")
     return info
 
