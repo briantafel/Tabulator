@@ -1,0 +1,84 @@
+name: Terrain points archive (per-station values as the maps drew them)
+
+# Added 2026-12-02 (claude/state-2026-12-02-downscale-plumbing.md). After each terrain refresh, keep what the maps said at every
+# SNOTEL station in the Wasatch set (nearest NBM cell, terrain downscale, S(H), the anchored value F, every input) in R2 under
+# downscale-points/v1/ (README: scripts/archive/downscale-points-README.md), so the downscale and the anchored map can be scored
+# against SNOTEL later. Archiving is additive and off the app's path.
+#
+# Started by terrain-refresh.yml's `archive-points` job (a ~10 s dispatch that nothing waits for) with the cycle the refresh
+# drew; own concurrency group, so it can never hold up a map refresh. OFF unless public/flags.json "terrain.pointArchive" is
+# "on" (the refresh only dispatches when it is). A failed extraction writes nothing for the cycle, turns this run red and opens
+# an issue; a cycle already archived is skipped by its marker (the refresh runs hourly, a cycle lasts 6-12 h).
+on:
+  workflow_dispatch:
+    inputs:
+      cycle:
+        description: "NBM cycle (ISO, e.g. 2026-12-02T12:00:00+00:00). Empty = the newest the refresh would use."
+        default: ""
+      dry_run:
+        description: "Do everything, upload nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: terrain-points
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      CYCLE: ${{ inputs.cycle }}
+      DRY: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Already archived? (marker check, before any install)
+        id: chk
+        run: |
+          if [ -n "$CYCLE" ] && [ "$DRY" != "true" ]; then
+            tag=$(date -u -d "$CYCLE" +%Y%m%dT%HZ)
+            if aws s3 ls "s3://$R2_BUCKET/downscale-points/v1/cycle=$tag/_done.json" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" 2>/dev/null | grep -q _done.json; then
+              echo "cycle $tag already archived"; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.skip != 'true'
+        with: {python-version: "3.12"}
+      - name: Install
+        if: steps.chk.outputs.skip != 'true'
+        run: pip install -q numpy scipy rasterio eccodes eccodeslib pillow matplotlib
+      - name: Archive the cycle
+        if: steps.chk.outputs.skip != 'true'
+        run: |
+          args=(--out points-out)
+          [ -n "$CYCLE" ] && args+=(--cycle "$CYCLE")
+          [ "$DRY" = "true" ] && args+=(--dry-run)
+          python3 scripts/maps/downscale_archive.py "${args[@]}"
+      - name: Open an issue on failure
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe per-station archive of the terrain maps failed for the cycle ${process.env.CYCLE || '(newest)'}. Nothing was written for it (no partial archive). The map refresh itself is not affected. The log says which input failed: a missing NBM block, a NaN at a station, an unclassified blend input, or an anchor error. Switch it off meanwhile with "terrain.pointArchive": "off" in public/flags.json.`;
+            const { data: existing } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "points-archive-failure" });
+            if (existing.length) {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
+            } else {
+              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo,
+                title: "Terrain points archive failed", body, labels: ["points-archive-failure"] });
+            }

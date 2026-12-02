@@ -21,7 +21,7 @@ trig = lambda d: d.get("on", d.get(True))  # noqa: E731
 main, rnd, pub = y("terrain-refresh.yml"), y("terrain-render.yml"), y("terrain-publish.yml")
 assert "workflow_call" in trig(rnd) and "workflow_call" in trig(pub)
 J = main["jobs"]
-assert set(J) == {"plan", "render-first", "render-rest", "publish-first", "publish-rest"}, set(J)
+assert set(J) == {"plan", "render-first", "render-rest", "publish-first", "publish-rest", "archive-points"}, set(J)
 need = lambda j: [J[j]["needs"]] if isinstance(J[j]["needs"], str) else J[j]["needs"]  # noqa: E731
 assert "publish-first" in need("publish-rest"), "the second publish must wait for the first (both force-push terrain-live)"
 assert "render-first" in need("publish-first") and "render-rest" in need("publish-rest")
@@ -29,6 +29,15 @@ assert "render-rest" not in need("publish-first"), "the anchored publish must NO
 assert "render-first" not in need("render-rest"), "the waves render in parallel"
 for j in ("publish-first", "publish-rest"):
     assert "always()" in J[j]["if"], "a failed wave must not stop the other from publishing what is good"
+# the per-station archive (2026-12-02): a dispatch only, off the critical path, behind the site-wide switch
+ap = J["archive-points"]
+assert need("archive-points") == ["plan"], "it waits for the plan only (never for a render)"
+assert "archive-points" not in sum(([J[j]["needs"]] if isinstance(J[j].get("needs"), str) else J[j].get("needs", []) for j in J if j != "archive-points"), []), "nothing waits for the archive"
+assert "points == 'on'" in ap["if"] and "terrain-points.yml" in ap["steps"][0]["run"] and ap["timeout-minutes"] <= 5
+assert "points" in J["plan"]["outputs"]
+tp = y("terrain-points.yml")
+assert "workflow_dispatch" in trig(tp) and tp["concurrency"]["group"] == "terrain-points"
+assert tp["concurrency"]["group"] != main["concurrency"]["group"], "own group: it can never hold a map refresh"
 assert J["render-first"]["with"]["prefix"] == J["publish-first"]["with"]["prefix"] == "stage-first"
 assert J["render-rest"]["with"]["prefix"] == J["publish-rest"]["with"]["prefix"] == "stage-rest"
 outs = set(J["plan"]["outputs"])
