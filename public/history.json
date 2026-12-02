@@ -710,17 +710,17 @@
   },
   "2026-12-01": {
    "palisades": 1,
-   "heavenly": 2,
+   "heavenly": 1,
    "kirkwood": 1,
    "sugar-bowl": 2,
    "northstar": 1,
-   "mt-rose": 2,
-   "sierra-at-tahoe": 0,
+   "mt-rose": 3,
+   "sierra-at-tahoe": 1,
    "homewood": 1,
-   "mammoth": 3,
+   "mammoth": 2,
    "mt-baker": 3,
    "crystal": 1,
-   "stevens-pass": 6,
+   "stevens-pass": 7,
    "mt-bachelor": 0,
    "telluride": 0,
    "crested-butte": 0,
@@ -736,19 +736,19 @@
    "park-city": 0,
    "snowbasin": 0,
    "powder-mountain": 0,
-   "jackson-hole": 4,
+   "jackson-hole": 5,
    "grand-targhee": 3,
    "sun-valley": 0,
-   "big-sky": 0,
+   "big-sky": 1,
    "taos": 0,
    "wolf-creek": 1,
    "revelstoke": 5,
-   "whistler": 7,
+   "whistler": 6,
    "lake-louise": 3,
    "kicking-horse": 2,
    "fernie": 2,
    "red-mountain": 1,
-   "whitewater": 4,
+   "whitewater": 3,
    "panorama": 0,
    "kimberley": 0,
    "big-white": 0,
@@ -4452,7 +4452,7 @@
    "heavenly": {
     "am": 0,
     "pm": 1,
-    "night": 1
+    "night": 0
    },
    "kirkwood": {
     "am": 0,
@@ -4471,12 +4471,12 @@
    },
    "mt-rose": {
     "am": 2,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "sierra-at-tahoe": {
     "am": 0,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "homewood": {
@@ -4487,7 +4487,7 @@
    "mammoth": {
     "am": 0,
     "pm": 1,
-    "night": 2
+    "night": 1
    },
    "mt-baker": {
     "am": 2,
@@ -4501,7 +4501,7 @@
    },
    "stevens-pass": {
     "am": 2,
-    "pm": 2,
+    "pm": 3,
     "night": 2
    },
    "mt-bachelor": {
@@ -4582,7 +4582,7 @@
    "jackson-hole": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 5
    },
    "grand-targhee": {
     "am": 0,
@@ -4597,7 +4597,7 @@
    "big-sky": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "taos": {
     "am": 0,
@@ -4616,7 +4616,7 @@
    },
    "whistler": {
     "am": 2,
-    "pm": 3,
+    "pm": 2,
     "night": 2
    },
    "lake-louise": {
@@ -4642,7 +4642,7 @@
    "whitewater": {
     "am": 1,
     "pm": 1,
-    "night": 2
+    "night": 1
    },
    "panorama": {
     "am": 0,
@@ -4731,5 +4731,5 @@
    }
   }
  },
- "updatedAt": "2026-12-01T21:07:44.717Z"
+ "updatedAt": "2026-12-02T06:07:45.267Z"
 }

@@ -1,84 +1,80 @@
 {
- "generatedAt": "2026-12-01T21:14:19.118Z",
- "forecastGeneratedAt": "2026-12-01T21:07:44.717Z",
+ "generatedAt": "2026-12-02T06:15:25.851Z",
+ "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-01T21:14:19.118Z",
+ "writtenAt": "2026-12-02T06:15:25.851Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-01",
+  "from": "2026-12-02",
   "to": "2026-12-06",
-  "days": 6,
+  "days": 5,
   "toLabel": "Sunday Dec 6"
  },
- "overview": "A deep trough moving through the Southwest brings a wet, mild spell Wednesday and Thursday, then a colder system from Friday into Saturday spreads snow across the mountains of the West and the Rockies. The Weather Prediction Center expects heavy snow in the Intermountain West Friday and Saturday.",
+ "overview": "A closed low swings a cold front into Utah and the Rockies Friday into Saturday, bringing valley rain and mountain snow. Earlier this week, a Pacific storm first brings snow to the southern mountains, with the San Juans favored Wednesday.",
  "regions": [
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Mild and dry through Tuesday. A deep trough over the Southwest pulls moisture north, bringing snow to the mountains from Wednesday into Thursday, with the southern San Juans favored and snow rates near an inch an hour at the peak. Telluride leads with 11 inches of total snow, with 6 inches on Wednesday. Snow levels climb to about 8,500 feet. Forecasters say activity continues through the weekend.",
-   "basis": "ci1l60"
-  },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Storm systems move in for Wednesday, then a colder system from Friday into Saturday brings widespread valley rain and potentially significant snow to all Utah mountains. Brighton leads with 10 inches, most of it on Friday. The NWS is calling for more, 14 to 30 inches Wednesday through Saturday night.",
-   "basis": "ay06wu"
+   "text": "A colder system arrives Friday and crosses Utah through Saturday, with the Northwest Weather Service office in Salt Lake City expecting widespread valley rain and potentially significant mountain snow across all Utah mountains. Confidence in its track is increasing, though the lack of a sharply defined front means steady precipitation. Powder Mountain leads the Wasatch with a Friday peak.",
+   "basis": "1s67jvs"
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Snow from the Wednesday and Thursday system favors the San Juans, with the 700 mb low's track deciding how much reaches the plains. Wolf Creek leads with 13 inches, and a winter weather advisory covers Wednesday through Thursday. The NWS is calling for more, 18 to 35 inches Tuesday night through Saturday night. Forecasters say the weekend storm looks colder and wetter.",
-   "basis": "n05az8"
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "A deep low moving through southern California brings mountain snow and valley rain to southwest Colorado Wednesday, with the southwest San Juans favored, where snowfall rates could briefly exceed an inch an hour. Snow spreads north into the central mountains Wednesday evening, and precipitation ends by Thursday afternoon. Telluride leads with a Wednesday peak. The NWS is calling for more at Vail, 11 to 22 inches Wednesday through Saturday night.",
+   "basis": "1xaqyq9"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A brief dry spell Wednesday gives way to a Thursday system with mountain snow above 5,500 feet and breezy south winds. Kirkwood leads with 9 inches, all of it Thursday. The NWS is calling for more, 6 to 15 inches Thursday through Friday. Totals are trending lower, so the forecast is less certain than earlier.",
-   "basis": "3tfwhx"
+   "text": "A system brings mountain snow above 5,500 feet Thursday into Friday, with the heaviest precipitation expected Thursday. Snow levels start around 5,500 to 6,500 feet and lower through the day. Kirkwood leads the Sierra with a Thursday peak. The NWS is calling for more at Kirkwood, 6 to 15 inches Thursday through Friday.",
+   "basis": "6enx00"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "A system passes Wednesday into Thursday, with snow showers across the San Juans and gusty wind at Wolf Creek. A Winter Weather Advisory covers Wolf Creek from Wednesday to Thursday. The NWS is calling for more at Wolf Creek, 16 to 31 inches Wednesday through Saturday night. A colder weekend storm brings more snow Friday into Saturday, with a slight chance of thunderstorms.",
+   "basis": "3nkusn"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-01T21:07:44.717Z"
+   "issuedAt": "2026-12-02T06:07:45.267Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-01T21:14:18.813Z"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-01T18:04:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-01T19:41:00+00:00"
+   "issuedAt": "2026-12-02T06:15:25.622Z"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-01T19:40:00+00:00"
+   "issuedAt": "2026-12-02T05:53:00+00:00"
   },
   {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-01T19:45:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-01T19:33:00+00:00"
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-02T05:52:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-01T20:08:00+00:00"
   },
   {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-02T05:14:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-02T05:53:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-01T21:14:19.118Z"
+   "issuedAt": "2026-12-02T06:15:25.851Z"
   }
  ],
  "api": {
-  "day": "2026-12-01",
+  "day": "2026-12-02",
   "calls": 2
  },
  "buoy": {
