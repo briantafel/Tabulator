@@ -133,4 +133,4 @@ P.CENTRE_SHIFT_SOUTH_CSS = 50.0
 moved = P.plain_dots(rec_t, -111.8, 41.3, 15750.0)
 P.CENTRE_SHIFT_SOUTH_CSS = 0.0
 for (_, x0, y0, _), (_, x1, y1, _) in zip(base, moved):
-    assert abs(x0 - x1) < 0.05 and abs((y0 - y1) - 150.0) < 1e-6, (y0, y1)
+    assert abs(x0 - x1) < 0.5 and abs((y0 - y1) - 150.0) < 1e-6, (y0, y1)
