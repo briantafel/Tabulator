@@ -328,7 +328,7 @@ def run_scene(out, region, facts_path, pw=PW, ph=PH):
     sc = pw / sn_w
     dots = dots_for(rec0, {rid: ij[rid] for rid in ij}, sc)
     reserved = reserved_portrait(pw, ph, scene)
-    bounds = (EDGE_PX, EDGE_PX, pw - EDGE_PX, ph - EDGE_PX)
+    bounds = safe_bounds(pw, ph)          # chip labels AND contour numbers stay in the safe band
     placed, boxes = RM.place_chips([(a, b, c) for a, b, c, _ in dots], pw, S(RM.SIZES["chip"]), reserved, bounds=bounds, k=KP)
     anchors = {d[3]["id"]: p for d, p in zip(dots, placed)}
     order_ids = [d[3]["id"] for d in dots]

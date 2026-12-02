@@ -122,3 +122,6 @@ assert far["max_any_pixel_km"] >= far["mean_km"] > 0 and set(far["corner_km"]) =
 txt = P.readme_text(scene, P.PW, P.PH, w_m, h_m, w_m / P.PW, far, ["park-city"], [], 0.0, "- x", {"a": 300.0})
 assert "Blend radius cap not enabled" in txt and "NOT scored against SNOTEL" in txt
 print("ok: portrait frame search, label layout (flip-left), synthetic portrait scene and layered outputs")
+src = (Path(__file__).parent / "regional_portrait.py").read_text()
+assert "bounds = (EDGE_PX, EDGE_PX, pw - EDGE_PX, ph - EDGE_PX)" not in src, "run_scene must lay out with the safe band, not the full frame"
+assert src.count("safe_bounds(pw, ph)") >= 3
