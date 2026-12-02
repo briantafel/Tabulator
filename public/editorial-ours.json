@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-02T06:22:56.554Z",
+ "generatedAt": "2026-12-02T07:18:30.028Z",
  "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T06:22:53.795Z",
+ "blendGeneratedAt": "2026-12-02T07:18:27.015Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-02T06:22:56.554Z",
@@ -13,31 +13,17 @@
   "days": 5,
   "toLabel": "Sunday Dec 6"
  },
- "overview": "A closed low off California pushes a wet system through the West on Wednesday, then a colder, more defined storm crosses Utah and the Four Corners Friday into Saturday, with northern Rockies and Cascades snow arriving around the same time.",
+ "overview": null,
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A low-pressure system drawing moisture from a Pacific atmospheric river brings valley rain and high-elevation snow through Wednesday. A colder system follows Friday into Saturday, with forecasters expecting steadier snow across all Utah mountains. Alta leads the region with 32 inches in the window, including a 19-inch Friday, and Snowbird and Brighton are close behind.",
-   "basis": "16dfyhl"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Warm, wet weather dominates here. Rain falls at lower elevations Wednesday and Thursday, with mountain snow mixed in. Cypress Mountain has the window's biggest total at 25 inches, peaking at 14 inches Thursday, though much of that falls as rain on the lower slopes. Whistler sees 12 inches, with a mix of light wet snow and rain.",
-   "basis": "njaxor"
+   "text": "Powder Mountain is forecast for about 15\", 12\" of it Friday. Snowbasin and Brighton follow. The National Weather Service has rain mixed in at Snowbasin Friday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow starts Wednesday as a southwest flow funnels moisture into the San Juans, with the heaviest snowfall there before noon. The system moves across Colorado Wednesday night and clears by Thursday afternoon. Aspen Highlands leads with 19 inches, Vail has 18 with a 6-inch Saturday, and Crested Butte picks up 16 inches, with 7 Wednesday.",
-   "basis": "103vy8v"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A deep Pacific storm sends a mix of valley rain and mountain snow across New Mexico and southern Colorado Wednesday into Thursday, with a winter weather advisory in effect for Wolf Creek through Thursday. A colder weekend storm brings more snow Friday into Saturday. Wolf Creek leads the region with 23 inches, including 10 on Saturday.",
-   "basis": "4nseji"
+   "text": "Telluride is forecast for about 14\". Vail and Aspen Highlands follow. The NWS is calling for more at Vail: 11 to 22 inches Wednesday through Saturday night."
   },
   {
    "key": "Tahoe",
@@ -46,10 +32,9 @@
    "basis": "1x62pdd"
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Light snow falls in the western mountains, mainly the Tetons and Pitchstone Plateau near West Yellowstone, through Wednesday. Snow returns Friday into the weekend as a weaker system clips the region. Jackson Hole and Grand Targhee each show about 10 inches, and Big Sky adds 6 across Friday and Saturday.",
-   "basis": "wgywwt"
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 12\". Taos follows. The NWS is calling for more at Wolf Creek: 16 to 31 inches Wednesday through Saturday night. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   },
   {
    "key": "the Cascades",
@@ -72,6 +57,11 @@
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-01T20:08:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
     "name": "NWS PUB Area Forecast Discussion",
     "issuedAt": "2026-12-02T05:14:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
@@ -80,21 +70,6 @@
     "name": "NWS ABQ Area Forecast Discussion",
     "issuedAt": "2026-12-02T05:53:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
-   },
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-01T20:08:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-02T04:30:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-02T05:59:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -121,7 +96,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T06:22:53.795Z"
+   "issuedAt": "2026-12-02T07:18:27.015Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -136,24 +111,16 @@
    "issuedAt": "2026-12-02T05:52:00+00:00"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-01T20:08:00+00:00"
+  },
+  {
    "name": "NWS PUB Area Forecast Discussion",
    "issuedAt": "2026-12-02T05:14:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-02T05:53:00+00:00"
-  },
-  {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-01T20:08:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-02T04:30:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:59:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -165,7 +132,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T06:22:56.554Z"
+   "issuedAt": "2026-12-02T07:18:30.028Z"
   }
  ],
  "api": {
