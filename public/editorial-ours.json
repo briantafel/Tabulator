@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-02T02:17:51.305Z",
+ "generatedAt": "2026-12-02T03:18:25.368Z",
  "forecastGeneratedAt": "2026-12-01T21:07:44.717Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T02:17:47.659Z",
+ "blendGeneratedAt": "2026-12-02T03:18:22.035Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-02T01:23:25.282Z",
@@ -24,14 +24,12 @@
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A storm moves through Wednesday night into Thursday, with snow showers and a Winter Weather Advisory for Wolf Creek through Thursday. Forecasters expect a colder weekend system with more precipitation. Wolf Creek leads at 27\", and the NWS is calling for more at Taos, 17\" from Wednesday through Saturday night.",
-   "basis": "1xce8p9"
+   "text": "Wolf Creek is forecast for about 30\". Taos follows. The NWS is calling for more at Taos: 7 to 17 inches Wednesday through Saturday night. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers return Wednesday night and Thursday, favoring the mountains south of I-70. Forecasters expect the heaviest snow over the southern San Juans. Vail leads at 17\" and Telluride also reaches 17\". Active weather continues into Saturday, with snow showers over the mountains.",
-   "basis": "1dy0bn8"
+   "text": "Vail is forecast for about 19\". Aspen Highlands and Telluride follow."
   },
   {
    "key": "the Coast Mountains",
@@ -41,14 +39,12 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Rain and mountain snow arrive Thursday with a colder system, with snow levels dropping to around 5000 to 6000 feet by Friday. Kirkwood and Sugar Bowl lead at 11\" each, and the snow falls mostly Thursday. Gusty south winds accompany the storm.",
-   "basis": "1vvvt2j"
+   "text": "Sugar Bowl is forecast for about 12\", 10\" of it Thursday. Kirkwood and Palisades follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow is pushing into the western mountains, favoring the Tetons and Pitchstone Plateau. Forecasters expect a second round of light snow Friday, mainly south of I-90. Jackson Hole leads at 11\" and Grand Targhee at 10\".",
-   "basis": "wtmi2r"
+   "text": "Jackson Hole is forecast for about 11\". Grand Targhee and Big Sky follow."
   },
   {
    "key": "the Northeast",
@@ -59,13 +55,12 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Light snow tapers off, then a colder storm arrives Thursday afternoon through Friday with rain and mountain snow. Forecasters expect 50 to 70 percent odds of more than a few inches along the Sierra crest by Saturday. Mammoth leads at 6\".",
-   "basis": "1nkt6bf"
+   "text": "Mammoth is forecast for about 7\", 4\" of it Thursday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 6\", 4\" of it Thursday. Mt. Bachelor and Stevens Pass follow."
+   "text": "Mt. Baker is forecast for about 7\", 5\" of it Thursday. Mt. Bachelor and Stevens Pass follow."
   }
  ],
  "ahead": {
@@ -90,11 +85,6 @@
     "name": "NWS GJT Area Forecast Discussion",
     "issuedAt": "2026-12-01T23:52:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-01T23:33:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
     "name": "NWS STO Area Forecast Discussion",
@@ -146,7 +136,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T02:17:47.659Z"
+   "issuedAt": "2026-12-02T03:18:22.035Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -167,10 +157,6 @@
   {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-01T23:52:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-01T23:33:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -202,7 +188,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T02:17:51.305Z"
+   "issuedAt": "2026-12-02T03:18:25.368Z"
   }
  ],
  "api": {
