@@ -1,0 +1,352 @@
+{
+ "region": "wasatch-s2-portrait",
+ "scene": "Northern Wasatch",
+ "render_px": [
+  1206,
+  2622
+ ],
+ "css_px": [
+  402,
+  874
+ ],
+ "dpr": 3,
+ "frame": {
+  "width_km": 15.75,
+  "height_km": 34.243,
+  "width_m": 15750.0,
+  "height_m": 34242.5,
+  "m_per_render_px": 13.06,
+  "m_per_css_px": 39.18,
+  "m_per_field_px": 26.119,
+  "bbox_lonlat_west_south_east_north": [
+   -111.916624,
+   41.1186,
+   -111.728376,
+   41.426205
+  ],
+  "centre_lonlat": [
+   -111.8225,
+   41.272402
+  ],
+  "centre_shift_south_css": 50.0,
+  "centre_shift_south_km": 1.959,
+  "dem_margins_km": {
+   "west": 15.09,
+   "east": 15.09,
+   "south": 6.35,
+   "north": 5.35
+  },
+  "centred_on": "the chips' bounding box (forecast points), not on the snow",
+  "rule": "narrowest width in 0.25 km steps with every chip, dot and label inside and 48 px (16 css px) clear of each edge, no label overlap; height = width x 874/402",
+  "width_from_forecast_points_km": 15.75
+ },
+ "safe_zones_css_px": {
+  "screen": [
+   402,
+   874
+  ],
+  "top_reserved": 72,
+  "bottom_reserved": 190,
+  "left_right_margin": 16,
+  "dots_and_labels_must_lie_in_y": [
+   72,
+   684
+  ],
+  "dot_y_css": {
+   "snowbasin": 627.0,
+   "powder-mountain": 149.7
+  },
+  "label_box_y_css": {
+   "snowbasin": [
+    619.5,
+    633.1
+   ],
+   "powder-mountain": [
+    142.2,
+    155.8
+   ]
+  }
+ },
+ "sizes_at_3x_px": {
+  "chip_text": 39.0,
+  "contour_number": 28.9,
+  "dot_radius": 10.1,
+  "css_equivalent": {
+   "chip_text": 13.0,
+   "contour_number": 9.6
+  }
+ },
+ "distance_to_nearest_chip": {
+  "max_any_pixel_km": 15.22,
+  "max_coloured_pixel_km_final_day": 15.22,
+  "farthest_pixel_render_px": [
+   1204,
+   2620
+  ],
+  "mean_km": 7.16,
+  "corner_km": {
+   "top_left": 13.15,
+   "top_right": 7.06,
+   "bottom_left": 10.45,
+   "bottom_right": 15.22
+  },
+  "share_of_frame_over_5km": 0.725,
+  "share_of_frame_over_10km": 0.205,
+  "share_of_frame_over_20km": 0.0,
+  "blend_radius_cap": "NOT enabled: the field is the anchored blend everywhere (Shepard weights over this scene's chips)"
+ },
+ "chips": [
+  {
+   "id": "snowbasin",
+   "label": "Snowbasin 15\"",
+   "int_in": 15,
+   "dot_px": [
+    305.0,
+    1881.0
+   ],
+   "dot_css": [
+    101.7,
+    627.0
+   ],
+   "text_anchor_px": [
+    322.2,
+    1881.0
+   ],
+   "text_anchor": "start",
+   "label_side": "right of the dot",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    322.2,
+    1858.5,
+    636.5,
+    1899.4
+   ]
+  },
+  {
+   "id": "powder-mountain",
+   "label": "Powder Mountain 15\"",
+   "int_in": 15,
+   "dot_px": [
+    903.0,
+    449.0
+   ],
+   "dot_css": [
+    301.0,
+    149.7
+   ],
+   "text_anchor_px": [
+    885.8,
+    449.0
+   ],
+   "text_anchor": "end",
+   "label_side": "left of the dot (flipped)",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    426.4,
+    426.5,
+    885.8,
+    467.4
+   ]
+  }
+ ],
+ "chip_snaps": [
+  {
+   "id": "snowbasin",
+   "moved_m": 94,
+   "terrain_height_m": 2386,
+   "blend_height_m": 2386
+  },
+  {
+   "id": "powder-mountain",
+   "moved_m": 165,
+   "terrain_height_m": 2516,
+   "blend_height_m": 2514
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-02",
+   "contour_levels_drawn": [],
+   "under_colour_floor": true,
+   "not_terrain_adjusted": true,
+   "chips": [
+    {
+     "id": "snowbasin",
+     "name": "Snowbasin",
+     "running_chip_in": 1,
+     "running_in_exact": 0.787,
+     "running_cm": 2,
+     "increment_in": 0.787,
+     "field_at_chip_in": 0.787,
+     "scale_a": 1.0
+    },
+    {
+     "id": "powder-mountain",
+     "name": "Powder Mountain",
+     "running_chip_in": 1,
+     "running_in_exact": 1.181,
+     "running_cm": 3,
+     "increment_in": 1.181,
+     "field_at_chip_in": 1.181,
+     "scale_a": 1.014
+    }
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "contour_levels_drawn": [],
+   "under_colour_floor": true,
+   "not_terrain_adjusted": true,
+   "chips": [
+    {
+     "id": "snowbasin",
+     "name": "Snowbasin",
+     "running_chip_in": 1,
+     "running_in_exact": 0.984,
+     "running_cm": 2.5,
+     "increment_in": 0.197,
+     "field_at_chip_in": 0.984,
+     "scale_a": 1.003
+    },
+    {
+     "id": "powder-mountain",
+     "name": "Powder Mountain",
+     "running_chip_in": 1,
+     "running_in_exact": 1.299,
+     "running_cm": 3.3,
+     "increment_in": 0.118,
+     "field_at_chip_in": 1.299,
+     "scale_a": 1.017
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "contour_levels_drawn": [
+    2,
+    4,
+    8,
+    12
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbasin",
+     "name": "Snowbasin",
+     "running_chip_in": 12,
+     "running_in_exact": 11.929,
+     "running_cm": 30.3,
+     "increment_in": 10.945,
+     "field_at_chip_in": 11.929,
+     "scale_a": 1.011
+    },
+    {
+     "id": "powder-mountain",
+     "name": "Powder Mountain",
+     "running_chip_in": 10,
+     "running_in_exact": 9.961,
+     "running_cm": 25.3,
+     "increment_in": 8.661,
+     "field_at_chip_in": 9.961,
+     "scale_a": 1.012
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "contour_levels_drawn": [
+    2,
+    4,
+    8,
+    12
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbasin",
+     "name": "Snowbasin",
+     "running_chip_in": 15,
+     "running_in_exact": 15.433,
+     "running_cm": 39.2,
+     "increment_in": 3.504,
+     "field_at_chip_in": 15.433,
+     "scale_a": 1.007
+    },
+    {
+     "id": "powder-mountain",
+     "name": "Powder Mountain",
+     "running_chip_in": 15,
+     "running_in_exact": 14.843,
+     "running_cm": 37.7,
+     "increment_in": 4.882,
+     "field_at_chip_in": 14.843,
+     "scale_a": 1.01
+    }
+   ]
+  }
+ ],
+ "verification": {
+  "final_frame_vs_static_max_abs_in": 0.0,
+  "limit_in": 1e-06,
+  "max_abs_field_at_chip_minus_blend_in": 0.0,
+  "scales_last_day": [
+   1.007,
+   1.01
+  ],
+  "scale_limits": [
+   0.5,
+   2.0
+  ],
+  "blend_diag": {
+   "mixed_pixels": 188902,
+   "mixed_share_of_coloured": 0.273,
+   "top2_relative_disagreement": {
+    "median": 0.309,
+    "p95": 0.586,
+    "max": 2.0
+   },
+   "note": "|F_i - F_j| / mean of the two strongest resorts' own fields, where they are mixed and the map is >= 2 in",
+   "max_dist_coloured_pixel_to_nearest_chip_km": 15.22,
+   "max_dist_any_pixel_to_nearest_chip_km": 15.22
+  }
+ },
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36,
+  "nbm_cycle": "2026-12-01T18:00:00+00:00",
+  "nbm_age_h_at_render": 7.6,
+  "blend_age_h_at_render": 14.33,
+  "rendered_at": "2026-12-02T01:39:33.597667+00:00"
+ },
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m",
+  "res_deg": 9.259259259259259e-05,
+  "res_m_NS_EW": [
+   10.3,
+   7.7
+  ],
+  "shape": [
+   4457,
+   5930
+  ],
+  "native_res_m": 10
+ },
+ "relief": {
+  "clipped_pct": 0.0,
+  "mesh_vertex_spacing_m": 12.12
+ },
+ "method": {
+  "amount": "blend per-day snow, height profile summed over days <= k; no Snow-Forecast data",
+  "pattern": "NBM 6 h blocks summed over local days <= k, terrain-downscaled",
+  "scored": "NO: not scored against SNOTEL; visual pilot"
+ },
+ "seconds": 523
+}

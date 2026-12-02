@@ -1,0 +1,195 @@
+{
+ "region": "wasatch-s2",
+ "dates": [
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05"
+ ],
+ "px_render": 3072,
+ "gif": {
+  "px": 1024,
+  "colors": 256,
+  "mb": 5.09,
+  "fps": 2,
+  "hold_s": 2.0
+ },
+ "mp4": {
+  "px": 1080,
+  "codec": "h264 veryfast yuv420p",
+  "seconds": 4.5,
+  "mb": 0.44
+ },
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36,
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h_at_render": 8.6,
+  "blend_age_h_at_render": 9.39,
+  "rendered_at": "2026-12-01T20:36:52.973432+00:00"
+ },
+ "nbm": {
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h": 8.6,
+  "blocks_per_day": [
+   3,
+   4,
+   4,
+   4,
+   4
+  ],
+  "nbm_box_max_in_whole_window": 10.04
+ },
+ "flat_days_not_terrain_adjusted": [
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03"
+ ],
+ "frames_under_colour_floor": [
+  "2026-12-01"
+ ],
+ "final_frame_check": {
+  "max_abs_field_diff_vs_static_in": 0.0,
+  "limit_in": 1e-06,
+  "chips": {
+   "Snowbasin": 16,
+   "Powder Mountain": 16
+  },
+  "max_abs_field_at_chip_minus_blend_in": 0.0,
+  "published_static": "matches the published static map wasatch-s2.json: chips identical, field at chips within 2.7e-04 in"
+ },
+ "table": [
+  {
+   "date": "2026-12-01",
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "running_in_exact": 0.709,
+   "running_chip_in": 1,
+   "increment_in_exact": 0.709,
+   "increment_cm": 1.8,
+   "field_at_chip_in": 0.709,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.001
+  },
+  {
+   "date": "2026-12-01",
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "running_in_exact": 1.142,
+   "running_chip_in": 1,
+   "increment_in_exact": 1.142,
+   "increment_cm": 2.9,
+   "field_at_chip_in": 1.142,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.019
+  },
+  {
+   "date": "2026-12-02",
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "running_in_exact": 1.496,
+   "running_chip_in": 1,
+   "increment_in_exact": 0.787,
+   "increment_cm": 2.0,
+   "field_at_chip_in": 1.496,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.999
+  },
+  {
+   "date": "2026-12-02",
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "running_in_exact": 2.323,
+   "running_chip_in": 2,
+   "increment_in_exact": 1.181,
+   "increment_cm": 3.0,
+   "field_at_chip_in": 2.323,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.024
+  },
+  {
+   "date": "2026-12-03",
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "running_in_exact": 1.693,
+   "running_chip_in": 2,
+   "increment_in_exact": 0.197,
+   "increment_cm": 0.5,
+   "field_at_chip_in": 1.693,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 1.001
+  },
+  {
+   "date": "2026-12-03",
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "running_in_exact": 2.441,
+   "running_chip_in": 2,
+   "increment_in_exact": 0.118,
+   "increment_cm": 0.3,
+   "field_at_chip_in": 2.441,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.026
+  },
+  {
+   "date": "2026-12-04",
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "running_in_exact": 12.638,
+   "running_chip_in": 13,
+   "increment_in_exact": 10.945,
+   "increment_cm": 27.8,
+   "field_at_chip_in": 12.638,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 1.003
+  },
+  {
+   "date": "2026-12-04",
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "running_in_exact": 11.102,
+   "running_chip_in": 11,
+   "increment_in_exact": 8.661,
+   "increment_cm": 22.0,
+   "field_at_chip_in": 11.102,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.008
+  },
+  {
+   "date": "2026-12-05",
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "running_in_exact": 16.142,
+   "running_chip_in": 16,
+   "increment_in_exact": 3.504,
+   "increment_cm": 8.9,
+   "field_at_chip_in": 16.142,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.001
+  },
+  {
+   "date": "2026-12-05",
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "running_in_exact": 15.984,
+   "running_chip_in": 16,
+   "increment_in_exact": 4.882,
+   "increment_cm": 12.4,
+   "field_at_chip_in": 15.984,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.005
+  }
+ ],
+ "not_in_frame_but_in_paragraph_region": [],
+ "method": {
+  "amount": "blend per-day snow, height profile summed over days <= k; no Snow-Forecast data",
+  "pattern": "NBM 6 h blocks summed over local days <= k, terrain-downscaled on that sum",
+  "scored": "NO: not scored against SNOTEL; visual pilot"
+ },
+ "seconds": 131
+}

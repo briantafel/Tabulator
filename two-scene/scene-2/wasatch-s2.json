@@ -1,0 +1,183 @@
+{
+ "region": "wasatch-s2",
+ "title": "Northern Wasatch",
+ "selftest": false,
+ "px": 3072,
+ "frame_km": 34.924,
+ "frame_bbox_lonlat": [
+  -112.031269,
+  41.133135,
+  -111.613731,
+  41.446865
+ ],
+ "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36,
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h_at_render": 8.6,
+  "blend_age_h_at_render": 9.37,
+  "rendered_at": "2026-12-01T20:34:41.435061+00:00"
+ },
+ "window": {
+  "from": "2026-12-01",
+  "to": "2026-12-05",
+  "days": 5,
+  "toLabel": "Saturday Dec 5"
+ },
+ "scale_in": {
+  "levels": [
+   2,
+   4,
+   8,
+   12,
+   18,
+   24,
+   32
+  ],
+  "ramp": [
+   "#c9dcf2",
+   "#9fc0ea",
+   "#6f9fe0",
+   "#3f7bd6",
+   "#1d5ccc",
+   "#0d3fb0",
+   "#06268a"
+  ],
+  "fixed": true
+ },
+ "chips": [
+  {
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "chip_in": 16,
+   "blend_total_in_exact": 16.142,
+   "blend_total_cm": 41.0,
+   "chip_vs_round_blend": 0,
+   "chip_vs_blend_exact_in": -0.142,
+   "field_at_chip_in": 16.142,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.001,
+   "moved_m": 82,
+   "terrain_height_m": 2386,
+   "blend_height_m": 2386,
+   "profile_in": [
+    0.0,
+    18.22
+   ],
+   "at_blend_height_in": 16.142
+  },
+  {
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "chip_in": 16,
+   "blend_total_in_exact": 15.984,
+   "blend_total_cm": 40.6,
+   "chip_vs_round_blend": 0,
+   "chip_vs_blend_exact_in": 0.016,
+   "field_at_chip_in": 15.984,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.005,
+   "moved_m": 210,
+   "terrain_height_m": 2514,
+   "blend_height_m": 2514,
+   "profile_in": [
+    0.0,
+    17.52
+   ],
+   "at_blend_height_in": 15.984
+  }
+ ],
+ "not_mapped_but_in_paragraph_region": [],
+ "verification": {
+  "max_abs_chip_minus_rounded_blend_total_in": 0,
+  "max_abs_chip_minus_exact_blend_total_in": 0.142,
+  "max_abs_field_at_chip_minus_blend_in": 0.0,
+  "read": "chip text vs the blend's total (rounded the way the read-out rounds); the exact blend total; and the drawn snow field at the chip's pixel vs the exact blend total",
+  "paragraph_status": "MISMATCH",
+  "paragraph_check": [
+   {
+    "name": "Snowbird",
+    "quoted": 7,
+    "chip": 18,
+    "ok": false
+   },
+   {
+    "name": "Brighton",
+    "quoted": 7,
+    "chip": 20,
+    "ok": false
+   }
+  ]
+ },
+ "method": {
+  "snow": "NBM 6 h ASNOW summed over the sheet's local days, terrain-downscaled (sketch.downscale), pattern only",
+  "amount": "Tabulator blend (blend-forecast.json) at every height (anchor.height_profile) x NBM local pattern, per resort, Shepard-weighted, scales solved exact at the chips (regional_anchor.py)",
+  "snow_forecast_data": "never read",
+  "scored": "NO: the terrain downscale is not scored against SNOTEL yet; visual pilot"
+ },
+ "nbm": {
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h": 8.6,
+  "blocks": [
+   6,
+   12,
+   18,
+   24,
+   30,
+   36,
+   42,
+   48,
+   54,
+   60,
+   66,
+   72,
+   78,
+   84,
+   90,
+   96,
+   102,
+   108,
+   114
+  ],
+  "nbm_box_max_in": 10.04,
+  "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+  "terrain_adjusted": true
+ },
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m",
+  "res_deg": 9.259259259259259e-05,
+  "res_m_NS_EW": [
+   10.3,
+   7.7
+  ],
+  "shape": [
+   3679,
+   4897
+  ],
+  "native_res_m": 10
+ },
+ "distance_blend": {
+  "mixed_pixels": 911970,
+  "mixed_share_of_coloured": 0.478,
+  "top2_relative_disagreement": {
+   "median": 0.223,
+   "p95": 0.454,
+   "max": 2.0
+  },
+  "note": "|F_i - F_j| / mean of the two strongest resorts' own fields, where they are mixed and the map is >= 2 in",
+  "max_dist_coloured_pixel_to_nearest_chip_km": 22.78,
+  "max_dist_any_pixel_to_nearest_chip_km": 22.78
+ },
+ "frame_margin_km": 8.0,
+ "m_per_px": 11.37,
+ "field_range_in": [
+  0.0,
+  17.7
+ ],
+ "seconds": 28
+}

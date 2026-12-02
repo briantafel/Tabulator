@@ -1,0 +1,376 @@
+{
+ "region": "wasatch-s1",
+ "dates": [
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05"
+ ],
+ "px_render": 3072,
+ "gif": {
+  "px": 1024,
+  "colors": 256,
+  "mb": 5.0,
+  "fps": 2,
+  "hold_s": 2.0
+ },
+ "mp4": {
+  "px": 1080,
+  "codec": "h264 veryfast yuv420p",
+  "seconds": 4.5,
+  "mb": 0.48
+ },
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36,
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h_at_render": 8.3,
+  "blend_age_h_at_render": 9.12,
+  "rendered_at": "2026-12-01T20:21:00.600466+00:00"
+ },
+ "nbm": {
+  "nbm_cycle": "2026-12-01T12:00:00+00:00",
+  "nbm_age_h": 8.3,
+  "blocks_per_day": [
+   3,
+   4,
+   4,
+   4,
+   4
+  ],
+  "nbm_box_max_in_whole_window": 17.55
+ },
+ "flat_days_not_terrain_adjusted": [
+  "2026-12-01"
+ ],
+ "frames_under_colour_floor": [
+  "2026-12-01"
+ ],
+ "final_frame_check": {
+  "max_abs_field_diff_vs_static_in": 0.0,
+  "limit_in": 1e-06,
+  "chips": {
+   "Snowbird": 18,
+   "Alta": 19,
+   "Brighton": 20,
+   "Solitude": 20,
+   "Park City": 16
+  },
+  "max_abs_field_at_chip_minus_blend_in": 0.0,
+  "published_static": "matches the published static map wasatch-s1.json: chips identical, field at chips within 4.4e-04 in"
+ },
+ "table": [
+  {
+   "date": "2026-12-01",
+   "id": "snowbird",
+   "name": "Snowbird",
+   "running_in_exact": 1.26,
+   "running_chip_in": 1,
+   "increment_in_exact": 1.26,
+   "increment_cm": 3.2,
+   "field_at_chip_in": 1.26,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.991
+  },
+  {
+   "date": "2026-12-01",
+   "id": "alta",
+   "name": "Alta",
+   "running_in_exact": 1.22,
+   "running_chip_in": 1,
+   "increment_in_exact": 1.22,
+   "increment_cm": 3.1,
+   "field_at_chip_in": 1.22,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.0
+  },
+  {
+   "date": "2026-12-01",
+   "id": "brighton",
+   "name": "Brighton",
+   "running_in_exact": 1.26,
+   "running_chip_in": 1,
+   "increment_in_exact": 1.26,
+   "increment_cm": 3.2,
+   "field_at_chip_in": 1.26,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.962
+  },
+  {
+   "date": "2026-12-01",
+   "id": "solitude",
+   "name": "Solitude",
+   "running_in_exact": 1.26,
+   "running_chip_in": 1,
+   "increment_in_exact": 1.26,
+   "increment_cm": 3.2,
+   "field_at_chip_in": 1.26,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.979
+  },
+  {
+   "date": "2026-12-01",
+   "id": "park-city",
+   "name": "Park City",
+   "running_in_exact": 0.512,
+   "running_chip_in": 1,
+   "increment_in_exact": 0.512,
+   "increment_cm": 1.3,
+   "field_at_chip_in": 0.512,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.971
+  },
+  {
+   "date": "2026-12-02",
+   "id": "snowbird",
+   "name": "Snowbird",
+   "running_in_exact": 2.441,
+   "running_chip_in": 2,
+   "increment_in_exact": 1.181,
+   "increment_cm": 3.0,
+   "field_at_chip_in": 2.441,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.053
+  },
+  {
+   "date": "2026-12-02",
+   "id": "alta",
+   "name": "Alta",
+   "running_in_exact": 2.598,
+   "running_chip_in": 3,
+   "increment_in_exact": 1.378,
+   "increment_cm": 3.5,
+   "field_at_chip_in": 2.598,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.994
+  },
+  {
+   "date": "2026-12-02",
+   "id": "brighton",
+   "name": "Brighton",
+   "running_in_exact": 2.559,
+   "running_chip_in": 3,
+   "increment_in_exact": 1.299,
+   "increment_cm": 3.3,
+   "field_at_chip_in": 2.559,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.994
+  },
+  {
+   "date": "2026-12-02",
+   "id": "solitude",
+   "name": "Solitude",
+   "running_in_exact": 2.244,
+   "running_chip_in": 2,
+   "increment_in_exact": 0.984,
+   "increment_cm": 2.5,
+   "field_at_chip_in": 2.244,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.988
+  },
+  {
+   "date": "2026-12-02",
+   "id": "park-city",
+   "name": "Park City",
+   "running_in_exact": 1.26,
+   "running_chip_in": 1,
+   "increment_in_exact": 0.748,
+   "increment_cm": 1.9,
+   "field_at_chip_in": 1.26,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.001
+  },
+  {
+   "date": "2026-12-03",
+   "id": "snowbird",
+   "name": "Snowbird",
+   "running_in_exact": 2.598,
+   "running_chip_in": 3,
+   "increment_in_exact": 0.157,
+   "increment_cm": 0.4,
+   "field_at_chip_in": 2.598,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.055
+  },
+  {
+   "date": "2026-12-03",
+   "id": "alta",
+   "name": "Alta",
+   "running_in_exact": 2.756,
+   "running_chip_in": 3,
+   "increment_in_exact": 0.157,
+   "increment_cm": 0.4,
+   "field_at_chip_in": 2.756,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.993
+  },
+  {
+   "date": "2026-12-03",
+   "id": "brighton",
+   "name": "Brighton",
+   "running_in_exact": 2.756,
+   "running_chip_in": 3,
+   "increment_in_exact": 0.197,
+   "increment_cm": 0.5,
+   "field_at_chip_in": 2.756,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.992
+  },
+  {
+   "date": "2026-12-03",
+   "id": "solitude",
+   "name": "Solitude",
+   "running_in_exact": 2.441,
+   "running_chip_in": 2,
+   "increment_in_exact": 0.197,
+   "increment_cm": 0.5,
+   "field_at_chip_in": 2.441,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.986
+  },
+  {
+   "date": "2026-12-03",
+   "id": "park-city",
+   "name": "Park City",
+   "running_in_exact": 1.339,
+   "running_chip_in": 1,
+   "increment_in_exact": 0.079,
+   "increment_cm": 0.2,
+   "field_at_chip_in": 1.339,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 1.0
+  },
+  {
+   "date": "2026-12-04",
+   "id": "snowbird",
+   "name": "Snowbird",
+   "running_in_exact": 13.386,
+   "running_chip_in": 13,
+   "increment_in_exact": 10.787,
+   "increment_cm": 27.4,
+   "field_at_chip_in": 13.386,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.055
+  },
+  {
+   "date": "2026-12-04",
+   "id": "alta",
+   "name": "Alta",
+   "running_in_exact": 13.78,
+   "running_chip_in": 14,
+   "increment_in_exact": 11.024,
+   "increment_cm": 28.0,
+   "field_at_chip_in": 13.78,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 0.994
+  },
+  {
+   "date": "2026-12-04",
+   "id": "brighton",
+   "name": "Brighton",
+   "running_in_exact": 16.732,
+   "running_chip_in": 17,
+   "increment_in_exact": 13.976,
+   "increment_cm": 35.5,
+   "field_at_chip_in": 16.732,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.019
+  },
+  {
+   "date": "2026-12-04",
+   "id": "solitude",
+   "name": "Solitude",
+   "running_in_exact": 15.945,
+   "running_chip_in": 16,
+   "increment_in_exact": 13.504,
+   "increment_cm": 34.3,
+   "field_at_chip_in": 15.945,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 1.002
+  },
+  {
+   "date": "2026-12-04",
+   "id": "park-city",
+   "name": "Park City",
+   "running_in_exact": 12.874,
+   "running_chip_in": 13,
+   "increment_in_exact": 11.535,
+   "increment_cm": 29.3,
+   "field_at_chip_in": 12.874,
+   "field_minus_blend_in": -0.0,
+   "scale_a": 1.003
+  },
+  {
+   "date": "2026-12-05",
+   "id": "snowbird",
+   "name": "Snowbird",
+   "running_in_exact": 17.992,
+   "running_chip_in": 18,
+   "increment_in_exact": 4.606,
+   "increment_cm": 11.7,
+   "field_at_chip_in": 17.992,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.035
+  },
+  {
+   "date": "2026-12-05",
+   "id": "alta",
+   "name": "Alta",
+   "running_in_exact": 18.504,
+   "running_chip_in": 19,
+   "increment_in_exact": 4.724,
+   "increment_cm": 12.0,
+   "field_at_chip_in": 18.504,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.995
+  },
+  {
+   "date": "2026-12-05",
+   "id": "brighton",
+   "name": "Brighton",
+   "running_in_exact": 20.433,
+   "running_chip_in": 20,
+   "increment_in_exact": 3.701,
+   "increment_cm": 9.4,
+   "field_at_chip_in": 20.433,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.014
+  },
+  {
+   "date": "2026-12-05",
+   "id": "solitude",
+   "name": "Solitude",
+   "running_in_exact": 19.528,
+   "running_chip_in": 20,
+   "increment_in_exact": 3.583,
+   "increment_cm": 9.1,
+   "field_at_chip_in": 19.528,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 0.999
+  },
+  {
+   "date": "2026-12-05",
+   "id": "park-city",
+   "name": "Park City",
+   "running_in_exact": 16.024,
+   "running_chip_in": 16,
+   "increment_in_exact": 3.15,
+   "increment_cm": 8.0,
+   "field_at_chip_in": 16.024,
+   "field_minus_blend_in": 0.0,
+   "scale_a": 1.004
+  }
+ ],
+ "not_in_frame_but_in_paragraph_region": [],
+ "method": {
+  "amount": "blend per-day snow, height profile summed over days <= k; no Snow-Forecast data",
+  "pattern": "NBM 6 h blocks summed over local days <= k, terrain-downscaled on that sum",
+  "scored": "NO: not scored against SNOTEL; visual pilot"
+ },
+ "seconds": 142
+}

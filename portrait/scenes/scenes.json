@@ -1,0 +1,43 @@
+{
+ "gap_km": 25.0,
+ "margin_km": 8.0,
+ "scenes": [
+  {
+   "id": "wasatch-s1",
+   "index": 1,
+   "name": "Cottonwoods + Park City",
+   "resorts": [
+    "snowbird",
+    "alta",
+    "brighton",
+    "solitude",
+    "park-city"
+   ],
+   "frame_km": 26.83,
+   "frame_bbox_lonlat": [
+    -111.75086,
+    40.48847,
+    -111.43334,
+    40.72953
+   ],
+   "best_total_in": 20
+  },
+  {
+   "id": "wasatch-s2",
+   "index": 2,
+   "name": "Northern Wasatch",
+   "resorts": [
+    "snowbasin",
+    "powder-mountain"
+   ],
+   "frame_km": 34.92,
+   "frame_bbox_lonlat": [
+    -112.03127,
+    41.13314,
+    -111.61373,
+    41.44686
+   ],
+   "best_total_in": 16
+  }
+ ]
+}

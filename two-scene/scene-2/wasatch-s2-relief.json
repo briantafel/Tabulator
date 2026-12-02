@@ -1,0 +1,46 @@
+{
+ "fp": "a8dbba584773b702efb224d3849fcbb0c9e5e41b7e21d2407656976184915895",
+ "frame_bbox_lonlat": [
+  -112.031269,
+  41.133135,
+  -111.613731,
+  41.446865
+ ],
+ "frame_km": 34.924,
+ "px": 3072,
+ "m_per_px": 11.37,
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m",
+  "res_deg": 9.259259259259259e-05,
+  "res_m_NS_EW": [
+   10.3,
+   7.7
+  ],
+  "shape": [
+   3679,
+   4897
+  ],
+  "native_res_m": 10
+ },
+ "relief": {
+  "clipped_pct": 0.0,
+  "darkest1pct_grey_pct": 55.3,
+  "darkest1pct_value": 141.0,
+  "median_value": 207.3,
+  "raw_clipped_pct": 0.0,
+  "raw_p_lo": 169.67,
+  "raw_p_hi": 217.33,
+  "exaggeration": 2.0,
+  "exposure": -0.9,
+  "heightmap_px": 3336,
+  "mesh_vertex_spacing_m": 12.35
+ },
+ "blender": {
+  "displacement_check": "displacement check: max error 4.96e-06 of the height range, 52467 distinct 16-bit levels sampled",
+  "blend_mb": 14.9,
+  "render_s": 729.0,
+  "blender_wall_s": 730
+ },
+ "reused": null,
+ "relief_s": 758
+}

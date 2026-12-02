@@ -1,0 +1,602 @@
+{
+ "region": "wasatch-s1-portrait",
+ "scene": "Cottonwoods + Park City",
+ "render_px": [
+  1206,
+  2622
+ ],
+ "css_px": [
+  402,
+  874
+ ],
+ "dpr": 3,
+ "frame": {
+  "width_km": 13.0,
+  "height_km": 28.264,
+  "width_m": 13000.0,
+  "height_m": 28263.7,
+  "m_per_render_px": 10.779,
+  "m_per_css_px": 32.34,
+  "m_per_field_px": 21.559,
+  "bbox_lonlat_west_south_east_north": [
+   -111.669013,
+   40.482052,
+   -111.515187,
+   40.735948
+  ],
+  "centre_lonlat": [
+   -111.5921,
+   40.609
+  ],
+  "centred_on": "the chips' bounding box (forecast points), not on the snow",
+  "rule": "narrowest width in 0.25 km steps with every chip, dot and label inside and 48 px (16 css px) clear of each edge, no label overlap; height = width x 874/402",
+  "width_from_forecast_points_km": 12.0
+ },
+ "sizes_at_3x_px": {
+  "chip_text": 39.0,
+  "contour_number": 28.9,
+  "dot_radius": 10.1,
+  "css_equivalent": {
+   "chip_text": 13.0,
+   "contour_number": 9.6
+  }
+ },
+ "distance_to_nearest_chip": {
+  "max_any_pixel_km": 14.75,
+  "max_coloured_pixel_km_final_day": 14.75,
+  "farthest_pixel_render_px": [
+   0,
+   0
+  ],
+  "mean_km": 5.99,
+  "corner_km": {
+   "top_left": 14.75,
+   "top_right": 11.2,
+   "bottom_left": 11.37,
+   "bottom_right": 13.29
+  },
+  "share_of_frame_over_5km": 0.559,
+  "share_of_frame_over_10km": 0.161,
+  "share_of_frame_over_20km": 0.0,
+  "blend_radius_cap": "NOT enabled: the field is the anchored blend everywhere (Shepard weights over this scene's chips)"
+ },
+ "chips": [
+  {
+   "id": "brighton",
+   "label": "Brighton 20\"",
+   "int_in": 20,
+   "dot_px": [
+    637.0,
+    1527.0
+   ],
+   "dot_css": [
+    212.3,
+    509.0
+   ],
+   "text_anchor_px": [
+    654.2,
+    1527.0
+   ],
+   "text_anchor": "start",
+   "label_side": "right of the dot",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    654.2,
+    1504.5,
+    944.3,
+    1545.4
+   ]
+  },
+  {
+   "id": "solitude",
+   "label": "Solitude 20\"",
+   "int_in": 20,
+   "dot_px": [
+    529.0,
+    1263.0
+   ],
+   "dot_css": [
+    176.3,
+    421.0
+   ],
+   "text_anchor_px": [
+    546.2,
+    1263.0
+   ],
+   "text_anchor": "start",
+   "label_side": "right of the dot",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    546.2,
+    1240.5,
+    836.3,
+    1281.4
+   ]
+  },
+  {
+   "id": "alta",
+   "label": "Alta 19\"",
+   "int_in": 19,
+   "dot_px": [
+    305.0,
+    1611.0
+   ],
+   "dot_css": [
+    101.7,
+    537.0
+   ],
+   "text_anchor_px": [
+    322.2,
+    1611.0
+   ],
+   "text_anchor": "start",
+   "label_side": "right of the dot",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    322.2,
+    1588.5,
+    515.6,
+    1629.4
+   ]
+  },
+  {
+   "id": "snowbird",
+   "label": "Snowbird 18\"",
+   "int_in": 18,
+   "dot_px": [
+    65.0,
+    1543.0
+   ],
+   "dot_css": [
+    21.7,
+    514.3
+   ],
+   "text_anchor_px": [
+    82.2,
+    1543.0
+   ],
+   "text_anchor": "start",
+   "label_side": "right of the dot",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    82.2,
+    1520.5,
+    372.3,
+    1561.4
+   ]
+  },
+  {
+   "id": "park-city",
+   "label": "Park City 16\"",
+   "int_in": 16,
+   "dot_px": [
+    1099.0,
+    1035.0
+   ],
+   "dot_css": [
+    366.3,
+    345.0
+   ],
+   "text_anchor_px": [
+    1081.8,
+    1035.0
+   ],
+   "text_anchor": "end",
+   "label_side": "left of the dot (flipped)",
+   "label_moved_px": 17.2,
+   "leader": false,
+   "label_box_px": [
+    767.5,
+    1012.5,
+    1081.8,
+    1053.4
+   ]
+  }
+ ],
+ "chip_snaps": [
+  {
+   "id": "snowbird",
+   "moved_m": 630,
+   "terrain_height_m": 2857,
+   "blend_height_m": 2858
+  },
+  {
+   "id": "alta",
+   "moved_m": 0,
+   "terrain_height_m": 2985,
+   "blend_height_m": 2986
+  },
+  {
+   "id": "brighton",
+   "moved_m": 492,
+   "terrain_height_m": 2934,
+   "blend_height_m": 2934
+  },
+  {
+   "id": "solitude",
+   "moved_m": 359,
+   "terrain_height_m": 2746,
+   "blend_height_m": 2746
+  },
+  {
+   "id": "park-city",
+   "moved_m": 267,
+   "terrain_height_m": 2573,
+   "blend_height_m": 2574
+  }
+ ],
+ "days": [
+  {
+   "date": "2026-12-01",
+   "contour_levels_drawn": [],
+   "under_colour_floor": true,
+   "not_terrain_adjusted": true,
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "running_chip_in": 1,
+     "running_in_exact": 1.26,
+     "running_cm": 3.2,
+     "increment_in": 1.26,
+     "field_at_chip_in": 1.26,
+     "scale_a": 1.009
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "running_chip_in": 1,
+     "running_in_exact": 1.22,
+     "running_cm": 3.1,
+     "increment_in": 1.22,
+     "field_at_chip_in": 1.22,
+     "scale_a": 1.0
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "running_chip_in": 1,
+     "running_in_exact": 1.26,
+     "running_cm": 3.2,
+     "increment_in": 1.26,
+     "field_at_chip_in": 1.26,
+     "scale_a": 1.0
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "running_chip_in": 1,
+     "running_in_exact": 1.26,
+     "running_cm": 3.2,
+     "increment_in": 1.26,
+     "field_at_chip_in": 1.26,
+     "scale_a": 1.004
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "running_chip_in": 1,
+     "running_in_exact": 0.512,
+     "running_cm": 1.3,
+     "increment_in": 0.512,
+     "field_at_chip_in": 0.512,
+     "scale_a": 0.997
+    }
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "contour_levels_drawn": [
+    2
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "running_chip_in": 2,
+     "running_in_exact": 2.441,
+     "running_cm": 6.2,
+     "increment_in": 1.181,
+     "field_at_chip_in": 2.441,
+     "scale_a": 1.041
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "running_chip_in": 3,
+     "running_in_exact": 2.598,
+     "running_cm": 6.6,
+     "increment_in": 1.378,
+     "field_at_chip_in": 2.598,
+     "scale_a": 0.995
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "running_chip_in": 3,
+     "running_in_exact": 2.559,
+     "running_cm": 6.5,
+     "increment_in": 1.299,
+     "field_at_chip_in": 2.559,
+     "scale_a": 1.033
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "running_chip_in": 2,
+     "running_in_exact": 2.244,
+     "running_cm": 5.7,
+     "increment_in": 0.984,
+     "field_at_chip_in": 2.244,
+     "scale_a": 1.027
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "running_chip_in": 1,
+     "running_in_exact": 1.26,
+     "running_cm": 3.2,
+     "increment_in": 0.748,
+     "field_at_chip_in": 1.26,
+     "scale_a": 0.992
+    }
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "contour_levels_drawn": [
+    2
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "running_chip_in": 3,
+     "running_in_exact": 2.598,
+     "running_cm": 6.6,
+     "increment_in": 0.157,
+     "field_at_chip_in": 2.598,
+     "scale_a": 1.045
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "running_chip_in": 3,
+     "running_in_exact": 2.756,
+     "running_cm": 7.0,
+     "increment_in": 0.157,
+     "field_at_chip_in": 2.756,
+     "scale_a": 0.995
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "running_chip_in": 3,
+     "running_in_exact": 2.756,
+     "running_cm": 7.0,
+     "increment_in": 0.197,
+     "field_at_chip_in": 2.756,
+     "scale_a": 1.036
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "running_chip_in": 2,
+     "running_in_exact": 2.441,
+     "running_cm": 6.2,
+     "increment_in": 0.197,
+     "field_at_chip_in": 2.441,
+     "scale_a": 1.034
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "running_chip_in": 1,
+     "running_in_exact": 1.339,
+     "running_cm": 3.4,
+     "increment_in": 0.079,
+     "field_at_chip_in": 1.339,
+     "scale_a": 0.996
+    }
+   ]
+  },
+  {
+   "date": "2026-12-04",
+   "contour_levels_drawn": [
+    2,
+    4,
+    8,
+    12
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "running_chip_in": 13,
+     "running_in_exact": 13.386,
+     "running_cm": 34.0,
+     "increment_in": 10.787,
+     "field_at_chip_in": 13.386,
+     "scale_a": 1.048
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "running_chip_in": 14,
+     "running_in_exact": 13.78,
+     "running_cm": 35.0,
+     "increment_in": 11.024,
+     "field_at_chip_in": 13.78,
+     "scale_a": 0.995
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "running_chip_in": 17,
+     "running_in_exact": 16.732,
+     "running_cm": 42.5,
+     "increment_in": 13.976,
+     "field_at_chip_in": 16.732,
+     "scale_a": 1.032
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "running_chip_in": 16,
+     "running_in_exact": 15.945,
+     "running_cm": 40.5,
+     "increment_in": 13.504,
+     "field_at_chip_in": 15.945,
+     "scale_a": 1.012
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "running_chip_in": 13,
+     "running_in_exact": 12.874,
+     "running_cm": 32.7,
+     "increment_in": 11.535,
+     "field_at_chip_in": 12.874,
+     "scale_a": 1.003
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "contour_levels_drawn": [
+    2,
+    4,
+    8,
+    12,
+    18
+   ],
+   "under_colour_floor": false,
+   "not_terrain_adjusted": false,
+   "chips": [
+    {
+     "id": "snowbird",
+     "name": "Snowbird",
+     "running_chip_in": 18,
+     "running_in_exact": 17.992,
+     "running_cm": 45.7,
+     "increment_in": 4.606,
+     "field_at_chip_in": 17.992,
+     "scale_a": 1.027
+    },
+    {
+     "id": "alta",
+     "name": "Alta",
+     "running_chip_in": 19,
+     "running_in_exact": 18.504,
+     "running_cm": 47.0,
+     "increment_in": 4.724,
+     "field_at_chip_in": 18.504,
+     "scale_a": 0.996
+    },
+    {
+     "id": "brighton",
+     "name": "Brighton",
+     "running_chip_in": 20,
+     "running_in_exact": 20.433,
+     "running_cm": 51.9,
+     "increment_in": 3.701,
+     "field_at_chip_in": 20.433,
+     "scale_a": 1.027
+    },
+    {
+     "id": "solitude",
+     "name": "Solitude",
+     "running_chip_in": 20,
+     "running_in_exact": 19.528,
+     "running_cm": 49.6,
+     "increment_in": 3.583,
+     "field_at_chip_in": 19.528,
+     "scale_a": 1.008
+    },
+    {
+     "id": "park-city",
+     "name": "Park City",
+     "running_chip_in": 16,
+     "running_in_exact": 16.024,
+     "running_cm": 40.7,
+     "increment_in": 3.15,
+     "field_at_chip_in": 16.024,
+     "scale_a": 1.005
+    }
+   ]
+  }
+ ],
+ "verification": {
+  "final_frame_vs_static_max_abs_in": 0.0,
+  "limit_in": 1e-06,
+  "max_abs_field_at_chip_minus_blend_in": 0.0,
+  "scales_last_day": [
+   1.027,
+   0.996,
+   1.027,
+   1.008,
+   1.005
+  ],
+  "scale_limits": [
+   0.5,
+   2.0
+  ],
+  "blend_diag": {
+   "mixed_pixels": 720751,
+   "mixed_share_of_coloured": 0.913,
+   "top2_relative_disagreement": {
+    "median": 0.144,
+    "p95": 0.5,
+    "max": 1.109
+   },
+   "note": "|F_i - F_j| / mean of the two strongest resorts' own fields, where they are mixed and the map is >= 2 in",
+   "max_dist_coloured_pixel_to_nearest_chip_km": 14.75,
+   "max_dist_any_pixel_to_nearest_chip_km": 14.75
+  }
+ },
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36,
+  "nbm_cycle": "2026-12-01T18:00:00+00:00",
+  "nbm_age_h_at_render": 4.8,
+  "blend_age_h_at_render": 11.45,
+  "rendered_at": "2026-12-01T22:46:35.203760+00:00"
+ },
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m native), area-averaged to ~20 m",
+  "res_deg": 9.259259259259259e-05,
+  "res_m_NS_EW": [
+   10.3,
+   7.8
+  ],
+  "shape": [
+   3666,
+   4829
+  ],
+  "native_res_m": 10
+ },
+ "relief": {
+  "clipped_pct": 0.0,
+  "mesh_vertex_spacing_m": 10.18
+ },
+ "method": {
+  "amount": "blend per-day snow, height profile summed over days <= k; no Snow-Forecast data",
+  "pattern": "NBM 6 h blocks summed over local days <= k, terrain-downscaled",
+  "scored": "NO: not scored against SNOTEL; visual pilot"
+ },
+ "seconds": 503
+}

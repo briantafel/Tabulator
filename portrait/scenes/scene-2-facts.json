@@ -1,0 +1,151 @@
+{
+ "region": "wasatch",
+ "title": "Northern Wasatch",
+ "readoutKey": "the Wasatch",
+ "generatedAt": "2026-12-01T22:37:23.629Z",
+ "issued": {
+  "forecastJson": "2026-12-01T06:07:45.055Z",
+  "blendFetchedAt": "2026-12-01T11:11:17.473Z",
+  "blendGeneratedAt": "2026-12-01T11:20:55.637Z",
+  "readoutGeneratedAt": "2026-12-01T11:21:00.310Z",
+  "readoutBlendStamp": "2026-12-01T11:20:55.637Z",
+  "blendMaxAgeH": 36
+ },
+ "window": {
+  "from": "2026-12-01",
+  "to": "2026-12-05",
+  "days": 5,
+  "toLabel": "Saturday Dec 5"
+ },
+ "dates": [
+  "2026-12-01",
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-05"
+ ],
+ "bestBet": true,
+ "topIn": 20,
+ "resorts": [
+  {
+   "id": "snowbasin",
+   "name": "Snowbasin",
+   "tz": "America/Denver",
+   "lat": 41.205,
+   "lon": -111.87,
+   "midM": 2386,
+   "totalCm": 41,
+   "totalIn": 16,
+   "totalInExact": 16.14,
+   "dates": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05"
+   ]
+  },
+  {
+   "id": "powder-mountain",
+   "name": "Powder Mountain",
+   "tz": "America/Denver",
+   "lat": 41.375,
+   "lon": -111.775,
+   "midM": 2514,
+   "totalCm": 40.6,
+   "totalIn": 16,
+   "totalInExact": 15.98,
+   "dates": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05"
+   ]
+  }
+ ],
+ "paragraph": {
+  "text": "A storm passing through the Desert Southwest keeps most of the snow in southern Utah. Snow levels stay high, near 7,000 to 8,000 feet, so only the highest terrain gets accumulation. The Wasatch sees a weaker and more scattered pattern, with a shot of snow Thursday night into Friday. Snowbird and Brighton each total 7 inches, and the NWS calls for 7 to 22 inches Tuesday through Saturday night.",
+  "status": "MISMATCH",
+  "check": [
+   {
+    "name": "Snowbird",
+    "quoted": 7,
+    "chip": 18,
+    "ok": false
+   },
+   {
+    "name": "Brighton",
+    "quoted": 7,
+    "chip": 20,
+    "ok": false
+   }
+  ],
+  "writtenAt": "2026-12-01T11:21:00.310Z"
+ },
+ "eligibilityToday": {
+  "readout": [
+   {
+    "key": "the southern Rockies",
+    "topIn": 22,
+    "bestBet": false
+   },
+   {
+    "key": "the central Rockies",
+    "topIn": 24,
+    "bestBet": false
+   },
+   {
+    "key": "Tahoe",
+    "topIn": 14,
+    "bestBet": false
+   },
+   {
+    "key": "the Wasatch",
+    "topIn": 20,
+    "bestBet": true
+   },
+   {
+    "key": "the Eastern Sierra",
+    "topIn": 13,
+    "bestBet": false
+   },
+   {
+    "key": "the northern Rockies",
+    "topIn": 17,
+    "bestBet": false
+   }
+  ],
+  "pick": {
+   "keys": [
+    "the Wasatch"
+   ],
+   "dropped": [
+    {
+     "key": "the southern Rockies",
+     "reason": "not mappable (no NBM coverage or no anchored resorts)"
+    },
+    {
+     "key": "the central Rockies",
+     "reason": "not mappable (no NBM coverage or no anchored resorts)"
+    },
+    {
+     "key": "Tahoe",
+     "reason": "not mappable (no NBM coverage or no anchored resorts)"
+    },
+    {
+     "key": "the Eastern Sierra",
+     "reason": "not mappable (no NBM coverage or no anchored resorts)"
+    },
+    {
+     "key": "the northern Rockies",
+     "reason": "not mappable (no NBM coverage or no anchored resorts)"
+    }
+   ]
+  },
+  "note": "pickRegionalMaps() on today's read-out; informational, not applied to the app"
+ },
+ "scene_name": "Northern Wasatch",
+ "scene_id": "wasatch-s2",
+ "scene_index": 2
+}
