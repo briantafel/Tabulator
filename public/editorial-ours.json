@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-02T01:23:25.282Z",
+ "generatedAt": "2026-12-02T02:17:51.305Z",
  "forecastGeneratedAt": "2026-12-01T21:07:44.717Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T01:23:20.733Z",
+ "blendGeneratedAt": "2026-12-02T02:17:47.659Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-02T01:23:25.282Z",
@@ -36,8 +36,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain is the main story here, with snow mixing in on the upper slopes. Cypress Mountain leads at 22\" and Whistler at 10\". Blue Mountain in Ontario is also heading into its week.",
-   "basis": "roll0p"
+   "text": "Cypress Mountain is forecast for about 22\", 13\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "Tahoe",
@@ -147,7 +146,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T01:23:20.733Z"
+   "issuedAt": "2026-12-02T02:17:47.659Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -203,7 +202,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T01:23:25.282Z"
+   "issuedAt": "2026-12-02T02:17:51.305Z"
   }
  ],
  "api": {
