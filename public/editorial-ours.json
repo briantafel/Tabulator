@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-02T06:15:36.044Z",
+ "generatedAt": "2026-12-02T06:22:56.554Z",
  "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T05:18:16.932Z",
+ "blendGeneratedAt": "2026-12-02T06:22:53.795Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T04:22:43.611Z",
+ "writtenAt": "2026-12-02T06:22:56.554Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-02",
@@ -13,51 +13,115 @@
   "days": 5,
   "toLabel": "Sunday Dec 6"
  },
- "overview": "A Pacific storm moves through the Desert Southwest Wednesday into Thursday, then a colder system brings valley rain and mountain snow to Utah Friday into Saturday. The Rockies get snow from the Wednesday storm, and the northern Rockies and Cascades see lighter snow through the week.",
+ "overview": "A closed low off California pushes a wet system through the West on Wednesday, then a colder, more defined storm crosses Utah and the Four Corners Friday into Saturday, with northern Rockies and Cascades snow arriving around the same time.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 33\", 20\" of it Friday. Brighton and Snowbird follow."
+   "text": "A low-pressure system drawing moisture from a Pacific atmospheric river brings valley rain and high-elevation snow through Wednesday. A colder system follows Friday into Saturday, with forecasters expecting steadier snow across all Utah mountains. Alta leads the region with 32 inches in the window, including a 19-inch Friday, and Snowbird and Brighton are close behind.",
+   "basis": "16dfyhl"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 25\", 14\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+   "text": "Warm, wet weather dominates here. Rain falls at lower elevations Wednesday and Thursday, with mountain snow mixed in. Cypress Mountain has the window's biggest total at 25 inches, peaking at 14 inches Thursday, though much of that falls as rain on the lower slopes. Whistler sees 12 inches, with a mix of light wet snow and rain.",
+   "basis": "njaxor"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Vail is forecast for about 19\". Aspen Highlands and Telluride follow."
+   "text": "Snow starts Wednesday as a southwest flow funnels moisture into the San Juans, with the heaviest snowfall there before noon. The system moves across Colorado Wednesday night and clears by Thursday afternoon. Aspen Highlands leads with 19 inches, Vail has 18 with a 6-inch Saturday, and Crested Butte picks up 16 inches, with 7 Wednesday.",
+   "basis": "103vy8v"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 25\". Taos follows. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
+   "text": "A deep Pacific storm sends a mix of valley rain and mountain snow across New Mexico and southern Colorado Wednesday into Thursday, with a winter weather advisory in effect for Wolf Creek through Thursday. A colder weekend storm brings more snow Friday into Saturday. Wolf Creek leads the region with 23 inches, including 10 on Saturday.",
+   "basis": "4nseji"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A short dry spell Wednesday gives way to a colder system Thursday into Friday, with snow above about 5,500 feet. Sugar Bowl leads with 12 inches, most of it Thursday. The NWS is calling for more at Kirkwood, 15 inches, over Thursday through Friday. Dry weather is expected over the weekend into early next week.",
-   "basis": "g8hr9u"
+   "text": "A dry Wednesday gives way to a Thursday system that brings snow to the Sierra above about 5,500 feet, with the heaviest totals early in the week. Sugar Bowl, Kirkwood and Palisades each show about 10 inches, mostly Thursday. The National Weather Service calls for more at Kirkwood, 15 inches over Thursday through Friday.",
+   "basis": "1x62pdd"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow pushes into the western mountains from Idaho, favoring the Tetons and Pitchstone Plateau. Jackson Hole leads with 11 inches, and its biggest day is Friday with 5 inches. Another round of mainly light snow arrives Friday, mostly south of I-90 in Montana.",
-   "basis": "rcp4v3"
+   "text": "Light snow falls in the western mountains, mainly the Tetons and Pitchstone Plateau near West Yellowstone, through Wednesday. Snow returns Friday into the weekend as a weaker system clips the region. Jackson Hole and Grand Targhee each show about 10 inches, and Big Sky adds 6 across Friday and Saturday.",
+   "basis": "wgywwt"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 8\", 6\" of it Thursday. Mt. Bachelor and Crystal Mountain follow."
+   "text": "Light showers taper off Wednesday, then a system brings lowland rain and mountain snow Thursday, with snow levels around 2,500 to 3,500 feet. Mt. Baker is the top resort at 8 inches, peaking at 6 Thursday, with Mt. Bachelor and Stevens Pass each near 5 to 7 inches.",
+   "basis": "d3tz2w"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a more active pattern may reach the Pacific Northwest around Tuesday December 8, bringing heavy mountain snow and strong winds, though timing remains uncertain.",
+  "sources": [
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:52:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:14:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-01T20:08:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-02T04:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS TFX Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:59:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-02T04:23:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:32:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-01T20:00:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-01T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T05:18:16.932Z"
+   "issuedAt": "2026-12-02T06:22:53.795Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,7 +165,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T06:15:36.044Z"
+   "issuedAt": "2026-12-02T06:22:56.554Z"
   }
  ],
  "api": {
