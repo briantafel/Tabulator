@@ -443,7 +443,10 @@ def geometry_only(out, region, facts_path, pw=PW, ph=PH):
                      "side": p[5], "leader": bool(p[7]), "inside_safe_band": bool(ok)})
         if not ok:
             raise SystemExit(f"outside the safe band: {rows[-1]}")
-    g = {"scene": scene, "width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "m_per_px": round(w_m / pw, 3), "dem_cover_height_km": round(cover_w * ph / pw / 1000, 2),
+    d_m = RA.distance_to_chips_m(dem_f.shape, list(ij.values()), px_m)
+    sh, sw = d_m.shape
+    far = {"max_pixel_to_nearest_chip_km": round(float(d_m.max()) / 1000, 2), "corner_km": {n: round(float(d_m[j, i]) / 1000, 2) for n, (j, i) in {"TL": (0, 0), "TR": (0, sw - 1), "BL": (sh - 1, 0), "BR": (sh - 1, sw - 1)}.items()}}
+    g = {"scene": scene, "dates": facts["dates"], "window_note": facts.get("windowNote"), "frame_on_dem": True, **far, "width_km": round(w_m / 1000, 3), "height_km": round(h_m / 1000, 3), "m_per_px": round(w_m / pw, 3), "dem_cover_height_km": round(cover_w * ph / pw / 1000, 2),
          "safe_band_css_y": [SAFE_TOP_CSS, CSS_H - SAFE_BOTTOM_CSS], "chips": rows}
     (out / "geometry.json").write_text(json.dumps(g, indent=1))
     print("GEOMETRY " + json.dumps(g))

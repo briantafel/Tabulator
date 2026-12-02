@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Facts for a regional snowfall map: the numbers the Radar read-out quotes, taken from the same code the read-out uses.
  *
- *   node scripts/maps/regional_facts.mjs OUT.json [--region wasatch-cottonwoods] [--now ISO] [--allow-paragraph-mismatch]
+ *   node scripts/maps/regional_facts.mjs OUT.json [--region wasatch-cottonwoods] [--now ISO] [--allow-paragraph-mismatch] [--window-from-rows]
  *
  * One source of truth for the chips: public/forecast.json + public/blend-forecast.json through applySnowfall() and
  * snowRows() (src/lib), the exact path scripts/write-readout.js ("ours" variant) takes. Chip = Math.round(inches), as
@@ -24,7 +24,7 @@ const readJson = async (p) => JSON.parse(await readFile(p, "utf8"));
 const blendStamp = (b) => b?.generatedAt ?? b?.fetchedAt ?? null;
 const inch = (cm) => Math.round(cmToIn(cm));
 
-export async function regionalFacts({ region, now = new Date(), pub = `${root}public/`, regions: cfgs, allowMismatch = false } = {}) {
+export async function regionalFacts({ region, now = new Date(), pub = `${root}public/`, regions: cfgs, allowMismatch = false, windowFromRows = false } = {}) {
   const cfg = cfgs[region];
   if (!cfg) throw new Error(`unknown region "${region}"`);
   const [forecast, blend, editorial, resortsFile] = await Promise.all([
@@ -56,8 +56,15 @@ export async function regionalFacts({ region, now = new Date(), pub = `${root}pu
   const bestBetKey = [...units.keys()][0];
   const point = new Map(resortsFile.resorts.map((r) => [r.id, r]));
   const dates = rows.find((r) => r.days.length)?.days.map((d) => d.date) ?? [];
+  let window = editorial.window, windowNote = null;
   if (editorial.window.from !== dates[0] || editorial.window.to !== dates[dates.length - 1]) {
-    throw new Error(`window mismatch: read-out ${editorial.window.from}..${editorial.window.to}, rows ${dates[0]}..${dates[dates.length - 1]}`);
+    if (windowFromRows) {
+      // PILOT OPT-IN (--window-from-rows): the committed read-out is a day behind the sheet's rows (the date rolled over). The check stays
+      // on for everything else; here the window is taken from the rows and said out loud, in the log and in the facts.
+      window = { from: dates[0], to: dates[dates.length - 1] };
+      windowNote = `WINDOW FROM ROWS (pilot opt-in): read-out ${editorial.window.from}..${editorial.window.to}, rows ${dates[0]}..${dates[dates.length - 1]}`;
+      console.warn(`::warning::${windowNote}`);
+    } else throw new Error(`window mismatch: read-out ${editorial.window.from}..${editorial.window.to}, rows ${dates[0]}..${dates[dates.length - 1]}`);
   }
 
   const mine = (units.get(cfg.readoutKey) ?? []).filter((r) => RANGES[r.id]);
@@ -113,7 +120,7 @@ export async function regionalFacts({ region, now = new Date(), pub = `${root}pu
       forecastJson: forecast.generatedAt, blendFetchedAt: blend.fetchedAt, blendGeneratedAt: blend.generatedAt,
       readoutGeneratedAt: editorial.generatedAt, readoutBlendStamp: editorial.blendGeneratedAt, blendMaxAgeH: MAX_AGE_H,
     },
-    window: editorial.window, dates, bestBet: cfg.readoutKey === bestBetKey,
+    window, windowNote, dates, bestBet: cfg.readoutKey === bestBetKey,
     topIn: Math.max(...resorts.map((r) => r.totalIn)),
     resorts, paragraph: { text: para.text, status: paragraphStatus, check, writtenAt: editorial.generatedAt },
     eligibilityToday: { readout: roDemo, pick, note: "pickRegionalMaps() on today's read-out; informational, not applied to the app" },
@@ -127,7 +134,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     if (!out) throw new Error("usage: regional_facts.mjs OUT.json [--region ID] [--now ISO]");
     const regions = await readJson(`${root}scripts/maps/regional-regions.json`);
-    const facts = await regionalFacts({ region: opt("--region", "wasatch"), now: new Date(opt("--now", new Date().toISOString())), regions, allowMismatch: args.includes("--allow-paragraph-mismatch") });
+    const facts = await regionalFacts({ region: opt("--region", "wasatch"), now: new Date(opt("--now", new Date().toISOString())), regions, allowMismatch: args.includes("--allow-paragraph-mismatch"), windowFromRows: args.includes("--window-from-rows") });
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, JSON.stringify(facts, null, 1));
     console.log(`regional facts: ${facts.region} ${facts.window.from}..${facts.window.to}; ` +
