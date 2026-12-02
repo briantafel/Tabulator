@@ -532,6 +532,9 @@ def terrain_on_grid(scene, gw, gh, cache):
     return H.astype("float32").astype("float64")
 
 
+_NBM = {}
+
+
 def build_scene(scene, cfg, out, pub, resorts_meta, now):
     import anchor as AN
     import sketch as sk
@@ -562,7 +565,10 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
     # NBM per-day parts over a box around the frame (terrain_pilot.build_snow's NBM branch)
     wide = (W_ - 0.16, S_ - 0.12, E_ + 0.16, N_ + 0.12)
     tp.set_box(wide, 1400)
-    run, lat, lon, total, blocks = sk.latest_nbm_snow(leads_for=lambda cyc: AN.nbm_leads(cyc, start, end))
+    key = (start.isoformat(), end.isoformat())
+    if key not in _NBM:              # the scenes of one region share a window: read NBM's blocks once
+        _NBM[key] = sk.latest_nbm_snow(leads_for=lambda cyc: AN.nbm_leads(cyc, start, end))
+    run, lat, lon, total, blocks = _NBM[key]
     age_h = (now - run).total_seconds() / 3600
     to_in = sk.nbm_interp(lat, lon)
     dem_w = tp.dem_wide(wide, sk.W_PX, sk.H_PX, rid=f"{scene['id']}-regional")

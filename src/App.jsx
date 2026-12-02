@@ -11,6 +11,8 @@ import PlaceSheet from "./components/PlaceSheet.jsx";
 import Trips from "./components/Trips.jsx";
 import TripEdit from "./components/TripEdit.jsx";
 import TripDetail from "./components/TripDetail.jsx";
+import { RegionalFullscreen } from "./components/RegionalMap.jsx";
+import { useRegionalMap } from "./lib/useRegionalMap.js";
 
 import { loadForecast, dropPast } from "./lib/forecast.js";
 import { score } from "./lib/scoring.js";
@@ -84,6 +86,10 @@ export default function Tabulator() {
   /* And for Shaping up (lib/season.js). */
   const [seasonOverride, setSeasonOverride] = useState(() => loadSaved("season", null));
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
+  /* And for the regional snowfall map (radar.regionalMap, 2026-12-02). */
+  const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
+  /* The regional map's fullscreen player: { scene } while open. */
+  const [regionalOpen, setRegionalOpen] = useState(null);
   const [settings, setSettings] = useState(false);
 
   const [tab, setTab] = useState("mountains");
@@ -134,6 +140,7 @@ export default function Tabulator() {
     "forecast.temps": tempsOverride,
     "season.shapingUp": seasonOverride,
     "forecast.snowfall": snowOverride,
+    "radar.regionalMap": regionalOverride,
   });
   const projMode = modes["forecast.projections"];
   const projections = flags["forecast.projections"];
@@ -172,6 +179,11 @@ export default function Tabulator() {
   /* Long-range odds on the resort sheet (2026-11-22). `forecast.longRange: "off"` removes them for everyone. */
   const longRangeData = flags["forecast.longRange"] ? feedRaw?.longrange ?? null : null;
   const snowOn = flags["forecast.snowfall"] && !!feedRaw?.blend;
+  /* The regional snowfall map (2026-12-02, Figma 4281:705 / 4261:515). Off: the read-out exactly as before. It draws only our
+     blend's numbers, so it also needs our snowfall on. */
+  const regionalMode = modes["radar.regionalMap"];
+  const regionalOn = flags["radar.regionalMap"] && snowOn;
+  const chooseRegional = (on) => setRegionalOverride(nextOverride(on, regionalMode));
   const snowStale = snowOn && !blendFresh(feedRaw.blend);
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
      screen, the written read-out included, comes from one set of numbers. */
@@ -199,6 +211,9 @@ export default function Tabulator() {
        ranked on Snow-Forecast's snow). */
     return dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
   }, [tempsOn, snowOn, bandsOn, feedRaw]);
+  /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
+  const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
@@ -244,6 +259,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("temps", tempsOverride); }, [tempsOverride]);
   useEffect(() => { saveLocal("season", seasonOverride); }, [seasonOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
+  useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
@@ -446,6 +462,16 @@ export default function Tabulator() {
               </span>
               {snowStale && <span className="stamp warn">Tabulator snowfall is out of date. Showing Snow-Forecast.</span>}
             </div>}
+            {canChoose(regionalMode) && <div className="set">
+              <span className="set-label">Regional map</span>
+              <span className="pill sm">
+                <button className={!flags["radar.regionalMap"] ? "on" : ""} onClick={() => chooseRegional(false)}>Off</button>
+                <button className={flags["radar.regionalMap"] ? "on" : ""} onClick={() => chooseRegional(true)}>On</button>
+              </span>
+              {/* Loud when it is on but not shown (Brian: failures must be loud); the console has the same line. */}
+              {flags["radar.regionalMap"] && !snowOn && <span className="stamp warn">Regional map needs the Tabulator snowfall.</span>}
+              {regionalOn && regional.status && <span className="stamp warn">{regional.status}</span>}
+            </div>}
             {canChoose(seasonMode) && feedRaw?.season && <div className="set">
               <span className="set-label">Shaping up</span>
               <span className="pill sm">
@@ -626,6 +652,8 @@ export default function Tabulator() {
                  read-out (2026-11-20). */
               generatedAt={feed.snowfall ? feed.editorialOurs?.forecastGeneratedAt : feed.generatedAt} weather={feed.weather?.resorts}
               favs={favs} onToggleFav={toggleFav}
+              regional={regional.state === "ready" ? regional : null}
+              onRegional={(scene) => setRegionalOpen({ scene })}
               /* The radar lists base resorts (forecast days only); open the
                  projected copy so the sheet shows the full horizon. Bug
                  2026-11-19: Alta from search showed 6 days. */
@@ -749,6 +777,10 @@ export default function Tabulator() {
           ))}
         </nav>
       </div>
+
+      {regionalOpen && regional.state === "ready" && (
+        <RegionalFullscreen rm={regional} startScene={regionalOpen.scene} onClose={() => setRegionalOpen(null)} />
+      )}
 
       <PlaceSheet
         place={place}
