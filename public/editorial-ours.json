@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-02T10:18:40.477Z",
+ "generatedAt": "2026-12-02T11:18:21.810Z",
  "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-02T10:18:37.319Z",
+ "blendGeneratedAt": "2026-12-02T11:18:17.265Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T08:18:36.114Z",
+ "writtenAt": "2026-12-02T11:18:21.810Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-02",
@@ -13,23 +13,24 @@
   "days": 5,
   "toLabel": "Sunday Dec 6"
  },
- "overview": "A storm off California sends moisture into Utah this week. A colder system follows Friday into Saturday, bringing snow to Utah's mountains and the central Rockies, while Tahoe gets its snow Thursday.",
+ "overview": "A low-pressure system is moving through the Southwest and Four Corners. A colder system follows Friday into Saturday and reaches the whole Utah range, with snow at the higher elevations. Colorado's ranges see several rounds of snow showers through the weekend.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 15\", 12\" of it Friday. Snowbasin and Brighton follow. The National Weather Service has rain mixed in at Snowbasin Friday night."
+   "text": "A colder system arrives Friday and crosses Utah through Saturday, with forecasters confident in its track. Valley rain turns to snow higher up, and the mountains could see significant snow. Powder Mountain leads the range with 15\" for the week, mostly on Friday, when the peak day is expected. Snowbasin and Brighton are close behind.",
+   "basis": "1s67jvs"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A system moves through the southwest San Juans Wednesday, with snow heaviest through midday. Telluride leads the region at 14\" for the week. The NWS is calling for more at Vail, 22 inches Wednesday through Saturday night. Wolf Creek has a Winter Weather Advisory from Wednesday to Thursday.",
+   "text": "Wind from the southwest pushes moisture into the San Juans, where snow is most likely south of I-70. Snow showers are then expected in the Colorado mountains through Saturday, with a chance of more Sunday. Telluride leads with 14\" for the week. The NWS is calling for more at Vail, 22 inches Wednesday through Saturday night.",
    "basis": "1xaqyq9"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Thursday brings the snow to the Sierra after a dry Wednesday. Kirkwood and Palisades see snow Thursday and Friday. The NWS is calling for more at Kirkwood, 15 inches Thursday through Friday. Sugar Bowl's total is 9\".",
+   "text": "Winds ease, and a brief dry spell comes Wednesday before unsettled weather returns Thursday and Friday. Snow arrives Thursday, and Kirkwood, Palisades and Sugar Bowl each get about 9\" that day. The NWS is calling for more at Kirkwood, 15 inches Thursday through Friday. Dry weather is expected over the weekend.",
    "basis": "6enx00"
   },
   {
@@ -38,11 +39,50 @@
    "text": "Wolf Creek is forecast for about 12\". Taos follows. The NWS is calling for more at Wolf Creek: 16 to 31 inches Wednesday through Saturday night. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Climate Prediction Center expects a wetter-than-normal pattern and milder Pacific air across much of the West from around Monday Dec 7 to Friday Dec 11.",
+  "sources": [
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-02T05:52:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-02T08:25:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-12-02T07:50:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-12-02T07:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-02T07:40:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-01T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-02T10:18:37.319Z"
+   "issuedAt": "2026-12-02T11:18:17.265Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -70,12 +110,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T10:18:40.477Z"
+   "issuedAt": "2026-12-02T11:18:21.810Z"
   }
  ],
  "api": {
   "day": "2026-12-02",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
