@@ -27,7 +27,7 @@ jobs:
           git log -1 --format='main %h %cI' FETCH_HEAD
       - name: Build
         run: |
-          pip install -q rasterio scipy pillow eccodes eccodeslib numpy
+          pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib numpy
           mkdir -p cache out/regional
           gh release download terrain-base -p "*-regional-H.npz" -D cache --clobber 2>/dev/null || true
           /usr/bin/time -v env DEM_CACHE=cache python3 scripts/maps/regional_app.py build out/regional 2> time.txt || { cat time.txt; exit 1; }

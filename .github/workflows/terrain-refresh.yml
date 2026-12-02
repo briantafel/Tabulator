@@ -120,7 +120,7 @@ jobs:
       - name: Build the regional grids
         if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
         run: |
-          pip install -q rasterio scipy pillow eccodes eccodeslib numpy
+          pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib numpy
           mkdir -p cache stage/regional
           gh release download terrain-base -p "*-regional-H.npz" -D cache --clobber 2>/dev/null || true
           before=$(cat cache/*-regional-H.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
