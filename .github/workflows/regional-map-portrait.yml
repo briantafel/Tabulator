@@ -39,7 +39,7 @@ jobs:
       REGION: ${{ inputs.region || 'wasatch' }}
       # run config (edit here: this file is ignored by the two-scene workflow, so changing it fires only this one)
       PORTRAIT_SCENES: "2"
-      GEOMETRY_ONLY: "1"           # "1" = geometry check only (no Blender, no publish); "0" = render + publish
+      GEOMETRY_ONLY: "0"           # "1" = geometry check only (no Blender, no publish); "0" = render + publish
       WINDOW_FROM_ROWS: "1"        # pilot opt-in: the read-out is a day behind the rows; take the window from the rows (logged loudly)
       EXPECT_SCENE_2: "Northern Wasatch"
     steps:
@@ -156,8 +156,12 @@ jobs:
           for d in out/portrait/scene-*; do rm -rf pub/portrait/$(basename $d); done
           cp -r out/portrait/. pub/portrait/
           rm -f pub/portrait/*/*-heightmap16.png pub/portrait/*/*-relief-cache.png pub/portrait/*/*.blend pub/portrait/*/*-portrait-relief.* pub/portrait/*/*-portrait-tiles.json pub/portrait/*/*-portrait-meta.json
-          cp out/facts.json pub/portrait/facts.json
-          mkdir -p pub/portrait/scenes && cp out/scenes/*.json pub/portrait/scenes/
+          if [ "$PORTRAIT_SCENES" = "1 2" ]; then
+            cp out/facts.json pub/portrait/facts.json
+            mkdir -p pub/portrait/scenes && cp out/scenes/*.json pub/portrait/scenes/
+          else
+            cp out/scenes/scene-2-facts.json pub/portrait/scene-2/facts-used.json   # scene 1 keeps its own run's facts untouched
+          fi
           python3 - <<'PY'
           import glob, os
           parts = ["# Portrait scenes 402:874 (1206 x 2622 px), pilot\n\nVisual pilot: the terrain downscale is NOT scored against SNOTEL. Blend + public NBM only. One folder per scene; each has its own README.md and scene.json.\n"]
