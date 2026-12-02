@@ -233,6 +233,9 @@ def anchor_inputs(A, fc, bl, slr, chips, facts):
         raise SystemExit(f"resorts in more than one time zone {tzs}: one NBM window cannot serve them")
     tz = tzs.pop()
     today = dt.now(ZoneInfo(tz)).date()
+    if facts.get("windowNote"):          # pilot opt-in (regional_facts.mjs --window-from-rows): the window is the rows' first day, said loudly
+        log(facts["windowNote"])
+        today = dt.fromisoformat(facts["dates"][0]).date()
     rec = []
     for r in chips:
         dates = A.sheet_dates(fc, r["id"], today)

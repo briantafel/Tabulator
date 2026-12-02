@@ -89,6 +89,7 @@ jobs:
         env:
           DEM_CACHE: cache
         run: |
+          set -o pipefail
           mkdir -p cache
           for n in ${{ steps.cfg.outputs.scenes }}; do
             s=$(echo "${{ steps.scenes.outputs.ids }}" | cut -d' ' -f$n)
