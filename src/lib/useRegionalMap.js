@@ -121,7 +121,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now() }) {
     return () => { alive = false; clearTimeout(h); };
   }, [scenes, day, cfg]);
 
-  return useMemo(() => {
+  const out = useMemo(() => {
     if (!enabled) return { state: "off" };
     if (failed) return { state: "failed", status: `regional map not shown: ${failed}` };
     if (!scenes) return { state: "loading" };
@@ -143,4 +143,10 @@ export function useRegionalMap({ enabled, sheets, now = Date.now() }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, failed, scenes, bad, cfg, day, tick, B]);
+  /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.tabulatorRegional = { state: out.state, status: out.status ?? null, dayMs: out.times ?? [] };
+  }, [out]);
+  return out;
 }

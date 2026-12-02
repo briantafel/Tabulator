@@ -122,11 +122,11 @@ jobs:
         run: |
           pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib numpy
           mkdir -p cache stage/regional
-          gh release download terrain-base -p "*-regional-H.npz" -D cache --clobber 2>/dev/null || true
-          before=$(cat cache/*-regional-H.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
+          gh release download terrain-base -p "*-regional-H.npz" -p "*-regional-demwide-cache.npz" -D cache --clobber 2>/dev/null || true
+          before=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
           DEM_CACHE=cache python3 scripts/maps/regional_app.py build stage/regional
-          after=$(cat cache/*-regional-H.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
-          if [ "$after" != "$before" ]; then gh release upload terrain-base --clobber cache/*-regional-H.npz || echo "::warning::could not save the regional terrain cache"; fi
+          after=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
+          if [ "$after" != "$before" ]; then gh release upload terrain-base --clobber cache/*-regional-*.npz || echo "::warning::could not save the regional terrain cache"; fi
           cat stage/regional/regional-report.json >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always() && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on')

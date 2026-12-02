@@ -1772,6 +1772,8 @@ body { background: #F2F2F2; }
 .rm-bands { mix-blend-mode: multiply; opacity: .85; }        /* Figma group "bands": MULTIPLY at 85 % */
 /* The still: square, the content width, NO rounded corners (Brian's notes on 4281:838 / 4281:841). */
 .rm-still { margin: calc(10 * var(--u)) 0 0; padding: 0; }
+/* The read-out keeps 40 px on the right for its text; the still spans the full content width, 16 to 386 (Figma 4281:835). */
+.rd-read .rm-still { margin-right: -24px; }
 .rm-still-map {
   position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; border-radius: 0;
   background: #ededed; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -1809,7 +1811,7 @@ body { background: #F2F2F2; }
   width: calc(110 * var(--u)); height: calc(33 * var(--u)); padding: calc(5 * var(--u)) 0 0 calc(14 * var(--u)); border: 0;
   border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; background: #ececec; color: #4d4d54; text-align: left;
   font: 600 calc(12 * var(--u)) / calc(15 * var(--u)) Inter, system-ui, sans-serif; cursor: pointer; position: relative; z-index: 0;
-  align-self: flex-start;
+  display: flex; align-items: flex-start;            /* a button centres its text by default; Figma has it 5 px from the top */
 }
 .rmf-tabs button.on { background: #fff; z-index: 2; }
 .rmf-card {
