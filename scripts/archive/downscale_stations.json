@@ -1,0 +1,11 @@
+{
+  "version": "dsp-1",
+  "_note": "The ONE station list for the terrain-downscale scoring (scripts/maps/downscale_points.py, downscale_archive.py, scripts/verify/downscale_extract.py). Start: the Wasatch SNOTEL set inside `box` (sketch.py's default box). `stations` is frozen by `python3 scripts/maps/downscale_archive.py --resolve` (AWDB, active stations of `resolve.state` inside the box, each with its nearest app resort within resort_max_km); edit `resolve.exclude` and resolve again to drop one. To add a region later: add another config of the same shape, do not mix boxes in one file. Doc: scripts/archive/downscale-points-README.md",
+  "tz": "America/Denver",
+  "box": [-112.15, 40.45, -111.35, 41.45],
+  "px": 1400,
+  "resort_max_km": 8.0,
+  "resolve": {"state": "UT", "network": "SNTL", "exclude": []},
+  "resolved_at": null,
+  "stations": []
+}
