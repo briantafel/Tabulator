@@ -97,44 +97,6 @@ jobs:
       prefix: stage-first
       anchor: ${{ needs.plan.outputs.anchor }}
 
-  # The regional snowfall map's grids (scripts/maps/regional_app.py; switch radar.regionalMap). Every refresh, beside the
-  # anchored wave and published with it, so the map follows each blend / NBM run within the same refresh. No Blender: the
-  # relief is static (public/regional). Skipped (no Actions time) while flags.json has the switch "off". A failed scene
-  # fails this job red; the app then hides that scene as soon as the sheet's numbers move on (it never shows a stale one).
-  regional:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: gate
-        run: |
-          mode=$(python3 -c "import json; f=json.load(open('public/flags.json')); print(f.get('radar.regionalMap', f.get('regionalMap', 'off')))")
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          echo "radar.regionalMap is $mode"
-      - uses: actions/setup-python@v5
-        if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
-        with: {python-version: "3.12"}
-      - name: Build the regional grids
-        if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
-        run: |
-          pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib numpy
-          mkdir -p cache stage/regional
-          gh release download terrain-base -p "*-regional-H.npz" -p "*-regional-demwide-cache.npz" -D cache --clobber 2>/dev/null || true
-          before=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
-          DEM_CACHE=cache python3 scripts/maps/regional_app.py build stage/regional
-          after=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
-          if [ "$after" != "$before" ]; then gh release upload terrain-base --clobber cache/*-regional-*.npz || echo "::warning::could not save the regional terrain cache"; fi
-          cat stage/regional/regional-report.json >> "$GITHUB_STEP_SUMMARY" || true
-      - uses: actions/upload-artifact@v4
-        if: always() && (steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on')
-        with:
-          name: stage-first-regional
-          path: stage
-          if-no-files-found: warn
-
   render-rest:
     needs: plan
     if: needs.plan.outputs.count_rest != '0'
@@ -145,7 +107,7 @@ jobs:
       anchor: ${{ needs.plan.outputs.anchor }}
 
   publish-first:
-    needs: [plan, render-first, regional]
+    needs: [plan, render-first]
     if: always() && needs.plan.result == 'success' && needs.plan.outputs.count_first != '0'
     uses: ./.github/workflows/terrain-publish.yml
     with:

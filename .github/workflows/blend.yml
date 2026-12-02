@@ -153,6 +153,17 @@ jobs:
           # conflict with forecast.yml over editorial-ours.json, and stayed green.
           grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries — today's blend is NOT live"; exit 1; }
 
+      # The regional map's grids must follow the sheet within minutes (the app hides the map while they differ). Own
+      # workflow and concurrency group (regional-map.yml); started only when the switch is not "off", so off costs nothing.
+      - name: Build the regional map grids
+        if: steps.projcommit.outputs.pushed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(python3 -c "import json; f=json.load(open('public/flags.json')); print(f.get('radar.regionalMap', f.get('regionalMap', 'off')))")
+          if [ "$mode" = "preview" ] || [ "$mode" = "on" ]; then gh workflow run regional-map.yml --ref main; else echo "radar.regionalMap is $mode: not started"; fi
+
       - name: Redeploy the site
         if: steps.projcommit.outputs.pushed == 'true'
         continue-on-error: true
