@@ -1791,7 +1791,14 @@ body { background: #F2F2F2; }
   --u: min(1px, 100vw / 402);
   position: fixed; inset: 0; z-index: 80; background: #E6E6E6; color: #111; overflow: hidden;
   overscroll-behavior: contain; font-family: Inter, system-ui, sans-serif; animation: fade .18s both;
+  /* A pinch here zooms the map (RegionalFullscreen), never the page behind it. */
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
+.rmf-pz { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.rmf-pz:active { cursor: grabbing; }
+.rmf-map { transform-origin: 0 0; will-change: transform; }
+.rmf-top, .rmf-dots { pointer-events: none; }
+.rmf-x { pointer-events: auto; }
 .rmf-frame { position: relative; width: 100%; max-width: 402px; height: 100%; margin: 0 auto; overflow: hidden; background: #E6E6E6; }
 .rmf-map { position: absolute; left: 0; top: 0; display: block; isolation: isolate; }
 .rmf-top {

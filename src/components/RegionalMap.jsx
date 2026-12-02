@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
   LINE, LEGEND_RAMP, LEGEND_SOURCE, STILL_CAPTION, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
+import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
 /* The regional snowfall map (switch radar.regionalMap), built to Brian's Figma (file bVflJsT7BKiMyMFNddfyQi, page 3):
    4281:705  the still under the Wasatch read-out: square, full content width, no rounded corners, a black play button
@@ -60,10 +61,10 @@ function Labels({ chips, placed, numbers, k = 1 }) {
 }
 
 /** Chips and numbers in a given screen space: dots at frame position x sc + offset, type at its fixed size. */
-function layout(sc, day, k, ox, oy, bounds) {
+function layout(sc, day, k, ox, oy, bounds, quiet = false) {
   const chips = sc.L.resorts.map((r, i) => ({ id: r.id, label: chipLabel(r.name, day.totals[i]), x: ox + (r.chip[1] + 0.5) * day.k * k, y: oy + (r.chip[0] + 0.5) * day.k * k }));
   const { placed, ok } = layoutChips(chips, bounds);
-  if (!ok) console.warn(`regional map: ${sc.cfg.id}: a chip label could not be placed clear of the others`);
+  if (!ok && !quiet) console.warn(`regional map: ${sc.cfg.id}: a chip label could not be placed clear of the others`);
   const taken = [...placed.map((p) => p.box), ...chips.map((c) => [c.x - DOT_R, c.y - DOT_R, c.x + DOT_R, c.y + DOT_R])];
   const lines = {};
   for (const t of day.geo.levels) lines[t] = day.geo.lines[t].map((p) => p.map((v, i) => (i % 2 ? oy : ox) + v * k));
@@ -135,22 +136,109 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
   const day = rm.day(sc.cfg.id, Math.min(q, n - 1));
   const k = Math.max(box.w / W, box.h / H);            // cover
   const ox = (box.w - W * k) / 2, oy = (box.h - H * k) / 2;
-  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k, ox, oy, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom]) : null),
-    [sc, day, k, ox, oy, box]);
-  const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); } };
+
+  /* Pan and zoom, on the map only. The picture at "cover" is s = 1 (what the view always opened at); lib/panzoom.js keeps it
+     covering the frame. `view` null = home. While a finger is down the committed picture is only moved with a CSS transform
+     (cheap); labels are laid out again when the gesture ends, so the type stays a fixed size. */
+  const g = useMemo(() => ({ vw: box.w, vh: box.h, pw: W * k, ph: H * k }), [box, k]);
+  const [view, setView] = useState(null);
+  const v = useMemo(() => clampView(view ?? { s: 1, x: ox, y: oy }, g), [view, ox, oy, g]);
+  const vRef = useRef(v), gRef = useRef(g), live = useRef(null), svgRef = useRef(null), root = useRef(null), pz = useRef(null);
+  vRef.current = v; gRef.current = g;
+  useLayoutEffect(() => { if (svgRef.current) svgRef.current.style.transform = ""; live.current = null; }, [v]);
+  const home = useCallback(() => ({ s: 1, x: (gRef.current.vw - gRef.current.pw) / 2, y: (gRef.current.vh - gRef.current.ph) / 2 }), []);
+  const show = useCallback((nv) => {                   // draw the live view as a transform of the committed one
+    live.current = nv;
+    const c = vRef.current, r = nv.s / c.s;
+    if (svgRef.current) svgRef.current.style.transform = `translate(${nv.x - r * c.x}px, ${nv.y - r * c.y}px) scale(${r})`;
+  }, []);
+  const commit = useCallback(() => { if (live.current) setView(live.current); }, []);
+  const gest = useRef({ ptr: new Map(), last: null, moved: false, tap: null, wheelT: 0 });
+  const local = (e) => { const r = pz.current.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const spread = (ps) => { const [a, b] = ps; return { mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.hypot(a.x - b.x, a.y - b.y) }; };
+  const onDown = (e) => {
+    pz.current.setPointerCapture?.(e.pointerId);
+    const G = gest.current, p = local(e);
+    G.ptr.set(e.pointerId, p);
+    G.last = G.ptr.size === 2 ? spread([...G.ptr.values()]) : null;
+    if (G.ptr.size === 1) G.moved = false; else G.moved = true;
+    G.t0 = e.timeStamp; G.p0 = p;
+  };
+  const onMove = (e) => {
+    const G = gest.current;
+    if (!G.ptr.has(e.pointerId)) return;
+    const p = local(e), prev = G.ptr.get(e.pointerId);
+    G.ptr.set(e.pointerId, p);
+    const cur = live.current ?? vRef.current;
+    if (G.ptr.size === 1) {
+      if (!G.moved && Math.hypot(p.x - G.p0.x, p.y - G.p0.y) < 6) return;      // a tap, not a drag
+      G.moved = true;
+      show(panBy(cur, p.x - prev.x, p.y - prev.y, gRef.current));
+    } else if (G.ptr.size === 2 && G.last) {
+      const now = spread([...G.ptr.values()]);
+      show(pinchStep(cur, G.last.mid, G.last.dist, now.mid, now.dist, gRef.current));
+      G.last = now;
+    }
+  };
+  const onUp = (e) => {
+    const G = gest.current;
+    if (!G.ptr.has(e.pointerId)) return;
+    const p = G.ptr.get(e.pointerId);
+    G.ptr.delete(e.pointerId);
+    G.last = G.ptr.size === 2 ? spread([...G.ptr.values()]) : null;
+    if (G.ptr.size === 1) G.p0 = [...G.ptr.values()][0];                   // finger lifted mid-pinch: the other keeps panning
+    if (G.ptr.size) return;
+    if (!G.moved && e.type === "pointerup") {                              // double tap / double click: fit <-> 2.5x
+      const T = G.tap;
+      if (T && e.timeStamp - T.t < 320 && Math.hypot(p.x - T.x, p.y - T.y) < 30) {
+        const c = vRef.current;
+        setView(doubleTapTarget(c, 1) === 1 ? home() : zoomAt(c, 2.5, p.x, p.y, gRef.current));
+        G.tap = null;
+      } else G.tap = { t: e.timeStamp, x: p.x, y: p.y };
+    } else commit();
+  };
+  useEffect(() => {                                     // wheel / trackpad pinch: non-passive so it can stop the page
+    const el = pz.current;
+    if (!el) return undefined;
+    const w = (e) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const gain = e.ctrlKey ? 0.01 : 0.0018, lines = e.deltaMode === 1 ? 16 : 1;
+      const cur = live.current ?? vRef.current;
+      show(zoomAt(cur, cur.s * Math.exp(-e.deltaY * lines * gain), e.clientX - r.left, e.clientY - r.top, gRef.current));
+      clearTimeout(gest.current.wheelT);
+      gest.current.wheelT = setTimeout(commit, 140);
+    };
+    const G = gest.current;
+    el.addEventListener("wheel", w, { passive: false });
+    return () => { el.removeEventListener("wheel", w); clearTimeout(G.wheelT); };
+  }, [show, commit]);
+  useEffect(() => {                                     // Safari's own page pinch fires gesture* events: never let it zoom the page
+    const el = root.current;
+    if (!el) return undefined;
+    const stop = (e) => e.preventDefault();
+    const ev = ["gesturestart", "gesturechange", "gestureend"];
+    ev.forEach((n) => el.addEventListener(n, stop, { passive: false }));
+    return () => ev.forEach((n) => el.removeEventListener(n, stop));
+  }, []);
+
+  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom], v.s > 1.001) : null),
+    [sc, day, k, v, box]);
+  const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); setView(null); } };
 
   return createPortal(
-    <div className="rmf" role="dialog" aria-modal="true" aria-label={`${sc.cfg.title}, snowfall map`}>
+    <div className="rmf" ref={root} role="dialog" aria-modal="true" aria-label={`${sc.cfg.title}, snowfall map`}>
       <div className="rmf-frame" ref={frame}>
         {day && !day.hidden && lay && (
-          <svg className="rmf-map" width={box.w} height={box.h} aria-hidden="true" focusable="false">
-            <g transform={`translate(${ox} ${oy}) scale(${k})`}>
+          <svg className="rmf-map" ref={svgRef} width={box.w} height={box.h} aria-hidden="true" focusable="false">
+            <g transform={`translate(${v.x} ${v.y}) scale(${k * v.s})`}>
               <image href={rm.relief(sc)} x="0" y="0" width={W} height={H} preserveAspectRatio="none" />
               <MapLayers geo={day.geo} />
             </g>
             <Labels chips={lay.chips} placed={lay.placed} numbers={lay.numbers} />
           </svg>
         )}
+        <div className="rmf-pz" ref={pz} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} aria-hidden="true" />
         <div className="rmf-top">
           <h3>{sc.cfg.title}</h3>
           <button type="button" className="rmf-x" onClick={onClose} aria-label="Close the snowfall map">
