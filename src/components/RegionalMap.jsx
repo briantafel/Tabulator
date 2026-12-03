@@ -122,11 +122,18 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
     window.addEventListener("resize", read);
     return () => { ro?.disconnect(); window.removeEventListener("resize", read); };
   }, []);
-  useEffect(() => {                                  // loop this scene's days while playing; never jump scenes
+  /* Autoplay runs every scene in turn: each plays its days, holds on the last, then the next tab takes over (Brian, 2026-12-03: both
+     tabs should autoplay). A single scene just loops. A tapped tab starts at its first day and keeps playing. */
+  const ids = rm.scenes.map((x) => x.cfg.id);
+  useEffect(() => {
     if (!playing) return undefined;
-    const t = setTimeout(() => setQ((v) => (v + 1) % n), q === n - 1 ? HOLD_MS : STEP_MS);
+    const last = q === n - 1;
+    const t = setTimeout(() => {
+      if (last && ids.length > 1) { setSid(ids[(ids.indexOf(sc.cfg.id) + 1) % ids.length]); setQ(0); setView(null); }
+      else setQ((v) => (v + 1) % n);
+    }, last ? HOLD_MS : STEP_MS);
     return () => clearTimeout(t);
-  }, [playing, q, n]);
+  }, [playing, q, n, sc, ids.join("|")]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const k = (e) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", k);
@@ -224,7 +231,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
 
   const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom], v.s > 1.001) : null),
     [sc, day, k, v, box]);
-  const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); setView(null); } };
+  const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); setView(null); setPlaying(true); } };
 
   return createPortal(
     <div className="rmf" ref={root} role="dialog" aria-modal="true" aria-label={`${sc.cfg.title}, snowfall map`}>
