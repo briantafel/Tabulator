@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-03T04:17:33.884Z",
+ "generatedAt": "2026-12-03T05:18:31.872Z",
  "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T04:17:31.542Z",
+ "blendGeneratedAt": "2026-12-03T05:18:29.442Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -21,12 +21,12 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 28\", 22\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
+   "text": "Le Massif is forecast for about 13\", 8\" of it Monday. Mont-Sainte-Anne and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Arapahoe Basin is forecast for about 12\". Breckenridge and Aspen Highlands follow. Winter Weather Advisory at Arapahoe Basin from Wednesday night to Thursday."
+   "text": "Breckenridge is forecast for about 12\", 6\" of it Thursday. Arapahoe Basin and Aspen Highlands follow. Winter Weather Advisory at Breckenridge from Wednesday night to Thursday."
   },
   {
    "key": "Tahoe",
@@ -51,14 +51,14 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 8\", 4\" of it Thursday. Mt. Baker and Stevens Pass follow. The NWS is calling for more at Mt. Bachelor: 5 to 12 inches Thursday through Thursday night."
+   "text": "Mt. Bachelor is forecast for about 8\", 4\" of it Thursday. Stevens Pass and Mt. Baker follow. The NWS is calling for more at Mt. Bachelor: 5 to 12 inches Thursday through Thursday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T04:17:31.542Z"
+   "issuedAt": "2026-12-03T05:18:29.442Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -66,7 +66,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T04:17:33.884Z"
+   "issuedAt": "2026-12-03T05:18:31.872Z"
   }
  ],
  "api": {
