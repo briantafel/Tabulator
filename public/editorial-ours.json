@@ -1,19 +1,17 @@
 {
- "generatedAt": "2026-12-03T02:17:39.109Z",
+ "generatedAt": "2026-12-03T03:17:38.800Z",
  "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T02:17:36.070Z",
+ "blendGeneratedAt": "2026-12-03T03:17:35.626Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-03T01:21:31.349Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-03",
   "to": "2026-12-07",
   "days": 5,
   "toLabel": "Monday Dec 7"
  },
- "overview": "A storm track runs across the West this week. Utah's Wasatch gets a strong storm from Thursday night through Sunday morning. Colorado and the central Rockies see a closed low bring snow Thursday and another round Friday into Saturday.",
+ "overview": null,
  "regions": [
   {
    "key": "the Northeast",
@@ -33,8 +31,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain starts with rain Thursday, when it gets 11 inches, and then turns to rain again over the weekend. Whistler sees light snow and rain with much less accumulation.",
-   "basis": "a777ui"
+   "text": "Cypress Mountain is forecast for about 16\", 11\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "Tahoe",
@@ -61,55 +58,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T02:17:36.070Z"
+   "issuedAt": "2026-12-03T03:17:35.626Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-02T21:14:35.736Z"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-03T00:08:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-03T00:23:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:48:00+00:00"
-  },
-  {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-02T19:26:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:22:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:12:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:53:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-03T00:09:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:18:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-02T21:37:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T02:17:39.109Z"
+   "issuedAt": "2026-12-03T03:17:38.800Z"
   }
  ],
  "api": {
