@@ -22,13 +22,14 @@ function loud(msg, err) {
   console.error(`regional map: ${msg}`, err ?? "");
 }
 
-export function useRegionalMap({ enabled, sheets, now = Date.now() }) {
+export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets }) {
   const B = import.meta.env.BASE_URL;
   const [cfg, setCfg] = useState(null);
   const [live, setLive] = useState(null);         // { [sceneId]: { L, grids } | { error } }
   const [failed, setFailed] = useState(null);
   const cache = useRef(new Map());                // `${scene}|${j}|${q}|${totals}` -> { F, geo, totals, ms }
   const [tick, setTick] = useState(0);
+  const [reloadN, setReloadN] = useState(0);      // bump = fetch the scene list and grids again
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -56,7 +57,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now() }) {
       })
       .catch((e) => { loud("could not load the scene list", e); if (alive) setFailed(String(e.message || e)); });
     return () => { alive = false; };
-  }, [enabled, B]);
+  }, [enabled, B, reloadN]);
 
   /* Per scene: the window the phone shows, or why not. */
   const scenes = useMemo(() => {
@@ -71,6 +72,33 @@ export function useRegionalMap({ enabled, sheets, now = Date.now() }) {
     // `now` moves every render; the window only changes with the data or the sheets (and the 30 h rule is re-read on reload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg, live, sheets]);
+
+  /* The sheet the phone holds and the map's grids are published a minute or so apart, and a phone keeps the app open for hours, so
+     one can be a run behind the other. The strict match then drops a scene (it never shows a number that disagrees with the sheet).
+     Instead of staying dropped, fetch both again: 45 s after a drop, up to 3 times, and when the app comes back to the front after
+     5 minutes away. A scene that is still wrong after that stays out, and says why in Settings. */
+  const retries = useRef(0);
+  const refresh = useRef(refreshSheets);
+  refresh.current = refreshSheets;
+  const dropped = !!scenes && scenes.some((s) => !s.win);
+  useEffect(() => {
+    if (!enabled || !scenes) return undefined;
+    if (!dropped) { retries.current = 0; return undefined; }
+    if (retries.current >= 3) return undefined;
+    const t = setTimeout(() => { retries.current += 1; refresh.current?.(); setReloadN((n) => n + 1); }, 45000);
+    return () => clearTimeout(t);
+  }, [enabled, scenes, dropped]);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+      if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) { retries.current = 0; refresh.current?.(); setReloadN((n) => n + 1); }
+      hiddenAt = 0;
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [enabled]);
 
   /** Day q of a scene's window (running total through that day): field + geometry in css px of the 402 x 874 frame. */
   const day = useCallback((sceneId, q) => {
