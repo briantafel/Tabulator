@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-03T17:20:40.730Z",
+ "generatedAt": "2026-12-03T18:17:36.110Z",
  "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T17:20:35.727Z",
+ "blendGeneratedAt": "2026-12-03T18:17:31.541Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-03T08:21:20.746Z",
@@ -50,7 +50,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T17:20:35.727Z"
+   "issuedAt": "2026-12-03T18:17:31.541Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -62,15 +62,15 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-03T11:40:00+00:00"
+   "issuedAt": "2026-12-03T18:01:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-03T11:31:00+00:00"
+   "issuedAt": "2026-12-03T17:43:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-03T11:55:00+00:00"
+   "issuedAt": "2026-12-03T18:09:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -78,11 +78,11 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-03T11:47:00+00:00"
+   "issuedAt": "2026-12-03T17:25:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T17:20:40.730Z"
+   "issuedAt": "2026-12-03T18:17:36.110Z"
   }
  ],
  "api": {
