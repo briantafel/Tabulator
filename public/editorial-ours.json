@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-03T06:21:08.948Z",
+ "generatedAt": "2026-12-03T07:21:04.917Z",
  "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T06:21:03.747Z",
+ "blendGeneratedAt": "2026-12-03T07:21:01.602Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-03T06:21:08.948Z",
@@ -16,28 +16,14 @@
  "overview": "A storm moves into the Great Basin Thursday night and lingers through Sunday, with the Wasatch seeing the biggest mountain totals. Colorado gets a mix of rain and snow Thursday, then a colder system Friday into Sunday.",
  "regions": [
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A significant winter storm moves into the Great Basin Thursday night and persists through Sunday morning. Valley rain turns to snow Friday as cooler air arrives, and the Wasatch gets a northwest wind that favors north-facing slopes. Snowbasin leads with 26\" for the window, 15\" of it Friday. A Winter Storm Watch runs from Thursday night through Sunday.",
-   "basis": "j1o9y6"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Thursday brings a mix of rain and snow east of I-25, with slushy roads on the Denver commute. Breckenridge and Arapahoe Basin get the most from this system, with Breckenridge at 16\" for the window. The main event follows Friday into Sunday as a colder system arrives, with snow building Saturday. Forecasters are confident on timing but less sure of totals.",
-   "basis": "10rye1j"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain dominates early in the week. Cypress Mountain sees 9\" Thursday, but the rain turns the snow to slush, and the rest of the stretch is mostly periods of rain, with snow forecast for Whistler on Sunday. Whistler totals 6\" for the window.",
-   "basis": "cso624"
-  },
-  {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Unsettled weather arrives Thursday and Friday with rain in the valleys and mountain snow above about 5,500 feet, along with breezy south winds. Sugar Bowl leads with 12\" for the window, 10\" of it Thursday. Dry, breezy weather follows for the weekend, with gusty north-to-east winds developing Sunday night into Monday.",
-   "basis": "15yfxv4"
+   "text": "Sugar Bowl is forecast for about 12\", 11\" of it Thursday. Kirkwood and Palisades follow."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Snowbasin is forecast for about 11\", 6\" of it Friday. Alta and Solitude follow. The NWS is calling for more at Snowbasin: 9 to 19 inches Thursday night through Saturday. Winter Storm Watch at Snowbasin from Thursday night to Sunday."
   },
   {
    "key": "the Northeast",
@@ -46,36 +32,34 @@
    "basis": "19d35c3"
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Snow is clearing out of western Wyoming, then a widespread snow event arrives Friday and runs into the weekend. Jackson Hole leads with 9\" for the window, mostly from snow showers Friday. Forecasters expect totals to trend upward, and bitter cold is likely behind the system for Sunday into early next week.",
-   "basis": "zx96ai"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Snow and strong wind hit the Pikes Peak region Thursday morning, with the Palmer Divide hardest hit. Wolf Creek leads the southern Rockies with 11\" for the window, mostly Saturday. A stronger weekend storm brings snow to the high plains and the mountains, and forecasters warn of winter storm conditions across southeast and south-central Colorado Saturday and Sunday. Taos sees 5\".",
-   "basis": "z7fh67"
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Vail is forecast for about 9\", 8\" of it Saturday. Aspen Highlands and Arapahoe Basin follow. Winter Weather Advisory at Vail from Wednesday night to Thursday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
    "text": "Light rain and mountain snow arrive Thursday, with snow levels around 2,500 to 3,000 feet in the passes. Mt. Baker leads with 7\" for the window, mostly Thursday. The weekend turns drier as high pressure builds, with a few sprinkles over higher ground Friday. Cooler, wetter weather is possible by mid to late next week.",
    "basis": "yfr4gm"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 8\", 5\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday night to Thursday."
   }
  ],
  "ahead": {
   "text": "The Weather Prediction Center says a more active pattern could bring an atmospheric river into the Pacific Northwest around Tuesday Dec 8, with heavy mountain snow and strong winds, though timing and track remain uncertain.",
   "sources": [
    {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-02T19:26:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
     "name": "NWS SLC Area Forecast Discussion",
     "issuedAt": "2026-12-03T05:54:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-03T03:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
@@ -83,23 +67,23 @@
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-02T19:26:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+    "name": "NWS BOU Area Forecast Discussion",
+    "issuedAt": "2026-12-03T06:42:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:19:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:38:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:07:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:10:00+00:00",
+    "issuedAt": "2026-12-03T07:00:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
    },
    {
@@ -108,18 +92,8 @@
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:30:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:38:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-02T20:00:00.000Z",
+    "issuedAt": "2026-12-03T07:17:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -132,43 +106,27 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T06:21:03.747Z"
+   "issuedAt": "2026-12-03T07:21:01.602Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-03T06:14:35.173Z"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:54:00+00:00"
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-02T19:26:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-03T03:52:00+00:00"
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:54:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-03T05:56:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-02T19:26:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:19:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:07:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:10:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:51:00+00:00"
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-03T06:42:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -179,8 +137,16 @@
    "issuedAt": "2026-12-03T05:30:00+00:00"
   },
   {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-03T07:00:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:51:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T06:21:08.948Z"
+   "issuedAt": "2026-12-03T07:21:04.917Z"
   }
  ],
  "api": {
