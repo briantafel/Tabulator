@@ -1,60 +1,134 @@
 {
- "generatedAt": "2026-12-03T05:18:31.872Z",
- "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
+ "generatedAt": "2026-12-03T06:14:43.042Z",
+ "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-03T05:18:29.442Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-03T06:14:43.042Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-03",
   "to": "2026-12-07",
   "days": 5,
   "toLabel": "Monday Dec 7"
  },
- "overview": null,
+ "overview": "A storm arrives in the Great Basin Thursday night and lingers through Sunday, bringing valley rain turning to snow and heavy mountain snow in Utah. The Rockies get a band of wet snow Thursday, then a colder system Friday into Sunday.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbasin is forecast for about 28\", 17\" of it Friday. Powder Mountain and Brighton follow."
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Le Massif is forecast for about 13\", 8\" of it Monday. Mont-Sainte-Anne and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
+   "text": "A storm moves into the Great Basin Thursday night and stays through Sunday morning. Snow levels rise to the valley floors by Friday night as cooler air arrives, and northwest flow favors northwest-facing slopes after the early southwest flow. The forecasters call the mountain snow significant. Snowbasin leads with 28 inches total, 17 of them on Friday. A Winter Storm Watch covers Thursday night through Sunday.",
+   "basis": "ooyw35"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Breckenridge is forecast for about 12\", 6\" of it Thursday. Arapahoe Basin and Aspen Highlands follow. Winter Weather Advisory at Breckenridge from Wednesday night to Thursday."
+   "text": "Wet snow and rain hit the Front Range Thursday morning, mainly east of I-25, with slushy roads expected on the Denver commute. Behind that, a colder system brings widespread snow Friday through Sunday, with the forecasters unsure how much falls. Breckenridge leads the central Rockies with 12 inches, and Arapahoe Basin and Aspen Highlands have 12 and 11. Winter Weather Advisories cover Thursday.",
+   "basis": "1ymvy0t"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Sugar Bowl is forecast for about 12\", 11\" of it Thursday. Kirkwood and Palisades follow."
+   "text": "Showers end Thursday, then a cold system brings rain, mountain snow above about 5,500 feet, and breezy south winds Thursday into Friday. Snow levels drop to around 4,500 feet on Friday, though the snow is expected to be light there. Sugar Bowl leads with 12 inches, mostly on Thursday. Dry weather follows for the weekend and early next week, with gusty north to east winds Sunday night into Monday.",
+   "basis": "1cvockx"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 15\", 10\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+   "text": "Rain dominates the coast on Thursday, with the mountain snow lighter. Whistler has 5 inches total. Cypress Mountain gets 15, mostly 10 on Thursday. Rain returns to the area Saturday night into Monday, with mountain snow in between.",
+   "basis": "l6qyj"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Quebec ski areas see a few showers Thursday, then snow Friday night into Saturday and again Monday. Le Massif leads with 9 inches, with 4 on Sunday and 4 on Monday. Winds and wind chill are strong Thursday, with northwest winds gusting to 40 km/h overnight.",
+   "basis": "19d35c3"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 9\", 6\" of it Saturday. Jackson Hole and Big Sky follow."
+   "text": "Snow shower activity is easing across western Wyoming and the valleys are clearing. A widespread snow event is then expected Friday into the weekend, with the forecasters unsure of exact amounts. Cold temperatures likely follow Sunday into early next week. Grand Targhee leads with 9 inches, and Jackson Hole has 9. Big Sky adds 7 Friday and Saturday. The Montana forecasters expect mainly light snow Friday into Friday night, with the Idaho border most affected.",
+   "basis": "5fc27t"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 10\", 7\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
+   "text": "A winter storm brings high winds and snow to the Pikes Peak region Thursday morning, with northern El Paso County hit hardest. Wolf Creek leads with 10 inches, and the forecasters say another storm this weekend may track farther north. Winter Weather Advisories cover Wolf Creek through Thursday, and the NWS sees higher totals there Friday through Saturday, 8 to 16 inches. Taos sees 4 inches, with a possible 3 to 9 Thursday through Saturday night.",
+   "basis": "5e5hlt"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 8\", 4\" of it Thursday. Stevens Pass and Mt. Baker follow. The NWS is calling for more at Mt. Bachelor: 5 to 12 inches Thursday through Thursday night."
+   "text": "Rain showers arrive Thursday and Friday in the lowlands, with light to moderate mountain snow. Mt. Bachelor has 8 inches total, and the NWS sees higher totals there Thursday night, 5 to 12 inches. Stevens Pass and Mt. Baker each have 5. Dry, cool weather returns this weekend before another system brings a cooler, wetter pattern mid to late next week.",
+   "basis": "9n9h1a"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a more active pattern could bring an atmospheric river into the Pacific Northwest around Tuesday Dec 8, with heavy mountain snow and strong winds, though timing and track remain uncertain.",
+  "sources": [
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:54:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS BOU Area Forecast Discussion",
+    "issuedAt": "2026-12-03T03:52:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:56:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-02T19:26:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:19:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS TFX Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:07:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:10:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-03T05:38:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-02T20:00:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-02T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
@@ -62,16 +136,56 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-02T21:14:35.736Z"
+   "issuedAt": "2026-12-03T06:14:35.173Z"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:54:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-03T03:52:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:56:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-02T19:26:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:19:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:07:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:10:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:51:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:30:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:38:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T05:18:31.872Z"
+   "issuedAt": "2026-12-03T06:14:43.042Z"
   }
  ],
  "api": {
   "day": "2026-12-03",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

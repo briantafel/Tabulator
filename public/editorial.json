@@ -1,87 +1,91 @@
 {
- "generatedAt": "2026-12-02T21:14:36.052Z",
- "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
+ "generatedAt": "2026-12-03T06:14:35.413Z",
+ "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T21:14:36.052Z",
+ "writtenAt": "2026-12-03T06:14:35.413Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-02",
+  "from": "2026-12-03",
   "to": "2026-12-07",
-  "days": 6,
+  "days": 5,
   "toLabel": "Monday Dec 7"
  },
- "overview": "A deep storm reaches the Great Basin Thursday night and lingers through Sunday, favoring Utah's mountains. Storms tracking across the Four Corners and southern Rockies bring snow mainly Wednesday and again Friday through Sunday, with the Sierra getting a shorter round Thursday and Friday.",
+ "overview": "A wet, unsettled pattern runs most of the week. A cold system brings snow to the Sierra Thursday and Friday, a larger storm reaches the Wasatch and Colorado from Friday into the weekend, and the Northeast and Quebec get snow Saturday through Monday. Dry weather holds in Tahoe after the weekend.",
  "regions": [
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "A cold system crosses the Sierra Thursday and Friday, with snow above about 5,500 feet and gusty south winds. Snow levels drop to around 4,500 feet by Friday, but the snow is light there. Sugar Bowl and Palisades are the best bets, with about 11 inches expected Thursday. Dry, breezy weather holds from the weekend into early next week, with gusty north to east winds Sunday night into Monday.",
+   "basis": "3n888b"
+  },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A large storm moves into the Great Basin Thursday night and stays through Sunday morning, with mountain snow for most of that stretch. Valley rain turns to snow as colder air arrives Friday night. Snowbird has the strongest outlook, with the National Weather Service calling for 22 to 39 inches Thursday night through Saturday night. Snowbasin has 15\" through Saturday.",
-   "basis": "wotf90"
+   "text": "A strong storm reaches Utah Thursday night and stays through Sunday morning. Southwest flow brings snow to the mountains first, and snow drops to the valley floors by Friday night, with northwest flow favoring the northwest-facing slopes later. Alta and Snowbasin are under a Winter Storm Watch from Thursday night to Sunday. The NWS is calling for more, 22 to 39 inches at Alta and 9 to 19 inches at Snowbasin, over Thursday night through Saturday night.",
+   "basis": "10fdwod"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec gets a few showers Thursday, then snow returns Friday night and again Saturday and Monday. Le Massif has the most, at 13\" for the stretch. Monday brings the heaviest snow in the forecast, with Mont-Sainte-Anne at 6\" that day.",
-   "basis": "731vrf"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Unsettled weather arrives Thursday and runs through Friday, with rain in the valleys and snow above about 5,500 feet. Snow levels drop to around 4,500 feet on Friday. Sugar Bowl has the best total at 10\", most of it Thursday.",
-   "basis": "d57kp6"
+   "text": "Quebec gets a few showers Thursday, then snow returns Friday night. Saturday brings more snow, followed by a mix of sun and cloud Sunday. Snow comes back Monday and Monday night, which is the more active stretch. Le Massif has the most expected, about 9 inches over the period, with Mont-Sainte-Anne close behind.",
+   "basis": "19d35c3"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers spread across the central and southwest Colorado mountains through Thursday, with the San Juans favored. Telluride has 8\" and Crested Butte 7\". The National Weather Service calls for 6 to 15 inches at Telluride from Wednesday through Saturday night. Winter Weather Advisories are in effect for the region through Thursday.",
-   "basis": "16mhetg"
+   "text": "A low-pressure system tracking east brings mountain snow through Thursday morning, with conditions improving on the western slope Thursday afternoon. A colder storm then arrives Friday and runs through Sunday morning, with the timing well agreed on but the snow totals uncertain. Vail and Aspen Highlands are under a winter weather advisory through Thursday, and Arapahoe Basin gets about 6 inches Saturday. Vail has the most expected, about 9 inches over the period.",
+   "basis": "91fsm1"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A winter storm hits the Pikes Peak region Wednesday, with strong wind and snow over the Palmer Divide. A second system brings snow to the Colorado high country and the plains Saturday and Sunday, with the plains seeing their first significant snow of the season. Wolf Creek leads at 9\", and Taos has 4\".",
-   "basis": "42ms3q"
+   "text": "A winter storm affects the Pikes Peak region with strong winds and snow through Thursday morning. A second storm Friday into Saturday brings snow showers to the mountains, with the highest amounts expected Friday through Saturday. The NWS is calling for more, 8 to 16 inches at Wolf Creek over Friday through Saturday. Taos is expected to get about 3 inches, with 3 to 9 inches possible from Thursday through Saturday night.",
+   "basis": "18kqxss"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-02T21:07:47.326Z"
+   "issuedAt": "2026-12-03T06:07:47.145Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-02T21:14:35.736Z"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-02T20:28:00+00:00"
+   "issuedAt": "2026-12-03T06:14:35.173Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-02T19:26:00+00:00"
   },
   {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:54:00+00:00"
+  },
+  {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T18:00:00+00:00"
+   "issuedAt": "2026-12-03T05:56:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-03T03:52:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-02T19:45:00+00:00"
+   "issuedAt": "2026-12-03T05:10:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-02T19:29:00+00:00"
+   "issuedAt": "2026-12-03T05:51:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T21:14:36.052Z"
+   "issuedAt": "2026-12-03T06:14:35.413Z"
   }
  ],
  "api": {
-  "day": "2026-12-02",
-  "calls": 3
+  "day": "2026-12-03",
+  "calls": 1
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
