@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-03T01:21:31.349Z",
+ "generatedAt": "2026-12-03T02:17:39.109Z",
  "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T01:21:27.984Z",
+ "blendGeneratedAt": "2026-12-03T02:17:36.070Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-03T01:21:31.349Z",
@@ -16,16 +16,19 @@
  "overview": "A storm track runs across the West this week. Utah's Wasatch gets a strong storm from Thursday night through Sunday morning. Colorado and the central Rockies see a closed low bring snow Thursday and another round Friday into Saturday.",
  "regions": [
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A significant winter storm moves into the Great Basin Thursday night and lasts through Sunday morning. Snow levels start near 7,000 to 7,500 feet, and the central and northern mountains look hardest hit. Friday is the strongest day. Snowbasin leads with 30 inches expected, with 18 of those falling Friday.",
-   "basis": "1tq5j65"
-  },
-  {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec gets snow in pulses. Mont-Sainte-Anne looks best with 27 inches, 21 of them on Monday. Le Massif and Tremblant follow with similar totals, and Monday is the biggest day across the region.",
-   "basis": "1rtymu8"
+   "text": "Mont-Sainte-Anne is forecast for about 28\", 22\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Snowbasin is forecast for about 28\", 17\" of it Friday. Powder Mountain and Brighton follow."
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Arapahoe Basin is forecast for about 12\". Breckenridge and Vail follow. Winter Weather Advisory at Arapahoe Basin from Wednesday night to Thursday."
   },
   {
    "key": "the Coast Mountains",
@@ -34,41 +37,31 @@
    "basis": "a777ui"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A closed low brings mountain snow Thursday morning, most heavily over the central Colorado high terrain. Winter Weather Advisories are in effect for parts of the central and southern mountains. Another system brings rain and snow Friday and Saturday, with timing more reliable than totals. Telluride leads with 11 inches.",
-   "basis": "6ozvfm"
-  },
-  {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front brings rain and mountain snow Thursday and Friday, with snow levels falling from around 6,000 feet to 4,500 feet. Palisades gets the most, with 11 inches on Thursday. Snow dries out over the weekend, and gusty north to east winds are likely Sunday night into Monday.",
-   "basis": "t4ffb3"
+   "text": "Kirkwood is forecast for about 11\", 10\" of it Thursday. Sugar Bowl and Palisades follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow builds Friday and continues into the weekend, with accumulation possible at all elevations. Central Wyoming could see large amounts. Jackson Hole leads with 10 inches, most of it Friday. Cold temperatures are likely to follow for Sunday and Monday.",
-   "basis": "1dj3akj"
+   "text": "Jackson Hole is forecast for about 9\", 6\" of it Friday. Grand Targhee and Big Sky follow."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Pikes Peak gets strong winds and snow Thursday morning. Wolf Creek leads with 11 inches, mostly Saturday. The National Weather Service is calling for more, 3 to 9 inches at Taos, Thursday through Saturday night. The first significant winter storm for the central High Plains is expected Saturday and Sunday.",
-   "basis": "rjwz0v"
+   "text": "Wolf Creek is forecast for about 10\", 6\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light to moderate mountain snow and lowland rain arrive Thursday and Friday, with the Oregon Cascades getting the most. Mt. Bachelor leads with 9 inches. Dry, cool weather returns this weekend, then another system could bring more Monday into midweek.",
-   "basis": "1idri63"
+   "text": "Mt. Bachelor is forecast for about 8\", 4\" of it Thursday. Mt. Baker and Stevens Pass follow. The NWS is calling for more at Mt. Bachelor: 5 to 12 inches Thursday through Thursday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T01:21:27.984Z"
+   "issuedAt": "2026-12-03T02:17:36.070Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -79,20 +72,16 @@
    "issuedAt": "2026-12-03T00:08:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T23:48:00+00:00"
-  },
-  {
    "name": "NWS BOU Area Forecast Discussion",
    "issuedAt": "2026-12-03T00:23:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-02T19:26:00+00:00"
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-02T23:48:00+00:00"
   },
   {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-02T22:27:00+00:00"
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-02T19:26:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -120,7 +109,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T01:21:31.349Z"
+   "issuedAt": "2026-12-03T02:17:39.109Z"
   }
  ],
  "api": {
