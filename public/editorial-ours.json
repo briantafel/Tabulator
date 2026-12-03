@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-03T21:14:50.201Z",
+ "generatedAt": "2026-12-03T21:17:38.878Z",
  "forecastGeneratedAt": "2026-12-03T21:07:43.721Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T20:17:40.687Z",
+ "blendGeneratedAt": "2026-12-03T21:17:34.332Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-03T21:14:50.201Z",
+ "writtenAt": "2026-12-03T21:17:38.878Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-03",
@@ -13,80 +13,79 @@
   "days": 6,
   "toLabel": "Tuesday Dec 8"
  },
- "overview": "A string of storms moves through the West this week. Snow is the story in the Wasatch, Cascades and central Rockies, with a larger, wetter system favoring the Coast Mountains and Pacific Northwest by Tuesday.",
+ "overview": "A closed low over the Four Corners brings snow to the central and southern Rockies this weekend, while a Pacific storm drives heavy snow across Utah and Idaho. Pacific Northwest and Coast Mountains storms arrive around Tuesday, and Quebec gets a Saturday and Monday snow pulse.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and snow alternate here through the week. Snow levels stay high, so the bulk of the snow waits for a larger system arriving Tuesday. Cypress Mountain has the biggest expected day, about 52 inches on Tuesday, with Whistler following with 39 inches that day.",
-   "basis": "1b9xivo"
+   "text": "Rain, not snow, dominates the Coast Mountains through Monday, with showers Sunday and Monday night. The payoff comes Tuesday, when a system brings snow and rain at Cypress Mountain and Whistler. Cypress Mountain is forecast to pick up 52\" that day. Whistler is expected to be close behind with 44\".",
+   "basis": "w7beca"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A dry break runs through Friday and Saturday before a weak system brings light showers Sunday into Monday. A more active system is expected Tuesday into early Wednesday, with another possible Thursday into Friday. Mt. Baker sees the most snow, about 40 inches on Tuesday, mostly as snow.",
-   "basis": "ngf47j"
+   "text": "Conditions dry out Friday and Saturday under high pressure. Light showers return Sunday into Monday, then a more active storm pattern sets up Tuesday. Mt. Baker is expected to get 47\" Tuesday, and Stevens Pass and Crystal Mountain are also in line for snow. The forecasters say the track is still uncertain.",
+   "basis": "1day3sw"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A winter storm arrives Thursday night and brings the heaviest mountain snow Friday, with lighter, steadier snow Saturday as the snow level drops to the valley floors. Snowbasin has the biggest expected day, 15 inches on Friday. Winter Weather Advisories run from Thursday night to Sunday.",
-   "basis": "ezsbdo"
+   "text": "A winter storm arrives Thursday night and runs through Friday, with the heaviest mountain snow Friday. Snowbasin is forecast to get 14\" Friday, and Brighton 15\" Friday. Winter Weather Advisories are in effect from Thursday night through Sunday. Snow spreads to the valleys Saturday.",
+   "basis": "1cbbd15"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec gets a split week. A few showers ease Thursday night, then snow returns Saturday and Sunday night before a rain-and-snow mix Monday. Mont-Sainte-Anne expects about 19 inches on Monday, with Le Massif close behind at 17.",
-   "basis": "19m6h9b"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Snow falls Thursday and clears by Friday afternoon. Dry, breezy weather then holds into early next week. Sugar Bowl had 12 inches Thursday, under a Winter Weather Advisory through Friday.",
-   "basis": "1wpsjd7"
+   "text": "Mont-Sainte-Anne is forecast for about 25\", 19\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Dry weather at first gives way to a colder system Friday night into Saturday, with snow squalls possible at a Friday evening frontal passage. Heavier snow follows Saturday into Sunday as an upper low moves over Colorado. Breckenridge expects about 5 inches Thursday, then more on Saturday and Sunday.",
-   "basis": "16gi6p3"
+   "text": "A closed low moves across Colorado, bringing mountain snow Friday evening and a stronger push Saturday into Sunday. Breckenridge is forecast for 9\" Saturday, and Arapahoe Basin for 7\". Strong winds on Friday night raise the risk of snow squalls, and cold air settles in behind the system.",
+   "basis": "1jyfad0"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mostly mild, showery weather runs through the weekend. Colder, snowier weather arrives Tuesday as a system moves in. RED Mountain and Revelstoke both expect around 10 inches Tuesday, with snow levels dropping.",
-   "basis": "m7vtjl"
+   "text": "Rain and snow alternate here before a cold system arrives Tuesday. Revelstoke is expected to get 12\" Tuesday, with snow arriving that night. Whitewater follows with 10\". Monday is mostly dry in between.",
+   "basis": "1fkj9nf"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Moderate mountain snow falls Thursday into early Friday, with a Winter Weather Advisory above 5000 feet until 4 AM Friday. Sugar Bowl and Kirkwood each get 12\" from that system. Dry, breezy weather follows from Friday afternoon into mid-next week.",
+   "basis": "2wwwi"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A widespread snow event runs from Friday through Saturday night as a low tracks along the Utah, Wyoming and Colorado border. Snow is most likely in central Wyoming. Jackson Hole has about 8 inches Friday, under a Winter Weather Advisory from Friday to Saturday. The coldest air of the season follows next week.",
-   "basis": "xte9st"
+   "text": "A system that tracks along the Utah-Wyoming-Colorado border brings widespread snow Friday through Sunday. Jackson Hole is forecast for 8\" Friday, and Grand Targhee for 4\" Saturday. Winter Weather Advisories are posted for parts of Wyoming. Forecasters say the amounts are uncertain, and the coldest air of the season follows next week.",
+   "basis": "f87j9h"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Snow shifts to the mountains as a colder, wetter system arrives Saturday and lingers through Sunday. Wolf Creek is the one to watch, with the National Weather Service raising its outlook to 12 to 21 inches from Friday through Saturday.",
-   "basis": "1jt0lp"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Rain and snow mix Thursday before a drier, cool stretch. Showery, cool weather returns to the region Tuesday. Big White expects about 4 inches Tuesday.",
-   "basis": "1nnjgtw"
+   "text": "A colder, wetter system arrives Saturday and brings snow through Sunday. Wolf Creek is forecast for 10\" Saturday, and the NWS is calling for more, 12 to 21 inches Friday through Saturday. Taos gets lighter amounts, about 2\" Saturday. Cool, unsettled weather is expected into next week.",
+   "basis": "12r46z4"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Light snow mixed with rain Thursday gives way to clearing skies overnight. Marmot Basin and Sunshine Village see the bulk of the snow Tuesday, with Marmot near 8 inches and Sunshine near 2 inches.",
-   "basis": "sa99hj"
+   "text": "Light snow mixed with rain falls Thursday and Thursday night. The next real push arrives Tuesday, with Marmot Basin forecast for 8\" and Lake Louise for 3\". Wind chills drop below minus 10 Thursday night.",
+   "basis": "1oyg50g"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Rain falls Thursday before the snow level climbs and drops. Quieter weather holds through Monday. Big White and Sun Peaks each get a few inches Tuesday, with Big White at 4\". Flurries are possible Tuesday night.",
+   "basis": "1nnjgtw"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T20:17:40.687Z"
+   "issuedAt": "2026-12-03T21:17:34.332Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,16 +100,16 @@
    "issuedAt": "2026-12-03T20:57:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-03T19:46:00+00:00"
-  },
-  {
    "name": "NWS BOU Area Forecast Discussion",
    "issuedAt": "2026-12-03T20:29:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-03T20:11:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-03T19:46:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -130,7 +129,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T21:14:50.201Z"
+   "issuedAt": "2026-12-03T21:17:38.878Z"
   }
  ],
  "api": {
