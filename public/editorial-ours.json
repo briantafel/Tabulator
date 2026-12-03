@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-03T06:14:43.042Z",
+ "generatedAt": "2026-12-03T06:21:08.948Z",
  "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T05:18:29.442Z",
+ "blendGeneratedAt": "2026-12-03T06:21:03.747Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-03T06:14:43.042Z",
+ "writtenAt": "2026-12-03T06:21:08.948Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-03",
@@ -13,55 +13,55 @@
   "days": 5,
   "toLabel": "Monday Dec 7"
  },
- "overview": "A storm arrives in the Great Basin Thursday night and lingers through Sunday, bringing valley rain turning to snow and heavy mountain snow in Utah. The Rockies get a band of wet snow Thursday, then a colder system Friday into Sunday.",
+ "overview": "A storm moves into the Great Basin Thursday night and lingers through Sunday, with the Wasatch seeing the biggest mountain totals. Colorado gets a mix of rain and snow Thursday, then a colder system Friday into Sunday.",
  "regions": [
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A storm moves into the Great Basin Thursday night and stays through Sunday morning. Snow levels rise to the valley floors by Friday night as cooler air arrives, and northwest flow favors northwest-facing slopes after the early southwest flow. The forecasters call the mountain snow significant. Snowbasin leads with 28 inches total, 17 of them on Friday. A Winter Storm Watch covers Thursday night through Sunday.",
-   "basis": "ooyw35"
+   "text": "A significant winter storm moves into the Great Basin Thursday night and persists through Sunday morning. Valley rain turns to snow Friday as cooler air arrives, and the Wasatch gets a northwest wind that favors north-facing slopes. Snowbasin leads with 26\" for the window, 15\" of it Friday. A Winter Storm Watch runs from Thursday night through Sunday.",
+   "basis": "j1o9y6"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Wet snow and rain hit the Front Range Thursday morning, mainly east of I-25, with slushy roads expected on the Denver commute. Behind that, a colder system brings widespread snow Friday through Sunday, with the forecasters unsure how much falls. Breckenridge leads the central Rockies with 12 inches, and Arapahoe Basin and Aspen Highlands have 12 and 11. Winter Weather Advisories cover Thursday.",
-   "basis": "1ymvy0t"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Showers end Thursday, then a cold system brings rain, mountain snow above about 5,500 feet, and breezy south winds Thursday into Friday. Snow levels drop to around 4,500 feet on Friday, though the snow is expected to be light there. Sugar Bowl leads with 12 inches, mostly on Thursday. Dry weather follows for the weekend and early next week, with gusty north to east winds Sunday night into Monday.",
-   "basis": "1cvockx"
+   "text": "Thursday brings a mix of rain and snow east of I-25, with slushy roads on the Denver commute. Breckenridge and Arapahoe Basin get the most from this system, with Breckenridge at 16\" for the window. The main event follows Friday into Sunday as a colder system arrives, with snow building Saturday. Forecasters are confident on timing but less sure of totals.",
+   "basis": "10rye1j"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the coast on Thursday, with the mountain snow lighter. Whistler has 5 inches total. Cypress Mountain gets 15, mostly 10 on Thursday. Rain returns to the area Saturday night into Monday, with mountain snow in between.",
-   "basis": "l6qyj"
+   "text": "Rain dominates early in the week. Cypress Mountain sees 9\" Thursday, but the rain turns the snow to slush, and the rest of the stretch is mostly periods of rain, with snow forecast for Whistler on Sunday. Whistler totals 6\" for the window.",
+   "basis": "cso624"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Unsettled weather arrives Thursday and Friday with rain in the valleys and mountain snow above about 5,500 feet, along with breezy south winds. Sugar Bowl leads with 12\" for the window, 10\" of it Thursday. Dry, breezy weather follows for the weekend, with gusty north-to-east winds developing Sunday night into Monday.",
+   "basis": "15yfxv4"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec ski areas see a few showers Thursday, then snow Friday night into Saturday and again Monday. Le Massif leads with 9 inches, with 4 on Sunday and 4 on Monday. Winds and wind chill are strong Thursday, with northwest winds gusting to 40 km/h overnight.",
+   "text": "Quebec sees showers Thursday, then snow Friday night through Monday. Le Massif leads with 9\" for the window, spread across Sunday and Monday. Winds are strong, with gusts to 40 km/h Thursday, and wind chills drop into the single digits below zero early in the week.",
    "basis": "19d35c3"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow shower activity is easing across western Wyoming and the valleys are clearing. A widespread snow event is then expected Friday into the weekend, with the forecasters unsure of exact amounts. Cold temperatures likely follow Sunday into early next week. Grand Targhee leads with 9 inches, and Jackson Hole has 9. Big Sky adds 7 Friday and Saturday. The Montana forecasters expect mainly light snow Friday into Friday night, with the Idaho border most affected.",
-   "basis": "5fc27t"
+   "text": "Snow is clearing out of western Wyoming, then a widespread snow event arrives Friday and runs into the weekend. Jackson Hole leads with 9\" for the window, mostly from snow showers Friday. Forecasters expect totals to trend upward, and bitter cold is likely behind the system for Sunday into early next week.",
+   "basis": "zx96ai"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A winter storm brings high winds and snow to the Pikes Peak region Thursday morning, with northern El Paso County hit hardest. Wolf Creek leads with 10 inches, and the forecasters say another storm this weekend may track farther north. Winter Weather Advisories cover Wolf Creek through Thursday, and the NWS sees higher totals there Friday through Saturday, 8 to 16 inches. Taos sees 4 inches, with a possible 3 to 9 Thursday through Saturday night.",
-   "basis": "5e5hlt"
+   "text": "Snow and strong wind hit the Pikes Peak region Thursday morning, with the Palmer Divide hardest hit. Wolf Creek leads the southern Rockies with 11\" for the window, mostly Saturday. A stronger weekend storm brings snow to the high plains and the mountains, and forecasters warn of winter storm conditions across southeast and south-central Colorado Saturday and Sunday. Taos sees 5\".",
+   "basis": "z7fh67"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Rain showers arrive Thursday and Friday in the lowlands, with light to moderate mountain snow. Mt. Bachelor has 8 inches total, and the NWS sees higher totals there Thursday night, 5 to 12 inches. Stevens Pass and Mt. Baker each have 5. Dry, cool weather returns this weekend before another system brings a cooler, wetter pattern mid to late next week.",
-   "basis": "9n9h1a"
+   "text": "Light rain and mountain snow arrive Thursday, with snow levels around 2,500 to 3,000 feet in the passes. Mt. Baker leads with 7\" for the window, mostly Thursday. The weekend turns drier as high pressure builds, with a few sprinkles over higher ground Friday. Cooler, wetter weather is possible by mid to late next week.",
+   "basis": "yfr4gm"
   }
  ],
  "ahead": {
@@ -132,7 +132,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T05:18:29.442Z"
+   "issuedAt": "2026-12-03T06:21:03.747Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -171,16 +171,16 @@
    "issuedAt": "2026-12-03T05:51:00+00:00"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:30:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-03T05:38:00+00:00"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-03T05:30:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T06:14:43.042Z"
+   "issuedAt": "2026-12-03T06:21:08.948Z"
   }
  ],
  "api": {
