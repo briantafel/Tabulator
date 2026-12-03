@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-03T03:17:38.800Z",
+ "generatedAt": "2026-12-03T04:17:33.884Z",
  "forecastGeneratedAt": "2026-12-02T21:07:47.326Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T03:17:35.626Z",
+ "blendGeneratedAt": "2026-12-03T04:17:31.542Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -14,39 +14,39 @@
  "overview": null,
  "regions": [
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 28\", 22\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
-  },
-  {
    "key": "the Wasatch",
    "title": "Wasatch",
    "text": "Snowbasin is forecast for about 28\", 17\" of it Friday. Powder Mountain and Brighton follow."
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Arapahoe Basin is forecast for about 12\". Breckenridge and Vail follow. Winter Weather Advisory at Arapahoe Basin from Wednesday night to Thursday."
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Mont-Sainte-Anne is forecast for about 28\", 22\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Mont-Sainte-Anne Monday."
   },
   {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 16\", 11\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Arapahoe Basin is forecast for about 12\". Breckenridge and Aspen Highlands follow. Winter Weather Advisory at Arapahoe Basin from Wednesday night to Thursday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 11\", 10\" of it Thursday. Sugar Bowl and Palisades follow."
+   "text": "Sugar Bowl is forecast for about 12\", 11\" of it Thursday. Kirkwood and Palisades follow."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 15\", 10\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Jackson Hole is forecast for about 9\", 6\" of it Friday. Grand Targhee and Big Sky follow."
+   "text": "Grand Targhee is forecast for about 9\", 6\" of it Saturday. Jackson Hole and Big Sky follow."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 10\", 6\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
+   "text": "Wolf Creek is forecast for about 10\", 7\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday to Thursday."
   },
   {
    "key": "the Cascades",
@@ -58,7 +58,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T03:17:35.626Z"
+   "issuedAt": "2026-12-03T04:17:31.542Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -66,12 +66,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T03:17:38.800Z"
+   "issuedAt": "2026-12-03T04:17:33.884Z"
   }
  ],
  "api": {
   "day": "2026-12-03",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
