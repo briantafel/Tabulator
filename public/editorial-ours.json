@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-03T07:21:04.917Z",
+ "generatedAt": "2026-12-03T08:21:20.746Z",
  "forecastGeneratedAt": "2026-12-03T06:07:47.145Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-03T07:21:01.602Z",
+ "blendGeneratedAt": "2026-12-03T08:21:16.158Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-03T06:21:08.948Z",
+ "writtenAt": "2026-12-03T08:21:20.746Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-03",
@@ -13,100 +13,44 @@
   "days": 5,
   "toLabel": "Monday Dec 7"
  },
- "overview": "A storm moves into the Great Basin Thursday night and lingers through Sunday, with the Wasatch seeing the biggest mountain totals. Colorado gets a mix of rain and snow Thursday, then a colder system Friday into Sunday.",
+ "overview": "A storm sweeps through the West on Thursday and Friday, then a larger system brings snow to the Wasatch and central and southern Rockies from Friday into Sunday. Quebec gets a run of snow from Friday through Monday. Tahoe stays dry from the weekend into early next week.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Sugar Bowl is forecast for about 12\", 11\" of it Thursday. Kirkwood and Palisades follow."
+   "text": "Showers and a cold system arrive Thursday and clear by Friday, bringing mountain snow above about 5,500 feet and breezy south winds. Snow levels drop to around 4,500 feet on Friday, though forecasters expect little impact below the mountains. Sugar Bowl and Palisades each look for about 11 inches, with Kirkwood close behind. Dry weather follows through the weekend into early next week, with gusty north to east winds Sunday night into Monday.",
+   "basis": "3n888b"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbasin is forecast for about 11\", 6\" of it Friday. Alta and Solitude follow. The NWS is calling for more at Snowbasin: 9 to 19 inches Thursday night through Saturday. Winter Storm Watch at Snowbasin from Thursday night to Sunday."
+   "text": "A winter storm arrives Thursday night and lingers through Sunday morning, with snow reaching most valley floors by Saturday. The Winter Storm Watch runs from Thursday night to Sunday. Alta has the most at about 10 inches, and the NWS is calling for 22 to 39 inches over Thursday night through Saturday night. Snowbasin could see 9 to 19 inches over Thursday night through Saturday.",
+   "basis": "10fdwod"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec sees showers Thursday, then snow Friday night through Monday. Le Massif leads with 9\" for the window, spread across Sunday and Monday. Winds are strong, with gusts to 40 km/h Thursday, and wind chills drop into the single digits below zero early in the week.",
+   "text": "Quebec gets a steady run of snow starting Friday night. Le Massif and Mont-Sainte-Anne each look for about 9 inches through Monday, with the heaviest snow on Sunday. Monday brings a mix of snow and rain at Mont-Sainte-Anne. Tremblant is lighter at about 5 inches.",
    "basis": "19d35c3"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Vail is forecast for about 9\", 8\" of it Saturday. Aspen Highlands and Arapahoe Basin follow. Winter Weather Advisory at Vail from Wednesday night to Thursday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Light rain and mountain snow arrive Thursday, with snow levels around 2,500 to 3,000 feet in the passes. Mt. Baker leads with 7\" for the window, mostly Thursday. The weekend turns drier as high pressure builds, with a few sprinkles over higher ground Friday. Cooler, wetter weather is possible by mid to late next week.",
-   "basis": "yfr4gm"
+   "text": "A quick storm brings snow to the mountains Wednesday night into Thursday morning, then a colder, wetter system moves in Friday into Saturday. Forecasters are confident on timing but unsure how much snow falls. Vail, Aspen Highlands and Arapahoe Basin look for 6 to 8 inches on Saturday. Vail's total is 9 inches. A Winter Weather Advisory is in effect Wednesday night into Thursday.",
+   "basis": "91fsm1"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 8\", 5\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 8 to 16 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Wednesday night to Thursday."
+   "text": "Snow on Thursday gives way to a colder system Friday into Saturday that brings snow across most of the region through Sunday. Wolf Creek could see 8 to 16 inches from Friday through Saturday, per the NWS, and its total is 8 inches. Taos gets less, at about 3 inches. Winds gust to 45 mph at Wolf Creek on Friday night.",
+   "basis": "18kqxss"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a more active pattern could bring an atmospheric river into the Pacific Northwest around Tuesday Dec 8, with heavy mountain snow and strong winds, though timing and track remain uncertain.",
-  "sources": [
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-02T19:26:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:54:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:56:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-03T06:42:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:38:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:30:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-12-03T07:00:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
-   },
-   {
-    "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-03T05:51:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-03T07:17:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-02T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-03T07:21:01.602Z"
+   "issuedAt": "2026-12-03T08:21:16.158Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -129,14 +73,6 @@
    "issuedAt": "2026-12-03T06:42:00+00:00"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:38:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-03T05:30:00+00:00"
-  },
-  {
    "name": "NWS PUB Area Forecast Discussion",
    "issuedAt": "2026-12-03T07:00:00+00:00"
   },
@@ -146,12 +82,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-03T07:21:04.917Z"
+   "issuedAt": "2026-12-03T08:21:20.746Z"
   }
  ],
  "api": {
   "day": "2026-12-03",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
