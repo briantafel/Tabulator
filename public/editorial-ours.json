@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-04T21:14:36.963Z",
+ "generatedAt": "2026-12-04T21:17:56.871Z",
  "forecastGeneratedAt": "2026-12-04T21:07:50.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T20:18:48.000Z",
+ "blendGeneratedAt": "2026-12-04T21:17:53.711Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-04T21:14:36.963Z",
+ "writtenAt": "2026-12-04T21:17:56.871Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-04",
@@ -13,74 +13,74 @@
   "days": 6,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": "A series of systems rolls in from the Pacific through the week. The Cascades and Coast Mountains get the most active stretch from Tuesday into late week, while the Rockies get a mix of cold fronts and upslope snow, with a stronger Utah storm arriving Friday.",
+ "overview": "A series of Pacific systems runs through the week. The Cascades and Coast Mountains see the stronger storms from Tuesday into Thursday, with snow levels dropping mid-week. The Wasatch and southern Rockies get a weekend storm, then a cold and mostly dry spell early next week.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and drizzle dominate through the weekend. Snow comes in with a cooler push on Monday and Tuesday. Cypress Mountain has the biggest total, 74\", with its biggest day Wednesday. Whistler gets its snow mostly late Monday and Tuesday, when rain mixes in at lower elevations.",
+   "text": "Rain and drizzle dominate the weekend. Snow builds Monday night as a stronger system arrives, and Cypress Mountain sees its biggest day, 34\", on Wednesday. Whistler gets its heaviest snow Tuesday, with rain mixed in at the lower elevations.",
    "basis": "jxyb50"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mostly dry Friday and Saturday, with light precipitation Sunday night. A series of stronger systems Tuesday through late week brings heavy rain at lower levels, heavy mountain snow and gusty winds. Mt. Baker leads at 61\", with its biggest day Wednesday, when snow is expected to fall all day.",
+   "text": "Mostly dry through Saturday, then light snow and rain Sunday night. A series of stronger systems follows from Tuesday through late week, with heavy mountain snow and gusty winds. Mt. Baker leads with 61\" for the week, with its biggest day on Wednesday.",
    "basis": "lvb0kx"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A winter storm moves through Friday into Saturday. Heaviest mountain snow falls Friday, with the snow level dropping toward valley floors late Friday night. Brighton and Solitude could each see about 14\" on Friday. Winter Weather Advisories run from Friday through Sunday.",
-   "basis": "m0tuk5"
+   "text": "A winter storm moves through Utah Friday into Saturday, with the heaviest mountain snow Friday. Brighton leads with 26\" over the storm. Winter Weather Advisories cover the mountains through Sunday. Snow levels fall to valley floors by early Saturday.",
+   "basis": "1fn89h"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow builds from Monday night and continues through Wednesday, with rain mixing in at times on Tuesday. Revelstoke leads with 27\" and its biggest day on Wednesday. Fernie picks up its snow mainly Tuesday and Wednesday.",
+   "text": "Snow is mostly confined to Monday night through Wednesday, with a mix of rain and snow on Tuesday. Revelstoke leads with 27\" for the week and its biggest day on Wednesday at 14\".",
    "basis": "po9mdg"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Snow changes to rain Saturday, then a cold rain returns Monday. Mont-Sainte-Anne is the top resort at 20\", with its biggest day Monday, when it may fall as rain during the day.",
-   "basis": "1sdevi6"
+   "text": "A mix of snow, rain and wind arrives Saturday and again Sunday night. Mont-Sainte-Anne is due 14\" on Monday, when rain is also expected. Temperatures turn cold again midweek.",
+   "basis": "4h457d"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow arrives Friday and Saturday with a brief lull, then a second round Saturday afternoon into Sunday morning, with strong winds. Winds ease Sunday, then a much colder air mass arrives for early next week. Jackson Hole has 10\" total, with 5\" expected Wednesday as snow returns.",
-   "basis": "14mj5y5"
+   "text": "Snow falls Friday and Saturday, with the heaviest totals over central and eastern Wyoming. The system winds down Sunday, followed by much colder air early next week. Jackson Hole has the most snow in the region, 10\" for the week, and Wyoming sees a light snow chance again Wednesday. Strong winds are expected on the Montana plains from Tuesday through Thursday.",
+   "basis": "lrv8md"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Mostly light snow and flurries through the week. Lake Louise leads with 10\", with its biggest day on Tuesday, when a chance of flurries is forecast.",
+   "text": "Light snow and flurries are the main story, with the most falling Tuesday. Lake Louise has the best totals, 10\" for the week. Cold wind chills are likely Friday night.",
    "basis": "1dz02hd"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A closed low and cold front bring snow Friday and Saturday, with snow squalls possible this afternoon and evening. Colder, drier air follows early next week. Vail is the top resort at 7\", and the NWS calls for more there, 4 to 11 inches Friday night through Saturday night.",
-   "basis": "2wmhvr"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly cloudy with a few showers and flurries from Monday into Wednesday. Snow totals stay light. Sun Peaks leads with 8\", with its biggest days on Tuesday and Wednesday.",
+   "text": "Light showers and flurries are the main story, with little accumulation. Sun Peaks leads with 8\" for the week, spread across several days.",
    "basis": "bgep4v"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A winter system arrives Friday afternoon and lasts through Sunday, with heavy snow over the mountains and blowing snow on the eastern plains. The heaviest snow falls in the San Juans and Pikes Peak region. Wolf Creek leads with 9\" and a winter weather advisory through Sunday. Taos gets snow showers Saturday.",
-   "basis": "136r05l"
+   "text": "Snow arrives Friday afternoon and continues through Sunday, with the heaviest snow in the San Juans. Wolf Creek leads with 10\" for the week, with 5\" on Saturday. Strong winds and blowing snow are likely at times, and Taos sees snow showers Saturday.",
+   "basis": "z8ohxt"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "A storm brings snow Friday into Saturday, with winter weather advisories in the eastern Uintas and southern San Juans through early Sunday. Crested Butte and Arapahoe Basin see the best snow, and Arapahoe Basin's totals may climb to 11\" from Friday night through Sunday. Colder, mostly dry weather follows early next week.",
+   "basis": "34outx"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T20:18:48.000Z"
+   "issuedAt": "2026-12-04T21:17:53.711Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,10 +103,6 @@
    "issuedAt": "2026-12-04T20:00:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-04T18:40:00+00:00"
-  },
-  {
    "name": "NWS PUB Area Forecast Discussion",
    "issuedAt": "2026-12-04T17:39:00+00:00"
   },
@@ -115,8 +111,16 @@
    "issuedAt": "2026-12-04T19:10:00+00:00"
   },
   {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-04T18:40:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-04T18:49:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T21:14:36.963Z"
+   "issuedAt": "2026-12-04T21:17:56.871Z"
   }
  ],
  "api": {
