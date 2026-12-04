@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T04:17:51.548Z",
+ "generatedAt": "2026-12-04T05:17:36.902Z",
  "forecastGeneratedAt": "2026-12-03T21:07:43.721Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T04:17:46.945Z",
+ "blendGeneratedAt": "2026-12-04T05:17:34.294Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T01:19:56.488Z",
@@ -28,15 +28,9 @@
    "basis": "134htvx"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 23\", 17\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
-  },
-  {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A winter storm moves through Friday and Saturday. Brighton has the top total at 23\", with 14\" on Friday. The heaviest snow comes Friday, then lighter snowfall develops Friday night into Saturday as snow levels fall to the valley floors. A Winter Weather Advisory runs from Thursday night to Sunday.",
-   "basis": "1x1ouid"
+   "text": "Brighton is forecast for about 22\", 13\" of it Friday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Thursday night to Sunday."
   },
   {
    "key": "the Kootenays",
@@ -51,10 +45,14 @@
    "basis": "1lke4v5"
   },
   {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Mont-Sainte-Anne is forecast for about 9\". Le Massif and Tremblant follow."
+  },
+  {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow starts Friday and continues through Sunday morning, with the heaviest snowfall Friday evening into Saturday. Jackson Hole has the top total at 8\". A Winter Weather Advisory is in effect at Jackson Hole from Friday to Saturday, and the National Weather Service expects more snow at Grand Targhee, 3 to 10 inches from Friday through Tuesday night.",
-   "basis": "y00hel"
+   "text": "Jackson Hole is forecast for about 8\", 6\" of it Friday. Sun Valley and Grand Targhee follow. Winter Weather Advisory at Jackson Hole from Friday to Saturday."
   },
   {
    "key": "the southern Rockies",
@@ -67,7 +65,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T04:17:46.945Z"
+   "issuedAt": "2026-12-04T05:17:34.294Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -99,7 +97,7 @@
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-03T23:36:00+00:00"
+   "issuedAt": "2026-12-04T05:10:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
@@ -107,7 +105,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T04:17:51.548Z"
+   "issuedAt": "2026-12-04T05:17:36.902Z"
   }
  ],
  "api": {
