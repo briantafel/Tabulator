@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T01:19:56.488Z",
+ "generatedAt": "2026-12-04T02:18:48.847Z",
  "forecastGeneratedAt": "2026-12-03T21:07:43.721Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T01:19:53.290Z",
+ "blendGeneratedAt": "2026-12-04T02:18:45.598Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T01:19:56.488Z",
@@ -28,16 +28,14 @@
    "basis": "1d7iikr"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A winter storm moves across Utah from Thursday night through Saturday. The heaviest mountain snow falls Friday, then snow levels drop to the valley floors Saturday. Snowbasin is the top pick at 24 inches over the two days, with Powder Mountain at 21. Winter weather advisories are in place through Sunday.",
-   "basis": "1gsvwmy"
-  },
-  {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec gets a split week of snow and rain. Le Massif and Mont-Sainte-Anne each see around 22 inches, with the biggest jump on Monday as a mix of snow and rain arrives. Tremblant is the third option at 20 inches for the week.",
-   "basis": "1k6ogh1"
+   "text": "Mont-Sainte-Anne is forecast for about 21\", 16\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 21\", 12\" of it Friday. Solitude and Snowbasin follow. Winter Weather Advisory at Brighton from Thursday night to Sunday."
   },
   {
    "key": "the Kootenays",
@@ -46,29 +44,26 @@
    "basis": "1ykux8x"
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A system moves in Friday and brings snow through Sunday morning, with the heaviest totals in the high mountains. Wind adds to the difficulty, and cold air arrives behind the system. Jackson Hole is the top pick at 9 inches over the storm, with Grand Targhee at 7. The NWS is calling for Winter Weather Advisories from Friday to Saturday. Next week turns very cold.",
-   "basis": "1ccoizp"
-  },
-  {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Rain and snow end on the plains Thursday. A colder system arrives Friday night and brings snow Saturday into Sunday, with the best chances in the mountains. Arapahoe Basin is the top pick at 8 inches, with the NWS calling for more, 6 to 16 inches from Friday night through Sunday. Breckenridge and Telluride follow close behind.",
-   "basis": "plzd40"
+   "text": "Telluride is forecast for about 9\", 5\" of it Saturday. Arapahoe Basin and Steamboat follow. The NWS is calling for more at Arapahoe Basin: 6 to 16 inches Friday night through Sunday."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Jackson Hole is forecast for about 8\", 7\" of it Friday. Sun Valley and Grand Targhee follow. Winter Weather Advisory at Jackson Hole from Friday to Saturday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A colder, wetter system brings snow Saturday through Sunday, with the heaviest snow along the Pikes Peak area and the Palmer Divide. Wolf Creek is the top pick at 13 inches. The NWS is calling for more, 12 to 20 inches from Friday through Saturday. Cooler than normal weather lasts into next week.",
-   "basis": "1o377ex"
+   "text": "Wolf Creek is forecast for about 9\", 5\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 12 to 20 inches Friday through Saturday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T01:19:53.290Z"
+   "issuedAt": "2026-12-04T02:18:45.598Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -83,20 +78,20 @@
    "issuedAt": "2026-12-04T01:14:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-03T21:59:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-03T23:56:00+00:00"
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-03T23:52:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
    "issuedAt": "2026-12-04T00:00:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-03T23:52:00+00:00"
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-03T21:59:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-03T23:56:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -108,7 +103,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T01:19:56.488Z"
+   "issuedAt": "2026-12-04T02:18:48.847Z"
   }
  ],
  "api": {
