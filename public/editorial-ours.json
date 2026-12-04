@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-04T06:14:48.085Z",
+ "generatedAt": "2026-12-04T06:17:35.858Z",
  "forecastGeneratedAt": "2026-12-04T06:07:51.171Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T05:17:34.294Z",
+ "blendGeneratedAt": "2026-12-04T06:17:32.593Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-04T06:14:48.085Z",
+ "writtenAt": "2026-12-04T06:17:35.858Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-04",
@@ -13,62 +13,62 @@
   "days": 5,
   "toLabel": "Tuesday Dec 8"
  },
- "overview": "A closed low brings snow to Utah and the Rockies Friday and Saturday, with a weaker system to the southern Rockies Saturday. Washington's mountains get a surge of Pacific storms Tuesday through Thursday, with heavy snow forecast there.",
+ "overview": "A storm moves through Utah and the central Rockies Friday and Saturday, with a second, colder system bringing snow to Colorado and Wyoming through Sunday. The Coast Mountains get a warm, wet system midweek. Snow over the Cascades is light until a stronger Pacific system arrives around midweek.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and drizzle dominate most of this week along the coast. Cypress Mountain sees snow only in a late burst, with its biggest day, 43 inches, on Tuesday as a shift in the weather brings snow to the higher slopes. Whistler sees a similar pattern, with its biggest day, 31 inches, also on Tuesday.",
-   "basis": "1olkc3j"
+   "text": "Rain dominates the first half of the week, with snow levels high. A warm, wet system arrives Tuesday and turns to snow at the mountains. Cypress Mountain has the bigger day, with about 44\" of snow forecast for Tuesday, and Whistler sees about 40\" that day, both coming in a mix of snow and rain.",
+   "basis": "w221jw"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light systems bring little snow through Monday. The pattern shifts Tuesday, when a series of Pacific storms is expected to bring heavy mountain snow. Mt. Baker's biggest day is Tuesday, with 37 inches, and Crystal Mountain, with 21 inches, sees snow in the same burst. Winds and rain are expected alongside it.",
-   "basis": "134htvx"
+   "text": "Light, scattered snow falls on the Cascades through early next week. Tuesday brings the heavier snow. Mt. Baker's forecast is strongest, with about 45\" of snow for Tuesday. Crystal Mountain sees about 26\" that day.",
+   "basis": "gmmaof"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A storm from the Pacific comes in Friday and moves across Utah through Saturday. The heaviest snow falls Friday into early Saturday, with snow levels dropping to the valley floors. Brighton's biggest day is Friday, with 13 inches. A Winter Weather Advisory covers the mountains through Sunday.",
-   "basis": "1x2fixn"
+   "text": "A low pressure system moving over Utah from the west brings snow to the Wasatch Friday and Saturday. Heaviest snow falls Friday before lighter snow continues into Saturday. Brighton leads with about 14\" on Friday, and Solitude follows with about 13\". A Winter Weather Advisory covers the area through Sunday.",
+   "basis": "10bcxxt"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow holds back until Tuesday, when a system brings snow to the BC Interior. Revelstoke sees its biggest day on Tuesday, with 10 inches, and RED Mountain and Whitewater also pick up snow then.",
-   "basis": "qbsik0"
+   "text": "Snow arrives in the BC Interior on Tuesday as a wet system moves through. Revelstoke has the heaviest total for the period, with about 13\" on Tuesday. Whitewater and RED Mountain also get around 10\" that day.",
+   "basis": "1qztxqn"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front moves through Friday, bringing snow squalls and gusty winds. Snow continues Saturday as a low moves over Utah. Arapahoe Basin's biggest day is Saturday, with 6 inches, and the National Weather Service is calling for more, 16 inches Friday night through Sunday. Cold, mostly dry weather follows early next week.",
+   "text": "A cold front brings a line of heavier precipitation and possible snow squalls across the region Friday afternoon and night. Heavier snow follows from Friday night into Saturday as the low moves in. Arapahoe Basin's forecast is raised to 6 to 16 inches from Friday night through Sunday.",
    "basis": "1lke4v5"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow spreads east across Wyoming Friday through Sunday, with the heaviest snow in the higher mountains. Jackson Hole's biggest day is Friday, with 6 inches, and a Winter Weather Advisory is in effect Friday and Saturday. Very cold air follows through the first half of next week.",
+   "text": "A storm brings snow to the region Friday and continues through Sunday morning, with periods of light to moderate snow and some gusty winds. Jackson Hole sees the most snow early, about 6\" on Friday, and a Winter Weather Advisory covers Friday through Saturday. Cold temperatures follow into early next week.",
    "basis": "17ei69r"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Snow is light in Quebec this week, with mixed snow and rain at times. Mont-Sainte-Anne's biggest day is Sunday, with 3 inches, and the snow is accompanied by wind chill.",
+   "text": "Snow falls at the Quebec resorts on Friday and Sunday, with rain mixing in on Saturday and Monday. Mont-Sainte-Anne and Le Massif each see about 3\" on Sunday. Cold wind chills are forecast Friday night.",
    "basis": "18ulj5v"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A colder, wetter system arrives Saturday and brings snow through Sunday, with the heaviest snow expected along the Pikes Peak region. Wolf Creek's biggest day is Saturday, with 5 inches, and the National Weather Service is calling for more, 12 to 20 inches Friday through Saturday. Winds are strong, with gusts near 50 mph Friday night.",
-   "basis": "1kz4920"
+   "text": "A colder, wetter system brings snow to most of the region Saturday through Sunday. Wolf Creek sees the most snow in the area, and the National Weather Service is calling for 12 to 20 inches from Friday through Saturday. Strong winds could create blowing snow at higher elevations.",
+   "basis": "1hjfn5l"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T05:17:34.294Z"
+   "issuedAt": "2026-12-04T06:17:32.593Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -108,7 +108,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T06:14:48.085Z"
+   "issuedAt": "2026-12-04T06:17:35.858Z"
   }
  ],
  "api": {
