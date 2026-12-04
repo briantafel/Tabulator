@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T10:20:23.852Z",
+ "generatedAt": "2026-12-04T11:17:39.405Z",
  "forecastGeneratedAt": "2026-12-04T06:07:51.171Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T10:20:19.154Z",
+ "blendGeneratedAt": "2026-12-04T11:17:36.114Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T08:19:10.085Z",
@@ -57,7 +57,7 @@
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-04T05:27:00+00:00",
+    "issuedAt": "2026-12-04T10:33:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
@@ -95,7 +95,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T10:20:19.154Z"
+   "issuedAt": "2026-12-04T11:17:36.114Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,7 +103,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:27:00+00:00"
+   "issuedAt": "2026-12-04T10:33:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -123,7 +123,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T10:20:23.852Z"
+   "issuedAt": "2026-12-04T11:17:39.405Z"
   }
  ],
  "api": {
