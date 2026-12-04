@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T03:19:28.991Z",
+ "generatedAt": "2026-12-04T04:17:51.548Z",
  "forecastGeneratedAt": "2026-12-03T21:07:43.721Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T03:19:24.154Z",
+ "blendGeneratedAt": "2026-12-04T04:17:46.945Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T01:19:56.488Z",
@@ -13,7 +13,7 @@
   "days": 5,
   "toLabel": "Tuesday Dec 8"
  },
- "overview": "A wet, cold stretch moves across the West this week. Snow arrives Friday and Saturday across Utah, Wyoming and Colorado, then a series of Pacific systems spreads through Washington and the Coast Mountains by Tuesday.",
+ "overview": "A wet, cold pattern of storms runs across the West and Northeast this week. Western Washington and the Coast Mountains get the heaviest snow late Tuesday, and the Rockies get a storm Friday through Sunday.",
  "regions": [
   {
    "key": "the Coast Mountains",
@@ -24,46 +24,50 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light showers keep the Cascades quiet through Monday. The main event is Tuesday, when snow and rain arrive from the Pacific and mountain snow builds quickly. Mt. Baker is the top pick at 37 inches for Tuesday, with Crystal Mountain close behind at 21. Forecasters expect a stronger, more impactful pattern later in the week.",
-   "basis": "1d7iikr"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Brighton is forecast for about 22\", 13\" of it Friday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Thursday night to Sunday."
+   "text": "Light showers and a few inches at the passes continue through Monday. A stronger system arrives Tuesday. Mt. Baker is the top resort with 37\" on Tuesday. Forecasters describe a more active pattern for western Washington later in the week, with heavy mountain snow possible.",
+   "basis": "134htvx"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 21\", 16\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
+   "text": "Mont-Sainte-Anne is forecast for about 23\", 17\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A winter storm moves through Friday and Saturday. Brighton has the top total at 23\", with 14\" on Friday. The heaviest snow comes Friday, then lighter snowfall develops Friday night into Saturday as snow levels fall to the valley floors. A Winter Weather Advisory runs from Thursday night to Sunday.",
+   "basis": "1x1ouid"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow holds off until Tuesday, when it becomes steady across the BC Interior. Revelstoke is the top pick at 10 inches that day, with RED Mountain and Whitewater each getting 8.",
-   "basis": "1ykux8x"
+   "text": "Snow builds Tuesday as a system moves in. Revelstoke has the largest total at 11\", and 10\" comes on Tuesday. Expect the snow to start after a mostly dry Sunday and Monday.",
+   "basis": "qbsik0"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 9\", 5\" of it Saturday. Arapahoe Basin and Steamboat follow. The NWS is calling for more at Arapahoe Basin: 6 to 16 inches Friday night through Sunday."
+   "text": "A cold system moves across the region Friday and Saturday, bringing snow to the high terrain and rain or snow in the valleys. Arapahoe Basin has the biggest day at 6\" on Saturday. The National Weather Service calls for more, 16 inches Friday night through Sunday at Arapahoe Basin, up from 6 inches.",
+   "basis": "1lke4v5"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Jackson Hole is forecast for about 9\", 7\" of it Friday. Sun Valley and Grand Targhee follow. Winter Weather Advisory at Jackson Hole from Friday to Saturday."
+   "text": "Snow starts Friday and continues through Sunday morning, with the heaviest snowfall Friday evening into Saturday. Jackson Hole has the top total at 8\". A Winter Weather Advisory is in effect at Jackson Hole from Friday to Saturday, and the National Weather Service expects more snow at Grand Targhee, 3 to 10 inches from Friday through Tuesday night.",
+   "basis": "y00hel"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 9\", 5\" of it Saturday. Taos follows. The NWS is calling for more at Wolf Creek: 12 to 20 inches Friday through Saturday."
+   "text": "A colder, wetter storm arrives Saturday and brings snow to most of the region through Sunday. Wolf Creek has the top total at 9\", with 5\" on Saturday. The National Weather Service calls for more at Wolf Creek, 12 to 20 inches Friday through Saturday. Cooler than normal weather lasts into next week.",
+   "basis": "1n4ydlq"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T03:19:24.154Z"
+   "issuedAt": "2026-12-04T04:17:46.945Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -91,7 +95,7 @@
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-03T23:56:00+00:00"
+   "issuedAt": "2026-12-04T04:09:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -103,12 +107,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T03:19:28.991Z"
+   "issuedAt": "2026-12-04T04:17:51.548Z"
   }
  ],
  "api": {
   "day": "2026-12-04",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoy 51001 near Hawaii popped Dec 3, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 14–20. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
