@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T18:17:51.892Z",
+ "generatedAt": "2026-12-04T19:18:13.383Z",
  "forecastGeneratedAt": "2026-12-04T06:07:51.171Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T18:17:49.521Z",
+ "blendGeneratedAt": "2026-12-04T19:18:09.824Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T08:19:10.085Z",
@@ -67,7 +67,7 @@
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-04T17:35:00+00:00",
+    "issuedAt": "2026-12-04T18:40:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
@@ -77,7 +77,7 @@
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-04T17:28:00+00:00",
+    "issuedAt": "2026-12-04T19:10:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
@@ -95,7 +95,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T18:17:49.521Z"
+   "issuedAt": "2026-12-04T19:18:09.824Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -111,7 +111,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-04T17:35:00+00:00"
+   "issuedAt": "2026-12-04T18:40:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -119,11 +119,11 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-04T17:28:00+00:00"
+   "issuedAt": "2026-12-04T19:10:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T18:17:51.892Z"
+   "issuedAt": "2026-12-04T19:18:13.383Z"
   }
  ],
  "api": {
