@@ -1,93 +1,89 @@
 {
- "generatedAt": "2026-12-04T06:14:40.618Z",
- "forecastGeneratedAt": "2026-12-04T06:07:51.171Z",
+ "generatedAt": "2026-12-04T21:14:30.086Z",
+ "forecastGeneratedAt": "2026-12-04T21:07:50.207Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-04T06:14:40.618Z",
+ "writtenAt": "2026-12-04T21:14:30.086Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-04",
-  "to": "2026-12-08",
-  "days": 5,
-  "toLabel": "Tuesday Dec 8"
+  "to": "2026-12-09",
+  "days": 6,
+  "toLabel": "Wednesday Dec 9"
  },
- "overview": "A string of systems is arriving from the Pacific. Utah and the central Rockies got snow Friday and Saturday, and the Cascades and Coast Mountains see lighter systems through Monday, with a stronger wave expected Tuesday onward.",
+ "overview": "A series of Pacific systems runs into the Northwest next week, with the heaviest snow and wind focused on the Cascades from Tuesday through Thursday. The northern Rockies get a snowy weekend, then a windy, colder stretch on the plains from Tuesday into Thursday.",
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain is the main story here, with snow mixed in at higher elevations. Whistler is forecast to see its biggest day on Tuesday, when periods of snow or rain are expected and the total reaches 17 inches. Cypress Mountain stays wetter, with rain on most days and about 13 inches total by Tuesday.",
-   "basis": "8elyc8"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light systems bring snow to the passes through Monday, then a stronger pattern is forecast for Tuesday. The NWS is calling for more, 24 to 41 inches Sunday through Tuesday night at Mt. Baker, where the top total is 18 inches. Crystal Mountain is also expected to see its biggest day on Tuesday, with snow likely before rain and snow mixing in.",
-   "basis": "1669it0"
+   "text": "A weak system brings light snow Sunday night and Monday, mainly to the higher terrain. The stronger part comes Tuesday through late week, with heavy mountain snow and gusty winds as two strong troughs pass. Mt. Baker leads the range, with a total of 30\" and 11\" possible Wednesday. The NWS is calling for more, 30 to 53 inches from Sunday night through Wednesday night.",
+   "basis": "1cpxfds"
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Mostly rain here, with snow mixing in at the top of the mountains. Whistler has the best total at 41\" and a big day of 24\" Wednesday. Cypress Mountain at lower elevation is largely rain through Tuesday.",
+   "basis": "1h6pfpb"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A winter storm passes through Friday and Saturday, with the heaviest mountain snow Friday before lighter snow continues Saturday. Powder Mountain leads at 11 inches total, and the NWS is calling for 8 to 17 inches over Friday through Saturday. A Winter Weather Advisory covers the area from Thursday night to Sunday.",
-   "basis": "ed6ck0"
+   "text": "A winter storm moves across Utah Friday into Saturday, with the heaviest mountain snow Friday and lighter snow Friday night into Saturday as snow levels drop to the valley floors. Powder Mountain has the best total at 15\", with 10\" on Friday. Winter Weather Advisories run from Friday to Sunday.",
+   "basis": "kojwih"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A colder storm system arrives Friday and Saturday, with mountain snow and rain or snow in the valleys. A strong cold front may bring snow squalls Friday afternoon and night. Telluride leads at 9 inches total, with its biggest day Friday, and winds gusting to 30 mph.",
-   "basis": "1bc4nwm"
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow arrives Monday night and continues through midweek as systems move across the BC Interior. Revelstoke is the strongest of the group with 10\" in total, with a peak of 5\" on Tuesday. Whitewater and Kicking Horse follow with snow Tuesday and Wednesday.",
+   "basis": "1nidr2z"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Quebec's resorts see snow on and off through the weekend, with Mont-Sainte-Anne leading at 7 inches total. Rain mixes in Monday. Wind chill is expected to drop well below freezing Friday night, so dress for it.",
-   "basis": "18ulj5v"
+   "text": "Snow and rain Friday through Sunday at Quebec's Mont-Sainte-Anne and Le Massif, with a dry spell and cold air Monday through Wednesday. Mont-Sainte-Anne leads with 7\", including 4\" on Sunday. Rain arrives Monday.",
+   "basis": "1vempxe"
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A colder, wetter system arrives Saturday and brings snow to most of the region through Sunday. Wolf Creek leads at 7 inches total, and the NWS is calling for 12 to 20 inches Friday through Saturday. A Winter Weather Advisory is in effect from Friday to Sunday, with gusts to 50 mph Friday night.",
-   "basis": "1cbv83h"
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Snow falls Friday into Sunday, with two rounds in the Wyoming mountains and gusty winds on Saturday afternoon into Sunday. Jackson Hole has the best total at 6\", and Grand Targhee has 6\" as well. The NWS is calling for more, 4 to 11 inches at Jackson Hole from Friday through Wednesday night. Dry Sunday and Monday, then a windy stretch over the Montana plains from Tuesday through Thursday, with very cold temperatures early next week.",
+   "basis": "ffubgg"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-04T06:07:51.171Z"
+   "issuedAt": "2026-12-04T21:07:50.207Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-04T06:14:40.317Z"
+   "issuedAt": "2026-12-04T21:14:29.775Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:27:00+00:00"
+   "issuedAt": "2026-12-04T16:49:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:49:00+00:00"
+   "issuedAt": "2026-12-04T18:11:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-04T06:01:00+00:00"
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-04T20:22:00+00:00"
   },
   {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:10:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:50:00+00:00"
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-04T20:00:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T06:14:40.618Z"
+   "issuedAt": "2026-12-04T21:14:30.086Z"
   }
  ],
  "api": {
   "day": "2026-12-04",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoy 51001 near Hawaii popped Dec 3, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 14–20. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
