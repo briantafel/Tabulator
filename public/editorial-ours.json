@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T06:17:35.858Z",
+ "generatedAt": "2026-12-04T07:19:02.953Z",
  "forecastGeneratedAt": "2026-12-04T06:07:51.171Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T06:17:32.593Z",
+ "blendGeneratedAt": "2026-12-04T07:18:58.992Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T06:17:35.858Z",
@@ -13,14 +13,8 @@
   "days": 5,
   "toLabel": "Tuesday Dec 8"
  },
- "overview": "A storm moves through Utah and the central Rockies Friday and Saturday, with a second, colder system bringing snow to Colorado and Wyoming through Sunday. The Coast Mountains get a warm, wet system midweek. Snow over the Cascades is light until a stronger Pacific system arrives around midweek.",
+ "overview": null,
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain dominates the first half of the week, with snow levels high. A warm, wet system arrives Tuesday and turns to snow at the mountains. Cypress Mountain has the bigger day, with about 44\" of snow forecast for Tuesday, and Whistler sees about 40\" that day, both coming in a mix of snow and rain.",
-   "basis": "w221jw"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
@@ -28,28 +22,19 @@
    "basis": "gmmaof"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A low pressure system moving over Utah from the west brings snow to the Wasatch Friday and Saturday. Heaviest snow falls Friday before lighter snow continues into Saturday. Brighton leads with about 14\" on Friday, and Solitude follows with about 13\". A Winter Weather Advisory covers the area through Sunday.",
-   "basis": "10bcxxt"
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 17\", 15\" of it Tuesday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Tuesday and Tuesday night."
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow arrives in the BC Interior on Tuesday as a wet system moves through. Revelstoke has the heaviest total for the period, with about 13\" on Tuesday. Whitewater and RED Mountain also get around 10\" that day.",
-   "basis": "1qztxqn"
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Powder Mountain is forecast for about 11\", 8\" of it Friday. Snowbasin and Brighton follow. The NWS is calling for more at Powder Mountain: 8 to 17 inches Friday through Saturday. Winter Weather Advisory at Powder Mountain from Thursday night to Sunday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings a line of heavier precipitation and possible snow squalls across the region Friday afternoon and night. Heavier snow follows from Friday night into Saturday as the low moves in. Arapahoe Basin's forecast is raised to 6 to 16 inches from Friday night through Sunday.",
-   "basis": "1lke4v5"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A storm brings snow to the region Friday and continues through Sunday morning, with periods of light to moderate snow and some gusty winds. Jackson Hole sees the most snow early, about 6\" on Friday, and a Winter Weather Advisory covers Friday through Saturday. Cold temperatures follow into early next week.",
-   "basis": "17ei69r"
+   "text": "Telluride is forecast for about 9\", 7\" of it Friday. Crested Butte and Vail follow."
   },
   {
    "key": "the Northeast",
@@ -60,15 +45,14 @@
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A colder, wetter system brings snow to most of the region Saturday through Sunday. Wolf Creek sees the most snow in the area, and the National Weather Service is calling for 12 to 20 inches from Friday through Saturday. Strong winds could create blowing snow at higher elevations.",
-   "basis": "1hjfn5l"
+   "text": "Wolf Creek is forecast for about 7\", 4\" of it Friday. Taos follows. The NWS is calling for more at Wolf Creek: 12 to 20 inches Friday through Saturday. Winter Weather Advisory at Wolf Creek from Friday to Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T06:17:32.593Z"
+   "issuedAt": "2026-12-04T07:18:58.992Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -87,20 +71,8 @@
    "issuedAt": "2026-12-04T06:01:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-04T00:00:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:18:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-04T04:09:00+00:00"
-  },
-  {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-04T05:10:00+00:00"
+   "issuedAt": "2026-12-04T06:38:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
@@ -108,7 +80,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T06:17:35.858Z"
+   "issuedAt": "2026-12-04T07:19:02.953Z"
   }
  ],
  "api": {
