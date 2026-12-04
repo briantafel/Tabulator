@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-04T02:18:48.847Z",
+ "generatedAt": "2026-12-04T03:19:28.991Z",
  "forecastGeneratedAt": "2026-12-03T21:07:43.721Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-04T02:18:45.598Z",
+ "blendGeneratedAt": "2026-12-04T03:19:24.154Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-04T01:19:56.488Z",
@@ -28,14 +28,14 @@
    "basis": "1d7iikr"
   },
   {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 22\", 13\" of it Friday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Thursday night to Sunday."
+  },
+  {
    "key": "the Northeast",
    "title": "Northeast",
    "text": "Mont-Sainte-Anne is forecast for about 21\", 16\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Brighton is forecast for about 21\", 12\" of it Friday. Solitude and Snowbasin follow. Winter Weather Advisory at Brighton from Thursday night to Sunday."
   },
   {
    "key": "the Kootenays",
@@ -51,7 +51,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Jackson Hole is forecast for about 8\", 7\" of it Friday. Sun Valley and Grand Targhee follow. Winter Weather Advisory at Jackson Hole from Friday to Saturday."
+   "text": "Jackson Hole is forecast for about 9\", 7\" of it Friday. Sun Valley and Grand Targhee follow. Winter Weather Advisory at Jackson Hole from Friday to Saturday."
   },
   {
    "key": "the southern Rockies",
@@ -63,7 +63,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-04T02:18:45.598Z"
+   "issuedAt": "2026-12-04T03:19:24.154Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,7 +103,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-04T02:18:48.847Z"
+   "issuedAt": "2026-12-04T03:19:28.991Z"
   }
  ],
  "api": {
