@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-05T06:17:50.494Z",
+ "generatedAt": "2026-12-05T07:18:58.603Z",
  "forecastGeneratedAt": "2026-12-05T06:07:43.876Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T06:17:45.509Z",
+ "blendGeneratedAt": "2026-12-05T07:18:54.008Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-05T06:17:50.494Z",
@@ -13,14 +13,8 @@
   "days": 5,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": "A run of Pacific systems is due to move in from late Monday through midweek, bringing heavy rain to lowlands and snow to the mountains of the Pacific Northwest. Snow reaches the BC Interior and the northern Rockies from Tuesday, and the southern Rockies face a separate storm this weekend.",
+ "overview": null,
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Coastal rain dominates this week. Forecasters at Environment Canada expect rain at Cypress and Whistler through much of the week, with snow mixing in at Whistler Monday and again Wednesday. Cypress is due the bigger payoff, with 73\" over five days, and its peak of 40\" lands on Wednesday. Rain keeps the lower slopes soggy, so the upper mountain is where the snow will be.",
-   "basis": "vx75x9"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
@@ -28,39 +22,26 @@
    "basis": "12aas7b"
   },
   {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 36\", 22\" of it Wednesday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
+  },
+  {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 29\", 17\" of it Tuesday. Whitewater and RED Mountain follow. Environment Canada has rain mixed in at Revelstoke Tuesday."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow here is light and comes mostly as flurries and rain showers, with forecasters mentioning sun breaks at times. Big White is the strongest, with 9\" over the period and a peak of 5\" on Tuesday. The other hills see only a few inches at most.",
-   "basis": "1j9yj6k"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "The storm that hit Friday night pushes out by Saturday night, with the Winter Weather Advisory running through Sunday for some areas. Snowbird and Powder Mountain each get about 7\" on Saturday. After that, Salt Lake forecasters expect only a light snow chance around Monday night, and the next substantial storm holds off until at least the end of next week.",
-   "basis": "wfnrzw"
+   "text": "Revelstoke is forecast for about 13\". Whitewater and Kicking Horse follow. Environment Canada has rain mixed in at Revelstoke Tuesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 8\", 4\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday night to Saturday."
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Snow falls on the high terrain Friday night into Saturday, with Wolf Creek and Taos each seeing around 5\" to 6\" Saturday. A bigger storm follows this weekend, with forecasters at Pueblo warning of wind-driven snow along the Palmer Divide and Teller County Saturday night into Sunday. Confidence on exact totals is still low, and a Winter Storm Watch remains in effect for parts of the area.",
-   "basis": "1dlbl2c"
+   "text": "Grand Targhee is forecast for about 6\", 3\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday night to Saturday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T06:17:45.509Z"
+   "issuedAt": "2026-12-05T07:18:54.008Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -71,10 +52,6 @@
    "issuedAt": "2026-12-05T05:44:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-05T06:04:00+00:00"
-  },
-  {
    "name": "NWS RIW Area Forecast Discussion",
    "issuedAt": "2026-12-05T04:45:00+00:00"
   },
@@ -83,16 +60,8 @@
    "issuedAt": "2026-12-05T05:55:00+00:00"
   },
   {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-05T05:17:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-05T05:55:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T06:17:50.494Z"
+   "issuedAt": "2026-12-05T07:18:58.603Z"
   }
  ],
  "api": {
