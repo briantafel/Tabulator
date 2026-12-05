@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-05T00:17:44.376Z",
+ "generatedAt": "2026-12-05T01:17:51.886Z",
  "forecastGeneratedAt": "2026-12-04T21:07:50.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T00:17:41.166Z",
+ "blendGeneratedAt": "2026-12-05T01:17:47.972Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-05T00:17:44.376Z",
@@ -36,20 +36,18 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne gets snow or rain Saturday, then Monday brings rain and showers. Its biggest day, 12\", comes Monday as the system moves through. Le Massif sees snow Monday too, with the peak at 9\" on the same day. Tremblant's totals are modest.",
-   "basis": "jkl37u"
+   "text": "Mont-Sainte-Anne is forecast for about 19\", 12\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Powder Mountain is forecast for about 11\", all of it Saturday. Snowbasin and Alta follow. Winter Weather Advisory at Powder Mountain from Friday to Sunday."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
    "text": "Light snow and flurries are the main story here through midweek, with no large storms. Lake Louise leads with 14 inches over the period, peaking Tuesday at 7 inches. Marmot Basin and Sunshine Village see smaller daily totals.",
    "basis": "1t9i8z8"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A low pressure system brought heavy snow to the northern and central mountains. Snow will spread to the valleys Saturday, while a Winter Weather Advisory stays in effect through Sunday. Alta and Brighton see most of their snow Saturday. A shortwave Monday night brings only light snow, and the next substantial storm holds off until late next week.",
-   "basis": "2ddi6o"
   },
   {
    "key": "the Okanagan",
@@ -66,8 +64,7 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Winter weather arrives Saturday with snow and possible blowing snow. A Winter Weather Advisory covers Arapahoe Basin and Breckenridge through Sunday, and the NWS calls for 9\" at Arapahoe Basin over Saturday through Sunday. Strong plains winds could cause blizzard conditions Saturday night. Conditions then turn dry and chilly through much of next week.",
-   "basis": "i4wrui"
+   "text": "Arapahoe Basin is forecast for about 7\". Breckenridge and Vail follow. Winter Weather Advisory at Arapahoe Basin from Saturday to Sunday."
   }
  ],
  "ahead": {
@@ -95,7 +92,7 @@
    },
    {
     "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-04T21:28:00+00:00",
+    "issuedAt": "2026-12-05T00:26:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
@@ -118,7 +115,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T00:17:41.166Z"
+   "issuedAt": "2026-12-05T01:17:47.972Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -142,7 +139,7 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-04T21:28:00+00:00"
+   "issuedAt": "2026-12-05T00:26:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -150,7 +147,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T00:17:44.376Z"
+   "issuedAt": "2026-12-05T01:17:51.886Z"
   }
  ],
  "api": {
