@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-05T17:17:35.467Z",
+ "generatedAt": "2026-12-05T18:17:36.120Z",
  "forecastGeneratedAt": "2026-12-05T06:07:43.876Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T17:17:32.348Z",
+ "blendGeneratedAt": "2026-12-05T18:17:32.680Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-05T08:17:47.877Z",
@@ -55,7 +55,7 @@
    },
    {
     "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-05T11:35:00+00:00",
+    "issuedAt": "2026-12-05T17:51:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
@@ -73,7 +73,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T17:17:32.348Z"
+   "issuedAt": "2026-12-05T18:17:32.680Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -89,11 +89,11 @@
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-05T11:35:00+00:00"
+   "issuedAt": "2026-12-05T17:51:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T17:17:35.467Z"
+   "issuedAt": "2026-12-05T18:17:36.120Z"
   }
  ],
  "api": {
