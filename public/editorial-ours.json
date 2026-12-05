@@ -1,153 +1,72 @@
 {
- "generatedAt": "2026-12-05T01:17:51.886Z",
+ "generatedAt": "2026-12-05T02:20:49.879Z",
  "forecastGeneratedAt": "2026-12-04T21:07:50.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T01:17:47.972Z",
+ "blendGeneratedAt": "2026-12-05T02:20:45.378Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-05T00:17:44.376Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-05",
   "to": "2026-12-09",
   "days": 5,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": "A closed low spinning over the Great Basin brought snow across Utah and the central Rockies this weekend. Pacific systems are set to bring heavier rain and mountain snow to the Pacific Northwest and Coast Mountains from midweek.",
+ "overview": null,
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the lower coast through the weekend. A pattern change late Monday brings a series of stronger systems. Whistler and Cypress see the biggest snowfall, with Cypress's biggest day, 31\", due Wednesday as the strongest wave arrives. Snow levels will be high, so expect rain at lower elevations.",
-   "basis": "966cno"
+   "text": "Cypress Mountain is forecast for about 64\". Whistler follows. Environment Canada has rain mixed in at Whistler Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light precipitation arrives Sunday into Monday, then the pattern shifts. A series of stronger systems brings breezy winds and heavy rain to lowlands, with heavy snow in the passes. Mt. Baker's biggest day, 37\", lands Wednesday, when a stronger wave brings the heaviest snowfall rates. Snow levels fall from about 4,000-5,000 feet early Tuesday to 3,000-3,500 by late Tuesday.",
-   "basis": "1ttfla3"
+   "text": "Mt. Baker is forecast for about 63\", 32\" of it Wednesday. Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes in from Monday night and continues through Wednesday, with Revelstoke the main beneficiary. Its biggest day, 20\", is due Wednesday. Temperatures stay cold, and Tuesday may bring a mix of snow and rain at lower elevations.",
-   "basis": "13l91hv"
+   "text": "Revelstoke is forecast for about 32\". Fernie and Whitewater follow."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 19\", 12\" of it Monday. Le Massif and Tremblant follow. Environment Canada has rain mixed in at Le Massif Monday."
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 11\", all of it Saturday. Snowbasin and Alta follow. Winter Weather Advisory at Powder Mountain from Friday to Sunday."
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Light snow and flurries are the main story here through midweek, with no large storms. Lake Louise leads with 14 inches over the period, peaking Tuesday at 7 inches. Marmot Basin and Sunshine Village see smaller daily totals.",
-   "basis": "1t9i8z8"
+   "text": "Mont-Sainte-Anne is forecast for about 18\", 12\" of it Monday. Tremblant and Le Massif follow. Environment Canada has rain mixed in at Tremblant Monday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Flurries and rain showers come in for much of the week. Big White's biggest day, 4\", arrives Tuesday, and Sun Peaks sees its peak of 3\" on Wednesday. Temperatures sit near freezing, so expect a snow-rain mix at lower elevations.",
-   "basis": "14m6fbq"
+   "text": "Big White is forecast for about 11\". Sun Peaks and SilverStar follow. Environment Canada has rain mixed in at Big White Tuesday and Tuesday night."
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Lake Louise is forecast for about 12\", 7\" of it Tuesday. Sunshine Village and Marmot Basin follow."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Powder Mountain is forecast for about 9\", 8\" of it Saturday. Snowbasin and Alta follow. Winter Weather Advisory at Powder Mountain from Friday to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings moderate to heavy snow to central Wyoming through Sunday morning, with a Winter Weather Advisory in effect. Grand Targhee sees its peak of 4\" Saturday. Windy conditions on Sunday and Monday, followed by a much colder air mass, lead to cold, dry weather early next week. Jackson Hole and Grand Targhee see light snow again Wednesday.",
-   "basis": "s8z9r4"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Arapahoe Basin is forecast for about 7\". Breckenridge and Vail follow. Winter Weather Advisory at Arapahoe Basin from Saturday to Sunday."
+   "text": "Grand Targhee is forecast for about 8\", 4\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
   }
  ],
- "ahead": {
-  "text": "The Climate Prediction Center says above-normal precipitation is favored across much of the CONUS for Thursday Dec 10 through Monday Dec 14, with the strongest chances in the Pacific Northwest.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-04T22:07:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-04T21:31:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-04T22:21:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-04T23:49:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-05T00:26:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-05T00:08:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-04T16:43:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-04T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T01:17:47.972Z"
+   "issuedAt": "2026-12-05T02:20:45.378Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-04T21:14:29.775Z"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-04T22:07:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-04T21:31:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-04T22:21:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-04T23:49:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-05T00:26:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-05T00:08:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T01:17:51.886Z"
+   "issuedAt": "2026-12-05T02:20:49.879Z"
   }
  ],
  "api": {
