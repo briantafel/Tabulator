@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-05T06:14:32.411Z",
+ "generatedAt": "2026-12-05T06:17:50.494Z",
  "forecastGeneratedAt": "2026-12-05T06:07:43.876Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T05:17:36.476Z",
+ "blendGeneratedAt": "2026-12-05T06:17:45.509Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-05T04:17:35.255Z",
+ "writtenAt": "2026-12-05T06:17:50.494Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-05",
@@ -13,54 +13,54 @@
   "days": 5,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": "A run of systems moves through the West and Pacific Northwest this week. Heavy rain and mountain snow return to Washington from Tuesday through Thursday as a stronger wave arrives.",
+ "overview": "A run of Pacific systems is due to move in from late Monday through midweek, bringing heavy rain to lowlands and snow to the mountains of the Pacific Northwest. Snow reaches the BC Interior and the northern Rockies from Tuesday, and the southern Rockies face a separate storm this weekend.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet weather dominates the Coast Mountains this week. Rain falls at lower levels, and snow at the top of the mountains. Cypress Mountain has the biggest total, 64 inches, with the heaviest snow on Wednesday, while Whistler also gets snow after a rainy start.",
-   "basis": "1w1e1fb"
+   "text": "Coastal rain dominates this week. Forecasters at Environment Canada expect rain at Cypress and Whistler through much of the week, with snow mixing in at Whistler Monday and again Wednesday. Cypress is due the bigger payoff, with 73\" over five days, and its peak of 40\" lands on Wednesday. Rain keeps the lower slopes soggy, so the upper mountain is where the snow will be.",
+   "basis": "vx75x9"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A pattern change arrives around Monday, with a series of stronger systems bringing breezy winds and heavy mountain snow from Tuesday through Thursday. Snow levels fall to around 3000 feet. Mt. Baker has the biggest total, 62 inches, with its heaviest day on Wednesday, and Crystal Mountain also gets a late-week surge.",
-   "basis": "1mdbgx"
+   "text": "A pattern change arrives late Monday, with a series of stronger systems bringing breezy winds and heavy snow to the passes. Forecasters at the Seattle NWS office expect the heaviest mountain snow Tuesday through Thursday, when snow levels drop from around 4,000 to 5,000 feet to near 3,000 feet. Mt. Baker gets the most, with a peak of 29\" on Wednesday. The NWS is calling for more at Stevens Pass, 26 to 46 inches over Monday night through Wednesday night.",
+   "basis": "12aas7b"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke has the most snow here, 32 inches, with the bulk arriving from Tuesday on and staying snowy through Wednesday night. Fernie and Whitewater also pick up steady snow midweek.",
-   "basis": "ewozni"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snow shows up here Tuesday, mostly as flurries, and totals stay modest. Lake Louise has the largest total at 12 inches, with its peak on Tuesday.",
-   "basis": "1jq46yb"
+   "text": "Revelstoke is forecast for about 29\", 17\" of it Tuesday. Whitewater and RED Mountain follow. Environment Canada has rain mixed in at Revelstoke Tuesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Flurries and rain showers come and go through midweek. Big White has the most, 11 inches, with its best snow on Tuesday.",
-   "basis": "1sxwcst"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 9\". Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday night to Saturday."
+   "text": "Snow here is light and comes mostly as flurries and rain showers, with forecasters mentioning sun breaks at times. Big White is the strongest, with 9\" over the period and a peak of 5\" on Tuesday. The other hills see only a few inches at most.",
+   "basis": "1j9yj6k"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbird is forecast for about 8\", 6\" of it Saturday. Alta and Brighton follow. Winter Weather Advisory at Snowbird from Friday night to Sunday."
+   "text": "The storm that hit Friday night pushes out by Saturday night, with the Winter Weather Advisory running through Sunday for some areas. Snowbird and Powder Mountain each get about 7\" on Saturday. After that, Salt Lake forecasters expect only a light snow chance around Monday night, and the next substantial storm holds off until at least the end of next week.",
+   "basis": "wfnrzw"
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Grand Targhee is forecast for about 8\", 4\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday night to Saturday."
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Snow falls on the high terrain Friday night into Saturday, with Wolf Creek and Taos each seeing around 5\" to 6\" Saturday. A bigger storm follows this weekend, with forecasters at Pueblo warning of wind-driven snow along the Palmer Divide and Teller County Saturday night into Sunday. Confidence on exact totals is still low, and a Winter Storm Watch remains in effect for parts of the area.",
+   "basis": "1dlbl2c"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T05:17:36.476Z"
+   "issuedAt": "2026-12-05T06:17:45.509Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -71,6 +71,10 @@
    "issuedAt": "2026-12-05T05:44:00+00:00"
   },
   {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-05T06:04:00+00:00"
+  },
+  {
    "name": "NWS RIW Area Forecast Discussion",
    "issuedAt": "2026-12-05T04:45:00+00:00"
   },
@@ -79,12 +83,16 @@
    "issuedAt": "2026-12-05T05:55:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-05T06:04:00+00:00"
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-05T05:17:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-05T05:55:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T06:14:32.411Z"
+   "issuedAt": "2026-12-05T06:17:50.494Z"
   }
  ],
  "api": {
