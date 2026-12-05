@@ -1,47 +1,55 @@
 {
- "generatedAt": "2026-12-05T03:17:55.456Z",
+ "generatedAt": "2026-12-05T04:17:35.255Z",
  "forecastGeneratedAt": "2026-12-04T21:07:50.207Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T03:17:52.414Z",
+ "blendGeneratedAt": "2026-12-05T04:17:32.426Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-05T04:17:35.255Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-05",
   "to": "2026-12-09",
   "days": 5,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": null,
+ "overview": "A run of systems moves through the West and Pacific Northwest this week. Heavy rain and mountain snow return to Washington from Tuesday through Thursday as a stronger wave arrives.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 64\". Whistler follows. Environment Canada has rain mixed in at Whistler Wednesday."
+   "text": "Warm, wet weather dominates the Coast Mountains this week. Rain falls at lower levels, and snow at the top of the mountains. Cypress Mountain has the biggest total, 64 inches, with the heaviest snow on Wednesday, while Whistler also gets snow after a rainy start.",
+   "basis": "1w1e1fb"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 63\", 32\" of it Wednesday. Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night."
+   "text": "A pattern change arrives around Monday, with a series of stronger systems bringing breezy winds and heavy mountain snow from Tuesday through Thursday. Snow levels fall to around 3000 feet. Mt. Baker has the biggest total, 62 inches, with its heaviest day on Wednesday, and Crystal Mountain also gets a late-week surge.",
+   "basis": "1mdbgx"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 32\". Fernie and Whitewater follow."
+   "text": "Revelstoke has the most snow here, 32 inches, with the bulk arriving from Tuesday on and staying snowy through Wednesday night. Fernie and Whitewater also pick up steady snow midweek.",
+   "basis": "ewozni"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 18\", 12\" of it Monday. Tremblant and Le Massif follow. Environment Canada has rain mixed in at Tremblant Monday."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Big White is forecast for about 11\". Sun Peaks and SilverStar follow. Environment Canada has rain mixed in at Big White Tuesday and Tuesday night."
+   "text": "A quick system brings a wintry mix to the high terrain Friday night into Saturday morning, mostly rain elsewhere. A stronger system follows Sunday night with gusty winds, and mainly rain. Mont-Sainte-Anne has the biggest total at 17 inches, with its best snow Saturday and Monday.",
+   "basis": "n7pksz"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Lake Louise is forecast for about 12\", 7\" of it Tuesday. Sunshine Village and Marmot Basin follow."
+   "text": "Snow shows up here Tuesday, mostly as flurries, and totals stay modest. Lake Louise has the largest total at 12 inches, with its peak on Tuesday.",
+   "basis": "1jq46yb"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Flurries and rain showers come and go through midweek. Big White has the most, 11 inches, with its best snow on Tuesday.",
+   "basis": "1sxwcst"
   },
   {
    "key": "the Wasatch",
@@ -51,31 +59,56 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 8\", 4\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
+   "text": "The snow in Wyoming and Montana is heaviest Friday night through Saturday, with a gusty north wind east of the Divide. Grand Targhee has the most, 8 inches, but Jackson Hole and Big Sky pick up snow again midweek. Very cold air follows for much of next week.",
+   "basis": "1nuce95"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T03:17:52.414Z"
+   "issuedAt": "2026-12-05T04:17:32.426Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-04T21:14:29.775Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-04T22:07:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-05T02:51:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-05T01:18:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-05T01:26:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-04T23:49:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T03:17:55.456Z"
+   "issuedAt": "2026-12-05T04:17:35.255Z"
   }
  ],
  "api": {
   "day": "2026-12-05",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
-  "text": "Buoy 51001 near Hawaii popped Dec 3, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 14–20. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
+  "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
   "pops": [
+   {
+    "buoy": "51101",
+    "date": "2026-12-05"
+   },
    {
     "buoy": "51001",
     "date": "2026-12-03"
