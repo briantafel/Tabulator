@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-05T07:18:58.603Z",
+ "generatedAt": "2026-12-05T08:17:47.877Z",
  "forecastGeneratedAt": "2026-12-05T06:07:43.876Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-05T07:18:54.008Z",
+ "blendGeneratedAt": "2026-12-05T08:17:43.695Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-05T06:17:50.494Z",
+ "writtenAt": "2026-12-05T08:17:47.877Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-05",
@@ -13,35 +13,67 @@
   "days": 5,
   "toLabel": "Wednesday Dec 9"
  },
- "overview": null,
+ "overview": "A series of Pacific systems runs into the Northwest through the week, with the heaviest snow in the Cascades and the Coast Mountains midweek. The northern Rockies get a cold, dry spell Sunday and Monday, then wind, and a strong storm track favors the Northwest and Southeast next week.",
  "regions": [
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "A pattern change arrives late Monday, with a series of stronger systems bringing breezy winds and heavy snow to the passes. Forecasters at the Seattle NWS office expect the heaviest mountain snow Tuesday through Thursday, when snow levels drop from around 4,000 to 5,000 feet to near 3,000 feet. Mt. Baker gets the most, with a peak of 29\" on Wednesday. The NWS is calling for more at Stevens Pass, 26 to 46 inches over Monday night through Wednesday night.",
-   "basis": "12aas7b"
-  },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 36\", 22\" of it Wednesday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
+   "text": "Snow comes in waves here, with rain at the lower elevations. Whistler is the snowiest spot, with its biggest day expected Wednesday. Forecasts call for rain and flurries through much of the week, so the freezing level and snow totals may shift from day to day.",
+   "basis": "18k81f5"
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A pattern change brings a series of stronger systems Monday through Thursday, with breezy winds and snow in the passes. Mt. Baker and Stevens Pass look most promising, with the peak on Tuesday and Wednesday. The NWS is calling for more, 30 to 53 inches at Mt. Baker from Sunday night through Wednesday night, and 26 to 46 inches at Stevens Pass from Monday night through Wednesday night.",
+   "basis": "7kgedk"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 13\". Whitewater and Kicking Horse follow. Environment Canada has rain mixed in at Revelstoke Tuesday."
+   "text": "Snow is steady in the BC Interior from Monday night through Wednesday, with the biggest day at Revelstoke on Tuesday. Temperatures stay cold, with lows in the teens and single digits at higher elevations.",
+   "basis": "rlq7oa"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 6\", 3\" of it Saturday. Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday night to Saturday."
+   "text": "Snow ends Sunday morning, then a dry break runs into Monday. Winds pick up over the plains Tuesday through Thursday, and the coldest temperatures of the season arrive Sunday night through Wednesday, with lows in the single digits.",
+   "basis": "1ra7oat"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a series of dynamic Pacific systems will bring heavy mountain snows to the Cascades through the middle of next week. Its forecast runs through Saturday Dec 12.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-05T05:44:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-05T08:03:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS TFX Area Forecast Discussion",
+    "issuedAt": "2026-12-05T05:55:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-05T06:25:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-04T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-05T07:18:54.008Z"
+   "issuedAt": "2026-12-05T08:17:43.695Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -53,7 +85,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-05T04:45:00+00:00"
+   "issuedAt": "2026-12-05T08:03:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
@@ -61,12 +93,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-05T07:18:58.603Z"
+   "issuedAt": "2026-12-05T08:17:47.877Z"
   }
  ],
  "api": {
   "day": "2026-12-05",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
