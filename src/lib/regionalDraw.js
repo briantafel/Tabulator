@@ -139,6 +139,13 @@ export function bandPaths(geo) {
 
 /* ------------------------------------------------------------------ the checks that decide whether the map is shown */
 export const MAX_NBM_AGE_H = 30;               // = the terrain map's rule (TerrainMap.jsx)
+/* The sheet the phone holds and the map's grids can be one hourly run apart; the map is drawn from the SHEET's numbers (the chips and
+   running totals) and the scale gate in regionalField refuses a field that would have to be stretched out of shape, so a small
+   disagreement is safe to draw and a scene should not vanish for it. A day may differ by this much (the larger of the two); beyond it
+   the grids are from a different forecast and the scene is held back (and re-fetched, see useRegionalMap). Was 0.05 cm, which
+   dropped a scene whenever the sheet was an hour newer than the grids (2026-12-02/06). */
+export const MATCH_ABS_CM = 3, MATCH_REL = 0.3;
+export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) && Math.abs(s - m) <= Math.max(MATCH_ABS_CM, MATCH_REL * Math.max(s, m));
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };
@@ -150,7 +157,7 @@ export const rangeText = (a, b) => {
 
 /** The window the phone can show, or { problem }. L = the scene's live json; sheets = { [resortId]: resort as the app has it
  *  (after dropPast + applySnowfall) }. The map's days must be the sheet's own days (from the sheet's first day, at most
- *  MAX_DAYS), every chip's per-day blend snow must equal the sheet's to 0.05 cm, the sheet must be showing OUR forecast,
+ *  MAX_DAYS), every chip's per-day blend snow must agree with the sheet's (dayMatches), the sheet must be showing OUR forecast,
  *  and the NBM run must be under MAX_NBM_AGE_H old. */
 export function sceneWindow(L, sheets, now = Date.now()) {
   if (!L || !Array.isArray(L.dates) || !L.dates.length || !Array.isArray(L.resorts) || !L.resorts.length) return { problem: "the map's index is incomplete" };
@@ -180,7 +187,7 @@ export function sceneWindow(L, sheets, now = Date.now()) {
     return dates.map((d, q) => {
       const s = byDate.get(d), m = r.day_cm?.[j + q];
       if (typeof s !== "number" || !Number.isFinite(s)) return { bad: `${r.id}: the sheet has no snow for ${d}` };
-      if (typeof m !== "number" || Math.abs(s - m) > 0.05) return { bad: `${r.id} ${d}: the map was built from ${m} cm, the sheet shows ${s} cm` };
+      if (!dayMatches(s, m)) return { bad: `${r.id} ${d}: the map was built from ${m} cm, the sheet shows ${s} cm` };
       return s;
     });
   });

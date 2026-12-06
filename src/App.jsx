@@ -130,6 +130,10 @@ export default function Tabulator() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  /* Same read as `load`, but the screen keeps what it shows: the regional map asks for it when its grids and the sheet disagree. */
+  const refreshQuietly = useCallback(async () => {
+    try { setFeed(await loadForecast()); } catch { /* the sheet on screen stays; the map says why it is out */ }
+  }, []);
 
   /* Every switch, resolved in one place (lib/flags.js resolveFlags): the site-wide mode from flags.json, this
      phone's Settings choice for the switches that have a row, and each switch's parent. Data gates stay here,
@@ -213,7 +217,7 @@ export default function Tabulator() {
   }, [tempsOn, snowOn, bandsOn, feedRaw]);
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
-  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets });
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
