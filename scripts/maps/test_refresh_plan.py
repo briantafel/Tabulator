@@ -49,6 +49,10 @@ f2, r2, d2 = rp.plan_waves(idx, now, nbm_c, ifs_c, anchored=set(), app_ids=app)
 assert f2 == [] and sorted(" ".join(r2).split()) == d2, "no anchored resorts: one wave"
 f3, r3, _ = rp.plan_waves({"a": {"run": "2026-11-22T00:00:00+00:00", "label": "NOAA NBM"}}, now, nbm_c, ifs_c, app_ids={"a"})
 assert f3 == [] and r3 == [], "nothing due: nothing in either wave"
+# --- a newly added resort has no index entry yet: --only plans its first map; a typo or an unlisted id does not
+assert rp.plan(idx, now, nbm_c, ifs_c, only=["brand-new"], app_ids={"brand-new"})[0] == ["brand-new"], "new resort: first map planned"
+assert rp.plan(idx, now, nbm_c, ifs_c, only=["typo"], app_ids={"brand-new"})[0] == [], "unknown id: nothing planned"
+assert rp.plan(idx, now, nbm_c, ifs_c)[0] == ["no-run", "old-ifs", "old-nbm"], "no --only: absent ids are never invented"
 real = rp.app_resorts()
 assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
 print("refresh plan tests passed")

@@ -1246,6 +1246,102 @@
    "osm_id": "b457f7e14191ebb120ac33a540b1edc7cd554186",
    "match_km": 0.32,
    "name_similarity": 1.0
+  },
+  "whitefish": {
+   "base_m": 1037,
+   "top_m": 2063,
+   "vertical_m": 1026,
+   "lift_base_m": 1364,
+   "lift_top_m": 2063.4,
+   "source": "openskimap",
+   "osm_name": "Whitefish Mountain Resort",
+   "osm_id": "a9b9ab0ad6bb668e32b74a1745baa5974cdef3ec",
+   "match_km": 0.87,
+   "name_similarity": 1.0
+  },
+  "ski-santa-fe": {
+   "base_m": 3150,
+   "top_m": 3686,
+   "vertical_m": 536,
+   "lift_base_m": 3150.2,
+   "lift_top_m": 3685.7,
+   "source": "openskimap",
+   "osm_name": "Ski Santa Fe, Santa Fe, Q38555",
+   "osm_id": "7ba787e59e18c7270741425fea002c1f18d20ab3",
+   "match_km": 0.17,
+   "name_similarity": 0.5
+  },
+  "stratton": {
+   "base_m": 601,
+   "top_m": 1184,
+   "vertical_m": 583,
+   "lift_base_m": 606.7,
+   "lift_top_m": 1183.4,
+   "source": "openskimap",
+   "osm_name": "Stratton Mountain Resort",
+   "osm_id": "29d4f3257670a7a1101c27d7df60cb103d5dcd6c",
+   "match_km": 1.14,
+   "name_similarity": 1.0
+  },
+  "sugarbush": {
+   "base_m": 455,
+   "top_m": 1240,
+   "vertical_m": 785,
+   "lift_base_m": 460.5,
+   "lift_top_m": 1239.5,
+   "source": "openskimap",
+   "osm_name": "Sugarbush Resort",
+   "osm_id": "51088afbd7eaf31cf6e677c0b2b6e3ca621754ba",
+   "match_km": 0.63,
+   "name_similarity": 1.0
+  },
+  "gore": {
+   "base_m": 320,
+   "top_m": 1093,
+   "vertical_m": 773,
+   "lift_base_m": 320.9,
+   "lift_top_m": 1092.2,
+   "source": "openskimap",
+   "osm_name": "Gore Mountain",
+   "osm_id": "e1f84d1db6400792fab6a62ebce29f661bc4a128",
+   "match_km": 0.42,
+   "name_similarity": 1.0
+  },
+  "smugglers-notch": {
+   "base_m": 339,
+   "top_m": 1112,
+   "vertical_m": 773,
+   "lift_base_m": 338.8,
+   "lift_top_m": 1112.1,
+   "source": "openskimap",
+   "osm_name": "Smugglers' Notch Resort",
+   "osm_id": "4e33ba5d0c4bb24ebff1c1270b9d8ec5f86f3f92",
+   "match_km": 0.57,
+   "name_similarity": 1.0
+  },
+  "mount-snow": {
+   "base_m": 580,
+   "top_m": 1094,
+   "vertical_m": 514,
+   "lift_base_m": 579.9,
+   "lift_top_m": 1093.1,
+   "source": "openskimap",
+   "osm_name": "Mount Snow",
+   "osm_id": "74dd4473e21693f4e2d2fdfb66ed5eee9493d4cc",
+   "match_km": 0.3,
+   "name_similarity": 1.0
+  },
+  "pico": {
+   "base_m": 610,
+   "top_m": 1203,
+   "vertical_m": 593,
+   "lift_base_m": 610,
+   "lift_top_m": 1198.8,
+   "source": "openskimap",
+   "osm_name": "Pico Mountain Resort",
+   "osm_id": "5263141e47dd13bf5e7529ecdeb1d1f61aecb0ae",
+   "match_km": 0.12,
+   "name_similarity": 1.0
   }
  }
 }
