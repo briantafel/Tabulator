@@ -79,6 +79,8 @@ export const RANGES = {
   "aspen-highlands": { range: "the Rockies", sub: "the central Rockies", state: "Colorado", warnIn: 12 },
   steamboat: { range: "the Rockies", sub: "the central Rockies", state: "Colorado", warnIn: 12 },
   taos: { range: "the Rockies", sub: "the southern Rockies", state: "New Mexico", warnIn: 10 },
+  "ski-santa-fe": { range: "the Rockies", sub: "the southern Rockies", state: "New Mexico", warnIn: 10 },
+  whitefish: { range: "the Rockies", sub: "the northern Rockies", state: "Montana", warnIn: 12 },
   revelstoke: { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
   "kicking-horse": { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
   fernie: { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
@@ -102,6 +104,12 @@ export const RANGES = {
   "le-massif": { range: "the Northeast", state: "Quebec", warnIn: 7 },
   "mont-sainte-anne": { range: "the Northeast", state: "Quebec", warnIn: 7 },
   "blue-mountain": { range: "the Northeast", state: "Ontario", warnIn: 7 },
+  stratton: { range: "the Northeast", state: "Vermont", warnIn: 7 },
+  sugarbush: { range: "the Northeast", state: "Vermont", warnIn: 7 },
+  gore: { range: "the Northeast", state: "New York", warnIn: 7 },
+  "smugglers-notch": { range: "the Northeast", state: "Vermont", warnIn: 7 },
+  "mount-snow": { range: "the Northeast", state: "Vermont", warnIn: 7 },
+  pico: { range: "the Northeast", state: "Vermont", warnIn: 7 },
 };
 
 /* Below QUIET (inches, biggest total anywhere) there is nothing worth a

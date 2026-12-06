@@ -142,7 +142,7 @@ def test_spec_table():
     check("groups json equals the spec table", want == got and len(want) == 16, f"{len(want)} groups, {sum(map(len, want.values()))} members")
     s1 = re.search(r"Single-resort regions \((.*?)\): no group", spec, re.S).group(1)
     check("single-resort list equals the spec", sorted(x.strip() for x in s1.split(",")) == sorted(G["json"]["single_resort"]))
-    check("57 resorts accounted for", len(G["member_group"]) + len(G["json"]["single_resort"]) + len(G["json"]["washington"]) == 57)
+    check("65 resorts accounted for", len(G["member_group"]) + len(G["json"]["single_resort"]) + len(G["json"]["washington"]) == 65)
 
 
 def test_planted(tmp):

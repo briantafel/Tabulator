@@ -50,5 +50,5 @@ assert f2 == [] and sorted(" ".join(r2).split()) == d2, "no anchored resorts: on
 f3, r3, _ = rp.plan_waves({"a": {"run": "2026-11-22T00:00:00+00:00", "label": "NOAA NBM"}}, now, nbm_c, ifs_c, app_ids={"a"})
 assert f3 == [] and r3 == [], "nothing due: nothing in either wave"
 real = rp.app_resorts()
-assert "jackson-hole" in real and "chamonix" not in real and len(real) == 57, len(real)
+assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
 print("refresh plan tests passed")

@@ -72,9 +72,9 @@ test("a state or a part of the Rockies opens just those resorts", () => {
   const segs = outlook(feed({ "big-sky": [0, 10, 15, 10, 8, 0], "jackson-hole": [0, 5, 8, 6, 0, 0] }), { now: NOW });
   const best = segs.find((s) => s.t === "northern Rockies").link;
   assert.equal(titleOf(best), "Northern Rockies");
-  assert.deepEqual(membersOf(best).sort(), ["big-sky", "grand-targhee", "jackson-hole", "sun-valley"]);
+  assert.deepEqual(membersOf(best).sort(), ["big-sky", "grand-targhee", "jackson-hole", "sun-valley", "whitefish"]);
   const state = segs.find((s) => s.t === "Montana").link;
-  assert.deepEqual(membersOf(state), ["big-sky"]);
+  assert.deepEqual(membersOf(state).sort(), ["big-sky", "whitefish"]);
 });
 
 test("Tahoe and the Eastern Sierra are the Sierra's best-bet parts", () => {
