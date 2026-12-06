@@ -31,3 +31,11 @@
 - History refill, as for Park City: `backfill.yml` input `resorts` = the eight ids, and add them to src/data/history-refill.json for the dynamical-history second pass (remove each when its summary says HISTORY COMPLETE). Roughly 190 Open-Meteo calls per resort in refill mode, so about 1,500 for eight. Until then the blend is pooled/uncalibrated for them.
 - Terrain maps / regional scenes for the new resorts; station pairs for truth (not looked at; the Northeast has no SNOTEL truth, as for Stowe and Whiteface).
 - Reminder from the doc: "Resorts by Region" lists these eight as "new, not yet in the app". Update its table when the first forecast run is green.
+
+## Update 2026-12-06 evening (elevations, terrain, refill)
+- **Elevations done** (8036bfb): 8 rows merged into src/data/resort-elevations.json from the resort-elevations workflow (OpenSkiMap, matched 0.1-1.1 km). Check: whitefish base_m 1037 vs lift_base_m 1364 (probably a run to town, not the base); ski-santa-fe name match is weak (sim 0.5) but 0.17 km away.
+- **Terrain planner fix** (8036bfb): refresh_plan.py now plans a first map for an app resort named in `--only` that is absent from the index (it was silently skipped). Test added.
+- **Terrain maps NOT built.** Dispatch 47694172720 was cancelled: terrain-refresh's concurrency group keeps one pending run, and the hourly scheduler run (20:19Z) replaced it. The 19:17Z hourly run was still running at 20:56Z (~100 min, all render jobs green).
+- **Refill run 1** (47693738400): 274 pieces, ~897 calls = ~600 refill budget + ~297 live-pass budget (separate OM_LIVE_BUDGET); stopped at the budget as designed, so the run shows red. Runs 2 and 3 not yet started (planned: tomorrow after the 08:07Z ensemble pass).
+- history-refill.json now lists the 8 (c49ecd8): hourly dynamical-history second pass, Actions minutes only.
+- **Wind stations not done**: wind-probe needs the 8 in public/forecast.json (first forecast run after 19:5xZ push, 21:07Z).
