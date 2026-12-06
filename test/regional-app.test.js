@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -121,4 +121,12 @@ test("labels and small rules", () => {
   const x = solveExact([[2, 1], [1, 3]], [5, 10]);
   assert.ok(Math.abs(x[0] - 1) < 1e-12 && Math.abs(x[1] - 3) < 1e-12);
   assert.throws(() => solveExact([[1, 2], [2, 4]], [1, 2]), /singular/);
+});
+
+test("range rule: the peak is the snowiest resort's window total in inches; under MIN_PEAK_IN the range gets no map", () => {
+  const w = sceneWindow(L, sheetsFrom(L), NOW);
+  assert.ok(Math.abs(peakIn(w) - Math.max(...L.resorts.map((r) => r.day_cm.slice(0, w.dates.length).reduce((s, v) => s + v, 0))) / 2.54) < 1e-9);
+  assert.equal(MIN_PEAK_IN, 4);
+  assert.equal(peakIn({ totals: [[1, 2.5], [3.9, 2]] }), 3.9);
+  assert.equal(peakIn(null), 0);
 });

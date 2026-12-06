@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -161,6 +161,8 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const problems = scenes.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
     const status = problems.length ? `Regional map: ${problems.join("; ")}` : null;
     if (!still) return { state: "hidden", status: status ?? "Regional map: the still's scene is not available" };
+    /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
+    if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) return { state: "quiet", status: null };
     const n = still.win.dates.length;
     const stillDay = day(still.cfg.id, n - 1);
     if (!stillDay || stillDay.hidden) return { state: "loading", status };

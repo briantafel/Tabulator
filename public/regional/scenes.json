@@ -122,5 +122,16 @@
     }
    ]
   }
- ]
+ ],
+ "rangeRule": {
+  "note": "Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md). Enforced in code: minPeakIn (regionalDraw MIN_PEAK_IN). The rest is the checklist a new range must pass before its scenes are added here.",
+  "minPeakIn": 4,
+  "tests": [
+   "data: NBM covers the range at useful resolution (US yes; Canada unverified)",
+   "relief: ~500 m or more across a scene's resorts",
+   "resorts: 2 or more tracked resorts within ~40 km",
+   "snow level: rain-mixed ranges (Coast, Cascades, low Sierra) only after the snow-level handling is validated",
+   "scoring: a few SNOTEL stations in the scene, else the not-scored caption stays"
+  ]
+ }
 }
