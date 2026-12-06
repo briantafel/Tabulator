@@ -1,37 +1,49 @@
 {
- "generatedAt": "2026-12-06T05:17:42.954Z",
- "forecastGeneratedAt": "2026-12-05T06:07:43.876Z",
+ "generatedAt": "2026-12-06T06:14:33.695Z",
+ "forecastGeneratedAt": "2026-12-06T06:07:42.450Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-06T05:17:40.076Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-06T00:17:46.761Z",
+ "writtenAt": "2026-12-06T06:14:33.695Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-06",
-  "to": "2026-12-09",
-  "days": 4,
-  "toLabel": "Wednesday Dec 9"
+  "to": "2026-12-10",
+  "days": 5,
+  "toLabel": "Thursday Dec 10"
  },
- "overview": "A wet pattern is moving in from the Pacific this week. Systems reach the Coast Mountains first, then the Cascades and Kootenays midweek as an atmospheric river brings the heaviest snow to the mountains from Tuesday into Thursday.",
+ "overview": "A series of Pacific systems runs into the Northwest through the week, with an atmospheric river from Tuesday through Thursday. Mountain snow is strongest in the Cascades and Coast Mountains, while the BC Interior and Rockies see weaker, more scattered snow.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and snow alternate through the early part of the week, with snow levels too high for most of the snowpack to build. The big payoff comes Wednesday, when Whistler is forecast for its biggest day at 22 inches. Environment Canada's forecast for Wednesday is mostly showers and flurries, so expect mixed precipitation at lower elevations.",
-   "basis": "113z176"
+   "text": "Rain dominates early in the week, with snow mixed in on Sunday and Monday. The heaviest weather comes Wednesday into Thursday as a stronger system arrives. Whistler's big day is Thursday, with 35\" forecast, and Cypress Mountain sees its peak Wednesday at 31\". Freezing levels stay high, so expect wet, heavy snow.",
+   "basis": "1i3xyu6"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A weak front brings light snow to the passes Sunday and Monday, with little moisture. A stronger atmospheric river arrives Tuesday and then a second, heavier system moves through Wednesday into Thursday, with gusty south winds. Mt. Baker is forecast to see the most snow, with 16 inches over the period. The NWS is calling for more, 30 to 53 inches Sunday night through Wednesday night. Snow levels drop Wednesday, favoring the upper mountains.",
-   "basis": "7kgedk"
+   "text": "A front brings light snow to the passes Sunday and Monday, then an atmospheric river arrives Tuesday. The strongest push comes Wednesday into Thursday, with snow levels dropping and gusty south to southwest winds. Mt. Baker is the top pick, peaking Thursday at 33\". Forecasters flag gusty winds and flooding risk at lower elevations.",
+   "basis": "1yn5evv"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow is forecast in the Kootenays from Monday night through Wednesday, with the heaviest totals early in the week. Revelstoke is expected to get 6 inches on Tuesday. Snow levels stay low enough that most of the precipitation should fall as snow.",
-   "basis": "rlq7oa"
+   "text": "Snow and rain alternate through the week, with snow levels hovering near the valley floors. The most active period is Tuesday, then a second round arrives Thursday. Whitewater and Fernie both peak on Thursday, with Fernie forecast to pick up 19\" in that single day.",
+   "basis": "u1sxwg"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Showers dominate through the week, with snow at higher elevations on the coldest nights. Chances are highest Monday and again Wednesday night. Sun Peaks and Big White see their biggest snowfall Thursday, but amounts are modest and mostly wet at lower levels.",
+   "basis": "sjz0kj"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow is mostly confined to Tuesday, when periods of snow arrive, then flurries through Thursday. Lake Louise and Sunshine Village both see their biggest day Tuesday or Thursday. Winds are strong Sunday and wind chills are severe, so expect bitter conditions on the upper mountain early in the period.",
+   "basis": "17dmfce"
   }
  ],
  "ahead": null,
@@ -42,7 +54,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-05T06:14:25.310Z"
+   "issuedAt": "2026-12-06T06:14:24.166Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -50,12 +62,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-06T05:17:42.954Z"
+   "issuedAt": "2026-12-06T06:14:33.695Z"
   }
  ],
  "api": {
   "day": "2026-12-06",
-  "calls": 1
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
