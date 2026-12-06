@@ -1,85 +1,77 @@
 {
- "generatedAt": "2026-12-02T06:15:25.851Z",
- "forecastGeneratedAt": "2026-12-02T06:07:45.267Z",
+ "generatedAt": "2026-12-06T06:14:24.402Z",
+ "forecastGeneratedAt": "2026-12-06T06:07:42.450Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-02T06:15:25.851Z",
+ "writtenAt": "2026-12-06T06:14:24.402Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-02",
-  "to": "2026-12-06",
+  "from": "2026-12-06",
+  "to": "2026-12-10",
   "days": 5,
-  "toLabel": "Sunday Dec 6"
+  "toLabel": "Thursday Dec 10"
  },
- "overview": "A closed low swings a cold front into Utah and the Rockies Friday into Saturday, bringing valley rain and mountain snow. Earlier this week, a Pacific storm first brings snow to the southern mountains, with the San Juans favored Wednesday.",
+ "overview": "A stronger Pacific system midweek brings an atmospheric river to the Northwest, with the heaviest mountain snow mostly coming Wednesday into Thursday. Canada's Coast Mountains get more rain than snow early in the week before cooler air moves in.",
  "regions": [
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A colder system arrives Friday and crosses Utah through Saturday, with the Northwest Weather Service office in Salt Lake City expecting widespread valley rain and potentially significant mountain snow across all Utah mountains. Confidence in its track is increasing, though the lack of a sharply defined front means steady precipitation. Powder Mountain leads the Wasatch with a Friday peak.",
-   "basis": "1s67jvs"
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "Quiet Sunday, then a weak front brings showers and some pass snow Sunday and Monday. A series of stronger systems follows from Tuesday, with snow levels near the passes and the best snow Wednesday into Thursday. Stevens Pass tops the list at 39 inches for the week, with its biggest day Thursday at 20 inches. Forecasters flag flooding risk and gusty winds with the atmospheric river.",
+   "basis": "1jpjkz7"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A deep low moving through southern California brings mountain snow and valley rain to southwest Colorado Wednesday, with the southwest San Juans favored, where snowfall rates could briefly exceed an inch an hour. Snow spreads north into the central mountains Wednesday evening, and precipitation ends by Thursday afternoon. Telluride leads with a Wednesday peak. The NWS is calling for more at Vail, 11 to 22 inches Wednesday through Saturday night.",
-   "basis": "1xaqyq9"
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Mostly rain at lower elevations early in the week, with wet snow mixed in at times. Whistler is the standout at 40 inches, with its biggest day Wednesday at 23 inches. Cypress sees mostly rain and stays much lower in total.",
+   "basis": "pd7vjf"
   },
   {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "A system brings mountain snow above 5,500 feet Thursday into Friday, with the heaviest precipitation expected Thursday. Snow levels start around 5,500 to 6,500 feet and lower through the day. Kirkwood leads the Sierra with a Thursday peak. The NWS is calling for more at Kirkwood, 6 to 15 inches Thursday through Friday.",
-   "basis": "6enx00"
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow and rain mix through the week, with snow most likely Monday night and Tuesday. Revelstoke and Whitewater see the most, with Revelstoke at 17 inches and Whitewater at 14. Temperatures hover near freezing, so expect wet snow at the lower elevations.",
+   "basis": "1qd1hbb"
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A system passes Wednesday into Thursday, with snow showers across the San Juans and gusty wind at Wolf Creek. A Winter Weather Advisory covers Wolf Creek from Wednesday to Thursday. The NWS is calling for more at Wolf Creek, 16 to 31 inches Wednesday through Saturday night. A colder weekend storm brings more snow Friday into Saturday, with a slight chance of thunderstorms.",
-   "basis": "3nkusn"
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow arrives Tuesday, then flurries through the rest of the week. Sunshine Village leads at 11 inches. Strong southwest winds and wind chill on Sunday make it feel much colder than the thermometer shows.",
+   "basis": "scci1c"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-02T06:07:45.267Z"
+   "issuedAt": "2026-12-06T06:07:42.450Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-02T06:15:25.622Z"
+   "issuedAt": "2026-12-06T06:14:24.166Z"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:53:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:52:00+00:00"
-  },
-  {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-01T20:08:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:14:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-02T05:53:00+00:00"
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-06T03:54:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-02T06:15:25.851Z"
+   "issuedAt": "2026-12-06T06:14:24.402Z"
   }
  ],
  "api": {
-  "day": "2026-12-02",
+  "day": "2026-12-06",
   "calls": 2
  },
  "buoy": {
-  "text": "Buoys 51001 and 51101 near Hawaii popped Nov 25, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 6–12. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
+  "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
   "pops": [
+   {
+    "buoy": "51101",
+    "date": "2026-12-05"
+   },
+   {
+    "buoy": "51001",
+    "date": "2026-12-03"
+   },
    {
     "buoy": "51101",
     "date": "2026-11-25"
