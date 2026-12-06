@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -95,9 +95,15 @@ test("window: the sheet's first day, its numbers; running totals in inches", () 
   assert.equal(w1.j, 1, "the phone is a day further on: the window starts at the map's second day");
 });
 
+test("window: an hour's drift between the sheet and the grids does not drop the scene, a different forecast does", () => {
+  assert.ok(!sceneWindow(L, sheetsFrom(L, { bump: 0.2 }), NOW).problem, "0.2 cm");
+  assert.ok(!sceneWindow(L, sheetsFrom(L, { bump: 2.5 }), NOW).problem, "2.5 cm");
+  assert.ok(dayMatches(40, 33.3) && dayMatches(0, 2.9) && !dayMatches(0, 3.5) && !dayMatches(40, 25) && !dayMatches(5, NaN));
+});
+
 test("window: hidden when the map is stale, the numbers differ, the sheet is not ours, or a day is missing", () => {
   assert.match(sceneWindow(L, sheetsFrom(L), NOW + 40 * 3.6e6).problem, /h old/);
-  assert.match(sceneWindow(L, sheetsFrom(L, { bump: 0.2 }), NOW).problem, /built from/);
+  assert.match(sceneWindow(L, sheetsFrom(L, { bump: 8 }), NOW).problem, /built from/);
   assert.match(sceneWindow(L, sheetsFrom(L, { sf: true }), NOW).problem, /not showing/);
   assert.match(sceneWindow(L, sheetsFrom(L, { drop: L.dates[1] }), NOW).problem, /no snow/);
   const later = { ...L, dates: L.dates.map((d) => d.replace("2026-12-0", "2026-12-1")) };
