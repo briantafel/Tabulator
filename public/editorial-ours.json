@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-06T21:17:45.857Z",
+ "generatedAt": "2026-12-06T21:20:46.654Z",
  "forecastGeneratedAt": "2026-12-06T21:09:28.490Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-06T20:19:03.414Z",
+ "blendGeneratedAt": "2026-12-06T21:20:42.923Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-06T21:17:45.857Z",
+ "writtenAt": "2026-12-06T21:20:46.654Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-06",
@@ -13,54 +13,54 @@
   "days": 6,
   "toLabel": "Friday Dec 11"
  },
- "overview": "A run of Pacific systems brings the heaviest snow to the Coast and Cascades midweek, with a sharp cold front pushing through the northern Rockies Thursday night and Friday. The Rockies and Northeast get a mix of brief snow, strong winds and freezing rain before drier air returns.",
+ "overview": "A run of Pacific systems keeps the Northwest wet through midweek, with a stronger atmospheric river Wednesday into Thursday. Northern Rockies and Northeast get wind and mixed precipitation first, then colder, more showery weather late in the week. Central Rockies stay mostly dry.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A wet atmospheric river setup drives this region. Snow mixes with rain at Whistler until midweek, when Thursday brings a 34-inch day and the total reaches 76\". Snow levels are high, so lower slopes will see more rain than snow. Cypress Mountain has less snow overall, with its biggest day Wednesday.",
+   "text": "Mild, wet weather dominates. Rain mixes with snow Sunday night through Monday, then rain is the main story Tuesday and Wednesday. Snow levels sit near 5,000 feet, so the higher terrain gets most of the snow. Whistler is the best bet, with 34 inches forecast for Thursday, which is the peak day in this run. Cypress Mountain is much more modest, with 29 inches over the period.",
    "basis": "jxccvk"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Dry, mild weather holds through Monday under a ridge. A front brings rain and mountain snow Monday into Tuesday, then a moist Pacific flow takes over midweek. Mt. Baker is the top resort at 58 inches, with its biggest day Thursday at 19 inches. Winds pick up Wednesday night, and Winter Storm Watch covers Monday through Wednesday.",
+   "text": "Dry through Sunday, then a weak front brings showers to the north Cascades Monday into Tuesday. A stronger system starts midweek as a developing atmospheric river. Snow levels run above 5,000 feet early, then fall toward pass level Thursday evening. Mt. Baker and Stevens Pass see the most snow, with Winter Storm Watch in effect at Mt. Baker from Monday to Wednesday.",
    "basis": "1f7ne6q"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow and rain alternate from Monday through Wednesday, with snow levels rising around Thursday. Revelstoke leads the region with 33 inches over the week and its biggest day on Tuesday, when 9 inches fall. Whitewater and Fernie see snow again Thursday and Friday.",
+   "text": "Snow Monday and Tuesday, then a mix of rain and showers Wednesday. Snow levels stay low enough for good snow at elevation. Revelstoke leads, with 33 inches over the period and 9 inches on Tuesday. Fernie picks up a second wave Thursday, with 13 inches forecast.",
    "basis": "1a0kjbg"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Mostly dry and cold through Tuesday, with the coldest morning of the week on Monday. A Pacific storm starts Tuesday, with snow levels around 4,500 feet that climb to 5,000 to 5,500 feet by Thursday as a sharp cold front arrives. Grand Targhee is the top resort at 21 inches, with 13 inches on Friday. Whitefish sees 7 inches Tuesday.",
+   "text": "Dry and cold early in the week, with the coldest mornings of the season Monday. Snow showers arrive Monday, then a Pacific storm cycle brings snow from Tuesday into Friday, with snow levels rising to 5,000 feet or more Thursday. The NWS is calling for more, 21 to 32 inches Saturday night through Monday.",
    "basis": "46fivy"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Flurries and light snow are the main story here, with the wind strongest on Sunday and Monday. Sunshine Village leads at 18 inches, and its biggest day is Friday with 9 inches. Lake Louise and Marmot Basin also get snow by midweek.",
+   "text": "Mostly flurries rather than real storms, with dry breaks Sunday and Monday. Sunshine Village has the most snow in the region at 18 inches. Showers arrive Thursday, and Lake Louise and Marmot Basin see the bulk of their snow Tuesday and Thursday.",
    "basis": "5gheyx"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers arrive Monday and stay through most of the week, which keeps snow from building much here. Big White leads the region at 16 inches, with its best day Thursday at 6 inches, when the showers turn to snow.",
-   "basis": "pvigqo"
+   "text": "Showery and mild for most of the week, with mixed rain and snow at the lower elevations. Big White leads with 17 inches and sees a peak of 6 inches Thursday. Sun Peaks and SilverStar are lighter, with snow mostly at higher elevations.",
+   "basis": "2wib1d"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Strong winds, gusting above 60 mph on the Adirondack flanks, arrive Sunday night and Monday with a potent storm, along with a High Wind Warning in northern New York. Mont-Sainte-Anne and Le Massif get rain and freezing rain before turning colder. Mont-Sainte-Anne has 13 inches on Monday, and Le Massif has 9.",
-   "basis": "199wfps"
+   "text": "A strong storm passes Sunday night with gusty winds, and a High Wind Warning covers northern New York, with gusts above 60 mph possible. Mont-Sainte-Anne gets rain and freezing rain Sunday night, then a surge of snow and wind Monday night. Le Massif sees rain or snow Monday. Jay Peak gets 6 inches Monday before a drier spell.",
+   "basis": "1iyathu"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Mostly dry and mild for the week. Light snow stays along the Continental Divide, and a weak clipper brings flurries Wednesday. Steamboat leads the region at 8 inches, and Arapahoe Basin and Breckenridge see just a few inches. A cold front arrives Friday night, bringing stronger winds and a cold snap.",
+   "text": "Mostly dry and mild, with only light flurries along the Continental Divide early in the week. A clipper system brings light snow Wednesday, with winds gusting 35 to 50 mph above treeline. Steamboat leads the region with 8 inches, most of it Wednesday and Friday. Friday brings a cold front, with stronger winds and cooler temperatures.",
    "basis": "1rbeuqy"
   }
  ],
@@ -112,7 +112,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-06T20:19:03.414Z"
+   "issuedAt": "2026-12-06T21:20:42.923Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -148,7 +148,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-06T21:17:45.857Z"
+   "issuedAt": "2026-12-06T21:20:46.654Z"
   }
  ],
  "api": {
