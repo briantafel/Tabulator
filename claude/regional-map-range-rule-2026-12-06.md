@@ -12,6 +12,9 @@ Maps live inside the editorial, under the matching region's read-out section (no
 
 Every shown scene also passes the existing checks: NBM run under 30 h old, days match the sheet, each day within max(3 cm, 30%) of the sheet, the field reaches every chip, otherwise dropped (re-checked, no tab left).
 
+## Maps follow the read-out (Brian, 2026-12-06)
+A region the read-out writer covers gets its map when a verified scene exists. The writer's own cutoff decides coverage: a region joins when one of its resorts gets 6 in or more over the window (CUTOFF_IN in src/lib/readout.js, proposed 2026-10-30, **not confirmed by Brian**), plus the headline's best-bet region at any total. So the 4 in map gate only ever bites on the best-bet region in a quiet week; no code change was needed. Open: Brian wants major weather events to take precedence over snowfall amount in what the writer covers. That is a writer-rule change (Opus 5.5 to design), not a map change.
+
 ## Where each range stands
 - Wasatch: live.
 - Tahoe, Colorado (Aspen Highlands, Breckenridge, Telluride, Wolf Creek): yes after small work (scene config + relief + grids).
