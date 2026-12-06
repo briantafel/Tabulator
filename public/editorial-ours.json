@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-06T06:17:44.747Z",
+ "generatedAt": "2026-12-06T07:19:41.784Z",
  "forecastGeneratedAt": "2026-12-06T06:07:42.450Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-06T06:17:40.558Z",
+ "blendGeneratedAt": "2026-12-06T07:19:37.146Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-06T06:17:44.747Z",
@@ -13,7 +13,7 @@
   "days": 5,
   "toLabel": "Thursday Dec 10"
  },
- "overview": "A wet, progressive pattern takes over midweek. An atmospheric river moves onshore in the Northwest from Tuesday, with a stronger system Wednesday into Thursday, while the northern Rockies see only light, clipper-style snow.",
+ "overview": "A series of Pacific systems, including an atmospheric river, moves into the Northwest from Tuesday through Thursday, bringing repeated rounds of heavy mountain snow to the Cascades. The Canadian ranges see a milder, wetter mix, with snow more likely in the Kootenays and Rockies than on the coast.",
  "regions": [
   {
    "key": "the Cascades",
@@ -24,39 +24,46 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet air keeps snow levels high here, so much of the precipitation falls as rain or mixed rain and snow. Whistler leads the region with 79 inches for the week, and its biggest day comes Thursday at 36 inches. Cypress Mountain sees mostly rain, though Wednesday's 28 inches is its best day.",
-   "basis": "1isvpgd"
+   "text": "Mild, moist air keeps snow levels high here, so precipitation falls mostly as rain. Whistler's best day is Wednesday at 23\", with wet snow mixed in at times. Cypress Mountain is expected to see mostly rain with only small snow totals.",
+   "basis": "pd7vjf"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mixed precipitation dominates, with rain and snow alternating through the week. Revelstoke leads with 41 inches, peaking at 18 inches on Thursday. Whitewater is close behind with 31 inches.",
-   "basis": "pq3dgk"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Showers and occasional flurries are the main story, with the chance of showers rising midweek. Big White leads with 15 inches. Sun Peaks is next at 15 inches, with its best day on Thursday.",
-   "basis": "xql4kp"
+   "text": "Cooler air arrives behind the Pacific systems, so these ranges get more snow than the coast. Revelstoke's peak day is Tuesday at 6\", with snow or rain on and off through the week. Whitewater is forecast 6\" for Thursday.",
+   "basis": "1qd1hbb"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Periods of snow arrive Tuesday, with lighter flurries through the rest of the week. Sunshine Village leads with 11 inches, peaking at 7 inches on Thursday. Wind chills are notably cold early in the window.",
+   "text": "Light, scattered snow arrives Tuesday, then mostly flurries through the rest of the week. Strong southwest wind gusting to 40 km/h is forecast Sunday, with wind chill well below zero at Sunshine Village. Sunshine Village expects 7\" Thursday.",
    "basis": "scci1c"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Quiet at first, then light, clipper-style snow arrives midweek. The Wyoming office expects only widespread accumulations to be unlikely. Grand Targhee leads with 7 inches. The NWS is calling for more, 5 to 11 inches from Tuesday night through Thursday night. Strong winds build along the Rocky Mountain Front, with high wind statements likely.",
-   "basis": "1rji9nf"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says an active, progressive pattern continues into the following week, with more heavy mountain snow for the Cascades. Its outlook runs through Sunday Dec 13 and shows multiple rounds of precipitation for the Northwest.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-06T03:54:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-06T06:49:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-05T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-06T06:17:40.558Z"
+   "issuedAt": "2026-12-06T07:19:37.146Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -67,21 +74,13 @@
    "issuedAt": "2026-12-06T03:54:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-06T04:53:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-06T06:02:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-06T06:17:44.747Z"
+   "issuedAt": "2026-12-06T07:19:41.784Z"
   }
  ],
  "api": {
   "day": "2026-12-06",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
