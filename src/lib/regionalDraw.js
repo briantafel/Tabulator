@@ -146,6 +146,10 @@ export const MAX_NBM_AGE_H = 30;               // = the terrain map's rule (Terr
    dropped a scene whenever the sheet was an hour newer than the grids (2026-12-02/06). */
 export const MATCH_ABS_CM = 3, MATCH_REL = 0.3;
 export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) && Math.abs(s - m) <= Math.max(MATCH_ABS_CM, MATCH_REL * Math.max(s, m));
+/* Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md): a range is shown only when its snowiest resort gets at least
+   this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
+export const MIN_PEAK_IN = 4;
+export const peakIn = (win) => Math.max(0, ...(win?.totals?.at(-1) ?? [0]));
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };
