@@ -14,7 +14,7 @@
 Real geometry run (DEM-snapped), same rule as Wasatch (dots and labels inside y 72-684, x 16-386 on 402 x 874):
 - Coast (Whistler + Cypress, 78 km N-S): frame 53.25 x 115.77 km. Over the 100 km limit.
 - Cascades (Stevens Pass + Crystal, 90 km N-S): no width up to 60 km fits, which means a frame over about 130 km tall (a no-DEM estimate gave 61.5 x 133.7 km).
-The safe band is 612 css px of the 874, so a 100 km frame holds resorts at most about 69 km apart N-S. Options for Brian: raise `maxFrameKm` and MAX_FRAME_M to about 135 km (cost: one resorts' dots land 90 km apart, terrain detail is the same, NBM gets more cells); or give each range two single-resort views, which defeats the point; or leave both without a map. Nothing was rendered for either (no Blender spent).
+The safe band is 612 css px of the 874, so a 100 km frame holds resorts at most about 69 km apart N-S. Options for Brian: raise `maxFrameKm` and MAX_FRAME_M to about 135 km (cost: the pins sit closer together on screen per km, terrain detail is the same, NBM gets more cells); or give each range two single-resort views, which defeats the point; or leave both without a map. Nothing was rendered for either (no Blender spent).
 
 ## Not verified
 - The Tahoe scenes have not been seen in the app (the range is gated off, by design). The hook change is covered by pure-function tests (regionGate, openScenes), not by a rendered hook test.
