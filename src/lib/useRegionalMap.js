@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -63,6 +63,8 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
   const scenes = useMemo(() => {
     if (!cfg || !live) return null;
     return cfg.scenes.map((s) => {
+      const shape = sceneShapeProblem(s);
+      if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
       if (!d || d.error) return { cfg: s, problem: d?.error ?? "no data" };
       const w = sceneWindow(d.L, sheets, now);
@@ -130,10 +132,10 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (!scenes) return undefined;
     let alive = true, h = 0;
     const order = [];
-    const stillId = cfg ? Object.values(cfg.regions)[0]?.still : null;
+    const stills = new Set(cfg ? Object.values(cfg.regions).map((r) => r.still) : []);
     for (const s of scenes) if (s.win) {
       const n = s.win.dates.length;
-      if (s.cfg.id === stillId) order.unshift([s.cfg.id, n - 1]);
+      if (stills.has(s.cfg.id)) order.unshift([s.cfg.id, n - 1]);
       for (let q = 0; q < n; q++) order.push([s.cfg.id, q]);
     }
     let i = 0;
@@ -149,34 +151,48 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     return () => { alive = false; clearTimeout(h); };
   }, [scenes, day, cfg]);
 
+  /* One result per range (Brian, 2026-12-07: maps for more ranges, in the read-out AND the range's own sheet). Each region object has
+     the shape the components always took ({ state: "ready", region, scenes, still, stillDay, day, relief }), so a range is drawn the
+     same wherever it appears. A range that cannot be shown says why in its own status; the others are unaffected. */
   const out = useMemo(() => {
     if (!enabled) return { state: "off" };
     if (failed) return { state: "failed", status: `regional map not shown: ${failed}` };
     if (!scenes) return { state: "loading" };
-    const good = scenes.filter((s) => s.win && !bad[s.cfg.id]);
-    for (const s of scenes) if (!s.win || bad[s.cfg.id]) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
-    const region = Object.entries(cfg.regions)[0];
-    const [, rg] = region;
-    const still = good.find((s) => s.cfg.id === rg.still);
-    const problems = scenes.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
-    const status = problems.length ? `Regional map: ${problems.join("; ")}` : null;
-    if (!still) return { state: "hidden", status: status ?? "Regional map: the still's scene is not available" };
-    /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
-    if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) return { state: "quiet", status: null };
-    const n = still.win.dates.length;
-    const stillDay = day(still.cfg.id, n - 1);
-    if (!stillDay || stillDay.hidden) return { state: "loading", status };
-    return {
-      state: "ready", status, cfg, region: rg, scenes: good, still, stillDay, day,
-      relief: (s) => `${B}regional/${s.cfg.relief}`,
-      times: [...cache.current.values()].map((v) => v.ms),
-    };
+    const regions = {};
+    for (const [rid, rg] of Object.entries(cfg.regions)) {
+      const mine = scenes.filter((s) => (s.cfg.region ?? rid) === rid && rg.scenes.includes(s.cfg.id));
+      const good = mine.filter((s) => s.win && !bad[s.cfg.id]);
+      for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
+      const problems = mine.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
+      const status = problems.length ? `${rg.title}: ${problems.join("; ")}` : null;
+      const still = good.find((s) => s.cfg.id === rg.still);
+      if (!still) { regions[rid] = { state: "hidden", region: rg, status: status ?? `${rg.title}: the still's scene is not available` }; continue; }
+      /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
+      if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) { regions[rid] = { state: "quiet", region: rg, status: null }; continue; }
+      const stillDay = day(still.cfg.id, still.win.dates.length - 1);
+      if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
+      regions[rid] = {
+        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day,
+        relief: (s) => `${B}regional/${s.cfg.relief}`,
+      };
+    }
+    const all = Object.values(regions);
+    const statuses = all.map((r) => r.status).filter(Boolean);
+    const status = statuses.length ? `Regional map: ${statuses.join(" · ")}` : null;
+    const has = (st) => all.some((r) => r.state === st);
+    const state = has("ready") ? "ready" : has("loading") ? "loading" : has("hidden") ? "hidden" : "quiet";
+    /* The ready map for a read-out section or a range sheet: keyed by the read-out's region key ("the Wasatch"), or null. */
+    const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
+    return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, failed, scenes, bad, cfg, day, tick, B]);
   /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.tabulatorRegional = { state: out.state, status: out.status ?? null, dayMs: out.times ?? [] };
+    window.tabulatorRegional = {
+      state: out.state, status: out.status ?? null, dayMs: out.times ?? [],
+      regions: Object.fromEntries(Object.entries(out.regions ?? {}).map(([k, r]) => [k, { state: r.state, status: r.status ?? null }])),
+    };
   }, [out]);
   return out;
 }

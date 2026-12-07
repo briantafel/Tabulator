@@ -163,9 +163,10 @@ export default function Radar({
             <div key={g.key} className="rd-read-g">
               <h3 className="rd-read-h">{g.title}</h3>
               <p className="rd-read-p">{g.text}</p>
-              {regional && g.key === regional.region.readoutKey && (
-                <RegionalStill rm={regional} onOpen={() => onRegional?.(regional.still.cfg.id)} />
-              )}
+              {(() => {
+                const rm = regional?.byKey(g.key);
+                return rm && <RegionalStill rm={rm} onOpen={() => onRegional?.(rm.id, rm.still.cfg.id)} />;
+              })()}
             </div>
           ))}
           {(editorial.ahead || editorial.buoy?.text) && (
