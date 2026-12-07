@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-07T06:15:33.052Z",
+ "generatedAt": "2026-12-07T06:19:04.232Z",
  "forecastGeneratedAt": "2026-12-07T06:07:42.276Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-07T05:18:58.913Z",
+ "blendGeneratedAt": "2026-12-07T06:18:58.764Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-07T06:15:33.052Z",
+ "writtenAt": "2026-12-07T06:19:04.232Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-07",
@@ -13,50 +13,96 @@
   "days": 5,
   "toLabel": "Friday Dec 11"
  },
- "overview": "An atmospheric river sets up Tuesday through Thursday, bringing heavy mountain snow and rain across the Pacific Northwest, Coast Mountains and BC Interior.",
+ "overview": "An atmospheric river sets up over the Pacific Northwest from Tuesday through Thursday, with a second, stronger push Thursday. A Pacific storm cycle runs from Tuesday into Friday across the northern Rockies, and a cold front brings a dry spell to Colorado before a stronger trough late in the week.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 57\". Stevens Pass and Crystal Mountain follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. Winter Storm Watch at Mt. Baker from Monday to Wednesday."
+   "text": "An atmospheric river arrives Tuesday and runs through Thursday, the first real snow of the season for the range. The heaviest rain and mountain snow favor the northern Cascades. Snow levels drop Thursday, which adds snow near the passes. Mt. Baker leads with 56 inches for the week, and Winter Storm Watch runs Monday through Wednesday.",
+   "basis": "qe7zd1"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 67\", 34\" of it Thursday. Cypress Mountain follows."
+   "text": "Warm, wet Pacific air brings mostly rain to the Coast Mountains, with snow mainly limited to higher elevations. Whistler leads with 61 inches for the week, its biggest day Thursday at 28. Cypress Mountain sees heavy rain and gusty winds, and snow arrives only at higher elevations.",
+   "basis": "59dbg5"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 30\". Revelstoke and Fernie follow. Environment Canada has rain mixed in at Whitewater Thursday night."
+   "text": "Snow and rain alternate through midweek, with the most precipitation Tuesday and Thursday. Mild air keeps snow levels moderate. Whitewater and Revelstoke both see several inches of snow. Whitewater leads with 25 inches, and its best day is Thursday at 9.",
+   "basis": "sa3cyq"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 19\", 13\" of it Friday. Whitefish and Jackson Hole follow."
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 16\". Marmot Basin and Lake Louise follow. Environment Canada has rain mixed in at Marmot Basin Tuesday night."
+   "text": "Snow showers arrive Monday with light accumulations. A Pacific storm cycle begins Tuesday with snow levels that shift up and down. Mild southwest flow pushes snow levels up Thursday, and heavier wet snow falls Thursday night into Friday along the Idaho and Montana border. Whitefish leads with 18 inches, and its biggest day is Tuesday at 8.",
+   "basis": "t5srri"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
+   "text": "Showers dominate the Okanagan most days, with snow confined to the higher terrain. Big White leads with 13 inches over the week, and Sun Peaks sees its best day Thursday at 6.",
+   "basis": "ufjb6r"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Flurries and cold, windy conditions dominate early in the week, with more showers arriving midweek. A brief burst of snow comes Tuesday and Thursday, with Friday the best day. Sunshine Village leads with 13 inches, and Friday brings 6.",
+   "basis": "1sf92kc"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Dry and mild through Tuesday. Light snow showers are possible in northern Colorado mountains around Wednesday, but little may fall. Steamboat leads the region with 9\", with its best day Wednesday at 5\". Forecasters expect a stronger, more powerful system toward the weekend, though models disagree on its track.",
-   "basis": "13xiis3"
+   "text": "Dry, mild weather holds through Tuesday. Light snow showers possible in northern Colorado late Wednesday, with the best chance of more in the late week trough. Steamboat leads with 10 inches, most of it Wednesday and Friday, and Vail sees 3 inches.",
+   "basis": "1e6zsfj"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Cold, dry air holds in northern Utah through midweek, with a dry cold front Monday night and patchy fog in the valleys. The next real chance for snow arrives Friday, with more snow likely into the weekend. Powder Mountain leads with 6 inches, all of it Friday.",
+   "basis": "1eoyvqc"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a deeper trough may track toward the Rockies late in the week, around Saturday Dec 12, but models disagree on its track, so confidence is low.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-07T03:54:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-07T05:20:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-07T04:48:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-07T05:52:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-07T06:11:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-06T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-07T05:18:58.913Z"
+   "issuedAt": "2026-12-07T06:18:58.764Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -67,24 +113,24 @@
    "issuedAt": "2026-12-07T03:54:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-07T05:20:00+00:00"
-  },
-  {
    "name": "NWS MSO Area Forecast Discussion",
    "issuedAt": "2026-12-06T19:36:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-07T05:20:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-07T04:48:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-07T05:10:00+00:00"
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-07T05:52:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-07T06:15:33.052Z"
+   "issuedAt": "2026-12-07T06:19:04.232Z"
   }
  ],
  "api": {
