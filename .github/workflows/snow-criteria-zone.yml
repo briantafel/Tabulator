@@ -1,0 +1,24 @@
+name: Snow criteria zone dump (one-off)
+
+# Prints every attribute of the NWS heavy-snow criteria polygons at and around given points, to see why a zone gives
+# the value it does. Manual. Changes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      points:
+        description: "space-separated: LAT LON [LAT LON ...]"
+        default: "43.985 -121.68"
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 scripts/data/snow_criteria_zone.py ${{ inputs.points }} | tee report.txt >> "$GITHUB_STEP_SUMMARY"; cat report.txt
