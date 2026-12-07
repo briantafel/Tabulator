@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -129,4 +129,23 @@ test("range rule: the peak is the snowiest resort's window total in inches; unde
   assert.equal(MIN_PEAK_IN, 4);
   assert.equal(peakIn({ totals: [[1, 2.5], [3.9, 2]] }), 3.9);
   assert.equal(peakIn(null), 0);
+});
+
+test("scene shape: frames up to 100 km on the long side, resort dots at least 24 px apart (Brian, 2026-12-07)", () => {
+  assert.equal(MAX_FRAME_M, 100000);
+  assert.equal(MIN_DOT_GAP_CSS, 24);
+  const ok = { id: "x", frame_m: [30000, 95000], chips: [{ id: "a", dot_css: [50, 100] }, { id: "b", dot_css: [50, 600] }] };
+  assert.equal(sceneShapeProblem(ok), null);
+  assert.match(sceneShapeProblem({ ...ok, frame_m: [30000, 120000] }), /120 km is over the 100 km limit/);
+  assert.match(sceneShapeProblem({ ...ok, chips: [ok.chips[0], { id: "b", dot_css: [60, 110] }] }), /a and b are 14 px apart/);
+  assert.match(sceneShapeProblem({ id: "y", chips: [] }), /no frame size/);
+  /* every scene shipped in the config passes, and every scene belongs to exactly the region that lists it */
+  const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
+  for (const sc of cfg.scenes) assert.equal(sceneShapeProblem(sc), null, sc.id);
+  for (const [rid, rg] of Object.entries(cfg.regions)) {
+    assert.ok(rg.readoutKey && rg.title && rg.scenes.includes(rg.still), rid);
+    for (const id of rg.scenes) assert.equal(cfg.scenes.find((s) => s.id === id)?.region, rid, id);
+  }
+  assert.equal(cfg.rangeRule.maxFrameKm * 1000, MAX_FRAME_M);
+  assert.equal(cfg.rangeRule.minDotGapCss, MIN_DOT_GAP_CSS);
 });

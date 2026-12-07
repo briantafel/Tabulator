@@ -455,6 +455,9 @@ body { background: #F2F2F2; }
 /* The region card: the resort sheet's shell around the results table. */
 .place-sheet .table { margin-top: calc(17 * var(--u)); }
 .place-sheet .sheet-head { margin-top: calc(5.8 * var(--u)); }
+/* The range's snowfall map, above the table (Brian, 2026-12-07); the table keeps its own gap below it. */
+.place-sheet .place-map { margin-top: calc(17 * var(--u)); }
+.place-sheet .place-map .rm-still { margin: 0; }
 
 /* trips */
 /* ------------------------------------------------------------------

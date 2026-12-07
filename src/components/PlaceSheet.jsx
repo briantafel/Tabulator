@@ -5,6 +5,7 @@ import { shortDate } from "../lib/dates.js";
 import { holdsPlace } from "../lib/trips.js";
 import { regionAvalanche } from "../lib/season.js";
 import { PlaceAvalanche } from "./Avalanche.jsx";
+import { RegionalStill } from "./RegionalMap.jsx";
 import { CHECK_RING, CHECK_FULL, CAL_FRAME, CAL_PLUS, CAL_X, RT_X } from "./tripIcons.js";
 
 /** A range, part of a range or a state, opened from the radar's paragraph.
@@ -26,6 +27,7 @@ import { CHECK_RING, CHECK_FULL, CAL_FRAME, CAL_PLUS, CAL_X, RT_X } from "./trip
  *  from their own sheets stay (lib/trips.js). */
 export default function PlaceSheet({
   place, metric, favs, onClose, onOpen, trips = [], onAddToTrip, onNewTrip, onRemoveFromTrip, season = null,
+  regional = null, onRegional,
 }) {
   const shown = !!place?.rows?.length;
   const fromScrim = useRef(false);
@@ -107,6 +109,13 @@ export default function PlaceSheet({
         </div>
 
         <div className="sheet-body">
+          {/* Brian, 2026-12-07: the animated snowfall map in the range sheet too, above the table. Only when this range's map
+              passed every check (useRegionalMap); otherwise nothing, no gap. Tap plays it fullscreen over the sheet. */}
+          {regional && (
+            <div className="place-map">
+              <RegionalStill rm={regional} onOpen={() => onRegional?.(regional.id, regional.still.cfg.id)} />
+            </div>
+          )}
           <Table data={place.rows} metric={metric} favs={favs} onOpen={onOpen} />
           {/* Avalanche by forecast zone, never one rating for the region
               (season.json, so it follows the Shaping up switch). */}

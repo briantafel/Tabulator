@@ -150,6 +150,23 @@ export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) 
    this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
 export const MIN_PEAK_IN = 4;
 export const peakIn = (win) => Math.max(0, ...(win?.totals?.at(-1) ?? [0]));
+/* Scene shape (Brian, 2026-12-07: frames up to 100 km tall, so the Cascades and Coast Mountains fit). A bigger frame keeps the same
+   terrain detail (the relief is rendered for the frame) and gets more forecast cells, not fewer; what it costs is pin spacing on the
+   phone, so every pair of resort dots must stay at least MIN_DOT_GAP_CSS apart on the 402 x 874 frame. A scene that breaks either is
+   left out, loudly: it is a config mistake, never a quiet range. */
+export const MAX_FRAME_M = 100000;
+export const MIN_DOT_GAP_CSS = 24;
+export function sceneShapeProblem(cfg) {
+  const fm = cfg?.frame_m;
+  if (!Array.isArray(fm) || fm.length !== 2 || !fm.every((v) => Number.isFinite(v) && v > 0)) return `${cfg?.id}: no frame size`;
+  if (Math.max(...fm) > MAX_FRAME_M) return `${cfg.id}: frame ${Math.round(Math.max(...fm) / 1000)} km is over the ${MAX_FRAME_M / 1000} km limit`;
+  const dots = (cfg.chips ?? []).map((c) => c.dot_css);
+  for (let a = 0; a < dots.length; a++) for (let b = a + 1; b < dots.length; b++) {
+    const g = Math.hypot(dots[a][0] - dots[b][0], dots[a][1] - dots[b][1]);
+    if (g < MIN_DOT_GAP_CSS) return `${cfg.id}: ${cfg.chips[a].id} and ${cfg.chips[b].id} are ${g.toFixed(0)} px apart (min ${MIN_DOT_GAP_CSS})`;
+  }
+  return null;
+}
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };

@@ -124,14 +124,16 @@
   }
  ],
  "rangeRule": {
-  "note": "Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md). Enforced in code: minPeakIn (regionalDraw MIN_PEAK_IN). The rest is the checklist a new range must pass before its scenes are added here.",
+  "note": "Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md). Enforced in code: minPeakIn (regionalDraw MIN_PEAK_IN), maxFrameKm and minDotGapCss (regionalDraw sceneShapeProblem). The rest is the checklist a new range must pass before its scenes are added here.",
   "minPeakIn": 4,
   "tests": [
    "data: NBM covers the range at useful resolution (US yes; Canada unverified)",
    "relief: ~500 m or more across a scene's resorts",
-   "resorts: 2 or more tracked resorts within ~40 km",
-   "snow level: rain-mixed ranges (Coast, Cascades, low Sierra) only after the snow-level handling is validated",
+   "resorts: 2 or more tracked resorts in one frame up to 100 km on its long side (Brian, 2026-12-07), with every pair of dots at least 24 css px apart",
+   "snow level: rain-mixed ranges (Coast, Cascades, low Sierra) only after the snow-level check passes; a range that fails stays off, no 'estimated' note (Brian, 2026-12-07)",
    "scoring: a few SNOTEL stations in the scene, else the not-scored caption stays"
-  ]
+  ],
+  "maxFrameKm": 100,
+  "minDotGapCss": 24
  }
 }

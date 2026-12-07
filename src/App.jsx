@@ -398,7 +398,7 @@ export default function Tabulator() {
       .sort(bySnow);
     if (!rows.length) return;
     if (link.kind === "resort") setOpen(rows[0]);
-    else setPlace({ title: titleOf(link), rows });
+    else setPlace({ title: titleOf(link), key: link.key, rows });
   };
 
   return (
@@ -657,7 +657,7 @@ export default function Tabulator() {
               generatedAt={feed.snowfall ? feed.editorialOurs?.forecastGeneratedAt : feed.generatedAt} weather={feed.weather?.resorts}
               favs={favs} onToggleFav={toggleFav}
               regional={regional.state === "ready" ? regional : null}
-              onRegional={(scene) => setRegionalOpen({ scene })}
+              onRegional={(region, scene) => setRegionalOpen({ region, scene })}
               /* The radar lists base resorts (forecast days only); open the
                  projected copy so the sheet shows the full horizon. Bug
                  2026-11-19: Alta from search showed 6 days. */
@@ -782,8 +782,9 @@ export default function Tabulator() {
         </nav>
       </div>
 
-      {regionalOpen && regional.state === "ready" && (
-        <RegionalFullscreen rm={regional} startScene={regionalOpen.scene} onClose={() => setRegionalOpen(null)} />
+      {/* Fullscreen shows only the tapped range's scenes (z 80, over the range sheet's scrim at z 50). */}
+      {regionalOpen && regional.regions?.[regionalOpen.region]?.state === "ready" && (
+        <RegionalFullscreen rm={regional.regions[regionalOpen.region]} startScene={regionalOpen.scene} onClose={() => setRegionalOpen(null)} />
       )}
 
       <PlaceSheet
@@ -797,6 +798,9 @@ export default function Tabulator() {
         onNewTrip={(list, named) => place && newTrip(list, named, place.title, sheetWindow(place.rows[0]))}
         onRemoveFromTrip={(id) => place && removeFromTrip(id, null, place.title)}
         season={seasonOn ? feedRaw.season : null}
+        /* The range's own snowfall map (Brian, 2026-12-07), under the same checks as the read-out's; none: the sheet as it was. */
+        regional={place && regional.state === "ready" ? regional.byKey(place.key) : null}
+        onRegional={(region, scene) => setRegionalOpen({ region, scene })}
       />
 
       <Detail
