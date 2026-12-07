@@ -4,6 +4,7 @@ name: Regional map checks - snow level and Canada (report only, no app change)
 # scripts/verify/snow_level_check.py and scripts/maps/regional_dryrun.py, committed before this first run.
 # Public sources only (Open-Meteo Previous Runs, NBM, SNOTEL, BC ASWS, ECCC; NOAA NBM grids and Copernicus GLO-30 for the dry
 # run). Reads the archive; writes nothing to the bucket, the site or any branch. Results are this run's artifacts.
+# Run 2 (truth amendment v2, snow level only).
 # Runs once when this file is pushed on the regional-checks branch (edit the file to run again), or by hand.
 on:
   push:
@@ -55,6 +56,8 @@ jobs:
 
   canada-dryrun:
     needs: snow-level
+    # a push whose commit message says [no-dryrun] re-scores the snow level only (the dry run reads NOAA grids: ~1 h)
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[no-dryrun]')
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:

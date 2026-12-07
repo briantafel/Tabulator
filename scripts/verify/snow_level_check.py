@@ -29,6 +29,16 @@ OBSERVED PHASE at a station (a wet station-day = gauge precipitation P >= 5 mm)
       SNOW  S >= 0.6 x P    RAIN  S <= 0.1 x P    otherwise MIXED. Automatic stations (no total_snow) use the depth rule.
   Days with a sensor fault (|dSWE| or |dH| > 150, P > 150) are dropped.
 
+  AMENDMENT v2 (2026-12-07, after the first run 47844369138 and BEFORE any v2 number): the v1 RAIN rule ("depth did not rise")
+  is not credible as truth. Tahoe SNOTEL stations at 1,981-2,685 m came out with 493 RAIN vs 443 SNOW station-days on warm dates,
+  and 38 % of all their wet days as rain; midnight-to-midnight settling of a deep pack (and gauge noise) turns snow days into
+  "no rise". A truth biased toward rain favours whichever line sits higher, so the v1 comparison cannot be used. v2 adds the
+  station's own temperature; the SNOW rule, the ECCC manual rule, the forecasts and every gate threshold are unchanged:
+      RAIN  dH <= 0 AND the station's day-mean temperature >= 1.0 C (hourly mean over >= 18 h; else (max + min) / 2)
+      dH <= 0 with a day-mean below 1.0 C = UNCONFIRMED (not scored, counted); no temperature = not classified.
+      ECCC automatic stations: the same, with (temp_max + temp_min) / 2.
+  v1 results stay in the report, marked invalid, so the change is visible.
+
 GATES, written 2026-12-07 BEFORE any number was computed
   Population: station-days with observed SNOW or RAIN, on the range's WARM-STORM DATES (a date on which at least one of the
   range's stations observed RAIN or MIXED). Cold storms are excluded on purpose: every line gets them right, and they
@@ -69,6 +79,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 LAPSE = 0.0065
 RAIN_ABOVE_C = 2.0
+RAIN_T_MIN_C = 1.0   # v2: a no-rise wet day is RAIN only if the station's day-mean temperature reached this
+TRUTH_VERSION = 2
 WET_MM = 5.0
 FAULT = 150.0
 SNOW_DH_MIN, SNOW_DH_PER_MM = 2.0, 0.3
@@ -89,25 +101,34 @@ LST = {"America/Vancouver": "Etc/GMT+8", "America/Los_Angeles": "Etc/GMT+8", "Am
 
 
 # ============================================================ pure parts (tested in test_snow_level_check.py)
-def classify_pillow(P, dH):
-    """'snow' / 'rain' / 'mixed' / None for a pillow or SNOTEL station-day. P mm gauge gain, dH cm depth change."""
-    if P is None or not np.isfinite(P) or P < WET_MM or P > FAULT:
+def _ok(x):
+    return x is not None and np.isfinite(x)
+
+
+def classify_pillow(P, dH, T=None, version=TRUTH_VERSION):
+    """'snow' / 'rain' / 'mixed' / 'unconfirmed' / None for a pillow or SNOTEL station-day. P mm gauge gain, dH cm depth
+    change, T the station's day-mean temperature (C). v1 = the pre-registered rule; v2 = the amendment (rain needs T >= 1 C)."""
+    if not _ok(P) or P < WET_MM or P > FAULT:
         return None
-    if dH is None or not np.isfinite(dH) or abs(dH) > FAULT:
+    if not _ok(dH) or abs(dH) > FAULT:
         return None
     if dH >= max(SNOW_DH_MIN, SNOW_DH_PER_MM * P):
         return "snow"
     if dH <= 0:
-        return "rain"
+        if version == 1:
+            return "rain"
+        if not _ok(T):
+            return None
+        return "rain" if T >= RAIN_T_MIN_C else "unconfirmed"
     return "mixed"
 
 
-def classify_eccc(P, S, dH=None):
+def classify_eccc(P, S, dH=None, T=None, version=TRUTH_VERSION):
     """ECCC: manual stations by snowfall / precipitation; automatic ones (no snowfall) by the depth rule."""
-    if P is None or not np.isfinite(P) or P < WET_MM or P > FAULT:
+    if not _ok(P) or P < WET_MM or P > FAULT:
         return None
-    if S is None or not np.isfinite(S):
-        return classify_pillow(P, dH)
+    if not _ok(S):
+        return classify_pillow(P, dH, T, version)
     if S >= ECCC_SNOW_FRAC * P:
         return "snow"
     if S <= ECCC_RAIN_FRAC * P:
@@ -296,6 +317,20 @@ def load(con, base, resorts):
       WHERE kind = 'observation' AND variable IN ('total_precip', 'total_snow', 'snow_depth')
         AND value IS NOT NULL AND station_id IN {ec_ids}
       QUALIFY row_number() OVER (PARTITION BY station_id, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
+    # station temperatures (amendment v2): hourly where archived, daily high / low otherwise
+    tsn = con.execute(f"""
+      SELECT station_id, variable, period_label, valid_start, value FROM {src(base, 'snotel')}
+      WHERE kind = 'observation' AND ((variable = 'temp' AND period_label = 'hourly') OR (variable IN ('temp_max', 'temp_min') AND period_label = 'daily'))
+        AND value IS NOT NULL AND station_id IN {sn_ids}
+      QUALIFY row_number() OVER (PARTITION BY station_id, variable, period_label, valid_start ORDER BY fetched_at DESC) = 1""").df()
+    tbc = con.execute(f"""
+      SELECT station_id, variable, 'hourly' AS period_label, valid_start, value FROM {src(base, 'bc-asws')}
+      WHERE kind = 'observation' AND period_label = 'hourly' AND variable = 'temp' AND value IS NOT NULL AND station_id IN {bc_ids}
+      QUALIFY row_number() OVER (PARTITION BY station_id, valid_start ORDER BY fetched_at DESC) = 1""").df()
+    tec = con.execute(f"""
+      SELECT station_id, variable, 'daily' AS period_label, valid_start, value FROM {src(base, 'eccc-daily')}
+      WHERE kind = 'observation' AND variable IN ('temp_max', 'temp_min') AND value IS NOT NULL AND station_id IN {ec_ids}
+      QUALIFY row_number() OVER (PARTITION BY station_id, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
     om = con.execute(f"""
       SELECT resort_id, model, variable, valid_start, valid_end, value, elevation_m FROM {src(base, 'open-meteo-previous-runs')}
       WHERE resort_id IN {ids} AND period_label = 'previous_day1' AND variable IN ('precip', 'temp_min', 'temp_max', 'temp')
@@ -314,9 +349,41 @@ def load(con, base, resorts):
     except Exception as e:  # noqa: BLE001 - HRDPS is optional context; say so
         hr = pd.DataFrame(columns=["resort_id", "issued_at", "valid_start", "valid_end", "value"])
         log.append(f"HRDPS not read: {str(e)[:120]}")
-    for name, df in (("snotel daily", sn), ("bc-asws hourly", bc), ("eccc daily", ec), ("om-prev day1", om), ("nbm", nb), ("hrdps", hr)):
+    for name, df in (("snotel daily", sn), ("bc-asws hourly", bc), ("eccc daily", ec), ("om-prev day1", om), ("nbm", nb), ("hrdps", hr),
+                     ("station temps snotel", tsn), ("station temps bc-asws", tbc), ("station temps eccc", tec)):
         log.append(f"{name}: {len(df)} rows")
-    return {"map": mp, "snotel": sn, "bc": bc, "eccc": ec, "om": om, "nbm": nb, "hrdps": hr, "log": log}
+    return {"map": mp, "snotel": sn, "bc": bc, "eccc": ec, "om": om, "nbm": nb, "hrdps": hr, "log": log,
+            "temps": pd.concat([x for x in (tsn, tbc, tec) if len(x)], ignore_index=True) if (len(tsn) or len(tbc) or len(tec))
+            else pd.DataFrame(columns=["station_id", "variable", "period_label", "valid_start", "value"])}
+
+
+def station_tday(temps, mp, meta):
+    """→ station_id, local_date, T: day-mean of hourly readings (>= 18 of them) on the resort's local day, else the
+    day's (max + min) / 2. ECCC daily rows are dated in local standard time like their precipitation."""
+    if temps.empty:
+        return pd.DataFrame(columns=["station_id", "local_date", "T"])
+    m = mp.drop_duplicates("station_id").set_index("station_id")
+    t = temps.copy()
+    t["resort_id"] = t.station_id.map(m.resort_id)
+    t["src"] = t.station_id.map(m.source)
+    t = t[t.resort_id.notna()]
+    def ldate(v, r, s):
+        tz = meta[r]["tz"]
+        if s == "eccc-daily":
+            tz = LST.get(tz, tz)
+            return (_utc(v) + pd.Timedelta(hours=1)).tz_convert(tz).date()
+        return (_utc(v) + pd.Timedelta(hours=1 if s == "snotel" else 0)).tz_convert(tz).date()
+    t["local_date"] = [ldate(v, r, s) for v, r, s in zip(t.valid_start, t.resort_id, t.src)]
+    h = t[t.period_label == "hourly"].groupby(["station_id", "local_date"])["value"].agg(["mean", "count"]).reset_index()
+    h = h[h["count"] >= 18].rename(columns={"mean": "T_h"})[["station_id", "local_date", "T_h"]]
+    d = t[t.period_label == "daily"].pivot_table(index=["station_id", "local_date"], columns="variable", values="value", aggfunc="last").reset_index()
+    for v in ("temp_max", "temp_min"):
+        if v not in d:
+            d[v] = np.nan
+    d["T_d"] = (d.temp_max + d.temp_min) / 2
+    out = h.merge(d[["station_id", "local_date", "T_d"]], on=["station_id", "local_date"], how="outer")
+    out["T"] = out.T_h.where(out.T_h.notna(), out.T_d)
+    return out[["station_id", "local_date", "T"]]
 
 
 # ============================================================ station-day truth
@@ -479,13 +546,18 @@ def nbm_days(nb, meta, lead_days=1):
 
 
 # ============================================================ scoring
-def score_snow_level(obs, fc_om, fc_nbm, mp, meta):
+def score_snow_level(obs, fc_om, fc_nbm, mp, meta, tday=None, version=TRUTH_VERSION):
     """obs: station-days (station_id, resort_id, local_date, network, P, dH, S?). → (station-day table, per-range results)."""
-    z = mp.set_index("station_id")["z"]
+    z = mp.drop_duplicates("station_id").set_index("station_id")["z"]
     obs = obs.copy()
     obs["z"] = obs.station_id.map(z)
-    obs["obs"] = [classify_eccc(p, s, h) if n == "eccc" else classify_pillow(p, h)
-                  for n, p, s, h in zip(obs.network, obs.P, obs.get("S", pd.Series(np.nan, index=obs.index)), obs.dH)]
+    if tday is not None and len(tday):
+        obs = obs.merge(tday, on=["station_id", "local_date"], how="left")
+    if "T" not in obs:
+        obs["T"] = np.nan
+    S = obs["S"] if "S" in obs else pd.Series(np.nan, index=obs.index)
+    obs["obs"] = [classify_eccc(p, s_, h, t_, version) if n == "eccc" else classify_pillow(p, h, t_, version)
+                  for n, p, s_, h, t_ in zip(obs.network, obs.P, S, obs.dH, obs["T"])]
     sd = obs[obs.obs.notna()].merge(fc_om, on=["resort_id", "local_date"], how="inner")
     sd = sd.merge(fc_nbm[["resort_id", "local_date", "nbm_line", "nbm_precip"]], on=["resort_id", "local_date"], how="left")
     sd["ours_line"] = ours_line(sd.t, sd.z_fc)
@@ -502,6 +574,20 @@ def score_snow_level(obs, fc_om, fc_nbm, mp, meta):
         r = verdict(ws)
         r["all_days"] = table(scored.ours_snow.values, scored.obs_snow.values)
         r["mixed_station_days"] = int((g.obs == "mixed").sum())
+        r["unconfirmed_station_days"] = int((g.obs == "unconfirmed").sum())
+        r["by_network_scored_warm"] = {f"{a}/{b}": int(n) for (a, b), n in ws.groupby(["network", "obs"]).size().items()}
+        r["rain_share_all_wet_by_network"] = {k: round(float((v.obs == "rain").mean()), 3) for k, v in scored.groupby("network")}
+        r["truth_version"] = version
+        # robustness: each truth network on its own (not gated). ECCC manual = observed snowfall vs precipitation, the most
+        # direct phase measurement we have; it needs no depth or temperature rule.
+        sub = {}
+        for net, gg in ws.groupby(ws.network.where(~((ws.network == "eccc") & ws.get("S", pd.Series(np.nan, index=ws.index)).notna()), "eccc-manual")):
+            b2 = gg[gg.nbm_snow.notna()]
+            sub[net] = {"n": int(len(gg)), "rain": int((gg.obs == "rain").sum()),
+                        "ours": table(gg.ours_snow.values, gg.obs_snow.values),
+                        "ours_on_nbm_days": table(b2.ours_snow.astype(bool).values, b2.obs_snow.values) if len(b2) else None,
+                        "nbm": table(b2.nbm_snow.astype(bool).values, b2.obs_snow.values) if len(b2) else None}
+        r["by_network_scores"] = sub
         r["stations"] = int(g.station_id.nunique())
         r["station_heights_m"] = [int(g.z.min()), int(g.z.max())] if len(g) else None
         r["by_network"] = g.groupby("network").size().to_dict()
@@ -563,7 +649,7 @@ def canada_water(nbm_d, om_raw, hr, truth, mp, meta):
                 continue
             o, fc = j.obs_mm.values, j.fc.values
             ev = table(fc >= 10, o >= 10)
-            out[f"{name} vs {net}"] = {"days": int(len(j)), "resorts": int(j.resort_id.nunique()),
+            out[f"{name} vs {net}"] = {"days": int(len(j)), "resorts": int(j.resort_id.nunique()), "resort_ids": sorted(j.resort_id.unique()),
                                        "volume_ratio": float(fc.sum() / o.sum()) if o.sum() > 0 else float("nan"),
                                        "wet_days_obs_ge_10": int((o >= 10).sum()), "csi_10mm": ev["csi"],
                                        "dates": [str(j.local_date.min()), str(j.local_date.max())]}
@@ -583,7 +669,7 @@ def fmt(x, nd=2):
     return "—" if x is None or (isinstance(x, float) and not np.isfinite(x)) else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
 
 
-def report(res, cw, meta_log, align, align_r, n_proxy):
+def report(res, cw, meta_log, align, align_r, n_proxy, res_v1=None):
     L = ["# Snow-level check and Canada water (regional map, plan steps 4 and 5.2)", "",
          f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%M}Z. Public sources only. Gates in the script docstring "
          "(written before the run). Lead day 1. Population for the gate: station-days observed SNOW or RAIN on the range's "
@@ -604,13 +690,23 @@ def report(res, cw, meta_log, align, align_r, n_proxy):
                  f"{r['stations']} ({r['station_heights_m']}) | {fmt(o['pod'])} / {fmt(o['far'])} / {fmt(o['hss'])} | "
                  f"{fmt(nb.get('pod'))} / {fmt(nb.get('far'))} / {fmt(nb.get('hss'))} | "
                  f"{fmt(d[0]) + ' [' + fmt(d[1]) + ', ' + fmt(d[2]) + ']' if d else '—'} | {fmt(ld.get('median_abs'), 0)} (n {ld.get('n_resort_days', 0)}) |")
+    if res_v1:
+        L += ["", "v1 truth (pre-registered, INVALID: depth-only rain rule, see the amendment): " + "; ".join(
+            f"{k} {v['verdict']} (rain/snow {v['rain_station_days']}/{v['snow_station_days']}, ours FAR {fmt(v['ours']['far'])}, "
+            f"NBM FAR {fmt(v.get('nbm', {}).get('far'))})" for k, v in res_v1.items())]
+    L += ["", "### By truth network (warm dates, not gated)", "", "| range | network | n | rain | ours POD / FAR / HSS | ours on NBM days POD / FAR / HSS | NBM POD / FAR / HSS |", "|---|---|---|---|---|---|---|"]
+    for rng, r in res.items():
+        for net, v in (r.get("by_network_scores") or {}).items():
+            o, b, nb = v["ours"], v.get("ours_on_nbm_days") or {}, v.get("nbm") or {}
+            L.append(f"| {rng} | {net} | {v['n']} | {v['rain']} | {fmt(o['pod'])} / {fmt(o['far'])} / {fmt(o['hss'])} | "
+                     f"{fmt(b.get('pod'))} / {fmt(b.get('far'))} / {fmt(b.get('hss'))} | {fmt(nb.get('pod'))} / {fmt(nb.get('far'))} / {fmt(nb.get('hss'))} |")
     L += ["", "## Detail", "", "```", json.dumps(res, indent=1, default=str), "```", "", "## Canada water (NBM / GEM / HRDPS day 1 vs observed, strict pairs)", "",
           "| pair | days | resorts | volume ratio | obs days >= 10 mm | CSI 10 mm |", "|---|---|---|---|---|---|"]
     for k, v in cw.items():
         if isinstance(v, str):
             L.append(f"| {k}: {v} | | | | | |")
         elif "volume_ratio" in v:
-            L.append(f"| {k} | {v['days']} | {v['resorts']} | {fmt(v['volume_ratio'])} | {v['wet_days_obs_ge_10']} | {fmt(v['csi_10mm'])} |")
+            L.append(f"| {k} | {v['days']} | {v['resorts']} ({', '.join(v['resort_ids'])}) | {fmt(v['volume_ratio'])} | {v['wet_days_obs_ge_10']} | {fmt(v['csi_10mm'])} |")
     for k, v in cw.items():
         if isinstance(v, dict) and "nbm_ratio" in v:
             L.append(f"\n{k}: {v['days']} days, NBM {fmt(v['nbm_ratio'])}, GEM {fmt(v['gem_ratio'])}")
@@ -636,7 +732,10 @@ def main(argv):
     sn_df, align, align_r = (sn if isinstance(sn, tuple) else (pd.DataFrame(), "n/a", {}))
     truth = pd.concat([x for x in (sn_df, bc_days(D["bc"], D["map"], meta), eccc_days(D["eccc"], D["map"], meta)) if len(x)], ignore_index=True)
     print(f"station-days with a gauge reading: {len(truth)}")
-    sd, res = score_snow_level(truth, om1, nbm1, D["map"], meta)
+    tday = station_tday(D["temps"], D["map"], meta)
+    print(f"station-days with a temperature: {len(tday)}")
+    _sd1, res_v1 = score_snow_level(truth, om1, nbm1, D["map"], meta, tday, version=1)
+    sd, res = score_snow_level(truth, om1, nbm1, D["map"], meta, tday, version=2)
     cw = canada_water(nbm1, D["om"], D["hrdps"], truth, D["map"], meta)
     # the dry run's input: per resort-day lead-1 proxy of the blend (water, t; snow by the sheet's daily ratio rule)
     sys.path.insert(0, str(ROOT / "scripts" / "maps"))
@@ -652,7 +751,8 @@ def main(argv):
     nbm1.to_csv(out / "nbm_day1.csv", index=False)
     sd.to_csv(out / "station_days.csv", index=False)
     txt = report(res, cw, D["log"] + [f"NBM day-1 resort-days {len(nbm1)}, with a snow level {int(nbm1.nbm_line.notna().sum())}",
-                                      f"Open-Meteo day-1 resort-days (>= 2 models) {len(om1)}"], align, align_r, len(rows))
+                                      f"Open-Meteo day-1 resort-days (>= 2 models) {len(om1)}",
+                                      f"station-days with a temperature: {len(tday)}"], align, align_r, len(rows), res_v1)
     if any(p in txt.lower() for p in PAID):
         raise SystemExit("report names a paid source; refusing to write it")
     (out / "snow_level_report.md").write_text(txt)

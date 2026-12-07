@@ -18,11 +18,14 @@ assert C.classify_pillow(4.9, 10) is None                 # not a wet day
 assert C.classify_pillow(10, 5) == "snow"
 assert C.classify_pillow(20, 6) == "snow" and C.classify_pillow(20, 5.9) == "mixed"
 assert C.classify_pillow(30, 5) == "mixed"                # 30 mm, only 5 cm kept: neither
-assert C.classify_pillow(10, 0) == "rain" and C.classify_pillow(10, -4) == "rain"
+assert C.classify_pillow(10, 0, version=1) == "rain" and C.classify_pillow(10, -4, version=1) == "rain"
+assert C.classify_pillow(10, 0, 1.5) == "rain" and C.classify_pillow(10, -4, 0.2) == "unconfirmed"   # v2: settling at -0 C is not rain
+assert C.classify_pillow(10, 0) is None                    # v2 without a temperature: not classified
 assert C.classify_pillow(10, None) is None and C.classify_pillow(10, float("nan")) is None
 assert C.classify_pillow(200, 5) is None                  # sensor fault
 assert C.classify_eccc(10, 8) == "snow" and C.classify_eccc(10, 0.5) == "rain" and C.classify_eccc(10, 3) == "mixed"
 assert C.classify_eccc(10, None, 6) == "snow"             # automatic station: depth rule
+assert C.classify_eccc(10, None, -1, 3.0) == "rain" and C.classify_eccc(10, None, -1, -2.0) == "unconfirmed"
 # ---- the map's line
 assert C.ours_snow_at(2.0, 1500, 1500) and not C.ours_snow_at(2.1, 1500, 1500)
 assert abs(C.ours_line(2.0 + 0.0065 * 300, 1000) - 1300) < 1e-9
@@ -90,6 +93,10 @@ for i in range(N + 2):
         for var, val in (("precip_accum", 20.0 * i), ("snow_depth", 100 + dz * i), ("swe", 300 + (0 if dz < 0 else 20) * i)):
             snot.append(dict(source="snotel", kind="observation", station_id=s, variable=var, value=val, period_label="daily",
                              valid_start=v0, valid_end=v0, fetched_at=F))
+        for hh in range(24):
+            ts = v0 + timedelta(hours=hh)
+            snot.append(dict(source="snotel", kind="observation", station_id=s, variable="temp", value=3.0 if dz < 0 else -4.0,
+                             period_label="hourly", valid_start=ts, valid_end=ts, fetched_at=F))
     for b in range(4):
         vs = datetime(d.year, d.month, d.day, tzinfo=timezone.utc) + timedelta(hours=6 * b + 8)
         for m in C.OM_MODELS:
