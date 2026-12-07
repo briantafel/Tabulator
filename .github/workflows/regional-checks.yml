@@ -1,0 +1,50 @@
+name: Sheet warm-day check (report only; dispatched through the registered regional-checks id from the throwaway ref sheet-warm-run)
+
+# 2026-12-07 (Brian: "let's check it"). Does the resort sheet's snow number over-call snow on warm-storm days?
+# Gate in the docstring of scripts/verify/sheet_warm_check.py, committed before the first run. Public sources only
+# (Open-Meteo Previous Runs, NBM, SNOTEL, BC ASWS, ECCC). Reads the archive and this branch's git history of
+# public/blend-forecast.json; writes nothing to the bucket, the site or any branch. Results: the job log and summary
+# (artifacts are kept 30 days). Started by hand only: one run per question.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sheet-warm-check
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # -o pipefail: a failed score fails the job, not hidden by tee
+
+jobs:
+  sheet-warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}   # the as-issued sheet is the git history of public/blend-forecast.json
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow
+      - name: Tests (parity with lib.js, synthetic archive)
+        run: python3 scripts/verify/test_sheet_warm_check.py > /dev/null
+      - name: Score
+        run: python3 scripts/verify/sheet_warm_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Refuse if the output names a paid source
+        run: |
+          if grep -qil "snow-forecast" out/*; then echo "::error::output names a paid source"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sheet-warm
+          path: out/
+          retention-days: 30
