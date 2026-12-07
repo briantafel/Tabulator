@@ -52,6 +52,14 @@ def find_layer():
     return None
 
 
+_ELEV = json.loads((ROOT / "src/data/resort-elevations.json").read_text())["resorts"]
+
+
+def base_ft(rid):
+    e = _ELEV.get(rid)
+    return e["base_m"] * 3.28084 if e else None
+
+
 def warn_in_table():
     src = (ROOT / "src/lib/outlook.js").read_text()
     out = {}
@@ -81,12 +89,31 @@ def main():
         except Exception as e:
             zone = f"api error: {e}"
         crit = None
+        split = ""
         try:
             q = urllib.parse.urlencode({"f": "json", "geometry": f"{lon},{lat}", "geometryType": "esriGeometryPoint", "inSR": 4326,
                                         "spatialRel": "esriSpatialRelIntersects", "outFields": "*", "returnGeometry": "false"})
             feats = get(f"{layer}/query?{q}").get("features", [])
-            vals = sorted({f["attributes"].get("SnowCriter") for f in feats if f["attributes"].get("SnowCriter") is not None})
+            # Some zones carry a second value above an elevation (Elev1 ft -> ProposedEl): Mt Bachelor's OR509 is 8 below
+            # 5,000 ft and 12 above, Whitefish's MT002 8 below 4,000 ft and 10 above. A resort whose base is above
+            # Elev1 skis in the upper value.
+            vals = set()
+            for f in feats:
+                a = f["attributes"]
+                if a.get("SnowCriter") is None:
+                    continue
+                v = a["SnowCriter"]
+                e1, up = str(a.get("Elev1") or "").strip(), str(a.get("ProposedEl") or "").strip()
+                if e1.isdigit() and up.isdigit() and base_ft(r["id"]) is not None and base_ft(r["id"]) >= int(e1):
+                    v = int(up)
+                    split = f" (zone {v} above {e1} ft; base {base_ft(r['id']):.0f} ft)"
+                elif e1.isdigit() and up.isdigit():
+                    split = f" (zone {up} above {e1} ft; base {base_ft(r['id']) or 0:.0f} ft)"
+                vals.add(v)
+            vals = sorted(vals)
             crit = vals[0] if len(vals) == 1 else (vals or None)
+            if split:
+                zone += split
         except Exception as e:
             crit = f"error: {e}"
         w = warn.get(r["id"])
