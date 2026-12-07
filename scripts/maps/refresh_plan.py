@@ -54,11 +54,12 @@ def plan(index, now, nbm_cycle, ifs_cycle, only=None, force=False, batch=6, anch
         # cached relief), so a new blend run, or the sheet's days rolling over, never leaves it showing another total
         if force or rid in anchored or run is None or (newest is not None and run < newest):
             due.append(rid)
-    # a resort named in `only` that has no map yet (a newly added resort) is not in the index, so the loop above never
-    # sees it: plan its first map. Only for ids in app_ids (a typo must not start a 40-minute relief render).
-    for rid in (only or ()):
-        if rid not in index and rid not in due and (app_ids is None or rid in app_ids):
-            due.append(rid)
+    # an app resort with no index entry yet (newly added) gets its first map on the next refresh (Brian, 2026-12-07:
+    # build new resorts in the hourly run). The relief render is ~40 min once per resort, then it is cached and the
+    # resort is in the index like any other. With `only`, just the named ids; a typo not in app_ids is never planned.
+    if app_ids is not None:
+        missing = [r for r in (only if only else app_ids) if r in app_ids and r not in index and r not in due]
+        due.extend(missing)
     due.sort()
     # interleave so a batch is not 6 big-DEM Alpine resorts in a row
     batches = [" ".join(due[i::max(1, -(-len(due) // batch))]) for i in range(max(1, -(-len(due) // batch)))] if due else []

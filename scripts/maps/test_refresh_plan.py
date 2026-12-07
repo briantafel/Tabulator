@@ -52,7 +52,8 @@ assert f3 == [] and r3 == [], "nothing due: nothing in either wave"
 # --- a newly added resort has no index entry yet: --only plans its first map; a typo or an unlisted id does not
 assert rp.plan(idx, now, nbm_c, ifs_c, only=["brand-new"], app_ids={"brand-new"})[0] == ["brand-new"], "new resort: first map planned"
 assert rp.plan(idx, now, nbm_c, ifs_c, only=["typo"], app_ids={"brand-new"})[0] == [], "unknown id: nothing planned"
-assert rp.plan(idx, now, nbm_c, ifs_c)[0] == ["no-run", "old-ifs", "old-nbm"], "no --only: absent ids are never invented"
+assert rp.plan(idx, now, nbm_c, ifs_c)[0] == ["no-run", "old-ifs", "old-nbm"], "no app_ids: absent ids are never invented"
+assert rp.plan(idx, now, nbm_c, ifs_c, app_ids={"old-nbm", "brand-new"})[0] == ["brand-new", "old-nbm"], "no --only: an app resort missing from the index gets its first map"
 real = rp.app_resorts()
 assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
 print("refresh plan tests passed")
