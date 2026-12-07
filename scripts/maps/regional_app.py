@@ -23,7 +23,7 @@ Two halves:
    (terrainLive.simplify), chip labels laid out beside their dots (Figma: right of the dot, flipped left at the right edge),
    contour numbers on each level's longest stretches INSIDE THE SAFE BAND (pilot fix b111d9e: never the full frame).
 
-  python3 regional_app.py build OUTDIR [--scene ID ...]     CI: needs NBM + 3DEP network, eccodes, rasterio
+  python3 regional_app.py build OUTDIR [--scene ID ...] [--include-pending]     CI: needs NBM + 3DEP network, eccodes, rasterio
   python3 regional_app.py verify DIR                          twin on the packed files in DIR; exit 1 on any refusal
   python3 regional_app.py selftest OUTDIR                     synthetic fixture + expected twin output for the JS tests
 """
@@ -664,7 +664,20 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
     return {"scene": scene["id"], "dates": dates, "nbm_cycle": run.isoformat(), "windows": rows}
 
 
-def build(out, only=None):
+SNOW_LEVEL_OPEN = ("passed", "n/a")        # src/lib/regionalDraw.js SNOW_LEVEL_OPEN: the regions the app draws
+
+
+def region_is_open(cfg, scene):
+    """False for a scene of a region whose snow-level check has not passed (the app never fetches it, regionGate)."""
+    regions = cfg.get("regions", {})
+    rid = scene.get("region") or next((k for k, v in regions.items() if scene["id"] in v.get("scenes", [])), None)
+    return regions.get(rid, {}).get("snowLevel") in SNOW_LEVEL_OPEN
+
+
+def build(out, only=None, include_pending=False):
+    """Build every scene the app can show. A scene of a gated (pending) region is skipped, so a range that is off costs no run time and
+    cannot fail the hourly publish; include_pending (or REGIONAL_INCLUDE_PENDING=1, the workflow's dry-run input) builds them anyway."""
+    include_pending = include_pending or os.environ.get("REGIONAL_INCLUDE_PENDING") == "1"
     cfg = load_scenes()
     pub = Path(os.environ.get("ANCHOR_PUBLIC", ROOT / "public"))
     rm = json.loads((ROOT / "src" / "data" / "resorts.json").read_text())
@@ -675,6 +688,9 @@ def build(out, only=None):
     report, failed = [], []
     for scene in cfg["scenes"]:
         if only and scene["id"] not in only:
+            continue
+        if not include_pending and not region_is_open(cfg, scene):
+            log(f"{scene['id']}: region is gated off (snowLevel not passed): not built")
             continue
         try:
             report.append(build_scene(scene, cfg, out, pub, meta, now))
@@ -706,7 +722,7 @@ def verify_dir(d):
 
 
 # ================================================================= selftest fixture for the JS tests
-def synthetic(gw=60, gh=130, ndays=3):
+def synthetic(gw=60, gh=130, ndays=3, n_chips=3):
     cfg = {"css": [gw * CELL / 3, gh * CELL / 3], "dpr": 3}
     side_w, side_h = 4000.0 * gw / 20, 4000.0 * gh / 20
     cell_m = side_w / gw
@@ -724,7 +740,7 @@ def synthetic(gw=60, gh=130, ndays=3):
         base = 1.0 + 2.5 * d + 1.2 * np.sin(3 * CX + d) * np.cos(2 * CY)
         Gd.append(G_)
         Ad.append(np.maximum(base, 0.1) - G_ * 6.5)
-    chips = [("r0", "Al", 0.20, 0.55), ("r1", "Bo", 0.55, 0.40), ("r2", "Cy", 0.70, 0.66)]
+    chips = [("r0", "Al", 0.20, 0.55), ("r1", "Bo", 0.55, 0.40), ("r2", "Cy", 0.70, 0.66)][:n_chips]
     resorts = []
     for q, (rid, name, fx, fy) in enumerate(chips):
         i, j = int(fy * gh), int(fx * gw)
@@ -768,6 +784,18 @@ def selftest(out):
                                "lines": {str(t): d["lines"][t] for t in d["levels"]}, "placed": d["placed"], "layout_ok": d["layout_ok"],
                                "numbers": d["numbers"]})
         print(f"  window {j}-{k}: scales {np.round(f['a'], 3).tolist()}, levels {d['levels']}, numbers {len(d['numbers'])}, layout ok {d['layout_ok']}")
+    # ONE-chip scene (Cascades, Coast Mountains: a scene per resort): the same grids with only the first resort; the JS twin is held to it
+    L1 = dict(L, resorts=L["resorts"][:1])
+    exp["single"] = {"resort": L1["resorts"][0]["id"], "windows": []}
+    for j, k in windows(len(L["dates"])):
+        tot = [sum(L1["resorts"][0]["day_cm"][j:k + 1]) / CM_PER_IN]
+        f = field_window(H, A, G, L1, j, k, tot)
+        if "hidden" in f:
+            raise SystemExit(f"selftest: one-chip window {j}-{k} hidden: {f['hidden']}")
+        d = scene_drawing(L1, f["F"], tot, css_per_cell, bounds)
+        exp["single"]["windows"].append({"j": j, "k": k, "totals_in": tot, "F": [round(float(v), 10) for v in f["F"].ravel()], "a": [float(v) for v in f["a"]],
+                                         "levels": d["levels"], "placed": d["placed"], "layout_ok": d["layout_ok"]})
+        print(f"  one-chip window {j}-{k}: scale {np.round(f['a'], 3).tolist()}, levels {d['levels']}, layout ok {d['layout_ok']}")
     (out / "expected.json").write_text(json.dumps(exp))
     print("regional_app selftest ok")
 
@@ -775,8 +803,8 @@ def selftest(out):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) >= 2 and a[0] == "build":
-        only = a[a.index("--scene") + 1:] if "--scene" in a else None
-        build(a[1], only)
+        only = [x for x in a[a.index("--scene") + 1:] if x != "--include-pending"] if "--scene" in a else None
+        build(a[1], only, "--include-pending" in a)
     elif len(a) == 2 and a[0] == "verify":
         verify_dir(a[1])
     elif len(a) == 2 and a[0] == "selftest":

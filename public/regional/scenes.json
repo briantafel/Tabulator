@@ -26,6 +26,16 @@
     "wasatch-s2"
    ],
    "still": "wasatch-s1"
+  },
+  "tahoe": {
+   "readoutKey": "Tahoe",
+   "title": "Tahoe",
+   "snowLevel": "pending",
+   "scenes": [
+    "tahoe-n",
+    "tahoe-s"
+   ],
+   "still": "tahoe-n"
   }
  },
  "scenes": [
@@ -122,19 +132,123 @@
      ]
     }
    ]
+  },
+  {
+   "id": "tahoe-n",
+   "region": "tahoe",
+   "title": "North Lake Tahoe",
+   "tab": "North Tahoe",
+   "relief": "tahoe-n-relief.webp",
+   "bbox_lonlat": [
+    -120.379238,
+    38.715728,
+    -119.863762,
+    39.584832
+   ],
+   "frame_m": [
+    44500.0,
+    96748.8
+   ],
+   "chips": [
+    {
+     "id": "palisades",
+     "name": "Palisades",
+     "dot_css": [
+      97.7,
+      397.0
+     ]
+    },
+    {
+     "id": "homewood",
+     "name": "Homewood",
+     "dot_css": [
+      162.3,
+      507.0
+     ]
+    },
+    {
+     "id": "northstar",
+     "name": "Northstar",
+     "dot_css": [
+      190.3,
+      321.0
+     ]
+    },
+    {
+     "id": "sugar-bowl",
+     "name": "Sugar Bowl",
+     "dot_css": [
+      21.7,
+      288.3
+     ]
+    },
+    {
+     "id": "mt-rose",
+     "name": "Mt. Rose",
+     "dot_css": [
+      382.3,
+      266.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tahoe-s",
+   "region": "tahoe",
+   "title": "South Lake Tahoe",
+   "tab": "South Tahoe",
+   "relief": "tahoe-s-relief.webp",
+   "bbox_lonlat": [
+    -120.114472,
+    38.594732,
+    -119.895528,
+    38.96581
+   ],
+   "frame_m": [
+    19000.0,
+    41308.5
+   ],
+   "chips": [
+    {
+     "id": "heavenly",
+     "name": "Heavenly",
+     "dot_css": [
+      349.0,
+      97.7
+     ]
+    },
+    {
+     "id": "kirkwood",
+     "name": "Kirkwood",
+     "dot_css": [
+      71.0,
+      678.3
+     ]
+    },
+    {
+     "id": "sierra-at-tahoe",
+     "name": "Sierra-at-Tahoe",
+     "dot_css": [
+      53.7,
+      407.7
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
-  "note": "Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md). Enforced in code: minPeakIn (regionalDraw MIN_PEAK_IN), maxFrameKm and minDotGapCss (regionalDraw sceneShapeProblem). The rest is the checklist a new range must pass before its scenes are added here.",
+  "note": "Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md). Enforced in code: minPeakIn (regionalDraw MIN_PEAK_IN), maxFrameKm and minDotGapCss (regionalDraw sceneShapeProblem), and 1+ resort per scene. The rest is the checklist a new range must pass before its scenes are added here. Changed 2026-12-07 (Brian): the resorts test went from 2+ resorts per scene to 1+, so a range whose resorts do not fit one 100 km frame gets one scene per resort (the Cascades, the Coast Mountains).",
   "minPeakIn": 4,
   "tests": [
    "data: NBM covers the range at useful resolution (US yes; Canada unverified)",
    "relief: ~500 m or more across a scene's resorts",
-   "resorts: 2 or more tracked resorts in one frame up to 100 km on its long side (Brian, 2026-12-07), with every pair of dots at least 24 css px apart",
+   "resorts: 1 or more tracked resorts per scene (Brian, 2026-12-07; was 2 or more). A scene with two or more fits one frame up to 100 km on its long side, with every pair of dots at least 24 css px apart. A scene with exactly ONE resort (frame about 28 km tall, centred on it) draws NBM's pattern and the terrain around one anchor, the blend's number at that resort: nothing checks that pattern, so its caption says 'anchored to one forecast, pattern not scored'",
    "snow level: rain-mixed ranges (Coast, Cascades, low Sierra) only after the snow-level check passes; a range that fails stays off, no 'estimated' note (Brian, 2026-12-07)",
    "scoring: a few SNOTEL stations in the scene, else the not-scored caption stays"
   ],
   "maxFrameKm": 100,
-  "minDotGapCss": 24
+  "minDotGapCss": 24,
+  "minResortsPerScene": 1,
+  "singleResortCaption": "Snowfall pattern around <resort> \u00b7 NOAA NBM, Tabulator terrain-adjusted \u00b7 anchored to one forecast, pattern not scored"
  }
 }

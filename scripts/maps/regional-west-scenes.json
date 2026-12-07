@@ -1,13 +1,21 @@
 {
- "_note": "Scene definitions for scripts/maps/regional_scene_build.py (west: Tahoe now; Cascades and Coast Mountains are listed but do not fit the 100 km frame, see claude/state-2026-12-07-regional-scenes-west.md). Resorts are ids in src/data/resorts.json; readoutKey is the read-out section (RANGES in src/lib/outlook.js).",
+ "_note": "Scene definitions for scripts/maps/regional_scene_build.py. Tahoe: two-resort-plus scenes (they fit 100 km). Cascades and Coast Mountains: one scene PER RESORT (Brian, 2026-12-07), because a two-resort frame does not fit the 100 km cap there (safe band 612 of 874 px = about 69 km N-S between resorts). A single-resort scene has a FIXED frame: frame_width_km wide (13 km = 28.3 km tall at 402:874, the Wasatch scenes' size) centred on the resort, no width search. dem: 'copernicus' forces the 30 m DSM for a scene whose terrain read would reach across 49 N (3DEP has no tiles north of it). Resorts are ids in src/data/resorts.json; readoutKey is the read-out section (RANGES in src/lib/outlook.js); regionTitle names the region in scenes.json.",
  "scenes": {
-  "tahoe-n": {"region": "tahoe", "readoutKey": "Tahoe", "title": "North Lake Tahoe", "tab": "North Tahoe",
+  "tahoe-n": {"region": "tahoe", "regionTitle": "Tahoe", "readoutKey": "Tahoe", "title": "North Lake Tahoe", "tab": "North Tahoe",
               "resorts": ["palisades", "homewood", "northstar", "sugar-bowl", "mt-rose"]},
-  "tahoe-s": {"region": "tahoe", "readoutKey": "Tahoe", "title": "South Lake Tahoe", "tab": "South Tahoe",
+  "tahoe-s": {"region": "tahoe", "regionTitle": "Tahoe", "readoutKey": "Tahoe", "title": "South Lake Tahoe", "tab": "South Tahoe",
               "resorts": ["heavenly", "kirkwood", "sierra-at-tahoe"]},
-  "cascades-s1": {"region": "cascades", "readoutKey": "the Cascades", "title": "Stevens Pass + Crystal", "tab": "Cascades",
-                  "resorts": ["stevens-pass", "crystal"]},
-  "coast-s1": {"region": "coast", "readoutKey": "the Coast Mountains", "title": "Whistler + Cypress", "tab": "Coast",
-               "resorts": ["whistler", "cypress"]}
+  "coast-whistler": {"region": "coast", "regionTitle": "Coast Mountains", "readoutKey": "the Coast Mountains", "title": "Whistler", "tab": "Whistler",
+                     "resorts": ["whistler"], "frame_width_km": 13.0},
+  "coast-cypress": {"region": "coast", "regionTitle": "Coast Mountains", "readoutKey": "the Coast Mountains", "title": "Cypress", "tab": "Cypress",
+                    "resorts": ["cypress"], "frame_width_km": 13.0},
+  "cascades-stevens": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Stevens Pass", "tab": "Stevens",
+                       "resorts": ["stevens-pass"], "frame_width_km": 13.0},
+  "cascades-crystal": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Crystal Mountain", "tab": "Crystal",
+                       "resorts": ["crystal"], "frame_width_km": 13.0},
+  "cascades-baker": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Mt. Baker", "tab": "Baker",
+                     "resorts": ["mt-baker"], "frame_width_km": 13.0, "dem": "copernicus"},
+  "cascades-bachelor": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Mt. Bachelor", "tab": "Bachelor",
+                        "resorts": ["mt-bachelor"], "frame_width_km": 13.0}
  }
 }

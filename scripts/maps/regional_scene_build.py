@@ -3,6 +3,7 @@
 
   regional_scene_build.py geometry OUT --scenes tahoe-n,tahoe-s     frame + dots + gaps + safe-zone margins; no Blender, no NBM
   regional_scene_build.py render   OUT --scenes tahoe-n             the above plus ONE Blender relief render per scene (1206 x 2622 webp)
+  regional_scene_build.py merge    FRAGMENT [--scenes-json PATH]    add the scenes of a scenes-fragment.json (and their region, snowLevel "pending") to scenes.json
 
 It drives the pilot's portrait code (branch regional-map-pilot: scripts/maps/regional_map.py, regional_portrait.py, regional_anim.py),
 which the workflow regional-scenes-build.yml overlays onto the checkout; nothing from the pilot is merged. The frame rule is the pilot's:
@@ -10,6 +11,12 @@ the narrowest portrait frame (0.25 km steps) in which every dot and its label si
 402 x 874 frame) with the labels not overlapping, the dots snapped to the terrain height of the resort's blend height, the frame centre
 moved 50 css px south (as Wasatch). Labels are laid out with a two-digit total ("99"), the widest they get. Frames over 100 km on the
 long side are refused loudly (src/lib/regionalDraw.js MAX_FRAME_M); nothing is rendered for them.
+
+A SINGLE-RESORT scene (the Cascades, the Coast Mountains: two resorts do not fit one frame under the 100 km cap there) does not search a
+width. Its definition gives frame_width_km (13 km, so 28.3 km tall like the Wasatch scenes), the frame is centred on the resort (then
+moved 50 css px south as above), and the layout must still put the dot and its label inside the safe zone or the scene is refused.
+Its height must be 25-35 km (frame_problem). Range rule (claude/regional-map-range-rule-2026-12-06.md): 1+ resort per scene, and the
+caption says a single-anchor pattern comes from NBM and terrain and is not scored.
 
 Writes OUT/<scene>/geometry.json and OUT/scenes-fragment.json (scene entries in the shape of public/regional/scenes.json) and, for render,
 OUT/<scene>/<scene>-relief.webp. Pure helpers (gaps, margins, the fragment) are unit-tested without the pilot (test_regional_scene_build.py)."""
@@ -35,6 +42,8 @@ MAX_FRAME_KM = 100.0
 MIN_DOT_GAP_CSS = 24.0
 SHIFT_SOUTH_CSS = 50.0            # as the Wasatch scenes
 LABEL_TOTAL_IN = 99               # label width: the widest total
+SINGLE_KM = (25.0, 35.0)          # allowed height of a one-resort frame
+SNOW_LEVEL_OPEN = ("passed", "n/a")   # src/lib/regionalDraw.js SNOW_LEVEL_OPEN
 
 
 def defs():
@@ -65,6 +74,8 @@ def frame_problem(frame_m, chips):
     """Why a scene cannot go into scenes.json, or None. The same two rules as sceneShapeProblem in src/lib/regionalDraw.js."""
     if max(frame_m) / 1000.0 > MAX_FRAME_KM:
         return f"frame {max(frame_m) / 1000:.1f} km on the long side is over the {MAX_FRAME_KM:.0f} km limit"
+    if len(chips) == 1 and not SINGLE_KM[0] <= max(frame_m) / 1000.0 <= SINGLE_KM[1]:
+        return f"a one-resort frame is {max(frame_m) / 1000:.1f} km tall, outside {SINGLE_KM[0]:.0f}-{SINGLE_KM[1]:.0f} km"
     g = dot_gaps(chips)
     if g and g[0][2] < MIN_DOT_GAP_CSS:
         return f"{g[0][0]} and {g[0][1]} are {g[0][2]} css px apart (min {MIN_DOT_GAP_CSS:.0f})"
@@ -72,8 +83,32 @@ def frame_problem(frame_m, chips):
 
 
 def scene_entry(sid, d, bbox, frame_m, chips):
-    return {"id": sid, "region": d["region"], "title": d["title"], "tab": d["tab"], "relief": f"{sid}-relief.webp",
-            "bbox_lonlat": [round(v, 6) for v in bbox], "frame_m": [round(frame_m[0], 1), round(frame_m[1], 1)], "chips": chips}
+    e = {"id": sid, "region": d["region"], "title": d["title"], "tab": d["tab"], "relief": f"{sid}-relief.webp",
+         "bbox_lonlat": [round(v, 6) for v in bbox], "frame_m": [round(frame_m[0], 1), round(frame_m[1], 1)], "chips": chips}
+    if d.get("dem"):
+        e["dem"] = d["dem"]            # regional_app.dem_source honours it
+    return e
+
+
+def region_entry(d, scene_ids):
+    """A region of scenes.json. snowLevel is ALWAYS "pending" here: only a person turns a rain-mixed range on (regionGate)."""
+    return {"readoutKey": d["readoutKey"], "title": d["regionTitle"], "snowLevel": "pending", "scenes": list(scene_ids), "still": scene_ids[0] if scene_ids else None}
+
+
+def merge(fragment, scenes_json, defs_=None):
+    """Add the fragment's scenes (and their regions) to the scenes.json dict, in place. Existing scenes are replaced by id; a new
+    region is added gated (pending); an existing region keeps its snowLevel. Returns the dict."""
+    D = defs_ if defs_ is not None else defs()
+    for e in fragment:
+        scenes_json["scenes"] = [s for s in scenes_json["scenes"] if s["id"] != e["id"]] + [e]
+        rid, rg = e["region"], scenes_json["regions"]
+        if rid not in rg:
+            rg[rid] = region_entry(D[e["id"]], [])  # scenes list filled just below
+        if e["id"] not in rg[rid]["scenes"]:
+            rg[rid]["scenes"].append(e["id"])
+        if rg[rid].get("still") not in rg[rid]["scenes"]:
+            rg[rid]["still"] = rg[rid]["scenes"][0]
+    return scenes_json
 
 
 # ---------------------------------------------------------------- the pilot-driven part (Actions only)
@@ -87,14 +122,21 @@ def resort_rows(sid, d):
     for rid in d["resorts"]:
         m = meta[rid]
         lat, lon = m.get("nws") or m.get("latlon")
-        rows.append({"id": rid, "name": m["name"], "lat": lat, "lon": lon, "z_m": AN.mid_elevation_m(fc, rid), "totalIn": LABEL_TOTAL_IN})
+        rows.append({"id": rid, "name": m["name"], "lat": lat, "lon": lon, "z_m": AN.mid_elevation_m(fc, rid), "totalIn": LABEL_TOTAL_IN,
+                     "region": m.get("region")})
     return rows
 
 
 def geometry(sid, d, out):
     import regional_portrait as P
+    import terrain_pilot as tp
     P.CENTRE_SHIFT_SOUTH_CSS = SHIFT_SOUTH_CSS
     rec = resort_rows(sid, d)
+    # one-resort scenes: a fixed width (no search); every other scene searches the narrowest fit
+    P.FIXED_WIDTH_M = d["frame_width_km"] * 1000.0 if d.get("frame_width_km") else None
+    # the pilot reads the relief's terrain by the frame centre (3DEP only inside the US); a Canadian resort, or a scene that says
+    # "dem": "copernicus" (its terrain read reaches across 49 N, where 3DEP has no tiles), reads Copernicus like regional_app.dem_source
+    tp.NON_US = d.get("dem") == "copernicus" or any(r.get("region") == "Canada" for r in rec)
     pl = P.plan_frame(rec, d["title"], f"{sid}-geo")
     placed, _ = P.try_layout(P.dots_for(rec, pl["ij"], P.PW / (P.PW // 2)), d["title"])
     names = {r["id"]: r["name"] for r in rec}
@@ -105,7 +147,7 @@ def geometry(sid, d, out):
         chips.append({"id": rid, "name": names[rid], "dot_css": [round(p[1] / DPR, 1), round(p[2] / DPR, 1)]})
         boxes.append([v / DPR for v in p[6]])
     frame_m = [pl["w_m"], pl["h_m"]]
-    rep = {"scene": sid, "frame_km": [round(frame_m[0] / 1000, 2), round(frame_m[1] / 1000, 2)], "bbox_lonlat": [round(v, 6) for v in pl["fbox"]],
+    rep = {"scene": sid, "resort_label_boxes_css": [[round(v, 1) for v in b] for b in boxes], "frame_km": [round(frame_m[0] / 1000, 2), round(frame_m[1] / 1000, 2)], "bbox_lonlat": [round(v, 6) for v in pl["fbox"]],
            "dots": {c["id"]: c["dot_css"] for c in chips}, "gaps_css_px": dot_gaps(chips), "safe_margins_css_px": safe_margins(chips, boxes),
            "dem": pl["dem_info"]["source"], "dem_margins_km": pl["dem_margins_km"], "problem": frame_problem(frame_m, chips)}
     Path(out, sid).mkdir(parents=True, exist_ok=True)
@@ -132,10 +174,19 @@ def render(sid, d, out, pl):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["geometry", "render"])
-    ap.add_argument("out")
-    ap.add_argument("--scenes", required=True)
+    ap.add_argument("mode", choices=["geometry", "render", "merge"])
+    ap.add_argument("out", help="output directory (geometry, render) or the scenes-fragment.json to merge")
+    ap.add_argument("--scenes")
+    ap.add_argument("--scenes-json", default=str(ROOT / "public" / "regional" / "scenes.json"))
     a = ap.parse_args()
+    if a.mode == "merge":
+        sj = json.loads(Path(a.scenes_json).read_text())
+        merged = merge(json.loads(Path(a.out).read_text()), sj)
+        Path(a.scenes_json).write_text(json.dumps(merged, indent=1) + "\n")
+        print("merged:", ", ".join(s["id"] for s in merged["scenes"]))
+        return
+    if not a.scenes:
+        ap.error("--scenes is required")
     D = defs()
     frags, bad = [], []
     for sid in a.scenes.split(","):
@@ -145,9 +196,9 @@ def main():
                 bad.append(f"{sid}: {rep['problem']}")
                 print(f"::error::{sid} not usable: {rep['problem']}")
                 continue
-            frags.append(entry)
             if a.mode == "render":
                 render(sid, D[sid], a.out, pl)
+            frags.append(entry)          # only a scene that got this far (in render mode: with its relief) goes into the fragment
         except BaseException as e:   # noqa: BLE001
             if isinstance(e, SystemExit) and e.code in (0, None):
                 raise

@@ -1,11 +1,12 @@
 name: Regional scenes (geometry and relief for new ranges)
 
-# Makes the frame, dot positions and relief of new regional-map scenes (Tahoe now; see scripts/maps/regional-west-scenes.json).
+# Makes the frame, dot positions and relief of new regional-map scenes (Tahoe, and one scene per resort for the Cascades and the Coast
+# Mountains; see scripts/maps/regional-west-scenes.json).
 # Run by hand ONLY (workflow_dispatch, no push or schedule trigger). mode=geometry costs about a minute and needs no Blender:
 # run it first and read the printed frame sizes, gaps and margins. mode=render adds ONE Blender relief render per scene
-# (no retries; a scene that fails says why in the log and the job stops).
+# (no retries; a scene that fails says why in the log, the others still render, and the job ends red).
 # The pilot's portrait code (branch regional-map-pilot) is overlaid onto the checkout for the run; nothing from it is merged.
-# render mode also commits public/regional/<scene>-relief.webp to the branch the run was started on (never main).
+# render mode also commits public/regional/<scene>-relief.webp and the merged public/regional/scenes.json to the branch the run was started on (never main).
 # Output is the artifact `regional-scenes`: <scene>/geometry.json, scenes-fragment.json, <scene>/<scene>-relief.webp.
 
 on:
@@ -18,7 +19,7 @@ on:
         default: geometry
       scenes:
         description: "comma-separated scene ids in scripts/maps/regional-west-scenes.json"
-        default: "tahoe-n,tahoe-s"
+        default: "coast-whistler,coast-cypress,cascades-stevens,cascades-crystal,cascades-baker,cascades-bachelor"
 
 permissions:
   contents: write      # render mode commits the relief webp files to the branch it runs on (artifacts cannot be downloaded from the agent sandbox)
@@ -26,7 +27,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       MODE: ${{ inputs.mode }}
       SCENES: ${{ inputs.scenes }}
@@ -85,14 +86,16 @@ jobs:
             build.log
           retention-days: 14
       - name: Commit the reliefs to this branch (render mode, never main)
-        if: inputs.mode == 'render' && github.ref_name != 'main'
+        if: always() && inputs.mode == 'render' && github.ref_name != 'main'
         run: |
           set -e
           ls out/*/*-relief.webp
           cp out/*/*-relief.webp public/regional/
+          # the scenes that rendered go into scenes.json too (new regions arrive gated: snowLevel "pending")
+          python3 scripts/maps/regional_scene_build.py merge out/scenes-fragment.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # only the webp files: the pilot overlay stays uncommitted
-          git add public/regional/*-relief.webp
+          # only the webp files and scenes.json: the pilot overlay stays uncommitted
+          git add public/regional/*-relief.webp public/regional/scenes.json
           git commit -q -m "Regional reliefs: $SCENES (run ${{ github.run_id }})"
           git push -q origin "HEAD:${{ github.ref_name }}"

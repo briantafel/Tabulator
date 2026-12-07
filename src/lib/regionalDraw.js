@@ -19,6 +19,15 @@ export const LEGEND_RAMP = "linear-gradient(90deg, #d0dded 0%, #acc3df 25%, #6f9
 /* One string: final wording is Brian's (Figma 4281:897 had a date in it; the brief dropped it). */
 export const STILL_CAPTION = "Snowfall by terrain · NOAA NBM, Tabulator terrain-adjusted";
 export const LEGEND_SOURCE = "NOAA NBM • Tabulator terrain-adjusted";
+/* A scene with ONE chip (the Cascades and the Coast Mountains get a scene per resort; Brian, 2026-12-07) has a single anchor: the blend's
+   number at that resort. The pattern around it is NBM's, shaped by the terrain, and nothing checks it (no second resort, no station in
+   the frame), so the caption says so. Two or more chips keep the standard wording (the Wasatch text is unchanged). */
+export const isSingleAnchor = (cfg) => (cfg?.chips ?? []).length === 1;
+export const stillCaption = (cfg) => (isSingleAnchor(cfg)
+  ? `Snowfall pattern around ${cfg.chips[0].name} · NOAA NBM, Tabulator terrain-adjusted · anchored to one forecast, pattern not scored`
+  : STILL_CAPTION);
+/** The extra line under the fullscreen legend for a single-anchor scene, else null. */
+export const legendNote = (cfg) => (isSingleAnchor(cfg) ? `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast, not scored` : null);
 
 export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
 export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;
@@ -150,7 +159,7 @@ export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) 
    this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
 export const MIN_PEAK_IN = 4;
 export const peakIn = (win) => Math.max(0, ...(win?.totals?.at(-1) ?? [0]));
-/* Scene shape (Brian, 2026-12-07: frames up to 100 km tall, so the Cascades and Coast Mountains fit). A bigger frame keeps the same
+/* Scene shape (Brian, 2026-12-07: frames up to 100 km tall; a scene needs 1+ resort, and a one-resort scene is the Cascades' and Coast Mountains' answer to the 100 km cap). A bigger frame keeps the same
    terrain detail (the relief is rendered for the frame) and gets more forecast cells, not fewer; what it costs is pin spacing on the
    phone, so every pair of resort dots must stay at least MIN_DOT_GAP_CSS apart on the 402 x 874 frame. A scene that breaks either is
    left out, loudly: it is a config mistake, never a quiet range. */
@@ -160,6 +169,7 @@ export function sceneShapeProblem(cfg) {
   const fm = cfg?.frame_m;
   if (!Array.isArray(fm) || fm.length !== 2 || !fm.every((v) => Number.isFinite(v) && v > 0)) return `${cfg?.id}: no frame size`;
   if (Math.max(...fm) > MAX_FRAME_M) return `${cfg.id}: frame ${Math.round(Math.max(...fm) / 1000)} km is over the ${MAX_FRAME_M / 1000} km limit`;
+  if (!Array.isArray(cfg.chips) || cfg.chips.length < 1) return `${cfg.id}: no resort in the scene`;     // 1+ resort per scene (Brian, 2026-12-07)
   const dots = (cfg.chips ?? []).map((c) => c.dot_css);
   for (let a = 0; a < dots.length; a++) for (let b = a + 1; b < dots.length; b++) {
     const g = Math.hypot(dots[a][0] - dots[b][0], dots[a][1] - dots[b][1]);

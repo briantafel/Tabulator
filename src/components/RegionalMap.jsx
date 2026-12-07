@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, STILL_CAPTION, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -98,7 +98,7 @@ export function RegionalStill({ rm, onOpen }) {
           <svg viewBox="0 0 28 28"><path d={STILL_PLAY} transform="translate(9 7)" fill="#fff" fillOpacity="0.85" /></svg>
         </span>
       </button>
-      <figcaption className="rm-still-cap">{STILL_CAPTION}</figcaption>
+      <figcaption className="rm-still-cap">{stillCaption(sc.cfg)}</figcaption>
     </figure>
   );
 }
@@ -279,6 +279,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
             <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
             <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
+            {legendNote(sc.cfg) && <div className="rmf-lg-n">{legendNote(sc.cfg)}</div>}
           </div>
         </div>
       </div>
