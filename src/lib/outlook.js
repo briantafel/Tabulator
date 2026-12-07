@@ -39,7 +39,7 @@ import { cmToIn } from "./units.js";
    HeavySnowCriteria2026, field SnowCriter) on 2026-10-30: Wasatch UT110/111
    18; Sierra CA072/073/133/136 and NV002 12; Colorado CO004/010/012/018/
    034/068 12; Cascades WA301/302/304 12, OR509 12 above 5,000 ft; Tetons
-   WY012 12; Sun Valley ID073 12; Taos NM213 10; Big Sky MT330 9; Vermont
+   WY012 12; Sun Valley ID073 12; Taos NM213 10; Big Sky MT330 9; Whitefish MT002 8 and Ski Santa Fe NM214 10 (read 2026-12-07 by scripts/data/snow_criteria_probe.py); Vermont
    VT003/006/019 and Whiteface NY034 7. Snowbird and Solitude sit between
    Alta and Brighton, both read as UT111. Canada publishes no amounts any
    more (impact-based alerts since 2025), so Brian set them: 10" in the
@@ -80,7 +80,7 @@ export const RANGES = {
   steamboat: { range: "the Rockies", sub: "the central Rockies", state: "Colorado", warnIn: 12 },
   taos: { range: "the Rockies", sub: "the southern Rockies", state: "New Mexico", warnIn: 10 },
   "ski-santa-fe": { range: "the Rockies", sub: "the southern Rockies", state: "New Mexico", warnIn: 10 },
-  whitefish: { range: "the Rockies", sub: "the northern Rockies", state: "Montana", warnIn: 12 },
+  whitefish: { range: "the Rockies", sub: "the northern Rockies", state: "Montana", warnIn: 8 },
   revelstoke: { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
   "kicking-horse": { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
   fernie: { range: "the BC Interior", sub: "the Kootenays", state: "British Columbia", warnIn: 10 },
