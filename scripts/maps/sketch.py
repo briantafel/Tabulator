@@ -161,9 +161,11 @@ def latest_ifs_snow(work):
         run = (now - timedelta(hours=8 + 12 * back)).replace(minute=0, second=0, microsecond=0)
         run = run.replace(hour=0 if run.hour < 12 else 12)
         target = os.path.join(work, "ifs_sf.grib2")
+        # maximum_retries/retry_after: the library default is 500 retries x 120 s, which sat 62 min on one 503 from the
+        # first mirror (terrain-refresh 2026-12-06 19:17Z) while the other mirrors were never tried. Fail over fast instead.
         for src in ("aws", "google", "ecmwf"):
             try:
-                Client(source=src).retrieve(date=run.strftime("%Y%m%d"), time=run.hour,
+                Client(source=src, maximum_retries=2, retry_after=15, use_server_retry_after=False).retrieve(date=run.strftime("%Y%m%d"), time=run.hour,
                                             type="fc", step=120, param="sf", target=target)
                 return run, target, src
             except Exception as e:  # loud in the log; the run fails below if nothing works
