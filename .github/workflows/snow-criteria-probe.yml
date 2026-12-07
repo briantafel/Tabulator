@@ -1,0 +1,21 @@
+name: Snow criteria probe (one-off)
+
+# Reads the NWS heavy-snow (winter storm warning) criterion at every US resort's `nws` point and compares it with
+# `warnIn` in src/lib/outlook.js. Manual. Changes nothing: the table goes to the job summary and the log.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe
+        run: python3 scripts/data/snow_criteria_probe.py | tee report.md >> "$GITHUB_STEP_SUMMARY"; cat report.md

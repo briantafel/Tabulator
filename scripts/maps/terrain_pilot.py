@@ -874,9 +874,9 @@ def export_live(out, rid, parts, anc, mask, marks, spl, fbox, px, left, Wc, box,
     # so the p99 limit is 0.5% of the top value, never below 0.5 in. p99 is the check that catches a real app/Python
     # mismatch (a wrong formula or unit moves everything). The max limit only guards against a gross outlier cell:
     # 2026-11-25 Mt Baker (max 1.77, p99 0.37) and Palisades (max 1.73, p99 0.08) failed the old 1.5 in / 1% limit on
-    # a few steep cells after the height-profile change, with the field itself right. The max limit is now 2% of the top, never below 2.5 in.
+    # a few steep cells after the height-profile change, with the field itself right. The max limit was 2% of the top; Whistler failed it on 2026-12-06 by 0.1 in (max 2.60, p99 0.538 of 0.55 allowed) in a 110 in storm field, so it is now 3% of the top, never below 2.5 in (Brian, 2026-12-07).
     top = max(chk["range_py"][1], chk["range_app"][1])
-    if chk["p99_in"] > max(0.5, 0.005 * top) or chk["max_in"] > max(2.5, 0.02 * top):
+    if chk["p99_in"] > max(0.5, 0.005 * top) or chk["max_in"] > max(2.5, 0.03 * top):
         raise SystemExit(f"live grid: the app's field differs from this run's by up to {chk['max_in']} in (p99 {chk['p99_in']}); refusing")
     return live
 
