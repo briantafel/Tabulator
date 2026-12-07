@@ -57,11 +57,43 @@ r = rings[0]
 n = len(r) // 2
 area = abs(sum(r[2 * i] * r[2 * ((i + 1) % n) + 1] - r[2 * ((i + 1) % n)] * r[2 * i + 1] for i in range(n))) / 2
 assert abs(area - math.pi * 64) / (math.pi * 64) < 0.02, area
-# terrain source: US boxes read 3DEP, Canadian boxes Copernicus (a stand-in module, no network)
-class _TP:
-    is_us = staticmethod(lambda lat, lon: 24.0 < lat < 49.0 and -125.0 < lon < -66.0)
-    tiles_usgs = staticmethod(lambda b: ["usgs"])
-    tiles_cop = staticmethod(lambda b: ["cop"])
-assert R.dem_tile_urls(_TP, (0, 0, 1, 1), 39.2, -120.2) == (["usgs"], "USGS 3DEP")
-assert R.dem_tile_urls(_TP, (0, 0, 1, 1), 49.7, -123.1) == (["cop"], "Copernicus GLO-30")
+
+# DEM source (2026-12-07): 3DEP only for frames wholly inside the US box with no Canadian chip; Copernicus elsewhere
+import json as _json  # noqa: E402
+import tempfile  # noqa: E402
+cfg = R.load_scenes()
+meta = {"snowbird": {"region": "Utah"}, "whistler": {"region": "Canada"}, "cypress": {"region": "Canada"}, "mt-baker": {"region": "Washington"}}
+for sc in cfg["scenes"]:
+    assert R.dem_source(sc, meta) == "usgs", sc["id"]          # the live Wasatch scenes keep 3DEP (and their caches)
+coast = {"id": "coast-t", "bbox_lonlat": [-123.5, 49.2, -122.8, 50.3], "chips": [{"id": "whistler"}, {"id": "cypress"}]}
+assert R.dem_source(coast, meta) == "copernicus"
+baker = {"id": "baker-t", "bbox_lonlat": [-121.9, 48.5, -121.5, 49.2], "chips": [{"id": "mt-baker"}]}
+assert R.dem_source(baker, meta) == "copernicus"               # a US resort whose frame crosses the border
+baker_in = dict(baker, bbox_lonlat=[-121.9, 48.5, -121.5, 48.95])
+assert R.dem_source(baker_in, meta) == "usgs"
+canadian_south = {"id": "x", "bbox_lonlat": [-117.9, 48.9, -117.0, 48.99], "chips": [{"id": "whistler"}]}
+assert R.dem_source(canadian_south, meta) == "copernicus"      # a Canadian chip always reads Copernicus
+assert R.dem_source(dict(coast, dem="usgs"), meta) == "usgs"   # a scene may say so itself
+# sampling: a raster that is a plane in lon/lat comes back as the same plane at the cell centres
+res, box = 1 / 3600, (-123.51, 49.19, -122.79, 50.31)
+ny, nx = round((box[3] - box[1]) / res), round((box[2] - box[0]) / res)
+lat_c = box[3] - (np.arange(ny) + 0.5) * res
+lon_c = box[0] + (np.arange(nx) + 0.5) * res
+Z = 1000 + 500 * (lat_c[:, None] - 49.0) + 300 * (lon_c[None, :] + 123.0)
+Hs = R.sample_grid(Z, box, res, coast["bbox_lonlat"], 20, 44)
+la = coast["bbox_lonlat"][3] - (np.arange(44) + 0.5) * (1.1 / 44)
+lo = coast["bbox_lonlat"][0] + (np.arange(20) + 0.5) * (0.7 / 20)
+assert np.allclose(Hs, 1000 + 500 * (la[:, None] - 49.0) + 300 * (lo[None, :] + 123.0), atol=1e-3)
+# cache: a Copernicus scene reads its own key; a US-keyed cache for the same box is not reused for Copernicus
+with tempfile.TemporaryDirectory() as td:
+    Hc = np.full((44, 20), 777.0, dtype="float32")
+    np.savez_compressed(f"{td}/coast-t-regional-H.npz", H=Hc,
+                        key=_json.dumps({"v": 1, "bbox": coast["bbox_lonlat"], "g": [20, 44], "dem": "copernicus"}))
+    assert (R.terrain_on_grid(coast, 20, 44, td, "copernicus") == 777.0).all()
+    np.savez_compressed(f"{td}/coast-t-regional-H.npz", H=Hc, key=_json.dumps({"v": 1, "bbox": coast["bbox_lonlat"], "g": [20, 44]}))
+    try:
+        R.terrain_on_grid(coast, 20, 44, td, "bogus")
+        raise AssertionError("an unknown DEM source must be refused")
+    except SystemExit:
+        pass
 print("regional_app tests passed")
