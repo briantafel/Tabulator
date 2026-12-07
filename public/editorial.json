@@ -1,95 +1,72 @@
 {
- "generatedAt": "2026-12-06T21:17:38.871Z",
- "forecastGeneratedAt": "2026-12-06T21:09:28.490Z",
+ "generatedAt": "2026-12-07T06:15:21.388Z",
+ "forecastGeneratedAt": "2026-12-07T06:07:42.276Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-06T21:17:38.871Z",
+ "writtenAt": "2026-12-07T06:15:21.388Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-06",
+  "from": "2026-12-07",
   "to": "2026-12-11",
-  "days": 6,
+  "days": 5,
   "toLabel": "Friday Dec 11"
  },
- "overview": "A wet Pacific pattern sets up for the week. A frontal system arrives Monday and a stronger atmospheric river follows Wednesday into Thursday, favoring Washington's Cascades and the Olympics.",
+ "overview": "A series of Pacific systems brings atmospheric river rain and mountain snow to Washington and southern B.C. from Tuesday through Friday, with the stronger push Thursday. Interior ranges in Alberta, Wyoming and Montana see lighter, drier weather, with more snow Friday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A stronger system arrives Tuesday, with snow levels above 5,000 feet. A developing atmospheric river brings a surge Wednesday night into Thursday, when snow levels drop toward pass level. Stevens Pass leads the region with 43\" for the week, and its best day is Thursday at 14\". Mt. Baker is under a Winter Storm Watch from Monday through Wednesday.",
-   "basis": "1hajwk5"
+   "text": "An atmospheric river moves in Tuesday and runs through Thursday, with the heaviest rain and mountain snow in the northern Cascades. The second, stronger system peaks Thursday, when snow levels drop and winds gust past 50 mph on the northwest coast and interior. Stevens Pass leads with 40 inches for the week, Crystal Mountain 35 and Mt. Baker 34.",
+   "basis": "pgmku3"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems keep most of the snow at higher elevations, with rain at lower levels. Whistler's peak day is Wednesday at 22\", but its snow mixes with rain and freezing levels stay near the base. Cypress Mountain is mostly rain, with its best day Monday at 4\".",
-   "basis": "jtfgkq"
+   "text": "Warm, wet air keeps Whistler mostly in rain and wet snow through the week, with showers Wednesday. Snow is more likely at higher elevations early Monday. Whistler has the most snow in the region, with 44 inches over the window, most of it on Wednesday.",
+   "basis": "1u265zf"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes in waves through Tuesday and Wednesday, with rain mixing in at lower elevations. Revelstoke's best day is Tuesday at 6\", and Kicking Horse expects snow showers through midweek. Whitewater's best day is Wednesday at 4\".",
-   "basis": "1x4bryb"
+   "text": "Snow and rain alternate through Tuesday, then rain dominates Wednesday and Thursday. Colder air returns Thursday night, bringing rain or snow. Revelstoke has the largest total, 21 inches, with its biggest day on Tuesday.",
+   "basis": "unbp1r"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 13\". Lake Louise and Marmot Basin follow."
+   "text": "Mostly flurries and light snow Monday through Wednesday, with cold wind chills and southwest gusts early in the week. Showers arrive Thursday and mix with flurries Thursday night. Sunshine Village has the largest totals, 13 inches, with 6 on Friday.",
+   "basis": "1sf92kc"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Monday is dry and cold. Snow showers from Tuesday night into Friday are light, with the best accumulations in the Tetons. The NWS is calling for more, 19 inches over Wednesday through Friday night at Grand Targhee. Jackson Hole peaks Friday at 5\". Northwest Montana gets a Pacific storm cycle from Tuesday into Friday, with the heaviest, wettest snow arriving Thursday as snow levels rise to 5,000 feet or higher.",
-   "basis": "j2x7jb"
+   "text": "A Pacific storm brings snow to the Idaho and Montana border ranges from Tuesday, with snow levels near 4,500 feet and banding in the high terrain. Thursday brings a warm, moist flow and heavy, wet snow to northwest Montana. The National Weather Service is calling for more snow in Wyoming, 19 inches at Grand Targhee from Wednesday through Friday night. Jackson Hole has 9 inches for the window.",
+   "basis": "1t1mfe1"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly showers, with snow mixing in only at the highest terrain. Big White's best day is Thursday at 6\". Sun Peaks sees its best day Thursday at 3\", and SilverStar stays mostly dry.",
-   "basis": "1qnjxj8"
+   "text": "Showers stay in the forecast through Thursday, with the highest chances Thursday and a snow level near the valley floor early in the week. Snow totals are modest across the region, with Sun Peaks the largest at 7 inches, most of it on Thursday.",
+   "basis": "h570lr"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a series of Pacific systems keeps the Northwest unsettled, with heavy mountain snow for the Cascades, through Sunday Dec 13. The Climate Prediction Center expects above-normal precipitation in the eastern third of the country the week of Dec 12.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-06T16:39:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-06T19:02:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-06T19:24:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-06T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-06T21:09:28.490Z"
+   "issuedAt": "2026-12-07T06:07:42.276Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-06T21:17:38.681Z"
+   "issuedAt": "2026-12-07T06:15:21.172Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-06T16:39:00+00:00"
+   "issuedAt": "2026-12-07T03:54:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-06T19:02:00+00:00"
+   "issuedAt": "2026-12-07T05:20:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -97,12 +74,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-06T21:17:38.871Z"
+   "issuedAt": "2026-12-07T06:15:21.388Z"
   }
  ],
  "api": {
-  "day": "2026-12-06",
-  "calls": 3
+  "day": "2026-12-07",
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

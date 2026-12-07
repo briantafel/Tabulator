@@ -661,9 +661,9 @@
    "mammoth": 0,
    "mt-baker": 8,
    "crystal": 1,
-   "stevens-pass": 5,
+   "stevens-pass": 4,
    "mt-bachelor": 0,
-   "telluride": 1,
+   "telluride": 0,
    "crested-butte": 1,
    "aspen-highlands": 1,
    "steamboat": 2,
@@ -681,9 +681,9 @@
    "grand-targhee": 0,
    "sun-valley": 0,
    "big-sky": 0,
-   "taos": 0,
-   "wolf-creek": 2,
-   "revelstoke": 3,
+   "taos": 1,
+   "wolf-creek": 1,
+   "revelstoke": 2,
    "whistler": 7,
    "lake-louise": 0,
    "kicking-horse": 0,
@@ -694,7 +694,7 @@
    "kimberley": 0,
    "big-white": 0,
    "silverstar": 0,
-   "sun-peaks": 1,
+   "sun-peaks": 0,
    "sunshine": 0,
    "norquay": 0,
    "marmot": 0,
@@ -704,12 +704,12 @@
    "killington": 0,
    "jay-peak": 0,
    "tremblant": 1,
-   "le-massif": 7,
-   "mont-sainte-anne": 7,
-   "blue-mountain": 0,
+   "le-massif": 6,
+   "mont-sainte-anne": 6,
+   "blue-mountain": 1,
    "whitefish": 0,
    "ski-santa-fe": 0,
-   "stratton": 0,
+   "stratton": 3,
    "sugarbush": 0,
    "gore": 0,
    "smugglers-notch": 0,
@@ -4394,7 +4394,7 @@
    "stevens-pass": {
     "am": 0,
     "pm": 0,
-    "night": 5
+    "night": 4
    },
    "mt-bachelor": {
     "am": 0,
@@ -4403,7 +4403,7 @@
    },
    "telluride": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "crested-butte": {
@@ -4493,23 +4493,23 @@
    },
    "taos": {
     "am": 0,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "wolf-creek": {
     "am": 0,
-    "pm": 2,
+    "pm": 1,
     "night": 0
    },
    "revelstoke": {
     "am": 0,
     "pm": 0,
-    "night": 3
+    "night": 2
    },
    "whistler": {
     "am": 2,
-    "pm": 2,
-    "night": 3
+    "pm": 3,
+    "night": 2
    },
    "lake-louise": {
     "am": 0,
@@ -4559,7 +4559,7 @@
    "sun-peaks": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "sunshine": {
     "am": 0,
@@ -4609,17 +4609,17 @@
    "le-massif": {
     "am": 0,
     "pm": 0,
-    "night": 7
+    "night": 6
    },
    "mont-sainte-anne": {
     "am": 0,
     "pm": 0,
-    "night": 7
+    "night": 6
    },
    "blue-mountain": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "whitefish": {
     "am": 0,
@@ -4634,7 +4634,7 @@
    "stratton": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 3
    },
    "sugarbush": {
     "am": 0,
@@ -4663,5 +4663,5 @@
    }
   }
  },
- "updatedAt": "2026-12-06T21:09:28.490Z"
+ "updatedAt": "2026-12-07T06:07:42.276Z"
 }
