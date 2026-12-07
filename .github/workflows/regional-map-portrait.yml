@@ -5,6 +5,7 @@ name: Regional scenes (geometry and relief for new ranges)
 # run it first and read the printed frame sizes, gaps and margins. mode=render adds ONE Blender relief render per scene
 # (no retries; a scene that fails says why in the log and the job stops).
 # The pilot's portrait code (branch regional-map-pilot) is overlaid onto the checkout for the run; nothing from it is merged.
+# render mode also commits public/regional/<scene>-relief.webp to the branch the run was started on (never main).
 # Output is the artifact `regional-scenes`: <scene>/geometry.json, scenes-fragment.json, <scene>/<scene>-relief.webp.
 
 on:
@@ -20,7 +21,7 @@ on:
         default: "tahoe-n,tahoe-s"
 
 permissions:
-  contents: read
+  contents: write      # render mode commits the relief webp files to the branch it runs on (artifacts cannot be downloaded from the agent sandbox)
 
 jobs:
   build:
@@ -83,3 +84,15 @@ jobs:
             out/*/FAILED*
             build.log
           retention-days: 14
+      - name: Commit the reliefs to this branch (render mode, never main)
+        if: inputs.mode == 'render' && github.ref_name != 'main'
+        run: |
+          set -e
+          ls out/*/*-relief.webp
+          cp out/*/*-relief.webp public/regional/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # only the webp files: the pilot overlay stays uncommitted
+          git add public/regional/*-relief.webp
+          git commit -q -m "Regional reliefs: $SCENES (run ${{ github.run_id }})"
+          git push -q origin "HEAD:${{ github.ref_name }}"
