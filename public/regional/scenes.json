@@ -36,6 +36,28 @@
     "tahoe-s"
    ],
    "still": "tahoe-n"
+  },
+  "coast": {
+   "readoutKey": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "snowLevel": "pending",
+   "scenes": [
+    "coast-whistler",
+    "coast-cypress"
+   ],
+   "still": "coast-whistler"
+  },
+  "cascades": {
+   "readoutKey": "the Cascades",
+   "title": "Cascades",
+   "snowLevel": "pending",
+   "scenes": [
+    "cascades-stevens",
+    "cascades-crystal",
+    "cascades-baker",
+    "cascades-bachelor"
+   ],
+   "still": "cascades-stevens"
   }
  },
  "scenes": [
@@ -231,6 +253,169 @@
      "dot_css": [
       53.7,
       407.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coast-whistler",
+   "region": "coast",
+   "title": "Whistler",
+   "tab": "Whistler",
+   "relief": "coast-whistler-relief.webp",
+   "bbox_lonlat": [
+    -123.040988,
+    49.951527,
+    -122.859012,
+    50.205423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "whistler",
+     "name": "Whistler",
+     "dot_css": [
+      197.7,
+      407.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coast-cypress",
+   "region": "coast",
+   "title": "Cypress",
+   "tab": "Cypress",
+   "relief": "coast-cypress-relief.webp",
+   "bbox_lonlat": [
+    -123.309679,
+    49.248527,
+    -123.130321,
+    49.502423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "cypress",
+     "name": "Cypress Mountain",
+     "dot_css": [
+      194.3,
+      378.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cascades-stevens",
+   "region": "cascades",
+   "title": "Stevens Pass",
+   "tab": "Stevens",
+   "relief": "cascades-stevens-relief.webp",
+   "bbox_lonlat": [
+    -121.176799,
+    47.596527,
+    -121.003201,
+    47.850423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "stevens-pass",
+     "name": "Stevens Pass",
+     "dot_css": [
+      215.0,
+      391.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cascades-crystal",
+   "region": "cascades",
+   "title": "Crystal Mountain",
+   "tab": "Crystal",
+   "relief": "cascades-crystal-relief.webp",
+   "bbox_lonlat": [
+    -121.575484,
+    46.790527,
+    -121.404516,
+    47.044423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "crystal",
+     "name": "Crystal Mountain",
+     "dot_css": [
+      200.3,
+      382.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cascades-baker",
+   "region": "cascades",
+   "title": "Mt. Baker",
+   "tab": "Baker",
+   "relief": "cascades-baker-relief.webp",
+   "bbox_lonlat": [
+    -121.760721,
+    48.715527,
+    -121.583279,
+    48.969423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "mt-baker",
+     "name": "Mt. Baker",
+     "dot_css": [
+      202.3,
+      381.7
+     ]
+    }
+   ],
+   "dem": "copernicus"
+  },
+  {
+   "id": "cascades-bachelor",
+   "region": "cascades",
+   "title": "Mt. Bachelor",
+   "tab": "Bachelor",
+   "relief": "cascades-bachelor-relief.webp",
+   "bbox_lonlat": [
+    -121.761132,
+    43.843527,
+    -121.598868,
+    44.097423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "mt-bachelor",
+     "name": "Mt. Bachelor",
+     "dot_css": [
+      205.0,
+      382.3
      ]
     }
    ]
