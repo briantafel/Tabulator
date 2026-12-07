@@ -499,11 +499,38 @@ def grid_dims(cfg):
     return math.ceil(pw / CELL), math.ceil(ph / CELL), math.ceil(pw / CCELL), math.ceil(ph / CCELL)
 
 
-def terrain_on_grid(scene, gw, gh, cache):
-    """H (m) at the fine cells' centres over the scene's bbox, from USGS 3DEP 1/3 arc-sec (area-averaged). Static per scene:
-    cached as <scene>-regional-H.npz (key = bbox + grid) so a refresh reads the network only the first time."""
+US_BOX = (24.0, 49.0, -125.0, -66.0)   # S, N, W, E: USGS 3DEP 1/3 arc-sec is used only for frames wholly inside this
+
+
+def dem_source(scene, resorts_meta=None):
+    """'usgs' (3DEP 1/3 arc-sec, 10 m) or 'copernicus' (GLO-30, 30 m DSM). A scene may say "dem" itself. Otherwise 3DEP only
+    when the whole frame is inside the conterminous-US box AND no chip is a Canadian resort (the 49th parallel alone cannot
+    tell a frame that reaches across the border, e.g. Baker's, from one that does not); everything else reads Copernicus,
+    which covers both sides of the border. The live resort maps make the same split (terrain_pilot._load_dem_native_net)."""
+    if scene.get("dem") in ("usgs", "copernicus"):
+        return scene["dem"]
     W_, S_, E_, N_ = scene["bbox_lonlat"]
-    key = json.dumps({"v": 1, "bbox": scene["bbox_lonlat"], "g": [gw, gh]})
+    s, n, w, e = US_BOX
+    inside = s < S_ and N_ < n and w < W_ and E_ < e
+    canadian = any((resorts_meta or {}).get(c["id"], {}).get("region") == "Canada" for c in scene.get("chips", []))
+    return "usgs" if inside and not canadian else "copernicus"
+
+
+def terrain_on_grid(scene, gw, gh, cache, source=None):
+    """H (m) at the fine cells' centres over the scene's bbox, area-averaged from USGS 3DEP 1/3 arc-sec (US) or Copernicus
+    GLO-30 (outside it, dem_source). Static per scene: cached as <scene>-regional-H.npz (key = bbox + grid, + the DEM when it is
+    Copernicus, so the existing US caches stay valid) so a refresh reads the network only the first time.
+    Copernicus is a surface model (tree tops, ~10-25 m over forest) at 30 m: coarser than 3DEP, but the field is drawn on cells of
+    ~65-250 m and NBM's own grid is 2.5 km, so the difference is below what the map resolves. Open-sea tiles (Howe Sound,
+    Georgia Strait) are absent in GLO-30 and read as 0 m, and the log says so."""
+    source = source or dem_source(scene)
+    if source not in ("usgs", "copernicus"):
+        raise Refused(f"{scene['id']}: unknown DEM source {source!r}")
+    W_, S_, E_, N_ = scene["bbox_lonlat"]
+    k = {"v": 1, "bbox": scene["bbox_lonlat"], "g": [gw, gh]}
+    if source == "copernicus":
+        k["dem"] = "copernicus"
+    key = json.dumps(k)
     f = Path(cache) / f"{scene['id']}-regional-H.npz" if cache else None
     if f is not None and f.exists():
         with np.load(f, allow_pickle=False) as d:
@@ -513,23 +540,34 @@ def terrain_on_grid(scene, gw, gh, cache):
     import terrain_pilot as tp
     from rasterio.enums import Resampling
     from scipy.ndimage import map_coordinates
-    res = 1 / 10800
     pad = 0.01
     box = (W_ - pad, S_ - pad, E_ + pad, N_ + pad)
-    if not tp.is_us((S_ + N_) / 2, (W_ + E_) / 2):
-        raise Refused(f"{scene['id']}: outside the US; the Copernicus path is not wired for regional scenes yet")
-    z = tp.retry(lambda: tp.merge_tiles(tp.tiles_usgs(box), box, res, Resampling.average, False), "regional DEM")
-    lats = N_ - (np.arange(gh) + 0.5) * (N_ - S_) / gh
-    lons = W_ + (np.arange(gw) + 0.5) * (E_ - W_) / gw
-    rows = ((box[3] - lats) / res - 0.5)
-    cols = ((lons - box[0]) / res - 0.5)
-    H = map_coordinates(z, [np.broadcast_to(rows[:, None], (gh, gw)), np.broadcast_to(cols[None, :], (gh, gw))], order=1, mode="nearest")
+    if source == "usgs":
+        res = 1 / 10800
+        z = tp.retry(lambda: tp.merge_tiles(tp.tiles_usgs(box), box, res, Resampling.average, False), "regional DEM (3DEP)")
+    else:
+        res = 1 / 3600
+        z = tp.retry(lambda: tp.merge_tiles(tp.tiles_cop(box), box, res, Resampling.average, True), "regional DEM (Copernicus)")
+    H = sample_grid(z, box, res, (W_, S_, E_, N_), gw, gh, map_coordinates)
     if not np.isfinite(H).all():
         raise Refused(f"{scene['id']}: terrain has missing values; refusing")
+    log(f"{scene['id']}: terrain {source} {H.min():.0f}-{H.max():.0f} m")
     if f is not None:
         f.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(f, H=H.astype("float32"), key=key)
     return H.astype("float32").astype("float64")
+
+
+def sample_grid(z, box, res, bbox, gw, gh, map_coordinates=None):
+    """The DEM raster z (north-up, top-left at (box[0], box[3]), `res` degrees per pixel) at the gw x gh fine cells' centres."""
+    if map_coordinates is None:
+        from scipy.ndimage import map_coordinates
+    W_, S_, E_, N_ = bbox
+    lats = N_ - (np.arange(gh) + 0.5) * (N_ - S_) / gh
+    lons = W_ + (np.arange(gw) + 0.5) * (E_ - W_) / gw
+    rows = ((box[3] - lats) / res - 0.5)
+    cols = ((lons - box[0]) / res - 0.5)
+    return map_coordinates(z, [np.broadcast_to(rows[:, None], (gh, gw)), np.broadcast_to(cols[None, :], (gh, gw))], order=1, mode="nearest")
 
 
 _NBM = {}
@@ -560,7 +598,7 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         elif ds != dates:
             raise Refused(f"{scene['id']}: {c['id']} has days {ds}, the others {dates}")
     start, end = AN.window_utc(dates, tz)
-    H_m = terrain_on_grid(scene, gw, gh, os.environ.get("DEM_CACHE"))
+    H_m = terrain_on_grid(scene, gw, gh, os.environ.get("DEM_CACHE"), dem_source(scene, resorts_meta))
     H_kft = H_m * FT / 1000.0
     # NBM per-day parts over a box around the frame (terrain_pilot.build_snow's NBM branch)
     wide = (W_ - 0.16, S_ - 0.12, E_ + 0.16, N_ + 0.12)

@@ -1,0 +1,86 @@
+name: Regional map checks - snow level and Canada (report only, no app change)
+
+# 2026-12-07, plan-regional-multiregion-2026-12-06 steps 4 and 5. Gates are in the docstrings of
+# scripts/verify/snow_level_check.py and scripts/maps/regional_dryrun.py, committed before this first run.
+# Public sources only (Open-Meteo Previous Runs, NBM, SNOTEL, BC ASWS, ECCC; NOAA NBM grids and Copernicus GLO-30 for the dry
+# run). Reads the archive; writes nothing to the bucket, the site or any branch. Results are this run's artifacts.
+# Runs once when this file is pushed on the regional-checks branch (edit the file to run again), or by hand.
+on:
+  push:
+    branches: [regional-checks]
+    paths: [.github/workflows/regional-checks.yml]
+  workflow_dispatch:
+    inputs:
+      max_days:
+        description: dry run - most snowy days to replay (spread over both winters)
+        default: "150"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regional-checks
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  snow-level:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow
+      - name: Tests (synthetic archive)
+        run: python3 scripts/verify/test_snow_level_check.py > /dev/null
+      - name: Score
+        run: python3 scripts/verify/snow_level_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Refuse if the output names a paid source
+        run: |
+          if grep -qil "snow-forecast" out/*; then echo "::error::output names a paid source"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snow-level
+          path: out/
+          retention-days: 30
+
+  canada-dryrun:
+    needs: snow-level
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q rasterio scipy pillow matplotlib eccodes eccodeslib "numpy>=2,<3" pandas
+      - name: Tests
+        run: |
+          python3 scripts/maps/test_regional_app.py > /dev/null
+          python3 scripts/maps/regional_dryrun.py --selftest
+      - uses: actions/download-artifact@v4
+        with: {name: snow-level, path: sl}
+      - name: Dry run
+        run: |
+          mkdir -p cache
+          DEM_CACHE=cache python3 scripts/maps/regional_dryrun.py sl/blend_proxy_days.csv out --max-days "${{ inputs.max_days || '150' }}" 2>&1 | tee log.txt
+          tail -n 20 out/regional_dryrun.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Refuse if the output names a paid source
+        run: |
+          if grep -qil "snow-forecast" out/*; then echo "::error::output names a paid source"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canada-dryrun
+          path: |
+            out/
+            log.txt
+          retention-days: 30
