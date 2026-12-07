@@ -1,77 +1,111 @@
 {
- "generatedAt": "2026-12-07T03:19:15.987Z",
+ "generatedAt": "2026-12-07T04:18:54.012Z",
  "forecastGeneratedAt": "2026-12-06T21:09:28.490Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-07T03:19:10.715Z",
+ "blendGeneratedAt": "2026-12-07T04:18:49.109Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-07T04:18:54.012Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-07",
   "to": "2026-12-11",
   "days": 5,
   "toLabel": "Friday Dec 11"
  },
- "overview": null,
+ "overview": "A run of Pacific systems pushes into the Northwest from Tuesday through Friday, with atmospheric river moisture and heavy mountain snow in the Cascades.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 68\", 35\" of it Thursday. Cypress Mountain follows."
+   "text": "Warm, wet systems dominate here. Rain and mild temperatures keep snow levels high through Thursday, so Whistler's 68 inches comes mostly from Thursday's 35-inch peak, which is when temperatures drop and snow returns. Cypress Mountain is mostly rain, with a 32-inch total.",
+   "basis": "1gq0643"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 56\". Stevens Pass and Crystal Mountain follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. Winter Storm Watch at Mt. Baker from Monday to Wednesday."
+   "text": "An atmospheric river sets up Tuesday and runs through Thursday, bringing steady precipitation, mountain snow, strong winds and river flooding. Mt. Baker leads with a 56-inch total, peaking at 18 inches Thursday. Stevens Pass and Crystal Mountain follow. A Winter Storm Watch covers Mt. Baker from Monday through Wednesday.",
+   "basis": "jw6373"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 31\". Revelstoke and Fernie follow. Environment Canada has rain mixed in at Whitewater Thursday night."
+   "text": "Snow and rain alternate here through the week, with a short dry spell Wednesday night and Thursday rain. Whitewater leads with 31 inches. Revelstoke and Fernie follow, with Fernie's 11-inch peak Thursday.",
+   "basis": "til5ne"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 20\", 10\" of it Tuesday. Grand Targhee and Jackson Hole follow."
+   "text": "A prolonged Pacific storm cycle starts Tuesday and runs through Friday, with snow levels shifting from around 4,500 feet up to 5,500 feet by Thursday. Whitefish leads with a 10-inch day Tuesday. Heavy, wet snow and gusty winds arrive Thursday night into Friday morning, when a sharp cold front moves through.",
+   "basis": "ia553v"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 16\". Marmot Basin and Lake Louise follow."
+   "text": "Mostly light flurries and showers, with a few warmer rain periods. Sunshine Village leads with 16 inches, and Marmot Basin's best day is 8 inches Thursday. Lake Louise rounds out the region with 12 inches.",
+   "basis": "1hnbfh1"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
+   "text": "Showers are the main story, with higher snow levels and a total close to a foot at Big White, which leads at 13 inches. Sun Peaks and SilverStar come in lower.",
+   "basis": "1knbt16"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mont-Sainte-Anne is forecast for about 11\", all of it Monday. Le Massif and Jay Peak follow. Environment Canada has rain mixed in at Le Massif Monday and Monday night. Special Weather Statement at Mont-Sainte-Anne from Sunday night to Monday night."
+   "text": "Strong westerly winds, with gusts past 60 mph on the northern Adirondacks, dominate the first part of the week. Mont-Sainte-Anne gets a 12-inch day Monday, mostly rain before the winds shift. A Special Weather Statement covers the area from Sunday night to Monday night. Jay Peak has 7 inches.",
+   "basis": "1bbx2l5"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 9\". Arapahoe Basin and Vail follow."
+   "text": "Dry and mild through Tuesday, then a weak trough brings light snow to northern Colorado Wednesday. A stronger system is possible toward the weekend. Steamboat leads with 9 inches, with a 4-inch day Wednesday.",
+   "basis": "12v3owx"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-07T03:19:10.715Z"
+   "issuedAt": "2026-12-07T04:18:49.109Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-06T21:17:38.681Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-07T03:54:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-06T19:36:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-06T23:16:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-06T23:54:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-07T04:11:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-06T23:13:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-07T03:19:15.987Z"
+   "issuedAt": "2026-12-07T04:18:54.012Z"
   }
  ],
  "api": {
   "day": "2026-12-07",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
