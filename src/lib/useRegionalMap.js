@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -42,7 +42,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         setCfg(c);
         const base = `${B}terrain/regional/`;
         const got = {};
-        await Promise.all(c.scenes.map(async (s) => {
+        await Promise.all(openScenes(c).map(async (s) => {
           try {
             const r = await fetch(`${base}${s.id}.json`, { cache: "no-cache" });
             if (!r.ok) throw new Error(`${s.id}.json: HTTP ${r.status}`);
@@ -62,7 +62,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
   /* Per scene: the window the phone shows, or why not. */
   const scenes = useMemo(() => {
     if (!cfg || !live) return null;
-    return cfg.scenes.map((s) => {
+    return openScenes(cfg).map((s) => {
       const shape = sceneShapeProblem(s);
       if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
@@ -160,6 +160,9 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (!scenes) return { state: "loading" };
     const regions = {};
     for (const [rid, rg] of Object.entries(cfg.regions)) {
+      /* The snow-level gate: a range that has not passed it is off, quietly (no status line, no retry, no fetch). */
+      const gate = regionGate(rg);
+      if (gate) { regions[rid] = { state: gate.state, region: rg, status: null, note: gate.note }; continue; }
       const mine = scenes.filter((s) => (s.cfg.region ?? rid) === rid && rg.scenes.includes(s.cfg.id));
       const good = mine.filter((s) => s.win && !bad[s.cfg.id]);
       for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
@@ -180,7 +183,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const statuses = all.map((r) => r.status).filter(Boolean);
     const status = statuses.length ? `Regional map: ${statuses.join(" · ")}` : null;
     const has = (st) => all.some((r) => r.state === st);
-    const state = has("ready") ? "ready" : has("loading") ? "loading" : has("hidden") ? "hidden" : "quiet";
+    const state = has("ready") ? "ready" : has("loading") ? "loading" : has("hidden") ? "hidden" : all.length && all.every((r) => r.state === "off-pending") ? "off-pending" : "quiet";
     /* The ready map for a read-out section or a range sheet: keyed by the read-out's region key ("the Wasatch"), or null. */
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
     return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms) };
@@ -191,7 +194,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (typeof window === "undefined") return;
     window.tabulatorRegional = {
       state: out.state, status: out.status ?? null, dayMs: out.times ?? [],
-      regions: Object.fromEntries(Object.entries(out.regions ?? {}).map(([k, r]) => [k, { state: r.state, status: r.status ?? null }])),
+      regions: Object.fromEntries(Object.entries(out.regions ?? {}).map(([k, r]) => [k, { state: r.state, status: r.status ?? null, ...(r.note ? { note: r.note } : {}) }])),
     };
   }, [out]);
   return out;

@@ -1,0 +1,13 @@
+{
+ "_note": "Scene definitions for scripts/maps/regional_scene_build.py (west: Tahoe now; Cascades and Coast Mountains are listed but do not fit the 100 km frame, see claude/state-2026-12-07-regional-scenes-west.md). Resorts are ids in src/data/resorts.json; readoutKey is the read-out section (RANGES in src/lib/outlook.js).",
+ "scenes": {
+  "tahoe-n": {"region": "tahoe", "readoutKey": "Tahoe", "title": "North Lake Tahoe", "tab": "North Tahoe",
+              "resorts": ["palisades", "homewood", "northstar", "sugar-bowl", "mt-rose"]},
+  "tahoe-s": {"region": "tahoe", "readoutKey": "Tahoe", "title": "South Lake Tahoe", "tab": "South Tahoe",
+              "resorts": ["heavenly", "kirkwood", "sierra-at-tahoe"]},
+  "cascades-s1": {"region": "cascades", "readoutKey": "the Cascades", "title": "Stevens Pass + Crystal", "tab": "Cascades",
+                  "resorts": ["stevens-pass", "crystal"]},
+  "coast-s1": {"region": "coast", "readoutKey": "the Coast Mountains", "title": "Whistler + Cypress", "tab": "Coast",
+               "resorts": ["whistler", "cypress"]}
+ }
+}

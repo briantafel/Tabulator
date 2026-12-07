@@ -57,4 +57,11 @@ r = rings[0]
 n = len(r) // 2
 area = abs(sum(r[2 * i] * r[2 * ((i + 1) % n) + 1] - r[2 * ((i + 1) % n)] * r[2 * i + 1] for i in range(n))) / 2
 assert abs(area - math.pi * 64) / (math.pi * 64) < 0.02, area
+# terrain source: US boxes read 3DEP, Canadian boxes Copernicus (a stand-in module, no network)
+class _TP:
+    is_us = staticmethod(lambda lat, lon: 24.0 < lat < 49.0 and -125.0 < lon < -66.0)
+    tiles_usgs = staticmethod(lambda b: ["usgs"])
+    tiles_cop = staticmethod(lambda b: ["cop"])
+assert R.dem_tile_urls(_TP, (0, 0, 1, 1), 39.2, -120.2) == (["usgs"], "USGS 3DEP")
+assert R.dem_tile_urls(_TP, (0, 0, 1, 1), 49.7, -123.1) == (["cop"], "Copernicus GLO-30")
 print("regional_app tests passed")

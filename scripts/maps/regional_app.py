@@ -499,6 +499,14 @@ def grid_dims(cfg):
     return math.ceil(pw / CELL), math.ceil(ph / CELL), math.ceil(pw / CCELL), math.ceil(ph / CCELL)
 
 
+def dem_tile_urls(tp, box, lat, lon):
+    """(tile urls, source name): USGS 3DEP inside the US, Copernicus GLO-30 (30 m) elsewhere, as the pilot's load_dem does. Kept apart
+    from terrain_on_grid so the Canadian path (Whistler, Cypress) is one small, separate piece. Not yet run on a Canadian scene."""
+    if tp.is_us(lat, lon):
+        return tp.tiles_usgs(box), "USGS 3DEP"
+    return tp.tiles_cop(box), "Copernicus GLO-30"
+
+
 def terrain_on_grid(scene, gw, gh, cache):
     """H (m) at the fine cells' centres over the scene's bbox, from USGS 3DEP 1/3 arc-sec (area-averaged). Static per scene:
     cached as <scene>-regional-H.npz (key = bbox + grid) so a refresh reads the network only the first time."""
@@ -516,9 +524,9 @@ def terrain_on_grid(scene, gw, gh, cache):
     res = 1 / 10800
     pad = 0.01
     box = (W_ - pad, S_ - pad, E_ + pad, N_ + pad)
-    if not tp.is_us((S_ + N_) / 2, (W_ + E_) / 2):
-        raise Refused(f"{scene['id']}: outside the US; the Copernicus path is not wired for regional scenes yet")
-    z = tp.retry(lambda: tp.merge_tiles(tp.tiles_usgs(box), box, res, Resampling.average, False), "regional DEM")
+    urls, src = dem_tile_urls(tp, box, (S_ + N_) / 2, (W_ + E_) / 2)
+    log(f"{scene['id']}: terrain from {src}")
+    z = tp.retry(lambda: tp.merge_tiles(urls, box, res, Resampling.average, False), "regional DEM")
     lats = N_ - (np.arange(gh) + 0.5) * (N_ - S_) / gh
     lons = W_ + (np.arange(gw) + 0.5) * (E_ - W_) / gw
     rows = ((box[3] - lats) / res - 0.5)

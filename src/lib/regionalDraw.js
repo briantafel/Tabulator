@@ -167,6 +167,25 @@ export function sceneShapeProblem(cfg) {
   }
   return null;
 }
+/* The snow-level gate (Brian, 2026-12-07). A rain-mixed range (Tahoe, Cascades, Coast Mountains) gets a map only after its snow-level
+   check has passed; until then it is OFF everywhere (read-out and range sheet), with no "estimated" note. scenes.json carries it per
+   region as `snowLevel`: "n/a" (cold range, no check needed), "passed" (the check passed), "pending" or "failed" (off). Anything else,
+   or a missing field, is off too: a range never gets a map by accident. Turning a range on is one line in scenes.json. */
+export const SNOW_LEVEL_OPEN = ["passed", "n/a"];
+export function regionGate(rg) {
+  const v = rg?.snowLevel;
+  if (SNOW_LEVEL_OPEN.includes(v)) return null;
+  const why = v === "pending" ? "the snow-level check has not passed yet"
+    : v === "failed" ? "the snow-level check failed"
+    : `no valid snowLevel setting (${JSON.stringify(v ?? null)})`;
+  return { state: "off-pending", note: `${rg?.title ?? "region"}: map off, ${why}` };
+}
+/** The scenes of the regions that are not gated off (the only ones the app fetches or draws). */
+export function openScenes(cfg) {
+  const regions = cfg?.regions ?? {};
+  const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
+  return (cfg?.scenes ?? []).filter((s) => !regionGate(regions[regionOf(s)]));
+}
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };
