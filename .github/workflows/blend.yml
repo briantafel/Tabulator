@@ -104,6 +104,27 @@ jobs:
           OM_DELAY_MS: "10000"
         run: node scripts/archive/collect.js out
 
+      # NBM's own snow level for the sheet's Cascades, Coast Mountains and Tahoe snow (flags.json forecast.nbmSnowLine, 2026-12-07).
+      # Read from the archive's newest 00z/12z NBM cycles (a few seconds of DuckDB, no GRIB): the blend never waits for NBM. Runs
+      # AFTER the paced Open-Meteo pass so the newest archived cycle is used. Any failure is non-fatal and loud: build.js then
+      # uses the 2 C rule for those resort-days and says so (log, ::warning, meta.nbmSnowLine, job summary).
+      - name: NBM snow level for the sheet (Cascades, Coast, Tahoe)
+        id: nbmline
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          on=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('forecast.nbmSnowLine', 'off'))")
+          if [ "$on" != "on" ]; then echo "forecast.nbmSnowLine is $on: not read"; exit 0; fi
+          ids=$(node -e "import('./scripts/blend/nbm-line.js').then(m=>console.log(m.nbmLineResorts().join(',')))")
+          start=$(date +%s)
+          python3 scripts/blend/nbm_snowline.py out --resorts "$ids" || { echo "::warning title=blend: NBM snow level not read::the sheet uses the 2 C rule for the Cascades, Coast and Tahoe this run"; exit 1; }
+          echo "NBM snow-level step: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Fails (red) and writes nothing when under 90 % of resorts: the app
       # then keeps yesterday's file, which it ignores once it is stale.
       - name: Build our forecast
