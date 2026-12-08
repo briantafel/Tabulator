@@ -186,13 +186,21 @@ def replay(mode, args, out: Path):
     scripts/blend/nbm-line.js: its day line from the cycle's raw blocks must equal snow_level_check.nbm_days, and its veto on the
     sheet's number must equal cf_veto.  3. decide() is exercised on the same frame (new = cf_veto, shadow = sheet)."""
     out.mkdir(parents=True, exist_ok=True)
-    res, _ = SW.main(["x", mode] + args + [str(out)] if mode == "r2" else ["x", mode] + args + [str(out)])
+    res, sens = SW.main(["x", mode] + args + [str(out)] if mode == "r2" else ["x", mode] + args + [str(out)])
     rd = pd.read_csv(out / "resort_days.csv", parse_dates=["local_date"])
     rd["local_date"] = rd.local_date.dt.date
+    import gc
+    del sens
+    gc.collect()    # run 48187606943 was killed ("runner received a shutdown signal") right after SW.main while this reloaded everything: load only NBM
     con, base = SL.connect(mode, args)
     meta = SL.resorts_meta()
-    D = SW.load(con, base, sorted(set(sum(SW.RANGES.values(), ()))))
-    nb = D["nbm"].copy()
+    ids = SL.lit(sorted(set(sum(SW.RANGES.values(), ()))))
+    nb = con.execute(f"""
+      SELECT resort_id, issued_at, variable, valid_start, valid_end, value FROM {SL.src(base, 'nbm')}
+      WHERE resort_id IN {ids} AND parser_version = 'nbm-3' AND hour(issued_at) = 12
+        AND variable IN ('precip', 'snow_level_min', 'snow_level_max') AND value IS NOT NULL
+      QUALIFY row_number() OVER (PARTITION BY resort_id, issued_at, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
+    D = {"nbm": nb}
     nb["vs"] = pd.to_datetime(nb.valid_start, utc=True)
     nb["iss"] = pd.to_datetime(nb.issued_at, utc=True)
     w = nb.pivot_table(index=["resort_id", "iss", "vs"], columns="variable", values="value", aggfunc="last").reset_index()
