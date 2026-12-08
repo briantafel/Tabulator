@@ -19,6 +19,7 @@
  * Leads outside the fitted 1–7 use the nearest fitted lead's weights.
  */
 import { hourlyRatio, slrLineFor, slrOf, warmGroup, warmRatio } from "../projections/lib.js";
+import { nbmDecision } from "./nbm-line.js";
 
 export const RAIN_ABOVE_C = 2;
 
@@ -92,8 +93,12 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null) {
   return (water * ratio) / 10;
 }
 
-/** One resort: { model: hourly series } + time → [{ date, lead, water, snow, t, models }]. */
-export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null }) {
+/** One resort: { model: hourly series } + time → [{ date, lead, water, snow, t, models }].
+ *  nbm (2026-12-07, forecast.nbmSnowLine; null = off, and then nothing below runs): { midM, days: Map(date → NBM day line
+ *  info, scripts/blend/nbm-line.js nbmDays), none: what to say for a date the map lacks }. For a day it decides, snow is 0 where the resort's mid height is below NBM's
+ *  line (the band too, so the chart's band and line agree). The day then also carries snow2c (the number the 2 °C rule gives,
+ *  the shadow kept for scoring old rule against new), nbmLine (m), nbmCycle and snowSrc ("nbm" | "2c-fallback" | "2c"). */
+export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null }) {
   const daily = {};
   for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz);
   const dates = [...new Set(Object.values(daily).flatMap((d) => [...d.keys()]))].sort();
@@ -107,12 +112,16 @@ export function resortDays({ time, byModel, tz, region, issueDate, params, slr, 
     const b = blendDay(perModel, { lead, region, params });
     if (!b) continue;
     const r1 = (x) => Math.round(x * 10) / 10;
+    const dec = nbm ? nbmDecision(nbm.days.get(date) ?? nbm.none, nbm.midM, lead) : null;
+    const snowOf = (w) => (dec?.zero ? 0 : snowFrom(w, b.t, line, lead, b.shape));
     /* Band (cm) through the SAME ratio and temperature as the number, so the
        chart's band and line always agree. */
     const bw = bands ? bandFor(bands, lead, b.water) : null;
-    const band = bw && line ? Object.fromEntries(Object.entries(bw).map(([k, v]) => [k, r1(snowFrom(v, b.t, line, lead, b.shape))])) : null;
-    out.push({ date, lead, water: r1(b.water), snow: line ? r1(snowFrom(b.water, b.t, line, lead, b.shape)) : null,
-      t: r1(b.t), models: b.models, ...(band ? { band } : {}) });
+    const band = bw && line ? Object.fromEntries(Object.entries(bw).map(([k, v]) => [k, r1(snowOf(v))])) : null;
+    out.push({ date, lead, water: r1(b.water), snow: line ? r1(snowOf(b.water)) : null,
+      t: r1(b.t), models: b.models, ...(band ? { band } : {}),
+      ...(dec ? { snow2c: line ? r1(snowFrom(b.water, b.t, line, lead, b.shape)) : null, nbmLine: dec.line == null ? null : Math.round(dec.line),
+        nbmCycle: dec.cycle, snowSrc: dec.src, ...(dec.reason ? { nbmWhy: dec.reason } : {}) } : {}) });
   }
   return out;
 }

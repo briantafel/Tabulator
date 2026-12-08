@@ -1,0 +1,246 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile, readFile, cp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { gzipSync } from "node:zlib";
+import { spawnSync } from "node:child_process";
+import { RANGES } from "../src/lib/outlook.js";
+import { NBM_LINE, nbmLineResorts, dayLine, nbmDays, nbmDecision } from "../scripts/blend/nbm-line.js";
+import { resortDays } from "../scripts/blend/lib.js";
+import { parseFlags, resolveFlags } from "../src/lib/flags.js";
+
+const root = new URL("..", import.meta.url).pathname;
+const resortsJson = JSON.parse(await readFile(`${root}src/data/resorts.json`, "utf8")).resorts.filter((r) => !r.archiveOnly);
+const mid = JSON.parse(await readFile(`${root}src/data/sf-elevations.json`, "utf8"));
+const IN_SCOPE = ["crystal", "heavenly", "homewood", "kirkwood", "mt-bachelor", "mt-baker", "mt-rose", "northstar", "palisades",
+  "cypress", "sierra-at-tahoe", "stevens-pass", "sugar-bowl", "whistler"].sort();
+
+test("scope: the Cascades, the Coast Mountains and Tahoe, from RANGES, nothing else", () => {
+  assert.deepEqual(nbmLineResorts(), IN_SCOPE);
+  for (const id of nbmLineResorts()) assert.ok(mid[id] > 0, `${id} has a mid height`);
+  // Mammoth is "the Sierra" but not Tahoe; the BC Interior and the Wasatch are out.
+  for (const out of ["mammoth", "alta", "vail", "revelstoke", "sun-peaks", "jackson-hole"]) assert.equal(nbmLineResorts().includes(out), false);
+  assert.equal(RANGES.mammoth.sub, "the Eastern Sierra");
+});
+
+test("day line: precipitation-weighted mean of the blocks' (min+max)/2; plain mean when dry; needs two blocks with a level", () => {
+  assert.equal(dayLine([[10, 800, 1000], [0, 1600, 1800], [10, 1000, 1200], [0, 0, 0]]), (10 * 900 + 10 * 1100 + 0 + 0) / 20);
+  assert.equal(dayLine([[0, 800, 1000], [0.2, 1000, 1200], [0, 900, 900], [0, 1100, 1100]]), (900 + 1100 + 900 + 1100) / 4);   // 0.2 mm total: plain mean
+  assert.equal(dayLine([[5, 1000, 1000], [5, null, null], [5, null, 1100], [5, NaN, NaN]]), null);   // one block with a level
+  assert.equal(dayLine([[5, 1000, 1000], [5, 2000, 2000], [5, null, null], [5, null, null]]), 1500); // two is enough
+});
+
+const cyc = (iso, level, { precip = 2, blocks = 44, hole = null } = {}) =>
+  Array.from({ length: blocks }, (_, k) => [new Date(Date.parse(iso) + 6 * 3600e3 * k).toISOString(), hole === k ? null : precip, level, level]);
+const NOW = Date.parse("2026-12-07T16:08:00Z");
+
+test("nbmDays: newest usable cycle wins per local day; 06z/18z cycles are ignored; stale cycles are refused", () => {
+  const cycles = { "2026-12-07T12:00:00Z": cyc("2026-12-07T12:00:00Z", 1500), "2026-12-07T00:00:00Z": cyc("2026-12-07T00:00:00Z", 900),
+    "2026-12-07T06:00:00Z": cyc("2026-12-07T06:00:00Z", 100), "2026-12-05T12:00:00Z": cyc("2026-12-05T12:00:00Z", 50) };
+  const r = nbmDays(cycles, "America/Los_Angeles", NOW);
+  assert.deepEqual(r.usedCycles, ["2026-12-07T12:00:00Z", "2026-12-07T00:00:00Z"]);
+  assert.deepEqual(r.staleCycles, ["2026-12-05T12:00:00Z"]);
+  assert.equal(r.days.get("2026-12-09").line, 1500);
+  assert.equal(r.days.get("2026-12-09").cycle, "2026-12-07T12:00:00Z");
+  // The 12z cycle's first block starts at 12z Dec 7 = 04:00 PST: that local day (Dec 7) is not complete in 12z, 00z gives it.
+  assert.equal(r.days.get("2026-12-07").cycle, "2026-12-07T00:00:00Z");
+  assert.equal(r.days.get("2026-12-07").line, 900);
+});
+
+test("nbmDays: a hole in a day's precipitation drops that cycle for that day (older cycle used), never zero", () => {
+  const cycles = { "2026-12-07T12:00:00Z": cyc("2026-12-07T12:00:00Z", 1500, { hole: 10 }), "2026-12-07T00:00:00Z": cyc("2026-12-07T00:00:00Z", 900) };
+  const r = nbmDays(cycles, "America/Los_Angeles", NOW);
+  const fromOlder = [...r.days.entries()].filter(([d, v]) => d > "2026-12-07" && v.cycle === "2026-12-07T00:00:00Z");
+  assert.equal(fromOlder.length, 1, "exactly the holed day comes from the older cycle");
+  assert.equal(fromOlder[0][0], "2026-12-09");
+  assert.equal(r.days.get("2026-12-08").cycle, "2026-12-07T12:00:00Z");
+  const onlyHoled = nbmDays({ "2026-12-07T12:00:00Z": cyc("2026-12-07T12:00:00Z", 1500, { hole: 10 }) }, "America/Los_Angeles", NOW);
+  const miss = [...onlyHoled.days.values()].filter((v) => v.missing);
+  assert.ok(miss.length >= 1 && miss.every((v) => /four blocks/.test(v.missing)));
+});
+
+test("nbmDays: everything too old says so; an empty file says so", () => {
+  const old = nbmDays({ "2026-12-05T12:00:00Z": cyc("2026-12-05T12:00:00Z", 900) }, "UTC", NOW);
+  assert.equal(old.days.size, 0);
+  assert.deepEqual(old.staleCycles, ["2026-12-05T12:00:00Z"]);
+  assert.equal(nbmDays({}, "UTC", NOW).days.size, 0);
+  assert.equal(nbmDays(undefined, "UTC", NOW).days.size, 0);
+});
+
+test("decision: veto only below the line, only on leads 1-3; missing is a loud fallback, never zero", () => {
+  const info = { line: 1200, cycle: "2026-12-07T12:00:00Z" };
+  assert.deepEqual(nbmDecision(info, 1000, 1), { src: "nbm", line: 1200, cycle: info.cycle, zero: true, reason: null });
+  assert.equal(nbmDecision(info, 1200, 1).zero, false);               // at the line is snow
+  assert.equal(nbmDecision(info, 1500, 2).zero, false);
+  assert.equal(nbmDecision(info, 1000, 3).zero, true);
+  for (const lead of [0, 4, 7]) {
+    const d = nbmDecision(info, 1000, lead);
+    assert.equal(d.zero, false);
+    assert.equal(d.src, "2c");
+    assert.equal(d.line, 1200);                                       // recorded so these leads can be scored later
+  }
+  for (const bad of [undefined, { missing: "newest cycle is older than 30 h" }]) {
+    const d = nbmDecision(bad, 1000, 1);
+    assert.equal(d.src, "2c-fallback");
+    assert.equal(d.zero, false);
+    assert.ok(d.reason);
+  }
+  assert.equal(nbmDecision(info, undefined, 1).src, "2c-fallback");
+});
+
+// ---- resortDays and the whole build, flag off / on / NBM missing
+const time = Array.from({ length: 240 }, (_, i) => new Date(Date.parse("2026-12-06T01:00:00Z") + i * 3600e3).toISOString().slice(0, 16));
+const mk = (p, t) => ({ precipitation: time.map((_, i) => (i % 5 === 0 ? p : 0.3)), temperature_2m: time.map(() => t) });
+const params = { weights: { 1: { a: 1 } }, factors: {}, pooled_factors: {} };
+const slr = { a: 11.558, b: -0.368, clamp: [5, 25] };
+
+test("resortDays: no nbm = today's days exactly; with nbm the same days plus the shadow, snow only ever lower", () => {
+  const args = { time, byModel: { a: mk(1.5, -3) }, tz: "America/Los_Angeles", region: "California", issueDate: "2026-12-07", params, slr, resortId: "palisades" };
+  const base = resortDays(args);
+  assert.ok(base.length >= 3);
+  assert.ok(base.every((d) => !("snow2c" in d) && !("snowSrc" in d)), "no new keys when off");
+  const days = new Map(base.map((d) => [d.date, { line: 2600, cycle: "2026-12-07T12:00:00Z" }]));
+  const on = resortDays({ ...args, nbm: { midM: 2300, days, none: { missing: "x" } } });
+  assert.equal(on.length, base.length);
+  for (let i = 0; i < base.length; i++) {
+    const { snow2c, nbmLine, snowSrc, ...rest } = on[i];
+    delete rest.nbmCycle;
+    assert.equal(snow2c, base[i].snow);                               // the shadow is today's number
+    assert.equal(nbmLine, 2600);
+    assert.equal(snowSrc, base[i].lead >= 1 && base[i].lead <= 3 ? "nbm" : "2c");
+    if (snowSrc === "nbm") { assert.equal(rest.snow, 0); assert.ok(base[i].snow > 0); } else assert.deepEqual(rest, base[i]);
+  }
+});
+
+test("the band follows the veto, so the chart's band and line agree", () => {
+  const bands = { table: { all: { 0: { kind: "abs", p10: 1, p25: 2, p50: 3, p75: 4, p80: 5, p90: 6 } } }, groups: { all: [0, 99] }, edges_mm: [0] };
+  const args = { time, byModel: { a: mk(1.5, -3) }, tz: "America/Los_Angeles", region: "California", issueDate: "2026-12-07", params, slr, resortId: "palisades", bands };
+  const base = resortDays(args);
+  const days = new Map(base.map((d) => [d.date, { line: 2600, cycle: "c" }]));
+  const on = resortDays({ ...args, nbm: { midM: 2300, days, none: { missing: "x" } } });
+  const d1 = on.find((d) => d.lead === 1);
+  assert.ok(base.find((d) => d.lead === 1).band.p90 > 0);
+  assert.deepEqual(Object.values(d1.band), [0, 0, 0, 0]);
+});
+
+async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null } = {}) {
+  const dir = await mkdtemp(`${tmpdir()}/nbmline-`);
+  const out = `${dir}/out`, pub = `${dir}/public`;
+  await mkdir(`${out}/raw/open-meteo-forecast`, { recursive: true });
+  await mkdir(pub, { recursive: true });
+  await cp(`${root}public/blend.json`, `${pub}/blend.json`);
+  await cp(`${root}public/slr.json`, `${pub}/slr.json`);
+  const flags = JSON.parse(await readFile(`${root}public/flags.json`, "utf8"));
+  if (flagValue === undefined) delete flags["forecast.nbmSnowLine"]; else flags["forecast.nbmSnowLine"] = flagValue;
+  await writeFile(`${pub}/flags.json`, JSON.stringify(flags));
+  const fetchedAt = "2026-12-07T16:08:00.000Z";
+  await writeFile(`${out}/manifest.json`, JSON.stringify({ fetchedAt }));
+  let i = 0;
+  for (const r of resortsJson) {
+    i++;
+    const t = [-8, -2, 0.5, 1.5, 4][i % 5];   // a spread of day temperatures
+    const series = {};
+    for (const m of ["ecmwf_ifs025", "gfs_seamless", "gem_seamless"]) {
+      series[`precipitation_${m}`] = time.map((_, h) => (h % 4 === 0 ? 2 + (i % 3) : 0.2));
+      series[`temperature_2m_${m}`] = time.map(() => t);
+    }
+    await writeFile(`${out}/raw/open-meteo-forecast/${r.id}.json.gz`, gzipSync(JSON.stringify({ hourly: { time, ...series } })));
+  }
+  if (nbmFile === "ok") {
+    const resorts = {};
+    for (const id of nbmLineResorts()) {
+      const level = id === "palisades" ? 3500 : 1000;   // palisades: line above its mid (rain at mid); the others: below it
+      resorts[id] = { "2026-12-07T12:00:00Z": cyc("2026-12-07T12:00:00Z", level), "2026-12-07T00:00:00Z": cyc("2026-12-07T00:00:00Z", level) };
+    }
+    const doc = { version: "nbm-snowlevel-1", generatedAt: fetchedAt, source: "test", resorts };
+    if (mutateNbm) mutateNbm(doc);
+    await writeFile(`${out}/nbm-snowlevel.json`, JSON.stringify(doc));
+  }
+  const run = spawnSync("node", [`${root}scripts/blend/build.js`, out, pub], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  return { doc: JSON.parse(await readFile(`${pub}/blend-forecast.json`, "utf8")), stderr: run.stderr, raw: await readFile(`${pub}/blend-forecast.json`, "utf8") };
+}
+const strip = (doc) => ({ ...doc, generatedAt: null });
+
+test("flag off or missing: identical output to today for every resort (no new key anywhere); the NBM file is not even read", async () => {
+  const off = await buildFixture("off");
+  const gone = await buildFixture(undefined);
+  const offNoFile = await buildFixture("off", { nbmFile: "none" });
+  assert.deepEqual(strip(gone.doc), strip(off.doc));
+  assert.deepEqual(strip(offNoFile.doc), strip(off.doc));           // the file's presence changes nothing
+  assert.equal("nbmSnowLine" in off.doc, false);
+  assert.ok(Object.keys(off.doc.resorts).length >= 0.9 * resortsJson.length);
+  for (const r of Object.values(off.doc.resorts)) for (const d of r.days) {
+    assert.deepEqual(Object.keys(d).filter((k) => !["date", "lead", "water", "snow", "t", "models", "band"].includes(k)), []);
+  }
+  assert.equal(off.stderr.includes("NBM"), false);
+});
+
+test("flag on: only the three ranges change; their shadow equals today's number; the file says what happened", async () => {
+  const off = await buildFixture("off");
+  const on = await buildFixture("on");
+  const scope = new Set(nbmLineResorts());
+  let changed = 0, vetoed = 0;
+  for (const [id, r] of Object.entries(off.doc.resorts)) {
+    if (!scope.has(id)) { assert.deepEqual(on.doc.resorts[id], r, `${id} is out of scope and must not change`); continue; }
+    r.days.forEach((d, k) => {
+      const n = on.doc.resorts[id].days[k];
+      assert.equal(n.snow2c, d.snow, `${id} ${d.date} shadow is today's number`);
+      assert.deepEqual({ date: n.date, lead: n.lead, water: n.water, t: n.t, models: n.models }, { date: d.date, lead: d.lead, water: d.water, t: d.t, models: d.models });
+      assert.ok(n.snow <= d.snow);
+      if (n.snow !== d.snow) { changed++; assert.equal(n.snowSrc, "nbm"); assert.ok(n.lead >= 1 && n.lead <= 3); }
+      if (id === "palisades" && n.lead >= 1 && n.lead <= 3) { assert.equal(n.snow, 0); vetoed++; }
+      if (id !== "palisades") assert.equal(n.snow, d.snow, "line below mid: nothing removed");
+    });
+  }
+  assert.ok(changed > 0 && vetoed === 3);
+  const m = on.doc.nbmSnowLine;
+  assert.equal(m.fallback, 0);
+  assert.equal(m.applied, 14 * 3);
+  assert.equal(m.resorts, 14);
+  assert.ok(m.vetoed >= 1 && m.vetoed <= changed);
+  assert.deepEqual(m.cyclesUsed, ["2026-12-07T00:00:00Z", "2026-12-07T12:00:00Z"]);
+  assert.equal(on.stderr.includes("FALLBACK"), false);
+});
+
+test("flag on, NBM file missing: every in-scope day falls back to 2 C, loudly (stderr, meta), and the numbers are today's", async () => {
+  const off = await buildFixture("off");
+  const on = await buildFixture("on", { nbmFile: "none" });
+  for (const [id, r] of Object.entries(off.doc.resorts)) {
+    r.days.forEach((d, k) => {
+      const n = on.doc.resorts[id].days[k];
+      assert.equal(n.snow, d.snow, `${id} ${d.date}: no NBM, so today's number`);
+      if (n.snowSrc) assert.ok(n.snowSrc === "2c" || n.snowSrc === "2c-fallback");
+    });
+  }
+  const m = on.doc.nbmSnowLine;
+  assert.equal(m.applied, 0);
+  assert.equal(m.fallback, 14 * 3);
+  assert.match(Object.keys(m.fallbackReasons)[0], /not written or not readable/);
+  assert.match(on.stderr, /NBM SNOW LINE FALLBACK: 42 of 42/);
+  assert.match(on.stderr, /::warning title=blend: NBM snow line fell back/);
+  assert.equal(on.doc.resorts.palisades.days.find((d) => d.lead === 1).snowSrc, "2c-fallback");
+});
+
+test("flag on, one resort's NBM cycles too old or one resort absent: only those days fall back, the rest use NBM", async () => {
+  const on = await buildFixture("on", { mutateNbm: (doc) => {
+    delete doc.resorts.whistler;
+    doc.resorts.crystal = { "2026-12-05T12:00:00Z": cyc("2026-12-05T12:00:00Z", 1000) };   // 52 h old
+  } });
+  const src = (id) => on.doc.resorts[id].days.filter((d) => d.lead >= 1 && d.lead <= 3).map((d) => d.snowSrc);
+  assert.deepEqual(src("whistler"), ["2c-fallback", "2c-fallback", "2c-fallback"]);
+  assert.deepEqual(src("crystal"), ["2c-fallback", "2c-fallback", "2c-fallback"]);
+  assert.deepEqual(src("mt-baker"), ["nbm", "nbm", "nbm"]);
+  assert.equal(on.doc.nbmSnowLine.fallback, 6);
+  assert.equal(on.doc.nbmSnowLine.applied, 36);
+  assert.deepEqual(on.doc.nbmSnowLine.cyclesTooOld, ["2026-12-05T12:00:00Z"]);
+  assert.match(on.stderr, /3 × this resort is not in the NBM file/);
+  assert.match(on.stderr, /newest cycle 2026-12-05T12:00:00Z is older than 30 h/);
+});
+
+test("the switch is a file-only flag: on only when flags.json says on", () => {
+  const f = (v) => resolveFlags(parseFlags(v === undefined ? {} : { "forecast.nbmSnowLine": v }))["forecast.nbmSnowLine"];
+  assert.equal(f("on"), true);
+  for (const v of ["off", "preview", "yes", 0, undefined, null]) assert.equal(f(v), false);
+  assert.equal(NBM_LINE.version, "nbm-line-1");
+});

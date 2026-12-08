@@ -155,7 +155,7 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
   assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "radar.regionalMap": "regionalMap" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 15);
+  assert.equal(FLAGS.length, 16);
 });
 
 test("a circular or missing parent is never on", () => {
@@ -218,6 +218,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "radar.peakResort": true, "terrain.map": true, "terrain.zoom": true, "terrain.vectors": true, "terrain.live": true,
       "forecast.longRange": true, "terrain.freshCycle": false,   // off in today's file, and read by scripts/maps only
       "forecast.blendRefit": false, // file-only, off; read by scripts/blend/build.js only
+      "forecast.nbmSnowLine": false, // file-only; not in this fixture, so off (the live file turns it on); read by scripts/blend/build.js only
       "radar.regionalMap": false,   // not in today's file: off
     };
   };

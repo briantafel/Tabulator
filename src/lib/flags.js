@@ -93,6 +93,11 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
  *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
  *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file.
+ *   forecast.nbmSnowLine (2026-12-07) the sheet's snow number for the Cascades, the Coast Mountains and Tahoe uses NOAA NBM's own
+ *     snow level as the rain/snow line (scripts/blend/nbm-line.js): snow is 0 on a lead 1-3 day where the resort's mid height is
+ *     below NBM's day line. File-only and built server-side, like blendRefit. Brian approved it on the score alone, with no
+ *     Settings row, as long as it is reversible: "off" (or a missing key) gives today's number exactly, and the 2 °C number stays in
+ *     the file as snow2c either way it is on. Read by scripts/blend/build.js, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -117,6 +122,7 @@ export const FLAGS = Object.freeze([
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
+  F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
 ]);
 
