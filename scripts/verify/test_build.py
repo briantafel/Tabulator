@@ -168,7 +168,8 @@ def main():
                         variable="reported_daily_snow", value=v))
 
     # BC ASWS (Revelstoke, America/Vancouver): hourly pillow, 20 mm / 25 cm gained 04:00–08:00 PST on Jan 3.
-    rows.append(row(source="bc-asws", kind="mapping", resort_id="revelstoke", station_id="2A06P", elevation_m=1850,
+    rows.append(row(source="bc-asws", kind="mapping", resort_id="revelstoke", station_id="2A06P", elevation_m=2240,
+                    # +340 m vs the 1900 m mid tier: strict only under Canada's 350 m rule (2026-12-08)
                     fetched_at=fetched, variable="candidate_distance", value=8.0, value_text="Mount Revelstoke"))
     storm_start, storm_end = local(3, 4, PST), local(3, 8, PST)
     t = local(1, 0, PST) - timedelta(hours=2)
@@ -202,7 +203,10 @@ def main():
     for sid, name, elev, km, pv in (("1176745", "REVELSTOKE MT COPELAND", 1840, 5.0, "eccc-daily-history-2"),
                                     ("1176751", "REVELSTOKE AIRPORT", 445, 4.0, "eccc-daily-2"),
                                     ("1176760", "REVELSTOKE HIGH", 2000, 10.0, "eccc-daily-2"),
-                                    ("BADMAP", "WRONG PLACE", 1900, 1.0, "eccc-daily-history-1")):
+                                    ("BADMAP", "WRONG PLACE", 1900, 1.0, "eccc-daily-history-1"),
+                                    # 2026-12-08: Canada's strict rule is 350 m: +340 m passes, +360 m does not.
+                                    ("E340", "REVELSTOKE +340", 2240, 6.0, "eccc-daily-2"),
+                                    ("E360", "REVELSTOKE +360", 2260, 6.0, "eccc-daily-2")):
         rows.append(row(source="eccc-daily", kind="mapping", resort_id="revelstoke", station_id=sid, elevation_m=elev,
                         fetched_at=fetched, variable="candidate_distance", value=km, value_text=name, parser_version=pv))
     ec = {4: (20.0, None), 6: (0.0, "L"), 8: (30.0, "A"), 9: (5.0, "E"), 10: (0.0, "T")}
@@ -360,6 +364,9 @@ def main():
         assert "BADMAP" not in sp, sp
         hi = next(l for l in sp.splitlines() if ",1176760," in l)
         assert ",true,0.3,false,false" in hi, hi  # strict, 3 of 10 days → not eligible
+        e340 = next(l for l in sp.splitlines() if ",E340," in l)
+        e360 = next(l for l in sp.splitlines() if ",E360," in l)
+        assert ",true," in e340 and ",false," in e360.split("REVELSTOKE")[1][4:], (e340, e360)  # 350 m rule for Canada
         lg = (tmp / "out" / "log.txt").read_text()
         assert "dropped by flag (A/F/E/L/M): 3 — A 1, E 1, L 1" in lg and "→ shift +1" in lg, lg
         log = (tmp / "out" / "log.txt").read_text()

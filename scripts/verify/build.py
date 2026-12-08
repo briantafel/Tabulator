@@ -55,6 +55,9 @@ FORECAST_SOURCES = ("open-meteo-previous-runs", "open-meteo-ensemble", "snow-for
                     "noaa-hrrr", "msc-hrdps", "noaa-aigefs")
 THRESHOLDS = {"liquid": (2.5, 10.0, 20.0), "snow": (2.5, 15.0, 30.0)}  # mm / cm per 24 h
 STRICT_KM, STRICT_DELEV_M = 25.0, 300.0
+# 2026-12-08 (Brian): Canadian truth (BC ASWS, ECCC) allows 350 m. Canada has far fewer stations, and the
+# 300 m rule left only Cypress and Fernie (edge) with a strict BC pillow. SNOTEL stays at 300 m so US scores do not move.
+STRICT_DELEV_CAN_M = 350.0
 MAX_SWE_GAIN_MM, MAX_DEPTH_GAIN_CM = 150.0, 150.0  # above this a daily gain is a sensor fault
 TRUTH_SOURCES = ("snotel", "bc-asws")  # station networks used as truth
 # Temperature: every archived source that forecasts 2 m temperature. Daily
@@ -295,7 +298,8 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
       SELECT t.resort_id, t.tier, t.tier_elev, c.station_id, c.truth_source, c.station_name, c.km, c.st_elev,
              c.st_elev - t.tier_elev AS delev,
              c.km / {STRICT_KM} + abs(c.st_elev - t.tier_elev) / {STRICT_DELEV_M} AS score,
-             c.km <= {STRICT_KM} AND abs(c.st_elev - t.tier_elev) <= {STRICT_DELEV_M} AS strict
+             c.km <= {STRICT_KM} AND abs(c.st_elev - t.tier_elev) <=
+               CASE WHEN c.truth_source = 'bc-asws' THEN {STRICT_DELEV_CAN_M} ELSE {STRICT_DELEV_M} END AS strict
       FROM tier_elev t JOIN cand c USING (resort_id)
     )
     SELECT resort_id, tier, tier_elev, station_id, truth_source, station_name, km, st_elev, delev,
@@ -478,7 +482,7 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
 
     # ECCC daily precipitation (2026-11-23): its own truth path and its own eccc_pairs.parquet,
     # never mixed into station_pairs / pairs, so the SNOTEL / BC ASWS scores do not move (eccc.py).
-    estats = eccc_truth(con, out, lambda m: log(public_log, m), STRICT_KM, STRICT_DELEV_M)
+    estats = eccc_truth(con, out, lambda m: log(public_log, m), STRICT_KM, STRICT_DELEV_CAN_M)
 
     # CoCoRaHS / SNODAS / AMeDAS / SLF: scored on their own 24 h windows (windows.py).
     wstats = window_truth(con, out, lambda m: log(public_log, m), THRESHOLDS, paid_list, THIN_EVENTS)
