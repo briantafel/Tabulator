@@ -22,6 +22,10 @@ on:
         description: "Dry run: build the grids and test the publish, but push nothing and redeploy nothing"
         type: boolean
         default: false
+      include_pending:
+        description: "Also build the scenes of regions whose snow-level gate is off (snowLevel pending). Off by default: a gated range costs no run time and cannot fail the publish. Use with dry to check they build."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -39,6 +43,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DRY: ${{ inputs.dry == true }}
+      REGIONAL_INCLUDE_PENDING: ${{ inputs.include_pending == true && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - id: gate
@@ -62,7 +67,7 @@ jobs:
           rc=0
           DEM_CACHE=cache python3 scripts/maps/regional_app.py build stage/regional || rc=$?
           after=$(cat cache/*-regional-*.npz 2>/dev/null | sha256sum | cut -d' ' -f1)
-          if [ "$after" != "$before" ]; then gh release upload terrain-base --clobber cache/*-regional-*.npz || echo "::warning::could not save the regional terrain cache"; fi
+          if [ "$after" != "$before" ] && [ "$DRY" != "true" ]; then gh release upload terrain-base --clobber cache/*-regional-*.npz || echo "::warning::could not save the regional terrain cache"; fi
           cat stage/regional/regional-report.json >> "$GITHUB_STEP_SUMMARY" || true
           exit $rc
       # Publish whatever built (a scene replaces the live one only if all three of its files are there and it is not from
