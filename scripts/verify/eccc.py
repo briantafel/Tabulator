@@ -20,9 +20,9 @@ Rules
   resort day before, the same day or the day after (some climate stations close their day in the
   morning) is decided by the data: shift −1 / 0 / +1, the one whose truth correlates best with the
   newest Open-Meteo run (previous_day0), pooled over the chosen stations — the SNOTEL rule.
-- Station: build.py's strict rule (≤ 25 km and |Δelev| ≤ 300 m from the resort's mid tier) PLUS
+- Station: build.py's strict rule for Canada (≤ 25 km and |Δelev| ≤ 350 m from the resort's mid tier; 300 m until 2026-12-08) PLUS
   coverage: usable total_precip on ≥ MIN_COVERAGE of the Nov–Apr days between the first and last ECCC
-  day in the archive. Among those, the build.py score (km/25 + |Δelev|/300) picks one per resort.
+  day in the archive. Among those, the build.py score (km/25 + |Δelev|/350) picks one per resort.
 - Public sources only (FORECASTS); one forecast per source × resort × day × lead (issues averaged).
 """
 from __future__ import annotations
