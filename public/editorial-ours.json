@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-08T21:15:43.123Z",
+ "generatedAt": "2026-12-08T21:35:24.160Z",
  "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-08T20:35:21.905Z",
+ "blendGeneratedAt": "2026-12-08T21:35:21.503Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-08T21:15:43.123Z",
+ "writtenAt": "2026-12-08T21:35:24.160Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-08",
@@ -13,60 +13,60 @@
   "days": 6,
   "toLabel": "Sunday Dec 13"
  },
- "overview": "Two strong Pacific systems hit the Pacific Northwest this week, the second wetter and windier midweek, with a drier spell possible for the weekend. Colder, snowier air reaches the northern Rockies and Wasatch Friday and into the weekend.",
+ "overview": "Two Pacific storms hit the Cascades midweek, with the second wetter and windier. Quieter, cold, windy spells come in the Rockies and Utah, with a stronger cold front Thursday night into Friday. Parts of the Colorado and Northeast mountains see light snow through the weekend.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Two strong systems are moving through western Washington this week, with atmospheric river moisture and gusty southwest wind. The midweek system is the wetter one. Snow levels fall Thursday and Friday before rain tapers off. Mt. Baker is the top resort at 47 inches for the window. A Winter Storm Watch runs from Thursday through Friday night. The NWS is calling for more at Stevens Pass, 29 to 57 inches Tuesday through Sunday night.",
-   "basis": "97n9lc"
+   "text": "A pair of strong systems is moving through western Washington. The midweek one brings atmospheric river moisture, with gusty southwest winds and a wind advisory that may keep the mountains snowy but wet. Mt. Baker leads with a total of 48\" and a peak of 18\" on Thursday. A Winter Storm Watch covers Thursday through Friday night, and the forecasters expect rain to taper Friday with drier weather possible over the weekend.",
+   "basis": "1q2earr"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain and wet snow in the Coast Mountains through midweek, with the heaviest precipitation Wednesday. Whistler leads at 53 inches for the window, most of it on Tuesday and Wednesday. Snow chances return Saturday night and Sunday.",
-   "basis": "1w3cb12"
+   "text": "Whistler is the best snow in this region, with a total of 52\". Wet snow mixed with rain and rain dominate the forecast, so expect heavy, wet snow at best. Cypress is mostly rain and gusty wind, with a peak of 12\" on Wednesday.",
+   "basis": "1p3opo7"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "The Kootenays see a mix of rain and snow, with the snow level bouncing between valley floor and about 800 metres through Wednesday. Whitewater is the top resort at 25 inches for the window, most of it Tuesday. Flurries return the weekend.",
-   "basis": "zybore"
+   "text": "Snow levels run high in this part of the BC Interior, so much of the early week is rain. Whitewater gets the best of it with a total of 25\", but its peak of 10\" comes Tuesday. Expect the snow to be lower on the mountain than the valley bottoms.",
+   "basis": "1n38nst"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Two systems cross the northern Rockies. The first brings gusty wind and light mountain snow Tuesday and Wednesday. A stronger cold front arrives Thursday night, bringing heavy snow to the mountains and strong wind, with snow squalls. Grand Targhee leads at 22 inches for the window. The NWS is calling for more, 16 to 33 inches Tuesday night through Sunday night.",
-   "basis": "166c1wf"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snow comes in waves here: light to moderate Tuesday, a brief break Thursday, then a colder push Friday. Lake Louise and Sunshine Village each show 16 inches for the window, with the biggest day Friday. Wind chill is well below freezing Wednesday morning.",
-   "basis": "170eeao"
+   "text": "Pacific moisture sweeps through western Montana, with strong winds and mountain snow Tuesday and Wednesday. A sharp cold front arrives late Thursday night, bringing intense snow showers, strong wind and possible valley snow into Friday. Grand Targhee leads with 23\" total and a peak of 11\" on Friday. The NWS is calling for more, 5 to 15 inches at Powder Mountain over Friday through Sunday night.",
+   "basis": "rcrfos"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "The Okanagan is wet this week, with strong south wind and showers as warm air moves in. The snow level sits near 1000 metres. Big White leads at 20 inches for the window, most of it spread from Tuesday to Thursday.",
-   "basis": "164l0yn"
+   "text": "Showers and strong southerly wind dominate Tuesday and Wednesday, with the snow level around 1000 metres. Big White has the most snow, with a total of 22\" and a peak of 7\" on Tuesday. The weekend brings a chance of flurries.",
+   "basis": "z38ner"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow comes in waves here, with a peak of 9\" on Friday at Lake Louise and a total of 16\" at Sunshine Village. Showers and rain interrupt midweek before the next snow arrives Friday.",
+   "basis": "170eeao"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A storm arrives Friday with a strong cold front and much colder air, bringing high-intensity snow along the front itself. Powder Mountain is the top resort at 9 inches for the window. The NWS is calling for more, 5 to 15 inches Friday through Sunday night. Snow stays likely into the weekend.",
-   "basis": "1jvzb9o"
+   "text": "A dry, milder spell gives way to a much colder storm Friday, with a strong cold front bringing snow to the northern and central Wasatch. Snowbasin leads with 11\" and a peak of 6\" Friday. The NWS is calling for more, 5 to 15 inches at Powder Mountain from Friday through Sunday night. Expect snow to continue into the following week.",
+   "basis": "1rxopgs"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow brings light, intermittent mountain snow to northern and central Colorado from Wednesday into early next week. Steamboat leads at 11 inches for the window. The NWS is calling for more, 9 to 20 inches Tuesday night through Sunday night. Temperatures drop well below normal this weekend, with the coldest nights of the season in some valleys.",
-   "basis": "7x7a9k"
+   "text": "Northwest flow brings a series of troughs with light mountain snow. Steamboat gets the most, with a total of 12\", and the NWS is calling for more, 9 to 20 inches over Tuesday night through Sunday night. Cold weekend temperatures are likely, with the coldest nights of the season possible in the valleys.",
+   "basis": "qgywn5"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Light, scattered snow showers and a few rain mixes come and go through Friday, with little accumulation. Stowe and Smugglers' Notch show about 7 inches each for the window. A system next week looks more like rain than snow.",
+   "text": "Light snow showers come and go, with a few inches possible in the Adirondacks and northern Greens. Stowe and Smugglers' Notch both sit at about 7\" total, with Stowe's peak of 3\" on Saturday. Rain arrives late Sunday.",
    "basis": "1aoqv9q"
   }
  ],
@@ -74,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-08T20:35:21.905Z"
+   "issuedAt": "2026-12-08T21:35:21.503Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,12 +101,16 @@
    "issuedAt": "2026-12-08T18:49:00+00:00"
   },
   {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-08T19:32:00+00:00"
+  },
+  {
    "name": "NWS BTV Area Forecast Discussion",
    "issuedAt": "2026-12-08T19:50:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-08T21:15:43.123Z"
+   "issuedAt": "2026-12-08T21:35:24.160Z"
   }
  ],
  "api": {
