@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-08T07:40:13.936Z",
+ "generatedAt": "2026-12-08T08:39:40.708Z",
  "forecastGeneratedAt": "2026-12-08T06:07:45.040Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-08T07:40:08.884Z",
+ "blendGeneratedAt": "2026-12-08T08:39:35.730Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-08T07:40:13.936Z",
+ "writtenAt": "2026-12-08T08:39:40.708Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-08",
@@ -13,47 +13,47 @@
   "days": 5,
   "toLabel": "Saturday Dec 12"
  },
- "overview": "A run of Pacific systems will keep the Cascades, the northern Rockies and the Canadian Rockies in play this week. Atmospheric rivers hit Washington first, then another front brings snow through Thursday and Friday, with a dry spell this weekend.",
+ "overview": "Atmospheric rivers and Pacific troughs bring a stretch of wet, windy systems to the Northwest and northern Rockies through Friday, with snow levels swinging up and down. The central Rockies stay mostly dry until a weaker system arrives around the weekend.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Atmospheric river moisture is arriving in two rounds, with a front Tuesday and a stronger one Wednesday into Thursday. Snow levels fall behind the second front, so the passes should pick up accumulating snow. Mt. Baker leads with 47 inches on the week, with its biggest day Thursday at 19 inches. A winter weather advisory runs from Monday night to Wednesday. Conditions dry out this weekend.",
-   "basis": "d8zz6b"
+   "text": "Two systems move through this week. The first brings heavy rain and mountain snow through Tuesday, then the second arrives Wednesday into Thursday with windier conditions and snow levels falling behind a cold front. Mt. Baker leads the way with 30 inches total, and a Winter Weather Advisory covers it from Monday night to Wednesday. Conditions dry out this weekend.",
+   "basis": "ftyfea"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler sits under the same wet pattern, with rain mixing in much of Wednesday and Thursday. Its best day is Wednesday at 15 inches, and the week totals 34 inches. Snow returns for Saturday night, with flurries likely. Cypress is mostly rain until Friday, with a snowier Saturday.",
+   "text": "Rain dominates the coast this week, with the big snow day coming Wednesday at Whistler, where a 15-inch day is the peak. Forecasters expect mostly rain Thursday, with the freezing level high. Friday and Saturday turn drier and cooler. Cypress will see most of its snow on Saturday.",
    "basis": "1vh94ps"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow comes Tuesday and again Friday, with Friday the bigger day at Sunshine Village and Norquay, both near 7 inches. Sunshine Village tops the group at 12 inches for the week. Thursday brings rain showers and flurries, so expect mixed conditions midweek.",
+   "text": "Snow comes in waves here, with Friday the best day. A cold front brings a snow push to Sunshine Village and Norquay, where Friday's total is 7 inches. Lake Louise sees a similar pattern. Expect rain showers or flurries mixed in on Thursday.",
    "basis": "3rtm65"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Wind is the main story Tuesday into Wednesday, with strong gusts on exposed terrain and snow lower on the mountains. Thursday night into Friday is the period that stands out, with a strong cold front bringing heavy mountain snow and snow squalls. Jackson Hole has the largest forecast increase: the NWS is calling for 6 to 16 inches over Tuesday night through Friday night. Whitefish has a winter weather advisory from Tuesday to Wednesday.",
+   "text": "Pacific storms arrive Tuesday, with mountain pass snow and strong winds that could reach 55 to 65 mph aloft. The highest impacts come Thursday night into Friday, when a strong cold front brings heavy mountain snow, snow squalls and stronger winds. Whitefish has a Winter Weather Advisory from Tuesday to Wednesday, and Jackson Hole faces the Friday system. The NWS is calling for more at Jackson Hole, 6 to 16 inches from Tuesday night through Friday night.",
    "basis": "uy0bj3"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke leads the region at 11 inches, with its biggest day Tuesday at 4 inches. Warm air keeps much of the precipitation as rain Wednesday and Thursday, so expect a snow-rain mix at lower elevations. Snow picks up again by Friday night and Saturday.",
+   "text": "Mostly rain and mixed precipitation this week, with snow levels rising Tuesday before a return to snow flurries by the weekend. Revelstoke's best day is Tuesday, with 4 inches. Whitewater picks up 5 inches on Thursday, though it turns to rain.",
    "basis": "lsbvdn"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "This is the driest of the regions. A light system clips the Park Range on Wednesday, then a weak trough arrives Friday, bringing modest snow to Steamboat and Vail. Much colder air follows, with Saturday likely to be the coldest stretch of the season for many areas.",
+   "text": "Dry and mild through most of the week. Light snow is possible in the Park Range on Wednesday, with little accumulation. A weak trough arrives Friday, bringing snow showers that will be light, with Steamboat's best day at 3 inches. Temperatures drop sharply on Saturday, with the coldest stretch of the season expected.",
    "basis": "1fkipa7"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center expects more mountain snow for the Cascades around Monday Dec 14, with the Pacific storm track continuing into the following week.",
+  "text": "The Climate Prediction Center expects above-normal precipitation in the Pacific Northwest and Northern Rockies for the week of December 13 to 17.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -72,7 +72,7 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-07T20:13:00.000Z",
+    "issuedAt": "2026-12-08T08:00:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -85,7 +85,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-08T07:40:08.884Z"
+   "issuedAt": "2026-12-08T08:39:35.730Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -109,12 +109,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-08T07:40:13.936Z"
+   "issuedAt": "2026-12-08T08:39:40.708Z"
   }
  ],
  "api": {
   "day": "2026-12-08",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
