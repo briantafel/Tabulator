@@ -626,37 +626,37 @@
    "park-city": 0,
    "snowbasin": 0,
    "powder-mountain": 0,
-   "jackson-hole": 2,
-   "grand-targhee": 2,
+   "jackson-hole": 3,
+   "grand-targhee": 3,
    "sun-valley": 0,
-   "big-sky": 4,
+   "big-sky": 2,
    "taos": 0,
    "wolf-creek": 0,
-   "revelstoke": 9,
+   "revelstoke": 11,
    "whistler": 13,
-   "lake-louise": 6,
-   "kicking-horse": 10,
-   "fernie": 6,
-   "red-mountain": 6,
-   "whitewater": 7,
-   "panorama": 7,
+   "lake-louise": 8,
+   "kicking-horse": 7,
+   "fernie": 8,
+   "red-mountain": 9,
+   "whitewater": 11,
+   "panorama": 9,
    "kimberley": 3,
    "big-white": 1,
-   "silverstar": 1,
-   "sun-peaks": 1,
-   "sunshine": 10,
+   "silverstar": 2,
+   "sun-peaks": 2,
+   "sunshine": 8,
    "norquay": 4,
-   "marmot": 6,
+   "marmot": 5,
    "cypress": 6,
    "whiteface": 1,
    "stowe": 1,
    "killington": 0,
-   "jay-peak": 4,
-   "tremblant": 1,
+   "jay-peak": 3,
+   "tremblant": 2,
    "le-massif": 0,
    "mont-sainte-anne": 0,
    "blue-mountain": 0,
-   "whitefish": 15,
+   "whitefish": 14,
    "ski-santa-fe": 0,
    "stratton": 0,
    "sugarbush": 0,
@@ -4357,8 +4357,8 @@
    },
    "stevens-pass": {
     "am": 13,
-    "pm": 6,
-    "night": 4
+    "pm": 5,
+    "night": 5
    },
    "mt-bachelor": {
     "am": 3,
@@ -4438,12 +4438,12 @@
    "jackson-hole": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "grand-targhee": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "sun-valley": {
     "am": 0,
@@ -4453,7 +4453,7 @@
    "big-sky": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 2
    },
    "taos": {
     "am": 0,
@@ -4467,8 +4467,8 @@
    },
    "revelstoke": {
     "am": 3,
-    "pm": 5,
-    "night": 1
+    "pm": 6,
+    "night": 2
    },
    "whistler": {
     "am": 8,
@@ -4477,33 +4477,33 @@
    },
    "lake-louise": {
     "am": 5,
-    "pm": 0,
-    "night": 1
+    "pm": 1,
+    "night": 2
    },
    "kicking-horse": {
     "am": 4,
     "pm": 2,
-    "night": 4
+    "night": 1
    },
    "fernie": {
     "am": 2,
-    "pm": 2,
-    "night": 2
+    "pm": 3,
+    "night": 3
    },
    "red-mountain": {
     "am": 1,
-    "pm": 5,
+    "pm": 8,
     "night": 0
    },
    "whitewater": {
     "am": 2,
-    "pm": 4,
+    "pm": 8,
     "night": 1
    },
    "panorama": {
     "am": 2,
-    "pm": 3,
-    "night": 2
+    "pm": 4,
+    "night": 3
    },
    "kimberley": {
     "am": 2,
@@ -4517,28 +4517,28 @@
    },
    "silverstar": {
     "am": 0,
-    "pm": 1,
+    "pm": 2,
     "night": 0
    },
    "sun-peaks": {
     "am": 0,
-    "pm": 1,
+    "pm": 2,
     "night": 0
    },
    "sunshine": {
     "am": 5,
     "pm": 2,
-    "night": 3
+    "night": 1
    },
    "norquay": {
     "am": 3,
-    "pm": 0,
-    "night": 1
+    "pm": 1,
+    "night": 0
    },
    "marmot": {
     "am": 4,
     "pm": 0,
-    "night": 2
+    "night": 1
    },
    "cypress": {
     "am": 2,
@@ -4563,12 +4563,12 @@
    "jay-peak": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "tremblant": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 2
    },
    "le-massif": {
     "am": 0,
@@ -4587,8 +4587,8 @@
    },
    "whitefish": {
     "am": 2,
-    "pm": 8,
-    "night": 5
+    "pm": 6,
+    "night": 6
    },
    "ski-santa-fe": {
     "am": 0,
@@ -4627,5 +4627,5 @@
    }
   }
  },
- "updatedAt": "2026-12-08T21:07:44.085Z"
+ "updatedAt": "2026-12-09T06:07:42.556Z"
 }

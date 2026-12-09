@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-09T05:28:34.256Z",
- "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
+ "generatedAt": "2026-12-09T06:15:20.469Z",
+ "forecastGeneratedAt": "2026-12-09T06:07:42.556Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-09T05:28:31.265Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-09T04:41:21.252Z",
+ "writtenAt": "2026-12-09T06:15:20.469Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-09",
@@ -13,50 +13,54 @@
   "days": 5,
   "toLabel": "Sunday Dec 13"
  },
- "overview": "Two Pacific systems push through the Northwest this week, with a colder, snowier push from Thursday night into Friday in Washington and Oregon. Rockies and Wasatch snow comes from northwest flow and troughs Friday through the weekend.",
+ "overview": "Two Pacific systems bring rain and mountain snow to the Pacific Northwest and Coast Mountains this week. The Rockies and Utah get a cold front Friday with snow that runs through the weekend, while Colorado sees intermittent light snow and a cold snap.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 46\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
+   "text": "Whistler's snow comes first, on Wednesday, before rain takes over Wednesday night and Thursday. Cooler air returns Saturday and Sunday with flurries and showers, so the midweek storm is the main event, with little accumulation expected after that.",
+   "basis": "7absmx"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 41\". Stevens Pass and Mt. Bachelor follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. The NWS is calling for more at Stevens Pass: 24 to 48 inches Wednesday through Sunday night. Winter Storm Watch at Mt. Baker from Thursday to Friday night."
+   "text": "Atmospheric river moisture feeds mountain snow here through midweek, with a stronger cold front arriving Thursday and pushing snow levels down to 2,500 to 3,500 feet by Friday morning. The Weather Service's Seattle office calls for high confidence in snow advisory levels, and Mt. Baker expects 19 inches Thursday. Stevens Pass faces a Winter Storm Watch Thursday through Friday night, with the NWS calling for 24 to 48 inches over Wednesday through Sunday night.",
+   "basis": "1g5of5p"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Pacific moisture brings mountain snow here Wednesday, with strong winds on the Divide and in the Absarokas. A sharper cold front late Thursday night brings intense snow showers and strong winds Friday. Grand Targhee leads at 24 inches, with its biggest day Friday at 11. Jackson Hole also gets an NWS-higher call: 9 to 22 inches Thursday night through Sunday night.",
+   "text": "Jackson Hole sees snow showers on Friday and through the weekend, with Grand Targhee getting 11 inches on Friday. The NWS is calling for 9 to 22 inches at Jackson Hole Thursday night through Sunday night. Strong winds build over the Bighorns and Absarokas Wednesday, and the next system brings snow to western and northern mountains Friday into the weekend.",
    "basis": "sipmb6"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 19\". Revelstoke and RED Mountain follow."
+   "text": "Rain dominates early in the week, with Whitewater and Revelstoke seeing a mix of rain and snow at times. Snow returns Sunday, with Revelstoke expecting periods of snow that continue into Sunday night.",
+   "basis": "fkymu7"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow arrives with a cold front Friday, and Sunshine Village and Lake Louise both see their heavier totals then. Sunshine leads at 13 inches, with 8 inches Friday. Showers and rain come first on Thursday, so most of the accumulation is late in the week.",
+   "text": "Sunshine Village and Lake Louise both see rain and mixed precipitation Thursday, then snow Friday, with Sunshine Village at 8 inches that day. Sunday turns sunny and dry.",
    "basis": "2cg0j3"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 16\". Sun Peaks and SilverStar follow."
+   "text": "Showers arrive Wednesday and Thursday with snow levels near 1,200 to 1,500 metres, so most of the precipitation falls as rain. Snow becomes more likely Saturday and Sunday with flurries, but the totals stay light.",
+   "basis": "150lxqy"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow keeps intermittent snow over northern and central Colorado. Steamboat leads at 16 inches, with its biggest day Wednesday at 6. A cold front Friday brings snow showers, followed by a second round Sunday into Monday. Temperatures drop 5 to 15 degrees below normal over the weekend, with the coldest nights of the season.",
+   "text": "Northwesterly flow brings light snow Wednesday, and a stronger cold front Friday brings snow showers that continue into Saturday. Steamboat gets snow showers Friday and Friday night with patchy blowing snow, and temperatures drop sharply over the weekend, with lows near zero at Steamboat Saturday night.",
    "basis": "ftjdoq"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Fog and low clouds sit in the valleys through Thursday, while the mountains stay mostly dry. A strong cold front arrives Friday with snow in the mountains and valleys. Alta and Snowbird both get a NWS-higher call: 11 to 22 inches at Alta and 12 to 23 at Snowbird, Friday through Sunday night. Snowbasin leads at 10 inches.",
+   "text": "A powerful cold front crosses Friday afternoon, and forecasters expect snow squalls along it, which could hit the Friday evening commute. The NWS is calling for 11 to 22 inches at Alta Friday through Sunday night, and 12 to 23 inches at Snowbird over the same period. Snow continues through the weekend with northwest flow.",
    "basis": "1rthdnb"
   }
  ],
@@ -68,7 +72,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-08T21:15:35.339Z"
+   "issuedAt": "2026-12-09T06:15:12.312Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -76,7 +80,7 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-08T23:54:00+00:00"
+   "issuedAt": "2026-12-09T05:42:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -92,16 +96,16 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-08T23:23:00+00:00"
+   "issuedAt": "2026-12-09T05:52:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T05:28:34.256Z"
+   "issuedAt": "2026-12-09T06:15:20.469Z"
   }
  ],
  "api": {
   "day": "2026-12-09",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
