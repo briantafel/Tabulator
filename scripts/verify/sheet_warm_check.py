@@ -67,6 +67,44 @@ GATE (written 2026-12-07 BEFORE any number was computed; lead day 1, strict pair
       CSI10(CF) - CSI10(sheet) entirely above 0. Also gated with the same PASS rule.
   Thresholds are judgment, stated before the run and not tuned after it. The FAR bar (0.15 at 4 in) is strict for a daily
   snow amount; the cold control shows whether a failure is about warm days at all.
+
+ALL-STRATA GATE FOR THE NBM VETO (PR #28's merge condition; written 2026-12-08 BEFORE any all-strata number was computed)
+    python3 scripts/verify/sheet_warm_check.py allstrata r2 <bucket> <account_id> <outDir>   (or: allstrata local <archiveDir> <outDir>)
+  Why: the CF-veto above was scored on observed-WARM days only, a sample selected on the outcome. On observed-cold days the veto can
+  only turn snow that fell into a miss, and that was never counted. This scores it on every day.
+  POPULATION: the 14 resorts PR #28 changes (Cascades: mt-baker, crystal, stevens-pass, mt-bachelor; Coast: whistler, cypress; Tahoe:
+      the 8). Every resort-day with usable truth (the truth above, unchanged: PR #24 v2 phase rule, strict pairs <= 25 km and within
+      300 m of mid, pillow depth gain) AND an NBM day line at that lead, in ALL strata: warm, cold and unknown temperature. VETO =
+      cf_veto (the proxy sheet, 0 where mid < NBM's day line). SHADOW = the proxy sheet (today's 2 C rule). Same days for both.
+      NBM cycle: lead L >= 1 = the 12z cycle of the UTC date L days before (as scored so far); lead 0 = the 00z cycle of the same
+      UTC date (issued the evening before, local time).
+  GROUPS: L1 = lead 1 (decides); L23 = leads 2 and 3 pooled (the veto ships there too); L0 = lead 0; L456 = leads 4-6 pooled
+      (L0 and L456: report only, "is extending supported"). Each per range (Cascades, Coast, Tahoe) and pooled over the three.
+  TESTS, at 10 cm (4 in), per group:
+    (iv) ENOUGH DATA: >= 40 resort-days observed >= 10 cm (all strata). Else NOT ENOUGH DATA, nothing claimed.
+    (i)  all-days CSI(veto) >= CSI(shadow), AND the 5th percentile of the 7-day-block bootstrap of CSI(veto) - CSI(shadow)
+         (1000 resamples, as above) >= -0.01.
+    (ii) observed-COLD days: POD(shadow) - POD(veto) <= 0.03 (absolute).
+    (iii) all-days FAR(veto) <= FAR(shadow).
+  VERDICT per range (and pooled): NOT ENOUGH DATA if (iv) fails at L1. REJECT if L1 fails (i), (ii) or (iii). ACCEPT if L1 passes
+      and L23 passes (i)-(iii). "ACCEPT AT LEAD 1 ONLY" if L1 passes and L23 fails one of them (then the flag would need scoping
+      to lead 1 for that range). Extension to L0 / L456: SUPPORTED only if that group passes (i)-(iv); else NOT SUPPORTED or
+      NOT ENOUGH DATA.
+  WHY THESE NUMBERS (judgment, fixed before the run and not tuned after it):
+    - (i) The veto is built for warm days, a minority of all days, so a significant all-days CSI GAIN would need far more data than
+      exists; the test is "no loss": point estimate not lower, and a loss larger than 0.01 CSI ruled out at one-sided 95 %. With
+      ~40-150 observed events, 0.01 is about one hit turning into a miss: the smallest loss the data can resolve.
+    - (ii) The veto only removes snow, so on cold days it can only lower POD; any drop is a real loss, not noise, and these are
+      the powder days the app exists for. 0.03 = 3 of every 100 observed >= 4 in cold days lost. Not 0, because the cold stratum
+      is defined from a station temperature moved to mid with a fixed lapse rate, so it holds marginal days near -1 C where the
+      true snow line can sit at mid.
+    - (iii) The veto's only purpose is fewer false alarms; if the all-days FAR does not fall it does nothing useful.
+    - (iv) Below ~40 observed events one hit moves CSI by more than 0.02, twice the tolerance in (i), so the test can't resolve.
+  ALSO REPORTED (not gated): 1 in and 8 in POD/FAR/CSI, the 0/1 Brier at 1/4/8 in, the volume ratio by stratum (warm / cold /
+  unknown / all), sample sizes by stratum, and resort-days without an NBM line (which fall back to 2 C live).
+  REPRODUCTION CHECK: the lead-1 warm CF numbers of runs 47868582474 / 48187606943 must come out again (volume / FAR4 / CSI4,
+      sheet -> veto: Cascades 3.01/0.68/0.31 -> 2.10/0.57/0.39; Coast 4.76/0.74/0.26 -> 2.42/0.59/0.36; Tahoe 2.94/0.60/0.39 ->
+      2.30/0.51/0.45), within 0.02 (the archive gains a day or two between runs); printed REPRODUCED or loudly MISMATCH.
 """
 from __future__ import annotations
 

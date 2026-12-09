@@ -68,6 +68,21 @@ Earliest sensible date: 2026-12-29 (21 days after the first live blend), and onl
 
 **Added after the Opus 5.5 review: two more REVERT guards** (lead 1, same days): the ALL-days CSI at 4 in (warm + cold + unknown) lower than the shadow's, or the cold-stratum POD at 4 in dropped. The evidence so far covers observed-warm days ONLY. **Merge condition still open: the all-days score (warm plus cold, leads 1-3, then leads 0 and 4-6) has not been run.** It needs the counterfactual scored on all strata (sheet_warm_check.py already prints cold rows for the sheet; the CF columns are warm-only), which is a change to the scorer and one Actions run (Sonnet 5.5 build, Opus 5.5 read).
 
+## Merge condition: the all-strata score (gate written 2026-12-08 BEFORE the run; Opus 5.5)
+Review finding checked in the code first: `add_counterfactuals` computes `cf_veto` on EVERY proxy row with an NBM line (warm, cold and
+unknown), so resort_days.csv already carries it on all strata; only the SCORING (`range_lead`, `wc = w[w.nbm_line.notna()]`, w = warm) was
+warm-only. The scorer change is therefore a new scoring pass (`sheet_warm_check.py allstrata`), not a change to the counterfactual.
+The full gate text is in the `sheet_warm_check.py` docstring ("ALL-STRATA GATE"). In short, at 4 in, on every resort-day with truth
+and an NBM line (warm + cold + unknown), veto vs shadow (2 C rule) on the same days, per range and pooled:
+- (iv) enough data: >= 40 observed >= 4 in resort-days at lead 1, else NOT ENOUGH DATA;
+- (i) all-days CSI(veto) >= CSI(shadow) and the 90 % 7-day-block bootstrap lower bound of the difference >= -0.01;
+- (ii) observed-cold POD drops by <= 0.03 absolute (the veto can only remove snow, so any drop is real; 0.03 allows for marginal days
+  near -1 C in a lapse-rate-adjusted stratum);
+- (iii) all-days FAR(veto) <= FAR(shadow).
+- ACCEPT if lead 1 passes and leads 2-3 pooled pass (i)-(iii); "ACCEPT AT LEAD 1 ONLY" if only lead 1 does; REJECT if lead 1 fails.
+  Leads 0 (00z same UTC date) and 4-6 (12z, L days before): same tests, report only ("extension supported?").
+Results: below, after the run.
+
 ## The maps (changed after the Opus review)
 - **Per-resort terrain maps ARE affected** (terrain.live is on, and `ANCHOR_RESORTS` in terrain-refresh.yml includes all 14 resorts): they anchor to the sheet's number
   through `scripts/maps/anchor.py height_profile`. Without a change a vetoed day (sheet 0 at mid, t <= 2 C) would have drawn 0 at EVERY height. Fixed in this PR: on a day with
