@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-09T00:41:13.082Z",
+ "generatedAt": "2026-12-09T01:39:32.856Z",
  "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T00:41:08.267Z",
+ "blendGeneratedAt": "2026-12-09T01:39:29.462Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-09T00:41:13.082Z",
+ "writtenAt": "2026-12-09T01:39:32.856Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-09",
@@ -13,111 +13,68 @@
   "days": 5,
   "toLabel": "Sunday Dec 13"
  },
- "overview": "Two Pacific storms hit the Cascades and northern Rockies this week, with a cold front Thursday night turning rain to snow. Colorado and Wasatch snow comes from a northwest flow and troughs starting Friday.",
+ "overview": "A series of Pacific systems keeps the Northwest and Northern Rockies active through the week, with a sharp cold front arriving late Thursday. The Central Rockies and Wasatch see a colder trough by Friday, and the Northeast gets only light, scattered snow.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate here through Thursday, so snow stays high and rain is the main story at lower elevations. Whistler is the top resort with 43\" over the period, with its biggest day Wednesday. The forecast turns to a chance of flurries and showers by the weekend, with temperatures dropping.",
-   "basis": "qkf2dx"
+   "text": "Warm, wet systems dominate here through Thursday, so snow levels stay high and much of the precipitation falls as rain. Whistler is the top resort, with 45\" over the period, most of it on Wednesday. Snow returns briefly Sunday night as flurries, but the big totals come early in the week.",
+   "basis": "166m1a1"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river brings heavy mountain snow Thursday into Friday as a cold front drops snow levels. Mt. Baker leads at 42\", with 19\" of that Thursday. The NWS is calling for more at Stevens Pass, 24 to 48 inches over Wednesday through Sunday night. Winter Storm Watch for Thursday to Friday night at Mt. Baker and Stevens Pass.",
-   "basis": "8lzids"
+   "text": "Atmospheric river conditions bring repeated rounds of rain and mountain snow through Thursday, with strong winds in the passes. A cold front Thursday night drops snow levels, and the NWS calls for heavy mountain snow Thursday into Friday. Mt. Baker leads with 42\" through Sunday. The NWS is calling for more at Mt. Bachelor, 21 to 39 inches Thursday through Sunday night. Winter Storm Watch for Mt. Baker from Thursday to Friday night.",
+   "basis": "1jtozwz"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings wind and light snow to western and northern mountains through Wednesday. The main snow comes Thursday night into Friday as a cold front arrives. Grand Targhee leads at 22\", with 11\" on Friday. The NWS is calling for more at Jackson Hole, 9 to 22 inches over Thursday night through Sunday night.",
-   "basis": "enjv9"
+   "text": "A system skirts north this week, with mostly light snow and strong winds in western and northern mountains. Friday brings a stronger Pacific storm, with snow showers building through the weekend. Grand Targhee leads with 23\" total. The NWS is calling for more at Jackson Hole, 9 to 22 inches Thursday night through Sunday night.",
+   "basis": "h193hv"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mostly rain and mixed precipitation through Thursday as warm air moves in. Whitewater leads at 16\", with its best day Thursday. Snow returns by Friday and into the weekend, with flurries and snow showers likely.",
-   "basis": "n46966"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Showers and a mix of rain and snow are expected through Thursday. Big White leads at 15\", with its biggest day Thursday. Flurries become more likely over the weekend as temperatures fall.",
-   "basis": "p0emt6"
+   "text": "Mostly rain and mixed precipitation this week as warm air moves through the region. Snow chances rise Sunday as colder air returns. Whitewater leads with 17\" total, most of it Wednesday and Thursday.",
+   "basis": "13sy1bt"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Lake Louise is forecast for about 12\", 9\" of it Friday. Sunshine Village and Marmot Basin follow."
+   "text": "Showers give way to a snow day Friday as a cold front moves in. Lake Louise tops the list with 12\" total, mostly on Friday. Sunshine Village follows closely. Snow tapers to a mix of sun and cloud by Sunday.",
+   "basis": "tn39jr"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A cold front Friday brings a much colder air mass and snow to the northern and central Wasatch. Snowbasin leads at 12\", with 7\" on Friday. The NWS is calling for more at Powder Mountain, 5 to 15 inches over Friday through Sunday night. Light snow is likely through the weekend.",
-   "basis": "8496oh"
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Showers and mixed precipitation dominate Wednesday and Thursday, with snow levels rising above the resorts before falling. Flurries return by Saturday and continue into Sunday. Big White leads with 14\" total, most of it midweek.",
+   "basis": "brp8vp"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow brings intermittent light snow to northern and central Colorado mountains, with the next trough arriving Friday and stalling over the intermountain West. Steamboat leads at 14\". The NWS is calling for more at Vail, 5 to 11 inches over Friday through Sunday night. Expect very cold nights this weekend, with the coldest temperatures of the season likely.",
-   "basis": "1tqy1zj"
+   "text": "Northwest flow brings intermittent light snow to northern and central Colorado mountains. A trough arrives Friday and stalls over the intermountain West, keeping light snow showers in the forecast through the weekend. Temperatures drop 5 to 15 degrees below normal, with the coldest nights of the season likely. Steamboat leads with 15\" total, most of it Wednesday and Friday.",
+   "basis": "ykj47r"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Fog and low clouds sit over northern Utah through midweek, with a warm-up before a cold front arrives Friday. The front brings high-intensity snow along its boundary and colder air. Snowbasin leads with 10\" total, most of it Friday. Powder Mountain could see 5 to 15 inches Friday through Sunday night per the NWS.",
+   "basis": "1gaq4dy"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Light snow showers and some rain mixing in at lower elevations through the week, with little moisture behind them. Stowe leads at 6\", with its biggest day Saturday. A system early next week looks to bring widespread rain and above-normal temperatures.",
-   "basis": "1msczcd"
+   "text": "Channeled west-northwest flow brings small disturbances with light snow showers, sometimes mixing with rain in valleys. Snow totals stay light across the Adirondacks and northern Greens. Stowe and Smugglers' Notch lead the region with 6\" each.",
+   "basis": "1mqrbam"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a deepening storm could bring heavy rain and possible severe weather to the Gulf Coast and Southeast around Monday Dec 14 to Tuesday Dec 15, with a windy, wet pattern continuing for the Northwest.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-08T22:29:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-08T23:54:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-09T00:38:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-08T23:23:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-08T23:45:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-08T23:33:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-08T19:37:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-08T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T00:41:08.267Z"
+   "issuedAt": "2026-12-09T01:39:29.462Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -140,12 +97,12 @@
    "issuedAt": "2026-12-08T19:10:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-08T23:23:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-08T23:45:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-08T23:23:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -153,12 +110,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T00:41:13.082Z"
+   "issuedAt": "2026-12-09T01:39:32.856Z"
   }
  ],
  "api": {
   "day": "2026-12-09",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
