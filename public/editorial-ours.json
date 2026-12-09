@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-09T04:41:21.252Z",
+ "generatedAt": "2026-12-09T05:28:34.256Z",
  "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T04:41:17.886Z",
+ "blendGeneratedAt": "2026-12-09T05:28:31.265Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-09T04:41:21.252Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate here through Thursday. Snow levels run high, so Whistler's 45 inches comes mostly as rain or wet snow at the base, with its biggest day on Wednesday at 22 inches. Cypress sees heavier rain and wind. Snow chances return Sunday, with lower-elevation rain at times.",
-   "basis": "lyasjf"
+   "text": "Whistler is forecast for about 46\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Atmospheric river systems keep the Cascades wet and windy through Friday. Mt. Baker leads at 42 inches, with its biggest day Thursday at 19. A cold front Thursday night drops snow levels, and forecasters expect heavy snow on the passes Thursday afternoon through Friday. The NWS is calling for more at Stevens Pass, 24 to 48 inches Wednesday through Sunday night, under a Winter Storm Watch from Thursday to Friday night.",
-   "basis": "hnmsfm"
+   "text": "Mt. Baker is forecast for about 41\". Stevens Pass and Mt. Bachelor follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. The NWS is calling for more at Stevens Pass: 24 to 48 inches Wednesday through Sunday night. Winter Storm Watch at Mt. Baker from Thursday to Friday night."
   },
   {
    "key": "the northern Rockies",
@@ -36,8 +34,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mostly rain at the lower levels Wednesday and Thursday, with snow levels high. Whitewater leads at 19 inches, with its biggest day Thursday at 8. Revelstoke sees rain through Thursday night and snow returns Sunday. Flurries and cooler air arrive by the weekend.",
-   "basis": "1hea3uk"
+   "text": "Whitewater is forecast for about 19\". Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Canadian Rockies",
@@ -48,8 +45,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers and rising snow levels make for a wet midweek. Big White leads at 16 inches, with its biggest day Thursday at 7. Snow chances return Saturday and Sunday, but most resorts see little accumulation before then.",
-   "basis": "1mn5xtm"
+   "text": "Big White is forecast for about 16\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the central Rockies",
@@ -68,7 +64,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T04:41:17.886Z"
+   "issuedAt": "2026-12-09T05:28:31.265Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -76,7 +72,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-08T22:29:00+00:00"
+   "issuedAt": "2026-12-09T05:07:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -84,7 +80,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-09T00:38:00+00:00"
+   "issuedAt": "2026-12-09T04:56:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -92,7 +88,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-09T03:43:00+00:00"
+   "issuedAt": "2026-12-09T05:27:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -100,7 +96,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T04:41:21.252Z"
+   "issuedAt": "2026-12-09T05:28:34.256Z"
   }
  ],
  "api": {
