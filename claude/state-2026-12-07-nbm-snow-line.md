@@ -30,8 +30,8 @@ toggle, "just make sure this is reversible". Branch `nbm-snow-line`. Evidence: `
 - Chosen route: **the blend job reads the archive** (`scripts/blend/nbm_snowline.py`, DuckDB on R2, the job already has the secrets and DuckDB). The
   NBM collector (`nbm.yml`, every 3 h) already archives each cycle at the resort points as one small parquet. No GRIB, no second workflow, and the
   blend never waits for NBM. The step runs after the paced Open-Meteo pass (so the newest archived cycle is used) and before `build.js`.
-- **Measured on the real archive** (Actions run 48189851745 / 48187606943, replay mode): 14/14 resorts, newest cycle 2026-12-08 12z, 112 resort-cycles,
-  **2.4 s in the script, 3.6 s for the step** (includes installing DuckDB httpfs). The blend run is ~10-12 min (56 calls paced 10 s). Added: about
+- **Measured on the real archive** (the timing step of Actions runs 48187606943, 48189851745 and 48192682374): 14/14 resorts, newest cycle 2026-12-08 12z, 112 resort-cycles,
+  **2.4-2.7 s in the script, 3.6-5.0 s for the step** (includes installing DuckDB httpfs). The blend run is ~10-12 min (56 calls paced 10 s). Added: about
   4 s, under 1 %. `build.js` work is milliseconds. Freshness of days 1-3 is unchanged: nothing waits for NBM.
 - Cycles: 00z and 12z only (what was scored), newest first, per local day. **Stated limit: a cycle older than 30 h at build time is refused**
   (`NBM_LINE.maxAgeH`; it tolerates one missed cycle). The 12z cycle usually reaches the archive 3-6 h after issue, so a 07-16z blend uses 00z, and
@@ -43,12 +43,17 @@ toggle, "just make sure this is reversible". Branch `nbm-snow-line`. Evidence: `
   (4) the NBM step itself warns on failure. It never fails the blend (today's behaviour is the fallback). Tested: file missing -> 42/42 fall back with
   today's numbers; one resort absent plus one stale -> only those fall back.
 
-## Reproduction of the counterfactual (run 48187606943: sheet_warm_check unchanged; run 48189851745: the live JS replayed)
+## Reproduction of the counterfactual
 Run 48187606943 re-scored the archive with `sheet_warm_check.py` (same script as run 47868582474). Warm stratum, with an NBM line, lead 1,
 sheet -> CF-veto (volume ratio / FAR 4 in / CSI 4 in): Cascades (499 days) 3.01/0.68/0.31 -> 2.10/0.57/0.39; Coast (259) 4.76/0.74/0.26 -> 2.42/0.59/0.36;
 Tahoe (1906) 2.94/0.60/0.39 -> 2.30/0.51/0.45; Wasatch 3.03 -> 2.85 (control, not in scope); matches the earlier run to rounding (Cascades 3.00 -> 3.01 on
-two more days). **Day line + veto replayed through the live code:** REPLAY_RESULT_PLACEHOLDER
-Not reproduced: the live path's cycle choice differs from the scored one (see unverified).
+two more days). **The live JS replayed on the real archive did NOT complete.** Three Actions runs (48187606943, 48189851745, 48192682374) were killed by the runner
+("received a shutdown signal", exit 143) inside `nbm_line_check.py replay` after the scoring had finished (the third scored in a separate process, so memory
+from the scorer is not the cause; the cause is unknown, stdout was buffered so the log shows nothing). I stopped at three runs (cost). What IS shown instead:
+(1) the JS `dayLine` equals `snow_level_check.nbm_day_line` on 500 random block sets (`test_nbm_line_check.py`); (2) the whole replay (JS day line from raw blocks for
+every resort-day-lead, JS veto vs `cf_veto`, `decide()`), run locally on `test_sheet_warm_check.py`'s synthetic archive, matches exactly (92 day lines, 91 vetoes, 0 differences);
+(3) the scoring above on the real archive is `sheet_warm_check.py` itself. So "the live code reproduces the CF-veto" is established by parity and a synthetic archive, not on the 2024-26 archive.
+Next step if wanted: run `nbm_line_check.py replay` locally with an R2 read key, or find what kills it (Sonnet 5.5). The live path's cycle choice also differs from the scored one (see unverified).
 
 ## Reversal rule (written before go-live)
 After **21 days live AND 12 warm-day storms** in the three ranges (pooled; a storm = a date with a warm lead-1 resort-day where new, shadow or observed
@@ -87,5 +92,5 @@ then, keep the map off for these ranges.
 | 4 | Extend to leads 0 and 4-6 only if scored (shadow carries nbmLine) | Opus 5.5 |
 | 5 | Map: snow_line_m in anchor.height_profile when a scene exists for these ranges | Sonnet 5.5 build, Opus 5.5 review |
 
-Throwaway branch from the one Actions run: `nbm-line-run` (holds the workflow under the registered `regional-checks.yml`); delete it. `sheet-warm-run` from the earlier agent still exists too.
+Throwaway branch from the Actions runs: `nbm-line-run` (holds the workflow under the registered `regional-checks.yml`); delete it. `sheet-warm-run` from the earlier agent still exists too.
 Open-issues doc: not updated from this session; add Your call: leads 4-6 extension, delete `nbm-line-run`; Claude: next 1-5.
