@@ -522,8 +522,285 @@ def warm_sens(df, col_obs="obs", mask=None):
     return scores(g.sheet, g[col_obs], g.water, g.P_obs) | {"dates": int(g.local_date.nunique())} if len(g) else None
 
 
+# ============================================================ all-strata veto score (PR #28 merge condition; gate in the docstring)
+AS_RANGES = ("Cascades", "Coast", "Tahoe")
+AS_LEADS = (0, 1, 2, 3, 4, 5, 6)
+AS_GROUPS = (("L1", (1,)), ("L23", (2, 3)), ("L0", (0,)), ("L456", (4, 5, 6)))
+AS_MIN_EVENTS, AS_CSI_LB, AS_COLD_POD_DROP = 40, -0.01, 0.03
+# lead 0: 00z of the same UTC date; leads >= 1: 12z, L days before. Horizon cut keeps the read small.
+AS_NBM_WHERE = ("(hour(issued_at) = 12 AND valid_start < issued_at + INTERVAL 172 HOUR) OR "
+                "(hour(issued_at) = 0 AND valid_start < issued_at + INTERVAL 40 HOUR)")
+REPRO = {  # lead 1, warm, days with an NBM line: (sheet ratio, FAR10, CSI10) -> (veto ratio, FAR10, CSI10); runs 47868582474 / 48187606943
+    "Cascades": ((3.01, 0.68, 0.31), (2.10, 0.57, 0.39)),
+    "Coast": ((4.76, 0.74, 0.26), (2.42, 0.59, 0.36)),
+    "Tahoe": ((2.94, 0.60, 0.39), (2.30, 0.51, 0.45)),
+}
+REPRO_TOL = 0.02
+
+
+def nbm_days_leads(nb, meta, leads):
+    """snow_level_check.nbm_days for several leads in ONE pass (vectorised; tested equal to it for 12z leads).
+    Lead L >= 1 = the 12z cycle of the UTC date L days before the local day; lead 0 = the 00z cycle of the same UTC date.
+    -> {lead: DataFrame(resort_id, local_date, nbm_line, nbm_precip, cycle)}"""
+    cols = ["resort_id", "local_date", "nbm_line", "nbm_precip", "cycle"]
+    if nb.empty:
+        return {l: pd.DataFrame(columns=cols) for l in leads}
+    nb = nb.copy()
+    nb["vs"] = pd.to_datetime(nb.valid_start, utc=True)
+    nb["iss"] = pd.to_datetime(nb.issued_at, utc=True)
+    w = nb.pivot_table(index=["resort_id", "iss", "vs"], columns="variable", values="value", aggfunc="last").reset_index()
+    w = w[w.vs.notna()]
+    for v in ("precip", "snow_level_min", "snow_level_max"):
+        if v not in w:
+            w[v] = np.nan
+    ld = pd.Series(index=w.index, dtype=object)
+    for rid, g in w.groupby("resort_id"):
+        ld.loc[g.index] = (g.vs + pd.Timedelta(hours=3)).dt.tz_convert(meta[rid]["tz"]).dt.date
+    w["local_date"] = ld
+    iss_date = w.iss.dt.tz_localize(None).dt.normalize()
+    gap = (pd.to_datetime(pd.Series(list(w.local_date), index=w.index)) - iss_date).dt.days
+    hr = w.iss.dt.hour
+    w["lead"] = np.where((hr == 12) & (gap >= 1), gap, np.where((hr == 0) & (gap == 0), 0, -1))
+    w = w[w.lead.isin(list(leads))]
+    lo, hi, p = w.snow_level_min.values.astype(float), w.snow_level_max.values.astype(float), w.precip.values.astype(float)
+    have = np.isfinite(lo) & np.isfinite(hi)
+    mid = np.where(have, (lo + hi) / 2, 0.0)
+    pw = np.where(have, np.where(np.isfinite(p), p, 0.0), 0.0)
+    w = w.assign(_n=1, _pna=~np.isfinite(p), _have=have.astype(int), _p=pw, _ps=pw * mid, _s=mid, _pp=np.where(np.isfinite(p), p, 0.0))
+    a = w.groupby(["lead", "resort_id", "local_date", "iss"]).agg(n=("_n", "sum"), pna=("_pna", "sum"), nh=("_have", "sum"), psum=("_p", "sum"),
+                                                                  ps=("_ps", "sum"), s=("_s", "sum"), precip=("_pp", "sum")).reset_index()
+    a = a[(a.n == 4) & (a.pna == 0) & (a.nh >= 2)]
+    a["nbm_line"] = np.where(a.psum > 0.5, a.ps / a.psum.where(a.psum > 0, 1), a.s / a.nh)
+    a["nbm_precip"] = a.precip.astype(float)
+    a["cycle"] = [x.isoformat() for x in a.iss]
+    return {l: a[a.lead == l][cols].reset_index(drop=True) for l in leads}
+
+
+def _block_counts(df, cols, thr=GATE_THR):
+    """Per 7-day date block: hits / false alarms / misses at thr for each forecast column. -> (blocks x 3k) int array."""
+    blk = pd.to_datetime(pd.Series(list(df.local_date))).values.astype("datetime64[D]").astype(np.int64) // BLOCK_DAYS
+    _, inv = np.unique(blk, return_inverse=True)
+    o = df.obs.values >= thr
+    out = []
+    for c in cols:
+        f = df[c].values >= thr
+        for x in (f & o, f & ~o, ~f & o):
+            out.append(np.bincount(inv, weights=x.astype(float), minlength=inv.max() + 1))
+    return np.stack(out, axis=1)
+
+
+def _boot_csi_diff(df, seed=SEED):
+    """90 % range (5th, 95th pct) of CSI10(veto) - CSI10(shadow), 7-day date blocks, N_BOOT resamples (counts, not row copies)."""
+    if df.empty:
+        return (float("nan"), float("nan"))
+    m = _block_counts(df, ["cf_veto", "sheet"])
+    nb = m.shape[0]
+    rng = np.random.default_rng(seed)
+    w = np.stack([np.bincount(rng.integers(0, nb, nb), minlength=nb) for _ in range(N_BOOT)])   # resample weights
+    t = w @ m
+    with np.errstate(invalid="ignore", divide="ignore"):
+        cv = t[:, 0] / (t[:, 0] + t[:, 1] + t[:, 2])
+        cs = t[:, 3] / (t[:, 3] + t[:, 4] + t[:, 5])
+    d = (cv - cs)[np.isfinite(cv - cs)]
+    return (float(np.percentile(d, 5)), float(np.percentile(d, 95))) if len(d) else (float("nan"), float("nan"))
+
+
+def veto_group(df, seed=SEED):
+    """df: resort-days of one range (or pooled) and one lead group, with an NBM line and truth. Veto vs shadow, all strata."""
+    k = f"{GATE_THR:g}"
+    out = {"n": int(len(df)), "dates": int(df.local_date.nunique()), "strata": {}}
+    v, s = scores(df.cf_veto, df.obs), scores(df.sheet, df.obs)
+    out["veto"], out["shadow"] = v, s
+    for st in ("warm", "cold", "unknown"):
+        g = df[df.stratum == st]
+        out["strata"][st] = {"n": int(len(g)), "obs_events10": int((g.obs >= GATE_THR).sum()),
+                             "veto": scores(g.cf_veto, g.obs) if len(g) else None, "shadow": scores(g.sheet, g.obs) if len(g) else None}
+    out["obs_events10"] = v[k]["obs_events"]
+    out["csi_diff_ci90"] = _boot_csi_diff(df, seed)
+    cold = out["strata"]["cold"]
+    pod_v = cold["veto"][k]["pod"] if cold["veto"] else float("nan")
+    pod_s = cold["shadow"][k]["pod"] if cold["shadow"] else float("nan")
+    out["cold_pod_drop"] = float(pod_s - pod_v) if np.isfinite(pod_v) and np.isfinite(pod_s) else float("nan")
+    far_v = 0.0 if v[k]["fc_events"] == 0 else v[k]["far"]
+    far_s = 0.0 if s[k]["fc_events"] == 0 else s[k]["far"]
+    lb = out["csi_diff_ci90"][0]
+    out["tests"] = {
+        "iv_enough": bool(out["obs_events10"] >= AS_MIN_EVENTS),
+        "i_csi": bool(np.isfinite(v[k]["csi"]) and np.isfinite(s[k]["csi"]) and v[k]["csi"] >= s[k]["csi"] and np.isfinite(lb) and lb >= AS_CSI_LB),
+        # no observed >= 4 in cold day = nothing the veto could miss: passes, and says so
+        "ii_cold_pod": bool(not np.isfinite(out["cold_pod_drop"]) or out["cold_pod_drop"] <= AS_COLD_POD_DROP),
+        "iii_far": bool(far_v <= far_s),
+    }
+    out["passes_i_iii"] = out["tests"]["i_csi"] and out["tests"]["ii_cold_pod"] and out["tests"]["iii_far"]
+    return out
+
+
+def veto_verdict(groups):
+    """groups: {"L1": veto_group, "L23": ..., "L0": ..., "L456": ...} -> (verdict, {"L0": ext, "L456": ext})."""
+    l1, l23 = groups.get("L1"), groups.get("L23")
+    if not l1 or not l1["tests"]["iv_enough"]:
+        verdict = "NOT ENOUGH DATA"
+    elif not l1["passes_i_iii"]:
+        verdict = "REJECT"
+    elif not l23 or not l23["n"] or not l23["passes_i_iii"]:     # leads 2-3 unscored counts as not passed
+        verdict = "ACCEPT AT LEAD 1 ONLY"
+    else:
+        verdict = "ACCEPT"
+    ext = {}
+    for gk in ("L0", "L456"):
+        g = groups.get(gk)
+        if not g or not g["n"] or not g["tests"]["iv_enough"]:
+            ext[gk] = "NOT ENOUGH DATA"
+        else:
+            ext[gk] = "SUPPORTED" if g["passes_i_iii"] else "NOT SUPPORTED"
+    return verdict, ext
+
+
+def reproduce(J1):
+    """Lead-1 warm CF numbers of the earlier runs. J1: lead-1 resort-days (all strata) with nbm_line."""
+    lines, ok = [], True
+    k = f"{GATE_THR:g}"
+    for rng, (exp_s, exp_v) in REPRO.items():
+        g = J1[(J1.range == rng) & (J1.stratum == "warm") & J1.nbm_line.notna()]
+        if g.empty:
+            lines.append(f"{rng}: MISMATCH (no warm lead-1 days)"); ok = False; continue
+        s, v = scores(g.sheet, g.obs), scores(g.cf_veto, g.obs)
+        got_s, got_v = (s["ratio"], s[k]["far"], s[k]["csi"]), (v["ratio"], v[k]["far"], v[k]["csi"])
+        good = all(abs(a - b) <= REPRO_TOL for a, b in zip(got_s + got_v, exp_s + exp_v))
+        ok &= good
+        lines.append(f"{rng} ({len(g)} warm days): sheet {'/'.join(f'{x:.2f}' for x in got_s)} -> veto {'/'.join(f'{x:.2f}' for x in got_v)} "
+                     f"(expected {'/'.join(f'{x:.2f}' for x in exp_s)} -> {'/'.join(f'{x:.2f}' for x in exp_v)}): "
+                     f"{'REPRODUCED' if good else 'MISMATCH'}")
+    return ok, lines
+
+
+def allstrata_report(res, repro_ok, repro_lines, log):
+    k = f"{GATE_THR:g}"
+    L = ["# NBM snow-line veto scored on ALL strata (PR #28 merge condition)", "",
+         f"Generated {datetime.now(timezone.utc):%Y-%m-%d %H:%MZ}. Gate: sheet_warm_check.py docstring, ALL-STRATA GATE (written before the run). "
+         "Veto = proxy sheet, 0 where mid < NBM's day line; shadow = proxy sheet (2 C rule); same resort-days (truth + NBM line), "
+         "warm + cold + unknown temperature. Truth: pillow depth gain, strict pairs, PR #24 v2.", "", "## Inputs", ""]
+    L += [f"- {x}" for x in log]
+    L += ["", "## Reproduction of the warm-only lead-1 numbers", "", f"**{'REPRODUCED' if repro_ok else 'MISMATCH'}**", ""]
+    L += [f"- {x}" for x in repro_lines]
+    L += ["", "## Verdicts", "", "| range | verdict | extend to lead 0 | extend to leads 4-6 |", "|---|---|---|---|"]
+    for name, r in res.items():
+        L.append(f"| {name} | **{r['verdict']}** | {r['ext']['L0']} | {r['ext']['L456']} |")
+    L += ["", "## Gate tests at 4 in (10 cm)", "",
+          "| range | group | n (dates) | obs >= 4 in | CSI shadow -> veto | CSI diff [90%] | FAR shadow -> veto | POD shadow -> veto | cold POD shadow -> veto (drop) | (iv) (i) (ii) (iii) |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    yn = lambda b: "Y" if b else "n"  # noqa: E731
+    for name, r in res.items():
+        for gk, g in r["groups"].items():
+            if not g or not g["n"]:
+                L.append(f"| {name} | {gk} | 0 | | | | | | | |"); continue
+            v, s, c = g["veto"][k], g["shadow"][k], g["strata"]["cold"]
+            cp = (f"{f2(c['shadow'][k]['pod'])} -> {f2(c['veto'][k]['pod'])} ({f2(g['cold_pod_drop'], 3)})" if c["veto"] else "—")
+            t = g["tests"]
+            L.append(f"| {name} | {gk} | {g['n']} ({g['dates']}) | {g['obs_events10']} | {f2(s['csi'])} -> {f2(v['csi'])} | {ci(g['csi_diff_ci90'], 3)} | "
+                     f"{f2(s['far'])} -> {f2(v['far'])} | {f2(s['pod'])} -> {f2(v['pod'])} | {cp} | "
+                     f"{yn(t['iv_enough'])} {yn(t['i_csi'])} {yn(t['ii_cold_pod'])} {yn(t['iii_far'])} |")
+    L += ["", "## Sample sizes, volume ratio and 4 in counts by stratum", "",
+          "| range | group | stratum | n | obs >= 4 in | volume ratio shadow -> veto | fc >= 4 in shadow -> veto | hits shadow -> veto |",
+          "|---|---|---|---|---|---|---|---|"]
+    for name, r in res.items():
+        for gk, g in r["groups"].items():
+            if not g or not g["n"]:
+                continue
+            rows = [("all", g["n"], g["obs_events10"], g["shadow"], g["veto"])]
+            rows += [(st, x["n"], x["obs_events10"], x["shadow"], x["veto"]) for st, x in g["strata"].items()]
+            for st, n, oe, s, v in rows:
+                if not n:
+                    L.append(f"| {name} | {gk} | {st} | 0 | | | | |"); continue
+                L.append(f"| {name} | {gk} | {st} | {n} | {oe} | {f2(s['ratio'])} -> {f2(v['ratio'])} | {s[k]['fc_events']} -> {v[k]['fc_events']} | "
+                         f"{s[k]['hits']} -> {v[k]['hits']} |")
+    L += ["", "## 1 / 4 / 8 in, all strata (POD/FAR/CSI, 0/1 Brier)", "",
+          "| range | group | forecast | >= 1 in | >= 4 in | >= 8 in | Brier 0/1 at 1 / 4 / 8 in |", "|---|---|---|---|---|---|---|"]
+    for name, r in res.items():
+        for gk, g in r["groups"].items():
+            if not g or not g["n"]:
+                continue
+            for lab in ("shadow", "veto"):
+                s = g[lab]
+                p = lambda t: f"{f2(s[t]['pod'])}/{f2(s[t]['far'])}/{f2(s[t]['csi'])} ({s[t]['obs_events']})"  # noqa: E731
+                L.append(f"| {name} | {gk} | {lab} | {p('2.5')} | {p('10')} | {p('20')} | "
+                         f"{f2(s['2.5']['brier01'], 3)} / {f2(s['10']['brier01'], 3)} / {f2(s['20']['brier01'], 3)} |")
+    return "\n".join(L) + "\n"
+
+
+def main_allstrata(argv):
+    """argv: [prog, 'allstrata', mode, ...]. Lean: only the 14 resorts, one NBM pass, counts-based bootstrap."""
+    mode = argv[2]
+    con, base = SL.connect(mode, argv[3:5] if mode == "r2" else argv[3:4])
+    out = Path(argv[5] if mode == "r2" else argv[4])
+    out.mkdir(parents=True, exist_ok=True)
+    params = json.loads((ROOT / "public/blend.json").read_text())
+    slr = json.loads((ROOT / "public/slr.json").read_text())
+    meta = SL.resorts_meta()
+    targets = sorted(set(sum((RANGES[r] for r in AS_RANGES), ())))
+    missing = [r for r in targets if r not in meta]
+    if missing or len(targets) != 14:
+        raise SystemExit(f"expected the 14 resorts of PR #28; missing {missing}, have {len(targets)}")
+    D = load(con, base, targets, leads=AS_LEADS, nbm_where=AS_NBM_WHERE)
+    log = list(D["log"])
+    print("loaded", flush=True)
+    mp = D["map"]
+    mp_near = mp.sort_values("km").drop_duplicates(["source", "station_id"]).reset_index(drop=True)
+    z_fc = D["om"].groupby("resort_id")["elevation_m"].agg(lambda s: s.dropna().mode().iloc[0] if s.notna().any() else np.nan).to_dict()
+    off = {r: (z_fc[r], meta[r]["mid_m"]) for r in z_fc if np.isfinite(z_fc[r]) and meta[r]["mid_m"] and abs(z_fc[r] - meta[r]["mid_m"]) > 50}
+    log.append("forecast height = mid for every resort" if not off else f"WARNING forecast height differs from mid by > 50 m: {off}")
+    md = om_model_days(D.pop("om"), meta)
+    fc = sheet_proxy(md, meta, params, slr, z_fc)
+    del md
+    if fc.empty:
+        raise SystemExit("no proxy sheet days built: check the Previous Runs read")
+    print("proxy built", flush=True)
+    nbm_by_lead = nbm_days_leads(D.pop("nbm"), meta, AS_LEADS)
+    fc = add_counterfactuals(fc, nbm_by_lead)
+    log.append(f"proxy sheet resort-days by lead: {fc.groupby('lead').size().to_dict()}; with an NBM line: "
+               f"{fc[fc.nbm_line.notna()].groupby('lead').size().to_dict()}")
+    print("nbm lines built", flush=True)
+    sn = SL.snotel_days(D["snotel"], mp_near, meta, nbm_by_lead[1])
+    sn_df, align, align_r = (sn if isinstance(sn, tuple) else (pd.DataFrame(), "n/a", {}))
+    log.append(f"SNOTEL day alignment: {align} (gauge gain vs NBM day precip r: {align_r})")
+    truth = pd.concat([x for x in (sn_df, SL.bc_days(D["bc"], mp_near, meta), SL.eccc_days(D["eccc"], mp_near, meta)) if len(x)],
+                      ignore_index=True)
+    tday = SL.station_tday(D["temps"], mp_near, meta)
+    st = station_amounts(truth, tday)
+    strict = make_pairs(mp, meta, STRICT_KM, STRICT_DZ)
+    log.append("strict pillow pairs per resort: " + str({r: int(((strict.resort_id == r) & strict.source.isin(["snotel", "bc-asws"])).sum())
+                                                         for r in targets}))
+    rt = resort_truth(st, strict[strict.source.isin(["snotel", "bc-asws"])], meta, "pillow")
+    rng_of = {r: k for k in AS_RANGES for r in RANGES[k]}
+    J = fc.merge(rt, on=["resort_id", "local_date"], how="inner")
+    J = J[J.obs.notna()].copy()
+    J["range"] = J.resort_id.map(rng_of)
+    J["stratum"] = np.where(J.T_mid_obs.isna(), "unknown", np.where(J.T_mid_obs >= WARM_T, "warm", "cold"))
+    log.append(f"resort-days with truth by lead: {J.groupby('lead').size().to_dict()}; of those without an NBM line (fall back to 2 C live, "
+               f"left out): {J[J.nbm_line.isna()].groupby('lead').size().to_dict()}")
+    print("truth joined", flush=True)
+    repro_ok, repro_lines = reproduce(J[J.lead == 1])
+    print(("REPRODUCED" if repro_ok else "REPRODUCTION MISMATCH") + ": " + " | ".join(repro_lines), flush=True)
+    Jn = J[J.nbm_line.notna()]
+    res = {}
+    for i, name in enumerate(AS_RANGES + ("Pooled (3 ranges)",)):
+        sub = Jn if name.startswith("Pooled") else Jn[Jn.range == name]
+        groups = {gk: veto_group(sub[sub.lead.isin(ls)], SEED + 100 * i + j) for j, (gk, ls) in enumerate(AS_GROUPS)}
+        verdict, ext = veto_verdict(groups)
+        res[name] = {"verdict": verdict, "ext": ext, "groups": groups}
+        print(f"scored {name}: {verdict}", flush=True)
+    txt = allstrata_report(res, repro_ok, repro_lines, log)
+    if any(p in txt.lower() for p in PAID):
+        raise SystemExit("report names a paid source; refusing to write it")
+    (out / "veto_allstrata_report.md").write_text(txt)
+    (out / "veto_allstrata.json").write_text(json.dumps({"reproduced": repro_ok, "results": res}, indent=1, default=str))
+    print(txt, flush=True)
+    return res, repro_ok
+
+
 # ============================================================ archive reads
-def load(con, base, resorts):
+def load(con, base, resorts, leads=LEADS, nbm_where="hour(issued_at) = 12"):
+    """nbm_where: which NBM cycles (and horizon) to read; the default is what the warm check scored (12z only)."""
     ids = SL.lit(resorts)
     log = []
     mp = con.execute(f"""
@@ -566,7 +843,7 @@ def load(con, base, resorts):
       SELECT station_id, variable, 'daily' AS period_label, valid_start, value FROM {SL.src(base, 'eccc-daily')}
       WHERE kind = 'observation' AND variable IN ('temp_max', 'temp_min') AND value IS NOT NULL AND station_id IN {sid('eccc-daily')}
       QUALIFY row_number() OVER (PARTITION BY station_id, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
-    labels = SL.lit([f"previous_day{l}" for l in LEADS])
+    labels = SL.lit([f"previous_day{l}" for l in leads])
     om = con.execute(f"""
       SELECT resort_id, model, period_label, variable, valid_start, value, elevation_m FROM {SL.src(base, 'open-meteo-previous-runs')}
       WHERE resort_id IN {ids} AND period_label IN {labels} AND variable IN ('precip', 'temp_min', 'temp_max', 'temp')
@@ -574,10 +851,11 @@ def load(con, base, resorts):
       QUALIFY row_number() OVER (PARTITION BY resort_id, model, period_label, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
     nb = con.execute(f"""
       SELECT resort_id, issued_at, variable, valid_start, valid_end, value FROM {SL.src(base, 'nbm')}
-      WHERE resort_id IN {ids} AND parser_version = 'nbm-3' AND hour(issued_at) = 12
+      WHERE resort_id IN {ids} AND parser_version = 'nbm-3' AND ({nbm_where})
         AND variable IN ('precip', 'snow_level_min', 'snow_level_max') AND value IS NOT NULL
       QUALIFY row_number() OVER (PARTITION BY resort_id, issued_at, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
-    for name, df in (("snotel daily", sn), ("bc-asws hourly", bc), ("eccc daily", ec), ("om-prev days 1-3", om), ("nbm 12z", nb),
+    for name, df in (("snotel daily", sn), ("bc-asws hourly", bc), ("eccc daily", ec), (f"om-prev days {min(leads)}-{max(leads)}", om),
+                     (f"nbm ({nbm_where})", nb),
                      ("station temps snotel", tsn), ("station temps bc-asws", tbc), ("station temps eccc", tec)):
         log.append(f"{name}: {len(df)} rows")
     temps = pd.concat([x for x in (tsn, tbc, tec) if len(x)], ignore_index=True) if (len(tsn) or len(tbc) or len(tec)) \
@@ -781,4 +1059,7 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv)
+    if len(sys.argv) > 1 and sys.argv[1] == "allstrata":
+        main_allstrata(sys.argv)
+    else:
+        main(sys.argv)

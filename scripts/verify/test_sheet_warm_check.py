@@ -185,3 +185,75 @@ r2 = next(x for x in res if x["range"] == "Cascades" and x["lead"] == 2)
 assert r2["warm"]["n"] >= 40, r2
 assert "snow-forecast" not in open(os.path.join(root, "out", "sheet_warm_report.md")).read().lower()
 print("OK end to end")
+
+# ---- all-strata veto score (PR #28 merge condition)
+# nbm_days_leads (one vectorised pass) == snow_level_check.nbm_days (per lead) on messy random NBM rows
+rng2 = np.random.default_rng(7)
+meta = SL.resorts_meta()
+rows = []
+for rid in ("crystal", "palisades"):
+    for dd in range(20):
+        base_d = datetime(2025, 1, 1, tzinfo=timezone.utc) + timedelta(days=dd)
+        for hh in (0, 12):
+            cyc = base_d + timedelta(hours=hh)
+            for b in range(4 * 8):
+                vs = cyc + timedelta(hours=6 * b)
+                if rng2.random() < 0.03:
+                    continue                                   # a missing block
+                for var in ("precip", "snow_level_min", "snow_level_max"):
+                    if var != "precip" and rng2.random() < 0.15:
+                        continue                               # a block without a level
+                    if var == "precip" and rng2.random() < 0.02:
+                        continue
+                    val = float(rng2.choice([0.0, rng2.gamma(1.2, 3)])) if var == "precip" else float(rng2.uniform(500, 2500))
+                    rows.append(dict(resort_id=rid, issued_at=cyc, variable=var, valid_start=vs, valid_end=vs + timedelta(hours=6), value=val))
+nbr = pd.DataFrame(rows)
+fast = C.nbm_days_leads(nbr, meta, (0, 1, 2, 3, 4, 5, 6))
+for lead in (1, 2, 3, 4, 5, 6):
+    ref = SL.nbm_days(nbr, meta, lead)
+    ref = ref[ref.nbm_line.notna()].sort_values(["resort_id", "local_date"]).reset_index(drop=True)
+    got = fast[lead].sort_values(["resort_id", "local_date"]).reset_index(drop=True)
+    assert len(ref) > 10 and len(ref) == len(got), (lead, len(ref), len(got))
+    assert (ref.resort_id == got.resort_id).all() and (ref.local_date == got.local_date).all()
+    assert np.allclose(ref.nbm_line, got.nbm_line) and np.allclose(ref.nbm_precip, got.nbm_precip), lead
+    assert (pd.to_datetime(ref.cycle) == pd.to_datetime(got.cycle)).all(), lead
+ref0 = SL.nbm_days(nbr, meta, 0.5)          # 0.5 days before + 12 h = 00z of the same UTC date
+ref0 = ref0[ref0.nbm_line.notna()]
+got0 = fast[0].sort_values(["resort_id", "local_date"]).reset_index(drop=True)
+ref0 = ref0.sort_values(["resort_id", "local_date"]).reset_index(drop=True)
+assert len(got0) > 10 and len(ref0) == len(got0) and np.allclose(ref0.nbm_line, got0.nbm_line)
+assert all(pd.Timestamp(c).hour == 0 for c in got0.cycle)
+print("OK nbm_days_leads == nbm_days (leads 0-6)")
+
+
+# veto_group / veto_verdict on hand-made days: 60 cold snow days (20 cm), 60 warm rain days (sheet over-calls 15 cm, obs 0)
+def mk(n_cold_lost=0, n_warm_kept=0):
+    d0 = date(2025, 1, 1)
+    r = []
+    for i in range(60):
+        r.append(dict(local_date=d0 + timedelta(days=i), stratum="cold", obs=20.0, sheet=20.0, cf_veto=0.0 if i < n_cold_lost else 20.0))
+        r.append(dict(local_date=d0 + timedelta(days=i), stratum="warm", obs=0.0, sheet=15.0, cf_veto=15.0 if i < n_warm_kept else 0.0))
+    return pd.DataFrame(r)
+
+
+g_ok = C.veto_group(mk())
+assert all(g_ok["tests"].values()) and g_ok["cold_pod_drop"] == 0, g_ok["tests"]
+assert C.veto_verdict({"L1": g_ok, "L23": g_ok, "L0": g_ok, "L456": None}) == ("ACCEPT", {"L0": "SUPPORTED", "L456": "NOT ENOUGH DATA"})
+assert C.veto_verdict({"L1": g_ok, "L23": None})[0] == "ACCEPT AT LEAD 1 ONLY"
+g_cold = C.veto_group(mk(n_cold_lost=3))                       # 3 of 60 cold powder days vetoed: POD drop 0.05 > 0.03
+assert not g_cold["tests"]["ii_cold_pod"] and C.veto_verdict({"L1": g_cold, "L23": g_ok})[0] == "REJECT"
+g_far = C.veto_group(mk(n_warm_kept=60))                       # veto removes nothing: FAR equal (passes iii), CSI equal
+assert g_far["tests"]["iii_far"] and g_far["tests"]["i_csi"]
+thin = C.veto_group(mk().iloc[:60])                            # 30 observed events < 40
+assert not thin["tests"]["iv_enough"] and C.veto_verdict({"L1": thin, "L23": g_ok})[0] == "NOT ENOUGH DATA"
+print("OK veto gate")
+
+# end to end on the fake archive above (crystal only): cold days keep their snow, warm days are vetoed
+res_a, repro_ok = C.main_allstrata(["x", "allstrata", "local", arch, os.path.join(root, "out_all")])
+ca = res_a["Cascades"]["groups"]["L1"]
+assert ca["strata"]["cold"]["n"] >= 40 and ca["strata"]["warm"]["n"] >= 40, ca["strata"]
+assert ca["cold_pod_drop"] == 0 and ca["veto"]["10"]["far"] == 0 and ca["shadow"]["10"]["far"] > 0.4, ca
+assert res_a["Cascades"]["verdict"] == "ACCEPT AT LEAD 1 ONLY"   # the fake NBM has no lead-2 cycle
+assert res_a["Tahoe"]["verdict"] == "NOT ENOUGH DATA" and not repro_ok
+assert os.path.exists(os.path.join(root, "out_all", "veto_allstrata_report.md"))
+print("OK all-strata end to end")
