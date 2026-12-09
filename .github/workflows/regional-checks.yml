@@ -1,6 +1,6 @@
-name: PR 28 review - NBM line parity on the real archive (report only, throwaway)
+name: PR 28 merge condition - NBM veto scored on all strata (report only, throwaway)
 
-# Throwaway (branch nbm-line-run, under the registered regional-checks.yml name). Reads NBM rows only; writes nothing to the
+# Throwaway (ref nbm-line-run, under the registered regional-checks.yml name). Reads the archive; writes nothing to the
 # bucket, the site or any branch. Started by hand only.
 on:
   workflow_dispatch:
@@ -8,13 +8,13 @@ on:
       mode:
         description: "unused"
         required: false
-        default: "parity"
+        default: "allstrata"
 
 permissions:
   contents: read
 
 concurrency:
-  group: nbm-line-parity
+  group: nbm-veto-allstrata
   cancel-in-progress: false
 
 defaults:
@@ -24,26 +24,20 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      PYTHONWARNINGS: ignore
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - uses: actions/setup-node@v4
-        with: {node-version: "22"}
       - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow
-      - name: Parity
-        run: python3 -u scripts/verify/nbm_line_parity.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: nbm-line-parity
-          path: |
-            out/parity.json
-            out/parity.md
-          retention-days: 14
+      - name: Score the veto on all strata
+        run: |
+          free -m
+          ( while sleep 60; do echo "[mem] $(free -m | awk '/Mem:/{print $3" MB used of "$2}')"; done ) &
+          python3 -u scripts/verify/sheet_warm_check.py allstrata r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}

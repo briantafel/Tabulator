@@ -76,6 +76,14 @@ f["obs"] = 0.0
 f["new"], f["shadow"] = 0.0, 0.0       # no storm at all: the storm count holds the verdict back
 assert N.decide(f)["verdict"] == "TOO EARLY" and N.decide(f)["storms"] == 0
 assert N.decide(pd.DataFrame(columns=frame(1).columns))["verdict"] == "TOO EARLY"
+# guards: cold days where the veto removed real snow -> REVERT even though the warm FAR improved
+f = frame(25)
+cold = pd.DataFrame([dict(resort_id="mt-baker", range="Cascades", local_date=date(2026, 12, 8) + timedelta(days=i), lead=1, stratum="cold",
+                          obs=15.0, new=0.0, shadow=15.0) for i in range(5)])
+r = N.decide(pd.concat([f, cold], ignore_index=True))
+assert r["verdict"] == "REVERT" and "cold-day POD" in r["why"], r
+cold["new"] = 15.0
+assert N.decide(pd.concat([f, cold], ignore_index=True))["verdict"] == "KEEP"
 print("OK reversal rule")
 
 # ---- the archive reader on a synthetic archive (layout of scripts/archive/to_parquet.py)
@@ -115,4 +123,11 @@ console.log(JSON.stringify([...r.days.entries()]));
 open(os.path.join(tmp, "r.mjs"), "w").write(nodejs)
 days = json.loads(subprocess.run(["node", os.path.join(tmp, "r.mjs")], capture_output=True, text=True, check=True).stdout)
 assert any(v.get("line") == 1500.0 for _, v in days), days
+# the blend job installs only duckdb: the reader must run with pandas and numpy unavailable
+r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['pandas'] = None; sys.modules['numpy'] = None; "
+                    f"sys.path.insert(0, {os.path.join(ROOT, 'scripts/blend')!r}); import nbm_snowline as R; "
+                    f"sys.exit(R.main([{os.path.join(root, 'o3')!r}, '--resorts', 'whistler', '--archive', {root!r}]))"], capture_output=True, text=True)
+assert r.returncode == 0, r.stderr[-600:]
+d3 = json.load(open(os.path.join(root, "o3", "nbm-snowlevel.json")))
+assert d3["resorts"] == doc["resorts"], "pandas-free reader gives the same file"
 print("OK archive reader")

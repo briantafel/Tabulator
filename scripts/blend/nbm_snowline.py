@@ -54,7 +54,8 @@ def connect(archive: str | None):
 
 
 def read_blocks(con, base: str, resorts: list[str], now: datetime):
-    """DataFrame resort_id, issued_at, valid_start, variable, value for the wanted cycles. Cycles absent from the archive are
+    """List of (resort_id, issued_at, valid_start, variable, value) for the wanted cycles. Plain Python: the blend job installs only
+    duckdb, no pandas or numpy. Cycles absent from the archive are
     simply not there (a pattern with no file is skipped); the caller decides what that means."""
     files = []
     for month, name in cycle_patterns(now):
@@ -74,24 +75,30 @@ def read_blocks(con, base: str, resorts: list[str], now: datetime):
       FROM read_parquet({lst}, union_by_name = true)
       WHERE parser_version = 'nbm-3' AND variable IN ('precip', 'snow_level_min', 'snow_level_max')
         AND resort_id IN {ids}
-      QUALIFY row_number() OVER (PARTITION BY resort_id, issued_at, variable, valid_start ORDER BY fetched_at DESC) = 1""").df()
+      QUALIFY row_number() OVER (PARTITION BY resort_id, issued_at, variable, valid_start ORDER BY fetched_at DESC) = 1""").fetchall()
 
 
-def build_doc(df, source: str, seconds: float, now: datetime) -> dict:
-    """Group the rows into the file build.js reads. Pure: tested on a synthetic archive."""
-    import pandas as pd
-    iso = lambda t: pd.Timestamp(t).tz_convert("UTC").strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
-    resorts: dict[str, dict[str, list]] = {}
+def iso(t) -> str:
+    """Naive datetimes are UTC (the archive's TimeZone is set to UTC)."""
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def build_doc(rows, source: str, seconds: float, now: datetime) -> dict:
+    """Group the rows into the file build.js reads. Pure Python (no pandas): tested on a synthetic archive."""
+    blocks: dict[tuple, dict] = {}
     newest = None
-    for (rid, issued, vs), g in df.groupby(["resort_id", "issued_at", "valid_start"]):
-        v = {r.variable: float(r.value) for r in g.itertuples() if r.value is not None and r.value == r.value}
-        c = iso(issued)
-        newest = c if newest is None or c > newest else newest
-        resorts.setdefault(rid, {}).setdefault(c, []).append(
-            [iso(vs), v.get("precip"), v.get("snow_level_min"), v.get("snow_level_max")])
+    for rid, issued, vs, var, value in rows:
+        key = (rid, iso(issued), iso(vs))
+        d = blocks.setdefault(key, {})
+        if value is not None and value == value:      # None and NaN are missing, never zero
+            d[var] = float(value)
+        newest = key[1] if newest is None or key[1] > newest else newest
+    resorts: dict[str, dict[str, list]] = {}
+    for (rid, c, v), d in blocks.items():
+        resorts.setdefault(rid, {}).setdefault(c, []).append([v, d.get("precip"), d.get("snow_level_min"), d.get("snow_level_max")])
     for cyc in resorts.values():
-        for blocks in cyc.values():
-            blocks.sort()
+        for bl in cyc.values():
+            bl.sort(key=lambda x: x[0])
     return {"version": "nbm-snowlevel-1", "generatedAt": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "source": source,
             "seconds": round(seconds, 1), "newestCycle": newest, "resorts": resorts}
 
@@ -107,7 +114,7 @@ def main(argv: list[str]) -> int:
     now = datetime.now(timezone.utc)
     con, base, source = connect(archive)
     df = read_blocks(con, base, resorts, now)
-    if df is None or df.empty:
+    if not df:
         print("::error title=NBM snow line::no NBM cycle (00z/12z, last 3 days) found in the archive; the sheet uses the 2 C rule", file=sys.stderr)
         return 1
     doc = build_doc(df, source, time.time() - t0, now)

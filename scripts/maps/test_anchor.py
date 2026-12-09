@@ -61,6 +61,22 @@ def test():
     assert raises(lambda: A.height_profile(bl, "w", ["2026-11-24"], bad, 1480.0, hs))      # daily rule only: refuse loudly
     assert raises(lambda: A.height_profile({"resorts": {"w": {"days": [{"date": "2026-11-24", "snow": 1}]}}}, "w",
                                            ["2026-11-24"], slr, 1480.0, hs))               # no water/t: refuse
+    # NBM snow line veto (forecast.nbmSnowLine): the sheet shows 0 at mid (mid below the line) but the map keeps snow above the line.
+    vd = {"date": "2026-11-24", "lead": 1, "water": 20.0, "t": -1.0, "snow": 0.0, "snow2c": 9.0, "nbmLine": 1800, "snowSrc": "nbm"}
+    hs2 = [675.0, 1480.0, 1800.0, 2260.0]
+    pv = A.height_profile({"resorts": {"w": {"days": [vd]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"]
+    assert pv[0] == 0.0 and pv[1] == 0.0, pv                    # at and below mid: 0, the sheet's number
+    assert pv[2] > 0 and pv[3] > 0, pv                          # at and above the line: water x ratio there
+    assert pv[2] == round(20.0 * A.ratio(-1.0 - 0.0065 * 320, A.line_for(slr, "w"), 1) / 10, 3), pv
+    for k in ("nbmLine", "snowSrc"):                            # no NBM fields (flag off) or a fallback day: today's output
+        plain = {kk: v for kk, v in vd.items() if kk != k}
+        plain["snow"] = 9.0
+        po = A.height_profile({"resorts": {"w": {"days": [plain]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"]
+        assert po[1] == 9.0 and po[0] < po[1] < po[3], po
+    fb = {**vd, "snow": 9.0, "snowSrc": "2c-fallback"}
+    assert A.height_profile({"resorts": {"w": {"days": [fb]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"][1] == 9.0
+    nb_above = {**vd, "nbmLine": 1200, "snow": 9.0}             # mid above the line: not a veto, today's rule
+    assert A.height_profile({"resorts": {"w": {"days": [nb_above]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"][1] == 9.0
     hh = A.profile_heights(700, 2200, 1480.3)
     assert 1480.3 in hh and hh[0] < 700 and hh[-1] > 2200 and hh == sorted(hh)
     print("anchor: ok")
