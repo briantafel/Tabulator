@@ -168,6 +168,12 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
             raise AnchorError(f"anchor: blend day {rid} {ds} lacks snow/water/t/lead; no height profile (missing is not zero)")
         r0 = ratio(t, line, lead)
         rs = [ratio(t - LAPSE_C_PER_M * (h - mid_m), line, lead) for h in heights_m]
+        # NBM snow line veto (forecast.nbmSnowLine): the sheet shows 0 at mid because mid is below NBM's line, although t <= 2 C.
+        # Snow only where the height is at or above the line: the blend's water x the ratio at that height; 0 below.
+        nl = d.get("nbmLine") if d.get("snowSrc") == "nbm" else None
+        if isinstance(nl, (int, float)) and mid_m < nl:
+            out[ds] = [round(water * r / 10, 3) if h >= nl else 0.0 for h, r in zip(heights_m, rs)]
+            continue
         # the sheet's number x (ratio here / ratio at mid): exact at mid, 0 where it rains. Rain at mid but snow higher
         # up (the sheet shows 0 there): the blend's water x the ratio at that height.
         out[ds] = [round(snow * r / r0, 3) if r0 > 0 else round(water * r / 10, 3) for r in rs]
