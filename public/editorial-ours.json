@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-09T01:39:32.856Z",
+ "generatedAt": "2026-12-09T02:40:58.724Z",
  "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T01:39:29.462Z",
+ "blendGeneratedAt": "2026-12-09T02:40:53.630Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-09T01:39:32.856Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate here through Thursday, so snow levels stay high and much of the precipitation falls as rain. Whistler is the top resort, with 45\" over the period, most of it on Wednesday. Snow returns briefly Sunday night as flurries, but the big totals come early in the week.",
-   "basis": "166m1a1"
+   "text": "Whistler is forecast for about 43\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Atmospheric river conditions bring repeated rounds of rain and mountain snow through Thursday, with strong winds in the passes. A cold front Thursday night drops snow levels, and the NWS calls for heavy mountain snow Thursday into Friday. Mt. Baker leads with 42\" through Sunday. The NWS is calling for more at Mt. Bachelor, 21 to 39 inches Thursday through Sunday night. Winter Storm Watch for Mt. Baker from Thursday to Friday night.",
-   "basis": "1jtozwz"
+   "text": "Mt. Baker is forecast for about 43\". Mt. Bachelor and Stevens Pass follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. Winter Storm Watch at Mt. Baker from Thursday to Friday night."
   },
   {
    "key": "the northern Rockies",
@@ -36,26 +34,22 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mostly rain and mixed precipitation this week as warm air moves through the region. Snow chances rise Sunday as colder air returns. Whitewater leads with 17\" total, most of it Wednesday and Thursday.",
-   "basis": "13sy1bt"
+   "text": "Whitewater is forecast for about 20\". Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Showers give way to a snow day Friday as a cold front moves in. Lake Louise tops the list with 12\" total, mostly on Friday. Sunshine Village follows closely. Snow tapers to a mix of sun and cloud by Sunday.",
-   "basis": "tn39jr"
+   "text": "Sunshine Village is forecast for about 13\", 8\" of it Friday. Lake Louise and Marmot Basin follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers and mixed precipitation dominate Wednesday and Thursday, with snow levels rising above the resorts before falling. Flurries return by Saturday and continue into Sunday. Big White leads with 14\" total, most of it midweek.",
-   "basis": "brp8vp"
+   "text": "Big White is forecast for about 15\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow brings intermittent light snow to northern and central Colorado mountains. A trough arrives Friday and stalls over the intermountain West, keeping light snow showers in the forecast through the weekend. Temperatures drop 5 to 15 degrees below normal, with the coldest nights of the season likely. Steamboat leads with 15\" total, most of it Wednesday and Friday.",
-   "basis": "ykj47r"
+   "text": "Steamboat is forecast for about 14\". Aspen Highlands and Arapahoe Basin follow. The NWS is calling for more at Aspen Highlands: 4 to 9 inches Friday through Sunday night."
   },
   {
    "key": "the Wasatch",
@@ -66,15 +60,14 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Channeled west-northwest flow brings small disturbances with light snow showers, sometimes mixing with rain in valleys. Snow totals stay light across the Adirondacks and northern Greens. Stowe and Smugglers' Notch lead the region with 6\" each.",
-   "basis": "1mqrbam"
+   "text": "Smugglers' Notch is forecast for about 6\", 3\" of it Saturday. Stowe and Jay Peak follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T01:39:29.462Z"
+   "issuedAt": "2026-12-09T02:40:53.630Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,6 +94,10 @@
    "issuedAt": "2026-12-08T23:45:00+00:00"
   },
   {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-08T23:24:00+00:00"
+  },
+  {
    "name": "NWS SLC Area Forecast Discussion",
    "issuedAt": "2026-12-08T23:23:00+00:00"
   },
@@ -110,7 +107,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T01:39:32.856Z"
+   "issuedAt": "2026-12-09T02:40:58.724Z"
   }
  ],
  "api": {
