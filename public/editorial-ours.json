@@ -1,100 +1,62 @@
 {
- "generatedAt": "2026-12-09T06:40:08.771Z",
+ "generatedAt": "2026-12-09T07:40:04.408Z",
  "forecastGeneratedAt": "2026-12-09T06:07:42.556Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T06:40:05.059Z",
+ "blendGeneratedAt": "2026-12-09T07:40:01.018Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-09T06:40:08.771Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-09",
   "to": "2026-12-13",
   "days": 5,
   "toLabel": "Sunday Dec 13"
  },
- "overview": "A run of Pacific systems keeps the Pacific Northwest wet and windy through Friday, with a cold front bringing a second round of snow to the Cascades Thursday and Friday.",
+ "overview": null,
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate here. Whistler is the best bet this week, with 48 inches over the window, most of it Wednesday and Thursday. Rain and mixed precipitation dominate the first half of the week, with a snow chance returning Saturday and Sunday as temperatures fall.",
-   "basis": "v2crtg"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river brings repeated rounds of rain and mountain snow. Mt. Baker is the top resort, with 40 inches over the window, peaking at 18 Thursday. Snow levels fall through Thursday and Friday as a cold front passes, and the NWS is calling for more at Stevens Pass, 24 to 48 inches Wednesday through Sunday night. A winter storm watch covers Thursday through Friday night, and the Snoqualmie and White Pass area could see six inches or more.",
-   "basis": "1e8amwb"
+   "text": "Mt. Baker is forecast for about 40\". Mt. Bachelor and Stevens Pass follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. Winter Weather Advisory at Mt. Baker from Tuesday night to Wednesday."
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Strong wind is the main story Wednesday, followed by snow showers from Thursday night through Sunday as a northwest flow sets up. Grand Targhee leads with 26 inches over the window, peaking at 11 Friday. The NWS expects Jackson Hole to see 9 to 22 inches Thursday night through Sunday night.",
-   "basis": "lc8iqu"
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 33\", 19\" of it Wednesday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain and warm air dominate the first two days, with snow levels rising near midnight Wednesday. Whitewater is the top resort at 19 inches, peaking at 8 Thursday. Colder air and flurries return Sunday as the pattern shifts.",
-   "basis": "a66fhr"
+   "text": "Kicking Horse is forecast for about 10\", 5\" of it Thursday. Revelstoke and Fernie follow. Environment Canada has rain mixed in at Kicking Horse Thursday night."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Whitefish is forecast for about 8\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Whitefish: 6 to 14 inches Thursday night through Sunday. Winter Weather Advisory at Whitefish from Tuesday to Wednesday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A powerful cold front crosses northern Utah Friday afternoon, with snow squalls possible along the boundary, and that could make the Friday evening commute hazardous. Alta leads at 15 inches. The post-frontal air stays moist through the weekend, so snow continues into Sunday, and the NWS is calling for 12 to 23 inches at Snowbird Friday through Sunday night.",
-   "basis": "rcelgr"
+   "text": "Snowbasin is forecast for about 7\". Powder Mountain and Park City follow. The NWS is calling for more at Snowbasin: 7 to 14 inches Friday through Sunday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow brings intermittent snow showers to northern and central Colorado. Steamboat leads at 17 inches, with 7 inches Wednesday. A cold front arrives Friday with snow showers and blowing snow, and the weekend turns sharply colder, with the coldest temperatures of the season likely in the valleys.",
-   "basis": "8q6f7n"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Showers and a few rain periods come through early in the week. Big White is the top resort at 16 inches, peaking at 7 Thursday. Snow levels remain high, so most of the precipitation falls as rain before flurries return Saturday and Sunday.",
-   "basis": "1mn5xtm"
+   "text": "Steamboat is forecast for about 7\", 4\" of it Wednesday. Aspen Highlands and Vail follow. The NWS is calling for more at Aspen Highlands: 4 to 9 inches Friday through Sunday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T06:40:05.059Z"
+   "issuedAt": "2026-12-09T07:40:01.018Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-09T06:15:12.312Z"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-09T05:07:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-09T05:42:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-09T04:56:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-09T05:39:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-09T05:52:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-09T05:27:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T06:40:08.771Z"
+   "issuedAt": "2026-12-09T07:40:04.408Z"
   }
  ],
  "api": {
