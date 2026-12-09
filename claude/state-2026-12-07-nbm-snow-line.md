@@ -5,6 +5,7 @@ toggle, "just make sure this is reversible". Branch `nbm-snow-line`. Evidence: `
 `sheet-warm-check`) and `claude/state-2026-12-07-snow-level-canada.md` (branch `regional-checks`).
 
 ## What changed
+- Reader is pandas-free (`fetchall`, plain-Python grouping), because blend.yml installs only duckdb; `test_nbm_line_check.py` runs it with pandas and numpy blocked. (The earlier version needed pandas and would have fallen back to 2 C on every blend in production; the timing runs had pandas installed.)
 - `scripts/blend/nbm-line.js` (new): the rule. `lib.js resortDays` takes an optional `nbm`; `build.js` wires it; `nbm_snowline.py` (new) reads NBM
   from the archive; `blend.yml` has one new non-fatal step. `src/lib/flags.js` + `public/flags.json`: file-only switch **`forecast.nbmSnowLine`**,
   set to `"on"`. Missing or anything but `"on"` is off. No Settings row, no per-device override (Brian's call).
@@ -65,8 +66,14 @@ lead-1 warm sample the new FAR at 4 in is NOT lower than the shadow's, or the ne
 Earliest sensible date: 2026-12-29 (21 days after the first live blend), and only if 12 storm dates have happened; December has been warm-storm rich
 (18-20 warm dates in the first 3 weeks scored), so the date rule will likely bind.
 
-## What the map needs (not changed here)
-In these three ranges the regional map has no scene (only Wasatch scenes exist), so nothing disagrees today. When one is built, `anchor.height_profile`
+**Added after the Opus 5.5 review: two more REVERT guards** (lead 1, same days): the ALL-days CSI at 4 in (warm + cold + unknown) lower than the shadow's, or the cold-stratum POD at 4 in dropped. The evidence so far covers observed-warm days ONLY. **Merge condition still open: the all-days score (warm plus cold, leads 1-3, then leads 0 and 4-6) has not been run.** It needs the counterfactual scored on all strata (sheet_warm_check.py already prints cold rows for the sheet; the CF columns are warm-only), which is a change to the scorer and one Actions run (Sonnet 5.5 build, Opus 5.5 read).
+
+## The maps (changed after the Opus review)
+- **Per-resort terrain maps ARE affected** (terrain.live is on, and `ANCHOR_RESORTS` in terrain-refresh.yml includes all 14 resorts): they anchor to the sheet's number
+  through `scripts/maps/anchor.py height_profile`. Without a change a vetoed day (sheet 0 at mid, t <= 2 C) would have drawn 0 at EVERY height. Fixed in this PR: on a day with
+  `snowSrc == "nbm"` and mid below `nbmLine`, the profile is 0 below the line and water x ratio(height) at and above it (0 at mid, the sheet's number). Days without NBM fields
+  (flag off) and fallback days are unchanged; `test_anchor.py` covers all of it. Not verified: how the app's terrain renderer draws a map whose only snow is above the line (no visual check was made).
+- The **regional map** (separate) still has no scene in these three ranges (only Wasatch), so nothing disagrees there today. When one is built, `anchor.height_profile`
 computes `snow * ratio(h) / ratio(mid)`: a vetoed day has snow = 0 at mid with ratio(mid) > 0 (t <= 2), so it would draw 0 at EVERY height, even above
 NBM's line. It needs an optional `snow_line_m` (from `meta`-style `nbmLine` in blend-forecast.json, which is now there per day): ratio(h) = ratio(T(h)) for
 h >= line, 0 below; at mid the result must still equal the sheet (a vetoed day: 0 at mid and snow above the line, computed from water x ratio(h)). The map
@@ -74,6 +81,8 @@ must also read `snowSrc` and treat "2c-fallback" days exactly like today. Plus t
 then, keep the map off for these ranges.
 
 ## Unverified / limits (be direct)
+- The live JS replayed on real archived days (see above); the cold-day effect of the veto; NBM v5.0 vs the v4.x history; leads 0 and 4-6; the all-days score (merge condition).
+- Flag off vs main: whole-file output identical for all 65 resorts (checked again after the review fixes, main's build.js vs this branch on one fixture).
 - **The score is a counterfactual on proxy sheet days with 12z-the-day-before NBM**, not on live days. Live uses the newest 00z/12z cycle available,
   which is sometimes 12-30 h older relative to the target day than the scored 12z (T-1). Whether that costs accuracy is untested; the shadow + review will show it.
 - NBM history is v4.2/4.3; live is v5.0 (the 80-250 m low bias of our line was measured on the old versions).

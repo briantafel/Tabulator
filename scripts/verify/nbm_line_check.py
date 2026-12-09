@@ -17,7 +17,9 @@ REVERSAL RULE (written 2026-12-07 before the switch went live; same text in the 
   ranges, with at least one warm lead-1 resort-day where the new number, the shadow or the observed snow is >= 10 cm (4 in).
   REVERT (flip forecast.nbmSnowLine to "off", or revert the commit) if, on that pooled lead-1 warm sample, EITHER
     - the new line's FAR at 4 in is NOT lower than the shadow's, OR
-    - the new volume ratio (sum of snow / sum of observed) is WORSE: farther from 1 on the log scale, |ln new| > |ln shadow|.
+    - the new volume ratio (sum of snow / sum of observed) is WORSE: farther from 1 on the log scale, |ln new| > |ln shadow|, OR
+    - (guards added after the Opus review of PR #28, because the warm stratum alone cannot show the veto is harmless elsewhere)
+      the ALL-days CSI at 4 in (warm + cold + unknown, lead 1) is lower than the shadow's, OR the cold-stratum POD at 4 in dropped.
   Otherwise KEEP. Before the threshold the verdict is TOO EARLY and nothing is claimed. Per-range numbers, leads 2-3 and the 90 %
   ranges are printed beside the verdict but do not decide it. (Judgment thresholds, fixed before any live day exists.)
 """
@@ -72,11 +74,22 @@ def decide(df: pd.DataFrame, new="new", shadow="shadow", lead: int = 1) -> dict:
     far_ok = bool(np.isfinite(fn) and np.isfinite(fs) and fn < fs)
     vol_worse = bool(np.isfinite(rn) and np.isfinite(rs) and rn > 0 and rs > 0 and abs(math.log(rn)) > abs(math.log(rs)))
     out["far_lower"], out["volume_worse"] = far_ok, vol_worse
+    # Guards beyond the warm stratum (Opus review of PR #28): the veto must not cost skill on the days it was not designed for.
+    a = df[(df.lead == lead) & df.obs.notna() & df[new].notna() & df[shadow].notna()]
+    ca, cs = SW.scores(a[new], a.obs), SW.scores(a[shadow], a.obs)
+    out["all_days"] = {"n": int(len(a)), "csi10_new": ca["10"]["csi"], "csi10_shadow": cs["10"]["csi"]}
+    cold = a[a.stratum == "cold"]
+    cc, cco = (SW.scores(cold[new], cold.obs), SW.scores(cold[shadow], cold.obs)) if len(cold) else (None, None)
+    out["cold"] = {"n": int(len(cold)), "pod10_new": cc["10"]["pod"] if cc else float("nan"), "pod10_shadow": cco["10"]["pod"] if cco else float("nan")}
+    csi_drop = bool(np.isfinite(ca["10"]["csi"]) and np.isfinite(cs["10"]["csi"]) and ca["10"]["csi"] < cs["10"]["csi"] - 1e-12)
+    pod_drop = bool(cc and np.isfinite(cc["10"]["pod"]) and np.isfinite(cco["10"]["pod"]) and cc["10"]["pod"] < cco["10"]["pod"] - 1e-12)
+    out["all_days_csi_lower"], out["cold_pod_dropped"] = csi_drop, pod_drop
     if out["dates"] < MIN_DAYS or out["storms"] < MIN_STORMS:
         out.update(verdict="TOO EARLY", why=f"{out['dates']} scored dates (need {MIN_DAYS}) and {out['storms']} warm-day storms (need {MIN_STORMS})")
-    elif (not far_ok) or vol_worse:
-        out.update(verdict="REVERT", why=("FAR at 4 in not lower than the shadow's" if not far_ok else "") +
-                   ("; " if (not far_ok and vol_worse) else "") + ("volume ratio worse than the shadow's" if vol_worse else ""))
+    elif (not far_ok) or vol_worse or csi_drop or pod_drop:
+        out.update(verdict="REVERT", why="; ".join(x for x in (
+            "warm FAR at 4 in not lower than the shadow's" if not far_ok else "", "warm volume ratio worse than the shadow's" if vol_worse else "",
+            "all-days CSI at 4 in lower than the shadow's" if csi_drop else "", "cold-day POD at 4 in dropped" if pod_drop else "") if x))
     else:
         out.update(verdict="KEEP", why="FAR at 4 in lower and volume ratio not worse")
     return out

@@ -54,8 +54,12 @@ export function dayLine(blocks) {
   return have.reduce((a, [, s]) => a + s, 0) / have.length;
 }
 
-const localDate = (ms, tz) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+const fmts = new Map();   // one formatter per time zone: building one per call is slow
+const localDate = (ms, tz) => {
+  let f = fmts.get(tz);
+  if (!f) fmts.set(tz, (f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" })));
+  return f.format(new Date(ms));
+};
 
 /** One resort's cycles → Map(local date → { line, cycle, precip } | { missing: reason }).
  *  cycles: { "<cycle ISO>": [[valid_start ISO, precip, snow_level_min, snow_level_max], ...] } (public/nbm-snowlevel.json shape).
