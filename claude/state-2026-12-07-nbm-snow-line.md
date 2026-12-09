@@ -66,7 +66,7 @@ lead-1 warm sample the new FAR at 4 in is NOT lower than the shadow's, or the ne
 Earliest sensible date: 2026-12-29 (21 days after the first live blend), and only if 12 storm dates have happened; December has been warm-storm rich
 (18-20 warm dates in the first 3 weeks scored), so the date rule will likely bind.
 
-**Added after the Opus 5.5 review: two more REVERT guards** (lead 1, same days): the ALL-days CSI at 4 in (warm + cold + unknown) lower than the shadow's, or the cold-stratum POD at 4 in dropped. The evidence so far covers observed-warm days ONLY. **Merge condition still open: the all-days score (warm plus cold, leads 1-3, then leads 0 and 4-6) has not been run.** It needs the counterfactual scored on all strata (sheet_warm_check.py already prints cold rows for the sheet; the CF columns are warm-only), which is a change to the scorer and one Actions run (Sonnet 5.5 build, Opus 5.5 read).
+**Added after the Opus 5.5 review: two more REVERT guards** (lead 1, same days): the ALL-days CSI at 4 in (warm + cold + unknown) lower than the shadow's, or the cold-stratum POD at 4 in dropped. The evidence so far covers observed-warm days ONLY. **Merge condition: now run (2026-12-08, Actions run 48199013693): ACCEPT in all three ranges, see the next section.**
 
 ## Merge condition: the all-strata score (gate written 2026-12-08 BEFORE the run; Opus 5.5)
 Review finding checked in the code first: `add_counterfactuals` computes `cf_veto` on EVERY proxy row with an NBM line (warm, cold and
@@ -81,7 +81,35 @@ and an NBM line (warm + cold + unknown), veto vs shadow (2 C rule) on the same d
 - (iii) all-days FAR(veto) <= FAR(shadow).
 - ACCEPT if lead 1 passes and leads 2-3 pooled pass (i)-(iii); "ACCEPT AT LEAD 1 ONLY" if only lead 1 does; REJECT if lead 1 fails.
   Leads 0 (00z same UTC date) and 4-6 (12z, L days before): same tests, report only ("extension supported?").
-Results: below, after the run.
+**Results (Actions run 48199013693, one run, ~4 min, 1.8 GB peak; log holds every number; `sheet_warm_check.py allstrata`; full report copied to `claude/results-2026-12-08-nbm-veto-allstrata.md`).**
+The old warm-only lead-1 numbers came out exactly (REPRODUCED: Cascades 499 warm days 3.01/0.68/0.31 -> 2.10/0.57/0.39, Coast 259
+4.76/0.74/0.26 -> 2.42/0.59/0.36, Tahoe 1906 2.94/0.60/0.39 -> 2.30/0.51/0.45). Every resort-day with truth had a station temperature
+(unknown stratum = 0). 4-7 % of resort-days had no NBM line (they fall back to 2 C live) and are left out of both sides.
+
+| range | verdict | lead 1: n (warm/cold) | obs >= 4 in | CSI4 shadow -> veto [90 % diff] | FAR4 | cold POD4 (drop) | leads 2-3 CSI4 [90 % diff] | lead 0 | leads 4-6 |
+|---|---|---|---|---|---|---|---|---|---|
+| Cascades | **ACCEPT** | 751 (499/252) | 102 | 0.40 -> 0.46 [+0.030, +0.089] | 0.57 -> 0.48 | 0.79 -> 0.79 (0.000) | 0.38 -> 0.45 [+0.045, +0.099] | supported | supported |
+| Coast (Cypress only) | **ACCEPT** (thin: 45 events) | 347 (259/88) | 45 | 0.39 -> 0.51 [+0.040, +0.199] | 0.61 -> 0.45 | 0.96 -> 0.96 (0.000) | 0.40 -> 0.54 [+0.077, +0.200] | supported | supported |
+| Tahoe | **ACCEPT** | 2985 (1906/1079) | 295 | 0.58 -> 0.61 [+0.016, +0.053] | 0.41 -> 0.37 | 0.98 -> 0.98 (0.000) | 0.54 -> 0.57 [+0.019, +0.049] | supported | supported |
+| Pooled | **ACCEPT** | 4083 (2664/1419) | 442 | 0.50 -> 0.56 [+0.039, +0.077] | 0.48 -> 0.40 | 0.94 -> 0.94 (0.000) | 0.48 -> 0.54 [+0.045, +0.079] | supported | supported |
+
+Read it directly:
+- **The cold-day fear did not materialise: on observed-cold days the veto almost never fires.** Lead 1, pooled: cold >= 4 in calls 415 -> 415,
+  cold hits 283 -> 283. Leads 4-6 lose 3 of 689 cold hits (drop 0.003). The selection-on-outcome concern is answered: there was little to select.
+- **The real cost is on WARM days, not cold ones:** the veto also removes snow that did fall. Lead 1 pooled, warm >= 4 in hits 130 -> 117
+  (13 lost, 10 %) against 375 -> 256 calls (119 false calls removed). Coast loses 5 of 21 warm hits; that is why its all-days POD4 falls
+  0.98 -> 0.87. At 1 in the POD drop is larger (pooled 0.92 -> 0.86; Coast 0.97 -> 0.81), CSI still rises at 1, 4 and 8 in in every range, and
+  the 0/1 Brier falls at every threshold, range and lead.
+- It is a partial fix: the all-days volume ratio is still ~2x (pooled lead 1 2.37 -> 2.06; Tahoe 2.33 -> 2.17). The sheet still over-calls.
+- **Leads 0 and 4-6: the data support extending** (every group passes (i)-(iv); lead 0 pooled CSI4 0.55 -> 0.61 [+0.027, +0.075], leads 4-6
+  0.36 -> 0.40 [+0.032, +0.063]). Not implemented here (report only). Lead 0 was scored with the 00z cycle of the same UTC date; the live code
+  picks the newest 00z/12z within 30 h, so lead 0 live may use an older cycle than scored.
+- Weak spots: the Coast verdict is Cypress alone and only 45 observed >= 4 in days at lead 1 (bar 40). **Mt. Bachelor and Whistler have no strict
+  pillow pair**, so the veto at those two resorts is not scored at all; they ride on their range's result. Stevens Pass has one station.
+- Truth bias that favours the veto: depth gain under-reads new snow more on warm days (settling, melt), so some warm-day "false alarms" the veto
+  removes may have been real snow. The cold-day result does not depend on this; the warm-day gain is partly uncertain because of it.
+- Note for the day-21 review: its REVERT guard "cold-stratum POD at 4 in dropped" fires on ANY drop, i.e. one lost cold hit; this merge gate
+  allowed 0.03. Over 21 days that guard is close to a coin-flip on a single marginal day. Your call: align it to 0.03 before the review.
 
 ## The maps (changed after the Opus review)
 - **Per-resort terrain maps ARE affected** (terrain.live is on, and `ANCHOR_RESORTS` in terrain-refresh.yml includes all 14 resorts): they anchor to the sheet's number
@@ -96,14 +124,14 @@ must also read `snowSrc` and treat "2c-fallback" days exactly like today. Plus t
 then, keep the map off for these ranges.
 
 ## Unverified / limits (be direct)
-- The live JS replayed on real archived days (see above); the cold-day effect of the veto; NBM v5.0 vs the v4.x history; leads 0 and 4-6; the all-days score (merge condition).
+- The live JS replayed on real archived days (see above); NBM v5.0 vs the v4.x history; Bachelor and Whistler (no strict truth). The all-days and cold-day score is now done (run 48199013693, ACCEPT); leads 0 and 4-6 are scored (support extending) but not extended.
 - Flag off vs main: whole-file output identical for all 65 resorts (checked again after the review fixes, main's build.js vs this branch on one fixture).
 - **The score is a counterfactual on proxy sheet days with 12z-the-day-before NBM**, not on live days. Live uses the newest 00z/12z cycle available,
   which is sometimes 12-30 h older relative to the target day than the scored 12z (T-1). Whether that costs accuracy is untested; the shadow + review will show it.
 - NBM history is v4.2/4.3; live is v5.0 (the 80-250 m low bias of our line was measured on the old versions).
 - Not an accuracy pass: after the veto warm days are still ~2.1-2.4x the depth gain (Cascades FAR 0.57 vs the 0.15 bar). Coast verdict is Cypress alone and
   "not enough data" at lead 1 (clearly better at leads 2-3). The Cascades still fail even the map's looser phase bar with NBM's line.
-- Leads 4-7 and day 0 are not scored. The first live blends need a look: `meta.nbmSnowLine.fallback` should be 0; the first real-archive read is only the timing probe above.
+- Lead 7 is not scored. The first live blends need a look: `meta.nbmSnowLine.fallback` should be 0; the first real-archive read is only the timing probe above.
 - The `archive` has the 00z cycle's parquet only from when the collector ran it; the reader printed 14/14 resorts and the 12z cycle in the probe, the 00z path is the same code.
 - `snowSrc` rows with the veto but where `snow2c` was 0 are counted in applied, not vetoed.
 
@@ -113,8 +141,8 @@ then, keep the map off for these ranges.
 | 1 | Review this PR (rule, fallback wording, scope) | Opus 5.5 |
 | 2 | After merge: watch the first 2-3 blends' `meta.nbmSnowLine` (fallback 0?) | Haiku 4.5 |
 | 3 | Day 21 / 12 storms: run the review, act on KEEP/REVERT | Sonnet 5.5 run, Opus 5.5 read |
-| 4 | Extend to leads 0 and 4-6 only if scored (shadow carries nbmLine) | Opus 5.5 |
+| 4 | Extend to leads 0 and 4-6 (scored 2026-12-08: supported; Brian's call; separate PR with the flag-off identity test) | Sonnet 5.5 build, Opus 5.5 review |
 | 5 | Map: snow_line_m in anchor.height_profile when a scene exists for these ranges | Sonnet 5.5 build, Opus 5.5 review |
 
-Throwaway branch from the Actions runs: `nbm-line-run` (holds the workflow under the registered `regional-checks.yml`); delete it. `sheet-warm-run` from the earlier agent still exists too.
+Throwaway branch from the Actions runs: `nbm-line-run` (holds the workflow under the registered `regional-checks.yml`; last used 2026-12-08 for the all-strata run, commit 5c36518); delete it. `sheet-warm-run` from the earlier agent still exists too.
 Open-issues doc: not updated from this session; add Your call: leads 4-6 extension, delete `nbm-line-run`; Claude: next 1-5.
