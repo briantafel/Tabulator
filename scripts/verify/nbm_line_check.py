@@ -186,11 +186,17 @@ def replay(mode, args, out: Path):
     scripts/blend/nbm-line.js: its day line from the cycle's raw blocks must equal snow_level_check.nbm_days, and its veto on the
     sheet's number must equal cf_veto.  3. decide() is exercised on the same frame (new = cf_veto, shadow = sheet)."""
     out.mkdir(parents=True, exist_ok=True)
-    res, sens = SW.main(["x", mode] + args + [str(out)] if mode == "r2" else ["x", mode] + args + [str(out)])
+    if (out / "sheet_warm.json").exists() and (out / "resort_days.csv").exists():
+        # Scored by a separate process (workflow step "Score the counterfactual"): two runs died in this process right after SW.main
+        # ("runner received a shutdown signal", exit 143), so the heavy scoring and the replay no longer share one process.
+        res = json.loads((out / "sheet_warm.json").read_text())["results"]
+        print("replay: using the counterfactual scored by sheet_warm_check.py in this job")
+    else:
+        res, sens = SW.main(["x", mode] + args + [str(out)])
+        del sens
     rd = pd.read_csv(out / "resort_days.csv", parse_dates=["local_date"])
     rd["local_date"] = rd.local_date.dt.date
     import gc
-    del sens
     gc.collect()    # run 48187606943 was killed ("runner received a shutdown signal") right after SW.main while this reloaded everything: load only NBM
     con, base = SL.connect(mode, args)
     meta = SL.resorts_meta()
