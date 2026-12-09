@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Pure helpers of regional_scene_build.py (no pilot code, no network)."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import regional_scene_build as B  # noqa: E402
+
+chips = [{"id": "a", "name": "A", "dot_css": [20.0, 100.0]}, {"id": "b", "name": "B", "dot_css": [44.0, 100.0]}, {"id": "c", "name": "C", "dot_css": [200.0, 400.0]}]
+g = B.dot_gaps(chips)
+assert g[0] == ("a", "b", 24.0) and len(g) == 3, g
+assert B.frame_problem([40000, 87000], chips) is None                       # 24.0 px is allowed, 87 km is under the limit
+assert "over the 100 km" in B.frame_problem([40000, 100001], chips)
+chips[1]["dot_css"] = [43.0, 100.0]
+assert "23.0 css px" in B.frame_problem([40000, 87000], chips)
+m = B.safe_margins(chips, [[20, 90, 120, 110]])
+assert m == {"left": 4.0, "right": 186.0, "top": 18.0, "bottom": 284.0}, m
+assert B.safe_margins([{"id": "x", "dot_css": [10.0, 700.0]}])["left"] == -6.0     # outside is negative
+
+# the definitions agree with the read-out table and with resorts.json
+root = Path(__file__).resolve().parents[2]
+rl = json.loads((root / "src/data/resorts.json").read_text())
+rl = rl.get("resorts", rl)
+ids = {r["id"] for r in (rl if isinstance(rl, list) else rl.values())}
+outlook = (root / "src/lib/outlook.js").read_text()
+for sid, d in B.defs().items():
+    assert d["resorts"] and set(d["resorts"]) <= ids, sid
+    for rid in d["resorts"]:
+        line = next(ln for ln in outlook.splitlines() if ln.strip().startswith((f"{rid}:", f'"{rid}":')))
+        assert f'"{d["readoutKey"]}"' in line, f'{rid} is not in the "{d["readoutKey"]}" section of RANGES'
+e = B.scene_entry("tahoe-n", B.defs()["tahoe-n"], (-120.5, 39.0, -120.0, 39.9), (44750.0, 97292.3), [{"id": "a", "name": "A", "dot_css": [1.0, 2.0]}])
+assert e["relief"] == "tahoe-n-relief.webp" and e["region"] == "tahoe" and e["frame_m"] == [44750.0, 97292.3]
+
+# one-resort scenes (Cascades, Coast Mountains): no dot pair to test, but the frame height must be 25-35 km
+one = [{"id": "w", "name": "W", "dot_css": [201.0, 387.0]}]
+assert B.dot_gaps(one) == [] and B.frame_problem([13000.0, 28263.7], one) is None
+assert "one-resort frame" in B.frame_problem([13000.0, 36000.0], one) and "one-resort frame" in B.frame_problem([8000.0, 17400.0], one)
+assert B.frame_problem([44500.0, 96753.7], chips[:1]) is not None            # a two-resort-sized frame is not a one-resort frame
+assert B.safe_margins(one, [[206.0, 380.0, 290.0, 394.0]]) == {"left": 185.0, "right": 96.0, "top": 308.0, "bottom": 290.0}
+D = B.defs()
+single = {k: v for k, v in D.items() if len(v["resorts"]) == 1}
+assert sorted(single) == ["cascades-bachelor", "cascades-baker", "cascades-crystal", "cascades-stevens", "coast-cypress", "coast-whistler"], sorted(single)
+for sid, d in single.items():
+    assert 12.0 <= d["frame_width_km"] <= 16.0 and 25.0 <= d["frame_width_km"] * 874 / 402 <= 35.0, sid      # 13 km -> 28.3 km
+assert D["cascades-baker"]["dem"] == "copernicus"
+assert {D[k]["region"] for k in single} == {"coast", "cascades"}
+assert [k for k in D if D[k]["region"] == "coast"] == ["coast-whistler", "coast-cypress"]
+# merge: new regions arrive gated (pending), the Wasatch is untouched, an existing region keeps its switch, a scene is replaced by id
+sj = {"regions": {"wasatch": {"readoutKey": "the Wasatch", "title": "Wasatch", "snowLevel": "n/a", "scenes": ["w1"], "still": "w1"}},
+      "scenes": [{"id": "w1", "region": "wasatch"}]}
+frag = [B.scene_entry("coast-whistler", D["coast-whistler"], (-123.0, 50.0, -122.9, 50.2), (13000.0, 28263.7), one),
+        B.scene_entry("cascades-baker", D["cascades-baker"], (-121.7, 48.7, -121.6, 48.9), (13000.0, 28263.7), one)]
+B.merge(frag, sj, D)
+assert sj["regions"]["wasatch"]["snowLevel"] == "n/a" and sj["regions"]["coast"]["snowLevel"] == "pending" and sj["regions"]["cascades"]["snowLevel"] == "pending"
+assert sj["regions"]["coast"]["scenes"] == ["coast-whistler"] and sj["regions"]["coast"]["still"] == "coast-whistler"
+assert sj["regions"]["coast"]["readoutKey"] == "the Coast Mountains" and sj["regions"]["cascades"]["title"] == "Cascades"
+assert [s for s in sj["scenes"] if s["id"] == "cascades-baker"][0]["dem"] == "copernicus"
+sj["regions"]["coast"]["snowLevel"] = "passed"
+B.merge(frag[:1], sj, D)                                                     # again: replaced, not duplicated; the switch stays
+assert [s["id"] for s in sj["scenes"]].count("coast-whistler") == 1 and sj["regions"]["coast"]["snowLevel"] == "passed"
+assert sj["regions"]["coast"]["scenes"] == ["coast-whistler"]
+print("regional_scene_build tests passed")

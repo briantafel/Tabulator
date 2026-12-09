@@ -23,7 +23,7 @@ Two halves:
    (terrainLive.simplify), chip labels laid out beside their dots (Figma: right of the dot, flipped left at the right edge),
    contour numbers on each level's longest stretches INSIDE THE SAFE BAND (pilot fix b111d9e: never the full frame).
 
-  python3 regional_app.py build OUTDIR [--scene ID ...]     CI: needs NBM + 3DEP network, eccodes, rasterio
+  python3 regional_app.py build OUTDIR [--scene ID ...] [--include-pending]     CI: needs NBM + 3DEP network, eccodes, rasterio
   python3 regional_app.py verify DIR                          twin on the packed files in DIR; exit 1 on any refusal
   python3 regional_app.py selftest OUTDIR                     synthetic fixture + expected twin output for the JS tests
 """
@@ -499,11 +499,38 @@ def grid_dims(cfg):
     return math.ceil(pw / CELL), math.ceil(ph / CELL), math.ceil(pw / CCELL), math.ceil(ph / CCELL)
 
 
-def terrain_on_grid(scene, gw, gh, cache):
-    """H (m) at the fine cells' centres over the scene's bbox, from USGS 3DEP 1/3 arc-sec (area-averaged). Static per scene:
-    cached as <scene>-regional-H.npz (key = bbox + grid) so a refresh reads the network only the first time."""
+US_BOX = (24.0, 49.0, -125.0, -66.0)   # S, N, W, E: USGS 3DEP 1/3 arc-sec is used only for frames wholly inside this
+
+
+def dem_source(scene, resorts_meta=None):
+    """'usgs' (3DEP 1/3 arc-sec, 10 m) or 'copernicus' (GLO-30, 30 m DSM). A scene may say "dem" itself. Otherwise 3DEP only
+    when the whole frame is inside the conterminous-US box AND no chip is a Canadian resort (the 49th parallel alone cannot
+    tell a frame that reaches across the border, e.g. Baker's, from one that does not); everything else reads Copernicus,
+    which covers both sides of the border. The live resort maps make the same split (terrain_pilot._load_dem_native_net)."""
+    if scene.get("dem") in ("usgs", "copernicus"):
+        return scene["dem"]
     W_, S_, E_, N_ = scene["bbox_lonlat"]
-    key = json.dumps({"v": 1, "bbox": scene["bbox_lonlat"], "g": [gw, gh]})
+    s, n, w, e = US_BOX
+    inside = s < S_ and N_ < n and w < W_ and E_ < e
+    canadian = any((resorts_meta or {}).get(c["id"], {}).get("region") == "Canada" for c in scene.get("chips", []))
+    return "usgs" if inside and not canadian else "copernicus"
+
+
+def terrain_on_grid(scene, gw, gh, cache, source=None):
+    """H (m) at the fine cells' centres over the scene's bbox, area-averaged from USGS 3DEP 1/3 arc-sec (US) or Copernicus
+    GLO-30 (outside it, dem_source). Static per scene: cached as <scene>-regional-H.npz (key = bbox + grid, + the DEM when it is
+    Copernicus, so the existing US caches stay valid) so a refresh reads the network only the first time.
+    Copernicus is a surface model (tree tops, ~10-25 m over forest) at 30 m: coarser than 3DEP, but the field is drawn on cells of
+    ~65-250 m and NBM's own grid is 2.5 km, so the difference is below what the map resolves. Open-sea tiles (Howe Sound,
+    Georgia Strait) are absent in GLO-30 and read as 0 m, and the log says so."""
+    source = source or dem_source(scene)
+    if source not in ("usgs", "copernicus"):
+        raise Refused(f"{scene['id']}: unknown DEM source {source!r}")
+    W_, S_, E_, N_ = scene["bbox_lonlat"]
+    k = {"v": 1, "bbox": scene["bbox_lonlat"], "g": [gw, gh]}
+    if source == "copernicus":
+        k["dem"] = "copernicus"
+    key = json.dumps(k)
     f = Path(cache) / f"{scene['id']}-regional-H.npz" if cache else None
     if f is not None and f.exists():
         with np.load(f, allow_pickle=False) as d:
@@ -513,23 +540,34 @@ def terrain_on_grid(scene, gw, gh, cache):
     import terrain_pilot as tp
     from rasterio.enums import Resampling
     from scipy.ndimage import map_coordinates
-    res = 1 / 10800
     pad = 0.01
     box = (W_ - pad, S_ - pad, E_ + pad, N_ + pad)
-    if not tp.is_us((S_ + N_) / 2, (W_ + E_) / 2):
-        raise Refused(f"{scene['id']}: outside the US; the Copernicus path is not wired for regional scenes yet")
-    z = tp.retry(lambda: tp.merge_tiles(tp.tiles_usgs(box), box, res, Resampling.average, False), "regional DEM")
-    lats = N_ - (np.arange(gh) + 0.5) * (N_ - S_) / gh
-    lons = W_ + (np.arange(gw) + 0.5) * (E_ - W_) / gw
-    rows = ((box[3] - lats) / res - 0.5)
-    cols = ((lons - box[0]) / res - 0.5)
-    H = map_coordinates(z, [np.broadcast_to(rows[:, None], (gh, gw)), np.broadcast_to(cols[None, :], (gh, gw))], order=1, mode="nearest")
+    if source == "usgs":
+        res = 1 / 10800
+        z = tp.retry(lambda: tp.merge_tiles(tp.tiles_usgs(box), box, res, Resampling.average, False), "regional DEM (3DEP)")
+    else:
+        res = 1 / 3600
+        z = tp.retry(lambda: tp.merge_tiles(tp.tiles_cop(box), box, res, Resampling.average, True), "regional DEM (Copernicus)")
+    H = sample_grid(z, box, res, (W_, S_, E_, N_), gw, gh, map_coordinates)
     if not np.isfinite(H).all():
         raise Refused(f"{scene['id']}: terrain has missing values; refusing")
+    log(f"{scene['id']}: terrain {source} {H.min():.0f}-{H.max():.0f} m")
     if f is not None:
         f.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(f, H=H.astype("float32"), key=key)
     return H.astype("float32").astype("float64")
+
+
+def sample_grid(z, box, res, bbox, gw, gh, map_coordinates=None):
+    """The DEM raster z (north-up, top-left at (box[0], box[3]), `res` degrees per pixel) at the gw x gh fine cells' centres."""
+    if map_coordinates is None:
+        from scipy.ndimage import map_coordinates
+    W_, S_, E_, N_ = bbox
+    lats = N_ - (np.arange(gh) + 0.5) * (N_ - S_) / gh
+    lons = W_ + (np.arange(gw) + 0.5) * (E_ - W_) / gw
+    rows = ((box[3] - lats) / res - 0.5)
+    cols = ((lons - box[0]) / res - 0.5)
+    return map_coordinates(z, [np.broadcast_to(rows[:, None], (gh, gw)), np.broadcast_to(cols[None, :], (gh, gw))], order=1, mode="nearest")
 
 
 _NBM = {}
@@ -560,7 +598,7 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         elif ds != dates:
             raise Refused(f"{scene['id']}: {c['id']} has days {ds}, the others {dates}")
     start, end = AN.window_utc(dates, tz)
-    H_m = terrain_on_grid(scene, gw, gh, os.environ.get("DEM_CACHE"))
+    H_m = terrain_on_grid(scene, gw, gh, os.environ.get("DEM_CACHE"), dem_source(scene, resorts_meta))
     H_kft = H_m * FT / 1000.0
     # NBM per-day parts over a box around the frame (terrain_pilot.build_snow's NBM branch)
     wide = (W_ - 0.16, S_ - 0.12, E_ + 0.16, N_ + 0.12)
@@ -626,7 +664,20 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
     return {"scene": scene["id"], "dates": dates, "nbm_cycle": run.isoformat(), "windows": rows}
 
 
-def build(out, only=None):
+SNOW_LEVEL_OPEN = ("passed", "n/a")        # src/lib/regionalDraw.js SNOW_LEVEL_OPEN: the regions the app draws
+
+
+def region_is_open(cfg, scene):
+    """False for a scene of a region whose snow-level check has not passed (the app never fetches it, regionGate)."""
+    regions = cfg.get("regions", {})
+    rid = scene.get("region") or next((k for k, v in regions.items() if scene["id"] in v.get("scenes", [])), None)
+    return regions.get(rid, {}).get("snowLevel") in SNOW_LEVEL_OPEN
+
+
+def build(out, only=None, include_pending=False):
+    """Build every scene the app can show. A scene of a gated (pending) region is skipped, so a range that is off costs no run time and
+    cannot fail the hourly publish; include_pending (or REGIONAL_INCLUDE_PENDING=1, the workflow's dry-run input) builds them anyway."""
+    include_pending = include_pending or os.environ.get("REGIONAL_INCLUDE_PENDING") == "1"
     cfg = load_scenes()
     pub = Path(os.environ.get("ANCHOR_PUBLIC", ROOT / "public"))
     rm = json.loads((ROOT / "src" / "data" / "resorts.json").read_text())
@@ -637,6 +688,9 @@ def build(out, only=None):
     report, failed = [], []
     for scene in cfg["scenes"]:
         if only and scene["id"] not in only:
+            continue
+        if not include_pending and not region_is_open(cfg, scene):
+            log(f"{scene['id']}: region is gated off (snowLevel not passed): not built")
             continue
         try:
             report.append(build_scene(scene, cfg, out, pub, meta, now))
@@ -668,7 +722,7 @@ def verify_dir(d):
 
 
 # ================================================================= selftest fixture for the JS tests
-def synthetic(gw=60, gh=130, ndays=3):
+def synthetic(gw=60, gh=130, ndays=3, n_chips=3):
     cfg = {"css": [gw * CELL / 3, gh * CELL / 3], "dpr": 3}
     side_w, side_h = 4000.0 * gw / 20, 4000.0 * gh / 20
     cell_m = side_w / gw
@@ -686,7 +740,7 @@ def synthetic(gw=60, gh=130, ndays=3):
         base = 1.0 + 2.5 * d + 1.2 * np.sin(3 * CX + d) * np.cos(2 * CY)
         Gd.append(G_)
         Ad.append(np.maximum(base, 0.1) - G_ * 6.5)
-    chips = [("r0", "Al", 0.20, 0.55), ("r1", "Bo", 0.55, 0.40), ("r2", "Cy", 0.70, 0.66)]
+    chips = [("r0", "Al", 0.20, 0.55), ("r1", "Bo", 0.55, 0.40), ("r2", "Cy", 0.70, 0.66)][:n_chips]
     resorts = []
     for q, (rid, name, fx, fy) in enumerate(chips):
         i, j = int(fy * gh), int(fx * gw)
@@ -730,6 +784,18 @@ def selftest(out):
                                "lines": {str(t): d["lines"][t] for t in d["levels"]}, "placed": d["placed"], "layout_ok": d["layout_ok"],
                                "numbers": d["numbers"]})
         print(f"  window {j}-{k}: scales {np.round(f['a'], 3).tolist()}, levels {d['levels']}, numbers {len(d['numbers'])}, layout ok {d['layout_ok']}")
+    # ONE-chip scene (Cascades, Coast Mountains: a scene per resort): the same grids with only the first resort; the JS twin is held to it
+    L1 = dict(L, resorts=L["resorts"][:1])
+    exp["single"] = {"resort": L1["resorts"][0]["id"], "windows": []}
+    for j, k in windows(len(L["dates"])):
+        tot = [sum(L1["resorts"][0]["day_cm"][j:k + 1]) / CM_PER_IN]
+        f = field_window(H, A, G, L1, j, k, tot)
+        if "hidden" in f:
+            raise SystemExit(f"selftest: one-chip window {j}-{k} hidden: {f['hidden']}")
+        d = scene_drawing(L1, f["F"], tot, css_per_cell, bounds)
+        exp["single"]["windows"].append({"j": j, "k": k, "totals_in": tot, "F": [round(float(v), 10) for v in f["F"].ravel()], "a": [float(v) for v in f["a"]],
+                                         "levels": d["levels"], "placed": d["placed"], "layout_ok": d["layout_ok"]})
+        print(f"  one-chip window {j}-{k}: scale {np.round(f['a'], 3).tolist()}, levels {d['levels']}, layout ok {d['layout_ok']}")
     (out / "expected.json").write_text(json.dumps(exp))
     print("regional_app selftest ok")
 
@@ -737,8 +803,8 @@ def selftest(out):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) >= 2 and a[0] == "build":
-        only = a[a.index("--scene") + 1:] if "--scene" in a else None
-        build(a[1], only)
+        only = [x for x in a[a.index("--scene") + 1:] if x != "--include-pending"] if "--scene" in a else None
+        build(a[1], only, "--include-pending" in a)
     elif len(a) == 2 and a[0] == "verify":
         verify_dir(a[1])
     elif len(a) == 2 and a[0] == "selftest":

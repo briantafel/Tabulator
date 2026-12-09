@@ -1828,7 +1828,9 @@ body { background: #F2F2F2; }
 /* Scene tabs sit on the card's top edge (Figma: 110 x 33 at y 718, the card at 739): the chosen one is white and joins the card. */
 .rmf-tabs { position: relative; display: flex; height: calc(33 * var(--u)); margin-bottom: calc(-12 * var(--u)); }
 .rmf-tabs button {
-  width: calc(110 * var(--u)); height: calc(33 * var(--u)); padding: calc(5 * var(--u)) 0 0 calc(14 * var(--u)); border: 0;
+  /* 110 px each (Figma); four tabs (the Cascades) shrink to share the card's 372 px instead of running off the right edge */
+  flex: 0 1 calc(110 * var(--u)); min-width: 0; overflow: hidden; white-space: nowrap;
+  height: calc(33 * var(--u)); padding: calc(5 * var(--u)) 0 0 calc(14 * var(--u)); border: 0;
   border-radius: calc(14 * var(--u)) calc(14 * var(--u)) 0 0; background: #ececec; color: #4d4d54; text-align: left;
   font: 600 calc(12 * var(--u)) / calc(15 * var(--u)) Inter, system-ui, sans-serif; cursor: pointer; position: relative; z-index: 0;
   display: flex; align-items: flex-start;            /* a button centres its text by default; Figma has it 5 px from the top */
@@ -1857,4 +1859,5 @@ body { background: #F2F2F2; }
 .rmf-lg-f { display: flex; justify-content: space-between; align-items: baseline; height: calc(16 * var(--u)); }
 .rmf-lg-f b { font-size: calc(13 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(16 * var(--u)); }
 .rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
+.rmf-lg-n { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); text-align: center; }   /* a one-resort scene: the pattern is not scored */
 @media (prefers-reduced-motion: reduce) { .rmf { animation: none; } }

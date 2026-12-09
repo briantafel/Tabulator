@@ -57,4 +57,94 @@ r = rings[0]
 n = len(r) // 2
 area = abs(sum(r[2 * i] * r[2 * ((i + 1) % n) + 1] - r[2 * ((i + 1) % n)] * r[2 * i + 1] for i in range(n))) / 2
 assert abs(area - math.pi * 64) / (math.pi * 64) < 0.02, area
+
+# DEM source (2026-12-07): 3DEP only for frames wholly inside the US box with no Canadian chip; Copernicus elsewhere
+import json as _json  # noqa: E402
+import tempfile  # noqa: E402
+cfg = R.load_scenes()
+meta = {"snowbird": {"region": "Utah"}, "whistler": {"region": "Canada"}, "cypress": {"region": "Canada"}, "mt-baker": {"region": "Washington"}}
+for sc in cfg["scenes"]:
+    want = "copernicus" if sc["id"] in ("coast-whistler", "coast-cypress", "cascades-baker") else "usgs"
+    assert R.dem_source(sc, {**meta, **{c["id"]: {"region": "Canada"} for s2 in cfg["scenes"] if s2["region"] == "coast" for c in s2["chips"]}}) == want, sc["id"]
+    # the live Wasatch scenes keep 3DEP (and their caches); the Coast scenes (Canadian chips) and Baker (scene says so) read Copernicus
+coast = {"id": "coast-t", "bbox_lonlat": [-123.5, 49.2, -122.8, 50.3], "chips": [{"id": "whistler"}, {"id": "cypress"}]}
+assert R.dem_source(coast, meta) == "copernicus"
+baker = {"id": "baker-t", "bbox_lonlat": [-121.9, 48.5, -121.5, 49.2], "chips": [{"id": "mt-baker"}]}
+assert R.dem_source(baker, meta) == "copernicus"               # a US resort whose frame crosses the border
+baker_in = dict(baker, bbox_lonlat=[-121.9, 48.5, -121.5, 48.95])
+assert R.dem_source(baker_in, meta) == "usgs"
+canadian_south = {"id": "x", "bbox_lonlat": [-117.9, 48.9, -117.0, 48.99], "chips": [{"id": "whistler"}]}
+assert R.dem_source(canadian_south, meta) == "copernicus"      # a Canadian chip always reads Copernicus
+assert R.dem_source(dict(coast, dem="usgs"), meta) == "usgs"   # a scene may say so itself
+# sampling: a raster that is a plane in lon/lat comes back as the same plane at the cell centres
+res, box = 1 / 3600, (-123.51, 49.19, -122.79, 50.31)
+ny, nx = round((box[3] - box[1]) / res), round((box[2] - box[0]) / res)
+lat_c = box[3] - (np.arange(ny) + 0.5) * res
+lon_c = box[0] + (np.arange(nx) + 0.5) * res
+Z = 1000 + 500 * (lat_c[:, None] - 49.0) + 300 * (lon_c[None, :] + 123.0)
+Hs = R.sample_grid(Z, box, res, coast["bbox_lonlat"], 20, 44)
+la = coast["bbox_lonlat"][3] - (np.arange(44) + 0.5) * (1.1 / 44)
+lo = coast["bbox_lonlat"][0] + (np.arange(20) + 0.5) * (0.7 / 20)
+assert np.allclose(Hs, 1000 + 500 * (la[:, None] - 49.0) + 300 * (lo[None, :] + 123.0), atol=1e-3)
+# cache: a Copernicus scene reads its own key; a US-keyed cache for the same box is not reused for Copernicus
+with tempfile.TemporaryDirectory() as td:
+    Hc = np.full((44, 20), 777.0, dtype="float32")
+    np.savez_compressed(f"{td}/coast-t-regional-H.npz", H=Hc,
+                        key=_json.dumps({"v": 1, "bbox": coast["bbox_lonlat"], "g": [20, 44], "dem": "copernicus"}))
+    assert (R.terrain_on_grid(coast, 20, 44, td, "copernicus") == 777.0).all()
+    np.savez_compressed(f"{td}/coast-t-regional-H.npz", H=Hc, key=_json.dumps({"v": 1, "bbox": coast["bbox_lonlat"], "g": [20, 44]}))
+    try:
+        R.terrain_on_grid(coast, 20, 44, td, "bogus")
+        raise AssertionError("an unknown DEM source must be refused")
+    except SystemExit:
+        pass
+
+# ONE-CHIP scenes (the Cascades and the Coast Mountains get a scene per resort; Brian, 2026-12-07). One chip -> one scale
+# a = total / F_0(chip), Shepard weight 1 everywhere, the cap fades to NBM's own field beyond 25 km. Checked on the synthetic
+# scene cut to one resort, and on every window the player can show.
+gp1, dp1, L1, _ = R.synthetic(n_chips=1)
+assert len(L1["resorts"]) == 1
+rows1 = R.verify(gp1, dp1, L1)
+assert len(rows1) == 5 and all(r["max_chip_residual_in"] < 1e-9 and len(r["scales"]) == 1 for r in rows1), rows1
+H1, _m1, A1, G1 = LG.unpack(gp1, dp1, L1, len(L1["dates"]))
+r0 = L1["resorts"][0]
+for j, k in R.windows(len(L1["dates"])):
+    t1 = [sum(r0["day_cm"][j:k + 1]) / R.CM_PER_IN]
+    f1 = R.field_window(H1, A1, G1, L1, j, k, t1)
+    assert "hidden" not in f1, f1
+    assert abs(f1["F"][tuple(r0["chip"])] - t1[0]) < 1e-9                     # the chip equals the blend total exactly
+    assert 0.5 <= f1["a"][0] <= 2.0 and np.isfinite(f1["F"]).all()
+# the scale gate bites with one chip: a blend 3x what NBM's pattern supports is hidden, not drawn
+tbig = [3.0 * sum(r0["day_cm"]) / R.CM_PER_IN]
+fb = R.field_window(H1, A1, G1, L1, 0, 2, tbig)
+assert "hidden" in fb and "outside 0.5-2" in fb["hidden"], fb
+# ... and the anchor's own arithmetic for n = 1: weights are 1, a = total / (w F)(chip)
+import regional_anchor as RA  # noqa: E402
+Fs1 = np.full((1, 8, 9), 2.0)
+Fs1[0, 3, 4] = 4.0
+w1 = RA.shepard_weights([(4.5, 3.5)], *np.meshgrid(np.arange(9) + 0.5, np.arange(8) + 0.5))
+assert np.allclose(w1, 1.0)
+F1, a1, res1 = RA.anchored_field(Fs1, w1, [6.0], [(3, 4)])
+assert abs(a1[0] - 1.5) < 1e-12 and abs(F1[3, 4] - 6.0) < 1e-12 and abs(res1[0]) < 1e-12 and abs(F1[0, 0] - 3.0) < 1e-12
+try:
+    RA.anchored_field(Fs1, w1, [20.0], [(3, 4)])                              # scale 5: outside 0.5-2
+    raise AssertionError("a one-chip scale of 5 must be refused")
+except SystemExit:
+    pass
+# a one-chip scene whose blend says 0 in while its profile and NBM's pattern say snow is hidden, never painted over the "0"
+tz = R.field_window(H1, A1, G1, L1, 0, 2, [0.0])
+assert "hidden" in tz and "blend has 0 in" in tz["hidden"], tz
+r0z = copy.deepcopy(L1)
+for d in r0z["dates"]:
+    r0z["resorts"][0]["prof"]["cm"][d] = [0.0] * len(r0z["resorts"][0]["prof"]["z_kft"])     # the blend's profile is dry too
+tz = R.field_window(H1, A1, G1, r0z, 0, 2, [0.0])
+assert "hidden" not in tz and tz["F"][tuple(r0["chip"])] <= 1e-9, tz.get("hidden")
+
+# gated regions: a scene of a region whose snowLevel is not passed / n/a is not built (the app never fetches it); include_pending builds it
+gcfg = {"regions": {"a": {"snowLevel": "n/a", "scenes": ["a1"]}, "b": {"snowLevel": "pending", "scenes": ["b1"]},
+                    "c": {"snowLevel": "passed", "scenes": ["c1"]}, "d": {"snowLevel": "failed", "scenes": ["d1"]}, "e": {"scenes": ["e1"]}}}
+assert [R.region_is_open(gcfg, {"id": i, "region": g}) for i, g in [("a1", "a"), ("b1", "b"), ("c1", "c"), ("d1", "d"), ("e1", "e")]] == [True, False, True, False, False]
+assert R.region_is_open(gcfg, {"id": "c1"}) and not R.region_is_open(gcfg, {"id": "b1"})     # region found through its scene list
+real = R.load_scenes()
+assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed")) for sc in real["scenes"])
 print("regional_app tests passed")
