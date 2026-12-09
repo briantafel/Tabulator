@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-09T02:40:58.724Z",
+ "generatedAt": "2026-12-09T03:40:03.341Z",
  "forecastGeneratedAt": "2026-12-08T21:07:44.085Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T02:40:53.630Z",
+ "blendGeneratedAt": "2026-12-09T03:39:59.744Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-09T01:39:32.856Z",
@@ -18,7 +18,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 43\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
+   "text": "Whistler is forecast for about 44\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
   },
   {
    "key": "the Cascades",
@@ -34,7 +34,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 20\". Revelstoke and RED Mountain follow."
+   "text": "Whitewater is forecast for about 19\". Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Canadian Rockies",
@@ -49,7 +49,7 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 14\". Aspen Highlands and Arapahoe Basin follow. The NWS is calling for more at Aspen Highlands: 4 to 9 inches Friday through Sunday night."
+   "text": "Steamboat is forecast for about 15\". Aspen Highlands and Vail follow. The NWS is calling for more at Aspen Highlands: 4 to 9 inches Friday through Sunday night."
   },
   {
    "key": "the Wasatch",
@@ -60,14 +60,14 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Smugglers' Notch is forecast for about 6\", 3\" of it Saturday. Stowe and Jay Peak follow."
+   "text": "Stowe is forecast for about 6\", 3\" of it Saturday. Smugglers' Notch and Whiteface follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T02:40:53.630Z"
+   "issuedAt": "2026-12-09T03:39:59.744Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -94,10 +94,6 @@
    "issuedAt": "2026-12-08T23:45:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-08T23:24:00+00:00"
-  },
-  {
    "name": "NWS SLC Area Forecast Discussion",
    "issuedAt": "2026-12-08T23:23:00+00:00"
   },
@@ -107,7 +103,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T02:40:58.724Z"
+   "issuedAt": "2026-12-09T03:40:03.341Z"
   }
  ],
  "api": {
