@@ -103,13 +103,18 @@ if (nbmOn) {
   const head = `NBM snow line (forecast.nbmSnowLine on): ${nbmStat.applied}/${inScope} lead-${NBM_LINE.leads[0]}-${NBM_LINE.leads[1]} resort-days used NBM's line` +
     ` (${nbmStat.vetoed} turned to no snow), ${nbmStat.fallback} FELL BACK to the 2 °C rule`;
   log(head);
+  // every run prints the whole meta.nbmSnowLine summary (2026-12-09: the first live runs fell back 42/42 and the log did not say why in one place)
+  const covered = [...nbmIds].filter(id => nbmDoc?.resorts?.[id]).length;
+  const metaLine = `meta.nbmSnowLine: fallback ${nbmStat.fallback}/${inScope}; newest cycle in file ${nbmDoc?.newestCycle ?? "none (file missing)"}; cycles used ${[...nbmCycles].sort().join(", ") || "none"}; ` +
+    `resorts in file ${covered}/${nbmIds.size}; file ${nbmDoc ? `${nbmDoc.source} ${nbmDoc.generatedAt}` : "not read"}; reasons ${JSON.stringify(nbmStat.reasons)}`;
+  log(metaLine);
   if (nbmStat.fallback) {
     log(`✗ NBM SNOW LINE FALLBACK: ${nbmStat.fallback} of ${inScope} resort-days use the 2 °C rule because NBM's line is missing or stale. ` +
       Object.entries(nbmStat.reasons).map(([k, v]) => `${v} × ${k}`).join("; "));
     console.error(`::warning title=blend: NBM snow line fell back to 2 °C::${nbmStat.fallback} of ${inScope} resort-days (${Object.keys(nbmStat.reasons).slice(0, 3).join(" | ")})`);
   }
   if (process.env.GITHUB_STEP_SUMMARY) {
-    await appendFile(process.env.GITHUB_STEP_SUMMARY, `### NBM snow line (sheet)\n\n- ${head}\n- cycles used: ${[...nbmCycles].sort().join(", ") || "none"}; too old: ${[...nbmStale].sort().join(", ") || "none"}\n` +
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, `### NBM snow line (sheet)\n\n- ${head}\n- ${metaLine}\n- cycles used: ${[...nbmCycles].sort().join(", ") || "none"}; too old: ${[...nbmStale].sort().join(", ") || "none"}\n` +
       (nbmStat.fallback ? `- **FALLBACK reasons:** ${Object.entries(nbmStat.reasons).map(([k, v]) => `${v} × ${k}`).join("; ")}\n` : "")).catch(() => {});
   }
 }

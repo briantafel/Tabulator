@@ -146,3 +146,9 @@ then, keep the map off for these ranges.
 
 Throwaway branch from the Actions runs: `nbm-line-run` (holds the workflow under the registered `regional-checks.yml`; last used 2026-12-08 for the all-strata run, commit 5c36518); delete it. `sheet-warm-run` from the earlier agent still exists too.
 Open-issues doc: not updated from this session; add Your call: leads 4-6 extension, delete `nbm-line-run`; Claude: next 1-5.
+
+## 2026-12-09 addendum: the pytz miss (branch nbm-reader-pytz)
+- The first 3 live blends (runs 48202094650, 48210494613, 48218463817) fell back to the 2 C rule for 42/42 resort-days: `nbm_snowline.py` raised "No module named 'pytz'". DuckDB hands a timestamptz column to Python as a datetime built with pytz, and the blend job installs only duckdb. The fallback worked as designed (loud, never zero); the earlier "no pandas" test did not block pytz, and its fixture is tz-aware, so it would have caught this if pytz had been blocked.
+- Fix: the reader casts `issued_at` / `valid_start` to UTC epoch seconds in SQL, so no Python datetime is ever made; `iso()` accepts epoch ints. Same output for the same inputs (test compares). No new package.
+- Test: the reader subprocess now blocks pandas, numpy AND pytz; fails on main's reader, passes with the fix, and passes in a venv with no pytz installed.
+- build.js now prints one `meta.nbmSnowLine:` line every run (fallback n/N, newest cycle in file, cycles used, resorts in file x/y, file source and time, reasons) to the log and the job summary. Fallback is still the 2 C rule, never zero.

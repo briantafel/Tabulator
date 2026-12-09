@@ -54,8 +54,10 @@ def connect(archive: str | None):
 
 
 def read_blocks(con, base: str, resorts: list[str], now: datetime):
-    """List of (resort_id, issued_at, valid_start, variable, value) for the wanted cycles. Plain Python: the blend job installs only
-    duckdb, no pandas or numpy. Cycles absent from the archive are
+    """List of (resort_id, issued_at, valid_start, variable, value) for the wanted cycles; the two times are UTC epoch seconds (int).
+    Plain Python: the blend job installs only duckdb, no pandas, numpy or pytz. The timestamptz columns are cast to epoch IN SQL
+    because DuckDB converts a timestamptz it returns to a Python datetime with pytz (the 2026-12-08 live runs fell back 42/42 on
+    "No module named 'pytz'"). Cycles absent from the archive are
     simply not there (a pattern with no file is skipped); the caller decides what that means."""
     files = []
     for month, name in cycle_patterns(now):
@@ -71,7 +73,7 @@ def read_blocks(con, base: str, resorts: list[str], now: datetime):
     ids = "(" + ", ".join("'" + r.replace("'", "") + "'" for r in resorts) + ")"
     lst = "[" + ", ".join("'" + f.replace("'", "") + "'" for f in files) + "]"
     return con.execute(f"""
-      SELECT resort_id, issued_at, valid_start, variable, value
+      SELECT resort_id, CAST(floor(epoch(issued_at)) AS BIGINT) AS issued_s, CAST(floor(epoch(valid_start)) AS BIGINT) AS valid_s, variable, value
       FROM read_parquet({lst}, union_by_name = true)
       WHERE parser_version = 'nbm-3' AND variable IN ('precip', 'snow_level_min', 'snow_level_max')
         AND resort_id IN {ids}
@@ -79,7 +81,9 @@ def read_blocks(con, base: str, resorts: list[str], now: datetime):
 
 
 def iso(t) -> str:
-    """Naive datetimes are UTC (the archive's TimeZone is set to UTC)."""
+    """UTC epoch seconds (what read_blocks returns) or a datetime (naive = UTC) to 'YYYY-MM-DDTHH:MM:SSZ'."""
+    if isinstance(t, (int, float)):
+        return datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
