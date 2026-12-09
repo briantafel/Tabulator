@@ -54,6 +54,9 @@ jobs:
           python3 scripts/blend/nbm_snowline.py out-nbm --resorts "$ids" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           echo "wall time of the whole step, python start to finish: $(echo "$(date +%s.%N) - $start" | bc) s" | tee -a "$GITHUB_STEP_SUMMARY"
           ls -l out-nbm/nbm-snowlevel.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Score the counterfactual with sheet_warm_check.py (replay only, own process)
+        if: inputs.mode == 'replay'
+        run: python3 scripts/verify/sheet_warm_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out > out-score.log 2>&1 || { tail -30 out-score.log; exit 1; }
       - name: Score
         run: python3 scripts/verify/nbm_line_check.py "$MODE" r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Refuse if the output names a paid source
