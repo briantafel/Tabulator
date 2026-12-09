@@ -1,24 +1,20 @@
-name: NBM snow line check (reversal scoring and replay; report only)
+name: PR 28 review - NBM line parity on the real archive (report only, throwaway)
 
-# 2026-12-07 (Brian approved the NBM snow line for the sheet, flags.json forecast.nbmSnowLine). Started by hand only: one run per question.
-#   mode=review  THE REVERSAL RULE: new vs the 2 C shadow on the live blend files, same days, after 21 days and 12 warm-day storms
-#                (scripts/verify/nbm_line_check.py docstring). Reads the archive and this repo's git history of public/blend-forecast.json.
-#   mode=replay  the live JS on the archived counterfactual days (must reproduce sheet_warm_check's CF-veto exactly), plus a timing of
-#                the blend's own NBM reader on the real archive.
-# Writes nothing to the bucket, the site or any branch. Public sources only.
+# Throwaway (branch nbm-line-run, under the registered regional-checks.yml name). Reads NBM rows only; writes nothing to the
+# bucket, the site or any branch. Started by hand only.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "review or replay"
-        required: true
-        default: "review"
+        description: "unused"
+        required: false
+        default: "parity"
 
 permissions:
   contents: read
 
 concurrency:
-  group: nbm-line-check
+  group: nbm-line-parity
   cancel-in-progress: false
 
 defaults:
@@ -28,42 +24,26 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}   # the live days are the git history of public/blend-forecast.json
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
       - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow
-      - name: Tests
-        run: python3 scripts/verify/test_nbm_line_check.py > /dev/null
-      - name: Time the blend's NBM reader on the real archive (replay only)
-        if: inputs.mode == 'replay'
-        continue-on-error: true
-        run: |
-          ids=$(node -e "import('./scripts/blend/nbm-line.js').then(m=>console.log(m.nbmLineResorts().join(',')))")
-          start=$(date +%s.%N)
-          python3 scripts/blend/nbm_snowline.py out-nbm --resorts "$ids" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "wall time of the whole step, python start to finish: $(echo "$(date +%s.%N) - $start" | bc) s" | tee -a "$GITHUB_STEP_SUMMARY"
-          ls -l out-nbm/nbm-snowlevel.json | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Score the counterfactual with sheet_warm_check.py (replay only, own process)
-        if: inputs.mode == 'replay'
-        run: python3 scripts/verify/sheet_warm_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out > out-score.log 2>&1 || { tail -30 out-score.log; exit 1; }
-      - name: Score
-        run: python3 scripts/verify/nbm_line_check.py "$MODE" r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Refuse if the output names a paid source
-        run: |
-          if grep -qil "snow-forecast" out/*.md out/*.json; then echo "::error::output names a paid source"; exit 1; fi
+      - name: Parity
+        run: python3 -u scripts/verify/nbm_line_parity.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: nbm-line
-          path: out/
-          retention-days: 30
+          name: nbm-line-parity
+          path: |
+            out/parity.json
+            out/parity.md
+          retention-days: 14
