@@ -1,67 +1,95 @@
 {
- "generatedAt": "2026-12-09T07:40:04.408Z",
+ "generatedAt": "2026-12-09T08:40:21.160Z",
  "forecastGeneratedAt": "2026-12-09T06:07:42.556Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-09T07:40:01.018Z",
+ "blendGeneratedAt": "2026-12-09T08:40:16.193Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-09T08:40:21.160Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-09",
   "to": "2026-12-13",
   "days": 5,
   "toLabel": "Sunday Dec 13"
  },
- "overview": null,
+ "overview": "Pacific storms keep the Northwest and northern Rockies in play through the week, with a wet spell in the Cascades and Coast Mountains Wednesday to Thursday. A colder, drier stretch follows over the weekend, and the Rockies see a sharper front arrive Friday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 40\". Mt. Bachelor and Stevens Pass follow. The National Weather Service has rain mixed in at Mt. Baker Thursday. Winter Weather Advisory at Mt. Baker from Tuesday night to Wednesday."
+   "text": "Two Pacific systems move through the Cascades Wednesday and Thursday, with strong winds and snow levels climbing to about 5,500 feet. Stevens Pass has the biggest number here, 27 inches so far. The NWS has a Winter Storm Watch for Thursday into Friday night, and it calls for 24 to 48 inches over Wednesday through Sunday night. Weather tapers off Friday into the weekend.",
+   "basis": "1mm2agi"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 33\", 19\" of it Wednesday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Wednesday."
+   "text": "Warm, wet air brings rain and wet snow to the Coast Mountains through Thursday, with strong southeast winds Wednesday night. Whistler gets most of its snow early in the week, and conditions turn cooler and showery over the weekend with snow more likely at higher elevations.",
+   "basis": "1pt1ctv"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Kicking Horse is forecast for about 10\", 5\" of it Thursday. Revelstoke and Fernie follow. Environment Canada has rain mixed in at Kicking Horse Thursday night."
+   "text": "The Kootenays see a mix of rain and snow Wednesday and Thursday, with Kicking Horse and Revelstoke the snowiest spots this week. Kicking Horse gets a few more inches Thursday and Friday. Colder weather with a chance of flurries returns Sunday night.",
+   "basis": "1feg7q1"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 8\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Whitefish: 6 to 14 inches Thursday night through Sunday. Winter Weather Advisory at Whitefish from Tuesday to Wednesday."
+   "text": "Pacific moisture brings mountain snow and gusty winds to western Montana Wednesday, then a sharp cold front arrives late Thursday night, bringing heavy snow showers, strong winds and snow squalls, mostly Thursday night into Friday. Whitefish sees the highest impacts here, with the NWS calling for 6 to 14 inches Thursday night through Sunday. Jackson Hole also has snow showers through the weekend.",
+   "basis": "1ez3ngv"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbasin is forecast for about 7\". Powder Mountain and Park City follow. The NWS is calling for more at Snowbasin: 7 to 14 inches Friday through Sunday night."
+   "text": "A powerful cold front reaches northern Utah Friday afternoon, timed for the evening commute, with snow squalls possible along the boundary. Snowbasin sees the strongest numbers here, and the NWS calls for 7 to 14 inches Friday through Sunday night. Moisture lingers through the weekend, keeping snow going in the mountains.",
+   "basis": "chlawz"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 7\", 4\" of it Wednesday. Aspen Highlands and Vail follow. The NWS is calling for more at Aspen Highlands: 4 to 9 inches Friday through Sunday night."
+   "text": "Northwest flow keeps light, intermittent snow over northern and central Colorado through early next week, with the strongest winds on the peaks. A cold front Friday brings showers, and a second system brings snow Sunday into Monday. Steamboat has the most snow so far at 7 inches, and it stays snowy through the weekend. Expect the coldest temperatures of the season this weekend.",
+   "basis": "49u5ob"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-09T07:40:01.018Z"
+   "issuedAt": "2026-12-09T08:40:16.193Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-09T06:15:12.312Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-09T05:07:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-08T19:10:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-09T04:56:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-09T05:52:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-09T05:27:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-09T07:40:04.408Z"
+   "issuedAt": "2026-12-09T08:40:21.160Z"
   }
  ],
  "api": {
   "day": "2026-12-09",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
