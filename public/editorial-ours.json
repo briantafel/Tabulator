@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-10T21:19:09.248Z",
+ "generatedAt": "2026-12-10T22:19:23.026Z",
  "forecastGeneratedAt": "2026-12-10T21:07:45.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-10T21:19:05.962Z",
+ "blendGeneratedAt": "2026-12-10T22:19:19.658Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-10T21:19:09.248Z",
+ "writtenAt": "2026-12-10T22:19:23.026Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-10",
@@ -13,62 +13,62 @@
   "days": 6,
   "toLabel": "Tuesday Dec 15"
  },
- "overview": "Several systems cross the Pacific Northwest and northern Rockies this week, with the heaviest snow on Thursday and again Friday, then cold air and snow showers over the central and northern Rockies into the weekend. Monday brings the biggest snow to the Coast Mountains and Mt. Baker.",
+ "overview": "Several Pacific systems come in through the week. The northern Rockies and Wasatch see a cold front Friday, and a cold snap follows through the weekend. The Cascades get rounds of rain and mountain snow, with another wet spell likely Sunday and Monday.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm rain changes to snow as a front moves through Thursday, then cloudy and cooler with flurries. Monday is the peak day, with Whistler the big payoff at 59 inches for the week. Rain showers mix in Monday night and into Tuesday.",
-   "basis": "9ey4hf"
+   "text": "Warm rain and gusty wind come first, then a cooler air mass brings snow showers. The biggest payoff is Monday, when Whistler's peak day is 32 inches, and its week total is 59 inches. Cypress Mountain sees rain on Monday, so Whistler is the stronger bet here.",
+   "basis": "pktinm"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings heavy mountain snow Thursday and Friday, with a Winter Storm Warning for Mt. Baker and Stevens Pass through Friday night. Mt. Baker totals 62 inches for the week. The NWS is calling for more at Stevens Pass, 44 to 78 inches from Thursday through Tuesday. Another round of rain and snow arrives Sunday.",
-   "basis": "la5973"
+   "text": "A cold front brings a strong wind and heavy mountain snow Thursday into Friday, with snow levels dropping sharply by late afternoon. Mt. Baker and Stevens Pass are under Winter Storm Warnings from Thursday through Friday night. The NWS is calling for more at Stevens Pass, 44 to 78 inches over Thursday through Tuesday. Mt. Baker's biggest day is Sunday at 20 inches.",
+   "basis": "1s6d57q"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain Thursday turns to snow by the weekend, with snow Sunday and Monday as a cold system moves in. Revelstoke leads at 27 inches for the week, and snow continues Tuesday.",
-   "basis": "25j0s"
+   "text": "Rain at first, then snow returns to the higher terrain Sunday and Monday as cold air arrives. Revelstoke's total is 27 inches, with its biggest day coming Tuesday at 9 inches. Fernie's peak is also Tuesday, at 9 inches, so the best snow here arrives late in the week.",
+   "basis": "xfecao"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings snow showers and strong winds Friday, with heavy snow and near white-out conditions over Teton and Togwotee passes. A Winter Weather Advisory runs Friday to Saturday. Grand Targhee leads at 29 inches. Cold air follows Saturday and Sunday, with wind chills below zero.",
-   "basis": "11h7f36"
+   "text": "A cold front moves through Friday with moderate to heavy snow and strong wind, making Teton and Togwotee passes very hard to travel. Winds gust to 50 mph on the high terrain. Grand Targhee's peak day is Friday at 7 inches, and its total is 29 inches. Jackson Hole has a Winter Weather Advisory from Friday through Saturday.",
+   "basis": "1wogrs0"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow falls Thursday and Thursday night, with a Snowfall Warning for Marmot Basin through Friday. Flurries follow, then snow returns Saturday night. Marmot Basin leads at 22 inches for the week.",
+   "text": "Snow comes in Thursday and Friday, with cold air behind it. Marmot Basin's biggest day is Thursday at 7 inches, and its total is 22 inches, with a Snowfall Warning in place Thursday and Friday. Lake Louise and Sunshine Village see lighter totals, with Lake Louise peaking at 5 inches on Tuesday.",
    "basis": "zqwzy1"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers Thursday turn to snow as the snow level drops to valley bottom, with flurries through the weekend and into Monday. Big White leads at 20 inches for the week, with its biggest day Sunday.",
-   "basis": "95go6x"
+   "text": "Showers arrive Thursday and turn to snow as the snow level drops to the valley floor. Big White's biggest day is Sunday at 6 inches, and its total is 19 inches. Sun Peaks gets a quick hit Thursday, with 6 inches that day.",
+   "basis": "68z3hy"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A cold front and valley snow arrive Friday, and a lake effect band forms off the Great Salt Lake Friday evening, shifting south to Salt Lake County overnight. Another storm is expected Sunday, though forecasters are unsure about the moisture. Powder Mountain leads at 16 inches.",
-   "basis": "8w1464"
+   "text": "A cold front brings valley snow Friday afternoon, followed by a lake-effect band off the Great Salt Lake that could hit Salt Lake County overnight. Snowbird and Alta both pick up their biggest totals Saturday. Alta's peak is 7 inches, and its total is 15 inches. Another storm is possible Sunday, though forecasters are less sure about it.",
+   "basis": "tkp9j3"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Sunny and warmer through Friday, then a cold front brings gusty winds and snow squalls Friday evening, with snow showers continuing Saturday on the higher passes. Temperatures drop sharply by the weekend. Steamboat leads at 17 inches for the week, with Monday its biggest day at 5 inches.",
-   "basis": "1sb320a"
+   "text": "A brief warm spell gives way to a cold front Friday evening, with snow squalls and gusty winds on the northern and central passes. Steamboat's peak is Monday at 5 inches, and its total is 16 inches. Temperatures fall 5 to 7 degrees below normal Saturday and Sunday, so the snow that falls will stay light and dry.",
+   "basis": "18cwgkr"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-10T21:19:05.962Z"
+   "issuedAt": "2026-12-10T22:19:19.658Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -100,12 +100,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-10T21:19:09.248Z"
+   "issuedAt": "2026-12-10T22:19:23.026Z"
   }
  ],
  "api": {
   "day": "2026-12-10",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
