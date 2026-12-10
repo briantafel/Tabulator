@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-10T06:16:02.806Z",
+ "generatedAt": "2026-12-10T06:35:05.457Z",
  "forecastGeneratedAt": "2026-12-10T06:07:56.698Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-10T05:37:32.116Z",
+ "blendGeneratedAt": "2026-12-10T06:35:01.516Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-10T06:16:02.806Z",
+ "writtenAt": "2026-12-10T06:35:05.457Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-10",
@@ -13,61 +13,62 @@
   "days": 5,
   "toLabel": "Monday Dec 14"
  },
- "overview": "A series of Pacific systems keeps the Pacific Northwest wet and snowy through the window, with the stronger one arriving Thursday. Cold air behind a Friday front brings snow to the Rockies and Wasatch, and a northwest flow pattern returns early next week.",
+ "overview": "A run of Pacific systems keeps the Cascades and northern Rockies busy through the week, with cold air arriving Friday and a second storm Sunday into Monday. The Coast Mountains and BC Interior see rain turning to snow on a similar schedule.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front crosses Thursday, with the strongest winds late morning and heavy mountain snow overnight into Friday. Snow showers and a convergence zone over Stevens Pass continue Friday night. Mt. Baker has the largest total in the region at 55\", and a Winter Storm Warning runs from Thursday through Friday night. Monday is the biggest day at Stevens Pass, at 15\".",
-   "basis": "1lt4qhi"
+   "text": "A cold front crosses Washington Thursday with strong winds and heavy mountain snow, and a convergence zone sets up over Stevens Pass Friday. Mt. Baker has the strongest totals, with a Winter Storm Warning from Thursday to Friday night. The next system arrives Sunday, bringing snow to the passes and breezy conditions along the coast.",
+   "basis": "677w0o"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler and Cypress see a warm, wet start Thursday, with rain and strong southeast winds before snow levels fall. Whistler has the bigger total at 44\". Flurries and rain showers are likely Sunday through Monday, with Cypress getting mostly rain.",
-   "basis": "1auenyu"
+   "text": "Rain falls Thursday before the weather turns colder. Snow becomes more likely Saturday and Sunday, with Whistler and Cypress both showing a stronger chance of snow and rain by Monday. Cypress is forecast to get the most snow on Monday.",
+   "basis": "iv9j08"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system arriving Friday brings snow to western Wyoming and southwest Montana, with cold air settling in behind it. Grand Targhee has the largest total in the region at 27\". Jackson Hole's biggest day is Friday, at 8\". Another round of strong winds and very low wind chills is expected Saturday night into Sunday.",
-   "basis": "1r3og2q"
+   "text": "Winds ease Thursday, then a colder system brings snow Friday, with the best totals likely in the higher terrain of western Wyoming. Cold air follows Saturday night into Sunday, and wind chills may fall below zero at high elevations. Grand Targhee and Jackson Hole see the most snow, with Big Sky also getting a fresh burst Friday.",
+   "basis": "12n98dz"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Warm, wet weather arrives Thursday, with a rain-snow line between about 1,000 and 1,400 metres. Whitewater has the largest total at 19\". Revelstoke picks up more snow Sunday and Monday, peaking at 6\" on Monday.",
-   "basis": "xz5vk4"
+   "text": "Rain turns to snow as the weather cools late Thursday, with the snow level dropping close to valley bottoms overnight. Revelstoke sees periods of snow on Sunday and Monday, and Red Mountain has a small dose of snow Monday.",
+   "basis": "14tru10"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Showers arrive Thursday with strong winds, then the snow level drops overnight. Big White leads at 17\". Sun Peaks sees its biggest day Thursday, at 8\". Flurries are likely Sunday and Monday.",
-   "basis": "2gjo94"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A strong cold front crosses Friday, with a band of snow passing through the valleys during the evening commute. The NWS is calling for more, 14 to 28 inches at Alta and 15 to 30 inches at Snowbird, over Friday through Monday. Alta and Snowbird each have totals in the mid-teens.",
-   "basis": "ts55ez"
+   "text": "Showers Thursday give way to a mix of sun and cloud Friday. Snow chances return Saturday and continue through the next week, with the heaviest snow at Big White on Monday.",
+   "basis": "3z5t92"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers continue through early Thursday, with a dry break Thursday afternoon. A more widespread system arrives Friday and lasts through Saturday, with the heaviest snow Friday night and strong winds. Steamboat leads the region at 22\", and Monday is its biggest day, at 10\". Temperatures fall sharply over the weekend, with the coldest nights of the season likely.",
-   "basis": "1wud6oo"
+   "text": "Snow showers ease Thursday, then return Friday and Saturday with the heaviest snowfall Friday night. Steamboat looks to get the most snow of the Colorado resorts, with a decent moisture plume possible early next week. Expect the coldest nights of the season over the weekend, with below-zero lows in the valleys.",
+   "basis": "96l2bx"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A cold front sweeps through Friday, followed by a band of snow that may affect the evening commute along the Wasatch Front. Lake effect snow is possible Friday night through Saturday, and another system brings snow Sunday. Powder Mountain and Snowbird are the wettest of the Utah resorts, and Snowbird is in line for a higher forecast from the NWS over Friday through Monday.",
+   "basis": "1ncbrh2"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Marmot Basin is forecast for about 10\", 7\" of it Thursday. Sunshine Village and Lake Louise follow. Snowfall Warning at Marmot Basin from Thursday to Friday."
+   "text": "Snow begins Thursday with the most falling Thursday and Friday, then a drier mix of sun and cloud returns Sunday and Monday. Sunshine Village is the top resort, with the strongest winds Thursday.",
+   "basis": "1dkpl8s"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-10T05:37:32.116Z"
+   "issuedAt": "2026-12-10T06:35:01.516Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -90,16 +91,16 @@
    "issuedAt": "2026-12-10T05:34:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-10T04:22:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-10T05:30:00+00:00"
   },
   {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-10T04:22:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-10T06:16:02.806Z"
+   "issuedAt": "2026-12-10T06:35:05.457Z"
   }
  ],
  "api": {
