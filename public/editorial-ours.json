@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-10T19:40:00.129Z",
+ "generatedAt": "2026-12-10T20:35:19.946Z",
  "forecastGeneratedAt": "2026-12-10T06:07:56.698Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-10T19:39:56.728Z",
+ "blendGeneratedAt": "2026-12-10T20:35:17.012Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-10T08:40:45.085Z",
@@ -74,7 +74,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-10T17:35:00+00:00",
+    "issuedAt": "2026-12-10T20:00:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -94,12 +94,12 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-10T07:10:00.000Z",
+    "issuedAt": "2026-12-10T19:57:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
     "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-09T20:00:00.000Z",
+    "issuedAt": "2026-12-10T20:00:00.000Z",
     "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
    }
   ]
@@ -107,7 +107,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-10T19:39:56.728Z"
+   "issuedAt": "2026-12-10T20:35:17.012Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -119,7 +119,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-10T17:35:00+00:00"
+   "issuedAt": "2026-12-10T20:00:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
@@ -135,7 +135,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-10T19:40:00.129Z"
+   "issuedAt": "2026-12-10T20:35:19.946Z"
   }
  ],
  "api": {
