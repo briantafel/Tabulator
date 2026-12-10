@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-10T16:39:25.919Z",
+ "generatedAt": "2026-12-10T17:39:27.789Z",
  "forecastGeneratedAt": "2026-12-10T06:07:56.698Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-10T16:39:22.392Z",
+ "blendGeneratedAt": "2026-12-10T17:39:24.191Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-10T08:40:45.085Z",
@@ -69,7 +69,7 @@
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-10T10:50:00+00:00",
+    "issuedAt": "2026-12-10T17:05:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
@@ -79,12 +79,12 @@
    },
    {
     "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-10T11:39:00+00:00",
+    "issuedAt": "2026-12-10T17:31:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
     "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-10T12:01:00+00:00",
+    "issuedAt": "2026-12-10T17:30:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
@@ -107,7 +107,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-10T16:39:22.392Z"
+   "issuedAt": "2026-12-10T17:39:24.191Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -115,7 +115,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-10T10:50:00+00:00"
+   "issuedAt": "2026-12-10T17:05:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -123,11 +123,11 @@
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-10T11:39:00+00:00"
+   "issuedAt": "2026-12-10T17:31:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-10T12:01:00+00:00"
+   "issuedAt": "2026-12-10T17:30:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -135,7 +135,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-10T16:39:25.919Z"
+   "issuedAt": "2026-12-10T17:39:27.789Z"
   }
  ],
  "api": {
