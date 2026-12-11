@@ -1,25 +1,22 @@
 {
- "generatedAt": "2026-12-11T01:42:59.855Z",
+ "generatedAt": "2026-12-11T02:36:22.266Z",
  "forecastGeneratedAt": "2026-12-10T21:07:45.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T01:42:54.717Z",
+ "blendGeneratedAt": "2026-12-11T02:36:19.485Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-11T01:42:59.855Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-11",
   "to": "2026-12-15",
   "days": 5,
   "toLabel": "Tuesday Dec 15"
  },
- "overview": "A series of Pacific systems keeps the West busy: the Cascades get rain and mountain snow through the week, while cold fronts bring snow and wind to the Rockies and Wasatch between them. Early next week is warm and wet in the Northeast, with a brief dry spell in the Pacific Northwest on Tuesday.",
+ "overview": null,
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front has moved east, and snow levels have dropped behind it. Heavy snow is likely through Friday, with a convergence zone setting up over Snohomish County that could bring extra inches to Stevens Pass. Mt. Baker is the top resort at 50\" for the week, with its biggest day on Sunday at 19\". A Winter Storm Warning runs from Thursday to Friday night.",
-   "basis": "1qqdnb2"
+   "text": "Mt. Baker is forecast for about 50\". Stevens Pass and Crystal Mountain follow. The National Weather Service has heavy snow at Stevens Pass Friday. Winter Storm Warning at Mt. Baker from Thursday to Friday night."
   },
   {
    "key": "the Coast Mountains",
@@ -29,19 +26,17 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings moderate to heavy snow and strong winds to western Wyoming on Friday, with near white-out conditions possible over Teton and Togwotee Passes. Grand Targhee has 28\" for the week. Cold air follows, pushing wind chills below zero by Saturday and Sunday mornings. A Winter Weather Advisory runs from Friday through Saturday morning.",
-   "basis": "10hhnda"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Big White is forecast for about 21\". Sun Peaks and SilverStar follow."
+   "text": "Grand Targhee is forecast for about 28\". Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A cold front brings valley snow to northern Utah on Friday afternoon, with a lake-effect band forming off the Great Salt Lake Friday night that could bring heavy totals to Davis and Salt Lake counties. Alta and Snowbird each have 16\" for the week, with their biggest day on Saturday at 7\".",
-   "basis": "deaw6a"
+   "text": "Alta is forecast for about 17\", 9\" of it Saturday. Snowbird and Brighton follow."
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Big White is forecast for about 22\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Kootenays",
@@ -51,59 +46,32 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings snow squalls and gusty winds to northern and central Colorado's high passes on Friday evening. Temperatures drop sharply this weekend, with some areas seeing their coldest stretch of the season. Steamboat has 17\" for the week and Aspen Highlands 9\". Lingering snow showers continue through Saturday, with more Sunday and Monday.",
-   "basis": "1subew"
+   "text": "Steamboat is forecast for about 18\". Aspen Highlands and Vail follow."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Marmot Basin leads at 12\" for the week and Lake Louise has 10\". Friday brings flurries and wind chill near minus 8. A snowfall warning covers Thursday and Friday. Snow returns Saturday night and rain mixes in Monday.",
-   "basis": "10ayecl"
+   "text": "Marmot Basin is forecast for about 12\". Lake Louise and Sunshine Village follow. Snowfall Warning at Marmot Basin from Thursday to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Blue Mountain in Ontario has 7\" for the week, with its biggest day on Tuesday. Stowe and Jay Peak each report only about an inch. Early next week is unusually warm, with rain and gusty winds Monday and Tuesday before colder air brings a return of snow showers.",
-   "basis": "sm43iz"
+   "text": "Blue Mountain is forecast for about 8\", 7\" of it Tuesday. Tremblant and Stowe follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T01:42:54.717Z"
+   "issuedAt": "2026-12-11T02:36:19.485Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-10T21:16:04.060Z"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-10T23:02:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T00:10:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-11T00:13:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-11T00:44:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-10T23:29:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-10T23:54:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T01:42:59.855Z"
+   "issuedAt": "2026-12-11T02:36:22.266Z"
   }
  ],
  "api": {
