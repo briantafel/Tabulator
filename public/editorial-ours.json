@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-11T21:38:52.619Z",
+ "generatedAt": "2026-12-11T22:38:53.739Z",
  "forecastGeneratedAt": "2026-12-11T21:07:46.282Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T21:38:49.006Z",
+ "blendGeneratedAt": "2026-12-11T22:38:50.299Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-11T21:38:52.619Z",
+ "writtenAt": "2026-12-11T22:38:53.739Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-11",
@@ -13,53 +13,54 @@
   "days": 6,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A run of Pacific systems keeps the Northwest snowy this week, with a brief break Tuesday night before the next storm. Further east, a cold front and northwest flow bring snow to the Northern and Central Rockies and to the Wasatch, followed by the coldest air of the season.",
+ "overview": "A string of Pacific systems keeps the Cascades and the northern Rockies in snow this week, with a cold front and a brief dry spell in between. The Coast Mountains and the Canadian Rockies see rain and mixed precipitation more often than the interior ranges.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cool trough is wringing out snow over the Cascades, with heavy snow around Stevens Pass into Friday. Saturday is drier, then a warm front brings snow Saturday night into Sunday, with rain and snow Monday as an atmospheric river sets up. Stevens Pass has the top total, 36\", with 13\" on Sunday. The NWS is calling for more, 43 to 78 inches Friday through Wednesday night, and Stevens Pass is under a Winter Storm Warning Friday.",
-   "basis": "125cyaa"
+   "text": "A convergence zone has been feeding snow between Stevens and Snoqualmie passes, and it fades tonight. The next system arrives Saturday night and runs into Monday, with snow levels starting near 2,000 feet and rising Sunday, so the heaviest mountain snow falls overnight into Sunday. Stevens Pass is at 36\" for the week. The NWS calls for 43 to 78 inches Friday through Wednesday night, under a winter storm watch for Saturday night through Sunday night.",
+   "basis": "13510as"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain at the coastal resorts through Tuesday, with snow levels that stay high. Whistler gets the most snow in the group, 29\" with 16\" on Monday, while Cypress Mountain sees mostly rain. Chances of mixed rain and snow continue through Wednesday.",
-   "basis": "7zaur9"
+   "text": "Warm, wet air brings mostly rain to the Coast Mountains through Monday, with snow only at higher elevations. Cypress Mountain is mostly rain, with showers likely Tuesday. Whistler sees a better chance of snow Monday night into Wednesday, when temperatures drop enough for flurries and mixed showers.",
+   "basis": "hdafxu"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow from a Pacific trough favors the western ranges through Saturday morning, and the Tetons are the most snow-prone. Much colder air follows, with wind chills well below zero Sunday morning. Grand Targhee leads with 31\", and Winter Weather Advisories cover Friday into Saturday. Snow returns to western Wyoming Sunday, and Montana sees snow Sunday night into Monday.",
-   "basis": "kxrg69"
+   "text": "A cold front brings snow to western Wyoming through Saturday morning, with wind gusts up to 60 mph above 9,000 feet. Grand Targhee and Jackson Hole see light snow showers Sunday and Monday, and wind chills drop well below zero Sunday morning. Next, a weak storm on Sunday night brings snow to southwest Montana and the Continental Divide, with strong gusts along the Rocky Mountain Front overnight Saturday into Sunday.",
+   "basis": "1xsu7c6"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 26\". Vail and Arapahoe Basin follow."
+   "text": "Strong winds hit the highest peaks this afternoon, and snow turns widespread across the northern and central mountains after 6 p.m. The heaviest snow and worst travel fall from early evening to around midnight, with Rabbit Ears and Vail passes the trouble spots. Moisture is limited, so only a few inches fall by Saturday afternoon. Temperatures drop 10 to 20 degrees this weekend, and snow showers return to Steamboat and Vail Monday.",
+   "basis": "1cfj77h"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "The coldest air of the season arrives Saturday and Sunday, with highs near or below freezing. Lake-effect snow is likely Friday night into Saturday, most likely south and southeast of the Great Salt Lake, though the exact band placement is uncertain. Powder Mountain leads with 20\", and Alta and Snowbird are close behind.",
-   "basis": "emns6p"
+   "text": "A cold front brings the season's coldest air to Utah this weekend, with highs near or below freezing. Lake-effect snow is likely from late Friday through Saturday, with its band placement uncertain but most likely south and southeast of the Great Salt Lake. A weak system brings light snow Sunday into Monday, then drier weather. Powder Mountain is leading the snow totals, with 20\" for the week.",
+   "basis": "b8z2t7"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly light flurries, with a little more snow Sunday and Monday. Big White leads with 17\" over the week, with 5\" on Monday.",
-   "basis": "sdhj89"
+   "text": "Snow is light here, with most of the week's precipitation falling as flurries and mixed showers. Big White sees a chance of rain showers mixed with flurries Sunday, then mostly flurries through Tuesday. Sun Peaks sees a mix of sun and cloud with a small chance of flurries.",
+   "basis": "1wgubwc"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes in periods, mostly flurries, with a stronger burst Monday and Tuesday. Whitewater gets 12\", peaking at 5\" on Tuesday, and Revelstoke sees snow Saturday night through Monday night.",
-   "basis": "8var2b"
+   "text": "Most of the snow is light flurries, with a stronger push Sunday and Monday at Revelstoke, where periods of snow fall. Whitewater and Fernie see the best chance for accumulation on Tuesday, with Fernie getting the most, with stronger flurries expected. Temperatures are cold enough for snow at most elevations through the week.",
+   "basis": "1el1zp8"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Flurries and cold air dominate, with a bit more snow Saturday night and Tuesday. Marmot Basin gets 11\" total, and Lake Louise sees light flurries. Wind chills are below minus 10 Friday night.",
+   "text": "Marmot Basin and Lake Louise see periods of snow and wind chills near minus 10 on Friday, and Marmot picks up snow again Tuesday. Expect light flurries Monday and Sunday, with a mix of sun and cloud Wednesday. Sunshine Village sees light snow Tuesday.",
    "basis": "185u256"
   }
  ],
@@ -67,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T21:38:49.006Z"
+   "issuedAt": "2026-12-11T22:38:50.299Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -75,7 +76,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T17:52:00+00:00"
+   "issuedAt": "2026-12-11T21:47:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -103,12 +104,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T21:38:52.619Z"
+   "issuedAt": "2026-12-11T22:38:53.739Z"
   }
  ],
  "api": {
   "day": "2026-12-11",
-  "calls": 7
+  "calls": 9
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
