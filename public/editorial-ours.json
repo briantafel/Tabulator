@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-11T04:35:13.864Z",
+ "generatedAt": "2026-12-11T05:37:32.421Z",
  "forecastGeneratedAt": "2026-12-10T21:07:45.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T04:35:10.267Z",
+ "blendGeneratedAt": "2026-12-11T05:37:28.713Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-11T04:35:13.864Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brought heavy snow Friday, with a convergence zone that may linger over Stevens Pass into the evening. Cooler weather follows through the weekend. Crystal Mountain's biggest day is Sunday. Stevens Pass is under a Winter Storm Warning from Thursday to Friday night. Mt. Baker leads with 50 inches over the week, with its best day Sunday, when snow arrives ahead of warm, breezy air that brings rain and snow back Monday.",
-   "basis": "1gulovw"
+   "text": "Mt. Baker is forecast for about 49\". Stevens Pass and Crystal Mountain follow. The National Weather Service has heavy snow at Stevens Pass Friday. Winter Storm Warning at Mt. Baker from Thursday to Friday night."
   },
   {
    "key": "the Coast Mountains",
@@ -30,8 +29,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Strong wind comes with a Friday cold front across western Wyoming, with blowing snow and near white-out conditions over Teton and Togwotee Passes Friday morning. Snow showers continue through the weekend, with wind chills below zero Saturday and Sunday mornings. Grand Targhee has a Winter Weather Advisory from Friday to Saturday.",
-   "basis": "7avlz7"
+   "text": "Grand Targhee is forecast for about 29\". Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
   },
   {
    "key": "the Wasatch",
@@ -42,8 +40,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow falls at higher elevations behind a cold front, with the snow level near valley bottoms Friday. Big White's snow is spread across most of the week, peaking Tuesday, and Sun Peaks gains more on Monday and Tuesday.",
-   "basis": "1qxj1s3"
+   "text": "Big White is forecast for about 22\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Kootenays",
@@ -60,14 +57,12 @@
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Marmot Basin and Lake Louise see flurries and wind chills near minus 7 to minus 8 Friday, then periods of snow Saturday night. Marmot gets its heaviest snow Friday and rain or snow Monday.",
-   "basis": "hzhsjh"
+   "text": "Marmot Basin is forecast for about 12\". Lake Louise and Sunshine Village follow. Snowfall Warning at Marmot Basin from Thursday to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mostly dry weather continues through Friday, with scattered showers Friday night into Saturday morning. Early next week turns unusually warm and windy, with rain and possibly record heat Monday. Blue Mountain's snow comes Tuesday as colder air arrives behind the storm, with lake-effect snow showers possible midweek.",
-   "basis": "av4k4m"
+   "text": "Blue Mountain is forecast for about 6\", all of it Monday. Stowe and Jay Peak follow. Environment Canada has rain mixed in at Blue Mountain Monday and Monday night."
   }
  ],
  "ahead": {
@@ -80,17 +75,17 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-11T00:10:00+00:00",
+    "issuedAt": "2026-12-11T04:48:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
     "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-11T03:36:00+00:00",
+    "issuedAt": "2026-12-11T05:29:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
     "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-11T00:44:00+00:00",
+    "issuedAt": "2026-12-11T05:04:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
@@ -105,7 +100,7 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-10T19:57:00.000Z",
+    "issuedAt": "2026-12-11T05:24:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -118,7 +113,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T04:35:10.267Z"
+   "issuedAt": "2026-12-11T05:37:28.713Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -130,15 +125,15 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T00:10:00+00:00"
+   "issuedAt": "2026-12-11T04:48:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-11T03:36:00+00:00"
+   "issuedAt": "2026-12-11T05:29:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-11T00:44:00+00:00"
+   "issuedAt": "2026-12-11T05:04:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -150,7 +145,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T04:35:13.864Z"
+   "issuedAt": "2026-12-11T05:37:32.421Z"
   }
  ],
  "api": {
