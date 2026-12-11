@@ -1,72 +1,135 @@
 {
- "generatedAt": "2026-12-11T07:36:20.188Z",
+ "generatedAt": "2026-12-11T08:35:49.379Z",
  "forecastGeneratedAt": "2026-12-11T06:07:42.224Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T07:36:16.782Z",
+ "blendGeneratedAt": "2026-12-11T08:35:45.796Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-11T08:35:49.379Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-11",
   "to": "2026-12-15",
   "days": 5,
   "toLabel": "Tuesday Dec 15"
  },
- "overview": null,
+ "overview": "A cold front brings snow to the Cascades and northern Rockies through Friday, then a second, wetter system follows Sunday into Monday. Snow levels climb with that second system and turn valley snow to rain.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 47\". Stevens Pass and Mt. Bachelor follow. The National Weather Service has heavy snow at Stevens Pass Friday. Winter Storm Warning at Mt. Baker from Thursday to Friday night."
+   "text": "A cold front pushed snow into the Cascades on Thursday night, and a convergence zone is expected to drop heavy snow over Stevens Pass Friday before it weakens toward Snoqualmie. Stevens Pass leads with 29 inches over the window, with Sunday the big day at 12 inches. The NWS is calling for more, 28 to 52 inches Friday through Tuesday. A Winter Storm Warning runs Thursday to Friday night. Snow returns Sunday and turns to rain and snow Monday as a warm front moves in.",
+   "basis": "ac7ull"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 21\", 13\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
+   "text": "Environment Canada is calling for periods of snow Saturday night and again Monday, with the heavier wet snow arriving Monday. Whistler leads the region with 21 inches, and Monday's 13 inches is its biggest day. Cypress Mountain is mostly rain, with 12 inches of snow over the window.",
+   "basis": "1ilhvqj"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 15\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Jackson Hole: 8 to 17 inches Friday through Tuesday. Winter Weather Advisory at Whitefish from Thursday night to Saturday."
+   "text": "A strong cold front brings moderate to heavy snow to the passes Friday, with wind gusts up to 40 mph. Snow tapers Saturday, then widespread snow returns Sunday as a warm front lifts moisture over the cold air. Whitefish leads with 15 inches, Jackson Hole has a Winter Weather Advisory through Saturday, and the NWS is calling for more at Jackson Hole, 8 to 17 inches Friday through Tuesday.",
+   "basis": "190r2t0"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 12\", 6\" of it Monday. Fernie and Kicking Horse follow."
+   "text": "Snow comes and goes behind the same cold front, with a chance of flurries Friday. Heavier periods of snow return Sunday and Monday. Revelstoke leads the region with 12 inches, and Monday is its biggest day at 6 inches.",
+   "basis": "oix3mq"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 12\", 8\" of it Sunday. SilverStar and Sun Peaks follow. Environment Canada has rain mixed in at Big White Sunday."
+   "text": "Flurries and a chance of rain showers keep snowfall light through the weekend. Big White leads with 12 inches, and Sunday is its biggest day at 8 inches. Snow showers continue through Monday.",
+   "basis": "om6cic"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Park City is forecast for about 9\". Snowbird and Alta follow. The NWS is calling for more at Snowbird: 8 to 18 inches Friday through Sunday night."
+   "text": "A strong cold front brings the coldest air of the season to Utah Friday. Lake-effect snow is possible Friday night and Saturday near the Great Salt Lake, and it may spread across northern Utah's higher terrain Saturday. Park City leads with 9 inches, with Saturday its biggest day at 4 inches. The NWS is calling for more at Snowbird, 8 to 18 inches Friday through Sunday night. Another storm may bring snow late Sunday north of I-80.",
+   "basis": "1im9ap3"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 9\". Aspen Highlands and Vail follow. The NWS is calling for more at Steamboat: 7 to 20 inches Friday through Monday night."
+   "text": "A cold front brings gusty winds Friday, with snow showers and possible squalls Friday evening. Temperatures drop 10 to 15 degrees over the weekend, with the coldest mornings of the season Sunday. Steamboat leads with 9 inches, and the NWS is calling for more, 7 to 20 inches Friday through Monday night. Aspen Highlands has 6 inches, and Vail 5 inches.",
+   "basis": "q75icy"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a second Pacific trough brings another period of rain and high-elevation snow to the Northwest around Wednesday Dec 16 and beyond. Confidence is lower after that date.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-11T02:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-11T04:48:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-11T05:04:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-11T05:42:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-11T05:24:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-10T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T07:36:16.782Z"
+   "issuedAt": "2026-12-11T08:35:45.796Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-11T06:15:39.167Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-11T02:53:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-11T08:03:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-11T04:48:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-11T05:04:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-11T05:42:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T07:36:20.188Z"
+   "issuedAt": "2026-12-11T08:35:49.379Z"
   }
  ],
  "api": {
   "day": "2026-12-11",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
