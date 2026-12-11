@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-11T00:37:39.078Z",
+ "generatedAt": "2026-12-11T01:42:59.855Z",
  "forecastGeneratedAt": "2026-12-10T21:07:45.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T00:37:35.151Z",
+ "blendGeneratedAt": "2026-12-11T01:42:54.717Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-11T00:37:39.078Z",
+ "writtenAt": "2026-12-11T01:42:59.855Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-11",
@@ -13,68 +13,65 @@
   "days": 5,
   "toLabel": "Tuesday Dec 15"
  },
- "overview": "A run of Pacific systems moves in from Friday through the weekend and again Monday into Tuesday. Western Washington and the northern Rockies take the brunt, with cold air following each front. The Northeast turns warm and wet early next week.",
+ "overview": "A series of Pacific systems keeps the West busy: the Cascades get rain and mountain snow through the week, while cold fronts bring snow and wind to the Rockies and Wasatch between them. Early next week is warm and wet in the Northeast, with a brief dry spell in the Pacific Northwest on Tuesday.",
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Warm, wet systems are the story here, with snow levels rising and falling with each front. The best snow comes Monday, when Whistler's forecast turns to flurries and showers. Cypress Mountain takes the biggest day, 28 inches on Monday, though its forecast is mostly rain.",
-   "basis": "qghdui"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings heavy mountain snow Friday, with a convergence zone that drifts south over Stevens Pass. Stevens Pass takes the lead with 39 inches on the week. The NWS is calling for more, 21 to 32 inches Saturday night through Monday. Winter Storm Warnings run through Friday night.",
-   "basis": "10r6nzn"
+   "text": "A cold front has moved east, and snow levels have dropped behind it. Heavy snow is likely through Friday, with a convergence zone setting up over Snohomish County that could bring extra inches to Stevens Pass. Mt. Baker is the top resort at 50\" for the week, with its biggest day on Sunday at 19\". A Winter Storm Warning runs from Thursday to Friday night.",
+   "basis": "1qqdnb2"
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 38\". Whistler follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings snow showers and strong winds Friday, with blowing snow over the passes. Wind chills drop below zero Saturday and Sunday mornings. Grand Targhee leads with 28 inches for the week, and Teton and Togwotee passes see the worst travel. A Winter Weather Advisory runs Friday through Saturday.",
-   "basis": "1uc44nh"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow builds from Sunday into Monday as a warm front lifts in, with a cold front following. Revelstoke leads with 21 inches on the week, its best day Monday at 8 inches. Fernie's biggest day comes Tuesday at 9 inches.",
-   "basis": "1ktfrem"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A strong winter system arrives Friday and Saturday, with a lake-effect band off the Great Salt Lake that shifts south overnight. Alta and Snowbird lead with 16 inches each, Saturday their biggest day at 7 inches. Another storm is expected Sunday, though moisture quality is uncertain.",
-   "basis": "1ox40db"
+   "text": "A cold front brings moderate to heavy snow and strong winds to western Wyoming on Friday, with near white-out conditions possible over Teton and Togwotee Passes. Grand Targhee has 28\" for the week. Cold air follows, pushing wind chills below zero by Saturday and Sunday mornings. A Winter Weather Advisory runs from Friday through Saturday morning.",
+   "basis": "10hhnda"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly showers and flurries, with the snow level near valley bottom Friday. Big White leads with 19 inches for the week, its best day Sunday at 5 inches. Sun Peaks picks up most of its snow Tuesday.",
-   "basis": "vqdx74"
+   "text": "Big White is forecast for about 21\". Sun Peaks and SilverStar follow."
   },
   {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snowfall warnings are in effect Thursday and Friday. Marmot Basin leads with 16 inches, its biggest day Tuesday at 7 inches, when a mix of snow and rain returns Monday. Lake Louise takes its biggest day Friday at 6 inches.",
-   "basis": "1822r0h"
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A cold front brings valley snow to northern Utah on Friday afternoon, with a lake-effect band forming off the Great Salt Lake Friday night that could bring heavy totals to Davis and Salt Lake counties. Alta and Snowbird each have 16\" for the week, with their biggest day on Saturday at 7\".",
+   "basis": "deaw6a"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke is forecast for about 18\". Whitewater and Fernie follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings snow squalls and gusty winds Friday evening, mainly over the northern and central passes. Steamboat leads with 16 inches for the week, its best day Monday at 5 inches. Temperatures fall 10 to 15 degrees this weekend, with the coldest stretch of the season possible.",
-   "basis": "1haobwq"
+   "text": "A cold front brings snow squalls and gusty winds to northern and central Colorado's high passes on Friday evening. Temperatures drop sharply this weekend, with some areas seeing their coldest stretch of the season. Steamboat has 17\" for the week and Aspen Highlands 9\". Lingering snow showers continue through Saturday, with more Sunday and Monday.",
+   "basis": "1subew"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Marmot Basin leads at 12\" for the week and Lake Louise has 10\". Friday brings flurries and wind chill near minus 8. A snowfall warning covers Thursday and Friday. Snow returns Saturday night and rain mixes in Monday.",
+   "basis": "10ayecl"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Mostly dry until a light shower chance late Friday into Saturday, with limited moisture. Early next week turns unusually warm and windy, with rain. Blue Mountain's best day is Tuesday at 6 inches, when a shift in the storm track decides how much falls as snow.",
-   "basis": "omoxq3"
+   "text": "Blue Mountain in Ontario has 7\" for the week, with its biggest day on Tuesday. Stowe and Jay Peak each report only about an inch. Early next week is unusually warm, with rain and gusty winds Monday and Tuesday before colder air brings a return of snow showers.",
+   "basis": "sm43iz"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T00:37:35.151Z"
+   "issuedAt": "2026-12-11T01:42:54.717Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -94,7 +91,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-10T20:48:00+00:00"
+   "issuedAt": "2026-12-11T00:44:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -106,12 +103,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T00:37:39.078Z"
+   "issuedAt": "2026-12-11T01:42:59.855Z"
   }
  ],
  "api": {
   "day": "2026-12-11",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
