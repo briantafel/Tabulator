@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-11T18:19:23.576Z",
+ "generatedAt": "2026-12-11T19:39:51.701Z",
  "forecastGeneratedAt": "2026-12-11T06:07:42.224Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-11T18:19:20.129Z",
+ "blendGeneratedAt": "2026-12-11T19:39:48.211Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-11T08:35:49.379Z",
@@ -68,7 +68,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-11T17:34:00+00:00",
+    "issuedAt": "2026-12-11T18:25:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -78,12 +78,12 @@
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-11T18:03:00+00:00",
+    "issuedAt": "2026-12-11T19:11:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-11T05:24:00.000Z",
+    "issuedAt": "2026-12-11T18:50:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -96,7 +96,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-11T18:19:20.129Z"
+   "issuedAt": "2026-12-11T19:39:48.211Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -112,7 +112,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T17:34:00+00:00"
+   "issuedAt": "2026-12-11T18:25:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -120,11 +120,11 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-11T18:03:00+00:00"
+   "issuedAt": "2026-12-11T19:11:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-11T18:19:23.576Z"
+   "issuedAt": "2026-12-11T19:39:51.701Z"
   }
  ],
  "api": {
