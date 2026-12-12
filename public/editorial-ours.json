@@ -1,25 +1,22 @@
 {
- "generatedAt": "2026-12-12T01:40:19.298Z",
+ "generatedAt": "2026-12-12T02:39:33.715Z",
  "forecastGeneratedAt": "2026-12-11T21:07:46.282Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T01:40:15.571Z",
+ "blendGeneratedAt": "2026-12-12T02:39:29.865Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-12T01:40:19.298Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-12",
   "to": "2026-12-16",
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A run of Pacific systems keeps the Northwest and northern Rockies in snow through the week, with the Cascades favored Sunday into Monday and again Tuesday. The Wasatch and central Rockies get cold, drier air between rounds of snow.",
+ "overview": null,
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A convergence zone is fading, then a warm front brings heavy snow to the Cascades from Sunday into Monday, with snow levels rising above pass level Sunday afternoon. A cold front brings more rain and mountain snow Monday night into Tuesday. Stevens Pass leads with 31\" for the week, and its 14\" peak comes Sunday. The NWS is calling for more, 40 to 71 inches Saturday night through Wednesday night.",
-   "basis": "1bshceo"
+   "text": "Stevens Pass is forecast for about 28\", 14\" of it Sunday. Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Stevens Pass Saturday night and Sunday. The NWS is calling for more at Stevens Pass: 40 to 71 inches Saturday night through Wednesday night. Winter Storm Watch at Stevens Pass from Saturday night to Sunday night."
   },
   {
    "key": "the Coast Mountains",
@@ -29,20 +26,17 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings wind and light snow to western Wyoming through Saturday, then a trough drops in and snow returns Sunday night into Monday. Grand Targhee leads at 25\" for the week. Expect a dusting in some spots, and gusts over 50 mph on the high peaks Saturday.",
-   "basis": "1qjnezn"
+   "text": "Grand Targhee is forecast for about 26\". Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A cold front brings the coldest air of the season to Utah this weekend, with highs near or below freezing. Lake effect snow sets up south and southeast of the Great Salt Lake Saturday, and placement is uncertain. Snowbird and Alta each get about 16\" for the week, with their 7\" peak on Saturday.",
-   "basis": "126nfxg"
+   "text": "Alta is forecast for about 14\". Snowbird and Powder Mountain follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings strong winds and a band of snow to the northern and central Colorado mountains Friday evening into Saturday morning. Totals are only a few inches, and temperatures drop 10 to 20 degrees this weekend. Steamboat leads at 19\" for the week, with its 7\" peak on Tuesday.",
-   "basis": "1wc6hdk"
+   "text": "Steamboat is forecast for about 18\". Vail and Arapahoe Basin follow."
   },
   {
    "key": "the Kootenays",
@@ -59,39 +53,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T01:40:15.571Z"
+   "issuedAt": "2026-12-12T02:39:29.865Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-11T21:16:12.314Z"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T21:47:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-11T23:33:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-11T23:56:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-11T17:58:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-11T23:47:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-11T23:57:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T01:40:19.298Z"
+   "issuedAt": "2026-12-12T02:39:33.715Z"
   }
  ],
  "api": {
