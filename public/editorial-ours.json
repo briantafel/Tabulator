@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-12T21:36:42.983Z",
+ "generatedAt": "2026-12-12T23:36:16.869Z",
  "forecastGeneratedAt": "2026-12-12T21:07:40.941Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T21:36:39.019Z",
+ "blendGeneratedAt": "2026-12-12T23:36:14.044Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-12T21:36:42.983Z",
+ "writtenAt": "2026-12-12T23:36:16.869Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
@@ -13,66 +13,67 @@
   "days": 6,
   "toLabel": "Thursday Dec 17"
  },
- "overview": "A series of Pacific systems runs through the week. Snow and rain reach the Coast Mountains and Cascades Sunday through Monday, another round follows Monday night into Tuesday, and more systems follow through Thursday.",
+ "overview": "A run of systems crosses the West this week. Pacific storms bring rain to the coastal and Cascade lowlands and snow to the high mountains, while cold, unstable northwest flow keeps the Rockies snowing through midweek.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Monday is the big day here. Whistler's 13 inches arrive as a cold front pushes south down the B.C. coast, though snow turns to rain at lower levels. Cypress Mountain sees mostly rain through Monday and Tuesday, then about 11 inches Thursday as another system moves in. Whistler is the better pick for the week.",
-   "basis": "dize48"
+   "text": "Monday is the big day here. Whistler gets a mix of snow and rain that adds up to 14 inches, and the Environment Canada forecast shows Sunday night snow before rain takes over Monday. Cypress Mountain is wetter, with rain for most of the weekend and again Monday, then more showers Tuesday.",
+   "basis": "11avpbs"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Stevens Pass is forecast for about 32\". Mt. Baker and Mt. Bachelor follow. The NWS is calling for more at Stevens Pass: 36 to 58 inches Saturday night through Thursday night. Winter Weather Advisory at Stevens Pass from Saturday night to Sunday night."
+   "text": "A frontal system brings snow to the west slopes of the Cascades Saturday night and Sunday, with snow levels climbing above the passes Sunday night. Stevens Pass is the top pick, with 32 inches in total and 13 on Sunday, and a Winter Weather Advisory runs from Saturday night to Sunday night. The NWS is calling for more, 36 to 58 inches Saturday night through Thursday night. Mt. Baker sees light snow through the period, and a shift to rain is expected Monday.",
+   "basis": "7uo1fz"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Strong west winds hit the Absaroka Mountains and Cody Foothills through Sunday afternoon, with gusts to 65 mph. A system brings snow Sunday night into Monday, and another arrives Tuesday with gusty winds. Grand Targhee leads at 28 inches and gets its biggest day Tuesday, when it sees about 10 inches with winds to 36 mph. Jackson Hole and Big Sky are next.",
-   "basis": "3gbf53"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow falls Sunday, quiets through midweek, then returns Thursday. Whitewater is the strongest of the group with 14 inches, most of it Sunday. Revelstoke gets steadier snow Monday night into Tuesday. Temperatures run cold, with wind chills near minus 6 on Sunday morning.",
-   "basis": "1b4gwta"
+   "text": "A cold, unstable northwest flow keeps snow showers going over the western and central Wyoming ranges, and strong winds are likely in the Absaroka Mountains through Sunday afternoon. Another system brings more snow Sunday into Monday, and a third moves through Tuesday with light to moderate snow and strong west winds. Grand Targhee leads at 28 inches, with 11 of them on Tuesday, and Jackson Hole has 18.",
+   "basis": "mauhpg"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Lake effect snow is tapering off after a cold front brings the coldest air of the season. The next weak wave brings a dusting to light snow Sunday night into Monday, with another light round Tuesday. Accumulations are modest. Alta leads at 13 inches, and Snowbird and Powder Mountain are close behind. Temperatures stay near or below freezing.",
-   "basis": "1gx0ohw"
+   "text": "The coldest air of the season has settled over Utah, with lake effect snow along the south and east shores of the Great Salt Lake tapering off tonight. Another weak wave brings light snow late Sunday into Monday, with a further chance Tuesday. Alta leads at 13 inches, with the most, 5 inches, on Saturday.",
+   "basis": "ez852p"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow comes in waves here, with the first round ending Sunday morning and more periods of snow Tuesday and again Thursday. Whitewater leads at 14 inches, and 6 of them fall on Sunday. Revelstoke gets steadier light snow Monday night.",
+   "basis": "p4qfb4"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Cold, dry air gives way to light snow showers along the northern Divide. A system Sunday night into Monday brings more snow to the northern ranges, and a quick clipper follows Wednesday. Monday through Tuesday brings gusty winds of 35 to 45 mph on exposed peaks. Steamboat leads at 17 inches, and the NWS calls for 15 to 26 inches Saturday through Tuesday night.",
-   "basis": "2f93q5"
+   "text": "Cold, dry northwest flow keeps the Colorado high country chilly this weekend, with lingering snow showers along the Northern Divide. A system brings light mountain snow to the northern ranges Sunday night and Monday, and another clipper follows Wednesday. Steamboat leads at 18 inches, with 8 of them on Tuesday, and expect wind chills well below zero Sunday night at Arapahoe Basin.",
+   "basis": "1k9t0gc"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow on Sunday and again Monday comes from the same systems moving across B.C. Big White leads at 11 inches. Sun Peaks and SilverStar get less. Monday night turns to rain showers or flurries at Big White and Sun Peaks, and Tuesday clears.",
-   "basis": "1awjh1o"
+   "text": "Snow falls at Big White from Sunday into Monday, and Sun Peaks gets flurries Sunday before rain arrives Monday night. Big White leads at 11 inches, with 5 on Sunday, and it clears Tuesday.",
+   "basis": "1r862nm"
   }
  ],
  "ahead": {
-  "text": "The Climate Prediction Center sees a potential atmospheric river around Dec 21 to 22 with moderate risks of heavy precipitation for the Pacific Northwest. Its outlook also leans above normal temperatures for the central and western U.S. through Dec 18 to 22.",
+  "text": "The Climate Prediction Center sees a possible atmospheric river around the Pacific Northwest in the day 9 to 10 window, roughly Friday Dec 18 to Saturday Dec 19, with moderate risk of heavy precipitation.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T18:17:00+00:00",
+    "issuedAt": "2026-12-12T23:26:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
     "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-12T17:19:00+00:00",
+    "issuedAt": "2026-12-12T23:08:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T19:45:00+00:00",
+    "issuedAt": "2026-12-12T23:03:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -87,7 +88,7 @@
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-12T17:21:00+00:00",
+    "issuedAt": "2026-12-12T23:26:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
@@ -110,7 +111,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T21:36:39.019Z"
+   "issuedAt": "2026-12-12T23:36:14.044Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -118,15 +119,15 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-12T18:17:00+00:00"
+   "issuedAt": "2026-12-12T23:26:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-12T17:19:00+00:00"
+   "issuedAt": "2026-12-12T23:08:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-12T19:45:00+00:00"
+   "issuedAt": "2026-12-12T23:03:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
@@ -138,7 +139,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-12T17:21:00+00:00"
+   "issuedAt": "2026-12-12T23:26:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
@@ -146,12 +147,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T21:36:42.983Z"
+   "issuedAt": "2026-12-12T23:36:16.869Z"
   }
  ],
  "api": {
   "day": "2026-12-12",
-  "calls": 7
+  "calls": 8
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
