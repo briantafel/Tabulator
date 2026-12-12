@@ -1,0 +1,75 @@
+name: Verify overlap check (read-only)
+
+# Added 2026-12-12. Proves the Verify fix (commit 73fa020) did not move any score: compares the last good build
+# (verify/2026-11-30/, run 46387608728) with the rebuild (verify/2026-12-12/, run 48912060844) over the dates both
+# cover, and explains why pairs_with_truth rose. Reads two folders in the private bucket, writes nothing back.
+# Manual only; deliberately not triggered by push. Output is counts and ids only (public-safe).
+on:
+  workflow_dispatch:
+    inputs:
+      old_day:
+        description: "old verify/ folder"
+        type: string
+        default: "2026-11-30"
+      new_day:
+        description: "new verify/ folder"
+        type: string
+        default: "2026-12-12"
+      through:
+        description: "compare rows up to this date"
+        type: string
+        default: "2026-11-30"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-overlap-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      OLD_DAY: ${{ inputs.old_day }}
+      NEW_DAY: ${{ inputs.new_day }}
+      THROUGH: ${{ inputs.through }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install DuckDB
+        shell: bash
+        run: pip install duckdb==2.0.0 "numpy>=2,<3"
+
+      - name: Download the two builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          sudo mkdir -p /mnt/ovl && sudo chown "$USER" /mnt/ovl
+          for D in "$OLD_DAY" "$NEW_DAY"; do
+            mkdir -p "/mnt/ovl/$D"
+            for F in wpairs.parquet pairs.parquet; do
+              aws s3 cp "s3://$R2_BUCKET/verify/$D/$F" "/mnt/ovl/$D/$F" --endpoint-url "$ENDPOINT" --only-show-errors
+            done
+          done
+          ls -lh /mnt/ovl/*/
+
+      - name: Compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I scripts/diag/verify_overlap_check.py "/mnt/ovl/$OLD_DAY" "/mnt/ovl/$NEW_DAY" \
+            --through "$THROUGH" --tmp /mnt/ovl/tmp --mem 12GB 2>&1 | tee overlap.txt
