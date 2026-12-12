@@ -178,6 +178,14 @@ def wpairs(con, old, new, through):
         samp = con.execute(f"""SELECT {', '.join(keys)}, o_fc, n_fc, o_nm_max, n_nm_max FROM wj
             WHERE o_cnt IS NOT NULL AND n_cnt IS NOT NULL AND (({diff_fc}) OR ({diff_nm})) ORDER BY abs(coalesce(o_fc, 0) - coalesce(n_fc, 0)) DESC LIMIT 25""").fetchall()
         table(keys + ["old fc", "new fc", "old n_members", "new n_members"], samp)
+        say("Matched rows that differ, by source_label and window end (what do they have in common?):")
+        table(["source_label", "we", "rows", "distinct windows (resort, issue, ws, we)", "max |diff|", "mean |diff|", "max |rel diff|"], con.execute(f"""
+            SELECT source_label, substr(we, 1, 10), count(*), count(DISTINCT (resort_id, issue_key, ws, we)),
+                   round(max(abs(o_fc - n_fc)), 4), round(avg(abs(o_fc - n_fc)), 4), round(max(abs(o_fc - n_fc) / nullif(greatest(abs(o_fc), abs(n_fc)), 0)), 4)
+            FROM wj WHERE o_cnt IS NOT NULL AND n_cnt IS NOT NULL AND ({diff_fc}) GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 20""").fetchall())
+        say("Matched rows that differ, by issue_key (top 15):")
+        table(["issue_key", "rows"], con.execute(f"""SELECT issue_key, count(*) FROM wj WHERE o_cnt IS NOT NULL AND n_cnt IS NOT NULL
+            AND ({diff_fc}) GROUP BY 1 ORDER BY 2 DESC LIMIT 15""").fetchall())
     return {"only_old": only_old, "old_keys": n_o[0], "nm_diff": nm_diff, "fc_diff": fc_diff, "only_new": only_new, "matched": matched}
 
 
@@ -270,6 +278,20 @@ def pairs(con, old, new, through):
         SELECT resort_id, CASE WHEN resort_id IN {old_resorts} THEN 'yes' ELSE 'NEW' END,
                coalesce(sum(o_obs_n), 0)::BIGINT, coalesce(sum(n_obs_n), 0)::BIGINT, (coalesce(sum(n_obs_n), 0) - coalesce(sum(o_obs_n), 0))::BIGINT
         FROM pj GROUP BY 1, 2 ORDER BY 5 DESC LIMIT 25""").fetchall())
+    say("Last 21 overlap days, rows with truth old vs new (where the late truth landed):")
+    table(["local_date", "old", "new", "change", "obs changed (both had truth)", "fc differs"], con.execute(f"""
+        SELECT local_date, coalesce(sum(o_obs_n), 0)::BIGINT, coalesce(sum(n_obs_n), 0)::BIGINT, (coalesce(sum(n_obs_n), 0) - coalesce(sum(o_obs_n), 0))::BIGINT,
+               count(*) FILTER (WHERE {both} AND o_obs_n > 0 AND n_obs_n > 0 AND abs(o_obs - n_obs) >= {TOL}),
+               count(*) FILTER (WHERE {both} AND ((o_fc_n > 0) <> (n_fc_n > 0) OR abs(o_fc - n_fc) >= {TOL}))
+        FROM pj WHERE local_date > DATE '{through}' - 21 GROUP BY 1 ORDER BY 1""").fetchall())
+    say("Truth gained or changed on matched keys, dates BEFORE the last 21 days (should be small if only the tail was late):")
+    table(["measure", "keys"], con.execute(f"""SELECT 'truth gained' , count(*) FILTER (WHERE {both} AND o_obs_n = 0 AND n_obs_n > 0)
+        FROM pj WHERE local_date <= DATE '{through}' - 21
+        UNION ALL SELECT 'obs changed', count(*) FILTER (WHERE {both} AND o_obs_n > 0 AND n_obs_n > 0 AND abs(o_obs - n_obs) >= {TOL}) FROM pj WHERE local_date <= DATE '{through}' - 21""").fetchall())
+    say("Pairs fc_amount differences by source_label and day:")
+    table(["source_label", "local_date", "keys", "max |diff|"], con.execute(f"""
+        SELECT source_label, local_date, count(*), round(max(abs(o_fc - n_fc)), 4) FROM pj
+        WHERE {both} AND ((o_fc_n > 0) <> (n_fc_n > 0) OR abs(o_fc - n_fc) >= {TOL}) GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 20""").fetchall())
     say("Overlap dates by month, rows with truth old vs new:")
     table(["month", "old", "new", "change"], con.execute("""
         SELECT strftime(local_date, '%Y-%m'), coalesce(sum(o_obs_n), 0)::BIGINT, coalesce(sum(n_obs_n), 0)::BIGINT, (coalesce(sum(n_obs_n), 0) - coalesce(sum(o_obs_n), 0))::BIGINT
