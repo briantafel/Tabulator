@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-12T08:19:31.035Z",
+ "generatedAt": "2026-12-12T10:39:26.139Z",
  "forecastGeneratedAt": "2026-12-12T06:07:42.810Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T08:19:27.695Z",
+ "blendGeneratedAt": "2026-12-12T10:39:22.584Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-12T08:19:31.035Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A convergence zone is fading now, and the next system arrives Saturday night, bringing snow levels near 2,000 feet that climb during Sunday, so the best snow is overnight into Sunday. Stevens Pass leads with 35 inches for the week. The NWS has a Winter Storm Watch from Saturday night to Sunday night and is calling for 40 to 71 inches over Saturday night through Wednesday night.",
-   "basis": "1s5hi35"
+   "text": "Stevens Pass is forecast for about 35\". Mt. Baker and Crystal Mountain follow. The National Weather Service has heavy snow at Stevens Pass Saturday night and Sunday. The NWS is calling for more at Stevens Pass: 40 to 71 inches Saturday night through Wednesday night. Winter Storm Watch at Stevens Pass from Saturday night to Sunday night."
   },
   {
    "key": "the Coast Mountains",
@@ -51,17 +50,17 @@
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T03:47:00+00:00",
+    "issuedAt": "2026-12-12T09:03:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T04:48:00+00:00",
+    "issuedAt": "2026-12-12T08:45:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
     "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-12T05:45:00+00:00",
+    "issuedAt": "2026-12-12T09:23:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
@@ -89,7 +88,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T08:19:27.695Z"
+   "issuedAt": "2026-12-12T10:39:22.584Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -97,15 +96,15 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-12T03:47:00+00:00"
+   "issuedAt": "2026-12-12T09:03:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-12T04:48:00+00:00"
+   "issuedAt": "2026-12-12T08:45:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-12T05:45:00+00:00"
+   "issuedAt": "2026-12-12T09:23:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -117,7 +116,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T08:19:31.035Z"
+   "issuedAt": "2026-12-12T10:39:26.139Z"
   }
  ],
  "api": {
