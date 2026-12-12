@@ -476,10 +476,19 @@ def dwd_profile_files(model: str, rt: datetime, dvar: str, leads: set[int], memb
     """(lead, hPa) → [URL per member] for pressure-level files of one variable and run."""
     base = f"{DWD}/{model}/p/{dvar.upper()}/lvt1/"
     out: dict[tuple[int, int], list[str]] = {}
-    for name in ls(base) or []:
-        if not re.fullmatch(r"\d+/", name) or int(name[:-1]) not in PROFILE_LEVELS:
-            continue
-        files, _ = dwd_member_files(f"{base}{name}r/{rt:%Y-%m-%dT%H:00}/e/", members)
+    names = ls(base)
+    if names is None:
+        return out
+    levels = [n for n in names if re.fullmatch(r"\d+/", n)]
+    wanted = [n for n in levels if int(n[:-1]) in PROFILE_LEVELS]
+    log(f"    {dvar} {base.split('/p/')[1]}: folders {names[:14]}; wanted levels present: {[n[:-1] for n in wanted]}")
+    for name in wanted:
+        run_base = f"{base}{name}r/{rt:%Y-%m-%dT%H:00}/e/"
+        files, seen = dwd_member_files(run_base, members)
+        if not files:
+            first = (ls(run_base) or [])[:3]
+            sample = (ls(f"{run_base}{first[0]}s/") or [])[:3] if first else []
+            log(f"      {name[:-1]} hPa: no complete lead (members seen {seen}; e/ → {first}; s/ → {sample})")
         for lead, urls in files.items():
             if lead in leads:
                 out[(lead, int(name[:-1]))] = urls
