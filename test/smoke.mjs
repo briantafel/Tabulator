@@ -8,7 +8,7 @@
  * Run: npm run fixture && npm run build && npm run test:smoke */
 
 import { chromium } from "playwright";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -30,9 +30,24 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const PREINSTALLED = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
-const browser = await chromium.launch(existsSync(PREINSTALLED) ? { executablePath: PREINSTALLED } : {});
+// Browser path: PW_CHROMIUM wins; else the newest preinstalled chromium-<n> under /opt/pw-browsers (the build number moves
+// between containers: 1194, then 1243, and a hardcoded one silently fell back to a bare launch); else Playwright's own.
+function findChromium() {
+  if (process.env.PW_CHROMIUM) return process.env.PW_CHROMIUM;
+  const root = "/opt/pw-browsers";
+  if (!existsSync(root)) return null;
+  const dirs = readdirSync(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]));
+  for (const d of dirs) {
+    for (const rel of ["chrome-linux64/chrome", "chrome-linux/chrome"]) {
+      if (existsSync(join(root, d, rel))) return join(root, d, rel);
+    }
+  }
+  return null;
+}
+const PREINSTALLED = findChromium();
+const browser = await chromium.launch(PREINSTALLED ? { executablePath: PREINSTALLED } : {});
 const page = await browser.newPage({ viewport: { width: 430, height: 950 } });
+page.setDefaultTimeout(8000); // a stale selector should fail in 8 s, not 30 (a cascade took 4+ minutes)
 
 // The webfont is decoration and the sandbox has no route to Google Fonts.
 // Abort it explicitly so a network failure can't masquerade as an app error.
@@ -61,7 +76,16 @@ page.on("console", (m) => m.type() === "error" && !ignorable(m.text()) && errors
 let failed = 0;
 const check = async (name, fn) => {
   try { await fn(); console.log(`  ok  ${name}`); }
-  catch (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); }
+  catch (e) {
+    failed++; console.log(`  FAIL ${name}\n       ${e.message.split("\n")[0]}`);
+    // A failed check must not leave its sheet or picker open: the scrim then intercepts every later click and one stale
+    // check turns into a run of unrelated failures (2026-12-11: 1 real failure became 12). Put the page back first.
+    for (let i = 0; i < 3; i++) {
+      const close = page.locator(".sheet-close").first();
+      if (await close.count() && await close.isVisible()) await close.click({ timeout: 2000 }).catch(() => {});
+      else break;
+    }
+  }
 };
 
 await page.goto(base, { waitUntil: "networkidle" });
@@ -123,7 +147,7 @@ await check("severity markers use shape as well as colour", async () => {
   assert.notEqual(r.clip, a.clip, "red and amber must not be the same shape");
   assert.equal(r.slot, a.slot, "both markers must occupy the same reserved slot");
   assert.equal(r.slot, "16px", "slot is 16px, measured from the design PDF");
-  assert.match(r.bg, /255,\s*56,\s*60/, `red should be #FF383C, got ${r.bg}`);
+  assert.match(r.bg, /239,\s*74,\s*56/, `red should be #EF4A38, got ${r.bg}`);
   assert.match(a.bg, /255,\s*204,\s*0/, `amber should be #FFCC00, got ${a.bg}`);
 });
 
@@ -171,11 +195,12 @@ await check("metric mode shows no inch mark", async () => {
   await page.locator(".gear").click();
 });
 
-await check("detail sheet opens with the forecaster's prose", async () => {
+await check("detail sheet opens with the base/top/last band and the 4-day window", async () => {
+  // The forecaster's prose was removed on purpose (Brian, labelled comp); the band of what is on the ground replaced it.
   await page.locator(".t-row").first().click();
   await page.waitForSelector(".sheet");
-  assert.ok(await page.locator(".sheet-prose").count() > 0, "no summary text");
-  assert.equal(await page.locator(".sd").count(), 4, "expected the 4-day window");
+  assert.ok(await page.locator(".sheet-pack").count() > 0, "no base/top/last band");
+  assert.equal(await page.locator(".sd:not(.sd-head)").count(), 4, "expected the 4-day window");
   await page.locator(".sheet-close").click();
 });
 
