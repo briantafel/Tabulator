@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-12T06:15:30.318Z",
+ "generatedAt": "2026-12-12T06:35:38.452Z",
  "forecastGeneratedAt": "2026-12-12T06:07:42.810Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T05:40:44.722Z",
+ "blendGeneratedAt": "2026-12-12T06:35:35.218Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-12T06:15:30.318Z",
+ "writtenAt": "2026-12-12T06:35:38.452Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
@@ -13,49 +13,49 @@
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A run of Pacific systems keeps the western mountains snowing through midweek. Washington's Cascades get the most consistent snow, with the heaviest totals from Sunday into Monday and again later in the week.",
+ "overview": "A series of Pacific systems keeps pushing snow into the western mountains through the week, with Washington and Oregon favored Sunday and again Monday night into Tuesday. The Rockies get a cold snap with lighter, more scattered snow, and the Wasatch sees lake-effect snow Saturday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A wet Pacific system moves in Saturday night and brings heavy snow to the passes through Sunday, then rain and snow Monday into Tuesday as snow levels drop. Stevens Pass is the top pick, with 26 inches total and 15 on Sunday. The NWS is calling for more, 40 to 71 inches Saturday night through Wednesday night. Winter Storm Watch from Saturday night to Sunday night.",
-   "basis": "1wlrmp3"
+   "text": "A front arrives Saturday night and brings snow to the Cascades through Sunday, with snow levels rising during the day so the higher passes stay snowy longest. A second system brings rain and mountain snow Monday night into Tuesday, with breezy winds. Stevens Pass leads with 23\" total, and 16\" is forecast for Sunday alone. The NWS is calling for more, 40 to 71 inches Saturday night through Wednesday night, under a Winter Storm Watch from Saturday night to Sunday night.",
+   "basis": "1ij9g5m"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is the best of the Coast Mountains, with 27 inches total and 16 on Monday. Forecasters call for mostly flurries and rain showers, with snow levels higher than the Cascades. Cypress Mountain sees mainly rain through Monday, with a stronger wind event Saturday night.",
-   "basis": "1hsnx9d"
+   "text": "Snow is light here, with rain in the mix at lower elevations. Most of the accumulation comes Monday, when Whistler sees 16\" as flurries and rain showers alternate. Cypress Mountain stays wetter, with periods of rain Sunday through Monday night and only 14\" total.",
+   "basis": "1afzzin"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls in showers and bands with strong wind, then a second round arrives Sunday and continues Monday. Tuesday brings a broader storm across the region. Grand Targhee leads with 27 inches total and 9 on Tuesday. Winter Weather Advisory covers Friday to Saturday at Grand Targhee and Jackson Hole.",
-   "basis": "1k8snau"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Cold air settles in, and lake effect snow forms Saturday, most likely south and southeast of the Great Salt Lake. Alta leads with 14 inches total and 5 on Saturday. A weak system brings light snow Sunday into Monday, then drier weather. Snowbird also gets lake-effect snow.",
-   "basis": "xjer3"
+   "text": "Snow from a passing front tapers Saturday, followed by much colder air and wind chills below zero Sunday morning. A second system brings snow back to western Wyoming Sunday afternoon and widespread snow by Tuesday. Grand Targhee leads at 23\" total, with a Winter Weather Advisory from Friday to Saturday. Jackson Hole and Big Sky get a steady string of snow showers.",
+   "basis": "j7rchs"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings snow showers to the high mountains through Saturday, then a lighter round Saturday evening. Snow totals stay modest, and temperatures drop to the coldest of the season, with wind chills well below zero Sunday morning. Steamboat leads with 19 inches total and 7 on Tuesday. Monday and Tuesday bring more snow showers.",
-   "basis": "1c1moux"
+   "text": "A cold front brings snow showers to the high mountains through Saturday morning, with blowing snow where gusts are strongest. Temperatures drop sharply behind it, and Sunday morning lows reach the coldest of the season. Snow resumes Monday and runs through midweek. Steamboat leads at 17\" total, with snow showers on most days from Sunday on.",
+   "basis": "13itk0q"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow and wind move through the Okanagan on Sunday, with more snow Monday night. Big White leads with 13 inches total and 4 on Sunday. Sun Peaks sees mainly flurries and a mix of rain and snow Monday night.",
-   "basis": "1wxgyf6"
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Cold air brings lake-effect snow Saturday, most likely near Davis County and the northeastern Salt Lake Valley, though the exact band placement is uncertain. A weak system adds light snow Sunday into early Monday. Alta leads at 12\" total, with light snow chances continuing through Tuesday.",
+   "basis": "xo1hqi"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Sunday, and Tuesday brings periods of snow. Whitewater leads with 11 inches total and 6 on Tuesday. Revelstoke has 9 inches total with more snow Tuesday and Wednesday night.",
-   "basis": "16n9wle"
+   "text": "Snow is steady through the weekend and returns Monday night into Tuesday, with periods of snow on Tuesday. Whitewater leads at 11\" total, and 6\" is forecast for Tuesday alone. Revelstoke sees snow most days through Wednesday night.",
+   "basis": "1ne6z6e"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Periods of snow arrive Sunday, with a break Monday and more snow Monday night into Tuesday. Big White leads at 13\" total, with 5\" forecast for Tuesday. Sun Peaks and SilverStar get lighter totals from the same systems.",
+   "basis": "1riwy71"
   }
  ],
  "ahead": {
@@ -106,7 +106,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T05:40:44.722Z"
+   "issuedAt": "2026-12-12T06:35:35.218Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -117,6 +117,10 @@
    "issuedAt": "2026-12-12T03:47:00+00:00"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-12T05:47:00+00:00"
+  },
+  {
    "name": "NWS RIW Area Forecast Discussion",
    "issuedAt": "2026-12-12T04:48:00+00:00"
   },
@@ -125,20 +129,20 @@
    "issuedAt": "2026-12-12T05:45:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-12T06:01:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-12T05:46:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-11T23:57:00+00:00"
+   "issuedAt": "2026-12-12T06:27:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-12T06:01:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T06:15:30.318Z"
+   "issuedAt": "2026-12-12T06:35:38.452Z"
   }
  ],
  "api": {
