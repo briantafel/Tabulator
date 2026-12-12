@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-12T10:39:26.139Z",
+ "generatedAt": "2026-12-12T11:37:00.158Z",
  "forecastGeneratedAt": "2026-12-12T06:07:42.810Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T10:39:22.584Z",
+ "blendGeneratedAt": "2026-12-12T11:36:56.828Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-12T08:19:31.035Z",
+ "writtenAt": "2026-12-12T11:37:00.158Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
@@ -13,82 +13,44 @@
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A run of Pacific systems keeps hitting the Northwest: a short window of heavy mountain snow Saturday night into Monday, a brief dry break, then another round Tuesday and a series of fronts through the end of the week.",
+ "overview": "A series of Pacific systems moves through the Northwest this week, bringing snow to the high Cascades and rain lower down, then a second system Monday night into Tuesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Stevens Pass is forecast for about 35\". Mt. Baker and Crystal Mountain follow. The National Weather Service has heavy snow at Stevens Pass Saturday night and Sunday. The NWS is calling for more at Stevens Pass: 40 to 71 inches Saturday night through Wednesday night. Winter Storm Watch at Stevens Pass from Saturday night to Sunday night."
+   "text": "A front brings snow to the mountains from Saturday night into Monday, with snow levels rising near pass level Sunday night and rain mixing in at lower elevations. Stevens Pass is the best bet, with a Winter Storm Watch in effect from Saturday night to Sunday night and a peak day of 10 inches Sunday. The NWS is calling for more, 40 to 71 inches from Saturday night through Wednesday night. Mt. Baker sees similar rain-and-snow conditions.",
+   "basis": "1s5hi35"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler gets the bulk of the snow here, at 17 inches for the week, with its best day Monday. Cypress is mostly rain, with 14 inches for the week, and snow lines stay high. Expect wet, mixed conditions rather than powder days.",
+   "text": "Coastal B.C. stays wet, with snow mostly at higher elevations and rain at lower ones. Whistler gets the most snow, with a peak of 7 inches on Monday, while Cypress Mountain sees mostly rain. Strong southeast winds gusting to 50 km/h are possible Saturday night near the Strait of Georgia.",
    "basis": "1hz51zp"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow showers linger in western Wyoming through Saturday, then colder air settles in, with wind chills well below zero Sunday morning. A second system brings snow Sunday night through Tuesday, mainly to the Continental Divide and southwest Montana. Grand Targhee leads with 14 inches for the week. The NWS is calling for 13 to 27 inches there, and a Winter Weather Advisory runs Friday to Saturday.",
+   "text": "Cold air and snow showers persist Saturday before a fast-moving system arrives from the northwest Sunday afternoon, bringing strong wind from Rock Springs through Casper. Grand Targhee leads with a peak of 5 inches Monday, and the NWS is calling for 13 to 27 inches there from Saturday through Tuesday night. A Winter Weather Advisory covers Friday into Saturday. Snow showers are expected to continue Tuesday, with gusty winds in western Wyoming.",
    "basis": "mr8za7"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light, dry-leaning snow showers cover the high country through Saturday, with slick travel over the passes. Temperatures fall sharply into the weekend, with the coldest lows of the season. Monday brings a warming ridge and light snow. Steamboat leads with 9 inches for the week.",
+   "text": "A cold front brings snow showers to the high mountains through Saturday, then temperatures drop 10 to 20 degrees, with sub-zero lows Sunday morning at high elevations. Steamboat is the best bet, with a peak of 4 inches Monday, and snow showers continue into Tuesday. Vail follows with 4 inches on Monday.",
    "basis": "1ja41v7"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Lake effect snow sets up Saturday, most likely south and southeast of the Great Salt Lake, with the Davis County area favored. Placement is uncertain. Snowbird and Solitude each show 7 inches for the week. The NWS is calling for 5 to 15 inches over Saturday through Monday at those resorts.",
+   "text": "Lake-effect snow is likely Saturday, with a band of snow expected to shift across the Salt Lake valley and most favoring Davis and northeastern Salt Lake counties. The NWS is calling for more, 5 to 15 inches at Snowbird and Solitude from Saturday through Monday. Snowbird, Solitude and Alta each see around 7 inches total, with snow likely again Sunday night.",
    "basis": "3x5iu"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center expects the trough to amplify across the Rockies late in the week, with more heavy mountain snow for the Northwest. The Climate Prediction Center sees a 40 to 60 percent risk of heavy mountain snow and strong winds in western Washington through December 21.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T09:03:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-12T08:45:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-12T09:23:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-12T05:46:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-12T06:01:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-12T06:45:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-11T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T10:39:22.584Z"
+   "issuedAt": "2026-12-12T11:36:56.828Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -100,7 +62,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-12T08:45:00+00:00"
+   "issuedAt": "2026-12-12T10:48:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
@@ -108,20 +70,20 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-12T05:46:00+00:00"
+   "issuedAt": "2026-12-12T11:26:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-12T06:01:00+00:00"
+   "issuedAt": "2026-12-12T11:20:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T10:39:26.139Z"
+   "issuedAt": "2026-12-12T11:37:00.158Z"
   }
  ],
  "api": {
   "day": "2026-12-12",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
