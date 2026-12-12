@@ -1,0 +1,62 @@
+name: Tahoe map gate (census only; report only)
+
+# 2026-12-12 (Brian approved a read-only Tahoe CENSUS only, claude/plan-tahoe-map-gate-2026-12-11.md). Started by hand only.
+#   mode=census  counts held-out stations, station-dates >= 4 in, storms from the existing archive and SNOTEL truth; sizes the NBM grid
+#                backfill from a sample of .idx files; checks whether the CSSL series is reachable. Computes no map value and no score.
+#   hindcast / score / backfill are NOT built and are refused.
+# Writes nothing to the bucket, the archive, the site or any branch. Public sources only.
+# Not dispatchable until it is on the default branch: until then run this body from a throwaway branch under a registered workflow's file name.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "census"
+        required: true
+        default: "census"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tahoe-map-gate
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      GH_TOKEN: ${{ github.token }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - name: Only the census exists
+        run: '[ "$MODE" = "census" ] || { echo "::error::only mode=census is built"; exit 1; }'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow pillow scipy
+      - name: Tests
+        run: python3 scripts/verify/test_tahoe_map_gate.py > /dev/null
+      - name: Terrain grids (the cached 3DEP grids of the two Tahoe scenes)
+        run: |
+          mkdir -p cache
+          gh release download terrain-base -p "tahoe-n-regional-H.npz" -p "tahoe-s-regional-H.npz" -D cache --clobber
+          ls -l cache
+      - name: Census
+        run: DEM_CACHE=cache python3 scripts/verify/tahoe_map_gate.py census r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Refuse if the output names a paid source
+        run: |
+          if grep -qil "snow-forecast" out/*.md out/*.json; then echo "::error::output names a paid source"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tahoe-census
+          path: out/
+          retention-days: 14

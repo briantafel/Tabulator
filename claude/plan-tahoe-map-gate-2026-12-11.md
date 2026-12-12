@@ -91,11 +91,17 @@ The scorer runs only with this rule in place (Stage A asserts it: at every chip-
 
 ## 4. The cap (scored option, not a guess)
 
-Defined (mine; see the note at the top): after the exact solve, `F_c(x) = min(F(x), c * P(x))`, `P(x) = sum_j w_j(x) S_j(H(x))`
-= the blend's own height profiles, Shepard-mixed, no NBM pattern, no scale. So NBM's pattern and the solve may raise the map
-above what the blend itself says for that height by at most a factor c. For a one-chip scene this is "at most c x the single
-anchor's own profile". Options: **c = 1.5, c = 2, none** (none: today's effective limit, a in 0.5-2 x rho_max 1.5 = 3).
-If the cap binds at a chip pixel (the map would no longer equal the sheet there), that window is hidden for that option.
+**AMENDED 2026-12-12 (before any map number), at Brian's instruction.** The first version of this section (2026-12-11) defined the
+cap as a limit on the blend's height profile, `min(F, c * P)`. Plan `claude/plan-regional-maps-accuracy-2026-12-08.md` 3.4 defines it
+as a cap on the map FIELD at 1.5x the sheet's chip total (field max was 2-3x the chip: Whistler 120 vs 52, Baker 98 vs 42, Cypress
+94 vs 17), default 1.5x until scored. That is what is scored now. (I could not read that plan here; the wording is Brian's.)
+
+Defined: after the exact solve, `F_c(x) = min(F(x), c * T)`, `T` = the largest chip total of the scene in that window (the sheet's own
+numbers, inches). For a one-chip scene this is exactly "field max <= c x the chip total". Tahoe scenes have 5 and 3 chips; taking the
+largest chip total as the ceiling is MY generalisation of the plan's single-anchor wording (a per-pixel ceiling c x the Shepard-mixed
+chip totals is the alternative); Brian to confirm. Options: **c = 1.5, c = 2, none** (none: today's effective limit, a in 0.5-2 x
+rho_max 1.5 = 3). Because c >= 1.5 > 1, the cap can never bind at a chip pixel (a chip's field value equals its own total <= T), so
+the old "hide the window if the cap binds at a chip" rule is gone. The cap can only lower crest and between-chip values.
 Choice: LOSO (section 1), criterion CSI at 4 in, ties (within 0.005) -> the tighter cap. **If no option's paired 90 % difference
 from another excludes 0, or the chosen cap binds on fewer than 10 scored station-days: "cap UNTESTED by stations"**, and the
 default is 1.5 (stated judgment, not a score: it bounds crest values nothing can check). Weakness, plainly: SNOTEL sites sit
@@ -176,10 +182,10 @@ If E2 fails, at the observed rate this winter's storms close it; the report must
 - Scene json, per resort chip: `prof.snow_line_m: {date: m | null}`, `prof.line_src: {date: str}`. `field_window` (Python) and
   `regionalField.js` return `{hidden: "NBM snow line missing for <id> on <date>"}` when any chip-day in the window has `line_src != "nbm"`
   AND the chip is in the NBM-line scope (the 14 resorts of `src/lib/outlook.js` RANGES). Other regions (Wasatch) unchanged byte for byte.
-- `field_window(H, A, G, L, j, k, totals_in, cap=None)`: new optional `cap` (float or None) per section 4; `P` computed from the same profiles; cap binding
-  at a chip pixel -> hidden. Default None = today's behaviour; JS twin mirrors it; `L["cap"]` absent = None.
+- `field_window(H, A, G, L, j, k, totals_in, cap=None)`: new optional `cap` (float or None) per section 4 (amended 2026-12-12): after the solve,
+  `F = min(F, cap * max(totals_in))`; it cannot bind at a chip pixel, so no hide rule. Default None = today's behaviour; JS twin mirrors it; `L["cap"]` absent = None.
 - Tests: `test_anchor.py` (zero below `nl` at every height when mid >= nl; equality at mid; fallback path), `test_regional_app.py` + `test/regional-app.test.js`
-  (twin parity with the line and with each cap at 1e-6; hide rule). No flag, no scenes.json change.
+  (twin parity with the line and with each cap at 1e-6). No flag, no scenes.json change.
 
 ### NBM grid backfill: `scripts/maps/nbm_grid_backfill.py` (new)
 - `python3 scripts/maps/nbm_grid_backfill.py <workDir> --region tahoe --range YYYYMMDD-YYYYMMDD[,...] [--dry-run]`; 12z cycles; leads = every 6 h block
@@ -196,7 +202,7 @@ Reuses unchanged: `SL.connect`, `sheet_warm_check.load / om_model_days / sheet_p
   days with truth, station-dates >= 1/4/8 in by winter), storms per scene, the E1-E4 values with PASS/SHORT, NBM grid cycles present vs needed.
 - `hindcast` (Stage A; NO truth) -> `hindcast_points.parquet`, one row per (scene, date, lead, point): `scene, local_date, lead, nbm_cycle, point_id, kind`
   ("station" | "chip"), `x_cell, y_cell, H_m, z_m, nearest_chip_km, dom_chip` (largest Shepard weight), and in inches `map_c15, map_c2, map_none, height_only, flat,
-  sheet` (paired resort's cf_veto), `nbm_raw`, `P` (cap base), `cap_binds_c15, cap_binds_c2` (bool); `hindcast_hidden.csv`: scene, local_date, lead, variant, reason.
+  sheet` (paired resort's cf_veto), `nbm_raw`, `cap_binds_c15, cap_binds_c2` (bool); `hindcast_hidden.csv`: scene, local_date, lead, variant, reason.
   Point value = bilinear of F at row = (N - lat)/(N - S) * gh - 0.5, col = (lon - W)/(E - W) * gw - 0.5 (`build_scene`'s linear frame). Self-checks, loud:
   at chip points map == sheet within 0.02 in and flat == sheet within 1e-6; profile zero below `nl`.
 - `score` (Stage B) -> `station_days.csv` (hindcast rows joined with `amt`, `T`, stratum, winter), `storms.csv`, `loso_cap.csv` (station, chosen cap, scores of each option
