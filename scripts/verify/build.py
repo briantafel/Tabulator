@@ -36,7 +36,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import duckdb
@@ -44,6 +46,7 @@ import duckdb
 sys.path.insert(0, str(Path(__file__).parent))
 from windows import window_truth  # noqa: E402
 from eccc import eccc_truth  # noqa: E402
+from fingerprint import fingerprint  # noqa: E402
 
 PAID = ("snow-forecast", "snow-forecast-hindcast")
 FORECAST_SOURCES = ("open-meteo-previous-runs", "open-meteo-ensemble", "snow-forecast",
@@ -77,6 +80,28 @@ LIFT_FROM, LIFT_TO, LIFT_MIN_HOURS = 8, 16, 8  # lift hours, local; inclusive (m
 def log(lines: list[str], msg: str) -> None:
     lines.append(msg)
     print(msg, file=sys.stderr)
+
+
+# 2026-12-11: Verify died with DuckDB "failed to offload data block ... (67.6 GiB/67.6 GiB used)" (runs since 2026-12-01).
+# The build keeps every intermediate table in an in-memory database, so anything over memory_limit goes to the temp
+# directory, and the runner's disk is the real ceiling. Settings are now explicit (override by env), the biggest dead
+# tables are dropped as soon as nothing reads them, and `stage()` prints working-set sizes so the next overrun names its
+# stage. A run that exceeds the ceiling still fails; it now says where and how big, and never writes partial numbers.
+MEMORY_LIMIT = os.environ.get("VERIFY_MEMORY_LIMIT", "12GB")
+MAX_TEMP = os.environ.get("VERIFY_MAX_TEMP", "60GiB")
+THREADS = int(os.environ.get("VERIFY_THREADS", "4"))
+_STAGE = ["start"]
+
+
+def stage(con, label: str) -> None:
+    """Remember the current build stage and print memory / spill sizes (counts of bytes only: public-safe)."""
+    _STAGE[0] = label
+    try:
+        mem, tmp = con.execute("SELECT coalesce(sum(memory_usage_bytes), 0), coalesce(sum(temporary_storage_bytes), 0) "
+                               "FROM duckdb_memory()").fetchone()
+        print(f"[stage] {label}: memory {mem / 2**30:.1f} GiB, spilled to temp {tmp / 2**30:.1f} GiB", file=sys.stderr)
+    except Exception as e:  # diagnostics must never fail the build
+        print(f"[stage] {label}: (memory stats unavailable: {e})", file=sys.stderr)
 
 
 def interior_holes(con, paid: tuple[str, ...]) -> list[tuple[str, str, int]]:
@@ -121,6 +146,18 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
 
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
+    tmp_dir = tempfile.mkdtemp(prefix="verify-duckdb-")  # outside out/, which is uploaded wholesale
+    con.execute(f"SET temp_directory = '{tmp_dir}'")
+    con.execute(f"SET memory_limit = '{MEMORY_LIMIT}'")
+    con.execute(f"SET max_temp_directory_size = '{MAX_TEMP}'")
+    con.execute(f"SET threads = {THREADS}")
+    try:
+        return _build(con, files, public_log, out, resorts_path)
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path: Path) -> dict:
     file_list = "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in files) + "]"
     con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({file_list}, union_by_name = true, hive_partitioning = false)")
 
@@ -185,6 +222,8 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     SELECT source, kind, resort_id, tier, model, member, space, issue_key, min(issue_ts) AS issue_ts,
            valid_start, valid_end, {agg}(value) AS value
     FROM f0 GROUP BY ALL""")
+    con.execute("DROP TABLE f0")   # f1 is the deduped, combined copy; nothing reads f0 again
+    stage(con, "f1 built")
 
     # Split every period across the resort-local days it overlaps, pro rata.
     con.execute("""
@@ -254,6 +293,8 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
            ELSE epoch(day_start - issue_ts) / 3600 END AS lead_hours
     FROM fday""")
     con.execute("DELETE FROM fc WHERE lead_day < 0")
+    con.execute("DROP TABLE fday")  # only interior_holes / the overlap check read it, both above
+    stage(con, "fc built")
 
     # ---------------------------------------------------------------- forecast temperature
     # Snow-to-liquid ratio depends on the temperature WHILE it precipitates, so
@@ -479,13 +520,18 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     ALTER TABLE pairs ADD COLUMN split VARCHAR;
     UPDATE pairs SET split = CASE WHEN winter = 2024 THEN 'train' WHEN winter = 2025 THEN 'test' WHEN winter < 2024 THEN 'hist' ELSE 'live' END""")
     con.execute(f"COPY pairs TO '{out / 'pairs.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
+    con.execute("DROP TABLE ft")  # the per-day temperature join is done
+    stage(con, "pairs written")
 
     # ECCC daily precipitation (2026-11-23): its own truth path and its own eccc_pairs.parquet,
     # never mixed into station_pairs / pairs, so the SNOTEL / BC ASWS scores do not move (eccc.py).
     estats = eccc_truth(con, out, lambda m: log(public_log, m), STRICT_KM, STRICT_DELEV_CAN_M)
 
     # CoCoRaHS / SNODAS / AMeDAS / SLF: scored on their own 24 h windows (windows.py).
+    stage(con, "window truth start")
     wstats = window_truth(con, out, lambda m: log(public_log, m), THRESHOLDS, paid_list, THIN_EVENTS)
+    con.execute("DROP TABLE f1")  # last reader was the window pairing
+    stage(con, "window truth done")
 
     # ---------------------------------------------------------------- scores
     con.execute("CREATE TABLE thr(space VARCHAR, t DOUBLE)")
@@ -524,7 +570,9 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     con.execute(f"COPY (SELECT * FROM station_pairs ORDER BY resort_id, tier) TO '{out / 'station_pairs.csv'}' (HEADER)")
 
     # ---------------------------------------------------------------- temperature
+    stage(con, "temperature start")
     temp_stats = temperature(con, out, paid_list)
+    stage(con, "temperature done")
 
     # ---------------------------------------------------------------- checks + logs
     stats = dict(wstats)
@@ -553,6 +601,8 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
         log(public_log, f"  {src}: {n} forecast days")
     (out / "log.txt").write_text("\n".join(public_log) + "\n")
     (out / "report.md").write_text(report(con, stats))
+    # Proof that a rebuild did not move any score over the days an older build also covers (sealed with the report).
+    (out / "overlap_fingerprint.json").write_text(json.dumps(fingerprint(out), indent=1, sort_keys=True) + "\n")
     return stats
 
 
@@ -845,4 +895,14 @@ if __name__ == "__main__":
     ap.add_argument("out", type=Path)
     ap.add_argument("--resorts", type=Path, default=Path("src/data/resorts.json"))
     a = ap.parse_args()
-    build(a.archive, a.out, a.resorts)
+    try:
+        build(a.archive, a.out, a.resorts)
+    except duckdb.OutOfMemoryException as e:
+        # Loud, and says where. Nothing was saved from this build; the last good table in the bucket is unchanged.
+        msg = (f"VERIFY BUILD OUT OF WORKING SPACE at stage '{_STAGE[0]}' (memory_limit {MEMORY_LIMIT}, max temp {MAX_TEMP}, "
+               f"threads {THREADS}). The archive outgrew the build's intermediate tables. No scores were written. "
+               f"DuckDB said: {str(e).splitlines()[0]}")
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "log.txt").write_text(msg + "\n")
+        print(f"::error title=verify: out of working space::{msg}")
+        raise SystemExit(msg)

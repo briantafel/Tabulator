@@ -175,28 +175,42 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
 
     con.execute(f"""
     CREATE TABLE tw AS
+    SELECT row_number() OVER () AS wid, * FROM (
     SELECT p.resort_id, r.region, r.tz, w.product, w.truth_source, w.space, w.station_id,
            p.km AS station_km, p.st_elev, p.delev_mid, p.elev_class, w.ws, w.we, w.obs
     FROM tw0 w JOIN truth_pairs p ON p.product = w.product AND p.station_id = w.station_id
       AND (w.truth_source NOT IN ({grid}) OR p.resort_id = w.row_resort)
-    JOIN resorts r ON r.resort_id = p.resort_id""")
+    JOIN resorts r ON r.resort_id = p.resort_id)""")
+    con.execute("DROP TABLE tw0")      # 2026-12-11: dead from here on; frees working space (verify OOM, see below)
+    con.execute("DROP TABLE tcand")
 
     # ------------------------------------------------------------ forecasts summed over each window
-    con.execute("""
-    CREATE TABLE wf AS
-    SELECT t.resort_id, t.region, t.tz, t.product, t.truth_source, t.space, t.station_id, t.station_km, t.st_elev,
-           t.delev_mid, t.elev_class, t.ws, t.we, t.obs,
-           f.source, f.kind, f.model, f.member, f.issue_key, min(f.issue_ts) AS issue_ts,
-           sum(f.value * epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))
-                       / epoch(f.valid_end - f.valid_start)) AS amt,
-           sum(epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))) / 3600 AS cov_h
-    FROM tw t JOIN f1 f ON f.resort_id = t.resort_id AND f.space = t.space AND f.tier = 'mid'
-      AND f.valid_start < t.we AND f.valid_end > t.ws
-    GROUP BY ALL
-    HAVING abs(cov_h - epoch(t.we - t.ws) / 3600) < 0.01""")
-    con.execute(f"""
-    CREATE TABLE wpairs AS
-    WITH l AS (
+    # 2026-12-11: this used to materialise `wf`, one 25-column row per (window x issue x ENSEMBLE MEMBER), and then
+    # collapse it. With the archive grown by ~5 000 files that table (tens of millions of wide rows) pushed DuckDB's
+    # spill past the runner's disk (Verify OutOfMemory since 2026-12-01). Same arithmetic, three changes:
+    #   * the per-member sum is grouped on a narrow key (window id + source/kind/model/member/issue) and the window
+    #     columns are joined back afterwards, so the hash table no longer carries 20 key columns;
+    #   * `wf` is never stored: members are collapsed to wpairs in the same statement;
+    #   * the work runs one source at a time (ensembles in a few id buckets), so the peak is one source's members.
+    # The coverage test (a member counts only if its periods cover the whole window) and the missing-is-not-zero
+    # rule are unchanged: a member that does not cover the window is dropped, never summed as zero.
+    wpairs_sql = f"""
+    WITH a AS (
+      SELECT t.wid, f.source, f.kind, f.model, f.member, f.issue_key, min(f.issue_ts) AS issue_ts,
+             sum(f.value * epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))
+                         / epoch(f.valid_end - f.valid_start)) AS amt,
+             sum(epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))) / 3600 AS cov_h
+      FROM tw t JOIN f1 f ON f.resort_id = t.resort_id AND f.space = t.space AND f.tier = 'mid'
+        AND f.valid_start < t.we AND f.valid_end > t.ws
+      WHERE f.source = ? AND t.wid % ? = ?
+      GROUP BY t.wid, f.source, f.kind, f.model, f.member, f.issue_key
+    ), wf AS (
+      SELECT t.resort_id, t.region, t.tz, t.product, t.truth_source, t.space, t.station_id, t.station_km, t.st_elev,
+             t.delev_mid, t.elev_class, t.ws, t.we, t.obs,
+             a.source, a.kind, a.model, a.member, a.issue_key, a.issue_ts, a.amt, a.cov_h
+      FROM a JOIN tw t ON t.wid = a.wid
+      WHERE abs(a.cov_h - epoch(t.we - t.ws) / 3600) < 0.01
+    ), l AS (
       SELECT *,
         CASE WHEN source = 'open-meteo-previous-runs' THEN CAST(regexp_extract(issue_key, '(\\d+)$', 1) AS INTEGER)
              WHEN kind = 'hindcast' THEN 0
@@ -214,7 +228,15 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
            CASE WHEN month(we) >= 7 THEN year(we) ELSE year(we) - 1 END AS winter
     FROM l WHERE lead_day >= 0 AND (lead_hours IS NULL OR lead_hours > -1)
     GROUP BY resort_id, region, product, truth_source, space, station_id, station_km, st_elev, delev_mid,
-             elev_class, ws, we, source, model, issue_key, lead_day""")
+             elev_class, ws, we, source, model, issue_key, lead_day"""
+    chunks = []
+    for src, top in con.execute("SELECT source, max(member) FROM f1 WHERE tier = 'mid' GROUP BY source ORDER BY source").fetchall():
+        buckets = 6 if top is not None and top > 1 else 1   # ensembles: split the windows so one source never holds it all
+        chunks += [(src, buckets, i) for i in range(buckets)]
+    for i, (src, buckets, bucket) in enumerate(chunks):
+        con.execute(("CREATE TABLE wpairs AS " if i == 0 else "INSERT INTO wpairs ") + wpairs_sql, [src, buckets, bucket])
+    if not chunks:
+        raise SystemExit("window truth: no forecast rows to pair with the observation windows")
     con.execute("""ALTER TABLE wpairs ADD COLUMN split VARCHAR;
                    UPDATE wpairs SET split = CASE winter WHEN 2024 THEN 'train' WHEN 2025 THEN 'test' ELSE 'live' END""")
     con.execute(f"COPY wpairs TO '{out / 'wpairs.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
