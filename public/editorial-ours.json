@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-12T07:37:25.373Z",
+ "generatedAt": "2026-12-12T08:19:31.035Z",
  "forecastGeneratedAt": "2026-12-12T06:07:42.810Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T07:37:21.820Z",
+ "blendGeneratedAt": "2026-12-12T08:19:27.695Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-12T06:35:38.452Z",
+ "writtenAt": "2026-12-12T08:19:31.035Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
@@ -13,47 +13,46 @@
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A series of Pacific systems keeps pushing snow into the western mountains through the week, with Washington and Oregon favored Sunday and again Monday night into Tuesday. The Rockies get a cold snap with lighter, more scattered snow, and the Wasatch sees lake-effect snow Saturday.",
+ "overview": "A run of Pacific systems keeps hitting the Northwest: a short window of heavy mountain snow Saturday night into Monday, a brief dry break, then another round Tuesday and a series of fronts through the end of the week.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front arrives Saturday night and brings snow to the Cascades through Sunday, with snow levels rising during the day so the higher passes stay snowy longest. A second system brings rain and mountain snow Monday night into Tuesday, with breezy winds. Stevens Pass leads with 23\" total, and 16\" is forecast for Sunday alone. The NWS is calling for more, 40 to 71 inches Saturday night through Wednesday night, under a Winter Storm Watch from Saturday night to Sunday night.",
-   "basis": "1ij9g5m"
+   "text": "A convergence zone is fading now, and the next system arrives Saturday night, bringing snow levels near 2,000 feet that climb during Sunday, so the best snow is overnight into Sunday. Stevens Pass leads with 35 inches for the week. The NWS has a Winter Storm Watch from Saturday night to Sunday night and is calling for 40 to 71 inches over Saturday night through Wednesday night.",
+   "basis": "1s5hi35"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 17\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
+   "text": "Whistler gets the bulk of the snow here, at 17 inches for the week, with its best day Monday. Cypress is mostly rain, with 14 inches for the week, and snow lines stay high. Expect wet, mixed conditions rather than powder days.",
+   "basis": "1hz51zp"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 14\". Jackson Hole and Big Sky follow. The NWS is calling for more at Grand Targhee: 13 to 27 inches Saturday through Tuesday night. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
+   "text": "Snow showers linger in western Wyoming through Saturday, then colder air settles in, with wind chills well below zero Sunday morning. A second system brings snow Sunday night through Tuesday, mainly to the Continental Divide and southwest Montana. Grand Targhee leads with 14 inches for the week. The NWS is calling for 13 to 27 inches there, and a Winter Weather Advisory runs Friday to Saturday.",
+   "basis": "mr8za7"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 9\". Vail and Aspen Highlands follow."
+   "text": "Light, dry-leaning snow showers cover the high country through Saturday, with slick travel over the passes. Temperatures fall sharply into the weekend, with the coldest lows of the season. Monday brings a warming ridge and light snow. Steamboat leads with 9 inches for the week.",
+   "basis": "1ja41v7"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbird is forecast for about 7\". Solitude and Alta follow. The NWS is calling for more at Snowbird: 6 to 15 inches Saturday through Monday."
+   "text": "Lake effect snow sets up Saturday, most likely south and southeast of the Great Salt Lake, with the Davis County area favored. Placement is uncertain. Snowbird and Solitude each show 7 inches for the week. The NWS is calling for 5 to 15 inches over Saturday through Monday at those resorts.",
+   "basis": "3x5iu"
   }
  ],
  "ahead": {
-  "text": "The Climate Prediction Center says above-normal precipitation is favored across much of the West around Thursday Dec 17 through Monday Dec 21. The Weather Prediction Center expects a trough to push toward the West Coast, bringing rain and high-elevation snow to the Northwest.",
+  "text": "The Weather Prediction Center expects the trough to amplify across the Rockies late in the week, with more heavy mountain snow for the Northwest. The Climate Prediction Center sees a 40 to 60 percent risk of heavy mountain snow and strong winds in western Washington through December 21.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
     "issuedAt": "2026-12-12T03:47:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-12T05:47:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
@@ -90,7 +89,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T07:37:21.820Z"
+   "issuedAt": "2026-12-12T08:19:27.695Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -99,10 +98,6 @@
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-12T03:47:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-12T05:47:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -122,12 +117,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T07:37:25.373Z"
+   "issuedAt": "2026-12-12T08:19:31.035Z"
   }
  ],
  "api": {
   "day": "2026-12-12",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
