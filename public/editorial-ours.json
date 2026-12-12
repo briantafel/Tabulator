@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-12T06:35:38.452Z",
+ "generatedAt": "2026-12-12T07:37:25.373Z",
  "forecastGeneratedAt": "2026-12-12T06:07:42.810Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T06:35:35.218Z",
+ "blendGeneratedAt": "2026-12-12T07:37:21.820Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-12T06:35:38.452Z",
@@ -24,38 +24,22 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow is light here, with rain in the mix at lower elevations. Most of the accumulation comes Monday, when Whistler sees 16\" as flurries and rain showers alternate. Cypress Mountain stays wetter, with periods of rain Sunday through Monday night and only 14\" total.",
-   "basis": "1afzzin"
+   "text": "Whistler is forecast for about 17\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow from a passing front tapers Saturday, followed by much colder air and wind chills below zero Sunday morning. A second system brings snow back to western Wyoming Sunday afternoon and widespread snow by Tuesday. Grand Targhee leads at 23\" total, with a Winter Weather Advisory from Friday to Saturday. Jackson Hole and Big Sky get a steady string of snow showers.",
-   "basis": "j7rchs"
+   "text": "Grand Targhee is forecast for about 14\". Jackson Hole and Big Sky follow. The NWS is calling for more at Grand Targhee: 13 to 27 inches Saturday through Tuesday night. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings snow showers to the high mountains through Saturday morning, with blowing snow where gusts are strongest. Temperatures drop sharply behind it, and Sunday morning lows reach the coldest of the season. Snow resumes Monday and runs through midweek. Steamboat leads at 17\" total, with snow showers on most days from Sunday on.",
-   "basis": "13itk0q"
+   "text": "Steamboat is forecast for about 9\". Vail and Aspen Highlands follow."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Cold air brings lake-effect snow Saturday, most likely near Davis County and the northeastern Salt Lake Valley, though the exact band placement is uncertain. A weak system adds light snow Sunday into early Monday. Alta leads at 12\" total, with light snow chances continuing through Tuesday.",
-   "basis": "xo1hqi"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow is steady through the weekend and returns Monday night into Tuesday, with periods of snow on Tuesday. Whitewater leads at 11\" total, and 6\" is forecast for Tuesday alone. Revelstoke sees snow most days through Wednesday night.",
-   "basis": "1ne6z6e"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Periods of snow arrive Sunday, with a break Monday and more snow Monday night into Tuesday. Big White leads at 13\" total, with 5\" forecast for Tuesday. Sun Peaks and SilverStar get lighter totals from the same systems.",
-   "basis": "1riwy71"
+   "text": "Snowbird is forecast for about 7\". Solitude and Alta follow. The NWS is calling for more at Snowbird: 6 to 15 inches Saturday through Monday."
   }
  ],
  "ahead": {
@@ -65,6 +49,11 @@
     "name": "NWS SEW Area Forecast Discussion",
     "issuedAt": "2026-12-12T03:47:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-12T05:47:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
@@ -77,23 +66,18 @@
     "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
    },
    {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-12T06:01:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
     "name": "NWS GJT Area Forecast Discussion",
     "issuedAt": "2026-12-12T05:46:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-11T23:57:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-12T06:01:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-11T18:50:00.000Z",
+    "issuedAt": "2026-12-12T06:45:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
@@ -106,7 +90,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T06:35:35.218Z"
+   "issuedAt": "2026-12-12T07:37:21.820Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -133,16 +117,12 @@
    "issuedAt": "2026-12-12T05:46:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-12T06:27:00+00:00"
-  },
-  {
    "name": "NWS SLC Area Forecast Discussion",
    "issuedAt": "2026-12-12T06:01:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T06:35:38.452Z"
+   "issuedAt": "2026-12-12T07:37:25.373Z"
   }
  ],
  "api": {
