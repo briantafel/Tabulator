@@ -1,0 +1,7 @@
+{
+  "_note": "Resorts the terrain refresh deliberately leaves out. Each is printed, annotated and written to the job summary on every run. Remove an entry once its map redraws. Any resort not listed here that fails still fails the run.",
+  "mont-sainte-anne": {
+    "reason": "no OpenSkiMap outline (known, tracked in Open Issues): stored area id 3785c88c... is gone from the OpenSkiMap export and no area matches by name or within 2 km",
+    "since": "2026-12-12"
+  }
+}

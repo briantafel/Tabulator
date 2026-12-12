@@ -54,6 +54,13 @@ assert rp.plan(idx, now, nbm_c, ifs_c, only=["brand-new"], app_ids={"brand-new"}
 assert rp.plan(idx, now, nbm_c, ifs_c, only=["typo"], app_ids={"brand-new"})[0] == [], "unknown id: nothing planned"
 assert rp.plan(idx, now, nbm_c, ifs_c)[0] == ["no-run", "old-ifs", "old-nbm"], "no app_ids: absent ids are never invented"
 assert rp.plan(idx, now, nbm_c, ifs_c, app_ids={"old-nbm", "brand-new"})[0] == ["brand-new", "old-nbm"], "no --only: an app resort missing from the index gets its first map"
+# --- known-bad resorts: left out of the plan unless named; other resorts untouched; the real skip file is well formed
+assert rp.plan(idx, now, nbm_c, ifs_c, skip={"old-nbm"})[0] == ["no-run", "old-ifs"], "skipped resort is not planned"
+assert rp.plan(idx, now, nbm_c, ifs_c, only=["old-nbm"], skip={"old-nbm"})[0] == ["old-nbm"], "--only still tries it"
+f4, r4, d4 = rp.plan_waves(idx, now, nbm_c, ifs_c, anchored={"new-nbm", "old-nbm"}, app_ids=app, skip={"old-nbm"})
+assert f4 == ["new-nbm"] and "old-nbm" not in d4 and "old-ifs" in d4, (f4, d4)
+sk = rp.load_skips()
+assert "mont-sainte-anne" in sk and all(e["reason"] and e["since"] for e in sk.values())
 real = rp.app_resorts()
 assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
 print("refresh plan tests passed")
