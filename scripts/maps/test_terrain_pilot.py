@@ -61,7 +61,7 @@ def fake_terrain(la, lo):
     return 3000 + 0.25 * y + 400 * np.sin(x / 700) * np.cos(y / 900) + 150 * np.sin(x / 150 + y / 210)
 
 
-def fake_dem(bbox, lat_c, lon_c, fine=False):
+def fake_dem(bbox, lat_c, lon_c, fine=False, rid=None):
     res = 1 / 10800
     W, S, E, N = bbox
     cols, rows = int(round((E - W) / res)), int(round((N - S) / res))
@@ -74,10 +74,10 @@ def fake_dem(bbox, lat_c, lon_c, fine=False):
     return z, W, N, res, info
 
 
-def fake_snow(rid, crop, lat_c, lon_c, work_):
+def fake_snow(rid, crop, lat_c, lon_c, work_, anc=None):
     def sample(LA, LO, dem_m):
         return np.clip(8 + 0.012 * (dem_m - 2800) + 2 * np.sin(LO * 4000), 0, None)
-    return sample, {"nbm_checked": True, "source": "NBM", "caption": tp.CAPTION["nbm"], "run": "2026-11-19T12:00:00+00:00", "grid": "synthetic", "slr": "n/a", "nbm_check": "synthetic"}
+    return sample, {"nbm_checked": True, "source": "NBM", "caption": tp.CAPTION["nbm"], "run": "2026-11-19T12:00:00+00:00", "grid": "synthetic", "slr": "n/a", "nbm_check": "synthetic"}, None
 
 
 tp.load_dem_native = fake_dem
