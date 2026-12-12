@@ -87,7 +87,12 @@ CH_NAMES = {n for n, _ in CH_PROFILE.values()}
 TIME_LIMIT_S = 50 * 60
 BLOCK_H = 6
 
-DWD = "https://opendata.dwd.de/weather/nwp"
+# DWD reorganised its open data after 2026-12-03 (the old /weather/nwp/<model>/grib/<HH>/<var>/ tree is gone, 404).
+# New layout, one uncompressed file per member per lead:
+#   <DWD>/<model>/p/<VARIABLE>/r/<YYYY-MM-DDTHH:00>/e/<member>/s/PT<lll>H00M.grib2
+# Pressure levels: <DWD>/<model>/p/<VAR>/lvt1/<hPa>/r/<run>/e/<member>/s/… (not yet confirmed by a live run;
+# the first dry run logs what is found). Constants: <DWD>/<model>/p/CLAT/r/<run>/e/…/…grib2
+DWD = "https://opendata.dwd.de/weather/nwp/v1/m"
 STAC = "https://data.geo.admin.ch/api/stac/v1/search"
 
 # Variables: our name → (DWD dir, MeteoSwiss name). Accumulated ones are
@@ -103,10 +108,10 @@ VARS = {
 REQUIRED = {"tot_prec"}
 
 MODELS = {
-    "icon-eu-eps": dict(source="dwd-icon-eps", kind="dwd", runs=(0, 12), max_km=25.0, profile_max_lead=72,
+    "icon-eu-eps": dict(source="dwd-icon-eps", kind="dwd", runs=(0, 12), max_km=25.0, profile_max_lead=72, members=40,
                         leads=lambda h: list(range(0, 49)) + list(range(51, 73, 3)) + list(range(78, 121, 6))),
     # ~37 MB per file: no wind here (the EU and Swiss models carry it).
-    "icon-d2-eps": dict(source="dwd-icon-eps", kind="dwd", runs=(3, 15), max_km=5.0, profile_max_lead=48,
+    "icon-d2-eps": dict(source="dwd-icon-eps", kind="dwd", runs=(3, 15), max_km=5.0, profile_max_lead=48, members=20,
                         vars=("tot_prec", "snow_gsp", "snow_con", "t_2m"),
                         leads=lambda h: list(range(0, 46 if h == 3 else 28))),
     "icon-ch2-eps": dict(source="meteoswiss-icon-eps", kind="ch", collection="ch.meteoschweiz.ogd-forecasting-icon-ch2",
@@ -223,44 +228,88 @@ def nearest_cells(clat: np.ndarray, clon: np.ndarray, resorts: list[dict], max_k
 
 
 # ---------------------------------------------------------------- DWD
-def dwd_files(model: str, hour: int, var: str) -> dict[int, str]:
-    """lead → file URL for the run currently on the server for this hour."""
-    url = f"{DWD}/{model}/grib/{hour:02d}/{var}/"
+NOTES: list[str] = []  # every non-200 listing seen, so a failure names the URL (never a bare "not found")
+
+
+def ls(url: str) -> list[str] | None:
+    """Entries of an Apache directory index (names relative to url), or None on a 403/404 (noted)."""
     try:
         html = http(url).decode("utf-8", "replace")
-    except urllib.error.HTTPError:
-        return {}
-    out = {}
-    for name in re.findall(r'href="([^"]+\.grib2\.bz2)"', html):
-        m = re.search(r"_(\d{10})_(\d{3})_", name)
-        if m:
-            out[int(m.group(2))] = (m.group(1), url + name)
-    return out
+    except urllib.error.HTTPError as e:
+        NOTES.append(f"HTTP {e.code} {url}")
+        return None
+    return [h for h in re.findall(r'href="([^"?#]+)"', html) if not h.startswith(("/", ".", "http"))]
 
 
-def dwd_constants(model: str, hour: int) -> dict[str, np.ndarray]:
-    """Grid cell centres and surface height. These files are time-invariant
-    (no lead in the name), e.g. ..._time-invariant_2026111100_clat.grib2.bz2."""
+def member_of(url: str, keys: dict) -> int:
+    """Member number: the folder in the DWD path (.../e/<member>/...) is authoritative; otherwise the GRIB keys."""
+    m = re.search(r"/e/(\d+)/", url)
+    if m:
+        return int(m.group(1))
+    n = keys.get("perturbationNumber")
+    member = 0 if n is None or keys.get("typeOfEnsembleForecast") in (0, 1) and n == 0 else int(n)
+    if "ctrl" in url.split("?")[0].split("/")[-1].lower():
+        member = 0
+    return member
+
+
+def dwd_member_files(base: str, members: int) -> tuple[dict[int, list[str]], int]:
+    """base = .../r/<run>/e/ → ({lead: [url per member]}, n_members_seen). Only leads that every member has
+    are returned: a half-published lead is missing, never a partial ensemble."""
+    names = ls(base)
+    if not names:
+        return {}, 0
+    mem = sorted(n for n in names if re.fullmatch(r"\d+/", n))
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        listings = list(pool.map(lambda m: (m, ls(f"{base}{m}s/") or []), mem))
+    leads: dict[int, list[str]] = {}
+    for m, files in listings:
+        for f in files:
+            g = re.fullmatch(r"PT(\d{3})H00M\.grib2", f)
+            if g:
+                leads.setdefault(int(g.group(1)), []).append(f"{base}{m}s/{f}")
+    return {l: u for l, u in leads.items() if len(u) >= members}, len(mem)
+
+
+def dwd_files(model: str, rt: datetime, var: str, members: int) -> dict[int, list[str]]:
+    """lead → [file URL per member] for one variable of the run `rt` currently on the server."""
+    files, seen = dwd_member_files(f"{DWD}/{model}/p/{var.upper()}/r/{rt:%Y-%m-%dT%H:00}/e/", members)
+    if files:
+        log(f"    {var}: {len(files)} complete leads, {seen} member folders")
+    return files
+
+
+def first_grib(url: str, run_dir: str, depth: int = 6) -> str | None:
+    """Walk down a directory tree to the first GRIB file, preferring this run's folder."""
+    names = ls(url)
+    if not names:
+        return None
+    grib = sorted(n for n in names if n.endswith((".grib2", ".grib2.bz2")))
+    if grib:
+        return url + grib[0]
+    dirs = sorted(n for n in names if n.endswith("/"))
+    if not dirs or depth == 0:
+        return None
+    return first_grib(url + (run_dir if run_dir in dirs else dirs[-1]), run_dir, depth - 1)
+
+
+def dwd_constants(model: str, rt: datetime) -> dict[str, np.ndarray]:
+    """Grid cell centres and surface height (time-invariant files)."""
     out = {}
     for var in ("clat", "clon", "hsurf"):
-        url = f"{DWD}/{model}/grib/{hour:02d}/{var}/"
-        try:
-            html = http(url).decode("utf-8", "replace")
-        except urllib.error.HTTPError:
-            log(f"    constants: no {var} directory")
+        url = first_grib(f"{DWD}/{model}/p/{var.upper()}/r/", f"{rt:%Y-%m-%dT%H:00}/")
+        if not url:
+            log(f"    constants: no {var} file found under {DWD}/{model}/p/{var.upper()}/r/")
             continue
-        names = re.findall(r'href="([^"]+\.grib2\.bz2)"', html)
-        if not names:
-            log(f"    constants: {var} directory is empty")
-            continue
-        for _, vals in grib_messages(bz2.decompress(http(url + sorted(names)[-1]))):
+        raw = http(url)
+        raw = bz2.decompress(raw) if url.endswith(".bz2") else raw
+        for _, vals in grib_messages(raw):
             out[var] = vals
             break
-        log(f"    constants: {var} from {sorted(names)[-1]} ({len(out.get(var, []))} cells)")
+        log(f"    constants: {var} from {url.split('/p/')[1]} ({len(out.get(var, []))} cells)")
     return out
 
 
-# ---------------------------------------------------------------- MeteoSwiss
 def ch_items(collection: str, ref: datetime, variable: str, perturbed: bool) -> dict[int, str]:
     """lead hour → asset href, for one variable of one run."""
     body = {"collections": [collection], "forecast:reference_datetime": ref.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -334,19 +383,23 @@ def collect_run(model: str, cfg: dict, run_time: datetime, resorts: list[dict], 
         raw = http(url)
         return bz2.decompress(raw) if url.split("?")[0].endswith(".bz2") else raw
 
+    mismatch = 0
     for var, leads in files_by_var.items():
         s = series.setdefault(var, {})
         jobs = [(lead, url) for lead, sources in sorted(leads.items()) for url in sources]
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            fetched = pool.map(lambda j: (j[0], j[1], fetch(j[1])), jobs)
-            for lead, url, raw in fetched:
-                for keys, vals in grib_messages(raw):
-                    n = keys.get("perturbationNumber")
-                    member = 0 if n is None or keys.get("typeOfEnsembleForecast") in (0, 1) and n == 0 else int(n)
-                    if "ctrl" in url.split("?")[0].split("/")[-1].lower():
-                        member = 0
-                    s.setdefault(member, {})[lead] = np.asarray(vals)[idx]
+        # chunked: the network runs ahead of the (serial) GRIB decode, so an unbounded pool.map would hold every file in memory
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            for i in range(0, len(jobs), 256):
+                for lead, url, raw in pool.map(lambda j: (j[0], j[1], fetch(j[1])), jobs[i:i + 256]):
+                    for keys, vals in grib_messages(raw):
+                        member = member_of(url, keys)
+                        n = keys.get("perturbationNumber")
+                        if n not in (None, 0) and "/e/" in url and int(n) != member:
+                            mismatch += 1
+                        s.setdefault(member, {})[lead] = np.asarray(vals)[idx]
         log(f"    {var}: {len(leads)} leads, {len(s)} members ({time.time() - T0:.0f} s)")
+    if mismatch:
+        log(f"    note: {mismatch} messages whose GRIB perturbationNumber differs from the member folder (folder used)")
 
     rows = []
     lead_list = sorted({l for v in series.values() for m in v.values() for l in m})
@@ -419,18 +472,17 @@ def profile_leads(run_hour: int, max_lead: int) -> list[int]:
     return [l for l in range(0, max_lead + 1) if (run_hour + l) % BLOCK_H == 0]
 
 
-def dwd_profile_files(model: str, hour: int, dvar: str, stamp: str, leads: set[int]) -> dict[tuple[int, int], str]:
-    """(lead, hPa) → URL for pressure-level files of one variable and run."""
-    url = f"{DWD}/{model}/grib/{hour:02d}/{dvar}/"
-    try:
-        html = http(url).decode("utf-8", "replace")
-    except urllib.error.HTTPError:
-        return {}
-    out = {}
-    for name in re.findall(r'href="([^"]+\.grib2\.bz2)"', html):
-        m = re.search(r"pressure-level_(\d{10})_(\d{3})_(\d+)_", name)
-        if m and m.group(1) == stamp and int(m.group(2)) in leads and int(m.group(3)) in PROFILE_LEVELS:
-            out[(int(m.group(2)), int(m.group(3)))] = url + name
+def dwd_profile_files(model: str, rt: datetime, dvar: str, leads: set[int], members: int) -> dict[tuple[int, int], list[str]]:
+    """(lead, hPa) → [URL per member] for pressure-level files of one variable and run."""
+    base = f"{DWD}/{model}/p/{dvar.upper()}/lvt1/"
+    out: dict[tuple[int, int], list[str]] = {}
+    for name in ls(base) or []:
+        if not re.fullmatch(r"\d+/", name) or int(name[:-1]) not in PROFILE_LEVELS:
+            continue
+        files, _ = dwd_member_files(f"{base}{name}r/{rt:%Y-%m-%dT%H:00}/e/", members)
+        for lead, urls in files.items():
+            if lead in leads:
+                out[(lead, int(name[:-1]))] = urls
     return out
 
 
@@ -473,34 +525,32 @@ def profile_rows(model: str, cfg: dict, run_time: datetime, resorts: list[dict],
         return f, (bz2.decompress(raw) if url.split("?")[0].endswith(".bz2") else raw)
 
     rows, mb = [], 0.0
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        for (lead, url, variable, unit, tf, level), raw in pool.map(fetch, fields):
-            mb += len(raw) / 1e6
-            t = run_time + timedelta(hours=lead)
-            stamp = t.isoformat().replace("+00:00", "Z")
-            for keys, vals in grib_messages(raw):
-                if level is not None and keys.get("level") not in (None, level):
-                    continue
-                n = keys.get("perturbationNumber")
-                member = 0 if n is None or keys.get("typeOfEnsembleForecast") in (0, 1) and n == 0 else int(n)
-                if "ctrl" in url.split("?")[0].split("/")[-1].lower():
-                    member = 0
-                arr = tf(np.asarray(vals, dtype=float)[idx])
-                for k, rid in enumerate(ids):
-                    v = float(arr[k])
-                    if not math.isfinite(v) or abs(v) > 1e19 or (variable in CH_NAMES and not -900 < v < 9000):
-                        continue  # GRIB fill / "no such level" (−999, and 9999 = not defined): missing, not zero
-                    ci = cells[rid][0]
-                    rows.append({
-                        "source": cfg["source"], "kind": "forecast", "resort_id": rid, "tier": "mid",
-                        "elevation_m": int(round(float(hs[ci]))) if hs is not None else None,
-                        "lat": round(float(lat_deg[ci]), 4), "lon": round(float(lon_deg[ci]), 4),
-                        "station_id": None, "issued_at": run_time.isoformat().replace("+00:00", "Z"),
-                        "fetched_at": fetched_at, "valid_start": stamp, "valid_end": stamp,
-                        "period_label": "instant", "variable": variable, "value": round(v, 2), "value_text": None,
-                        "unit": unit, "model": model, "member": member, "run_id": run_id,
-                        "parser_version": PROFILE_PARSER_VERSION,
-                    })
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        for i in range(0, len(fields), 256):
+            for (lead, url, variable, unit, tf, level), raw in pool.map(fetch, fields[i:i + 256]):
+                mb += len(raw) / 1e6
+                t = run_time + timedelta(hours=lead)
+                stamp = t.isoformat().replace("+00:00", "Z")
+                for keys, vals in grib_messages(raw):
+                    if level is not None and keys.get("level") not in (None, level):
+                        continue
+                    member = member_of(url, keys)
+                    arr = tf(np.asarray(vals, dtype=float)[idx])
+                    for k, rid in enumerate(ids):
+                        v = float(arr[k])
+                        if not math.isfinite(v) or abs(v) > 1e19 or (variable in CH_NAMES and not -900 < v < 9000):
+                            continue  # GRIB fill / "no such level" (−999, and 9999 = not defined): missing, not zero
+                        ci = cells[rid][0]
+                        rows.append({
+                            "source": cfg["source"], "kind": "forecast", "resort_id": rid, "tier": "mid",
+                            "elevation_m": int(round(float(hs[ci]))) if hs is not None else None,
+                            "lat": round(float(lat_deg[ci]), 4), "lon": round(float(lon_deg[ci]), 4),
+                            "station_id": None, "issued_at": run_time.isoformat().replace("+00:00", "Z"),
+                            "fetched_at": fetched_at, "valid_start": stamp, "valid_end": stamp,
+                            "period_label": "instant", "variable": variable, "value": round(v, 2), "value_text": None,
+                            "unit": unit, "model": model, "member": member, "run_id": run_id,
+                            "parser_version": PROFILE_PARSER_VERSION,
+                        })
     log(f"    profile: {len(fields)} files, {mb:.0f} MB decompressed, {len(rows)} rows ({time.time() - T0:.0f} s)")
     return rows
 
@@ -603,17 +653,17 @@ def main() -> int:
             try:
                 expected = cfg["leads"](rt.hour)
                 files_by_var, missing = {}, []
+                NOTES.clear()
                 if cfg["kind"] == "dwd":
                     for var, (dvar, _, _) in VARS.items():
                         if var not in cfg.get("vars", VARS):
                             continue
-                        listing = dwd_files(model, rt.hour, dvar)
-                        leads = {l: [u] for l, (stamp, u) in listing.items() if stamp == f"{rt:%Y%m%d%H}"}
+                        leads = {l: u for l, u in dwd_files(model, rt, dvar, cfg["members"]).items()}
                         if leads:
                             files_by_var[var] = leads
                         else:
                             missing.append(var)
-                    consts = dwd_constants(model, rt.hour) if files_by_var else {}
+                    consts = dwd_constants(model, rt) if files_by_var else {}
                 else:
                     for var, (_, cvar, _) in VARS.items():
                         pert = ch_items(cfg["collection"], rt, cvar, True)
@@ -628,7 +678,7 @@ def main() -> int:
                     if now - rt < timedelta(hours=8):
                         waiting.append(f"{key}: not published yet")
                     else:
-                        failures.append(f"{key}: precipitation not found on the server")
+                        failures.append(f"{key}: precipitation not found on the server ({'; '.join(NOTES[:3]) or 'no complete lead for every member'})")
                     continue
                 have = set(files_by_var["tot_prec"])
                 if not set(expected) <= have:
@@ -673,17 +723,18 @@ def main() -> int:
                 waiting.append(f"{key}: time limit, next invocation")
                 continue
             try:
+                NOTES.clear()
                 leads = profile_leads(rt.hour, cfg["profile_max_lead"])
                 fields = []
                 if cfg["kind"] == "dwd":
                     have = []
                     for pvar, (dvar, prefix, unit, tf) in DWD_PROFILE.items():
-                        files = dwd_profile_files(model, rt.hour, dvar, f"{rt:%Y%m%d%H}", set(leads))
+                        files = dwd_profile_files(model, rt, dvar, set(leads), cfg["members"])
                         if files:
                             have.append(f"{dvar} {sorted({lv for _, lv in files})}")
-                        fields += [(l, u, f"{prefix}_{lv}hpa", unit, tf, lv) for (l, lv), u in sorted(files.items())]
+                        fields += [(l, u, f"{prefix}_{lv}hpa", unit, tf, lv) for (l, lv), urls in sorted(files.items()) for u in urls]
                     log(f"  {key}: pressure levels offered: {'; '.join(have) or 'none'}")
-                    consts = dwd_constants(model, rt.hour)
+                    consts = dwd_constants(model, rt)
                 else:
                     offered = ch_variables(cfg["collection"], rt)
                     log(f"  {key}: STAC variables offered: {', '.join(offered) or 'none'}")
@@ -696,7 +747,7 @@ def main() -> int:
                                     fields.append((l, u, name, unit, lambda a: a, None))
                     consts = ch_constants(cfg["collection"])
                 if not fields:
-                    failures.append(f"{key}: no profile fields found on the server (see the offered list above)")
+                    failures.append(f"{key}: no profile fields found on the server ({'; '.join(NOTES[:3]) or 'see the offered list above'})")
                     continue
                 run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-prof-{gh}"
                 rows = profile_rows(model, cfg, rt, resorts, fields, consts, fetched_at, run_id)
