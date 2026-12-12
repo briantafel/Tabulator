@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-12T00:36:53.310Z",
+ "generatedAt": "2026-12-12T01:40:19.298Z",
  "forecastGeneratedAt": "2026-12-11T21:07:46.282Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T00:36:49.909Z",
+ "blendGeneratedAt": "2026-12-12T01:40:15.571Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-12T00:36:53.310Z",
+ "writtenAt": "2026-12-12T01:40:19.298Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
@@ -13,56 +13,53 @@
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": "A series of Pacific storms is moving through the Northwest all week, with the Cascades and the Coast Mountains taking most of the snow.",
+ "overview": "A run of Pacific systems keeps the Northwest and northern Rockies in snow through the week, with the Cascades favored Sunday into Monday and again Tuesday. The Wasatch and central Rockies get cold, drier air between rounds of snow.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A series of systems runs through the Cascades. Snow levels start low Sunday, then rise above pass level, and the next storm arrives Monday night into Tuesday. Mt. Baker is the top resort at 33\" for the week. The NWS is calling for more, 33 to 62 inches Saturday night through Wednesday night, and has a Winter Storm Watch for Saturday night to Sunday night.",
-   "basis": "9avqhs"
+   "text": "A convergence zone is fading, then a warm front brings heavy snow to the Cascades from Sunday into Monday, with snow levels rising above pass level Sunday afternoon. A cold front brings more rain and mountain snow Monday night into Tuesday. Stevens Pass leads with 31\" for the week, and its 14\" peak comes Sunday. The NWS is calling for more, 40 to 71 inches Saturday night through Wednesday night.",
+   "basis": "1bshceo"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate the Coast Mountains. Snow levels stay high, so rain falls on most of the resort base area. Cypress Mountain leads the region at 29\" for the week. Whistler's best snow comes Monday, with a peak of 14\".",
-   "basis": "whby8h"
+   "text": "Whistler is forecast for about 27\", 16\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings gusty winds and light snow to western Wyoming through Saturday, then a second weak system brings snow Sunday night into Monday. Grand Targhee is the top resort at 26\" for the week. Winds will gust to 75 mph along the Rocky Mountain Front Sunday morning, with a High Wind Watch in effect there.",
-   "basis": "a4rz1c"
+   "text": "A cold front brings wind and light snow to western Wyoming through Saturday, then a trough drops in and snow returns Sunday night into Monday. Grand Targhee leads at 25\" for the week. Expect a dusting in some spots, and gusts over 50 mph on the high peaks Saturday.",
+   "basis": "1qjnezn"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A cold front brings the coldest air of the season to Utah this weekend, with highs near or below freezing. Lake effect snow is likely Saturday and may be locally heavy south and southeast of the Great Salt Lake. Alta leads the region at 16\" for the week, with its biggest day Saturday at 7\".",
-   "basis": "b32yqu"
+   "text": "A cold front brings the coldest air of the season to Utah this weekend, with highs near or below freezing. Lake effect snow sets up south and southeast of the Great Salt Lake Saturday, and placement is uncertain. Snowbird and Alta each get about 16\" for the week, with their 7\" peak on Saturday.",
+   "basis": "126nfxg"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A front brings snow showers to the mountains Friday night, with the heaviest snow between 6pm and midnight. Moisture is limited, so totals stay modest. A second light round arrives Saturday afternoon. Steamboat is the top resort at 19\" for the week, with its biggest day Tuesday at 7\".",
-   "basis": "dicpeo"
+   "text": "A cold front brings strong winds and a band of snow to the northern and central Colorado mountains Friday evening into Saturday morning. Totals are only a few inches, and temperatures drop 10 to 20 degrees this weekend. Steamboat leads at 19\" for the week, with its 7\" peak on Tuesday.",
+   "basis": "1wc6hdk"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light, steady snow is the rule in the Kootenays. Snow levels stay near the valley floors, and mild temperatures keep some precipitation as flurries or wet snow. Whitewater leads the region at 12\" for the week, with its biggest day Tuesday at 6\".",
-   "basis": "pxhdhc"
+   "text": "Whitewater is forecast for about 11\", 6\" of it Tuesday. Revelstoke and Fernie follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Flurries and light snow showers come and go in the Okanagan through the week, with temperatures near freezing. Big White leads the region at 12\" for the week, with its biggest day Sunday at 4\".",
-   "basis": "vwrmri"
+   "text": "Big White is forecast for about 12\". Sun Peaks and SilverStar follow. Environment Canada has rain mixed in at Big White Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T00:36:49.909Z"
+   "issuedAt": "2026-12-12T01:40:15.571Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -94,12 +91,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T00:36:53.310Z"
+   "issuedAt": "2026-12-12T01:40:19.298Z"
   }
  ],
  "api": {
   "day": "2026-12-12",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
