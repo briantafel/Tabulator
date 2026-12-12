@@ -1,72 +1,105 @@
 {
- "generatedAt": "2026-12-12T03:37:37.485Z",
+ "generatedAt": "2026-12-12T05:40:50.132Z",
  "forecastGeneratedAt": "2026-12-11T21:07:46.282Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-12T03:37:33.708Z",
+ "blendGeneratedAt": "2026-12-12T05:40:44.722Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-12T05:40:50.132Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-12",
   "to": "2026-12-16",
   "days": 5,
   "toLabel": "Wednesday Dec 16"
  },
- "overview": null,
+ "overview": "A series of Pacific systems keeps lining up over the Northwest and northern Rockies this week, with cold air and lake-effect snow in the Utah and Wyoming ranges and wet systems in Washington and British Columbia.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Stevens Pass is forecast for about 28\", 14\" of it Sunday. Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Stevens Pass Saturday night and Sunday. The NWS is calling for more at Stevens Pass: 40 to 71 inches Saturday night through Wednesday night. Winter Storm Watch at Stevens Pass from Saturday night to Sunday night."
+   "text": "A series of systems moves through the Cascades into Wednesday. Saturday night into Sunday brings a short burst of heavy snow, with snow levels rising Sunday and rain mixing in later. Forecasters expect another round Monday night into Tuesday and more through the end of the week. Stevens Pass leads with 26\" total, and the NWS is calling for more, 40 to 71 inches from Saturday night through Wednesday night, under a winter storm watch Saturday night to Sunday night.",
+   "basis": "mzolkb"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 27\", 16\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday and Monday night."
+   "text": "Whistler is the strongest here with 27\" total, most of it on Monday as a system brings a mix of snow and rain. Cypress is wetter, with rain for much of the weekend and early week and snow mainly Sunday and again Wednesday. Snow levels stay high, so the upper mountain gets most of it.",
+   "basis": "1hsnx9d"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 26\". Jackson Hole and Big Sky follow. Winter Weather Advisory at Grand Targhee from Friday to Saturday."
+   "text": "A cold front passed Friday, and the northern Rockies are settling into a cold, unsettled pattern. Snow keeps falling on the western ranges through the weekend, with strong winds on exposed ridges and sub-zero wind chills Sunday morning. Grand Targhee leads with 27\" total, and Jackson Hole with 17\". A winter weather advisory covers both through Saturday.",
+   "basis": "1k8snau"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 15\". Snowbird and Solitude follow."
+   "text": "Cold Pacific air arrives behind a front, with highs near or below freezing Saturday and Sunday. Lake-effect snow may form south and southeast of the Great Salt Lake, with a band placement still uncertain. Alta leads with 14\" total, most of it Saturday, and the Wasatch stays cold and light into Tuesday.",
+   "basis": "xjer3"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 19\". Vail and Arapahoe Basin follow."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Whitewater is forecast for about 11\", 6\" of it Tuesday. Revelstoke and Fernie follow."
+   "text": "A cold front brings snow showers to the Colorado mountains through Saturday, with breezy winds and sharply colder air over the weekend. Sunday morning lows are expected to drop below zero at high elevations. Steamboat leads with 19\" total, and snow returns Monday and Tuesday. Arapahoe Basin sees patchy blowing snow and wind chills as low as -28.",
+   "basis": "1c1moux"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 12\". Sun Peaks and SilverStar follow. Environment Canada has rain mixed in at Big White Sunday."
+   "text": "Big White is the main Okanagan resort at 13\" total, with flurries and some rain showers Sunday. Snow chances are modest and spread through Tuesday.",
+   "basis": "1wxgyf6"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke leads with 9\" total, with snow Saturday night and Sunday, flurries Tuesday and Wednesday. Whitewater's totals come mostly on Tuesday.",
+   "basis": "16n9wle"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-12T03:37:33.708Z"
+   "issuedAt": "2026-12-12T05:40:44.722Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-11T21:16:12.314Z"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-12T03:47:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-12T04:48:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-12T03:36:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-11T17:58:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-12T04:41:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-11T23:57:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-12T03:37:37.485Z"
+   "issuedAt": "2026-12-12T05:40:50.132Z"
   }
  ],
  "api": {
   "day": "2026-12-12",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
