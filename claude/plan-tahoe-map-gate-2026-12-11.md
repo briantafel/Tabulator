@@ -10,7 +10,7 @@ Read for this: the results doc above, `scripts/maps/regional_app.py`, `regional_
 `scripts/archive/nbm.py`, `scripts/archive/snotel.js`, `claude/state-2026-12-07-nbm-snow-line.md`.
 **Not read:** `claude/plan-regional-maps-accuracy-2026-12-08.md` and `claude/state-2026-12-08-session-end.md` are project docs
 that are not in the repo, and this session had no Projects tool. Where this gate defines something that plan may define
-differently (the cap in section 4 especially), the definition here is mine; change it before the first number, not after.
+differently (the cap in section 4 especially), the definition here was mine; the cap was amended on 2026-12-12 to the plan's field cap (section 4), before any map number.
 
 ---
 
@@ -168,6 +168,45 @@ blocks), not the as-issued sheet: the as-issued `blend-forecast.json` with `nbmL
 SNOTEL site inside the two frames (public AWDB history, cheap, no waiting for new storms) before anything else; (iii) the NBM grid
 backfill; (iv) hindcast, then score. If the census meets E1-E4, **no further season is needed**: the existing ~2 winters answer it.
 If E2 fails, at the observed rate this winter's storms close it; the report must say how many more station-dates are needed.
+
+## 6a. Census result (2026-12-12; read-only; Actions run 48984471807, job 150664656790; `tahoe_map_gate.py census`)
+
+Counts from the existing archive and SNOTEL truth only. No map value, no skill, no score was computed; nothing was written to R2 or the archive.
+Held-out = strict-paired SNOTEL station, in a scene frame, <= 25 km from the nearest chip, |H - z| <= 150 m (cached 3DEP grid). Paired sample =
+a day on which every chip of the scene has a proxy sheet value and an NBM line (379 / 377 / 375 dates at leads 1 / 2 / 3, 2024-11 to 2026-12).
+4 in = 10 cm as in the all-strata run.
+
+| | tahoe-n | tahoe-s |
+|---|---|---|
+| held-out stations (each has >= 1 day >= 4 in) | 7 | 6 |
+| station-dates >= 4 in, paired, lead 1 (any lead 1-3 is the same set) | 233 | 226 |
+| same, truth only (no pairing; 2020-26 truth history) | 795 | 642 |
+| station-dates >= 1 in / >= 8 in, lead 1 | 421 / 122 | 386 / 91 |
+| storms (any / all dates paired / and >= 5 usable stations) | 106 / 32 / 26 | 112 / 32 / 25 |
+
+| test | value | need | |
+|---|---|---|---|
+| E1 | 13 stations, 10 of them >= 3 km from every chip | >= 8, >= 3 far | met |
+| E2 | 459 station-dates | >= 60 | met |
+| E3 | 51 scene-storms with >= 5 usable stations | >= 12 | met |
+| E4 | 7 and 6 stations | >= 3 per scene | met |
+
+**Verdict: ENOUGH DATA, both scenes, with room.** Stations left out: Truckee #2 and Little Valley (no strict pair), Horse Meadow (36.6 km from a chip).
+Read it plainly: (a) station-dates are not independent, one storm hits 6-7 stations, so the effective sample is the ~32 paired storms per scene, not
+459; (b) the 51 counts one weather event once per scene it hit, so it can double count; halved it still clears 12; (c) the 3-nearest-per-resort
+SNOTEL archive keeps stations near resorts (largest distance to a chip 15.7 km, the median under 7 km), so crest and between-resort pixels stay
+unverifiable, as section 5 says; (d) Css Lab (428) is the CSSL site itself, so the CSSL Donner Summit series adds a second measurement at an existing
+station (a board-measured new-snow check on the depth-gain truth), not a new place.
+CSSL Dryad doi:10.6078/D1941T: reachable from the Actions runner (record and file list HTTP 200; per-water-year CSVs of ~19 kB, WY1971 on; 20 files in the
+first listing page); blocked from the agent sandbox. Not downloaded; whether it has a daily new-snow column is unchecked (README unread).
+
+**NBM grid backfill estimate (measured from 72 `.idx` files of 6 sample cycles; nothing fetched or run).** 381 12z cycles (2024-11-01 to 2026-12-08)
+x 12 ASNOW blocks (block ends f024..f090 = local days cycle+1..+3, PST) = 4,572 messages. NOAA's messages are whole-CONUS and windowing cannot
+shrink the transfer: 0.65 MB each (0.56-0.81), 2.6-3.7 GB total, about 7.7 MB per cycle, far below the 5-25 GB guessed in section 6. Windowing
+shrinks only what is stored: box -120.74..-119.50, 38.33..39.86 = 42 x 66 cells, about 51 MB float32 uncompressed for all cycles (less as npz).
+Would write (when approved): R2 `nbm-grid/v1/region=tahoe/cycle=YYYYMMDDHH.npz` x 381 plus `nbm-grid/done/tahoe-<cycle>.json` x 381. Not run: it
+needs a separate OK. Note the section 7 box (+-0.16 / 0.12 deg plus downscale margins) is what is sized here. Run time: 4,572 range GETs, 8-way
+parallel, likely 15-40 minutes of Actions (a guess, not measured).
 
 ## 7. Builder interface (for a Sonnet 5.5 build; exact)
 
