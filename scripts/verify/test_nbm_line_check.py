@@ -123,11 +123,12 @@ console.log(JSON.stringify([...r.days.entries()]));
 open(os.path.join(tmp, "r.mjs"), "w").write(nodejs)
 days = json.loads(subprocess.run(["node", os.path.join(tmp, "r.mjs")], capture_output=True, text=True, check=True).stdout)
 assert any(v.get("line") == 1500.0 for _, v in days), days
-# the blend job installs only duckdb: the reader must run with pandas and numpy unavailable
-r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['pandas'] = None; sys.modules['numpy'] = None; "
+# the blend job installs only duckdb: the reader must run with pandas, numpy and pytz unavailable (pytz was the 2026-12-08 live miss:
+# DuckDB hands a timestamptz to Python through pytz)
+r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['pandas'] = None; sys.modules['numpy'] = None; sys.modules['pytz'] = None; "
                     f"sys.path.insert(0, {os.path.join(ROOT, 'scripts/blend')!r}); import nbm_snowline as R; "
                     f"sys.exit(R.main([{os.path.join(root, 'o3')!r}, '--resorts', 'whistler', '--archive', {root!r}]))"], capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-600:]
 d3 = json.load(open(os.path.join(root, "o3", "nbm-snowlevel.json")))
-assert d3["resorts"] == doc["resorts"], "pandas-free reader gives the same file"
+assert d3["resorts"] == doc["resorts"], "pandas/numpy/pytz-free reader gives the same file"
 print("OK archive reader")
