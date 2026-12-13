@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-13T06:41:04.268Z",
+ "generatedAt": "2026-12-13T07:41:43.946Z",
  "forecastGeneratedAt": "2026-12-13T06:07:42.306Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-13T06:40:59.164Z",
+ "blendGeneratedAt": "2026-12-13T07:41:38.905Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-13T06:41:04.268Z",
@@ -13,14 +13,8 @@
   "days": 5,
   "toLabel": "Thursday Dec 17"
  },
- "overview": "A run of systems moves through the West this week. Pacific Northwest and northern Rockies get snow from Sunday into Tuesday, Colorado and Utah get lighter, colder snow, and BC resorts see mixed rain and snow. The pattern stays progressive, with drier spells in between.",
+ "overview": null,
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Snow lands in the Coast Mountains Sunday night, then Monday brings rain and snow mixed as the temperature rises. Whistler's biggest day is Monday at 13\". Thursday adds another 11\" at Whistler, while Cypress is mostly rain Monday and showers through the rest of the week.",
-   "basis": "u1v89"
-  },
   {
    "key": "the Cascades",
    "title": "Cascades",
@@ -28,34 +22,14 @@
    "basis": "bzn7bt"
   },
   {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 20\", 10\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday."
+  },
+  {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Strong northwest winds hit the Absaroka Mountains and Cody Foothills through Sunday afternoon, with gusts up to 65 mph possible. A second system brings snow to northwest and western Wyoming Sunday afternoon into Monday, then a third arrives Tuesday with gusty winds. Grand Targhee leads with 27\" total and its biggest day Tuesday at 11\".",
-   "basis": "16xr08f"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Periods of snow end around midday Sunday, then the region gets a mix of flurries and rain or snow Monday and Tuesday. Whitewater is the top resort at 14\" total, with its biggest day Tuesday at 7\". Thursday brings another round of snow.",
-   "basis": "zter96"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Snow showers taper off Sunday, with a weak system bringing light snow to the Northern Divide late Sunday. Monday night into Wednesday, winds strengthen and light snow continues in the mountains, with the highest peaks seeing the biggest impacts Tuesday night into Wednesday. Steamboat is the top resort at 15\" total, with its biggest day Tuesday at 7\".",
-   "basis": "sajl05"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Periods of snow Sunday and Monday, then a mix of sun and cloud Tuesday. Big White leads with 12\" total, with its biggest day Sunday at 5\".",
-   "basis": "1az4j7m"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "The coldest air of the season stays over Utah this weekend. A storm brings snow Sunday evening into Monday, and a quick cold front adds more snow Tuesday afternoon and evening. Powder Mountain leads with 8\" total, with its biggest day Sunday at 3\"; Alta and Snowbird are close behind.",
-   "basis": "s7h5of"
+   "text": "Grand Targhee is forecast for about 9\". Jackson Hole and Whitefish follow. The NWS is calling for more at Grand Targhee: 11 to 25 inches Sunday through Tuesday."
   }
  ],
  "ahead": {
@@ -77,26 +51,6 @@
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-13T05:42:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-13T05:42:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-13T05:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-13T05:16:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
     "name": "WPC Extended Forecast Discussion",
     "issuedAt": "2026-12-13T05:31:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
@@ -111,7 +65,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-13T06:40:59.164Z"
+   "issuedAt": "2026-12-13T07:41:38.905Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -130,24 +84,12 @@
    "issuedAt": "2026-12-13T04:26:00+00:00"
   },
   {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-13T05:42:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-13T05:42:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-13T05:52:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-13T05:16:00+00:00"
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-12T20:22:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T06:41:04.268Z"
+   "issuedAt": "2026-12-13T07:41:43.946Z"
   }
  ],
  "api": {
