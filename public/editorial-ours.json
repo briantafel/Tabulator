@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-13T21:15:28.343Z",
+ "generatedAt": "2026-12-13T21:40:44.204Z",
  "forecastGeneratedAt": "2026-12-13T21:07:41.777Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-13T20:35:01.729Z",
+ "blendGeneratedAt": "2026-12-13T21:40:38.920Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-13T21:15:28.343Z",
+ "writtenAt": "2026-12-13T21:40:44.204Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-13",
@@ -13,70 +13,75 @@
   "days": 6,
   "toLabel": "Friday Dec 18"
  },
- "overview": "A run of fronts moves in from the Pacific and brings snow to the northern Rockies, Cascades and Wasatch through the week, with the Northeast seeing rain and wind before colder air arrives Wednesday.",
+ "overview": "A run of Pacific systems keeps the West wet and snowy through the week, with the heaviest mountain snow arriving Friday in the Coast Mountains and Cascades. The Rockies get a sequence of cold fronts and northwest flow, while the Northeast gets a warm, rainy spell before turning colder.",
  "regions": [
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "A vigorous cold front crosses Western Washington Monday night, bringing rain, wind and falling snow levels. Mt. Baker leads with 66\" and a big day of 43\" on Friday. The NWS expects impressive mountain snow totals measured in feet at Mt. Baker and Stevens Pass late Friday and again Saturday. Snow is likely through Tuesday.",
-   "basis": "1ey0s78"
-  },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A warm, wet pattern keeps the coast mostly rain at lower elevations, with snow changing to rain on Monday. Whistler leads with 56\" and Cypress has a big Friday ahead. Strong southeast wind gusting to 50 km/h arrives Monday, and flurries return midweek.",
-   "basis": "mpwsbj"
+   "text": "A vigorous system brings rain and windy conditions Monday night, then a brief lull before a strong Friday push. Whistler expects its biggest day, 26 inches, on Friday, and it reaches 61 inches for the week. Lower snow levels are expected Monday night, but Environment Canada expects rain to dominate at times through Thursday, so expect mixed conditions early in the week.",
+   "basis": "1908m73"
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A warm front brings heavy snow above 4,000 feet Sunday, then a cold front Monday night brings sharply falling snow levels and strong winds. Winter Weather Advisories cover Sunday at Mt. Baker and Stevens Pass. Mt. Baker is due for its biggest day, 39 inches, on Friday, and reaches 63 inches for the week. The NWS is calling for more, 21 to 32 inches Saturday night through Monday.",
+   "basis": "1xyy6fn"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow and rain alternate through Monday and Tuesday, with a stronger shot of snow arriving Wednesday night into Thursday. Whitewater leads with 23\" and Revelstoke has 20\". Friday brings the biggest day at both.",
-   "basis": "sfs5s0"
+   "text": "Light snow and periodic flurries dominate, with a rain interval Tuesday. Whitewater gets its biggest day Friday, 8 inches, while Revelstoke reaches 11 inches on Friday, which is its peak.",
+   "basis": "18lj136"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Strong northwest wind gusting 35 to 50 mph blows through the Absaroka Range and Wind River Basin until sunset Sunday. A second system arrives Tuesday and another may impact the region Thursday night. Grand Targhee leads with 22\" and Whitefish has a winter weather advisory through Monday.",
-   "basis": "1n4qs0x"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow turns to showers and rain Monday and Tuesday before a cooler, snowier pattern arrives Wednesday night. Big White leads with 14\" and Sun Peaks has a mix of sun and cloud Thursday. Flurries are possible Thursday night.",
-   "basis": "1ozcnzr"
+   "text": "Strong west to northwest winds gust 35 to 50 mph Sunday, and a Winter Weather Advisory covers Grand Targhee and Whitefish through Monday. A series of systems in northwest flow adds snow Tuesday and again around Thursday. Grand Targhee tops the list with 23 inches for the week, peaking at 10 inches Tuesday.",
+   "basis": "m8b1d4"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings strong northwest winds to the high terrain late Tuesday into Wednesday, with sustained winds of 35 to 45 mph likely. Steamboat leads with 17\", and snow showers and blowing snow are likely through Wednesday. Arapahoe Basin has patchy blowing snow on Monday and Tuesday.",
-   "basis": "68rsd2"
+   "text": "A cold, snowy start Sunday night brings snow showers to the northern mountains. A stronger northwest wind arrives late Tuesday into Wednesday, with sustained winds of 35 to 45 mph over high terrain, and blowing snow will make travel difficult. Steamboat leads with 18 inches for the week and a peak of 6 inches Monday.",
+   "basis": "1yzynfe"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Periods of snow give way to rain Monday, then showers Tuesday. Snow returns Wednesday night. Big White leads with 13 inches for the week and peaks at 4 inches Sunday.",
+   "basis": "1028edo"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A warm front brings widespread rain and strong winds Monday and Tuesday, with record warmth Tuesday. Colder air returns Wednesday, bringing flurries and snow squalls to the western slopes. Stowe has the best of the snow Wednesday with 8\" and winds gusting to 51 mph Monday night.",
-   "basis": "b96kco"
+   "text": "Rain and strong winds arrive Monday and Tuesday, with a warm spell pushing temperatures to record highs Tuesday. Wednesday turns much colder with snow showers on the western slopes. Blue Mountain reaches 13 inches for the week, with a peak of 7 inches Monday.",
+   "basis": "1w2thmc"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow falls Sunday night and Monday, with another round Tuesday. Marmot Basin leads with 10\" and Friday looks like the best day at Sunshine Village and Lake Louise. Expect light flurries most other days.",
-   "basis": "u6yo3c"
+   "text": "Light snow and flurries dominate, with Monday snow at Marmot Basin ending near noon. Lake Louise gets its biggest day Friday, 7 inches, for a week total of 10 inches.",
+   "basis": "1i9wy1c"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A weak system brings light snow to northern Utah through Monday morning, with a lighter round Tuesday night into Wednesday. Alta leads with 8\" and Snowbird and Powder Mountain are close behind. A deeper, colder storm is expected late next weekend, per the NWS.",
-   "basis": "14ywqn4"
+   "text": "Light snow falls through Monday morning, with another weak system Tuesday night into Wednesday morning. Powder Mountain and Alta both see snow on Tuesday, and Powder Mountain peaks at 4 inches that day.",
+   "basis": "c1trjc"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says a trough and atmospheric river reach the West by next weekend, around Saturday Dec 19 to Sunday Dec 20, with potentially more widespread precipitation.",
+  "text": "The Weather Prediction Center expects the West to stay unsettled into late week, with an additional trough and atmospheric river reaching the region around Saturday Dec 19 and Sunday Dec 20, bringing more widespread precipitation and high-elevation snow.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
     "issuedAt": "2026-12-13T18:39:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-13T18:02:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
@@ -118,7 +123,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-13T20:35:01.729Z"
+   "issuedAt": "2026-12-13T21:40:38.920Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -127,6 +132,10 @@
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-13T18:39:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-13T18:02:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -154,12 +163,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T21:15:28.343Z"
+   "issuedAt": "2026-12-13T21:40:44.204Z"
   }
  ],
  "api": {
   "day": "2026-12-13",
-  "calls": 7
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
