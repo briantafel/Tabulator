@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-13T07:41:43.946Z",
+ "generatedAt": "2026-12-13T08:35:45.599Z",
  "forecastGeneratedAt": "2026-12-13T06:07:42.306Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-13T07:41:38.905Z",
+ "blendGeneratedAt": "2026-12-13T08:35:42.364Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-13T06:41:04.268Z",
+ "writtenAt": "2026-12-13T08:35:45.599Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-13",
@@ -13,27 +13,29 @@
   "days": 5,
   "toLabel": "Thursday Dec 17"
  },
- "overview": null,
+ "overview": "A run of systems keeps moving in off the Pacific. Each brings rain to the lowlands and snow to the mountains, with a brief break between them. Western Wyoming and Montana get snow from a quick disturbance through Tuesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings rain to the lowlands and snow to the mountains from Saturday night into Sunday, then a brief drier break Monday. Another system arrives Monday night into Tuesday with breezy winds. Stevens Pass is the top resort, with 28\" total and its biggest day Sunday at 14\". The NWS is calling for more, 29 to 47 inches Sunday through Thursday night, and a Winter Weather Advisory is in effect from Saturday night to Sunday night.",
-   "basis": "bzn7bt"
+   "text": "A front brings lowland rain and mountain snow through Sunday, then a brief drier spell arrives Monday. Another system arrives Monday night into Tuesday, with breezy winds. Stevens Pass leads the region at 26\" total, peaking at 10\" on Monday. The NWS is calling for more, 29 to 47 inches from Sunday through Thursday night. A winter weather advisory covers Saturday night through Sunday night.",
+   "basis": "177z7bt"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 20\", 10\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday."
+   "text": "Rain and mixed precipitation dominate the lowlands through midweek. Whistler is the top resort at 20\" total, with its biggest day on Monday at 10\". Cypress Mountain sees more rain than snow.",
+   "basis": "ggoyax"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 9\". Jackson Hole and Whitefish follow. The NWS is calling for more at Grand Targhee: 11 to 25 inches Sunday through Tuesday."
+   "text": "A quick disturbance brings snow to western Wyoming and western Montana through Monday, with cold wind chills Sunday. Grand Targhee leads at 9\" total, peaking at 4\" on Tuesday. A cold front on Tuesday brings another round of snow and gusty winds to the Montana mountains.",
+   "basis": "1b83ppp"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says a deeper trough moving toward the West Coast later in the week will bring more widespread precipitation around Friday Dec 18 to Sunday Dec 20. The Climate Prediction Center expects above-normal temperatures across much of the central and western U.S. through the Dec 18 to 22 period.",
+  "text": "The Weather Prediction Center says a deeper trough moves toward the West Coast, with more widespread precipitation by late week and renewed heavy precipitation possible through the weekend. The Climate Prediction Center sees an atmospheric river around Dec 22.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -41,13 +43,8 @@
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-13T05:40:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-13T04:26:00+00:00",
+    "issuedAt": "2026-12-13T08:31:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -65,7 +62,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-13T07:41:38.905Z"
+   "issuedAt": "2026-12-13T08:35:42.364Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -76,12 +73,8 @@
    "issuedAt": "2026-12-13T04:05:00+00:00"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-13T05:40:00+00:00"
-  },
-  {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-13T04:26:00+00:00"
+   "issuedAt": "2026-12-13T08:31:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -89,12 +82,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T07:41:43.946Z"
+   "issuedAt": "2026-12-13T08:35:45.599Z"
   }
  ],
  "api": {
   "day": "2026-12-13",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
