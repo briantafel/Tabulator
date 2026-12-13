@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-13T02:40:37.858Z",
+ "generatedAt": "2026-12-13T03:39:43.040Z",
  "forecastGeneratedAt": "2026-12-12T21:07:40.941Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-13T02:40:32.890Z",
+ "blendGeneratedAt": "2026-12-13T03:39:38.002Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-13T02:40:37.858Z",
@@ -36,8 +36,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "The Kootenays get a steady run of light snow and flurries, with the best chances Sunday, Tuesday and Thursday. Whitewater and Revelstoke both see snow on several days. Nothing here is a big storm, so expect modest totals with cold mornings.",
-   "basis": "qgv7yf"
+   "text": "Whitewater is forecast for about 13\". Revelstoke and RED Mountain follow. Environment Canada has rain mixed in at Whitewater Tuesday."
   },
   {
    "key": "the central Rockies",
@@ -48,8 +47,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White gets periods of snow Sunday and Monday, with rain or flurries mixing in Monday night. Sun Peaks and SilverStar see lighter snow, with Sun Peaks getting rain by Monday night. Big White leads, with 5 inches Sunday.",
-   "basis": "15gaqqa"
+   "text": "Big White is forecast for about 10\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Wasatch",
@@ -62,7 +60,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-13T02:40:32.890Z"
+   "issuedAt": "2026-12-13T03:39:38.002Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -98,7 +96,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T02:40:37.858Z"
+   "issuedAt": "2026-12-13T03:39:43.040Z"
   }
  ],
  "api": {
