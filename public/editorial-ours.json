@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-13T05:35:45.016Z",
- "forecastGeneratedAt": "2026-12-12T21:07:40.941Z",
+ "generatedAt": "2026-12-13T06:15:27.860Z",
+ "forecastGeneratedAt": "2026-12-13T06:07:42.306Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-13T05:35:40.893Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-13T04:19:07.426Z",
+ "writtenAt": "2026-12-13T06:15:27.860Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-13",
@@ -13,12 +13,13 @@
   "days": 5,
   "toLabel": "Thursday Dec 17"
  },
- "overview": "A string of systems crosses the West and Rockies through the week. The Pacific Northwest gets rain at the coast and snow in the mountains Sunday and again Monday night into Tuesday.",
+ "overview": "A run of Pacific systems keeps the Northwest and northern Rockies in snow through the week, with a cold front on Tuesday and another push late in the week. Colorado and Utah see lighter, drier spells between the systems.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 35\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday."
+   "text": "Whistler's best day is Monday, when a system brings snow that turns to rain at lower elevations. Another round arrives Thursday, bringing snow to the top of the peak. Cypress Mountain is mostly rain through Monday and shows showers for most of the rest of the week, so Whistler is the better bet.",
+   "basis": "1jkfw0u"
   },
   {
    "key": "the Cascades",
@@ -28,29 +29,31 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 23\". Jackson Hole and Whitefish follow."
+   "text": "Strong winds and snow showers hit the Absaroka Mountains through Sunday afternoon. A system arrives Sunday afternoon into Monday morning with snow for northwest and western Wyoming, then another on Tuesday brings snow and strong west winds. Grand Targhee leads, with 11 inches on Tuesday, though winds are gusty that day. Jackson Hole is a solid second, and Whitefish has the least.",
+   "basis": "dizi3k"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls Sunday and again Tuesday, when Whitewater gets its biggest day at 6\". Revelstoke adds 5\" on Tuesday, with snow returning Thursday. Expect cold mornings and mixed rain and snow at lower elevations.",
+   "text": "Whitewater has the most snow in the region, with its biggest day Tuesday, when snow or rain arrives and temperatures rise. Revelstoke also looks good, with snow Tuesday and again Thursday, while RED Mountain is lighter.",
    "basis": "1ldqjp7"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 11\". Sun Peaks and SilverStar follow."
+   "text": "Big White is the best of the Okanagan resorts. Snow falls Sunday and Monday, with a chance of rain mixing in Monday night, then clearing on Tuesday. Sun Peaks and SilverStar get lighter totals.",
+   "basis": "ca1stq"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Cold air is in place Sunday, with highs well below normal. Steamboat gets snow showers through Tuesday, and the NWS is calling for more, 15 to 24 inches Sunday night through Tuesday night. Arapahoe Basin gets blowing snow Monday and Tuesday, with more light snow, and the NWS is calling for more, 3 to 9 inches over the same period.",
-   "basis": "amxa4g"
+   "text": "Snow showers taper off Sunday, then a weak system brings a light round to the mountains late Sunday. Steamboat is the best choice, with Tuesday its biggest day as snow showers arrive. Winds strengthen Tuesday night into Wednesday, with strong gusts likely at the highest elevations. Arapahoe Basin is colder and windier, and Vail gets light snow.",
+   "basis": "vl1c6r"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Lake effect snow tapers Sunday night, and a weak wave brings snow to the northern Wasatch Sunday night through Tuesday. Powder Mountain gets 7\" over the period, and Alta and Snowbird each add about 7\". Temperatures stay near or below freezing, with wind chill below zero Sunday.",
+   "text": "Snow arrives Sunday evening into Monday, mostly sub-advisory, with Sunday night the heaviest stretch. A cold front brings a quick round of snow Tuesday. Powder Mountain leads on Sunday, with Alta and Snowbird close behind. Expect cold temperatures throughout the weekend.",
    "basis": "1ncy98f"
   }
  ],
@@ -62,7 +65,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-12T21:15:22.084Z"
+   "issuedAt": "2026-12-13T06:15:22.060Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -70,7 +73,7 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-12T23:08:00+00:00"
+   "issuedAt": "2026-12-13T05:40:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -82,11 +85,11 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-13T04:40:00+00:00"
+   "issuedAt": "2026-12-13T05:42:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-12T23:45:00+00:00"
+   "issuedAt": "2026-12-13T05:52:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -94,12 +97,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T05:35:45.016Z"
+   "issuedAt": "2026-12-13T06:15:27.860Z"
   }
  ],
  "api": {
   "day": "2026-12-13",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

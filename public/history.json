@@ -632,32 +632,32 @@
    "sierra-at-tahoe": 0,
    "homewood": 0,
    "mammoth": 0,
-   "mt-baker": 8,
+   "mt-baker": 9,
    "crystal": 10,
    "stevens-pass": 13,
    "mt-bachelor": 1,
    "telluride": 0,
    "crested-butte": 1,
    "aspen-highlands": 3,
-   "steamboat": 8,
+   "steamboat": 6,
    "vail": 4,
    "breckenridge": 1,
    "arapahoe-basin": 3,
    "snowbird": 6,
    "alta": 5,
-   "brighton": 6,
-   "solitude": 6,
-   "park-city": 6,
+   "brighton": 5,
+   "solitude": 5,
+   "park-city": 5,
    "snowbasin": 6,
    "powder-mountain": 4,
    "jackson-hole": 4,
    "grand-targhee": 5,
    "sun-valley": 0,
-   "big-sky": 2,
+   "big-sky": 3,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 3,
-   "whistler": 5,
+   "whistler": 6,
    "lake-louise": 0,
    "kicking-horse": 0,
    "fernie": 1,
@@ -667,7 +667,7 @@
    "kimberley": 0,
    "big-white": 0,
    "silverstar": 0,
-   "sun-peaks": 2,
+   "sun-peaks": 1,
    "sunshine": 0,
    "norquay": 0,
    "marmot": 0,
@@ -681,7 +681,7 @@
    "mont-sainte-anne": 0,
    "blue-mountain": 0,
    "whitefish": 1,
-   "ski-santa-fe": 1,
+   "ski-santa-fe": 2,
    "stratton": 0,
    "sugarbush": 0,
    "gore": 0,
@@ -4524,7 +4524,7 @@
    "mt-baker": {
     "am": 0,
     "pm": 0,
-    "night": 8
+    "night": 9
    },
    "crystal": {
     "am": 0,
@@ -4558,8 +4558,8 @@
    },
    "steamboat": {
     "am": 3,
-    "pm": 3,
-    "night": 2
+    "pm": 2,
+    "night": 1
    },
    "vail": {
     "am": 0,
@@ -4589,17 +4589,17 @@
    "brighton": {
     "am": 1,
     "pm": 3,
-    "night": 2
+    "night": 1
    },
    "solitude": {
     "am": 1,
     "pm": 3,
-    "night": 2
+    "night": 1
    },
    "park-city": {
     "am": 1,
     "pm": 3,
-    "night": 2
+    "night": 1
    },
    "snowbasin": {
     "am": 4,
@@ -4628,7 +4628,7 @@
    },
    "big-sky": {
     "am": 1,
-    "pm": 1,
+    "pm": 2,
     "night": 0
    },
    "taos": {
@@ -4649,7 +4649,7 @@
    "whistler": {
     "am": 0,
     "pm": 0,
-    "night": 5
+    "night": 6
    },
    "lake-louise": {
     "am": 0,
@@ -4699,7 +4699,7 @@
    "sun-peaks": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 1
    },
    "sunshine": {
     "am": 0,
@@ -4769,7 +4769,7 @@
    "ski-santa-fe": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 2
    },
    "stratton": {
     "am": 0,
@@ -4803,5 +4803,5 @@
    }
   }
  },
- "updatedAt": "2026-12-12T21:07:40.941Z"
+ "updatedAt": "2026-12-13T06:07:42.306Z"
 }
