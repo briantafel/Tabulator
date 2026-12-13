@@ -1,67 +1,136 @@
 {
- "generatedAt": "2026-12-13T06:15:22.296Z",
- "forecastGeneratedAt": "2026-12-13T06:07:42.306Z",
+ "generatedAt": "2026-12-13T21:15:19.135Z",
+ "forecastGeneratedAt": "2026-12-13T21:07:41.777Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-13T06:15:22.296Z",
+ "writtenAt": "2026-12-13T21:15:19.135Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-13",
-  "to": "2026-12-17",
-  "days": 5,
-  "toLabel": "Thursday Dec 17"
+  "to": "2026-12-18",
+  "days": 6,
+  "toLabel": "Friday Dec 18"
  },
- "overview": "A string of Pacific systems keeps the Cascades, northern Rockies and Coast Mountains working through the week, with rain at low elevations and snow above. The Cascades get the strongest and most repeated storms, with brief dry breaks Tuesday night and again later in the week.",
+ "overview": "A frontal system brings rain and mountain snow to the Pacific Northwest through Monday night, then the western mountains stay active through the week. In the Rockies, a series of northwest-flow systems brings snow and strong wind Sunday, again Tuesday into Wednesday, and again Thursday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings rain to the lowlands and snow to the mountains through Sunday night, then a second system arrives Monday night and runs into Tuesday. Stevens Pass is the top pick, with a winter weather advisory from Saturday night to Sunday night. The NWS is calling for 29 to 47 inches from Sunday through Thursday night.",
-   "basis": "177z7bt"
+   "text": "A warm front brings rain and mountain snow through Sunday evening. A brief lull comes Monday, then a strong cold front arrives Monday night with heavy snow, wind and falling snow levels, and the forecasters expect more active weather through the week. The best payoff is Stevens Pass at 41 inches, and the NWS is calling for more, 39 to 66 inches over Sunday through Friday night.",
+   "basis": "1q8t0tm"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow and rain alternate through Wednesday, with the snow mostly above pass levels and the most reliable totals early in the week. Whistler leads, with its biggest day on Monday. Expect mixed precipitation at the base.",
-   "basis": "ggoyax"
+   "text": "Snow changes to rain Monday as a mild spell moves through, then flurries return from Tuesday into Thursday. Whistler has 33 inches on the snow report, with its biggest day Monday at 13 inches. Rain is likely mid-week at the lower elevations, so expect a wet, mixed snowpack.",
+   "basis": "1r1qw2"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A weak system brings snow showers and gusty west winds, then a stronger system from the northwest arrives Sunday afternoon and runs into Monday morning. A third system crosses Tuesday with light to moderate snow and strong west winds. Grand Targhee and Jackson Hole see their best totals Tuesday.",
-   "basis": "1b83ppp"
+   "text": "Strong northwest wind gusting 35 to 50 mph runs through sunset Sunday, and snow falls in the northwest mountains through midday Monday. A cold front Tuesday brings moderate to heavy mountain snow and gusts to 50 to 60 mph, and another system could affect the region Thursday. Grand Targhee leads with 13 inches, and the NWS is calling for more, 11 to 26 inches Sunday through Friday night.",
+   "basis": "1d0k0gq"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Mixed rain and snow runs Monday into Tuesday, with a return to snow Wednesday night and Thursday. Revelstoke has the largest total at 9 inches, with its biggest day Friday at 5 inches.",
+   "basis": "1enf3qr"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Snow showers reach the northern mountains Sunday night, and a stronger northwest wind arrives Tuesday night into Wednesday. Sustained winds of 35 to 45 mph are likely on the high terrain, with gusts over 70 mph possible, and blowing snow will hamper travel. Steamboat leads at 7 inches, and the NWS is calling for more, 3 to 11 inches Sunday through Tuesday night.",
+   "basis": "1vzigrc"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Rain and strong wind arrive Monday and Tuesday, and Tuesday turns unusually warm before a sharp cold front. Snow showers on the western slopes follow Wednesday, while the second half of the week looks quiet. Blue Mountain leads with 6 inches, mostly from Monday.",
+   "basis": "1xnddvk"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says the West stays unsettled and wet into late week, with an additional trough and atmospheric river reaching the region around Saturday Dec 19 and Sunday Dec 20, bringing more widespread precipitation.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-13T18:39:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-13T19:00:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-13T17:19:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS BOU Area Forecast Discussion",
+    "issuedAt": "2026-12-13T20:14:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-13T18:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-13T18:15:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-13T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-13T06:07:42.306Z"
+   "issuedAt": "2026-12-13T21:07:41.777Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-13T06:15:22.060Z"
+   "issuedAt": "2026-12-13T21:15:18.902Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-13T04:05:00+00:00"
+   "issuedAt": "2026-12-13T18:39:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-13T04:26:00+00:00"
+   "issuedAt": "2026-12-13T19:00:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-12T20:22:00+00:00"
+   "issuedAt": "2026-12-13T19:13:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-13T17:19:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-13T20:14:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-13T18:53:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T06:15:22.296Z"
+   "issuedAt": "2026-12-13T21:15:19.135Z"
   }
  ],
  "api": {
   "day": "2026-12-13",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

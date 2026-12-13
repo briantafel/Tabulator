@@ -1,41 +1,77 @@
 {
- "generatedAt": "2026-12-13T20:35:04.203Z",
- "forecastGeneratedAt": "2026-12-13T06:07:42.306Z",
+ "generatedAt": "2026-12-13T21:15:28.343Z",
+ "forecastGeneratedAt": "2026-12-13T21:07:41.777Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-13T20:35:01.729Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-13T08:35:45.599Z",
+ "writtenAt": "2026-12-13T21:15:28.343Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-13",
-  "to": "2026-12-17",
-  "days": 5,
-  "toLabel": "Thursday Dec 17"
+  "to": "2026-12-18",
+  "days": 6,
+  "toLabel": "Friday Dec 18"
  },
- "overview": "A run of systems keeps moving in off the Pacific. Each brings rain to the lowlands and snow to the mountains, with a brief break between them. Western Wyoming and Montana get snow from a quick disturbance through Tuesday.",
+ "overview": "A run of fronts moves in from the Pacific and brings snow to the northern Rockies, Cascades and Wasatch through the week, with the Northeast seeing rain and wind before colder air arrives Wednesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings lowland rain and mountain snow through Sunday, then a brief drier spell arrives Monday. Another system arrives Monday night into Tuesday, with breezy winds. Stevens Pass leads the region at 26\" total, peaking at 10\" on Monday. The NWS is calling for more, 29 to 47 inches from Sunday through Thursday night. A winter weather advisory covers Saturday night through Sunday night.",
-   "basis": "177z7bt"
+   "text": "A vigorous cold front crosses Western Washington Monday night, bringing rain, wind and falling snow levels. Mt. Baker leads with 66\" and a big day of 43\" on Friday. The NWS expects impressive mountain snow totals measured in feet at Mt. Baker and Stevens Pass late Friday and again Saturday. Snow is likely through Tuesday.",
+   "basis": "1ey0s78"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and mixed precipitation dominate the lowlands through midweek. Whistler is the top resort at 20\" total, with its biggest day on Monday at 10\". Cypress Mountain sees more rain than snow.",
-   "basis": "ggoyax"
+   "text": "A warm, wet pattern keeps the coast mostly rain at lower elevations, with snow changing to rain on Monday. Whistler leads with 56\" and Cypress has a big Friday ahead. Strong southeast wind gusting to 50 km/h arrives Monday, and flurries return midweek.",
+   "basis": "mpwsbj"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Light snow and rain alternate through Monday and Tuesday, with a stronger shot of snow arriving Wednesday night into Thursday. Whitewater leads with 23\" and Revelstoke has 20\". Friday brings the biggest day at both.",
+   "basis": "sfs5s0"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A quick disturbance brings snow to western Wyoming and western Montana through Monday, with cold wind chills Sunday. Grand Targhee leads at 9\" total, peaking at 4\" on Tuesday. A cold front on Tuesday brings another round of snow and gusty winds to the Montana mountains.",
-   "basis": "1b83ppp"
+   "text": "Strong northwest wind gusting 35 to 50 mph blows through the Absaroka Range and Wind River Basin until sunset Sunday. A second system arrives Tuesday and another may impact the region Thursday night. Grand Targhee leads with 22\" and Whitefish has a winter weather advisory through Monday.",
+   "basis": "1n4qs0x"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Snow turns to showers and rain Monday and Tuesday before a cooler, snowier pattern arrives Wednesday night. Big White leads with 14\" and Sun Peaks has a mix of sun and cloud Thursday. Flurries are possible Thursday night.",
+   "basis": "1ozcnzr"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "A cold front brings strong northwest winds to the high terrain late Tuesday into Wednesday, with sustained winds of 35 to 45 mph likely. Steamboat leads with 17\", and snow showers and blowing snow are likely through Wednesday. Arapahoe Basin has patchy blowing snow on Monday and Tuesday.",
+   "basis": "68rsd2"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "A warm front brings widespread rain and strong winds Monday and Tuesday, with record warmth Tuesday. Colder air returns Wednesday, bringing flurries and snow squalls to the western slopes. Stowe has the best of the snow Wednesday with 8\" and winds gusting to 51 mph Monday night.",
+   "basis": "b96kco"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow falls Sunday night and Monday, with another round Tuesday. Marmot Basin leads with 10\" and Friday looks like the best day at Sunshine Village and Lake Louise. Expect light flurries most other days.",
+   "basis": "u6yo3c"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A weak system brings light snow to northern Utah through Monday morning, with a lighter round Tuesday night into Wednesday. Alta leads with 8\" and Snowbird and Powder Mountain are close behind. A deeper, colder storm is expected late next weekend, per the NWS.",
+   "basis": "14ywqn4"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says a deeper trough moves toward the West Coast, with more widespread precipitation by late week and renewed heavy precipitation possible through the weekend. The Climate Prediction Center sees an atmospheric river around Dec 22.",
+  "text": "The Weather Prediction Center says a trough and atmospheric river reach the West by next weekend, around Saturday Dec 19 to Sunday Dec 20, with potentially more widespread precipitation.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -46,6 +82,26 @@
     "name": "NWS RIW Area Forecast Discussion",
     "issuedAt": "2026-12-13T19:00:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-13T17:19:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS BOU Area Forecast Discussion",
+    "issuedAt": "2026-12-13T20:14:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-13T18:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-13T19:37:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
     "name": "WPC Extended Forecast Discussion",
@@ -66,7 +122,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-13T06:15:22.060Z"
+   "issuedAt": "2026-12-13T21:15:18.902Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -81,13 +137,29 @@
    "issuedAt": "2026-12-13T19:13:00+00:00"
   },
   {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-13T17:19:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-13T20:14:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-13T18:53:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-13T19:37:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-13T20:35:04.203Z"
+   "issuedAt": "2026-12-13T21:15:28.343Z"
   }
  ],
  "api": {
   "day": "2026-12-13",
-  "calls": 5
+  "calls": 7
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
