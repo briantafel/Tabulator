@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-14T06:19:08.561Z",
+ "generatedAt": "2026-12-14T07:36:54.643Z",
  "forecastGeneratedAt": "2026-12-14T06:07:42.426Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-14T06:19:05.088Z",
+ "blendGeneratedAt": "2026-12-14T07:36:51.478Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-14T06:19:08.561Z",
@@ -24,38 +24,22 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain is the main story here, with mild temperatures and southerly wind gusts Monday and Monday night. Whistler still picks up 15 inches on Monday before it turns to rain. Flurries are possible Tuesday through Wednesday. The wetter pattern returns Thursday with periods of rain. Cypress is mostly rain, with a 17 inch day on Thursday.",
-   "basis": "v2jv4u"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Rain and wet snow alternate Monday through Tuesday. Snow returns Wednesday night and continues through Friday, with colder air arriving Thursday. Revelstoke's best day is Friday, at 10 inches. Whitewater and RED Mountain see lighter totals, with 7 inches Tuesday at Whitewater.",
-   "basis": "11w1vbl"
+   "text": "Whistler is forecast for about 28\", 14\" of it Monday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Monday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A moisture plume brings snow to Idaho and western Montana Sunday night into Monday, with a winter weather advisory for Whitefish. Another system arrives Tuesday with snow at Grand Targhee and Jackson Hole, where 7 inches is expected Tuesday. Whitefish gets its best snow Friday, at 9 inches, as rain mixes in.",
-   "basis": "n00o4y"
+   "text": "Grand Targhee is forecast for about 9\", 5\" of it Tuesday. Jackson Hole and Whitefish follow. The NWS is calling for more at Grand Targhee: 5 to 15 inches Monday through Friday night. Winter Weather Advisory at Grand Targhee from Sunday to Monday."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke is forecast for about 9\", 5\" of it Friday. Whitewater and Fernie follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Northwest flow brings a short burst of snow Sunday night into Monday, favoring the northern mountains. A second system Tuesday night into Wednesday brings blowing snow and gusty winds to the mountains. Steamboat has the strongest totals, with 6 inches Tuesday. Arapahoe Basin sees strong wind and blowing snow Tuesday and Wednesday, with a 3 inch day Monday.",
-   "basis": "1fugp6d"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Mixed snow and rain Monday turns to showers Tuesday. Snow returns Wednesday night. Big White totals 12 inches for the window, with 5 inches on Tuesday. Sun Peaks sees snow levels rise Monday before dropping, with 4 inches Tuesday.",
-   "basis": "nnfh3d"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Light snow Monday accumulates only in Cache Valley. A cold front brings a quick burst of snow Tuesday evening, with Alta and Snowbird each getting about 4 inches Tuesday. Temperatures drop Wednesday, then warm gradually into the weekend.",
-   "basis": "14plrra"
+   "text": "Steamboat is forecast for about 8\", 4\" of it Tuesday. Vail and Arapahoe Basin follow."
   }
  ],
  "ahead": {
@@ -82,11 +66,6 @@
     "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-14T05:33:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
     "name": "WPC Extended Forecast Discussion",
     "issuedAt": "2026-12-14T06:12:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
@@ -101,7 +80,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-14T06:19:05.088Z"
+   "issuedAt": "2026-12-14T07:36:51.478Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -112,12 +91,12 @@
    "issuedAt": "2026-12-14T04:07:00+00:00"
   },
   {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-14T00:10:00+00:00"
-  },
-  {
    "name": "NWS RIW Area Forecast Discussion",
    "issuedAt": "2026-12-14T04:32:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-14T00:10:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -128,12 +107,8 @@
    "issuedAt": "2026-12-14T05:58:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-14T05:33:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-14T06:19:08.561Z"
+   "issuedAt": "2026-12-14T07:36:54.643Z"
   }
  ],
  "api": {
