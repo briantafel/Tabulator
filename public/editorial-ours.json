@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-14T04:41:10.243Z",
+ "generatedAt": "2026-12-14T05:41:19.684Z",
  "forecastGeneratedAt": "2026-12-13T21:07:41.777Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-14T04:41:05.059Z",
+ "blendGeneratedAt": "2026-12-14T05:41:14.670Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-14T04:41:10.243Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings rain, mountain snow and wind to the Cascades Monday night into early Tuesday, with a brief drying spell Tuesday night. Active weather returns midweek with lowland rain and possible heavy mountain snow. Stevens Pass could see 9 inches Tuesday, and the week's biggest day is Friday, when Stevens Pass tops out at 19 inches. Mt. Baker totals 50 inches for the window.",
-   "basis": "1h71olk"
+   "text": "Mt. Baker is forecast for about 50\", 33\" of it Friday. Stevens Pass and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Friday. The NWS is calling for more at Stevens Pass: 33 to 56 inches Monday night through Friday night. Winter Weather Advisory at Mt. Baker from Sunday to Sunday night."
   },
   {
    "key": "the Coast Mountains",
@@ -36,20 +35,17 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A moisture plume and a northwest flow pattern bring snow to Idaho and western Montana through Monday, then a second, weaker wave Tuesday. Whitefish gets its best snow Tuesday and Friday, with 15 inches total. Grand Targhee sees its biggest day Tuesday, with 8 inches. The NWS has a winter weather advisory for Whitefish and Grand Targhee from Sunday to Monday.",
-   "basis": "1p2a70d"
+   "text": "Whitefish is forecast for about 15\", 9\" of it Friday. Grand Targhee and Jackson Hole follow. The National Weather Service has rain mixed in at Whitefish Friday night. Winter Weather Advisory at Whitefish from Sunday to Monday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold northwest flow brings snow showers to the northern mountains Sunday night, then a stronger wave Tuesday night into Wednesday. Strong winds, with sustained speeds of 35 to 45 mph over the high terrain, will create blowing snow and rough travel. Steamboat has the most snow here, at 16 inches for the window, with 6 inches on Tuesday.",
-   "basis": "s64jcp"
+   "text": "Steamboat is forecast for about 16\". Arapahoe Basin and Vail follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly showers and mixed precipitation Monday through Tuesday as a warm front passes. Snow returns Wednesday night, with a slight chance of flurries Thursday and Friday. Big White gets 12 inches for the window, with 5 inches on Tuesday, though that day is mostly rain showers.",
-   "basis": "fd38wy"
+   "text": "Big White is forecast for about 12\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Canadian Rockies",
@@ -58,16 +54,14 @@
    "basis": "1hgl7f5"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Rain and gusty wind arrive Monday and Tuesday, with record warmth Tuesday. Cold air follows Wednesday, and snow showers on the western slopes bring the best snow to Jay Peak and Stowe, both about 5 to 7 inches on Wednesday. Blue Mountain sees flurries and snow squalls through midweek, with 10 inches for the window.",
-   "basis": "i11c1j"
-  },
-  {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light, prolonged snow falls Sunday night into Monday morning, then a steady stream of weak systems brings more snow Tuesday and Friday. Powder Mountain and Snowbasin both peak at 4 inches on Tuesday. Alta gets 3 inches Tuesday. The Salt Lake office calls the pattern active through next week.",
-   "basis": "1j0gg2z"
+   "text": "Snowbasin is forecast for about 6\", 4\" of it Tuesday. Powder Mountain and Alta follow."
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Blue Mountain is forecast for about 6\", 5\" of it Monday. Jay Peak and Stowe follow."
   }
  ],
  "ahead": {
@@ -85,7 +79,7 @@
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-13T23:28:00+00:00",
+    "issuedAt": "2026-12-14T05:31:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
@@ -94,14 +88,14 @@
     "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-14T05:33:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
     "name": "NWS BTV Area Forecast Discussion",
     "issuedAt": "2026-12-14T01:47:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-13T23:56:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
     "name": "WPC Extended Forecast Discussion",
@@ -118,7 +112,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-14T04:41:05.059Z"
+   "issuedAt": "2026-12-14T05:41:14.670Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -138,23 +132,23 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-13T23:28:00+00:00"
+   "issuedAt": "2026-12-14T05:31:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
    "issuedAt": "2026-12-14T00:19:00+00:00"
   },
   {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-14T05:33:00+00:00"
+  },
+  {
    "name": "NWS BTV Area Forecast Discussion",
    "issuedAt": "2026-12-14T01:47:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-13T23:56:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-14T04:41:10.243Z"
+   "issuedAt": "2026-12-14T05:41:19.684Z"
   }
  ],
  "api": {
