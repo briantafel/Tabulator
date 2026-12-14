@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-14T19:41:14.812Z",
+ "generatedAt": "2026-12-14T20:35:00.369Z",
  "forecastGeneratedAt": "2026-12-14T06:07:42.426Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-14T19:41:09.678Z",
+ "blendGeneratedAt": "2026-12-14T20:34:57.487Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-14T08:34:51.485Z",
+ "writtenAt": "2026-12-14T20:35:00.369Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-14",
@@ -13,36 +13,36 @@
   "days": 5,
   "toLabel": "Friday Dec 18"
  },
- "overview": "A parade of Pacific systems runs through the week. The Cascades get a brief frontal push Monday night into Tuesday, then active weather resumes midweek. The northern Rockies and central Rockies see northwest-flow snow showers, with the next system Tuesday night into Wednesday.",
+ "overview": "A strong cold front brings rain, wind and mountain snow to the Cascades tonight and Tuesday, then a run of active weather continues through the week. Across the northern and central Rockies, systems arrive from the west Tuesday and Tuesday night, bringing snow and strong winds to the high terrain.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A vigorous front brings rain and mountain snow Monday night into early Tuesday, with windy conditions. Snow levels fall below the passes by early Tuesday. Ridging then brings a drying trend Tuesday night into Wednesday before more lowland rain and mountain snow later in the week. Mt. Baker leads with 33\" for the stretch. The NWS is calling for more, 35 to 58 inches Monday night through Friday night. A Winter Weather Advisory covers Monday night into Tuesday.",
+   "text": "A cold front reaches Western Washington tonight and early Tuesday, bringing lowland rain, gusty south winds and snow levels falling from about 5,000 feet to 2,500 feet by Tuesday morning. A convergence zone adds heavier snow over the Cascades. Mt. Baker leads with 33 inches for the period. The NWS is calling for more, 35 to 58 inches Monday night through Friday night, and a Winter Weather Advisory covers Monday night into Tuesday.",
    "basis": "18p8pz9"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain and mixed precipitation at lower elevations. Whistler leads with 28\" for the stretch, most of it Monday, when snow turns to rain late in the morning. Light flurries are possible Tuesday through Wednesday, with periods of rain returning Thursday. Winds gust to 50 km/h Monday night.",
+   "text": "Whistler is the big name here with 28 inches over the period, most of it on Monday as snow turns to rain. Expect rain and drizzle at lower elevations through midweek, with snow chances returning Wednesday. Cypress Mountain sees rain and wind on Monday night, with more rain Thursday and Friday.",
    "basis": "10wti5h"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Northwest flow aloft drives a series of systems this week, with snow showers and gusty winds. Light snow tapers Monday, then the first system arrives Tuesday into Tuesday night and another Thursday into Thursday night. Grand Targhee leads with 9\" for the stretch. A Winter Weather Advisory covers Sunday into Monday.",
+   "text": "A system from the west brings wind and snow to western Wyoming and Montana on Tuesday, with the strongest gusts in central Wyoming. Grand Targhee leads with 9 inches. Snow showers continue at Jackson Hole through Friday, and a Winter Weather Advisory covers Sunday into Monday. Blowing snow and dropping temperatures are likely behind Tuesday's cold front.",
    "basis": "ihb6e6"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Rain and snow mix early in the week. Snow returns Wednesday night and continues Thursday night and Friday, which is the more reliable snow window. Revelstoke leads with 9\" for the stretch, most of it Friday with snow after a mild stretch.",
+   "text": "Snow mixes with rain at lower elevations early in the week, with snow firming up Wednesday night through Friday. Revelstoke leads with 9 inches, and Whitewater and Fernie also see snow late in the week. Expect wintry road conditions in the higher passes during the strong winds on Monday.",
    "basis": "iibhyq"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow showers Sunday night into Monday morning favor the northern mountains, with the Park Range favored for the heaviest totals. A stronger wind push comes late Tuesday into Wednesday, with blowing snow hampering mountain travel. Models disagree on the track of that system, so confidence in the amounts is limited. Steamboat leads with 8\" for the stretch.",
+   "text": "Light snow falls in the Colorado high country into Monday, then a second system brings snow and strong winds to the Flat Tops and Park Range Tuesday night into Wednesday. Steamboat leads with 8 inches. Gusts of 40 to 45 mph will bring blowing snow to mountain passes Wednesday morning. Temperatures climb toward the weekend, and Vail and Arapahoe Basin see only light totals after Wednesday.",
    "basis": "in85yi"
   }
  ],
@@ -50,7 +50,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-14T19:41:09.678Z"
+   "issuedAt": "2026-12-14T20:34:57.487Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -66,7 +66,7 @@
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-14T09:03:00+00:00"
+   "issuedAt": "2026-12-14T20:19:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -78,12 +78,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-14T19:41:14.812Z"
+   "issuedAt": "2026-12-14T20:35:00.369Z"
   }
  ],
  "api": {
   "day": "2026-12-14",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
