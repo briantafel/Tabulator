@@ -59,14 +59,21 @@ export const SCHEDULE = [
   { file: "nohrsc.yml", every: 24, offset: 15 },    // after the 12 UTC analysis
   // longrange was 10:27, "after projections-dyn.yml (10:07)". 11:07 keeps that order without a third cron trigger.
   { file: "longrange.yml", every: 24, offset: 11 },
+  // 2026-12-14 (Brian): the weekly refit review was on GitHub's cron only (Monday 14:17) and did not start on 12-14 at all
+  // (the 12-08 run was ~13 h late). Monday (dow 1, UTC) 14:07: after verify (09:07, build ~50 min, job under 2 h) has scored
+  // the weekend. The GitHub cron line stays as a backup; its concurrency group makes a second start harmless.
+  { file: "refit-blend.yml", every: 24, offset: 14, dow: 1 },
 ];
 
 // An entry without `minute` starts at :07 (the hourly trigger). `minute: 45` needs its own cron trigger in
 // wrangler.toml; test/scheduler.test.js fails if an entry names a minute no trigger fires at.
 export const DEFAULT_MINUTE = 7;
-export function due(hour, schedule = SCHEDULE, minute = DEFAULT_MINUTE) {
+// `dow` (0 = Sunday … 6 = Saturday, UTC) on an entry restricts it to that weekday. Called without a weekday, due() does
+// not filter on it (the per-hour table tests); the Worker always passes the real weekday.
+export function due(hour, schedule = SCHEDULE, minute = DEFAULT_MINUTE, dow = undefined) {
   return [...new Set(schedule
-    .filter((s) => (s.minute ?? DEFAULT_MINUTE) === minute && hour % s.every === s.offset % s.every)
+    .filter((s) => (s.minute ?? DEFAULT_MINUTE) === minute && hour % s.every === s.offset % s.every
+      && (s.dow === undefined || dow === undefined || s.dow === dow))
     .map((s) => s.file))];
 }
 
@@ -90,7 +97,7 @@ export default {
   async scheduled(event, env) {
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN secret is not set");
     const t = new Date(event.scheduledTime);
-    const files = due(t.getUTCHours(), SCHEDULE, t.getUTCMinutes());
+    const files = due(t.getUTCHours(), SCHEDULE, t.getUTCMinutes(), t.getUTCDay());
     const results = await Promise.allSettled(files.map((f) => dispatch(env, f)));
     const failed = results.filter((r) => r.status === "rejected").map((r) => r.reason.message);
     console.log(results.filter((r) => r.status === "fulfilled").map((r) => r.value).join("; "));
@@ -98,10 +105,10 @@ export default {
   },
   // GET https://tabulator-scheduler.<you>.workers.dev/ shows what the next hours start (no token needed).
   async fetch() {
-    const h = new Date().getUTCHours();
+    const now = Date.now();
     const lines = [0, 1, 2, 3].flatMap((d) => {
-      const x = (h + d) % 24, hh = String(x).padStart(2, "0");
-      return [[7, due(x)], [45, due(x, SCHEDULE, 45)]].filter(([, f]) => f.length).map(([m, f]) => `${hh}:${String(m).padStart(2, "0")} UTC  ${f.join(", ")}`);
+      const t = new Date(now + d * 3600e3), x = t.getUTCHours(), hh = String(x).padStart(2, "0"), wd = t.getUTCDay();
+      return [[7, due(x, SCHEDULE, 7, wd)], [45, due(x, SCHEDULE, 45, wd)]].filter(([, f]) => f.length).map(([m, f]) => `${hh}:${String(m).padStart(2, "0")} UTC  ${f.join(", ")}`);
     });
     return new Response(lines.join("\n") + "\n", { headers: { "content-type": "text/plain" } });
   },

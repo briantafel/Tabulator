@@ -6,7 +6,9 @@ name: Scheduled refit of the blend (shadow candidate)
 # forecast.blendRefit in public/flags.json is "on" (scripts/blend/build.js). If the official record shows the refit
 # losing CSI at leads 1-3 (90% range wholly below 0 at 2.5 or 10 mm), status becomes "reverted", the blend builder
 # falls back to v1 by itself, and this run goes RED. Reads verify/latest/pairs.parquet from R2 (verify runs daily).
-# Monday 14:17 UTC: after the Sunday cutoff, after the daily verify has scored the weekend.
+# Monday 14:07 UTC from the Cloudflare Worker (workers/scheduler, 2026-12-14: GitHub's own cron missed 12-14 and ran 12-08 ~13 h late);
+# the GitHub cron below stays as a backup, and a second start runs the same deterministic refit again and commits nothing.
+# After the Sunday cutoff, after the daily verify has scored the weekend. Fails if pairs.parquet is older than 48 h.
 on:
   schedule:
     - cron: "17 14 * * 1"
@@ -38,11 +40,20 @@ jobs:
           python-version: "3.12"
       - run: pip install duckdb==2.0.0 "numpy>=2,<3"
       - name: Tests
-        run: python3 scripts/model/test_refit.py
-      - name: Fetch latest pairs
         run: |
+          python3 scripts/model/test_refit.py
+          python3 scripts/model/test_check_pairs_fresh.py
+      - name: Fetch latest pairs
+        shell: bash   # pipefail, so the freshness check's exit 2 survives the tee
+        run: |
+          # 2026-12-14: a frozen table must fail here, loudly, not publish "0 of 14 days". Limit 48 h; verify runs daily at 09:07.
+          LM=$(aws s3api head-object --bucket "$R2_BUCKET" --key verify/latest/pairs.parquet --query LastModified --output text --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com")
+          python3 scripts/model/check_pairs_fresh.py "$LM" --max-hours 48 | tee -a "$GITHUB_STEP_SUMMARY"
           aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
           ls -la pairs.parquet
+          # A recent file can still stop short of the Sunday that just passed (verify late or failed): then the refit would reuse last
+          # week's cutoff and go green. Require the scored record to reach the Sunday on or before today.
+          python3 scripts/model/check_pairs_fresh.py --content pairs.parquet | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Refit and judge
         id: refit
         continue-on-error: true

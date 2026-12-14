@@ -64,3 +64,13 @@ test("our blend is woken every hour (2026-11-25, Brian; every 3 h before)", () =
   const hours = [...Array(24).keys()].filter((h) => due(h).includes("blend.yml"));
   assert.deepEqual(hours, [...Array(24).keys()]);
 });
+
+/* 2026-12-14: the weekly refit review missed its GitHub cron. It starts from the Worker on Mondays only. */
+test("refit-blend starts Mondays at 14:07 UTC and no other day", () => {
+  for (let dow = 0; dow < 7; dow++) {
+    const hours = [...Array(24).keys()].filter((h) => due(h, SCHEDULE, DEFAULT_MINUTE, dow).includes("refit-blend.yml"));
+    assert.deepEqual(hours, dow === 1 ? [14] : [], `weekday ${dow}`);
+  }
+  const verify = [...Array(24).keys()].find((h) => due(h).includes("verify.yml"));
+  assert.ok(14 - verify >= 4, "the refit must start well after verify has scored the weekend");
+});
