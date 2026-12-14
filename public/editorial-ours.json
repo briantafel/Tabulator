@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-14T01:41:32.238Z",
+ "generatedAt": "2026-12-14T03:19:48.715Z",
  "forecastGeneratedAt": "2026-12-13T21:07:41.777Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-14T01:41:27.974Z",
+ "blendGeneratedAt": "2026-12-14T03:19:45.608Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-14T01:41:32.238Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings rain and mountain snow to the passes Monday night into Tuesday, then a brief dry spell. Another system returns Wednesday, with a stronger one building toward Friday as the Weather Service expects heavy mountain snow. Mt. Baker shows 52 inches for the week, and Friday is its biggest day at 33 inches.",
-   "basis": "63fw8u"
+   "text": "Mt. Baker is forecast for about 50\", 33\" of it Friday. Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Friday. Winter Weather Advisory at Mt. Baker from Sunday to Sunday night."
   },
   {
    "key": "the Coast Mountains",
@@ -30,26 +29,22 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes and goes, with the heaviest arriving Friday. Revelstoke is the top resort at 23 inches for the week, with 13 on Friday.",
-   "basis": "lk2ca4"
+   "text": "Revelstoke is forecast for about 22\", 13\" of it Friday. Whitewater and Fernie follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Northwest flow brings snow to western Montana and Idaho, with the heaviest falling Sunday and Monday before tapering. A winter weather advisory runs through Monday at Whitefish and Grand Targhee. Whitefish totals 16 inches for the week, with 9 on Friday.",
-   "basis": "1au5n5o"
+   "text": "Whitefish is forecast for about 14\", 9\" of it Friday. Grand Targhee and Jackson Hole follow. The National Weather Service has rain mixed in at Whitefish Friday night. Winter Weather Advisory at Whitefish from Sunday to Monday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers continue, with a bigger burst Tuesday night into Wednesday, when strong northwest winds will bring blowing snow to the high terrain. Steamboat is the top resort at 17 inches for the week. Arapahoe Basin expects bitter cold and blowing snow Monday night.",
-   "basis": "9b4op8"
+   "text": "Steamboat is forecast for about 16\". Arapahoe Basin and Vail follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Rain and showers at the start of the week, with snow returning Wednesday night. Big White is the top resort at 12 inches for the week.",
-   "basis": "1o1hi1v"
+   "text": "Big White is forecast for about 12\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Northeast",
@@ -60,14 +55,12 @@
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Mostly cloudy with flurries rather than heavy snow. Lake Louise is the top resort at 10 inches for the week, with 7 expected Friday.",
-   "basis": "5si1c"
+   "text": "Lake Louise is forecast for about 10\", 7\" of it Friday. Marmot Basin and Sunshine Village follow."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow Monday morning, then another weak system passes Tuesday night into Wednesday. Powder Mountain and Snowbasin both see about 4 inches Tuesday, and Alta is at 6 inches for the week.",
-   "basis": "1j0gg2z"
+   "text": "Snowbasin is forecast for about 6\", 4\" of it Tuesday. Powder Mountain and Alta follow."
   }
  ],
  "ahead": {
@@ -95,7 +88,7 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-13T18:53:00+00:00",
+    "issuedAt": "2026-12-14T01:47:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
@@ -118,7 +111,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-14T01:41:27.974Z"
+   "issuedAt": "2026-12-14T03:19:45.608Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -146,7 +139,7 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-13T18:53:00+00:00"
+   "issuedAt": "2026-12-14T01:47:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -154,7 +147,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-14T01:41:32.238Z"
+   "issuedAt": "2026-12-14T03:19:48.715Z"
   }
  ],
  "api": {
