@@ -642,30 +642,30 @@
    "mammoth": 0,
    "mt-baker": 5,
    "crystal": 14,
-   "stevens-pass": 20,
+   "stevens-pass": 22,
    "mt-bachelor": 7,
-   "telluride": 2,
+   "telluride": 1,
    "crested-butte": 2,
    "aspen-highlands": 2,
-   "steamboat": 3,
+   "steamboat": 4,
    "vail": 2,
    "breckenridge": 2,
    "arapahoe-basin": 2,
-   "snowbird": 4,
-   "alta": 4,
-   "brighton": 4,
-   "solitude": 4,
-   "park-city": 4,
-   "snowbasin": 3,
-   "powder-mountain": 3,
+   "snowbird": 3,
+   "alta": 3,
+   "brighton": 3,
+   "solitude": 3,
+   "park-city": 3,
+   "snowbasin": 2,
+   "powder-mountain": 2,
    "jackson-hole": 9,
-   "grand-targhee": 9,
+   "grand-targhee": 10,
    "sun-valley": 0,
-   "big-sky": 6,
+   "big-sky": 5,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 2,
-   "whistler": 6,
+   "whistler": 7,
    "lake-louise": 0,
    "kicking-horse": 0,
    "fernie": 0,
@@ -679,14 +679,14 @@
    "sunshine": 0,
    "norquay": 0,
    "marmot": 0,
-   "cypress": 4,
+   "cypress": 5,
    "whiteface": 0,
    "stowe": 0,
    "killington": 0,
    "jay-peak": 0,
    "tremblant": 0,
    "le-massif": 0,
-   "mont-sainte-anne": 2,
+   "mont-sainte-anne": 1,
    "blue-mountain": 0,
    "whitefish": 7,
    "ski-santa-fe": 2,
@@ -4581,8 +4581,8 @@
    },
    "stevens-pass": {
     "am": 11,
-    "pm": 4,
-    "night": 5
+    "pm": 5,
+    "night": 6
    },
    "mt-bachelor": {
     "am": 3,
@@ -4592,7 +4592,7 @@
    "telluride": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 1
    },
    "crested-butte": {
     "am": 0,
@@ -4607,7 +4607,7 @@
    "steamboat": {
     "am": 0,
     "pm": 0,
-    "night": 3
+    "night": 4
    },
    "vail": {
     "am": 0,
@@ -4627,37 +4627,37 @@
    "snowbird": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "alta": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "brighton": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "solitude": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "park-city": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "snowbasin": {
     "am": 0,
     "pm": 0,
-    "night": 3
+    "night": 2
    },
    "powder-mountain": {
     "am": 0,
     "pm": 0,
-    "night": 3
+    "night": 2
    },
    "jackson-hole": {
     "am": 0,
@@ -4666,7 +4666,7 @@
    },
    "grand-targhee": {
     "am": 0,
-    "pm": 3,
+    "pm": 4,
     "night": 6
    },
    "sun-valley": {
@@ -4677,7 +4677,7 @@
    "big-sky": {
     "am": 2,
     "pm": 1,
-    "night": 3
+    "night": 2
    },
    "taos": {
     "am": 0,
@@ -4697,7 +4697,7 @@
    "whistler": {
     "am": 0,
     "pm": 1,
-    "night": 5
+    "night": 6
    },
    "lake-louise": {
     "am": 0,
@@ -4766,7 +4766,7 @@
    },
    "cypress": {
     "am": 0,
-    "pm": 1,
+    "pm": 2,
     "night": 3
    },
    "whiteface": {
@@ -4802,7 +4802,7 @@
    "mont-sainte-anne": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 1
    },
    "blue-mountain": {
     "am": 0,
@@ -4851,5 +4851,5 @@
    }
   }
  },
- "updatedAt": "2026-12-13T21:07:41.777Z"
+ "updatedAt": "2026-12-14T06:07:42.426Z"
 }
