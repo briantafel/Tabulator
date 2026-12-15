@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-15T03:39:33.131Z",
+ "generatedAt": "2026-12-15T04:19:10.973Z",
  "forecastGeneratedAt": "2026-12-14T21:07:46.457Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-15T03:39:29.498Z",
+ "blendGeneratedAt": "2026-12-15T04:19:07.422Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-15T01:38:28.939Z",
+ "writtenAt": "2026-12-15T04:19:10.973Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-15",
@@ -13,61 +13,68 @@
   "days": 5,
   "toLabel": "Saturday Dec 19"
  },
- "overview": "A string of Pacific systems keeps the northwest mountains in play through the week, with the strongest snow for the Cascades late Thursday into Saturday. Colder, windier air reaches the Rockies and northern New England midweek, while the Canadian Rockies and BC get snow mixed with rain.",
+ "overview": "A string of Pacific systems keeps the Northwest and northern Rockies active through the week, with the heaviest mountain snow late Friday into Saturday. Colorado and Utah see lighter, wind-driven snow Tuesday night into Wednesday, and the Northeast gets a cold snap midweek.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 66\". Stevens Pass and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Thursday night and Friday. The NWS is calling for more at Stevens Pass: 64 to 99 inches Tuesday through Saturday night. Winter Weather Advisory at Mt. Baker from Monday night to Tuesday."
+   "text": "A cold front and atmospheric river reach Washington's Cascades tonight, with snow and wind through Tuesday morning. A brief drying spell follows Tuesday night before more systems arrive Thursday and Friday. Stevens Pass is the top pick, with 65\" through Saturday, a 38\" peak on Saturday, and a Winter Weather Advisory covering Monday night into Tuesday.",
+   "basis": "1q46ywf"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 49\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday night."
+   "text": "Coast Mountains forecasters expect mostly cloud and flurries Tuesday through Wednesday, then periods of rain as a warmer, wetter flow moves in Thursday and Friday. Snow is more likely higher up than at the base. Whistler's top day is 16\" on Friday, with 49\" over the week.",
+   "basis": "5dy6dv"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 24\". Fernie and Whitewater follow. Snowfall Warning at Revelstoke from Tuesday to Tuesday night."
+   "text": "Environment Canada expects snow to end Tuesday in the Kootenays, with blustery northwest winds. A quieter Wednesday gives way to more snow Thursday night through Friday. Revelstoke has the highest total, 25\", with 10\" on Friday, and a Snowfall Warning from Tuesday into Tuesday night.",
+   "basis": "16xggcf"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 25\", 15\" of it Saturday. Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
+   "text": "A strong cold front crosses western Montana and Idaho Tuesday morning, bringing gusty winds along the Continental Divide and snow showers through the afternoon. Western Wyoming gets heavy, wind-driven snow Tuesday evening. Whitefish has the top total at 25\", with 15\" on Saturday and a Winter Weather Advisory for Tuesday night.",
+   "basis": "hrtc33"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Smugglers' Notch is forecast for about 21\", 17\" of it Wednesday. Stowe and Jay Peak follow."
+   "text": "Vermont sees a warm, rainy Tuesday and then a sharp drop in temperatures Tuesday night. Snow follows on Wednesday, with northwest gusts up to 39 mph. Smugglers' Notch expects about 17\" Wednesday, and Jay Peak and Stowe are close behind. Things quiet down after that, with only a slight chance of snow showers Friday and Saturday.",
+   "basis": "1dooyiv"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Lake Louise and Sunshine Village see snow ending near noon Tuesday, then mostly flurries and a mix of sun and cloud. Lake Louise's best day is Saturday, at 7\", while Friday brings 70 percent chance of flurries. Light totals overall.",
+   "text": "Snow ends near noon Tuesday in the Canadian Rockies, then mostly cloudy skies bring a chance of flurries. The best snow comes Friday and Saturday. Lake Louise has the top total at 15\", with 7\" on Saturday.",
    "basis": "1qs77tg"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 13\". Big White and SilverStar follow."
+   "text": "Strong westerly winds and showers hit the Okanagan on Tuesday, with the snow level near the valley floor. Things calm down by Wednesday, and flurries return Thursday and Friday. Big White has the most snow, 13\" over the period, and SilverStar is the best bet for a snowy Saturday, with 8\" that day.",
+   "basis": "1rz5pwv"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 15\". Vail and Arapahoe Basin follow."
+   "text": "Steamboat sees snow showers Tuesday and a windy Tuesday night, with gusts up to 40 mph and some blowing snow. Mostly sunny weather follows Wednesday through Friday. Steamboat leads with 14\" total and 6\" on Tuesday, while Vail and Arapahoe Basin expect only light amounts.",
+   "basis": "1kl88ye"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow Monday and again Tuesday evening, with little accumulation expected. Tuesday's cold front brings winds of 30 to 50 mph east of I-15. Alta and Snowbird each peak at 3\" on Tuesday, and temperatures warm into the weekend before another colder spell arrives early next week.",
-   "basis": "6ej1cv"
+   "text": "The Wasatch sees only light snow Monday and Tuesday, with little travel impact expected. Wind gusts up to 41 mph follow the Tuesday cold front. Alta and Snowbird are tied at 7\" for the week, while Brighton gets 6\". Warmer weather arrives into the weekend.",
+   "basis": "stonlq"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-15T03:39:29.498Z"
+   "issuedAt": "2026-12-15T04:19:07.422Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -75,7 +82,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-14T23:11:00+00:00"
+   "issuedAt": "2026-12-15T03:58:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -103,12 +110,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-15T03:39:33.131Z"
+   "issuedAt": "2026-12-15T04:19:10.973Z"
   }
  ],
  "api": {
   "day": "2026-12-15",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
