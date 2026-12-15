@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-15T04:19:10.973Z",
+ "generatedAt": "2026-12-15T05:41:04.162Z",
  "forecastGeneratedAt": "2026-12-14T21:07:46.457Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-15T04:19:07.422Z",
+ "blendGeneratedAt": "2026-12-15T05:41:00.307Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-15T04:19:10.973Z",
@@ -13,13 +13,12 @@
   "days": 5,
   "toLabel": "Saturday Dec 19"
  },
- "overview": "A string of Pacific systems keeps the Northwest and northern Rockies active through the week, with the heaviest mountain snow late Friday into Saturday. Colorado and Utah see lighter, wind-driven snow Tuesday night into Wednesday, and the Northeast gets a cold snap midweek.",
+ "overview": null,
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front and atmospheric river reach Washington's Cascades tonight, with snow and wind through Tuesday morning. A brief drying spell follows Tuesday night before more systems arrive Thursday and Friday. Stevens Pass is the top pick, with 65\" through Saturday, a 38\" peak on Saturday, and a Winter Weather Advisory covering Monday night into Tuesday.",
-   "basis": "1q46ywf"
+   "text": "Mt. Baker is forecast for about 70\". Stevens Pass and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Thursday night and Friday. The NWS is calling for more at Stevens Pass: 64 to 99 inches Tuesday through Saturday night. Winter Weather Advisory at Mt. Baker from Monday night to Tuesday."
   },
   {
    "key": "the Coast Mountains",
@@ -30,20 +29,12 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Environment Canada expects snow to end Tuesday in the Kootenays, with blustery northwest winds. A quieter Wednesday gives way to more snow Thursday night through Friday. Revelstoke has the highest total, 25\", with 10\" on Friday, and a Snowfall Warning from Tuesday into Tuesday night.",
-   "basis": "16xggcf"
+   "text": "Revelstoke is forecast for about 24\". Fernie and Whitewater follow. Snowfall Warning at Revelstoke from Tuesday to Tuesday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong cold front crosses western Montana and Idaho Tuesday morning, bringing gusty winds along the Continental Divide and snow showers through the afternoon. Western Wyoming gets heavy, wind-driven snow Tuesday evening. Whitefish has the top total at 25\", with 15\" on Saturday and a Winter Weather Advisory for Tuesday night.",
-   "basis": "hrtc33"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Vermont sees a warm, rainy Tuesday and then a sharp drop in temperatures Tuesday night. Snow follows on Wednesday, with northwest gusts up to 39 mph. Smugglers' Notch expects about 17\" Wednesday, and Jay Peak and Stowe are close behind. Things quiet down after that, with only a slight chance of snow showers Friday and Saturday.",
-   "basis": "1dooyiv"
+   "text": "Grand Targhee is forecast for about 19\". Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 12 to 29 inches Tuesday through Saturday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -60,8 +51,7 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat sees snow showers Tuesday and a windy Tuesday night, with gusts up to 40 mph and some blowing snow. Mostly sunny weather follows Wednesday through Friday. Steamboat leads with 14\" total and 6\" on Tuesday, while Vail and Arapahoe Basin expect only light amounts.",
-   "basis": "1kl88ye"
+   "text": "Steamboat is forecast for about 14\". Vail and Arapahoe Basin follow."
   },
   {
    "key": "the Wasatch",
@@ -74,7 +64,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-15T04:19:07.422Z"
+   "issuedAt": "2026-12-15T05:41:00.307Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -85,20 +75,16 @@
    "issuedAt": "2026-12-15T03:58:00+00:00"
   },
   {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-15T05:09:00+00:00"
+  },
+  {
    "name": "NWS MSO Area Forecast Discussion",
    "issuedAt": "2026-12-14T20:19:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-15T00:20:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-15T01:24:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-14T23:46:00+00:00"
+   "issuedAt": "2026-12-15T04:58:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
@@ -106,11 +92,11 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-15T00:04:00+00:00"
+   "issuedAt": "2026-12-15T05:31:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-15T04:19:10.973Z"
+   "issuedAt": "2026-12-15T05:41:04.162Z"
   }
  ],
  "api": {
