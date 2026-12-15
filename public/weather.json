@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T21:15:14.406Z",
+ "generatedAt": "2026-12-15T06:15:30.317Z",
  "source": "api.weather.gov + api.weather.gc.ca",
  "note": "US resorts: National Weather Service, for a point on each mountain. Canadian resorts: Environment and Climate Change Canada, for the nearest forecast town; alerts for the resort's own point.",
  "resorts": {
@@ -13,20 +13,12 @@
    "office": "STO",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 43,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 43, with temperatures falling to around 38 in the afternoon. East northeast wind around 3 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 26,
      "shortForecast": "Widespread Frost",
-     "detailedForecast": "Widespread frost after 7pm. Mostly clear, with a low around 26. West wind around 3 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Widespread frost. Mostly clear, with a low around 26. West wind around 2 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -57,7 +49,7 @@
      "isDaytime": false,
      "temperature": 28,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 28.",
+     "detailedForecast": "Partly cloudy, with a low around 28. Southwest wind 3 to 7 mph.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -123,6 +115,14 @@
      "shortForecast": "Heavy Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 21. New snow accumulation of 10 to 14 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 27,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 27. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -137,20 +137,12 @@
    "office": "REV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 42,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 42, with temperatures falling to around 33 in the afternoon. North wind around 5 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 25. West wind 5 to 20 mph, with gusts as high as 30 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Mostly clear, with a low around 25. Southwest wind 10 to 20 mph, with gusts as high as 30 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -189,7 +181,7 @@
      "isDaytime": true,
      "temperature": 41,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 41.",
+     "detailedForecast": "Sunny, with a high near 41. Northwest wind 0 to 15 mph, with gusts as high as 25 mph.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -247,6 +239,14 @@
      "shortForecast": "Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 21. New snow accumulation of 5 to 9 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 30. New snow accumulation of 2 to 4 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -260,14 +260,6 @@
    "near": "Kirkwood, CA",
    "office": "STO",
    "periods": [
-    {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 47,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 47, with temperatures falling to around 38 in the afternoon. Northeast wind around 3 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
     {
      "name": "Tonight",
      "isDaytime": false,
@@ -289,7 +281,7 @@
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 25. East wind 3 to 8 mph, with gusts as high as 18 mph.",
+     "detailedForecast": "Mostly clear. Low around 25, with temperatures rising to around 27 overnight. East wind 3 to 8 mph, with gusts as high as 18 mph.",
      "startTime": "2026-12-15T18:00:00-08:00"
     },
     {
@@ -305,7 +297,7 @@
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 25.",
+     "detailedForecast": "Mostly clear, with a low around 25. South southwest wind 3 to 8 mph, with gusts as high as 20 mph.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -371,6 +363,14 @@
      "shortForecast": "Heavy Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 22. New snow accumulation of 9 to 13 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 30. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -385,20 +385,12 @@
    "office": "STO",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 48,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 48, with temperatures falling to around 40 in the afternoon. East northeast wind around 3 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Widespread Frost",
-     "detailedForecast": "Widespread frost. Mostly clear, with a low around 27. North northwest wind around 3 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Widespread frost. Mostly clear, with a low around 27. North northwest wind around 2 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -429,7 +421,7 @@
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 27.",
+     "detailedForecast": "Partly cloudy, with a low around 27. Southwest wind 2 to 6 mph.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -495,6 +487,14 @@
      "shortForecast": "Snow",
      "detailedForecast": "Snow. Mostly cloudy, with a low around 24. New snow accumulation of 9 to 13 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 30. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -509,20 +509,12 @@
    "office": "REV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 48,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 48. Wind around 0 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 29,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 29. Northwest wind 0 to 5 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Mostly clear, with a low around 29. West wind 0 to 5 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -561,7 +553,7 @@
      "isDaytime": true,
      "temperature": 48,
      "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 48.",
+     "detailedForecast": "Mostly sunny, with a high near 48. West wind 0 to 5 mph.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -619,6 +611,14 @@
      "shortForecast": "Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 25. New snow accumulation of 4 to 8 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 34,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 34. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -633,20 +633,12 @@
    "office": "REV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 38,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 38, with temperatures falling to around 29 in the afternoon. South wind 5 to 10 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 27. West wind 5 to 30 mph, with gusts as high as 50 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Mostly clear, with a low around 27. West wind 15 to 30 mph, with gusts as high as 50 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -685,7 +677,7 @@
      "isDaytime": true,
      "temperature": 36,
      "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 36.",
+     "detailedForecast": "Mostly sunny, with a high near 36. Northwest wind 0 to 25 mph, with gusts as high as 40 mph.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -743,6 +735,14 @@
      "shortForecast": "Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 19. New snow accumulation of 6 to 10 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 25,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Partly sunny, with a high near 25. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -757,20 +757,12 @@
    "office": "STO",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 45,
-     "shortForecast": "Areas Of Frost",
-     "detailedForecast": "Areas of frost after 5pm. Sunny. High near 45, with temperatures falling to around 35 in the afternoon. North northeast wind around 2 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Widespread Frost",
      "detailedForecast": "Widespread frost. Mostly clear, with a low around 25. West southwest wind around 3 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -785,7 +777,7 @@
      "isDaytime": false,
      "temperature": 23,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 23. East wind around 3 mph.",
+     "detailedForecast": "Mostly clear. Low around 23, with temperatures rising to around 25 overnight. East wind around 3 mph.",
      "startTime": "2026-12-15T18:00:00-08:00"
     },
     {
@@ -801,7 +793,7 @@
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 25.",
+     "detailedForecast": "Mostly clear, with a low around 25. Southwest wind 2 to 6 mph.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -867,6 +859,14 @@
      "shortForecast": "Heavy Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 20. New snow accumulation of 8 to 12 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 28,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 28. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -881,20 +881,12 @@
    "office": "REV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 46,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 46. Northeast wind around 0 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 32. Southwest wind 0 to 5 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Mostly clear, with a low around 32. West wind 0 to 5 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -933,7 +925,7 @@
      "isDaytime": true,
      "temperature": 45,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 45.",
+     "detailedForecast": "Sunny, with a high near 45. Northwest wind 0 to 5 mph.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -991,6 +983,14 @@
      "shortForecast": "Rain And Snow Likely",
      "detailedForecast": "Rain and snow likely. Mostly cloudy, with a low around 27. New snow accumulation of 6 to 10 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 32,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 32. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -1005,20 +1005,12 @@
    "office": "REV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 37,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 37, with temperatures falling to around 32 in the afternoon. Wind chill values as low as 26. North northeast wind 5 to 10 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 24,
      "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low around 24, with temperatures rising to around 27 overnight. Wind chill values as low as 17. West northwest wind 5 to 10 mph, with gusts as high as 20 mph.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Clear. Low around 24, with temperatures rising to around 27 overnight. Wind chill values as low as 17. West southwest wind around 10 mph, with gusts as high as 20 mph.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -1033,7 +1025,7 @@
      "isDaytime": false,
      "temperature": 23,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 23. Wind chill values as low as 19. North northwest wind 5 to 10 mph.",
+     "detailedForecast": "Partly cloudy. Low around 23, with temperatures rising to around 27 overnight. Wind chill values as low as 19. North northwest wind 5 to 10 mph.",
      "startTime": "2026-12-15T18:00:00-08:00"
     },
     {
@@ -1041,7 +1033,7 @@
      "isDaytime": true,
      "temperature": 39,
      "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 39. Southwest wind 5 to 15 mph, with gusts as high as 25 mph.",
+     "detailedForecast": "Mostly sunny, with a high near 39. Wind chill values as low as 15. Southwest wind 5 to 15 mph, with gusts as high as 25 mph.",
      "startTime": "2026-12-16T06:00:00-08:00"
     },
     {
@@ -1115,6 +1107,14 @@
      "shortForecast": "Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 20. Southwest wind 15 to 25 mph, with gusts as high as 65 mph. Chance of precipitation is 70%. New snow accumulation of 4 to 8 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 24,
+     "shortForecast": "Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Partly sunny, with a high near 24. Southwest wind 10 to 25 mph, with gusts as high as 60 mph. Chance of precipitation is 70%. New snow accumulation of 4 to 8 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -1128,14 +1128,6 @@
    "near": "Glacier, WA",
    "office": "SEW",
    "periods": [
-    {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 36,
-     "shortForecast": "Rain And Snow Likely",
-     "detailedForecast": "Rain and snow likely. Mostly cloudy, with a high near 36. South southwest wind 10 to 18 mph, with gusts as high as 33 mph. Chance of precipitation is 70%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
     {
      "name": "Tonight",
      "isDaytime": false,
@@ -1165,7 +1157,7 @@
      "isDaytime": true,
      "temperature": 34,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow after 10am. Mostly cloudy, with a high near 34. East southeast wind 7 to 12 mph. Chance of precipitation is 90%. New snow accumulation of 1 to 2 inches possible.",
+     "detailedForecast": "Snow after 10am. Mostly cloudy, with a high near 34. Wind chill values as low as 13. East southeast wind 7 to 12 mph. Chance of precipitation is 90%. New snow accumulation of 1 to 2 inches possible.",
      "startTime": "2026-12-16T06:00:00-08:00"
     },
     {
@@ -1173,7 +1165,7 @@
      "isDaytime": false,
      "temperature": 28,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow. Mostly cloudy, with a low around 28. Chance of precipitation is 90%. New snow accumulation of 1 to 2 inches possible.",
+     "detailedForecast": "Snow. Mostly cloudy, with a low around 28. South southeast wind 6 to 9 mph. Chance of precipitation is 90%. New snow accumulation of 1 to 2 inches possible.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -1181,7 +1173,7 @@
      "isDaytime": true,
      "temperature": 34,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow. Cloudy, with a high near 34. New snow accumulation of 4 to 8 inches possible.",
+     "detailedForecast": "Snow. Cloudy, with a high near 34. Chance of precipitation is 90%. New snow accumulation of 4 to 8 inches possible.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -1239,12 +1231,20 @@
      "shortForecast": "Light Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 17. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 24,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 24. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": [
     {
      "event": "Winter Weather Advisory",
-     "headline": "Winter Weather Advisory issued December 14 at 8:53AM PST until December 15 at 1:00PM PST by NWS Seattle WA",
+     "headline": "Winter Weather Advisory issued December 14 at 6:23PM PST until December 15 at 1:00PM PST by NWS Seattle WA",
      "onset": "2026-12-14T22:00:00-08:00",
      "ends": "2026-12-15T13:00:00-08:00"
     }
@@ -1260,20 +1260,12 @@
    "office": "SEW",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 35,
-     "shortForecast": "Slight Chance Rain And Snow",
-     "detailedForecast": "A slight chance of rain and snow after 4pm. Mostly cloudy. High near 35, with temperatures falling to around 33 in the afternoon. Wind chill values as low as 25. Southwest wind 6 to 9 mph, with gusts as high as 24 mph. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 23,
-     "shortForecast": "Rain And Snow",
-     "detailedForecast": "Rain and snow. Cloudy. Low around 23, with temperatures rising to around 25 overnight. Wind chill values as low as 8. Southwest wind 12 to 30 mph, with gusts as high as 60 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "shortForecast": "Heavy Snow",
+     "detailedForecast": "Snow. Cloudy. Low around 23, with temperatures rising to around 25 overnight. Wind chill values as low as 8. West southwest wind 20 to 30 mph, with gusts as high as 60 mph. Chance of precipitation is 100%. New snow accumulation of 5 to 9 inches possible.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -1288,7 +1280,7 @@
      "isDaytime": false,
      "temperature": 20,
      "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a low around 20. Wind chill values as low as 8. South southwest wind 7 to 15 mph, with gusts as high as 26 mph.",
+     "detailedForecast": "Mostly cloudy. Low around 20, with temperatures rising to around 22 overnight. Wind chill values as low as 8. South southwest wind 7 to 15 mph, with gusts as high as 26 mph.",
      "startTime": "2026-12-15T18:00:00-08:00"
     },
     {
@@ -1296,7 +1288,7 @@
      "isDaytime": true,
      "temperature": 32,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow after 10am. Mostly cloudy, with a high near 32. South southeast wind 7 to 17 mph, with gusts as high as 29 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow after 10am. Mostly cloudy, with a high near 32. Wind chill values as low as 8. South southeast wind 7 to 17 mph, with gusts as high as 29 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-16T06:00:00-08:00"
     },
     {
@@ -1304,7 +1296,7 @@
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow. Mostly cloudy, with a low around 27. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow. Mostly cloudy, with a low around 27. South southwest wind 7 to 10 mph, with gusts as high as 23 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -1312,7 +1304,7 @@
      "isDaytime": true,
      "temperature": 32,
      "shortForecast": "Light Snow Likely",
-     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 32. New snow accumulation of 2 to 4 inches possible.",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 32. Chance of precipitation is 70%. New snow accumulation of 2 to 4 inches possible.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -1370,12 +1362,20 @@
      "shortForecast": "Light Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 16. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 22,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 22. New snow accumulation of less than one inch possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": [
     {
      "event": "Winter Weather Advisory",
-     "headline": "Winter Weather Advisory issued December 14 at 8:53AM PST until December 15 at 1:00PM PST by NWS Seattle WA",
+     "headline": "Winter Weather Advisory issued December 14 at 6:23PM PST until December 15 at 1:00PM PST by NWS Seattle WA",
      "onset": "2026-12-14T22:00:00-08:00",
      "ends": "2026-12-15T13:00:00-08:00"
     }
@@ -1391,20 +1391,12 @@
    "office": "SEW",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 35,
-     "shortForecast": "Rain And Snow Likely",
-     "detailedForecast": "Rain and snow likely. Mostly cloudy, with a high near 35. Southwest wind around 5 mph. Chance of precipitation is 70%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Rain And Snow",
-     "detailedForecast": "Rain and snow likely before 10pm, then rain and snow between 10pm and 11pm, then rain and snow. Cloudy. Low around 25, with temperatures rising to around 27 overnight. Wind chill values as low as 13. West southwest wind 6 to 21 mph, with gusts as high as 38 mph. Chance of precipitation is 100%. New snow accumulation of 9 to 13 inches possible.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Rain and snow before 11pm, then rain and snow. Cloudy. Low around 25, with temperatures rising to around 27 overnight. Wind chill values as low as 13. West southwest wind 7 to 21 mph, with gusts as high as 38 mph. Chance of precipitation is 100%. New snow accumulation of 9 to 13 inches possible.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -1427,7 +1419,7 @@
      "isDaytime": true,
      "temperature": 26,
      "shortForecast": "Light Snow Likely",
-     "detailedForecast": "Snow likely after 10am. Partly sunny, with a high near 26. East wind 6 to 10 mph. Chance of precipitation is 70%. New snow accumulation of less than one inch possible.",
+     "detailedForecast": "Snow likely after 10am. Partly sunny, with a high near 26. Wind chill values as low as 9. East wind 6 to 10 mph. Chance of precipitation is 70%. New snow accumulation of less than one inch possible.",
      "startTime": "2026-12-16T06:00:00-08:00"
     },
     {
@@ -1435,7 +1427,7 @@
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Light Snow Likely",
-     "detailedForecast": "Snow likely. Mostly cloudy, with a low around 25. Chance of precipitation is 70%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a low around 25. South southwest wind around 7 mph. Chance of precipitation is 70%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -1443,7 +1435,7 @@
      "isDaytime": true,
      "temperature": 31,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow. Cloudy, with a high near 31. New snow accumulation of 3 to 5 inches possible.",
+     "detailedForecast": "Snow. Cloudy, with a high near 31. Chance of precipitation is 90%. New snow accumulation of 3 to 5 inches possible.",
      "startTime": "2026-12-17T06:00:00-08:00"
     },
     {
@@ -1501,12 +1493,20 @@
      "shortForecast": "Light Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 17. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 20,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely before 5pm. Mostly cloudy, with a high near 20. New snow accumulation of less than one inch possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": [
     {
      "event": "Winter Weather Advisory",
-     "headline": "Winter Weather Advisory issued December 14 at 8:53AM PST until December 15 at 1:00PM PST by NWS Seattle WA",
+     "headline": "Winter Weather Advisory issued December 14 at 6:23PM PST until December 15 at 1:00PM PST by NWS Seattle WA",
      "onset": "2026-12-14T22:00:00-08:00",
      "ends": "2026-12-15T13:00:00-08:00"
     }
@@ -1522,20 +1522,12 @@
    "office": "PDT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 35,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 35, with temperatures falling to around 30 in the afternoon. West wind around 12 mph.",
-     "startTime": "2026-12-14T13:00:00-08:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 17,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow after 7pm. Mostly cloudy. Low around 17, with temperatures rising to around 19 overnight. Wind chill values as low as -1. West wind 15 to 36 mph, with gusts as high as 45 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible.",
-     "startTime": "2026-12-14T18:00:00-08:00"
+     "detailedForecast": "Snow. Mostly cloudy. Low around 17, with temperatures rising to around 19 overnight. Wind chill values as low as -1. West wind 32 to 36 mph, with gusts as high as 45 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible.",
+     "startTime": "2026-12-14T22:00:00-08:00"
     },
     {
      "name": "Tuesday",
@@ -1566,7 +1558,7 @@
      "isDaytime": false,
      "temperature": 22,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow before 4am. Mostly cloudy, with a low around 22. Chance of precipitation is 80%. New snow accumulation of 1 to 3 inches possible.",
+     "detailedForecast": "Snow before 4am. Mostly cloudy, with a low around 22. Southwest wind 10 to 18 mph, with gusts as high as 25 mph. Chance of precipitation is 80%. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-16T18:00:00-08:00"
     },
     {
@@ -1590,7 +1582,7 @@
      "isDaytime": true,
      "temperature": 30,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow. Cloudy, with a high near 30. New snow accumulation of 3 to 7 inches possible.",
+     "detailedForecast": "Snow. Cloudy, with a high near 30. Chance of precipitation is 90%. New snow accumulation of 3 to 7 inches possible.",
      "startTime": "2026-12-18T06:00:00-08:00"
     },
     {
@@ -1632,6 +1624,14 @@
      "shortForecast": "Snow",
      "detailedForecast": "Snow. Mostly cloudy, with a low around 11. New snow accumulation of 6 to 10 inches possible.",
      "startTime": "2026-12-20T18:00:00-08:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 18,
+     "shortForecast": "Light Snow",
+     "detailedForecast": "Snow. Mostly cloudy, with a high near 18. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-08:00"
     }
    ],
    "alerts": []
@@ -1646,20 +1646,12 @@
    "office": "GJT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 17,
-     "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 17. North northwest wind 5 to 10 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 7,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 7. East wind 0 to 5 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Mostly clear, with a low around 7. East wind around 5 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -1673,16 +1665,16 @@
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 8,
-     "shortForecast": "Chance Snow Showers",
-     "detailedForecast": "A chance of snow showers between 11pm and 5am. Mostly clear, with a low around 8. West wind 5 to 15 mph, with gusts as high as 40 mph. Chance of precipitation is 30%. New snow accumulation of less than half an inch possible.",
+     "shortForecast": "Slight Chance Snow Showers then Partly Cloudy",
+     "detailedForecast": "A slight chance of snow showers between 11pm and midnight. Partly cloudy, with a low around 8. West wind 10 to 15 mph, with gusts as high as 45 mph. Chance of precipitation is 20%.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 28,
+     "temperature": 26,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 28. North wind around 5 mph, with gusts as high as 20 mph.",
+     "detailedForecast": "Sunny, with a high near 26. North wind 5 to 10 mph, with gusts as high as 25 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -1690,7 +1682,7 @@
      "isDaytime": false,
      "temperature": 13,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 13.",
+     "detailedForecast": "Mostly clear, with a low around 13. East southeast wind 0 to 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -1704,17 +1696,17 @@
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 12,
+     "temperature": 11,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 12.",
+     "detailedForecast": "Mostly clear, with a low around 11.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 34,
+     "temperature": 32,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 34.",
+     "detailedForecast": "Sunny, with a high near 32.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -1756,6 +1748,14 @@
      "shortForecast": "Mostly Clear",
      "detailedForecast": "Mostly clear, with a low around 21.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 33,
+     "shortForecast": "Mostly Sunny then Snow Showers Likely",
+     "detailedForecast": "Snow showers likely after 5pm. Mostly sunny, with a high near 33.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -1770,75 +1770,67 @@
    "office": "GJT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 16,
-     "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 16. Northwest wind around 10 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 7,
-     "shortForecast": "Partly Cloudy then Patchy Fog",
-     "detailedForecast": "Patchy fog after 5am. Partly cloudy, with a low around 7. West northwest wind 0 to 10 mph, with gusts as high as 25 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Partly Cloudy",
+     "detailedForecast": "Partly cloudy, with a low around 7. West northwest wind 0 to 5 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 29,
-     "shortForecast": "Areas Of Fog then Chance Snow Showers",
-     "detailedForecast": "Areas of fog before 10am, then a chance of snow showers. Mostly sunny, with a high near 29. West northwest wind 0 to 5 mph. Chance of precipitation is 30%. New snow accumulation of less than half an inch possible.",
+     "shortForecast": "Patchy Fog then Mostly Sunny",
+     "detailedForecast": "Patchy fog between 7am and 10am. Mostly sunny, with a high near 29. West wind 0 to 10 mph. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 8,
+     "temperature": 7,
      "shortForecast": "Snow Showers Likely",
-     "detailedForecast": "Snow showers likely before 5am. Mostly cloudy, with a low around 8. West northwest wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 60%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow showers likely between 9pm and 3am. Mostly cloudy, with a low around 7. Northwest wind 5 to 15 mph, with gusts as high as 35 mph. Chance of precipitation is 60%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 24,
+     "temperature": 22,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 24. Northwest wind 5 to 10 mph, with gusts as high as 25 mph.",
+     "detailedForecast": "Sunny, with a high near 22. Northwest wind 5 to 15 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 7,
+     "temperature": 6,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 7.",
+     "detailedForecast": "Mostly clear, with a low around 6. North wind 0 to 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
      "name": "Thursday",
      "isDaytime": true,
-     "temperature": 31,
+     "temperature": 32,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 31.",
+     "detailedForecast": "Sunny, with a high near 32.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 8,
-     "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 8.",
+     "temperature": 7,
+     "shortForecast": "Partly Cloudy",
+     "detailedForecast": "Partly cloudy, with a low around 7.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 30,
+     "temperature": 28,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 30.",
+     "detailedForecast": "Sunny, with a high near 28.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -1880,6 +1872,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 19.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 31,
+     "shortForecast": "Snow Showers Likely",
+     "detailedForecast": "Snow showers likely after 11am. Mostly sunny, with a high near 31.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -1894,75 +1894,67 @@
    "office": "GJT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 18,
-     "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a high near 18. North wind around 5 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 10,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy, with a low around 10. South southeast wind 0 to 5 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 33,
-     "shortForecast": "Partly Sunny then Chance Snow Showers",
-     "detailedForecast": "A chance of snow showers after 4pm. Partly sunny, with a high near 33. West wind 0 to 5 mph. Chance of precipitation is 30%.",
+     "shortForecast": "Partly Sunny",
+     "detailedForecast": "Partly sunny, with a high near 33. West wind 0 to 5 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 8,
-     "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers before 5am. Mostly cloudy, with a low around 8. West southwest wind 10 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
+     "shortForecast": "Snow Showers Likely",
+     "detailedForecast": "Snow showers likely between 9pm and 4am. Mostly cloudy, with a low around 8. West wind 10 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 70%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 25,
+     "temperature": 24,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 25. West northwest wind around 5 mph.",
+     "detailedForecast": "Sunny, with a high near 24. Northwest wind 5 to 10 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 12,
+     "temperature": 11,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 12.",
+     "detailedForecast": "Mostly clear, with a low around 11. South wind around 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
      "name": "Thursday",
      "isDaytime": true,
-     "temperature": 36,
+     "temperature": 37,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 36.",
+     "detailedForecast": "Sunny, with a high near 37.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 11,
+     "temperature": 10,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 11.",
+     "detailedForecast": "Partly cloudy, with a low around 10.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 33,
-     "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 33.",
+     "temperature": 31,
+     "shortForecast": "Sunny",
+     "detailedForecast": "Sunny, with a high near 31.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -2004,6 +1996,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 23.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 36,
+     "shortForecast": "Snow Showers Likely",
+     "detailedForecast": "Snow showers likely after 11am. Partly sunny, with a high near 36.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2018,75 +2018,67 @@
    "office": "GJT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 17,
-     "shortForecast": "Chance Snow Showers",
-     "detailedForecast": "A chance of snow showers. Mostly cloudy, with a high near 17. West northwest wind around 5 mph. Chance of precipitation is 30%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 14,
+     "temperature": 12,
      "shortForecast": "Snow Showers Likely",
-     "detailedForecast": "Snow showers likely. Mostly cloudy, with a low around 14. Northwest wind around 5 mph. Chance of precipitation is 60%. New snow accumulation of less than one inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Snow showers likely before 5am. Mostly cloudy, with a low around 12. West wind around 5 mph. Chance of precipitation is 60%. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 27,
-     "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers. Mostly cloudy, with a high near 27. West southwest wind around 5 mph. Chance of precipitation is 80%. New snow accumulation of 2 to 4 inches possible.",
+     "shortForecast": "Slight Chance Snow Showers then Mostly Cloudy",
+     "detailedForecast": "A slight chance of snow showers between 8am and 9am. Mostly cloudy, with a high near 27. West wind around 5 mph. Chance of precipitation is 20%. New snow accumulation of 1 to 2 inches possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 11,
+     "temperature": 10,
      "shortForecast": "Snow Showers And Patchy Blowing Snow",
-     "detailedForecast": "Snow showers before 7pm, then snow showers and patchy blowing snow. Mostly cloudy, with a low around 11. West southwest wind 10 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 90%. New snow accumulation of 2 to 4 inches possible.",
+     "detailedForecast": "Snow showers likely before 8pm, then snow showers and patchy blowing snow. Mostly cloudy, with a low around 10. West wind 10 to 20 mph, with gusts as high as 40 mph. Chance of precipitation is 80%. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 21,
+     "temperature": 20,
      "shortForecast": "Slight Chance Snow Showers then Mostly Sunny",
-     "detailedForecast": "A slight chance of snow showers before 11am. Mostly sunny, with a high near 21. West southwest wind 5 to 10 mph. Chance of precipitation is 20%.",
+     "detailedForecast": "A slight chance of snow showers before 8am. Mostly sunny, with a high near 20. West southwest wind 5 to 10 mph. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 7,
+     "temperature": 6,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 7.",
+     "detailedForecast": "Mostly clear, with a low around 6. Southeast wind around 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
      "name": "Thursday",
      "isDaytime": true,
-     "temperature": 30,
+     "temperature": 31,
      "shortForecast": "Mostly Sunny then Slight Chance Snow Showers",
-     "detailedForecast": "A slight chance of snow showers after 5pm. Mostly sunny, with a high near 30. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A slight chance of snow showers after 5pm. Mostly sunny, with a high near 31. Chance of precipitation is 20%.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 9,
-     "shortForecast": "Slight Chance Snow Showers then Partly Cloudy",
-     "detailedForecast": "A slight chance of snow showers before 11pm. Partly cloudy, with a low around 9. New snow accumulation of less than half an inch possible.",
+     "shortForecast": "Slight Chance Snow Showers then Mostly Cloudy",
+     "detailedForecast": "A slight chance of snow showers before 11pm. Mostly cloudy, with a low around 9.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 28,
+     "temperature": 27,
      "shortForecast": "Mostly Sunny then Slight Chance Snow Showers",
-     "detailedForecast": "A slight chance of snow showers after 5pm. Mostly sunny, with a high near 28. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A slight chance of snow showers after 5pm. Mostly sunny, with a high near 27. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -2128,6 +2120,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 23.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 35,
+     "shortForecast": "Snow Showers Likely",
+     "detailedForecast": "Snow showers likely after 11am. Partly sunny, with a high near 35. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2142,75 +2142,67 @@
    "office": "GJT",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 13,
-     "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a high near 13. West northwest wind around 5 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 9,
-     "shortForecast": "Slight Chance Snow Showers then Mostly Cloudy",
-     "detailedForecast": "A slight chance of snow showers between 10pm and midnight. Mostly cloudy, with a low around 9. West wind 0 to 5 mph. Chance of precipitation is 20%.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Cloudy",
+     "detailedForecast": "Cloudy, with a low around 9. West southwest wind around 0 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 27,
-     "shortForecast": "Mostly Cloudy then Chance Snow Showers",
-     "detailedForecast": "A chance of snow showers after 3pm. Mostly cloudy, with a high near 27. West wind 0 to 5 mph. Chance of precipitation is 30%. New snow accumulation of less than half an inch possible.",
+     "shortForecast": "Partly Sunny",
+     "detailedForecast": "Partly sunny, with a high near 27. West wind 0 to 5 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 10,
+     "temperature": 9,
      "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers before 5am. Mostly cloudy, with a low around 10. West wind 5 to 10 mph, with gusts as high as 30 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow showers between 8pm and 5am. Mostly cloudy, with a low around 9. West wind 5 to 10 mph, with gusts as high as 30 mph. Chance of precipitation is 90%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 20,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 20. West wind 0 to 5 mph, with gusts as high as 20 mph.",
+     "temperature": 18,
+     "shortForecast": "Mostly Sunny",
+     "detailedForecast": "Mostly sunny, with a high near 18. West northwest wind 0 to 5 mph, with gusts as high as 25 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 8,
+     "temperature": 6,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 8.",
+     "detailedForecast": "Mostly clear, with a low around 6. South wind around 0 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
      "name": "Thursday",
      "isDaytime": true,
-     "temperature": 30,
-     "shortForecast": "Sunny then Slight Chance Snow Showers",
-     "detailedForecast": "A slight chance of snow showers after 5pm. Sunny, with a high near 30. New snow accumulation of less than half an inch possible.",
+     "temperature": 31,
+     "shortForecast": "Sunny",
+     "detailedForecast": "Sunny, with a high near 31.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 9,
-     "shortForecast": "Slight Chance Snow Showers then Partly Cloudy",
-     "detailedForecast": "A slight chance of snow showers before 11pm. Partly cloudy, with a low around 9. New snow accumulation of less than half an inch possible.",
+     "temperature": 8,
+     "shortForecast": "Slight Chance Snow Showers",
+     "detailedForecast": "A slight chance of snow showers between 11pm and 5am. Partly cloudy, with a low around 8.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 27,
-     "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 27.",
+     "temperature": 26,
+     "shortForecast": "Sunny",
+     "detailedForecast": "Sunny, with a high near 26.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -2252,6 +2244,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 24.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 33,
+     "shortForecast": "Snow Showers Likely",
+     "detailedForecast": "Snow showers likely after 11am. Mostly sunny, with a high near 33.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2266,20 +2266,12 @@
    "office": "BOU",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 12,
-     "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy. High near 12, with temperatures falling to around 5 in the afternoon. Wind chill values as low as -15. West northwest wind around 17 mph, with gusts as high as 28 mph. Little or no snow accumulation expected.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 1,
      "shortForecast": "Patchy Blowing Snow",
      "detailedForecast": "Patchy blowing snow after 10pm. Mostly cloudy. Low around 1, with temperatures rising to around 8 overnight. Wind chill values as low as -17. West wind around 20 mph, with gusts as high as 31 mph. Little or no snow accumulation expected.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T21:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2302,7 +2294,7 @@
      "isDaytime": true,
      "temperature": 18,
      "shortForecast": "Patchy Blowing Snow then Sunny",
-     "detailedForecast": "Patchy blowing snow before noon. Sunny, with a high near 18. West northwest wind 14 to 25 mph, with gusts as high as 48 mph.",
+     "detailedForecast": "Patchy blowing snow before noon. Sunny, with a high near 18. Wind chill values as low as -15. West northwest wind 14 to 25 mph, with gusts as high as 48 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2310,7 +2302,7 @@
      "isDaytime": false,
      "temperature": 2,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 2.",
+     "detailedForecast": "Mostly clear, with a low around 2. West wind 9 to 14 mph, with gusts as high as 22 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2318,7 +2310,7 @@
      "isDaytime": true,
      "temperature": 31,
      "shortForecast": "Sunny then Slight Chance Light Snow",
-     "detailedForecast": "A slight chance of snow after 5pm. Sunny, with a high near 31. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A slight chance of snow after 5pm. Sunny, with a high near 31. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
@@ -2376,6 +2368,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 20.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 31,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely after 11am. Mostly sunny, with a high near 31.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2390,20 +2390,12 @@
    "office": "BOU",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 6,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 6, with temperatures falling to around 1 in the afternoon. Wind chill values as low as -25. West northwest wind around 18 mph, with gusts as high as 30 mph. Little or no snow accumulation expected.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": -1,
      "shortForecast": "Patchy Blowing Snow",
      "detailedForecast": "Patchy blowing snow before 8pm, then patchy blowing snow and a slight chance of snow showers. Mostly cloudy. Low around -1, with temperatures rising to around 6 overnight. Wind chill values as low as -19. West northwest wind around 20 mph, with gusts as high as 31 mph. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T19:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2418,7 +2410,7 @@
      "isDaytime": false,
      "temperature": 3,
      "shortForecast": "Blowing Snow",
-     "detailedForecast": "Patchy blowing snow before 9pm, then a chance of snow showers and patchy blowing snow between 9pm and 10pm, then blowing snow and snow showers likely. Mostly cloudy, with a low around 3. Wind chill values as low as -18. West wind 20 to 29 mph, with gusts as high as 48 mph. Chance of precipitation is 60%. New snow accumulation of 1 to 3 inches possible.",
+     "detailedForecast": "Patchy blowing snow before 9pm, then a chance of snow showers and patchy blowing snow between 9pm and 10pm, then blowing snow and snow showers likely. Mostly cloudy. Low around 3, with temperatures rising to around 5 overnight. Wind chill values as low as -18. West wind 20 to 29 mph, with gusts as high as 48 mph. Chance of precipitation is 60%. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -2426,7 +2418,7 @@
      "isDaytime": true,
      "temperature": 10,
      "shortForecast": "Patchy Blowing Snow",
-     "detailedForecast": "Patchy blowing snow before 4pm. Sunny, with a high near 10. West northwest wind 18 to 24 mph, with gusts as high as 44 mph. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "Patchy blowing snow before 4pm. Sunny, with a high near 10. Wind chill values as low as -21. West northwest wind 18 to 24 mph, with gusts as high as 44 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2434,7 +2426,7 @@
      "isDaytime": false,
      "temperature": 3,
      "shortForecast": "Patchy Blowing Snow then Mostly Clear",
-     "detailedForecast": "Patchy blowing snow between 7pm and 9pm. Mostly clear, with a low around 3.",
+     "detailedForecast": "Patchy blowing snow between 7pm and 9pm. Mostly clear, with a low around 3. West wind 12 to 20 mph, with gusts as high as 31 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2442,7 +2434,7 @@
      "isDaytime": true,
      "temperature": 20,
      "shortForecast": "Sunny then Slight Chance Light Snow",
-     "detailedForecast": "A slight chance of snow after 5pm. Sunny, with a high near 20. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A slight chance of snow after 5pm. Sunny, with a high near 20. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
@@ -2500,6 +2492,14 @@
      "shortForecast": "Partly Cloudy",
      "detailedForecast": "Partly cloudy, with a low around 17.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 22,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely after 11am. Mostly sunny, with a high near 22.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2514,20 +2514,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 25,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 25, with temperatures falling to around 23 in the afternoon. Northwest wind around 5 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 21,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy, with a low around 21. West wind around 6 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2542,7 +2534,7 @@
      "isDaytime": false,
      "temperature": 11,
      "shortForecast": "Chance Light Snow then Partly Cloudy",
-     "detailedForecast": "A chance of snow before 8pm. Partly cloudy, with a low around 11. Wind chill values as low as 2. Northwest wind 3 to 17 mph, with gusts as high as 41 mph. Chance of precipitation is 40%. Little or no snow accumulation expected.",
+     "detailedForecast": "A chance of snow before 8pm. Partly cloudy. Low around 11, with temperatures rising to around 13 overnight. Wind chill values as low as 2. Northwest wind 3 to 17 mph, with gusts as high as 41 mph. Chance of precipitation is 40%. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -2550,7 +2542,7 @@
      "isDaytime": true,
      "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 27. West northwest wind around 3 mph.",
+     "detailedForecast": "Sunny, with a high near 27. Wind chill values as low as 5. West northwest wind around 3 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2558,7 +2550,7 @@
      "isDaytime": false,
      "temperature": 17,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 17.",
+     "detailedForecast": "Partly cloudy, with a low around 17. South wind 1 to 8 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2624,6 +2616,14 @@
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
      "detailedForecast": "A chance of snow after 5am. Mostly cloudy, with a low around 23. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 28,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 28. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2638,20 +2638,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 21,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 21, with temperatures falling to around 19 in the afternoon. North northwest wind around 6 mph.",
-     "startTime": "2026-12-14T13:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 18,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy. Low around 18, with temperatures rising to around 20 overnight. West northwest wind around 6 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2666,7 +2658,7 @@
      "isDaytime": false,
      "temperature": 7,
      "shortForecast": "Chance Light Snow then Partly Cloudy",
-     "detailedForecast": "A chance of snow before 8pm. Partly cloudy, with a low around 7. Wind chill values as low as 0. Northwest wind 5 to 14 mph, with gusts as high as 36 mph. Chance of precipitation is 40%. Little or no snow accumulation expected.",
+     "detailedForecast": "A chance of snow before 8pm. Partly cloudy. Low around 7, with temperatures rising to around 10 overnight. Wind chill values as low as 0. Northwest wind 5 to 14 mph, with gusts as high as 36 mph. Chance of precipitation is 40%. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -2674,7 +2666,7 @@
      "isDaytime": true,
      "temperature": 23,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 23. West northwest wind around 5 mph.",
+     "detailedForecast": "Sunny, with a high near 23. Wind chill values as low as -2. West northwest wind around 5 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2682,7 +2674,7 @@
      "isDaytime": false,
      "temperature": 14,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 14.",
+     "detailedForecast": "Mostly clear, with a low around 14. South southwest wind 2 to 8 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2748,6 +2740,14 @@
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
      "detailedForecast": "A chance of snow after 5am. Mostly cloudy, with a low around 19. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 24,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 24. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2762,20 +2762,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 21,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 21, with temperatures falling to around 19 in the afternoon. Wind chill values as low as 9. North northwest wind around 6 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 18,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy, with a low around 18. West northwest wind around 6 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T19:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2798,7 +2790,7 @@
      "isDaytime": true,
      "temperature": 20,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 20. West northwest wind around 3 mph.",
+     "detailedForecast": "Sunny, with a high near 20. Wind chill values as low as 2. West northwest wind around 3 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2806,7 +2798,7 @@
      "isDaytime": false,
      "temperature": 13,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 13.",
+     "detailedForecast": "Mostly clear, with a low around 13. South southwest wind 2 to 8 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2872,6 +2864,14 @@
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
      "detailedForecast": "A chance of snow after 5am. Mostly cloudy, with a low around 22. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 26,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 26. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -2886,20 +2886,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 23,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 23, with temperatures falling to around 21 in the afternoon. Northwest wind around 7 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 20,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy, with a low around 20. West wind around 6 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T22:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -2922,7 +2914,7 @@
      "isDaytime": true,
      "temperature": 25,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 25. West northwest wind around 3 mph.",
+     "detailedForecast": "Sunny, with a high near 25. Wind chill values as low as 4. West northwest wind around 3 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -2930,7 +2922,7 @@
      "isDaytime": false,
      "temperature": 15,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 15.",
+     "detailedForecast": "Mostly clear, with a low around 15. South wind 1 to 8 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -2996,6 +2988,14 @@
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
      "detailedForecast": "A chance of snow after 5am. Mostly cloudy, with a low around 23. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 27,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 27. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3010,20 +3010,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 24,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 24, with temperatures falling to around 21 in the afternoon. Wind chill values as low as 10. Northwest wind around 7 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 20,
      "shortForecast": "Mostly Cloudy",
      "detailedForecast": "Mostly cloudy, with a low around 20. West wind around 7 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -3046,7 +3038,7 @@
      "isDaytime": true,
      "temperature": 24,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 24. West wind 1 to 5 mph.",
+     "detailedForecast": "Sunny, with a high near 24. Wind chill values as low as 1. West wind 1 to 5 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3054,7 +3046,7 @@
      "isDaytime": false,
      "temperature": 13,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 13.",
+     "detailedForecast": "Partly cloudy, with a low around 13. South southwest wind 1 to 12 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -3120,6 +3112,14 @@
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
      "detailedForecast": "A chance of snow after 5am. Mostly cloudy, with a low around 23. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 26,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 26. New snow accumulation of 1 to 2 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3134,20 +3134,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 30,
-     "shortForecast": "Slight Chance Light Snow",
-     "detailedForecast": "A slight chance of snow before 5pm. Mostly cloudy. High near 30, with temperatures falling to around 26 in the afternoon. Northwest wind around 8 mph. Chance of precipitation is 20%.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 26,
      "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy. Low around 26, with temperatures rising to around 28 overnight. West northwest wind 5 to 8 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Mostly cloudy. Low around 26, with temperatures rising to around 28 overnight. West northwest wind around 7 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -3162,7 +3154,7 @@
      "isDaytime": false,
      "temperature": 13,
      "shortForecast": "Slight Chance Light Snow then Mostly Clear",
-     "detailedForecast": "A slight chance of snow before 8pm. Mostly clear, with a low around 13. Wind chill values as low as 4. West northwest wind 5 to 14 mph. Chance of precipitation is 20%. Little or no snow accumulation expected.",
+     "detailedForecast": "A slight chance of snow before 8pm. Mostly clear. Low around 13, with temperatures rising to around 15 overnight. Wind chill values as low as 4. West northwest wind 5 to 14 mph. Chance of precipitation is 20%. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3170,7 +3162,7 @@
      "isDaytime": true,
      "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 27. East southeast wind 1 to 5 mph.",
+     "detailedForecast": "Sunny, with a high near 27. Wind chill values as low as 5. East southeast wind 1 to 5 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3178,7 +3170,7 @@
      "isDaytime": false,
      "temperature": 14,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 14.",
+     "detailedForecast": "Partly cloudy, with a low around 14. East southeast wind around 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -3244,6 +3236,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow after 11pm. Mostly cloudy, with a low around 24. New snow accumulation of less than one inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 27,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 27. New snow accumulation of 1 to 2 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3258,20 +3258,12 @@
    "office": "SLC",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 26,
-     "shortForecast": "Slight Chance Light Snow",
-     "detailedForecast": "A slight chance of snow before 5pm. Mostly cloudy. High near 26, with temperatures falling to around 22 in the afternoon. Wind chill values as low as 5. Northwest wind around 14 mph. Chance of precipitation is 20%.",
-     "startTime": "2026-12-14T13:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 21,
      "shortForecast": "Cloudy",
-     "detailedForecast": "Cloudy. Low around 21, with temperatures rising to around 24 overnight. Wind chill values as low as 10. West northwest wind 9 to 15 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Cloudy. Low around 21, with temperatures rising to around 24 overnight. West wind 9 to 15 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -3286,7 +3278,7 @@
      "isDaytime": false,
      "temperature": 8,
      "shortForecast": "Slight Chance Light Snow then Partly Cloudy",
-     "detailedForecast": "A slight chance of snow before 8pm. Partly cloudy, with a low around 8. Wind chill values as low as -7. West northwest wind 5 to 25 mph. Chance of precipitation is 20%. Little or no snow accumulation expected.",
+     "detailedForecast": "A slight chance of snow before 8pm. Partly cloudy. Low around 8, with temperatures rising to around 10 overnight. Wind chill values as low as -7. West northwest wind 5 to 25 mph. Chance of precipitation is 20%. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3294,7 +3286,7 @@
      "isDaytime": true,
      "temperature": 20,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 20. South southeast wind around 6 mph.",
+     "detailedForecast": "Sunny, with a high near 20. Wind chill values as low as -2. South southeast wind around 6 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3302,7 +3294,7 @@
      "isDaytime": false,
      "temperature": 11,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 11.",
+     "detailedForecast": "Partly cloudy, with a low around 11. Southeast wind 3 to 8 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -3368,6 +3360,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow after 11pm. Mostly cloudy, with a low around 19. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 22,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Mostly cloudy, with a high near 22. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3382,35 +3382,27 @@
    "office": "RIW",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 22,
-     "shortForecast": "Snow Showers Likely",
-     "detailedForecast": "Snow showers likely. Partly sunny, with a high near 22. West northwest wind around 3 mph. Chance of precipitation is 60%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 20,
-     "shortForecast": "Slight Chance Snow Showers then Mostly Cloudy",
-     "detailedForecast": "A slight chance of snow showers before midnight. Mostly cloudy. Low around 20, with temperatures rising to around 24 overnight. West southwest wind around 5 mph. Chance of precipitation is 20%.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Mostly Cloudy then Patchy Blowing Snow",
+     "detailedForecast": "Patchy blowing snow between 1am and 2am. Mostly cloudy. Low around 20, with temperatures rising to around 24 overnight. West southwest wind 10 to 20 mph, with gusts as high as 30 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 25,
-     "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers after 7am. Mostly cloudy, with a high near 25. West southwest wind 6 to 9 mph, with gusts as high as 29 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 5 inches possible.",
+     "shortForecast": "Snow Showers And Areas Of Blowing Snow",
+     "detailedForecast": "Snow showers likely between 7am and 11am, then snow showers and areas of blowing snow between 11am and 4pm, then areas of blowing snow and a chance of snow showers. Mostly cloudy. High near 25, with temperatures falling to around 18 in the afternoon. West southwest wind 13 to 26 mph, with gusts as high as 40 mph. Chance of precipitation is 90%. New snow accumulation of 3 to 5 inches possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 7,
-     "shortForecast": "Slight Chance Snow Showers then Partly Cloudy",
-     "detailedForecast": "A slight chance of snow showers before 7pm. Partly cloudy, with a low around 7. West wind 2 to 13 mph, with gusts as high as 32 mph. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
+     "shortForecast": "Partly Cloudy",
+     "detailedForecast": "Partly cloudy, with a low around 7. West southwest wind 2 to 18 mph, with gusts as high as 28 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3418,7 +3410,7 @@
      "isDaytime": true,
      "temperature": 20,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 20. West southwest wind around 2 mph.",
+     "detailedForecast": "Sunny, with a high near 20. West wind around 2 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3442,7 +3434,7 @@
      "isDaytime": false,
      "temperature": 11,
      "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a low around 11.",
+     "detailedForecast": "Mostly cloudy, with a low around 11. West southwest wind around 5 mph.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
@@ -3458,7 +3450,7 @@
      "isDaytime": false,
      "temperature": 23,
      "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers. Mostly cloudy, with a low around 23. New snow accumulation of 3 to 5 inches possible.",
+     "detailedForecast": "Snow showers. Mostly cloudy, with a low around 23. Chance of precipitation is 90%. New snow accumulation of 3 to 5 inches possible.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
@@ -3492,6 +3484,14 @@
      "shortForecast": "Snow Showers",
      "detailedForecast": "Snow showers. Mostly cloudy, with a low around 18. New snow accumulation of 2 to 4 inches possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 19,
+     "shortForecast": "Snow Showers",
+     "detailedForecast": "Snow showers. Mostly cloudy, with a high near 19. New snow accumulation of 1 to 3 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3506,27 +3506,19 @@
    "office": "RIW",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 20,
-     "shortForecast": "Snow Showers Likely",
-     "detailedForecast": "Snow showers likely. Mostly cloudy, with a high near 20. Northwest wind around 5 mph. Chance of precipitation is 70%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 20,
-     "shortForecast": "Chance Snow Showers",
-     "detailedForecast": "A chance of snow showers before 1am. Cloudy. Low around 20, with temperatures rising to around 25 overnight. West southwest wind 2 to 7 mph. Chance of precipitation is 30%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Cloudy",
+     "detailedForecast": "Cloudy. Low around 20, with temperatures rising to around 25 overnight. Southwest wind 6 to 10 mph. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 25,
-     "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers. Mostly cloudy, with a high near 25. Wind chill values as low as 0. West southwest wind 8 to 21 mph, with gusts as high as 37 mph. Chance of precipitation is 100%. New snow accumulation of 3 to 7 inches possible.",
+     "shortForecast": "Snow Showers And Blowing Snow",
+     "detailedForecast": "Snow showers likely between 8am and 11am, then snow showers and blowing snow. Mostly cloudy. High near 25, with temperatures falling to around 16 in the afternoon. Wind chill values as low as 0. West southwest wind 10 to 26 mph, with gusts as high as 40 mph. Chance of precipitation is 90%. New snow accumulation of 3 to 7 inches possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -3534,7 +3526,7 @@
      "isDaytime": false,
      "temperature": 7,
      "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a low around 7. Wind chill values as low as 0. West southwest wind 2 to 17 mph, with gusts as high as 32 mph. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "Mostly cloudy, with a low around 7. Wind chill values as low as 0. West wind 2 to 17 mph, with gusts as high as 26 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3542,7 +3534,7 @@
      "isDaytime": true,
      "temperature": 19,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 19. South southwest wind around 3 mph.",
+     "detailedForecast": "Sunny, with a high near 19. South southwest wind around 2 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3566,7 +3558,7 @@
      "isDaytime": false,
      "temperature": 12,
      "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a low around 12.",
+     "detailedForecast": "Mostly cloudy, with a low around 12. South southwest wind around 6 mph.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
@@ -3582,7 +3574,7 @@
      "isDaytime": false,
      "temperature": 22,
      "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers. Mostly cloudy, with a low around 22. New snow accumulation of 4 to 8 inches possible.",
+     "detailedForecast": "Snow showers. Mostly cloudy, with a low around 22. Chance of precipitation is 90%. New snow accumulation of 4 to 8 inches possible.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
@@ -3616,6 +3608,14 @@
      "shortForecast": "Snow Showers",
      "detailedForecast": "Snow showers. Mostly cloudy, with a low around 15. New snow accumulation of 3 to 7 inches possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 17,
+     "shortForecast": "Snow Showers",
+     "detailedForecast": "Snow showers. Mostly cloudy, with a high near 17. New snow accumulation of 2 to 4 inches possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3630,27 +3630,19 @@
    "office": "PIH",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 33,
-     "shortForecast": "Partly Sunny",
-     "detailedForecast": "Partly sunny. High near 33, with temperatures falling to around 29 in the afternoon. West northwest wind around 5 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 17,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear. Low around 17, with temperatures rising to around 19 overnight. West wind around 7 mph. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Mostly clear. Low around 17, with temperatures rising to around 19 overnight. West wind around 6 mph. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 25,
      "shortForecast": "Light Snow then Mostly Sunny",
-     "detailedForecast": "Snow before noon. Mostly sunny. High near 25, with temperatures falling to around 19 in the afternoon. West wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 90%. New snow accumulation of less than one inch possible.",
+     "detailedForecast": "Snow before noon. Mostly sunny. High near 25, with temperatures falling to around 19 in the afternoon. West wind 5 to 15 mph, with gusts as high as 30 mph. Chance of precipitation is 90%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -3666,7 +3658,7 @@
      "isDaytime": true,
      "temperature": 26,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 26. North northeast wind 2 to 8 mph.",
+     "detailedForecast": "Sunny, with a high near 26. Wind chill values as low as -6. North northeast wind 2 to 8 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3674,7 +3666,7 @@
      "isDaytime": false,
      "temperature": 14,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 14.",
+     "detailedForecast": "Partly cloudy, with a low around 14. North wind around 5 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -3740,6 +3732,14 @@
      "shortForecast": "Light Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 10. Chance of precipitation is 60%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 15,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Partly sunny, with a high near 15. Chance of precipitation is 40%. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3754,35 +3754,27 @@
    "office": "TFX",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 25,
-     "shortForecast": "Snow Showers Likely",
-     "detailedForecast": "Snow showers likely. Mostly cloudy, with a high near 25. West wind around 6 mph. Chance of precipitation is 70%. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 20,
-     "shortForecast": "Mostly Cloudy",
-     "detailedForecast": "Mostly cloudy, with a low around 20. Southwest wind 7 to 10 mph, with gusts as high as 24 mph. New snow accumulation of less than half an inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Slight Chance Light Snow then Partly Cloudy",
+     "detailedForecast": "A slight chance of snow before midnight. Partly cloudy, with a low around 20. Southwest wind around 9 mph, with gusts as high as 22 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 25,
-     "shortForecast": "Snow Showers",
-     "detailedForecast": "Snow showers after 9am. Partly sunny. High near 25, with temperatures falling to around 18 in the afternoon. Southwest wind around 12 mph, with gusts as high as 30 mph. Chance of precipitation is 90%. New snow accumulation of 2 to 4 inches possible.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow between 10am and 4pm. Partly sunny. High near 25, with temperatures falling to around 18 in the afternoon. Southwest wind around 12 mph, with gusts as high as 31 mph. Chance of precipitation is 90%. New snow accumulation of 2 to 4 inches possible.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 9,
-     "shortForecast": "Slight Chance Snow Showers then Partly Cloudy",
-     "detailedForecast": "A slight chance of snow showers before 10pm. Partly cloudy, with a low around 9. Wind chill values as low as 0. Southwest wind 6 to 10 mph, with gusts as high as 29 mph. Chance of precipitation is 20%. New snow accumulation of around one inch possible.",
+     "shortForecast": "Chance Light Snow then Mostly Cloudy",
+     "detailedForecast": "A chance of snow between 7pm and 10pm. Mostly cloudy, with a low around 9. Wind chill values as low as 0. West wind 6 to 12 mph, with gusts as high as 31 mph. Chance of precipitation is 20%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3790,7 +3782,7 @@
      "isDaytime": true,
      "temperature": 23,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 23. South southwest wind around 6 mph.",
+     "detailedForecast": "Sunny, with a high near 23. Wind chill values as low as -1. South southwest wind around 6 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -3822,7 +3814,7 @@
      "isDaytime": true,
      "temperature": 25,
      "shortForecast": "Mostly Cloudy then Chance Light Snow",
-     "detailedForecast": "A chance of snow after 5pm. Mostly cloudy, with a high near 25. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A chance of snow after 5pm. Mostly cloudy, with a high near 25. South southwest wind 8 to 14 mph, with gusts as high as 30 mph. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -3864,6 +3856,14 @@
      "shortForecast": "Light Snow Likely",
      "detailedForecast": "Snow likely. Mostly cloudy, with a low around 10. New snow accumulation of 1 to 3 inches possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 13,
+     "shortForecast": "Light Snow Likely",
+     "detailedForecast": "Snow likely. Partly sunny, with a high near 13. New snow accumulation of less than one inch possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -3878,27 +3878,19 @@
    "office": "ABQ",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 12,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 12, with temperatures falling to around 8 in the afternoon. Wind chill values as low as -5. Northwest wind around 10 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 2,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 2. Wind chill values as low as -13. West wind around 10 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Mostly clear, with a low around 2. Wind chill values as low as -14. West wind around 10 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
-     "temperature": 24,
+     "temperature": 23,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 24, with temperatures falling to around 19 in the afternoon. Wind chill values as low as -10. West wind around 10 mph.",
+     "detailedForecast": "Sunny. High near 23, with temperatures falling to around 18 in the afternoon. Wind chill values as low as -11. West wind 10 to 15 mph.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -3906,7 +3898,7 @@
      "isDaytime": false,
      "temperature": 10,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 10. Wind chill values as low as -8. West wind 15 to 25 mph, with gusts as high as 40 mph.",
+     "detailedForecast": "Mostly clear, with a low around 10. Wind chill values as low as -11. West wind 15 to 30 mph, with gusts as high as 40 mph.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -3914,15 +3906,15 @@
      "isDaytime": true,
      "temperature": 20,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 20. West wind 10 to 25 mph, with gusts as high as 35 mph.",
+     "detailedForecast": "Sunny, with a high near 20. Wind chill values as low as -10. West wind 5 to 25 mph, with gusts as high as 40 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 10,
+     "temperature": 11,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 10.",
+     "detailedForecast": "Mostly clear, with a low around 11. West wind around 10 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -3936,25 +3928,25 @@
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 13,
-     "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 13.",
+     "temperature": 14,
+     "shortForecast": "Mostly Clear",
+     "detailedForecast": "Mostly clear, with a low around 14.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 26,
-     "shortForecast": "Mostly Sunny",
-     "detailedForecast": "Mostly sunny, with a high near 26.",
+     "temperature": 27,
+     "shortForecast": "Sunny",
+     "detailedForecast": "Sunny, with a high near 27.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
      "name": "Friday Night",
      "isDaytime": false,
-     "temperature": 15,
+     "temperature": 16,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 15.",
+     "detailedForecast": "Mostly clear, with a low around 16.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
@@ -3968,9 +3960,9 @@
     {
      "name": "Saturday Night",
      "isDaytime": false,
-     "temperature": 18,
+     "temperature": 19,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 18.",
+     "detailedForecast": "Mostly clear, with a low around 19.",
      "startTime": "2026-12-19T18:00:00-07:00"
     },
     {
@@ -3984,10 +3976,18 @@
     {
      "name": "Sunday Night",
      "isDaytime": false,
-     "temperature": 21,
+     "temperature": 24,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 21.",
+     "detailedForecast": "Mostly clear, with a low around 24.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Sunny then Slight Chance Snow Showers",
+     "detailedForecast": "A slight chance of snow showers after 5pm. Sunny, with a high near 30.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -4002,27 +4002,19 @@
    "office": "PUB",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 14,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 14. Wind chill values as low as -2. Northwest wind 5 to 10 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 4,
+     "temperature": 3,
      "shortForecast": "Clear",
-     "detailedForecast": "Clear, with a low around 4. Wind chill values as low as -12. West northwest wind 5 to 15 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "detailedForecast": "Clear, with a low around 3. Wind chill values as low as -9. Northwest wind 5 to 10 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
      "temperature": 25,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 25. Wind chill values as low as -1. West southwest wind 5 to 10 mph.",
+     "detailedForecast": "Sunny, with a high near 25. Wind chill values as low as -5. West southwest wind 5 to 10 mph.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -4038,7 +4030,7 @@
      "isDaytime": true,
      "temperature": 23,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 23. West northwest wind 5 to 15 mph.",
+     "detailedForecast": "Sunny, with a high near 23. Wind chill values as low as -7. West northwest wind 5 to 15 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
@@ -4112,6 +4104,14 @@
      "shortForecast": "Mostly Clear",
      "detailedForecast": "Mostly clear, with a low around 20. Southwest wind 10 to 25 mph, with gusts as high as 40 mph.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 26,
+     "shortForecast": "Mostly Sunny then Chance Snow Showers",
+     "detailedForecast": "A chance of snow showers after 5pm. Mostly sunny, with a high near 26. Southwest wind 25 to 30 mph, with gusts as high as 55 mph.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -4126,20 +4126,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 49,
-     "shortForecast": "Light Rain Likely",
-     "detailedForecast": "Rain likely. Cloudy, with a high near 49. South wind around 36 mph, with gusts as high as 54 mph. Chance of precipitation is 70%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
-     "name": "Tonight",
+     "name": "Overnight",
      "isDaytime": false,
      "temperature": 45,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 4am. Cloudy. Low around 45, with temperatures rising to around 51 overnight. South wind 38 to 44 mph, with gusts as high as 61 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "shortForecast": "Slight Chance Light Rain",
+     "detailedForecast": "A slight chance of rain before 4am. Cloudy. Low around 45, with temperatures rising to around 51 overnight. Southwest wind around 41 mph. Chance of precipitation is 20%. New rainfall amounts less than a tenth of an inch possible.",
+     "startTime": "2026-12-15T01:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -4154,7 +4146,7 @@
      "isDaytime": false,
      "temperature": 20,
      "shortForecast": "Rain And Snow",
-     "detailedForecast": "Rain and snow after 9pm. Cloudy, with a low around 20. West wind 15 to 24 mph, with gusts as high as 36 mph. Chance of precipitation is 80%. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "Rain and snow after 9pm. Cloudy. Low around 20, with temperatures rising to around 26 overnight. West wind 15 to 24 mph, with gusts as high as 36 mph. Chance of precipitation is 80%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -4162,7 +4154,7 @@
      "isDaytime": true,
      "temperature": 26,
      "shortForecast": "Light Snow",
-     "detailedForecast": "Snow. Cloudy, with a high near 26. Northwest wind 15 to 26 mph. Chance of precipitation is 80%. New snow accumulation of 1 to 2 inches possible.",
+     "detailedForecast": "Snow. Cloudy, with a high near 26. Wind chill values as low as -1. Northwest wind 15 to 26 mph. Chance of precipitation is 80%. New snow accumulation of 1 to 2 inches possible.",
      "startTime": "2026-12-16T06:00:00-05:00"
     },
     {
@@ -4236,6 +4228,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow after 7pm. Mostly cloudy, with a low around 25. Southwest wind 12 to 21 mph. Chance of precipitation is 40%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 29,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow before 1pm. Mostly cloudy, with a high near 29. West wind 15 to 18 mph. Chance of precipitation is 40%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -4250,20 +4250,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 49,
-     "shortForecast": "Chance Light Rain",
-     "detailedForecast": "A chance of rain. Cloudy, with a high near 49. Southeast wind around 22 mph, with gusts as high as 43 mph. Chance of precipitation is 50%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 47,
      "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 4am. Cloudy, with a low around 47. South wind 22 to 30 mph, with gusts as high as 53 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "detailedForecast": "Rain before 4am. Cloudy, with a low around 47. South wind 23 to 30 mph, with gusts as high as 53 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
+     "startTime": "2026-12-14T19:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -4360,6 +4352,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 24. South wind around 13 mph. Chance of precipitation is 40%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Partly sunny, with a high near 30. Southwest wind around 12 mph, with gusts as high as 23 mph. Chance of precipitation is 40%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -4374,20 +4374,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 51,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a high near 51. South wind around 36 mph, with gusts as high as 53 mph. Chance of precipitation is 80%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T14:00:00-05:00"
-    },
-    {
-     "name": "Tonight",
+     "name": "Overnight",
      "isDaytime": false,
      "temperature": 47,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 5am. Cloudy. Low around 47, with temperatures rising to around 53 overnight. South wind 35 to 41 mph, with gusts as high as 59 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "shortForecast": "Chance Light Rain",
+     "detailedForecast": "A chance of rain before 5am. Cloudy. Low around 47, with temperatures rising to around 53 overnight. South wind 38 to 41 mph, with gusts as high as 55 mph. Chance of precipitation is 50%. New rainfall amounts less than a tenth of an inch possible.",
+     "startTime": "2026-12-15T01:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -4402,7 +4394,7 @@
      "isDaytime": false,
      "temperature": 28,
      "shortForecast": "Light Rain then Rain And Snow",
-     "detailedForecast": "Rain before 4am, then rain and snow. Cloudy, with a low around 28. West wind 15 to 22 mph. Chance of precipitation is 100%. Little or no snow accumulation expected.",
+     "detailedForecast": "Rain before 4am, then rain and snow. Cloudy. Low around 28, with temperatures rising to around 35 overnight. West wind 15 to 22 mph. Chance of precipitation is 100%. Little or no snow accumulation expected.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -4484,6 +4476,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 25. Southwest wind 7 to 12 mph, with gusts as high as 24 mph. Chance of precipitation is 30%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 30,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow before 1pm. Partly sunny, with a high near 30. West wind around 13 mph, with gusts as high as 29 mph. Chance of precipitation is 30%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -4498,20 +4498,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 51,
-     "shortForecast": "Chance Light Rain",
-     "detailedForecast": "A chance of rain. Cloudy, with a high near 51. South wind around 30 mph, with gusts as high as 47 mph. Chance of precipitation is 40%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
-     "name": "Tonight",
+     "name": "Overnight",
      "isDaytime": false,
      "temperature": 48,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 5am. Cloudy, with a low around 48. South wind 31 to 40 mph, with gusts as high as 54 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "shortForecast": "Light Rain Likely",
+     "detailedForecast": "Rain likely before 5am. Cloudy, with a low around 48. South wind 33 to 40 mph, with gusts as high as 54 mph. Chance of precipitation is 60%. New rainfall amounts less than a tenth of an inch possible.",
+     "startTime": "2026-12-15T01:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -4608,6 +4600,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 26. South wind around 9 mph, with gusts as high as 21 mph. Chance of precipitation is 50%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 33,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Partly sunny, with a high near 33. Southwest wind around 9 mph, with gusts as high as 22 mph. Chance of precipitation is 50%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -4622,20 +4622,12 @@
    "office": "MSO",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 30,
-     "shortForecast": "Chance Light Snow",
-     "detailedForecast": "A chance of snow before 5pm. Cloudy, with a high near 30. Southwest wind around 3 mph. Chance of precipitation is 30%.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 27,
-     "shortForecast": "Light Snow And Patchy Blowing Snow",
-     "detailedForecast": "A chance of snow between 11pm and 2am, then snow and patchy blowing snow. Cloudy, with a low around 27. Southwest wind 3 to 15 mph, with gusts as high as 21 mph. Chance of precipitation is 100%. New snow accumulation of less than one inch possible.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow and a chance of freezing rain before 2am, then snow and freezing rain likely and patchy blowing snow. Cloudy, with a low around 27. South southwest wind around 14 mph, with gusts as high as 20 mph. Chance of precipitation is 100%. New snow accumulation of less than one inch possible.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
@@ -4666,7 +4658,7 @@
      "isDaytime": false,
      "temperature": 19,
      "shortForecast": "Partly Cloudy",
-     "detailedForecast": "Partly cloudy, with a low around 19.",
+     "detailedForecast": "Partly cloudy, with a low around 19. North northwest wind around 3 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -4674,7 +4666,7 @@
      "isDaytime": true,
      "temperature": 27,
      "shortForecast": "Mostly Cloudy then Slight Chance Light Snow",
-     "detailedForecast": "A slight chance of snow after 5pm. Mostly cloudy, with a high near 27. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "A slight chance of snow after 5pm. Mostly cloudy, with a high near 27. Chance of precipitation is 20%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
@@ -4732,13 +4724,21 @@
      "shortForecast": "Snow Likely",
      "detailedForecast": "Snow likely. Cloudy, with a low around 15. New snow accumulation of 3 to 5 inches possible.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 17,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Mostly cloudy, with a high near 17. New snow accumulation of less than half an inch possible.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": [
     {
      "event": "Winter Weather Advisory",
-     "headline": "Winter Weather Advisory issued December 14 at 12:20PM MST until December 15 at 8:00PM MST by NWS Missoula MT",
-     "onset": "2026-12-15T07:00:00-07:00",
+     "headline": "Winter Weather Advisory issued December 14 at 6:05PM MST until December 15 at 8:00PM MST by NWS Missoula MT",
+     "onset": "2026-12-14T18:01:00-07:00",
      "ends": "2026-12-15T20:00:00-07:00"
     }
    ]
@@ -4753,27 +4753,19 @@
    "office": "ABQ",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 14,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 14, with temperatures falling to around 7 in the afternoon. Wind chill values as low as -4. Northwest wind 5 to 10 mph.",
-     "startTime": "2026-12-14T14:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 5,
-     "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 5. Wind chill values as low as -10. Northwest wind 5 to 15 mph.",
-     "startTime": "2026-12-14T18:00:00-07:00"
+     "shortForecast": "Clear",
+     "detailedForecast": "Clear, with a low around 5. Wind chill values as low as -11. North wind 10 to 15 mph.",
+     "startTime": "2026-12-14T23:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
-     "temperature": 26,
+     "temperature": 25,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High near 26, with temperatures falling to around 21 in the afternoon. Wind chill values as low as -7. Northwest wind 10 to 15 mph.",
+     "detailedForecast": "Sunny. High near 25, with temperatures falling to around 21 in the afternoon. Wind chill values as low as -8. Northwest wind 10 to 15 mph.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -4781,7 +4773,7 @@
      "isDaytime": false,
      "temperature": 13,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 13. Wind chill values as low as -3. Northwest wind 15 to 20 mph.",
+     "detailedForecast": "Mostly clear, with a low around 13. Wind chill values as low as -4. Northwest wind 15 to 20 mph.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -4789,80 +4781,88 @@
      "isDaytime": true,
      "temperature": 21,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 21. Northwest wind 10 to 20 mph.",
+     "detailedForecast": "Sunny, with a high near 21. Wind chill values as low as -5. Northwest wind 10 to 20 mph, with gusts as high as 35 mph.",
      "startTime": "2026-12-16T06:00:00-07:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 14,
+     "temperature": 13,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 14.",
+     "detailedForecast": "Mostly clear, with a low around 13. Northwest wind around 10 mph.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
      "name": "Thursday",
      "isDaytime": true,
-     "temperature": 30,
+     "temperature": 29,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 30.",
+     "detailedForecast": "Sunny, with a high near 29.",
      "startTime": "2026-12-17T06:00:00-07:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 15,
+     "temperature": 16,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 15.",
+     "detailedForecast": "Mostly clear, with a low around 16.",
      "startTime": "2026-12-17T18:00:00-07:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 26,
+     "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 26.",
+     "detailedForecast": "Sunny, with a high near 27.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
      "name": "Friday Night",
      "isDaytime": false,
-     "temperature": 17,
+     "temperature": 19,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 17.",
+     "detailedForecast": "Mostly clear, with a low around 19.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
      "name": "Saturday",
      "isDaytime": true,
-     "temperature": 32,
+     "temperature": 33,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 32.",
+     "detailedForecast": "Sunny, with a high near 33.",
      "startTime": "2026-12-19T06:00:00-07:00"
     },
     {
      "name": "Saturday Night",
      "isDaytime": false,
-     "temperature": 21,
+     "temperature": 22,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 21.",
+     "detailedForecast": "Mostly clear, with a low around 22.",
      "startTime": "2026-12-19T18:00:00-07:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
-     "temperature": 36,
+     "temperature": 37,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny, with a high near 36.",
+     "detailedForecast": "Sunny, with a high near 37.",
      "startTime": "2026-12-20T06:00:00-07:00"
     },
     {
      "name": "Sunday Night",
      "isDaytime": false,
-     "temperature": 21,
+     "temperature": 27,
      "shortForecast": "Mostly Clear",
-     "detailedForecast": "Mostly clear, with a low around 21.",
+     "detailedForecast": "Mostly clear, with a low around 27.",
      "startTime": "2026-12-20T18:00:00-07:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 33,
+     "shortForecast": "Sunny",
+     "detailedForecast": "Sunny, with a high near 33.",
+     "startTime": "2026-12-21T06:00:00-07:00"
     }
    ],
    "alerts": []
@@ -4877,20 +4877,12 @@
    "office": "ALY",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 52,
-     "shortForecast": "Light Rain Likely",
-     "detailedForecast": "Rain likely. Cloudy, with a high near 52. South wind around 9 mph, with gusts as high as 22 mph. Chance of precipitation is 70%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
-     "name": "Tonight",
+     "name": "Overnight",
      "isDaytime": false,
      "temperature": 49,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 5am. Cloudy, with a low around 49. South wind 12 to 18 mph, with gusts as high as 39 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "shortForecast": "Light Rain Likely",
+     "detailedForecast": "Rain likely before 5am. Cloudy, with a low around 49. South wind around 16 mph, with gusts as high as 28 mph. Chance of precipitation is 60%. New rainfall amounts less than a tenth of an inch possible.",
+     "startTime": "2026-12-15T01:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -4905,7 +4897,7 @@
      "isDaytime": false,
      "temperature": 28,
      "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a low around 28. Northwest wind 5 to 9 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
+     "detailedForecast": "Rain. Cloudy. Low around 28, with temperatures rising to around 36 overnight. Northwest wind 5 to 9 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -4921,7 +4913,7 @@
      "isDaytime": false,
      "temperature": 20,
      "shortForecast": "Snow Showers then Slight Chance Light Snow",
-     "detailedForecast": "Snow showers before 7pm, then a slight chance of snow between 7pm and 1am. Partly cloudy, with a low around 20. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "Snow showers before 7pm, then a slight chance of snow between 7pm and 1am. Partly cloudy, with a low around 20. Northwest wind 14 to 25 mph, with gusts as high as 38 mph. Chance of precipitation is 80%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-16T18:00:00-05:00"
     },
     {
@@ -4985,8 +4977,16 @@
      "isDaytime": false,
      "temperature": 26,
      "shortForecast": "Chance Light Snow",
-     "detailedForecast": "A chance of snow after 7pm. Mostly cloudy, with a low around 26.",
+     "detailedForecast": "A chance of snow after 7pm. Mostly cloudy, with a low around 26. Chance of precipitation is 40%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 33,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow before 1pm. Partly sunny, with a high near 33.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5001,20 +5001,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 50,
-     "shortForecast": "Light Rain Likely",
-     "detailedForecast": "Rain likely. Cloudy, with a high near 50. South wind around 35 mph, with gusts as high as 48 mph. Chance of precipitation is 70%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
-     "name": "Tonight",
+     "name": "Overnight",
      "isDaytime": false,
      "temperature": 47,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a low around 47. South wind 33 to 37 mph, with gusts as high as 52 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "shortForecast": "Light Rain Likely",
+     "detailedForecast": "Rain likely. Cloudy, with a low around 47. South wind 33 to 37 mph, with gusts as high as 52 mph. Chance of precipitation is 60%. New rainfall amounts less than a tenth of an inch possible.",
+     "startTime": "2026-12-15T01:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -5029,7 +5021,7 @@
      "isDaytime": false,
      "temperature": 26,
      "shortForecast": "Light Rain then Rain And Snow",
-     "detailedForecast": "Rain before 2am, then rain and snow. Cloudy, with a low around 26. West wind 9 to 17 mph. Chance of precipitation is 100%. New snow accumulation of less than half an inch possible.",
+     "detailedForecast": "Rain before 2am, then rain and snow. Cloudy. Low around 26, with temperatures rising to around 33 overnight. West wind 9 to 17 mph. Chance of precipitation is 100%. New snow accumulation of less than half an inch possible.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -5111,6 +5103,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 26. South wind around 8 mph. Chance of precipitation is 30%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 31,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Partly sunny, with a high near 31. Southwest wind around 8 mph. Chance of precipitation is 30%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5125,20 +5125,12 @@
    "office": "ALY",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 53,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a high near 53. South wind around 9 mph, with gusts as high as 21 mph. Chance of precipitation is 90%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 50,
      "shortForecast": "Rain",
-     "detailedForecast": "Rain before 3am. Cloudy, with a low around 50. South wind 12 to 16 mph, with gusts as high as 29 mph. Chance of precipitation is 100%. New rainfall amounts between a half and three quarters of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "detailedForecast": "Rain before 3am. Cloudy, with a low around 50. South wind 12 to 16 mph, with gusts as high as 29 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
+     "startTime": "2026-12-14T21:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -5169,7 +5161,7 @@
      "isDaytime": false,
      "temperature": 22,
      "shortForecast": "Chance Snow Showers then Partly Cloudy",
-     "detailedForecast": "A chance of snow showers before 7pm. Partly cloudy, with a low around 22. Chance of precipitation is 30%. New snow accumulation of around one inch possible.",
+     "detailedForecast": "A chance of snow showers before 7pm. Partly cloudy, with a low around 22. Northwest wind 12 to 23 mph, with gusts as high as 37 mph. Chance of precipitation is 30%. New snow accumulation of around one inch possible.",
      "startTime": "2026-12-16T18:00:00-05:00"
     },
     {
@@ -5233,8 +5225,16 @@
      "isDaytime": false,
      "temperature": 29,
      "shortForecast": "Chance Light Snow",
-     "detailedForecast": "A chance of snow after 7pm. Mostly cloudy, with a low around 29.",
+     "detailedForecast": "A chance of snow after 7pm. Mostly cloudy, with a low around 29. Chance of precipitation is 40%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 37,
+     "shortForecast": "Chance Light Snow then Partly Sunny",
+     "detailedForecast": "A chance of snow before 7am. Partly sunny, with a high near 37.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5249,20 +5249,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 53,
-     "shortForecast": "Chance Light Rain",
-     "detailedForecast": "A chance of rain. Cloudy, with a high near 53. Southeast wind around 18 mph, with gusts as high as 35 mph. Chance of precipitation is 40%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 50,
      "shortForecast": "Light Rain",
      "detailedForecast": "Rain before 4am. Cloudy, with a low around 50. South wind 18 to 28 mph, with gusts as high as 54 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "startTime": "2026-12-14T19:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -5359,6 +5351,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 29. South wind around 12 mph. Chance of precipitation is 40%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 35,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Mostly cloudy, with a high near 35. Southwest wind around 10 mph, with gusts as high as 22 mph. Chance of precipitation is 40%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5373,20 +5373,12 @@
    "office": "ALY",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 54,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a high near 54. South wind around 6 mph, with gusts as high as 21 mph. Chance of precipitation is 80%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 50,
      "shortForecast": "Rain",
-     "detailedForecast": "Rain before 5am. Cloudy, with a low around 50. South wind 7 to 12 mph, with gusts as high as 35 mph. Chance of precipitation is 100%. New rainfall amounts between a half and three quarters of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "detailedForecast": "Rain before 5am. Cloudy, with a low around 50. South wind around 12 mph, with gusts as high as 35 mph. Chance of precipitation is 100%. New rainfall amounts between a half and three quarters of an inch possible.",
+     "startTime": "2026-12-14T21:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -5401,7 +5393,7 @@
      "isDaytime": false,
      "temperature": 31,
      "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a low around 31. West wind around 6 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
+     "detailedForecast": "Rain. Cloudy. Low around 31, with temperatures rising to around 37 overnight. West wind around 6 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -5417,7 +5409,7 @@
      "isDaytime": false,
      "temperature": 21,
      "shortForecast": "Snow Showers then Slight Chance Light Snow",
-     "detailedForecast": "Snow showers before 7pm, then a slight chance of snow between 7pm and 1am. Partly cloudy, with a low around 21. Chance of precipitation is 80%. New snow accumulation of less than one inch possible.",
+     "detailedForecast": "Snow showers before 7pm, then a slight chance of snow between 7pm and 1am. Partly cloudy, with a low around 21. Northwest wind 9 to 15 mph, with gusts as high as 33 mph. Chance of precipitation is 80%. New snow accumulation of less than one inch possible.",
      "startTime": "2026-12-16T18:00:00-05:00"
     },
     {
@@ -5481,8 +5473,16 @@
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Chance Light Snow",
-     "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 27.",
+     "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 27. Chance of precipitation is 30%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 35,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow before 1pm. Partly sunny, with a high near 35.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5497,20 +5497,12 @@
    "office": "BTV",
    "periods": [
     {
-     "name": "This Afternoon",
-     "isDaytime": true,
-     "temperature": 54,
-     "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Cloudy, with a high near 54. Southeast wind around 17 mph, with gusts as high as 40 mph. Chance of precipitation is 90%. New rainfall amounts less than a tenth of an inch possible.",
-     "startTime": "2026-12-14T16:00:00-05:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 50,
      "shortForecast": "Light Rain",
-     "detailedForecast": "Rain before 5am. Cloudy, with a low around 50. South wind 17 to 26 mph, with gusts as high as 51 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
-     "startTime": "2026-12-14T18:00:00-05:00"
+     "detailedForecast": "Rain before 5am. Cloudy, with a low around 50. South wind 22 to 26 mph, with gusts as high as 51 mph. Chance of precipitation is 100%. New rainfall amounts between a quarter and half of an inch possible.",
+     "startTime": "2026-12-14T21:00:00-05:00"
     },
     {
      "name": "Tuesday",
@@ -5525,7 +5517,7 @@
      "isDaytime": false,
      "temperature": 31,
      "shortForecast": "Light Rain",
-     "detailedForecast": "Rain. Mostly cloudy, with a low around 31. West wind 7 to 12 mph, with gusts as high as 23 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
+     "detailedForecast": "Rain. Mostly cloudy. Low around 31, with temperatures rising to around 38 overnight. West wind 7 to 12 mph, with gusts as high as 23 mph. Chance of precipitation is 100%. New rainfall amounts between a tenth and quarter of an inch possible.",
      "startTime": "2026-12-15T18:00:00-05:00"
     },
     {
@@ -5607,6 +5599,14 @@
      "shortForecast": "Chance Light Snow",
      "detailedForecast": "A chance of snow. Mostly cloudy, with a low around 27. Southwest wind 6 to 10 mph. Chance of precipitation is 30%.",
      "startTime": "2026-12-20T18:00:00-05:00"
+    },
+    {
+     "name": "Monday",
+     "isDaytime": true,
+     "temperature": 36,
+     "shortForecast": "Chance Light Snow",
+     "detailedForecast": "A chance of snow. Partly sunny, with a high near 36. West wind around 12 mph, with gusts as high as 23 mph. Chance of precipitation is 30%.",
+     "startTime": "2026-12-21T06:00:00-05:00"
     }
    ],
    "alerts": []
@@ -5621,19 +5621,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "A few flurries",
-     "detailedForecast": "Flurries. Amount 2 cm. Wind south 30 km/h gusting to 50. Temperature steady near zero. Wind chill minus 8 this morning.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Snow mixed with rain",
-     "detailedForecast": "Snow. Snow at times mixed with rain this evening. Snowfall amount 5 to 10 cm. Wind south 30 km/h gusting to 50 becoming northwest 30 gusting to 50 near midnight. Temperature steady near zero.",
+     "detailedForecast": "Snow at times mixed with rain. Snowfall amount 5 to 10 cm. Wind south 30 km/h gusting to 50 becoming northwest 30 gusting to 50 near midnight. Temperature steady near zero.",
      "startTime": "2026-12-14T18:00:00-07:00"
     },
     {
@@ -5648,8 +5640,8 @@
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 27,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 3.",
+     "shortForecast": "Clearing",
+     "detailedForecast": "Clearing in the evening. Fog patches developing near midnight. Low minus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -5745,27 +5737,19 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 37,
-     "shortForecast": "Rain",
-     "detailedForecast": "Wet snow changing to rain near noon. High plus 3.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Rain",
-     "detailedForecast": "Rain ending near midnight then cloudy. Fog patches developing overnight. Wind south 30 km/h gusting to 50. Low zero.",
+     "detailedForecast": "Rain ending overnight then cloudy. Fog patches developing overnight. Wind south 30 km/h gusting to 50. Low zero.",
      "startTime": "2026-12-14T18:00:00-07:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
-     "temperature": 36,
+     "temperature": 37,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy. 40 percent chance of flurries late in the afternoon. Fog patches dissipating in the morning. High plus 2.",
+     "detailedForecast": "Mainly cloudy. 40 percent chance of flurries late in the afternoon. Fog patches dissipating in the morning. High plus 3.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
@@ -5773,7 +5757,7 @@
      "isDaytime": false,
      "temperature": 27,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 40 percent chance of flurries. Low minus 3.",
+     "detailedForecast": "Mainly cloudy. 40 percent chance of flurries early in the evening. Low minus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -5788,8 +5772,8 @@
      "name": "Wednesday Night",
      "isDaytime": false,
      "temperature": 30,
-     "shortForecast": "Cloudy",
-     "detailedForecast": "Cloudy. Low minus 1.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Cloudy with 30 percent chance of flurries. Low minus 1.",
      "startTime": "2026-12-16T18:00:00-07:00"
     },
     {
@@ -5811,9 +5795,9 @@
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 36,
+     "temperature": 37,
      "shortForecast": "Periods of rain",
-     "detailedForecast": "Periods of rain. High plus 2.",
+     "detailedForecast": "Periods of rain. High plus 3.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
@@ -5861,19 +5845,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40. High zero. Wind chill minus 15 this morning.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 32,
+     "temperature": 25,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Temperature steady near zero. Wind chill minus 8 this evening.",
+     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Low minus 4. Wind chill minus 9 this evening.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -5881,23 +5857,23 @@
      "isDaytime": true,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow ending near noon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind up to 15 km/h. Temperature falling to minus 4 in the afternoon. Wind chill minus 9 in the afternoon.",
+     "detailedForecast": "Snow ending in the afternoon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind becoming southwest 20 km/h gusting to 40 near noon. High zero. Wind chill minus 9 in the afternoon.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 14,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 10.",
+     "temperature": 12,
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Partly cloudy with 30 percent chance of flurries early in the evening. Clearing late in the evening. Wind southwest 20 km/h gusting to 40 becoming light in the evening. Low minus 11. Wind chill minus 8 in the evening and minus 16 overnight.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 25,
+     "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High minus 4.",
+     "detailedForecast": "Sunny. High minus 3.",
      "startTime": "2026-12-16T06:00:00-06:00"
     },
     {
@@ -5920,16 +5896,16 @@
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy periods with 30 percent chance of flurries. Low minus 6.",
+     "shortForecast": "Cloudy",
+     "detailedForecast": "Cloudy. Low minus 6.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 70 percent chance of flurries. High plus 1.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. High plus 1.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -5951,17 +5927,17 @@
     {
      "name": "Saturday Night",
      "isDaytime": false,
-     "temperature": 10,
+     "temperature": 12,
      "shortForecast": "Cloudy periods",
-     "detailedForecast": "Cloudy periods. Low minus 12.",
+     "detailedForecast": "Cloudy periods. Low minus 11.",
      "startTime": "2026-12-19T18:00:00-06:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
-     "temperature": 18,
+     "temperature": 19,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 8.",
+     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 7.",
      "startTime": "2026-12-20T06:00:00-06:00"
     }
    ],
@@ -5977,19 +5953,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 30,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 60 percent chance of flurries. High minus 1.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 30,
      "shortForecast": "Flurries",
-     "detailedForecast": "Flurries. Amount 2 cm. Wind southeast 20 km/h gusting to 40. Temperature steady near minus 1. Wind chill near minus 7.",
+     "detailedForecast": "Flurries. Amount 2 cm. Wind becoming southeast 20 km/h gusting to 40 early this evening. Temperature rising to minus 1 this evening then steady. Wind chill near minus 9.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -6004,8 +5972,8 @@
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 16,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 9.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Wind up to 15 km/h. Low minus 9. Wind chill minus 6 in the evening.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
@@ -6093,19 +6061,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 30 percent chance of flurries. Wind south 20 km/h gusting to 40. High zero. Wind chill minus 11 this morning.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Cloudy. 30 percent chance of flurries early this evening. Snow beginning this evening. Amount 2 cm except 5 cm near Fernie. Temperature steady near zero.",
+     "detailedForecast": "Cloudy. Snow beginning this evening. Amount 2 cm except 5 cm near Fernie. Wind south 20 km/h gusting to 40 becoming light early this evening. Temperature steady near zero.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -6120,8 +6080,8 @@
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 6.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Low minus 6.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
@@ -6144,16 +6104,16 @@
      "name": "Thursday",
      "isDaytime": true,
      "temperature": 27,
-     "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High minus 3.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "A mix of sun and cloud with 30 percent chance of flurries. High minus 3.",
      "startTime": "2026-12-17T06:00:00-06:00"
     },
     {
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 25,
-     "shortForecast": "Flurries",
-     "detailedForecast": "Flurries. Low minus 4.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. Low minus 4.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
@@ -6209,19 +6169,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Mainly cloudy",
-     "detailedForecast": "Mainly cloudy. High zero.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow changing to wet snow mixed with rain near midnight. Local snowfall amount 5 cm. Temperature steady near zero.",
+     "detailedForecast": "Cloudy. Snow beginning early this evening then changing to wet snow mixed with rain near midnight. Local snowfall amount 5 cm. Temperature steady near zero.",
      "startTime": "2026-12-14T18:00:00-07:00"
     },
     {
@@ -6229,15 +6181,15 @@
      "isDaytime": true,
      "temperature": 43,
      "shortForecast": "Periods of rain",
-     "detailedForecast": "Periods of rain ending in the morning then cloudy with 60 percent chance of rain. Becoming a mix of sun and cloud near noon. Snow level at valley bottom. Wind southwest 20 km/h gusting to 40. High 6.",
+     "detailedForecast": "Periods of rain ending in the morning then cloudy with 60 percent chance of rain. Becoming a mix of sun and cloud near noon. Snow level at valley bottom. Wind becoming southwest 20 km/h gusting to 40 in the morning. High 6.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 27,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 3.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Low minus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -6276,40 +6228,40 @@
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. High plus 1.",
+     "shortForecast": "Periods of snow or rain",
+     "detailedForecast": "Periods of snow or rain. High plus 1.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
      "name": "Friday Night",
      "isDaytime": false,
      "temperature": 28,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. Low minus 2.",
+     "shortForecast": "Periods of rain or snow",
+     "detailedForecast": "Periods of rain or snow. Low minus 2.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
      "name": "Saturday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. High plus 1.",
+     "shortForecast": "Flurries",
+     "detailedForecast": "Flurries. High plus 1.",
      "startTime": "2026-12-19T06:00:00-07:00"
     },
     {
      "name": "Saturday Night",
      "isDaytime": false,
      "temperature": 23,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. Low minus 5.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. Low minus 5.",
      "startTime": "2026-12-19T18:00:00-07:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
      "temperature": 28,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. High minus 2.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. High minus 2.",
      "startTime": "2026-12-20T06:00:00-07:00"
     }
    ],
@@ -6325,19 +6277,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Mainly cloudy",
-     "detailedForecast": "Mainly cloudy. High zero.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow changing to wet snow mixed with rain near midnight. Local snowfall amount 5 cm. Temperature steady near zero.",
+     "detailedForecast": "Cloudy. Snow beginning early this evening then changing to wet snow mixed with rain near midnight. Local snowfall amount 5 cm. Temperature steady near zero.",
      "startTime": "2026-12-14T18:00:00-07:00"
     },
     {
@@ -6345,15 +6289,15 @@
      "isDaytime": true,
      "temperature": 43,
      "shortForecast": "Periods of rain",
-     "detailedForecast": "Periods of rain ending in the morning then cloudy with 60 percent chance of rain. Becoming a mix of sun and cloud near noon. Snow level at valley bottom. Wind southwest 20 km/h gusting to 40. High 6.",
+     "detailedForecast": "Periods of rain ending in the morning then cloudy with 60 percent chance of rain. Becoming a mix of sun and cloud near noon. Snow level at valley bottom. Wind becoming southwest 20 km/h gusting to 40 in the morning. High 6.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 27,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 3.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Low minus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -6392,40 +6336,40 @@
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. High plus 1.",
+     "shortForecast": "Periods of snow or rain",
+     "detailedForecast": "Periods of snow or rain. High plus 1.",
      "startTime": "2026-12-18T06:00:00-07:00"
     },
     {
      "name": "Friday Night",
      "isDaytime": false,
      "temperature": 28,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. Low minus 2.",
+     "shortForecast": "Periods of rain or snow",
+     "detailedForecast": "Periods of rain or snow. Low minus 2.",
      "startTime": "2026-12-18T18:00:00-07:00"
     },
     {
      "name": "Saturday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. High plus 1.",
+     "shortForecast": "Flurries",
+     "detailedForecast": "Flurries. High plus 1.",
      "startTime": "2026-12-19T06:00:00-07:00"
     },
     {
      "name": "Saturday Night",
      "isDaytime": false,
      "temperature": 23,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. Low minus 5.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. Low minus 5.",
      "startTime": "2026-12-19T18:00:00-07:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
      "temperature": 28,
-     "shortForecast": "Periods of snow",
-     "detailedForecast": "Periods of snow. High minus 2.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. High minus 2.",
      "startTime": "2026-12-20T06:00:00-07:00"
     }
    ],
@@ -6441,19 +6385,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 28,
-     "shortForecast": "A mix of sun and cloud",
-     "detailedForecast": "A mix of sun and cloud. Wind up to 15 km/h. High minus 2. Wind chill near minus 9. UV index 1 or low.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 28,
+     "temperature": 25,
      "shortForecast": "Light snow",
-     "detailedForecast": "Becoming cloudy this evening then light snow. Wind south 20 km/h. Temperature steady near minus 2. Wind chill near minus 9.",
+     "detailedForecast": "Cloudy. Light snow beginning this evening. Wind up to 15 km/h. Temperature steady near minus 4. Wind chill near minus 9.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -6461,15 +6397,15 @@
      "isDaytime": true,
      "temperature": 39,
      "shortForecast": "Light snow",
-     "detailedForecast": "Light snow ending near noon then clearing. Wind southwest 20 km/h gusting to 40. High plus 4. Wind chill minus 7 in the morning.",
+     "detailedForecast": "Light snow ending near noon then clearing. Wind becoming southwest 20 km/h gusting to 40 near noon. High plus 4. Wind chill minus 6 in the morning.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 6.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Wind southwest 20 km/h gusting to 40 becoming light late in the evening. Low minus 6. Wind chill minus 9 in the evening.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
@@ -6500,16 +6436,16 @@
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. Low minus 6.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. Low minus 6.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Snow",
-     "detailedForecast": "Snow. High plus 1.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. High plus 1.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -6532,8 +6468,8 @@
      "name": "Saturday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Cloudy",
-     "detailedForecast": "Cloudy. Low minus 6.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Cloudy with 70 percent chance of flurries. Low minus 6.",
      "startTime": "2026-12-19T18:00:00-06:00"
     },
     {
@@ -6557,19 +6493,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 28,
-     "shortForecast": "A mix of sun and cloud",
-     "detailedForecast": "A mix of sun and cloud. Wind up to 15 km/h. High minus 2. Wind chill near minus 9. UV index 1 or low.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 28,
+     "temperature": 25,
      "shortForecast": "Light snow",
-     "detailedForecast": "Becoming cloudy this evening then light snow. Wind south 20 km/h. Temperature steady near minus 2. Wind chill near minus 9.",
+     "detailedForecast": "Cloudy. Light snow beginning this evening. Wind up to 15 km/h. Temperature steady near minus 4. Wind chill near minus 9.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -6577,15 +6505,15 @@
      "isDaytime": true,
      "temperature": 39,
      "shortForecast": "Light snow",
-     "detailedForecast": "Light snow ending near noon then clearing. Wind southwest 20 km/h gusting to 40. High plus 4. Wind chill minus 7 in the morning.",
+     "detailedForecast": "Light snow ending near noon then clearing. Wind becoming southwest 20 km/h gusting to 40 near noon. High plus 4. Wind chill minus 6 in the morning.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 6.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Wind southwest 20 km/h gusting to 40 becoming light late in the evening. Low minus 6. Wind chill minus 9 in the evening.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
@@ -6616,16 +6544,16 @@
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. Low minus 6.",
+     "shortForecast": "Snow",
+     "detailedForecast": "Snow. Low minus 6.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Snow",
-     "detailedForecast": "Snow. High plus 1.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. High plus 1.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -6648,8 +6576,8 @@
      "name": "Saturday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Cloudy",
-     "detailedForecast": "Cloudy. Low minus 6.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Cloudy with 70 percent chance of flurries. Low minus 6.",
      "startTime": "2026-12-19T18:00:00-06:00"
     },
     {
@@ -6673,14 +6601,6 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 37,
-     "shortForecast": "Mainly cloudy",
-     "detailedForecast": "Mainly cloudy. High plus 3.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 37,
@@ -6701,7 +6621,7 @@
      "isDaytime": false,
      "temperature": 25,
      "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 4.",
+     "detailedForecast": "Clear. Wind up to 15 km/h. Low minus 4. Wind chill minus 6 overnight.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -6788,14 +6708,6 @@
    "near": "Vernon (Environment Canada)",
    "office": null,
    "periods": [
-    {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 34,
-     "shortForecast": "Overcast",
-     "detailedForecast": "Overcast. High plus 1.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
     {
      "name": "Tonight",
      "isDaytime": false,
@@ -6905,14 +6817,6 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 39,
-     "shortForecast": "Chance of rain showers or flurries",
-     "detailedForecast": "Cloudy. 60 percent chance of flurries or rain showers changing to 60 percent chance of rain showers near noon. Snow level rising to 1500 metres near noon. Wind east 30 km/h gusting to 50. Temperature steady near plus 4.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 36,
@@ -6932,8 +6836,8 @@
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 27,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 3.",
+     "shortForecast": "A few clouds",
+     "detailedForecast": "A few clouds. Fog patches developing near midnight. Low minus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {
@@ -7021,19 +6925,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40. High zero. Wind chill minus 15 this morning.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 32,
+     "temperature": 25,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Temperature steady near zero. Wind chill minus 8 this evening.",
+     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Low minus 4. Wind chill minus 9 this evening.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -7041,23 +6937,23 @@
      "isDaytime": true,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow ending near noon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind up to 15 km/h. Temperature falling to minus 4 in the afternoon. Wind chill minus 9 in the afternoon.",
+     "detailedForecast": "Snow ending in the afternoon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind becoming southwest 20 km/h gusting to 40 near noon. High zero. Wind chill minus 9 in the afternoon.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 14,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 10.",
+     "temperature": 12,
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Partly cloudy with 30 percent chance of flurries early in the evening. Clearing late in the evening. Wind southwest 20 km/h gusting to 40 becoming light in the evening. Low minus 11. Wind chill minus 8 in the evening and minus 16 overnight.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 25,
+     "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High minus 4.",
+     "detailedForecast": "Sunny. High minus 3.",
      "startTime": "2026-12-16T06:00:00-06:00"
     },
     {
@@ -7080,16 +6976,16 @@
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy periods with 30 percent chance of flurries. Low minus 6.",
+     "shortForecast": "Cloudy",
+     "detailedForecast": "Cloudy. Low minus 6.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 70 percent chance of flurries. High plus 1.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. High plus 1.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -7111,17 +7007,17 @@
     {
      "name": "Saturday Night",
      "isDaytime": false,
-     "temperature": 10,
+     "temperature": 12,
      "shortForecast": "Cloudy periods",
-     "detailedForecast": "Cloudy periods. Low minus 12.",
+     "detailedForecast": "Cloudy periods. Low minus 11.",
      "startTime": "2026-12-19T18:00:00-06:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
-     "temperature": 18,
+     "temperature": 19,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 8.",
+     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 7.",
      "startTime": "2026-12-20T06:00:00-06:00"
     }
    ],
@@ -7137,19 +7033,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 32,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40. High zero. Wind chill minus 15 this morning.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 32,
+     "temperature": 25,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Temperature steady near zero. Wind chill minus 8 this evening.",
+     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind southwest 20 km/h gusting to 40 becoming light this evening. Low minus 4. Wind chill minus 9 this evening.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
@@ -7157,23 +7045,23 @@
      "isDaytime": true,
      "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow ending near noon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind up to 15 km/h. Temperature falling to minus 4 in the afternoon. Wind chill minus 9 in the afternoon.",
+     "detailedForecast": "Snow ending in the afternoon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind becoming southwest 20 km/h gusting to 40 near noon. High zero. Wind chill minus 9 in the afternoon.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 14,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 10.",
+     "temperature": 12,
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Partly cloudy with 30 percent chance of flurries early in the evening. Clearing late in the evening. Wind southwest 20 km/h gusting to 40 becoming light in the evening. Low minus 11. Wind chill minus 8 in the evening and minus 16 overnight.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 25,
+     "temperature": 27,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High minus 4.",
+     "detailedForecast": "Sunny. High minus 3.",
      "startTime": "2026-12-16T06:00:00-06:00"
     },
     {
@@ -7196,16 +7084,16 @@
      "name": "Thursday Night",
      "isDaytime": false,
      "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy periods with 30 percent chance of flurries. Low minus 6.",
+     "shortForecast": "Cloudy",
+     "detailedForecast": "Cloudy. Low minus 6.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
      "temperature": 34,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 70 percent chance of flurries. High plus 1.",
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. High plus 1.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -7227,17 +7115,17 @@
     {
      "name": "Saturday Night",
      "isDaytime": false,
-     "temperature": 10,
+     "temperature": 12,
      "shortForecast": "Cloudy periods",
-     "detailedForecast": "Cloudy periods. Low minus 12.",
+     "detailedForecast": "Cloudy periods. Low minus 11.",
      "startTime": "2026-12-19T18:00:00-06:00"
     },
     {
      "name": "Sunday",
      "isDaytime": true,
-     "temperature": 18,
+     "temperature": 19,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 8.",
+     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 7.",
      "startTime": "2026-12-20T06:00:00-06:00"
     }
    ],
@@ -7253,51 +7141,43 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 36,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Wind becoming southwest 20 km/h gusting to 40 early this afternoon. High plus 2. Wind chill minus 7 this morning.",
-     "startTime": "2026-12-14T06:00:00-06:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
-     "temperature": 32,
+     "temperature": 28,
      "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 30 percent chance of flurries this evening and after midnight. Snow beginning overnight. Local amount 2 to 4 cm. Wind southwest 20 km/h gusting to 40 becoming light this evening. Low zero.",
+     "detailedForecast": "Mainly cloudy with 30 percent chance of flurries. Snow beginning overnight. Local amount 2 to 4 cm. Wind southwest 20 km/h gusting to 40 becoming light this evening. Low minus 2.",
      "startTime": "2026-12-14T18:00:00-06:00"
     },
     {
      "name": "Tuesday",
      "isDaytime": true,
-     "temperature": 30,
+     "temperature": 32,
      "shortForecast": "Snow",
-     "detailedForecast": "Snow ending near noon then cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind up to 15 km/h. Temperature falling to minus 2 in the afternoon. Wind chill minus 6 in the afternoon.",
+     "detailedForecast": "Snow ending near noon then mainly cloudy with 30 percent chance of flurries. Local amount 5 cm. Wind becoming west 20 km/h gusting to 40 near noon. High zero. Wind chill minus 6 in the morning.",
      "startTime": "2026-12-15T06:00:00-06:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
      "temperature": 12,
-     "shortForecast": "Clear",
-     "detailedForecast": "Clear. Low minus 11.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Partly cloudy with 30 percent chance of flurries early in the evening. Clearing in the evening. Wind west 20 km/h gusting to 40 becoming light in the evening. Low minus 11. Wind chill minus 6 in the evening and minus 16 overnight.",
      "startTime": "2026-12-15T18:00:00-06:00"
     },
     {
      "name": "Wednesday",
      "isDaytime": true,
-     "temperature": 27,
+     "temperature": 28,
      "shortForecast": "Sunny",
-     "detailedForecast": "Sunny. High minus 3.",
+     "detailedForecast": "Sunny. High minus 2.",
      "startTime": "2026-12-16T06:00:00-06:00"
     },
     {
      "name": "Wednesday Night",
      "isDaytime": false,
-     "temperature": 21,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy periods with 30 percent chance of flurries. Low minus 6.",
+     "temperature": 19,
+     "shortForecast": "Cloudy periods",
+     "detailedForecast": "Cloudy periods. Low minus 7.",
      "startTime": "2026-12-16T18:00:00-06:00"
     },
     {
@@ -7311,17 +7191,17 @@
     {
      "name": "Thursday Night",
      "isDaytime": false,
-     "temperature": 25,
-     "shortForecast": "Chance of flurries",
-     "detailedForecast": "Cloudy with 40 percent chance of flurries. Low minus 4.",
+     "temperature": 27,
+     "shortForecast": "Periods of snow",
+     "detailedForecast": "Periods of snow. Low minus 3.",
      "startTime": "2026-12-17T18:00:00-06:00"
     },
     {
      "name": "Friday",
      "isDaytime": true,
-     "temperature": 37,
-     "shortForecast": "Chance of flurries or rain showers",
-     "detailedForecast": "Cloudy with 70 percent chance of flurries or rain showers. High plus 3.",
+     "temperature": 36,
+     "shortForecast": "Periods of snow or rain",
+     "detailedForecast": "Periods of snow or rain. High plus 2.",
      "startTime": "2026-12-18T06:00:00-06:00"
     },
     {
@@ -7335,9 +7215,9 @@
     {
      "name": "Saturday",
      "isDaytime": true,
-     "temperature": 25,
+     "temperature": 27,
      "shortForecast": "A mix of sun and cloud",
-     "detailedForecast": "A mix of sun and cloud. High minus 4.",
+     "detailedForecast": "A mix of sun and cloud. High minus 3.",
      "startTime": "2026-12-19T06:00:00-06:00"
     },
     {
@@ -7352,8 +7232,8 @@
      "name": "Sunday",
      "isDaytime": true,
      "temperature": 18,
-     "shortForecast": "A mix of sun and cloud",
-     "detailedForecast": "A mix of sun and cloud. High minus 8.",
+     "shortForecast": "Chance of flurries",
+     "detailedForecast": "Cloudy with 60 percent chance of flurries. High minus 8.",
      "startTime": "2026-12-20T06:00:00-06:00"
     }
    ],
@@ -7369,19 +7249,11 @@
    "office": null,
    "periods": [
     {
-     "name": "Today",
-     "isDaytime": true,
-     "temperature": 50,
-     "shortForecast": "Periods of drizzle mixed with rain",
-     "detailedForecast": "Periods of drizzle or rain changing to rain this afternoon. Wind southeast 30 km/h gusting to 50. High 10.",
-     "startTime": "2026-12-14T06:00:00-07:00"
-    },
-    {
      "name": "Tonight",
      "isDaytime": false,
      "temperature": 41,
-     "shortForecast": "Rain",
-     "detailedForecast": "Rain ending near midnight then clearing. Amount 15 to 25 mm. Wind southeast 30 km/h gusting to 50 becoming west 50 gusting to 70 late this evening then diminishing to 30 gusting to 50 before morning. Low plus 5.",
+     "shortForecast": "Periods of rain",
+     "detailedForecast": "Periods of rain ending near midnight then clearing. Amount 15 to 25 mm. Wind southeast 40 km/h gusting to 60 becoming west 60 gusting to 80 late this evening then diminishing to 30 gusting to 50 before morning. Low plus 5.",
      "startTime": "2026-12-14T18:00:00-07:00"
     },
     {
@@ -7389,15 +7261,15 @@
      "isDaytime": true,
      "temperature": 46,
      "shortForecast": "Mainly sunny",
-     "detailedForecast": "Mainly sunny. Wind west 30 km/h except gusting to 60 near the Strait of Georgia early in the morning. Wind becoming light in the morning. High 8. UV index 1 or low.",
+     "detailedForecast": "Mainly sunny. Wind west 30 km/h except gusting to 60 near the Strait of Georgia in the morning. Wind becoming light near noon. High 8. UV index 1 or low.",
      "startTime": "2026-12-15T06:00:00-07:00"
     },
     {
      "name": "Tuesday Night",
      "isDaytime": false,
-     "temperature": 39,
-     "shortForecast": "Chance of showers",
-     "detailedForecast": "Cloudy with 30 percent chance of showers. Low plus 4.",
+     "temperature": 37,
+     "shortForecast": "Chance of showers or drizzle",
+     "detailedForecast": "Increasing cloudiness. 30 percent chance of showers late in the evening and after midnight then 30 percent chance of drizzle overnight. Wind becoming east 20 km/h near midnight. Low plus 3.",
      "startTime": "2026-12-15T18:00:00-07:00"
     },
     {

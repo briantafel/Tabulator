@@ -650,21 +650,21 @@
    "mammoth": 0,
    "mt-baker": 28,
    "crystal": 18,
-   "stevens-pass": 24,
-   "mt-bachelor": 8,
+   "stevens-pass": 25,
+   "mt-bachelor": 7,
    "telluride": 1,
    "crested-butte": 0,
    "aspen-highlands": 1,
-   "steamboat": 5,
+   "steamboat": 4,
    "vail": 1,
    "breckenridge": 1,
-   "arapahoe-basin": 2,
+   "arapahoe-basin": 1,
    "snowbird": 0,
    "alta": 0,
    "brighton": 0,
    "solitude": 0,
    "park-city": 0,
-   "snowbasin": 3,
+   "snowbasin": 2,
    "powder-mountain": 4,
    "jackson-hole": 3,
    "grand-targhee": 4,
@@ -676,14 +676,14 @@
    "whistler": 35,
    "lake-louise": 1,
    "kicking-horse": 2,
-   "fernie": 2,
-   "red-mountain": 8,
-   "whitewater": 6,
+   "fernie": 3,
+   "red-mountain": 6,
+   "whitewater": 7,
    "panorama": 0,
    "kimberley": 1,
-   "big-white": 2,
+   "big-white": 3,
    "silverstar": 2,
-   "sun-peaks": 4,
+   "sun-peaks": 5,
    "sunshine": 0,
    "norquay": 0,
    "marmot": 0,
@@ -695,7 +695,7 @@
    "tremblant": 0,
    "le-massif": 0,
    "mont-sainte-anne": 0,
-   "blue-mountain": 12,
+   "blue-mountain": 10,
    "whitefish": 4,
    "ski-santa-fe": 0,
    "stratton": 0,
@@ -4630,12 +4630,12 @@
    "stevens-pass": {
     "am": 4,
     "pm": 2,
-    "night": 18
+    "night": 19
    },
    "mt-bachelor": {
     "am": 0,
     "pm": 0,
-    "night": 8
+    "night": 7
    },
    "telluride": {
     "am": 1,
@@ -4655,7 +4655,7 @@
    "steamboat": {
     "am": 1,
     "pm": 1,
-    "night": 3
+    "night": 2
    },
    "vail": {
     "am": 1,
@@ -4670,7 +4670,7 @@
    "arapahoe-basin": {
     "am": 1,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "snowbird": {
     "am": 0,
@@ -4699,7 +4699,7 @@
    },
    "snowbasin": {
     "am": 1,
-    "pm": 1,
+    "pm": 0,
     "night": 1
    },
    "powder-mountain": {
@@ -4744,8 +4744,8 @@
    },
    "whistler": {
     "am": 2,
-    "pm": 3,
-    "night": 30
+    "pm": 4,
+    "night": 29
    },
    "lake-louise": {
     "am": 0,
@@ -4760,17 +4760,17 @@
    "fernie": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "red-mountain": {
     "am": 0,
     "pm": 0,
-    "night": 8
+    "night": 6
    },
    "whitewater": {
     "am": 0,
     "pm": 0,
-    "night": 6
+    "night": 7
    },
    "panorama": {
     "am": 0,
@@ -4785,7 +4785,7 @@
    "big-white": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "silverstar": {
     "am": 0,
@@ -4795,7 +4795,7 @@
    "sun-peaks": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 5
    },
    "sunshine": {
     "am": 0,
@@ -4855,7 +4855,7 @@
    "blue-mountain": {
     "am": 0,
     "pm": 5,
-    "night": 7
+    "night": 5
    },
    "whitefish": {
     "am": 1,
@@ -4899,5 +4899,5 @@
    }
   }
  },
- "updatedAt": "2026-12-14T21:07:46.457Z"
+ "updatedAt": "2026-12-15T06:07:48.901Z"
 }
