@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-15T01:38:28.939Z",
+ "generatedAt": "2026-12-15T02:39:14.141Z",
  "forecastGeneratedAt": "2026-12-14T21:07:46.457Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-15T01:38:25.503Z",
+ "blendGeneratedAt": "2026-12-15T02:39:08.971Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-15T01:38:28.939Z",
@@ -24,26 +24,22 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain and flurries here rather than deep snow. Whistler's best day is Friday, at 16\", with periods of rain expected Thursday and Friday. Cypress sees mainly rain, with snow totals limited to its 10-inch days.",
-   "basis": "wsvopl"
+   "text": "Whistler is forecast for about 49\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday night."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Tuesday with a northwest wind gusting to 50 km/h, and a snowfall warning covers Revelstoke Tuesday into Tuesday night. Revelstoke's biggest day is Friday, at 10\". Expect more snow Thursday night through Saturday, with the strongest winds early in the week.",
-   "basis": "1re7v7j"
+   "text": "Revelstoke is forecast for about 24\". Fernie and Whitewater follow. Snowfall Warning at Revelstoke from Tuesday to Tuesday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong cold front moves through Tuesday morning with gusts of 40 to 50 mph along the Continental Divide, and snow showers in the afternoon. Whitefish is under a Winter Weather Advisory Tuesday into Tuesday night, and its best day is Saturday, at 15\". Grand Targhee sees snow showers through the weekend, with Tuesday its top day at 8\".",
-   "basis": "15l771a"
+   "text": "Whitefish is forecast for about 25\", 15\" of it Saturday. Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Gusty south winds Monday night give way to near-record warmth Tuesday, then colder air brings snow Wednesday. Smugglers' Notch and Stowe both see light snow Wednesday, and Smugglers' Notch peaks at 17\" that day. Light snow chances return late Friday and Saturday, with little new snow expected after that.",
-   "basis": "u9d4yu"
+   "text": "Smugglers' Notch is forecast for about 21\", 17\" of it Wednesday. Stowe and Jay Peak follow."
   },
   {
    "key": "the Canadian Rockies",
@@ -54,14 +50,12 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks' best day is Tuesday, at 4\", as a westerly wind gusts to 60 km/h early in the day. Big White gets a chance of snow Wednesday night and a better shot Saturday, when it peaks at 6\". Snow levels near valley bottom in the Okanagan early in the week.",
-   "basis": "1rz5pwv"
+   "text": "Sun Peaks is forecast for about 13\". Big White and SilverStar follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow in the Colorado high country and northern Utah mountains today, then another system Tuesday night into Wednesday favors the Flat Tops and Park Range. Strong winds gusting 40 to 45 mph will cause blowing snow on passes through Wednesday morning. Steamboat's top day is Tuesday, at 5\"; Arapahoe Basin and Vail see mostly small totals.",
-   "basis": "6rhj06"
+   "text": "Steamboat is forecast for about 15\". Vail and Arapahoe Basin follow."
   },
   {
    "key": "the Wasatch",
@@ -74,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-15T01:38:25.503Z"
+   "issuedAt": "2026-12-15T02:39:08.971Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -110,7 +104,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-15T01:38:28.939Z"
+   "issuedAt": "2026-12-15T02:39:14.141Z"
   }
  ],
  "api": {
