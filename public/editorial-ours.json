@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-15T06:37:38.490Z",
+ "generatedAt": "2026-12-15T07:40:26.893Z",
  "forecastGeneratedAt": "2026-12-15T06:07:48.901Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-15T06:37:34.770Z",
+ "blendGeneratedAt": "2026-12-15T07:40:23.269Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -11,7 +11,7 @@
   "days": 5,
   "toLabel": "Saturday Dec 19"
  },
- "overview": "A string of Pacific fronts keeps the mountains in play through the week. The Cascades get the first system tonight, a lull Tuesday night, then a stronger pair late Thursday into Saturday. The Rockies see quick-moving snow and wind from the same flow, most of it Tuesday and Tuesday night.",
+ "overview": null,
  "regions": [
   {
    "key": "the Cascades",
@@ -21,18 +21,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 44\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday night."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 27\". Whitewater and RED Mountain follow. Snowfall Warning at Revelstoke from Tuesday to Tuesday night."
+   "text": "Whistler is forecast for about 27\". Cypress Mountain follows."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A fast-moving system brings snow and strong westerly wind across western Wyoming and southwest Montana Tuesday afternoon and evening, with a cold front following. The NWS is calling for more at Grand Targhee, 12 to 29 inches Tuesday through Saturday night, and Whitefish, 10 to 26 inches over the same stretch.",
-   "basis": "n1dtif"
+   "text": "Whitefish is forecast for about 14\", 8\" of it Saturday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Whitefish: 10 to 26 inches Tuesday through Saturday night. Winter Weather Advisory at Whitefish from Monday night to Tuesday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -40,60 +34,21 @@
    "text": "Sunshine Village is forecast for about 11\", 6\" of it Saturday. Lake Louise and Marmot Basin follow."
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Big White is forecast for about 10\". Sun Peaks and SilverStar follow."
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke is forecast for about 10\", 5\" of it Saturday. Whitewater and Fernie follow. Snowfall Warning at Revelstoke from Tuesday to Tuesday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 11\", 6\" of it Tuesday. Arapahoe Basin and Breckenridge follow. The NWS is calling for more at Arapahoe Basin: 1 to 7 inches Tuesday night through Friday night."
+   "text": "Steamboat is forecast for about 6\", 4\" of it Tuesday. Vail and Aspen Highlands follow."
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a renewed atmospheric river could reach the Northwest and northern Rockies by the weekend, with gusty winds behind the fronts. Forecasters describe a possible cooler trend Sunday into Monday, Dec 20 to 21.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-15T03:58:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-15T05:09:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-15T05:59:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-15T06:06:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-15T05:31:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-15T05:10:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-14T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-15T06:37:34.770Z"
+   "issuedAt": "2026-12-15T07:40:23.269Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,7 +56,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-15T06:37:38.490Z"
+   "issuedAt": "2026-12-15T07:40:26.893Z"
   }
  ],
  "api": {
