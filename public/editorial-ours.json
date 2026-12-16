@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T01:34:47.405Z",
+ "generatedAt": "2026-12-16T02:39:59.273Z",
  "forecastGeneratedAt": "2026-12-15T21:07:55.456Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T01:34:44.691Z",
+ "blendGeneratedAt": "2026-12-16T02:39:54.133Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T01:34:47.405Z",
@@ -18,38 +18,27 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings light snow to the passes Wednesday, then a warm front Thursday brings rain to the lowlands and snow above it. The weekend stays active as systems keep arriving from the Pacific. Forecasters expect snow levels to drop back below pass level Friday and say the Cascade passes are very likely to get over a foot, with more than two feet above 4,000 feet. Mt. Baker leads with 60 inches and a peak of 23 inches on Friday.",
-   "basis": "las4e4"
+   "text": "Mt. Baker is forecast for about 60\". Mt. Bachelor and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night. Winter Weather Advisory at Mt. Baker from Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mild, wet systems keep snow mixing with rain through the week, and the lowest snow-line sits Thursday. Whistler gets 42 inches total with a peak of 13 on Thursday. Rain dominates Friday and Saturday, so the mountains there lean toward wet snow and rain rather than powder.",
-   "basis": "1moyrnx"
+   "text": "Whistler is forecast for about 42\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Cold air keeps snow light for the first part of the week. Friday brings a snow-and-rain mix as the warmer air returns, then flurries through the weekend. Revelstoke tops the range with 25 inches total and a peak of 11 on Friday, while Fernie gets 24 inches with its best day Saturday at 8.",
-   "basis": "biewo9"
+   "text": "Revelstoke is forecast for about 24\". Fernie and Whitewater follow. Environment Canada has rain mixed in at Revelstoke Friday and Friday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold, unsettled pattern brings snow squalls Tuesday. A long 48 to 72 hour storm starts Friday evening, with forecasters saying mountain snow will be measured in feet and strong west winds will raise avalanche danger. Valleys may see a wintry mix at first. Whitefish leads with 22 inches total and Grand Targhee gets 18.",
-   "basis": "8mqbm4"
+   "text": "Whitefish is forecast for about 26\". Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A sharp elevation-dependent snow hits Vermont Wednesday, with a Winter Weather Advisory covering the higher terrain and a slick evening commute. Jay Peak gets 15 inches Wednesday and totals 18. After that, only light chances of snow are expected late in the week and into early next week.",
-   "basis": "1ofuf7s"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Dry, cold weather holds through Friday, with dense valley fog likely in the mornings. The big change is a strong cold front Sunday, bringing gusty winds to the ridges and a band of snow Sunday night into Monday. Palisades gets 14 inches on Sunday and Sugar Bowl 12.",
-   "basis": "uyhll3"
+   "text": "Jay Peak is forecast for about 20\", 17\" of it Wednesday. Stowe and Smugglers' Notch follow. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -60,8 +49,12 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light flurries and occasional snow keep the mountains lightly covered through the week. Big White and Sun Peaks each stay near 7 to 8 inches for the period, with the best day around Saturday.",
-   "basis": "1dz30hy"
+   "text": "SilverStar is forecast for about 12\", 6\" of it Saturday. Sun Peaks and Big White follow."
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Palisades is forecast for about 10\", all of it Sunday. Sugar Bowl and Homewood follow. The NWS is calling for more at Palisades: 11 to 17 inches Sunday through Sunday night."
   }
  ],
  "ahead": {
@@ -112,7 +105,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T01:34:44.691Z"
+   "issuedAt": "2026-12-16T02:39:54.133Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -148,7 +141,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T01:34:47.405Z"
+   "issuedAt": "2026-12-16T02:39:59.273Z"
   }
  ],
  "api": {
