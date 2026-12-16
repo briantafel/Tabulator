@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T07:35:50.961Z",
+ "generatedAt": "2026-12-16T08:36:38.344Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T07:35:47.453Z",
+ "blendGeneratedAt": "2026-12-16T08:36:34.800Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T06:38:20.251Z",
+ "writtenAt": "2026-12-16T08:36:38.344Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,52 +13,95 @@
   "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A run of systems moves in from the Pacific through the week. Washington and Oregon get a wet, windy stretch with snow building Friday through the weekend, while the Rockies see a long snow event from Friday night. Snow is also due in the Sierra on Sunday, and the Northeast gets a midweek burst.",
+ "overview": "A string of Pacific systems runs through the week. Cascades snow starts Thursday and keeps coming through the weekend, while the Northern Rockies face a long snow event from Friday. A cooler trough arrives early next week.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 67\". Mt. Bachelor and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night."
+   "text": "A cold front brings light snow to the passes Wednesday, then a warm front Thursday lifts snow levels to 4000 to 5000 feet with heavier rain. The pattern stays active through the weekend as systems follow one another. Stevens Pass leads with 37 inches for the week. The NWS is calling for more, 49 to 80 inches Thursday through Sunday night.",
+   "basis": "663oie"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 28\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday night."
+   "text": "Snow is expected at Whistler, which leads with 28 inches for the week, mostly Wednesday and Thursday. Rain takes over Thursday night and Friday, with a chance of showers into the weekend. Cypress Mountain is mostly rain, with 16 inches over the period.",
+   "basis": "enj9ee"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "High pressure keeps things dry and cold through Friday, with morning fog in the valleys. A strong cold front arrives Sunday with gusty winds over the Sierra and snow Sunday night into Monday. Sugar Bowl, Palisades and Northstar all get their snow on Sunday, with Palisades forecast 18 inches.",
-   "basis": "1b81ls"
+   "text": "Dry, cool and foggy mornings in the Valley hold through Thursday. Snow arrives Sunday, with Kirkwood leading at 13 inches. The NWS is calling for more at Palisades, 11 to 17 inches Sunday through Sunday night. The pattern is expected to stay unsettled into Monday, with gusty southerly winds.",
+   "basis": "1mi2vbl"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 13\". Fernie and Whitewater follow."
+   "text": "Mostly flurries and light snow through midweek. Friday brings snow changing to rain, and Saturday is cool with a chance of flurries. Revelstoke leads with 13 inches over the period, with the most on Saturday.",
+   "basis": "jvahas"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A stalled front and a deepening low bring a sharp, elevation-dependent snow to Vermont on Wednesday into Wednesday night, with a Winter Weather Advisory in place for much of central and northern Vermont. Jay Peak has a winter weather advisory from Wednesday through Wednesday night and gets 9 inches Wednesday. Light snow chances return from Friday.",
+   "text": "Snow hits Vermont Wednesday with gusty northwest winds of 35 to 40 mph, and the Winter Weather Advisory runs through Wednesday night. Jay Peak leads with 12 inches, and Sugarbush gets 9. Light snow chances return late in the weekend into early next week.",
    "basis": "1ked165"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 13\", 7\" of it Sunday. Jackson Hole and Sun Valley follow. The NWS is calling for more at Whitefish: 10 to 24 inches Friday through Sunday night."
+   "text": "Snow squalls and gusty winds hit western Montana and Wyoming through Wednesday, then a dry cold front Thursday. A long, heavy snow event starts Friday evening, with strong west winds raising avalanche concern; check local avalanche centers before heading into the mountains. Whitefish leads with 13 inches. The NWS is calling for more, 10 to 24 inches Friday through Sunday night.",
+   "basis": "1ftjp4f"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Periods of snow move through from Thursday night into Saturday, with a cold spell and wind chills near minus 17 on Wednesday. Lake Louise and Sunshine Village see the most from Thursday through Saturday, with Lake Louise forecast 4 inches Saturday.",
+   "text": "Periods of snow move in Thursday night and continue through Saturday, with a cold snap Wednesday. Lake Louise and Sunshine Village each show 7 inches, with the heaviest on Saturday. Sunday brings cold and flurries.",
    "basis": "3f0k40"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a Pacific flow keeps rain and high-elevation snow going across the Northwest into the Christmas week, with another round of mountain snow around Monday Dec 21.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-16T03:41:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-15T20:07:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-16T07:18:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-16T05:22:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-16T06:55:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-16T06:28:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-15T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T07:35:47.453Z"
+   "issuedAt": "2026-12-16T08:36:34.800Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -69,16 +112,8 @@
    "issuedAt": "2026-12-16T03:41:00+00:00"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-16T05:48:00+00:00"
-  },
-  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-15T20:07:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-15T21:27:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -98,12 +133,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T07:35:50.961Z"
+   "issuedAt": "2026-12-16T08:36:38.344Z"
   }
  ],
  "api": {
   "day": "2026-12-16",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
