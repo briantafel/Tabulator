@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T19:41:27.765Z",
+ "generatedAt": "2026-12-16T20:40:22.056Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T19:41:24.275Z",
+ "blendGeneratedAt": "2026-12-16T20:40:18.668Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T11:32:57.123Z",
@@ -88,12 +88,12 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-16T06:28:00.000Z",
+    "issuedAt": "2026-12-16T20:09:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
     "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-15T20:00:00.000Z",
+    "issuedAt": "2026-12-16T20:00:00.000Z",
     "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
    }
   ]
@@ -101,7 +101,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T19:41:24.275Z"
+   "issuedAt": "2026-12-16T20:40:18.668Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -121,7 +121,7 @@
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-16T10:01:00+00:00"
+   "issuedAt": "2026-12-16T20:16:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -133,7 +133,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T19:41:27.765Z"
+   "issuedAt": "2026-12-16T20:40:22.056Z"
   }
  ],
  "api": {
