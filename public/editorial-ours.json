@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T09:39:20.858Z",
+ "generatedAt": "2026-12-16T10:38:21.565Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T09:39:15.437Z",
+ "blendGeneratedAt": "2026-12-16T10:38:18.043Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T08:36:38.344Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings light snow to the passes Wednesday, then a warm front Thursday lifts snow levels to 4000 to 5000 feet with heavier rain. The pattern stays active through the weekend as systems follow one another. Stevens Pass leads with 37 inches for the week. The NWS is calling for more, 49 to 80 inches Thursday through Sunday night.",
-   "basis": "663oie"
+   "text": "Stevens Pass is forecast for about 37\". Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Stevens Pass Friday and Friday night. The NWS is calling for more at Stevens Pass: 49 to 80 inches Thursday through Sunday night."
   },
   {
    "key": "the Coast Mountains",
@@ -63,7 +62,7 @@
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-16T03:41:00+00:00",
+    "issuedAt": "2026-12-16T10:13:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
@@ -78,7 +77,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-16T08:50:00+00:00",
+    "issuedAt": "2026-12-16T10:30:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -101,7 +100,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T09:39:15.437Z"
+   "issuedAt": "2026-12-16T10:38:18.043Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -109,7 +108,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T03:41:00+00:00"
+   "issuedAt": "2026-12-16T10:13:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -121,11 +120,11 @@
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-15T20:12:00+00:00"
+   "issuedAt": "2026-12-16T10:01:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T08:50:00+00:00"
+   "issuedAt": "2026-12-16T10:30:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -133,7 +132,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T09:39:20.858Z"
+   "issuedAt": "2026-12-16T10:38:21.565Z"
   }
  ],
  "api": {
@@ -141,8 +140,12 @@
   "calls": 5
  },
  "buoy": {
-  "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
+  "text": "Buoy 51001 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
   "pops": [
+   {
+    "buoy": "51001",
+    "date": "2026-12-16"
+   },
    {
     "buoy": "51101",
     "date": "2026-12-05"
