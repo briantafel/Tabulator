@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T06:38:20.251Z",
+ "generatedAt": "2026-12-16T07:35:50.961Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T06:38:16.690Z",
+ "blendGeneratedAt": "2026-12-16T07:35:47.453Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T06:38:20.251Z",
@@ -18,26 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings light snow to the passes Wednesday, then a warm front brings rain and snow Thursday. The Forecast Office expects a steady run of systems through the weekend, with heavy snow Friday. Mt. Baker has the biggest snow ahead, with 29 inches forecast for Friday, and Mt. Baker has a 66-inch season total so far.",
-   "basis": "sozv01"
+   "text": "Mt. Baker is forecast for about 67\". Mt. Bachelor and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler and Cypress see a mix of snow, rain and flurries through the week, with rain dominating Friday and Saturday. Snow levels run high, so the Coast resorts gain less than the Cascades. Whistler has a 39-inch total so far.",
-   "basis": "1ax624y"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A cold, unsettled pattern brings snow squalls and gusty winds, then a long, significant winter system starts Friday evening and runs 48 to 72 hours. Forecasters expect heavy mountain snow with strong west winds and rising avalanche concern, with valley rain and snow possible. Whitefish and Grand Targhee pick up the most, with Whitefish forecast 14 inches Sunday.",
-   "basis": "kq1qrj"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Flurries and light snow Wednesday through Thursday give way to snow or rain Friday. Weather then turns mostly flurries into the weekend. Revelstoke gets its biggest day Friday, with 8 inches forecast.",
-   "basis": "1s33j0b"
+   "text": "Whistler is forecast for about 28\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday night."
   },
   {
    "key": "Tahoe",
@@ -46,16 +32,20 @@
    "basis": "1b81ls"
   },
   {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Revelstoke is forecast for about 13\". Fernie and Whitewater follow."
+  },
+  {
    "key": "the Northeast",
    "title": "Northeast",
    "text": "A stalled front and a deepening low bring a sharp, elevation-dependent snow to Vermont on Wednesday into Wednesday night, with a Winter Weather Advisory in place for much of central and northern Vermont. Jay Peak has a winter weather advisory from Wednesday through Wednesday night and gets 9 inches Wednesday. Light snow chances return from Friday.",
    "basis": "1ked165"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Flurries and a few snow showers dominate most days. Snow arrives Thursday night, with the best snowfall Saturday. SilverStar is the top resort this week.",
-   "basis": "hvlrq6"
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Whitefish is forecast for about 13\", 7\" of it Sunday. Jackson Hole and Sun Valley follow. The NWS is calling for more at Whitefish: 10 to 24 inches Friday through Sunday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -68,7 +58,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T06:38:16.690Z"
+   "issuedAt": "2026-12-16T07:35:47.453Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -83,18 +73,6 @@
    "issuedAt": "2026-12-16T05:48:00+00:00"
   },
   {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-15T20:12:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T05:22:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T00:27:00+00:00"
-  },
-  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-15T20:07:00+00:00"
   },
@@ -104,11 +82,23 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T00:27:00+00:00"
+   "issuedAt": "2026-12-16T07:18:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-15T20:12:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-16T05:22:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-16T06:55:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T06:38:20.251Z"
+   "issuedAt": "2026-12-16T07:35:50.961Z"
   }
  ],
  "api": {
