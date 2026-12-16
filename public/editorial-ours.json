@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T03:40:56.503Z",
+ "generatedAt": "2026-12-16T04:38:46.866Z",
  "forecastGeneratedAt": "2026-12-15T21:07:55.456Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T03:40:51.392Z",
+ "blendGeneratedAt": "2026-12-16T04:38:43.409Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T01:34:47.405Z",
+ "writtenAt": "2026-12-16T04:38:46.866Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,89 +13,59 @@
   "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A series of systems crosses the Pacific Northwest and northern Rockies through the weekend, with snow for the mountains and rain at lower elevations. Snow then lingers from the Northern Rockies to Tahoe and the Northeast before the Sierra and Northern Rockies get a strong front Sunday.",
+ "overview": "A run of systems moves in from the Pacific through the weekend, favoring the Cascades, the northern Rockies and the Sierra, with a colder trough over the Northwest early next week. Vermont sees a sharp snow band Wednesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 60\". Mt. Bachelor and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night. Winter Weather Advisory at Mt. Baker from Tuesday."
+   "text": "A cold front brings a brief spell of rain and light high snow Wednesday, then a warm front Thursday brings more rain and mountain snow. Friday through the weekend stays active as systems keep coming in off the Pacific. Mt. Baker is the big payoff, with 68\" total and its heaviest day Friday at 27\". A Winter Weather Advisory is in place from Tuesday.",
+   "basis": "fm601i"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 42\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Revelstoke is forecast for about 24\". Fernie and Whitewater follow. Environment Canada has rain mixed in at Revelstoke Friday and Friday night."
+   "text": "Whistler and Cypress get mostly snow early, then rain takes over and the lower mountains turn wet through the weekend. Whistler's best day is Thursday at 13\", but Friday and Saturday bring rain or showers. Expect a wet mix more than deep powder here.",
+   "basis": "rjevdr"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 26\". Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
+   "text": "A strong cold trough brings snow squalls Tuesday, then a quieter Wednesday. A long, significant system starts Friday evening and runs 48 to 72 hours, with strong west winds and rising avalanche concern. Whitefish sees 26\" total and its best day Sunday at 12\". Winter Weather Advisory there runs Tuesday into Tuesday night.",
+   "basis": "15zgqgl"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Fernie is forecast for about 23\". Revelstoke and Whitewater follow."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 19\", 17\" of it Wednesday. Pico and Stowe follow. The National Weather Service has rain mixed in at Pico Wednesday. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
+   "text": "Jay Peak is forecast for about 19\", 16\" of it Wednesday. Pico and Stowe follow. The National Weather Service has rain mixed in at Pico Wednesday. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Snow arrives Friday and tapers to flurries through the weekend. Lake Louise leads with 13 inches total and a peak of 7 on Friday, while Sunshine Village gets 10.",
-   "basis": "j5iqvk"
+   "text": "Lake Louise is forecast for about 11\". Sunshine Village and Norquay follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "SilverStar is forecast for about 12\", 6\" of it Saturday. Sun Peaks and Big White follow."
+   "text": "Light flurries and a few snow events are spread through the week, with the most snow Saturday. SilverStar leads with 13\" total, peaking Saturday at 7\". Big White and Sun Peaks trail with smaller, steadier totals.",
+   "basis": "12rylfc"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 10\", all of it Sunday. Sugar Bowl and Homewood follow. The NWS is calling for more at Palisades: 11 to 17 inches Sunday through Sunday night."
+   "text": "Dry, mild and hazy through Friday, with dense valley fog some mornings. A strong cold front Sunday brings gusty winds north of US-50 and a short, intense snow band Sunday night into Monday morning. Palisades is forecast to get more snow than our numbers show, with the NWS calling for 11 to 17 inches over Sunday through Sunday night. Sugar Bowl is also seeing a higher NWS range, 10 to 16 inches.",
+   "basis": "1vprgn"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says that a cooler trend will continue into the middle of the week of Dec 21, with troughing over the Northwest. The Climate Prediction Center expects below-normal temperatures in the northwestern U.S. through Dec 25.",
-  "sources": [
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-15T23:22:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-15T23:28:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-15T20:07:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-12-15T21:27:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-15T19:27:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-15T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T03:40:51.392Z"
+   "issuedAt": "2026-12-16T04:38:43.409Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,11 +73,23 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-15T23:22:00+00:00"
+   "issuedAt": "2026-12-16T03:41:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
    "issuedAt": "2026-12-15T23:28:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-15T20:12:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-16T01:11:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-16T00:27:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -119,12 +101,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T03:40:56.503Z"
+   "issuedAt": "2026-12-16T04:38:46.866Z"
   }
  ],
  "api": {
   "day": "2026-12-16",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
