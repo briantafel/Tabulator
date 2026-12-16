@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T04:38:46.866Z",
+ "generatedAt": "2026-12-16T05:38:40.595Z",
  "forecastGeneratedAt": "2026-12-15T21:07:55.456Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T04:38:43.409Z",
+ "blendGeneratedAt": "2026-12-16T05:38:36.853Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T04:38:46.866Z",
@@ -18,30 +18,22 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings a brief spell of rain and light high snow Wednesday, then a warm front Thursday brings more rain and mountain snow. Friday through the weekend stays active as systems keep coming in off the Pacific. Mt. Baker is the big payoff, with 68\" total and its heaviest day Friday at 27\". A Winter Weather Advisory is in place from Tuesday.",
-   "basis": "fm601i"
+   "text": "Mt. Baker is forecast for about 69\". Mt. Bachelor and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night. Winter Weather Advisory at Mt. Baker from Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler and Cypress get mostly snow early, then rain takes over and the lower mountains turn wet through the weekend. Whistler's best day is Thursday at 13\", but Friday and Saturday bring rain or showers. Expect a wet mix more than deep powder here.",
-   "basis": "rjevdr"
+   "text": "Whistler is forecast for about 42\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong cold trough brings snow squalls Tuesday, then a quieter Wednesday. A long, significant system starts Friday evening and runs 48 to 72 hours, with strong west winds and rising avalanche concern. Whitefish sees 26\" total and its best day Sunday at 12\". Winter Weather Advisory there runs Tuesday into Tuesday night.",
-   "basis": "15zgqgl"
+   "text": "Whitefish is forecast for about 29\". Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
    "text": "Fernie is forecast for about 23\". Revelstoke and Whitewater follow."
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Jay Peak is forecast for about 19\", 16\" of it Wednesday. Pico and Stowe follow. The National Weather Service has rain mixed in at Pico Wednesday. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -51,21 +43,25 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light flurries and a few snow events are spread through the week, with the most snow Saturday. SilverStar leads with 13\" total, peaking Saturday at 7\". Big White and Sun Peaks trail with smaller, steadier totals.",
-   "basis": "12rylfc"
+   "text": "SilverStar is forecast for about 13\", 7\" of it Saturday. Big White and Sun Peaks follow."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
    "text": "Dry, mild and hazy through Friday, with dense valley fog some mornings. A strong cold front Sunday brings gusty winds north of US-50 and a short, intense snow band Sunday night into Monday morning. Palisades is forecast to get more snow than our numbers show, with the NWS calling for 11 to 17 inches over Sunday through Sunday night. Sugar Bowl is also seeing a higher NWS range, 10 to 16 inches.",
    "basis": "1vprgn"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Jay Peak is forecast for about 9\", 6\" of it Wednesday. Smugglers' Notch and Stratton follow. The National Weather Service has rain mixed in at Smugglers' Notch Wednesday. The NWS is calling for more at Jay Peak: 8 to 16 inches Wednesday through Wednesday night. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T04:38:43.409Z"
+   "issuedAt": "2026-12-16T05:38:36.853Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -85,11 +81,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T01:11:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T00:27:00+00:00"
+   "issuedAt": "2026-12-16T05:22:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -100,8 +92,16 @@
    "issuedAt": "2026-12-15T21:27:00+00:00"
   },
   {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-16T00:27:00+00:00"
+  },
+  {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-16T00:10:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T04:38:46.866Z"
+   "issuedAt": "2026-12-16T05:38:40.595Z"
   }
  ],
  "api": {
