@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T11:32:57.123Z",
+ "generatedAt": "2026-12-16T12:37:57.138Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T11:32:54.339Z",
+ "blendGeneratedAt": "2026-12-16T12:37:53.625Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T11:32:57.123Z",
@@ -68,12 +68,12 @@
    },
    {
     "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-16T10:40:00+00:00",
+    "issuedAt": "2026-12-16T12:15:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-16T07:18:00+00:00",
+    "issuedAt": "2026-12-16T11:29:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
@@ -83,7 +83,7 @@
    },
    {
     "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-12-16T06:55:00+00:00",
+    "issuedAt": "2026-12-16T11:40:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
    },
    {
@@ -101,7 +101,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T11:32:54.339Z"
+   "issuedAt": "2026-12-16T12:37:53.625Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -113,11 +113,11 @@
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-16T10:40:00+00:00"
+   "issuedAt": "2026-12-16T12:15:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T07:18:00+00:00"
+   "issuedAt": "2026-12-16T11:29:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -129,11 +129,11 @@
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-16T06:55:00+00:00"
+   "issuedAt": "2026-12-16T11:40:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T11:32:57.123Z"
+   "issuedAt": "2026-12-16T12:37:57.138Z"
   }
  ],
  "api": {
@@ -141,8 +141,12 @@
   "calls": 6
  },
  "buoy": {
-  "text": "Buoy 51001 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
+  "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
   "pops": [
+   {
+    "buoy": "51101",
+    "date": "2026-12-16"
+   },
    {
     "buoy": "51001",
     "date": "2026-12-16"
