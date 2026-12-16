@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T10:38:21.565Z",
+ "generatedAt": "2026-12-16T11:32:57.123Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T10:38:18.043Z",
+ "blendGeneratedAt": "2026-12-16T11:32:54.339Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T08:36:38.344Z",
+ "writtenAt": "2026-12-16T11:32:57.123Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,52 +13,53 @@
   "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A string of Pacific systems runs through the week. Cascades snow starts Thursday and keeps coming through the weekend, while the Northern Rockies face a long snow event from Friday. A cooler trough arrives early next week.",
+ "overview": "A run of Pacific systems keeps moving into the Northwest this week, with the heaviest mountain snow arriving Friday and holding through the weekend. Vermont and the Northeast get a storm now, then only light snow. Wyoming, Idaho and Montana see a stronger system building from Friday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Stevens Pass is forecast for about 37\". Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Stevens Pass Friday and Friday night. The NWS is calling for more at Stevens Pass: 49 to 80 inches Thursday through Sunday night."
+   "text": "A cold front brings rain to the lowlands and light snow to the higher mountains through Thursday. A stronger front arrives Friday, with snow levels between 3,500 and 4,500 feet and heavy snow in the mountains through the weekend. Stevens Pass leads with 37 inches over the five days, and Friday is its biggest day at 13 inches. The National Weather Service is calling for more, 49 to 80 inches Thursday through Sunday night.",
+   "basis": "663oie"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow is expected at Whistler, which leads with 28 inches for the week, mostly Wednesday and Thursday. Rain takes over Thursday night and Friday, with a chance of showers into the weekend. Cypress Mountain is mostly rain, with 16 inches over the period.",
+   "text": "Snow comes early in the week, with rain taking over at lower elevations from Thursday into the weekend. Whistler is the best of the group at 28 inches, peaking Friday at 11. Cypress gets mostly rain, with showers and only 16 inches in total.",
    "basis": "enj9ee"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Dry, cool and foggy mornings in the Valley hold through Thursday. Snow arrives Sunday, with Kirkwood leading at 13 inches. The NWS is calling for more at Palisades, 11 to 17 inches Sunday through Sunday night. The pattern is expected to stay unsettled into Monday, with gusty southerly winds.",
+   "text": "Dry, cold mornings with dense fog hold through Friday under high pressure. A trough arrives late Sunday into Monday, bringing a chance of rain and snow. Kirkwood is set for 13 inches on Sunday, with Palisades and Sierra-at-Tahoe at 9 each.",
    "basis": "1mi2vbl"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Mostly flurries and light snow through midweek. Friday brings snow changing to rain, and Saturday is cool with a chance of flurries. Revelstoke leads with 13 inches over the period, with the most on Saturday.",
+   "text": "Light snow and flurries through the week, with a bump of snow and some rain Friday and Saturday. Revelstoke is the best of the group at 13 inches, peaking Saturday at 6. Fernie and Whitewater see lighter totals.",
    "basis": "jvahas"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Snow hits Vermont Wednesday with gusty northwest winds of 35 to 40 mph, and the Winter Weather Advisory runs through Wednesday night. Jay Peak leads with 12 inches, and Sugarbush gets 9. Light snow chances return late in the weekend into early next week.",
+   "text": "A strong storm hit Wednesday with gusty winds of 35 to 40 mph and snow, then the pattern goes quiet. Only light snow chances return later in the week. Jay Peak had the biggest day Wednesday at 9 inches and is at 12 for the period, with a Winter Weather Advisory in effect through Wednesday night. Sugarbush got 9 inches Wednesday.",
    "basis": "1ked165"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow squalls and gusty winds hit western Montana and Wyoming through Wednesday, then a dry cold front Thursday. A long, heavy snow event starts Friday evening, with strong west winds raising avalanche concern; check local avalanche centers before heading into the mountains. Whitefish leads with 13 inches. The NWS is calling for more, 10 to 24 inches Friday through Sunday night.",
+   "text": "A brief pass snow arrives Thursday, then a long, heavy mountain snow event takes hold Friday and runs through the weekend, with rain at valley level before the cold returns Sunday. Whitefish leads the Northern Rockies at 13 inches, peaking Sunday at 7. The National Weather Service is calling for more, 10 to 24 inches Friday through Sunday night. Jackson Hole gets showers, 4 inches in total.",
    "basis": "1ftjp4f"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Periods of snow move in Thursday night and continue through Saturday, with a cold snap Wednesday. Lake Louise and Sunshine Village each show 7 inches, with the heaviest on Saturday. Sunday brings cold and flurries.",
+   "text": "Periods of snow arrive Thursday night and run through Saturday. Lake Louise and Sunshine Village each see 7 inches, with Saturday the biggest day at 4 inches. Norquay gets 5 inches, mostly on Saturday and Sunday.",
    "basis": "3f0k40"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says a Pacific flow keeps rain and high-elevation snow going across the Northwest into the Christmas week, with another round of mountain snow around Monday Dec 21.",
+  "text": "The Climate Prediction Center expects below-normal temperatures and above-normal precipitation across the West and northern California around Dec 21 to 25.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -67,7 +68,7 @@
    },
    {
     "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-15T20:07:00+00:00",
+    "issuedAt": "2026-12-16T10:40:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
    },
    {
@@ -100,7 +101,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T10:38:18.043Z"
+   "issuedAt": "2026-12-16T11:32:54.339Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -112,7 +113,7 @@
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-15T20:07:00+00:00"
+   "issuedAt": "2026-12-16T10:40:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -132,12 +133,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T10:38:21.565Z"
+   "issuedAt": "2026-12-16T11:32:57.123Z"
   }
  ],
  "api": {
   "day": "2026-12-16",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoy 51001 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
