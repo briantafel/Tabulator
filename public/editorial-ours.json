@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T05:38:40.595Z",
- "forecastGeneratedAt": "2026-12-15T21:07:55.456Z",
+ "generatedAt": "2026-12-16T06:17:03.269Z",
+ "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-16T05:38:36.853Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T04:38:46.866Z",
+ "writtenAt": "2026-12-16T06:17:03.269Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,48 +13,55 @@
   "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A run of systems moves in from the Pacific through the weekend, favoring the Cascades, the northern Rockies and the Sierra, with a colder trough over the Northwest early next week. Vermont sees a sharp snow band Wednesday.",
+ "overview": "A run of systems moves inland from the Pacific through the weekend, favoring the northern Cascades and northern Rockies. Friday through Sunday brings the heaviest snow to the Northwest and northern Rockies, with cooler air early next week.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 69\". Mt. Bachelor and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Friday and Friday night. Winter Weather Advisory at Mt. Baker from Tuesday."
+   "text": "A front brings rain to the lowlands and light snow to the high passes Tuesday and Wednesday, then a warm front brings heavier rain and snow Thursday. Friday into the weekend is wetter, with systems arriving one after another as the flow turns more westerly. Mt. Baker leads the region with 69 inches in total, with its biggest day, 27 inches, on Friday.",
+   "basis": "fn4lqw"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 42\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday."
+   "text": "Snow turns to rain at lower elevations as warm air moves in Thursday and Friday. Whistler's best snow is Wednesday and Thursday, with 42 inches in total. Cypress Mountain sees mostly rain, with showers Friday and Saturday.",
+   "basis": "1dr1u7s"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 29\". Grand Targhee and Jackson Hole follow. Winter Weather Advisory at Whitefish from Tuesday to Tuesday night."
+   "text": "A cold front brings squalls and gusty winds Tuesday and Wednesday. A long, heavy storm starts Friday evening and lasts 48 to 72 hours, with strong west winds and rising avalanche risk. Whitefish's biggest day is Sunday, with 14 inches.",
+   "basis": "146j98c"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Fernie is forecast for about 23\". Revelstoke and Whitewater follow."
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Lake Louise is forecast for about 11\". Sunshine Village and Norquay follow."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "SilverStar is forecast for about 13\", 7\" of it Saturday. Big White and Sun Peaks follow."
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Dry, mild and hazy through Friday, with dense valley fog some mornings. A strong cold front Sunday brings gusty winds north of US-50 and a short, intense snow band Sunday night into Monday morning. Palisades is forecast to get more snow than our numbers show, with the NWS calling for 11 to 17 inches over Sunday through Sunday night. Sugar Bowl is also seeing a higher NWS range, 10 to 16 inches.",
-   "basis": "1vprgn"
+   "text": "Snow arrives Thursday night and continues off and on through the weekend, with a mix of sun and cloud between systems. Revelstoke gets its best snow Friday, with 8 inches in a day, and 23 inches in total. Fernie's biggest day is Sunday, with 9 inches.",
+   "basis": "1efj3g8"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 9\", 6\" of it Wednesday. Smugglers' Notch and Stratton follow. The National Weather Service has rain mixed in at Smugglers' Notch Wednesday. The NWS is calling for more at Jay Peak: 8 to 16 inches Wednesday through Wednesday night. Winter Weather Advisory at Jay Peak from Wednesday to Wednesday night."
+   "text": "A cold front brings a sharp band of snow to Vermont Wednesday and Wednesday night, with a winter weather advisory in place. Jay Peak gets 9 inches that day and 12 inches in total. Friday through early next week is mostly quiet, with only light snow chances.",
+   "basis": "1ked165"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Periods of snow arrive Thursday night and run through Saturday. Lake Louise gets 5 inches Friday, with 11 inches in total. Temperatures drop sharply Sunday night.",
+   "basis": "1l8qhw0"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Snow comes Thursday night, then brief flurries and sun between systems. SilverStar's biggest day is Saturday, with 7 inches, and 13 inches in total.",
+   "basis": "31f5y1"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Mild, dry, hazy weather holds through Saturday, with morning fog in the valleys. A strong cold front arrives Sunday with snow and gusty winds into Monday. Palisades and Sugar Bowl could see more snow than the initial totals, with the National Weather Service calling for 11 to 17 inches and 10 to 16 inches Sunday through Sunday night.",
+   "basis": "1vprgn"
   }
  ],
  "ahead": null,
@@ -65,7 +72,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-15T21:24:25.268Z"
+   "issuedAt": "2026-12-16T06:16:49.175Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -73,7 +80,7 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-15T23:28:00+00:00"
+   "issuedAt": "2026-12-16T05:48:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -84,6 +91,10 @@
    "issuedAt": "2026-12-16T05:22:00+00:00"
   },
   {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-16T00:27:00+00:00"
+  },
+  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-15T20:07:00+00:00"
   },
@@ -92,21 +103,13 @@
    "issuedAt": "2026-12-15T21:27:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T00:27:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-16T00:10:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T05:38:40.595Z"
+   "issuedAt": "2026-12-16T06:17:03.269Z"
   }
  ],
  "api": {
   "day": "2026-12-16",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

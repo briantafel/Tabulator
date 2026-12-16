@@ -661,30 +661,30 @@
    "stevens-pass": 3,
    "mt-bachelor": 0,
    "telluride": 1,
-   "crested-butte": 5,
+   "crested-butte": 4,
    "aspen-highlands": 6,
-   "steamboat": 12,
+   "steamboat": 11,
    "vail": 8,
-   "breckenridge": 5,
+   "breckenridge": 6,
    "arapahoe-basin": 6,
    "snowbird": 5,
-   "alta": 4,
-   "brighton": 4,
+   "alta": 5,
+   "brighton": 5,
    "solitude": 6,
    "park-city": 6,
-   "snowbasin": 6,
-   "powder-mountain": 6,
-   "jackson-hole": 11,
+   "snowbasin": 4,
+   "powder-mountain": 5,
+   "jackson-hole": 13,
    "grand-targhee": 11,
    "sun-valley": 4,
-   "big-sky": 7,
+   "big-sky": 8,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 1,
    "whistler": 0,
    "lake-louise": 5,
    "kicking-horse": 1,
-   "fernie": 7,
+   "fernie": 6,
    "red-mountain": 0,
    "whitewater": 2,
    "panorama": 1,
@@ -693,23 +693,23 @@
    "silverstar": 0,
    "sun-peaks": 0,
    "sunshine": 4,
-   "norquay": 5,
+   "norquay": 4,
    "marmot": 4,
    "cypress": 0,
    "whiteface": 2,
-   "stowe": 0,
+   "stowe": 1,
    "killington": 0,
-   "jay-peak": 4,
+   "jay-peak": 6,
    "tremblant": 0,
    "le-massif": 0,
-   "mont-sainte-anne": 0,
+   "mont-sainte-anne": 1,
    "blue-mountain": 1,
-   "whitefish": 5,
+   "whitefish": 4,
    "ski-santa-fe": 0,
    "stratton": 0,
-   "sugarbush": 0,
-   "gore": 2,
-   "smugglers-notch": 2,
+   "sugarbush": 1,
+   "gore": 0,
+   "smugglers-notch": 1,
    "mount-snow": 0,
    "pico": 0
   }
@@ -4693,7 +4693,7 @@
    "crested-butte": {
     "am": 0,
     "pm": 0,
-    "night": 5
+    "night": 4
    },
    "aspen-highlands": {
     "am": 0,
@@ -4703,7 +4703,7 @@
    "steamboat": {
     "am": 1,
     "pm": 0,
-    "night": 11
+    "night": 10
    },
    "vail": {
     "am": 0,
@@ -4713,7 +4713,7 @@
    "breckenridge": {
     "am": 0,
     "pm": 0,
-    "night": 5
+    "night": 6
    },
    "arapahoe-basin": {
     "am": 0,
@@ -4727,38 +4727,38 @@
    },
    "alta": {
     "am": 0,
-    "pm": 3,
+    "pm": 4,
     "night": 1
    },
    "brighton": {
     "am": 0,
-    "pm": 3,
+    "pm": 4,
     "night": 1
    },
    "solitude": {
     "am": 0,
-    "pm": 4,
-    "night": 2
+    "pm": 5,
+    "night": 1
    },
    "park-city": {
     "am": 0,
-    "pm": 4,
-    "night": 2
+    "pm": 5,
+    "night": 1
    },
    "snowbasin": {
     "am": 0,
-    "pm": 6,
+    "pm": 4,
     "night": 0
    },
    "powder-mountain": {
     "am": 0,
-    "pm": 6,
+    "pm": 5,
     "night": 0
    },
    "jackson-hole": {
     "am": 2,
-    "pm": 8,
-    "night": 1
+    "pm": 9,
+    "night": 2
    },
    "grand-targhee": {
     "am": 1,
@@ -4773,7 +4773,7 @@
    "big-sky": {
     "am": 0,
     "pm": 5,
-    "night": 2
+    "night": 3
    },
    "taos": {
     "am": 0,
@@ -4808,7 +4808,7 @@
    "fernie": {
     "am": 4,
     "pm": 2,
-    "night": 1
+    "night": 0
    },
    "red-mountain": {
     "am": 0,
@@ -4853,7 +4853,7 @@
    "norquay": {
     "am": 0,
     "pm": 4,
-    "night": 1
+    "night": 0
    },
    "marmot": {
     "am": 4,
@@ -4873,7 +4873,7 @@
    "stowe": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "killington": {
     "am": 0,
@@ -4883,7 +4883,7 @@
    "jay-peak": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 6
    },
    "tremblant": {
     "am": 0,
@@ -4898,7 +4898,7 @@
    "mont-sainte-anne": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "blue-mountain": {
     "am": 0,
@@ -4908,7 +4908,7 @@
    "whitefish": {
     "am": 2,
     "pm": 2,
-    "night": 1
+    "night": 0
    },
    "ski-santa-fe": {
     "am": 0,
@@ -4923,17 +4923,17 @@
    "sugarbush": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "gore": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 0
    },
    "smugglers-notch": {
     "am": 0,
     "pm": 0,
-    "night": 2
+    "night": 1
    },
    "mount-snow": {
     "am": 0,
@@ -4947,5 +4947,5 @@
    }
   }
  },
- "updatedAt": "2026-12-15T21:07:55.456Z"
+ "updatedAt": "2026-12-16T06:07:46.657Z"
 }

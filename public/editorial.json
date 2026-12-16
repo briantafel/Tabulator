@@ -1,94 +1,113 @@
 {
- "generatedAt": "2026-12-15T21:24:25.474Z",
- "forecastGeneratedAt": "2026-12-15T21:07:55.456Z",
+ "generatedAt": "2026-12-16T06:16:49.422Z",
+ "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-15T21:24:25.474Z",
+ "writtenAt": "2026-12-16T06:16:49.422Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-15",
+  "from": "2026-12-16",
   "to": "2026-12-20",
-  "days": 6,
+  "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A run of Pacific systems keeps the Northwest snowy from Wednesday through the weekend, with the Rockies and Sierra favored early in the week. The Northeast gets a snow-and-wind event Wednesday, and Colorado sees a quick cold front Tuesday night.",
+ "overview": "A run of systems keeps moving through the Pacific Northwest and Rockies this week. Snow and rain alternate in the Cascades, the Northern Rockies get a long snow event from Friday into the weekend, and the Northeast gets a sharp snowfall Wednesday before quieter days.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Repeated Pacific fronts keep the Cascades snowy from Thursday through Sunday. Snow levels sit low, so mountain snow dominates while lowlands get rain. Stevens Pass leads with a 48-inch total and a 13-inch peak on Friday. The NWS is calling for more, 49 to 81 inches Thursday through Sunday night. A Winter Weather Advisory is in effect from Tuesday.",
-   "basis": "2vy823"
+   "text": "A cold front crosses Wednesday, then a second system Thursday brings rain to the lowlands and snow in the mountains. Snow levels rise to 4,000 to 5,000 feet Thursday night. Friday is the biggest day, with Stevens Pass at 13 inches and heavy snow forecast. The Weather Prediction Center expects more systems through the weekend. The NWS is calling for more, 49 to 80 inches at Stevens Pass from Thursday through Sunday night.",
+   "basis": "663oie"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow arrives Wednesday and Thursday, then the freezing level climbs and rain takes over Friday and into the weekend. Whistler gets its best snow Thursday, with rain mixing in. Expect a short window of good snow before the rain returns.",
-   "basis": "qk8kez"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Mostly quiet until Friday, when a snow system brings a brief burst to the BC Interior. Fernie has the best total at 17 inches, with a 9-inch day on Sunday as flurries and snow build into the end of the week.",
-   "basis": "1f69ltv"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A strong storm starts Friday evening and runs 48 to 72 hours, with mountain snow measured in feet and strong west winds. Avalanche danger rises over the weekend. Whitefish gets light snow through the week and a 9-inch Sunday. Jackson Hole has a Winter Weather Advisory and a Tuesday snow with blowing snow. The NWS is calling for 10 to 21 inches there through Sunday night.",
-   "basis": "dijk67"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Fronts keep snow coming, mostly light, with the best of it Friday. Sunshine Village has an 11-inch total and a 4-inch peak on Friday. Expect cold, windy conditions Tuesday night.",
-   "basis": "1efmytn"
+   "text": "Snow turns to rain here as warmer air moves in Thursday. Whistler gets its best snow Thursday and Friday, with 10 and 11 inches expected, then mostly rain and showers over the weekend. Cypress Mountain sees mainly rain, which makes this a weaker option for skiers this week.",
+   "basis": "enj9ee"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Dry and cold through Friday, with dense valley fog in the mornings. An active pattern moves in Sunday. Kirkwood, Sugar Bowl and Palisades each show 10 inches Sunday, and the NWS calls for 10 to 16 inches at Kirkwood and Sugar Bowl Sunday through Sunday night.",
-   "basis": "c1wuqb"
+   "text": "High pressure keeps the Sierra dry through Friday, with cold mornings and patchy fog in the valleys. Snow starts Sunday, mostly on the upper slopes. Kirkwood gets the most at 13 inches, with snow turning steadier Sunday night.",
+   "basis": "1mi2vbl"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Light snow arrives Thursday, then a stronger system Friday brings mixed rain and snow. Revelstoke sees its biggest totals Saturday at 6 inches. Fernie picks up snow Friday and more flurries into Sunday.",
+   "basis": "jvahas"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A sharp snow event hits the mountains Wednesday, with wind gusts up to 44 mph and a hazardous evening commute. Jay Peak has 6 inches Wednesday, and Smugglers' Notch sees a Winter Weather Advisory through Wednesday night. Light snow chances return later in the weekend.",
-   "basis": "2skrco"
+   "text": "A winter weather advisory is in effect for Vermont Wednesday into Wednesday night, with a sharp elevation-dependent snowfall and a slick evening commute. Jay Peak and Sugarbush are the best bets, with 9 inches on Wednesday. Snow chances return later in the week, but they are light.",
+   "basis": "1ked165"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Light, scattered snow with little accumulation through Friday. Sun Peaks and Big White each see a few inches Sunday as flurries build.",
-   "basis": "vj27ta"
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Snow is patchy through Thursday. A long, significant system starts Friday evening and runs 48 to 72 hours, with heavy snow in the mountains and strong west winds that raise avalanche concern. Whitefish gets the most, with 7 inches Sunday. Valleys may see wintry mix, and the forecast there is low confidence.",
+   "basis": "1ftjp4f"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "A cold front brings snow and gusty winds Tuesday night into Wednesday morning, with brief whiteouts in northwest Colorado. Steamboat sees 5 inches Tuesday. Expect a drier stretch after Wednesday.",
-   "basis": "1cihj5v"
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Snow starts Thursday night and continues through the weekend. Lake Louise and Sunshine Village each get 4 inches on Saturday, with a total of 7 inches across the period. Temperatures are cold, with wind chills well below zero early in the week.",
+   "basis": "3f0k40"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Climate Prediction Center expects a colder pattern, with below-normal temperatures across the northwestern U.S. around Dec 21 to 25.",
+  "sources": [
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-16T03:41:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-15T20:07:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-16T00:27:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-16T05:22:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-16T05:07:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-15T19:27:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-15T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-15T21:07:55.456Z"
+   "issuedAt": "2026-12-16T06:07:46.657Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-15T21:24:25.268Z"
+   "issuedAt": "2026-12-16T06:16:49.175Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-15T16:54:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-15T20:12:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-15T18:49:00+00:00"
+   "issuedAt": "2026-12-16T03:41:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -96,28 +115,28 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-15T18:55:00+00:00"
+   "issuedAt": "2026-12-16T00:27:00+00:00"
   },
   {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-15T18:22:00+00:00"
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-15T20:12:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-15T17:51:00+00:00"
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-16T05:22:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-15T20:17:00+00:00"
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-16T05:07:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-15T21:24:25.474Z"
+   "issuedAt": "2026-12-16T06:16:49.422Z"
   }
  ],
  "api": {
-  "day": "2026-12-15",
-  "calls": 2
+  "day": "2026-12-16",
+  "calls": 1
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 5, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 16–22. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
