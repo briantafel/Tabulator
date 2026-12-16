@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T06:17:03.269Z",
+ "generatedAt": "2026-12-16T06:38:20.251Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T05:38:36.853Z",
+ "blendGeneratedAt": "2026-12-16T06:38:16.690Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T06:17:03.269Z",
+ "writtenAt": "2026-12-16T06:38:20.251Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,62 +13,62 @@
   "days": 5,
   "toLabel": "Sunday Dec 20"
  },
- "overview": "A run of systems moves inland from the Pacific through the weekend, favoring the northern Cascades and northern Rockies. Friday through Sunday brings the heaviest snow to the Northwest and northern Rockies, with cooler air early next week.",
+ "overview": "A run of systems moves in from the Pacific through the week. Washington and Oregon get a wet, windy stretch with snow building Friday through the weekend, while the Rockies see a long snow event from Friday night. Snow is also due in the Sierra on Sunday, and the Northeast gets a midweek burst.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings rain to the lowlands and light snow to the high passes Tuesday and Wednesday, then a warm front brings heavier rain and snow Thursday. Friday into the weekend is wetter, with systems arriving one after another as the flow turns more westerly. Mt. Baker leads the region with 69 inches in total, with its biggest day, 27 inches, on Friday.",
-   "basis": "fn4lqw"
+   "text": "A cold front brings light snow to the passes Wednesday, then a warm front brings rain and snow Thursday. The Forecast Office expects a steady run of systems through the weekend, with heavy snow Friday. Mt. Baker has the biggest snow ahead, with 29 inches forecast for Friday, and Mt. Baker has a 66-inch season total so far.",
+   "basis": "sozv01"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow turns to rain at lower elevations as warm air moves in Thursday and Friday. Whistler's best snow is Wednesday and Thursday, with 42 inches in total. Cypress Mountain sees mostly rain, with showers Friday and Saturday.",
-   "basis": "1dr1u7s"
+   "text": "Whistler and Cypress see a mix of snow, rain and flurries through the week, with rain dominating Friday and Saturday. Snow levels run high, so the Coast resorts gain less than the Cascades. Whistler has a 39-inch total so far.",
+   "basis": "1ax624y"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings squalls and gusty winds Tuesday and Wednesday. A long, heavy storm starts Friday evening and lasts 48 to 72 hours, with strong west winds and rising avalanche risk. Whitefish's biggest day is Sunday, with 14 inches.",
-   "basis": "146j98c"
+   "text": "A cold, unsettled pattern brings snow squalls and gusty winds, then a long, significant winter system starts Friday evening and runs 48 to 72 hours. Forecasters expect heavy mountain snow with strong west winds and rising avalanche concern, with valley rain and snow possible. Whitefish and Grand Targhee pick up the most, with Whitefish forecast 14 inches Sunday.",
+   "basis": "kq1qrj"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Thursday night and continues off and on through the weekend, with a mix of sun and cloud between systems. Revelstoke gets its best snow Friday, with 8 inches in a day, and 23 inches in total. Fernie's biggest day is Sunday, with 9 inches.",
-   "basis": "1efj3g8"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "A cold front brings a sharp band of snow to Vermont Wednesday and Wednesday night, with a winter weather advisory in place. Jay Peak gets 9 inches that day and 12 inches in total. Friday through early next week is mostly quiet, with only light snow chances.",
-   "basis": "1ked165"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Periods of snow arrive Thursday night and run through Saturday. Lake Louise gets 5 inches Friday, with 11 inches in total. Temperatures drop sharply Sunday night.",
-   "basis": "1l8qhw0"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow comes Thursday night, then brief flurries and sun between systems. SilverStar's biggest day is Saturday, with 7 inches, and 13 inches in total.",
-   "basis": "31f5y1"
+   "text": "Flurries and light snow Wednesday through Thursday give way to snow or rain Friday. Weather then turns mostly flurries into the weekend. Revelstoke gets its biggest day Friday, with 8 inches forecast.",
+   "basis": "1s33j0b"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Mild, dry, hazy weather holds through Saturday, with morning fog in the valleys. A strong cold front arrives Sunday with snow and gusty winds into Monday. Palisades and Sugar Bowl could see more snow than the initial totals, with the National Weather Service calling for 11 to 17 inches and 10 to 16 inches Sunday through Sunday night.",
-   "basis": "1vprgn"
+   "text": "High pressure keeps things dry and cold through Friday, with morning fog in the valleys. A strong cold front arrives Sunday with gusty winds over the Sierra and snow Sunday night into Monday. Sugar Bowl, Palisades and Northstar all get their snow on Sunday, with Palisades forecast 18 inches.",
+   "basis": "1b81ls"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "A stalled front and a deepening low bring a sharp, elevation-dependent snow to Vermont on Wednesday into Wednesday night, with a Winter Weather Advisory in place for much of central and northern Vermont. Jay Peak has a winter weather advisory from Wednesday through Wednesday night and gets 9 inches Wednesday. Light snow chances return from Friday.",
+   "basis": "1ked165"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Flurries and a few snow showers dominate most days. Snow arrives Thursday night, with the best snowfall Saturday. SilverStar is the top resort this week.",
+   "basis": "hvlrq6"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Periods of snow move through from Thursday night into Saturday, with a cold spell and wind chills near minus 17 on Wednesday. Lake Louise and Sunshine Village see the most from Thursday through Saturday, with Lake Louise forecast 4 inches Saturday.",
+   "basis": "3f0k40"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T05:38:36.853Z"
+   "issuedAt": "2026-12-16T06:38:16.690Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,8 +103,12 @@
    "issuedAt": "2026-12-15T21:27:00+00:00"
   },
   {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-16T00:27:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T06:17:03.269Z"
+   "issuedAt": "2026-12-16T06:38:20.251Z"
   }
  ],
  "api": {
