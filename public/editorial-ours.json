@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-16T21:22:30.400Z",
+ "generatedAt": "2026-12-16T21:41:22.595Z",
  "forecastGeneratedAt": "2026-12-16T21:07:42.838Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T20:40:18.668Z",
+ "blendGeneratedAt": "2026-12-16T21:41:18.207Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T21:22:30.400Z",
+ "writtenAt": "2026-12-16T21:41:22.595Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-16",
@@ -13,78 +13,78 @@
   "days": 6,
   "toLabel": "Monday Dec 21"
  },
- "overview": "Several Pacific systems arrive in waves this week. Washington and Oregon get a stretch of mountain snow from Friday through the weekend, while the Rockies and Sierra take a cold front around Sunday into Monday. Cooler, drier air follows early next week.",
+ "overview": "A run of Pacific systems keeps the Northwest and northern Rockies snowy through the weekend, with a strong front bringing wind and snow to the Sierra and Wasatch around Sunday and Monday. The central and southern Rockies stay mostly dry until a late-week storm.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front brings lowland rain and mountain snow through Thursday, then a stronger system arrives late Friday and runs through the weekend, with the heaviest snow expected Friday night into Saturday. Winds are strong along the coast and the Cascade gaps. Mt. Baker leads with 58\" on the season, and a Winter Storm Watch covers Thursday through Sunday.",
-   "basis": "13wg0xc"
+   "text": "A cold front brings snow to the mountains and rain to the lowlands through Thursday. A stronger system late Friday into the weekend brings heavy snow to the mountains, including the Cascade Passes, with the heaviest amounts above 4000 feet. Mt. Baker leads with a 58\" total and a 22\" peak on Friday. A Winter Storm Watch runs Thursday through Sunday.",
+   "basis": "rv2svn"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A fast system brings light snow to the northern mountains Thursday. Then a Pacific jet stream brings a longer, heavier event from Friday into Monday, with snow in the Bitterroot and Sapphire ranges and strong ridge-top winds Saturday. Snow levels in the valleys are uncertain, and Whitefish is under a Winter Storm Watch from Friday to Monday.",
+   "text": "Snow comes in mostly as light snow through Thursday. A stronger Pacific system arrives Friday and lasts into Monday, with heavy mountain snow and strong ridgetop wind, gusting 60 to 70 mph in spots on Saturday. Grand Targhee leads with a 37\" total. Whitefish is under a Winter Storm Watch from Friday to Monday.",
    "basis": "1x115m4"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain dominates the Coast Mountains through Friday, with snow mostly confined to the higher terrain and lower snow levels early Thursday. Whistler has 38\" this season, and Cypress Mountain sees strong southeast winds Thursday.",
-   "basis": "uidfxd"
+   "text": "Whistler sees snow Wednesday, then rain and mixed rain and snow Thursday through Friday as temperatures stay near freezing. Cypress Mountain gets rain and strong southeast wind Thursday. Whistler leads with a 38\" total.",
+   "basis": "o3u7fk"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Dry, foggy mornings hold through Saturday. A trough arrives Sunday, bringing mountain rain and snow with snow levels dropping to around 3000 to 3500 feet by early Monday. Palisades is expected to see the heaviest totals, and a break in the weather follows on Tuesday.",
+   "text": "Dry, mild weather holds through the weekend, with morning fog in the valleys. A system arrives Sunday into Monday with rain, mountain snow and gusty southerly wind, and snow levels dropping to 3000 to 3500 feet by early Monday. Palisades leads with a 29\" total, and Kirkwood follows at 23\".",
    "basis": "1nbhais"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives in waves from Thursday night through Sunday, with some rain mixing in Friday. Fernie has 30\" this season and is the best bet, with its largest day expected Sunday.",
+   "text": "Snow falls most days, with a moderate pattern of frequent light snow and a few rain periods on Friday. Fernie leads with a 30\" total, and its biggest day is Sunday at 11\".",
    "basis": "1mfkkm8"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A snowy, gusty system hit Wednesday evening, bringing hazardous travel to north-central Vermont. Stowe and Smugglers' Notch took the heaviest snow, and a Winter Weather Advisory covered Wednesday night. Later in the week it turns drier and milder, with only a chance of light snow Saturday night into Sunday.",
+   "text": "Heavy lake-effect style snow fell Wednesday evening, with a hazardous commute and visibility below a mile in north-central Vermont. Snow chances return Saturday night into Sunday, then a drier, milder stretch early next week. Stowe leads with a 17\" total, and its biggest day is Wednesday at 10\".",
    "basis": "1o29vqt"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Light flurries Thursday give way to periods of snow Friday, then a snowier Sunday with colder air behind it. Sunshine Village has 14\" this season and the biggest day on Friday.",
+   "text": "Snow chances run through the week, with a stronger round Friday and Sunday. Temperatures fall sharply Sunday night. Sunshine Village leads with a 14\" total and a 7\" peak on Friday.",
    "basis": "fcx46x"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow comes and goes through the week, with a mix of sun and rain Friday. A stronger round of snow arrives Saturday into Sunday. SilverStar, with 14\" this season, is expected to see its best day Saturday.",
-   "basis": "23i11n"
+   "text": "Mixed snow, rain and flurries through Thursday, with a sunnier Friday. Snow returns Friday night and Sunday. SilverStar leads with a 13\" total, and its biggest day is Saturday at 8\".",
+   "basis": "17nzxec"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Warm, dry and hazy weather runs through Saturday, with morning inversions. A strong cold front Sunday brings gusts over 50 mph and snow that drops to valley floors by early Monday. Mammoth is forecast for up to 15\" from Sunday through Monday, and it is the only resort with a higher NWS range.",
+   "text": "Dry and mild through the weekend, with valley haze. A strong cold front Sunday brings a 3 to 6 hour window of very strong wind, with gusts over 60 mph possible on the Sierra Front. Snow comes Sunday night into Monday morning. Mammoth has a 9\" total, with a 6\" peak Sunday.",
    "basis": "sn3knv"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Mostly dry through the weekend, with only light flurries over the northern mountains Thursday. A cold front with moisture from an atmospheric river arrives Monday. Snow totals are still uncertain. Steamboat and Crested Butte are the most likely to see it.",
+   "text": "Mostly dry with sunshine through the weekend, and temperatures warming to about 5 degrees above normal. A strong cold front with an atmospheric river arrives Monday, bringing a sharp temperature drop and mountain snow. Crested Butte leads with a 10\" total, and its biggest day is Monday at 9\".",
    "basis": "1jup1vh"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Dry and gradually warming through the weekend. A deep upper trough brings a much colder air mass early next week and accumulating snow to the Utah mountains, with snow possible in the Salt Lake valleys Monday through Wednesday. Alta and Powder Mountain are both expecting about 8\" Monday.",
+   "text": "A cold front brings a brief burst of snow to the Wasatch Front on Tuesday evening, mostly east of the Great Salt Lake. Dry weather follows through the weekend, then a stronger trough arrives Sunday night into Monday with snow across the region. Alta leads with an 8\" total, and the NWS is calling for more, 8 to 15 inches Sunday night through Monday night.",
    "basis": "rlnqh7"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Strong northerly winds keep up across the Plains through this afternoon, then calm down. The weekend looks nice. Early next week a winter storm brings strong wind, very cold temperatures and widespread snow. Wolf Creek has 11\" this season and expects its best day Monday, with gusts up to 70 mph.",
+   "text": "Strong northwest winds sweep the region Wednesday, with high wind gusts on the eastern plains, and snow showers in the central mountains. A storm arrives Monday with strong southwest winds and gusts near 70 mph at Wolf Creek, which leads with an 11\" total. Steamboat sees snow Monday, and the NWS calls for 6 to 15 inches there Monday through Monday night.",
    "basis": "vdtc8k"
   }
  ],
@@ -92,7 +92,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T20:40:18.668Z"
+   "issuedAt": "2026-12-16T21:41:18.207Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -108,7 +108,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T20:42:00+00:00"
+   "issuedAt": "2026-12-16T01:11:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -124,7 +124,7 @@
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T08:19:00+00:00"
+   "issuedAt": "2026-12-15T21:27:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -132,11 +132,11 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-16T18:18:00+00:00"
+   "issuedAt": "2026-12-15T23:17:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-16T19:08:00+00:00"
+   "issuedAt": "2026-12-15T23:59:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
@@ -144,7 +144,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T21:22:30.400Z"
+   "issuedAt": "2026-12-16T21:41:22.595Z"
   }
  ],
  "api": {
