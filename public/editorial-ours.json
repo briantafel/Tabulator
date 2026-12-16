@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-16T17:19:21.764Z",
+ "generatedAt": "2026-12-16T18:36:06.594Z",
  "forecastGeneratedAt": "2026-12-16T06:07:46.657Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T17:19:18.197Z",
+ "blendGeneratedAt": "2026-12-16T18:36:02.275Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-16T11:32:57.123Z",
@@ -73,17 +73,17 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-16T11:29:00+00:00",
+    "issuedAt": "2026-12-16T18:01:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-16T16:41:00+00:00",
+    "issuedAt": "2026-12-16T18:00:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
     "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-12-16T11:40:00+00:00",
+    "issuedAt": "2026-12-16T18:21:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
    },
    {
@@ -101,7 +101,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T17:19:18.197Z"
+   "issuedAt": "2026-12-16T18:36:02.275Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -117,7 +117,7 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T11:29:00+00:00"
+   "issuedAt": "2026-12-16T18:01:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -125,15 +125,15 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-16T16:41:00+00:00"
+   "issuedAt": "2026-12-16T18:00:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-16T11:40:00+00:00"
+   "issuedAt": "2026-12-16T18:21:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T17:19:21.764Z"
+   "issuedAt": "2026-12-16T18:36:06.594Z"
   }
  ],
  "api": {
