@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-17T04:41:42.377Z",
+ "generatedAt": "2026-12-17T05:40:32.750Z",
  "forecastGeneratedAt": "2026-12-16T21:07:42.838Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-17T04:41:37.979Z",
+ "blendGeneratedAt": "2026-12-17T05:40:29.088Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-17T04:41:42.377Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front moving south brings snow to the North Cascades Thursday night, spreading to the central Cascades by Friday morning, with Stevens Pass likely seeing a few inches. A third system arrives late Friday into Saturday, and snow levels fall below 3000 ft, bringing heavy snow to the passes. A winter storm watch runs Thursday through Sunday. Crystal Mountain leads the region with 56\" of snow, with its biggest day on Saturday at 24\".",
-   "basis": "fduhy2"
+   "text": "Crystal Mountain is forecast for about 56\". Mt. Baker and Mt. Bachelor follow. The National Weather Service has heavy snow at Crystal Mountain Saturday, Saturday night and Sunday. Winter Storm Watch at Crystal Mountain from Thursday to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong winter storm arrives in western areas early Monday, followed by a sharp drop in temperatures and light snow Tuesday. Before that, the heaviest snow falls Friday night into Saturday under gusty winds. Whitefish is under a winter storm watch from Friday to Monday, and Grand Targhee leads with 43\" of snow, its biggest day Saturday at 23\".",
-   "basis": "vud98j"
+   "text": "Grand Targhee is forecast for about 43\", 23\" of it Saturday. Whitefish and Big Sky follow."
   },
   {
    "key": "Tahoe",
@@ -34,28 +32,20 @@
    "basis": "xms44v"
   },
   {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 33\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday night."
+  },
+  {
    "key": "the Kootenays",
    "title": "Kootenays",
    "text": "Snow comes in waves through the weekend and into Monday under a moist westerly flow, with periods of rain mixing in Friday. Fernie leads the region with 25\" of snow, its biggest day Sunday at 11\".",
    "basis": "1uryhj8"
   },
   {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain dominates early in the week, with mountain snow only at higher elevations. Strong southeast winds on Thursday rise to 70 km/h gusts near the water. Whistler, which may get mixed precipitation, leads the region with 33\", its biggest day Thursday at 15\".",
-   "basis": "zpnqqm"
-  },
-  {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Flurries arrive Thursday with strong winds, then periods of snow Friday. Another round of snow comes Sunday into Sunday night as temperatures drop. Sunshine Village leads with 17\", its biggest day Friday at 8\".",
-   "basis": "kn3bts"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Snow fell hard around Vermont late Wednesday with snow-covered roads. Warmer, drier air takes hold early next week after a shower chance Saturday night into Sunday. Jay Peak leads with 9\", its biggest day Monday at 4\".",
-   "basis": "18bieq8"
+   "text": "Sunshine Village is forecast for about 16\". Norquay and Lake Louise follow."
   },
   {
    "key": "the Wasatch",
@@ -70,16 +60,15 @@
    "basis": "1rj5jne"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Mixed flurries, rain and snow pass through the Okanagan this week, with a snow period Sunday. SilverStar leads with 6\", its biggest day Saturday at 4\".",
-   "basis": "10gsqsr"
-  },
-  {
    "key": "the central Rockies",
    "title": "Central Rockies",
    "text": "Mostly dry weather lasts through the weekend, with only a light system grazing the northern mountains Thursday. A strong cold front and atmospheric river reach the region Monday, dropping temperatures 20 to 25 degrees. Steamboat and Crested Butte are both under a higher NWS forecast Monday through Monday night, with Steamboat's upper end at 15\". Crested Butte leads with 7\" of snow.",
    "basis": "1r8lk74"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Big White is forecast for about 6\". SilverStar and Sun Peaks follow. Environment Canada has rain mixed in at Big White Thursday."
   },
   {
    "key": "the southern Rockies",
@@ -92,7 +81,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-17T04:41:37.979Z"
+   "issuedAt": "2026-12-17T05:40:29.088Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -104,11 +93,11 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-16T23:23:00+00:00"
+   "issuedAt": "2026-12-17T05:16:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-17T01:54:00+00:00"
+   "issuedAt": "2026-12-17T04:49:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -116,19 +105,15 @@
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-17T03:03:00+00:00"
+   "issuedAt": "2026-12-17T05:27:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-16T20:39:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-17T00:09:00+00:00"
-  },
-  {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-16T18:18:00+00:00"
+   "issuedAt": "2026-12-17T04:41:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -140,15 +125,15 @@
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-16T23:38:00+00:00"
+   "issuedAt": "2026-12-17T05:22:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-16T23:15:00+00:00"
+   "issuedAt": "2026-12-17T05:10:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-17T04:41:42.377Z"
+   "issuedAt": "2026-12-17T05:40:32.750Z"
   }
  ],
  "api": {
