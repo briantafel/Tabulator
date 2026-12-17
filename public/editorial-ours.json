@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-17T07:41:00.813Z",
+ "generatedAt": "2026-12-17T08:39:27.235Z",
  "forecastGeneratedAt": "2026-12-16T21:07:42.838Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-17T07:40:55.596Z",
+ "blendGeneratedAt": "2026-12-17T08:39:23.016Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-17T06:39:25.083Z",
+ "writtenAt": "2026-12-17T08:39:27.235Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-17",
@@ -13,62 +13,68 @@
   "days": 5,
   "toLabel": "Monday Dec 21"
  },
- "overview": null,
+ "overview": "A parade of Pacific systems runs through the West this week. The Cascades get the first wave Thursday and a heavier, colder stretch from Friday through Sunday. A deepening trough then drops into the Rockies and Sierra for Sunday and Monday, with much colder air behind it.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Atmospheric river and frontal systems bring snow to the Cascades from Thursday night, with the heaviest snow Friday night into Sunday as snow levels fall below 3000 ft. Crystal Mountain has the largest totals, and the NWS is calling for more, 52 to 80 inches Thursday night through Sunday night. A Winter Storm Watch is in effect Thursday to Sunday.",
-   "basis": "13t9342"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Palisades is forecast for about 30\", 18\" of it Sunday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Sunday and Sunday night."
+   "text": "Snow levels fall below 3000 ft late Friday into Saturday, with periods of heavy snow for the Cascade passes. The NWS is calling for more, 52 to 80 inches Thursday night through Sunday night, under a Winter Storm Watch. Crystal Mountain's total is 39\", with a 19\" day Saturday.",
+   "basis": "1mxsrrx"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 23\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday night."
+   "text": "Warm, wet air keeps the Coast Mountains mostly rain through Friday. Snow returns as flurries Sunday and Sunday night, with 60 percent odds Sunday night. Whistler's total is 23\".",
+   "basis": "i3kczy"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "A system brings rain and mountain snow with gusty southerly winds Sunday into Monday. Snow levels drop from around 6500 to 7000 ft Sunday to 3000 to 3500 ft by early Monday, and the forecasters say the timing and amounts are still uncertain. Kirkwood is at 15\" and the NWS is calling for 16 to 25 inches Sunday through Monday.",
+   "basis": "daqfid"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 20\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Whitefish: 17 to 32 inches Friday through Monday. Winter Storm Watch at Whitefish from Friday to Monday."
+   "text": "A Pacific jet brings a long, significant snow event from Friday into Monday, with strong ridgetop winds gusting 40 to 50 mph and isolated gusts of 60 to 70 mph on Saturday. Whitefish is at 20\", and the NWS is calling for 17 to 32 inches Friday through Monday under a Winter Storm Watch. Jackson Hole's total is 5\".",
+   "basis": "2q5nkp"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Fernie is forecast for about 11\". Revelstoke and Kimberley follow."
+   "text": "Snow comes in most days from Thursday through Monday, with a rain mix Friday. Fernie is at 11\" and Revelstoke at 9\", both with a few inches a day at the peak.",
+   "basis": "14n8ih"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong winds arrive Sunday with gusts up to 65 mph at Mammoth, and snow follows Sunday into Monday. The NWS is calling for 8 to 15 inches at Mammoth Sunday through Monday, and a High Wind Watch is in effect for Sunday.",
-   "basis": "sn3knv"
+   "text": "Strong winds arrive with a cold front Sunday, with a High Wind Watch for the region and gusts to 65 mph at Mammoth. Snow follows for the Sierra into Monday, and the NWS is calling for 8 to 15 inches Sunday through Monday. Mammoth's total is 7\".",
+   "basis": "1nvbc52"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Periods of snow arrive Friday and return Sunday into Monday, with Lake Louise and Sunshine Village each forecast 7 inches over the period. Wind chills are harsh on Thursday, and temperatures fall sharply by Monday.",
+   "text": "Snow comes mostly Friday through Sunday, with a bit of flurry activity in between. Lake Louise and Sunshine Village are each at 7\", with Saturday the peak day.",
    "basis": "3rnz8z"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Crested Butte is forecast for about 7\", all of it Monday. Telluride and Aspen Highlands follow. The NWS is calling for more at Crested Butte: 5 to 11 inches Monday through Monday night."
+   "text": "Conditions stay dry through the weekend, with a chance of flurries only in the northern mountains Thursday. A strong trough arrives early next week with colder temperatures and the next chance for snow, and the timing falls over the holiday weekend. Crested Butte is at 7\" for Monday, with the NWS calling for 5 to 11 inches Monday through Monday night.",
+   "basis": "cvwu1b"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 9\", all of it Monday. Taos follows."
+   "text": "A fast-moving system passes north of the region, with dry weather and warm weather into the weekend. Monday brings windy conditions ahead of a much colder system with widespread snow. Wolf Creek is at 9\", with gusts to 70 mph Monday.",
+   "basis": "i94ern"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-17T07:40:55.596Z"
+   "issuedAt": "2026-12-17T08:39:23.016Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -77,10 +83,6 @@
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-17T04:18:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-17T05:16:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -112,12 +114,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-17T07:41:00.813Z"
+   "issuedAt": "2026-12-17T08:39:27.235Z"
   }
  ],
  "api": {
   "day": "2026-12-17",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
