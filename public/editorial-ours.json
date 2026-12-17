@@ -1,98 +1,98 @@
 {
- "generatedAt": "2026-12-16T23:36:18.028Z",
+ "generatedAt": "2026-12-17T00:41:06.208Z",
  "forecastGeneratedAt": "2026-12-16T21:07:42.838Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-16T23:36:14.328Z",
+ "blendGeneratedAt": "2026-12-17T00:41:00.783Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-16T23:36:18.028Z",
+ "writtenAt": "2026-12-17T00:41:06.208Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-16",
+  "from": "2026-12-17",
   "to": "2026-12-21",
-  "days": 6,
+  "days": 5,
   "toLabel": "Monday Dec 21"
  },
- "overview": "A parade of Pacific systems hits the West through the weekend, with snow favoring the Cascades, northern Rockies and Sierra, and a strong cold front Sunday brings snow and high winds to California and Nevada before a much colder pattern arrives early next week.",
+ "overview": "Storm systems move in from the Pacific through the week, with the heaviest snow landing on the Cascades, northern Rockies and Sierra this weekend. A stronger, colder system follows early next week and reaches the Rockies, Wasatch and Sierra.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A string of fronts moves across Washington and Oregon. Snow levels fall below 3000 feet late Friday into Saturday, so the passes see periods of heavy snow. Strong southerly winds gust over 45 mph along the North Coast Thursday. Mt. Baker is the big payoff, with 57 inches so far and a Winter Storm Watch from Thursday to Sunday.",
-   "basis": "1u042zg"
+   "text": "A frontal system brings rain and mountain snow Thursday, with winds gusting past 45 mph along the north coast. Repeated systems arrive Friday night into Saturday, with snow levels falling below 3,000 feet and heavy snow for the Cascade passes. Crystal Mountain leads the region with 56 inches over the window, and a Winter Storm Watch runs Thursday through Sunday.",
+   "basis": "8moour"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A Pacific jet sends moisture into the northern Rockies from Friday into early Monday. Ridgetop winds gust 40 to 50 mph, with isolated gusts 60 to 70 mph on Saturday. Grand Targhee sees 27 inches on Saturday, and Whitefish has a Winter Storm Watch from Friday to Monday with up to 17 inches on Sunday.",
-   "basis": "1uj5fr8"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Whistler gets rain mixed with snow Thursday and periods of rain Friday, with the warmer air keeping lower slopes wet. Snow returns with flurries Sunday. Cypress Mountain sees heavy rain and very strong easterly winds Wednesday and Thursday.",
-   "basis": "178l2kz"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "A trough crosses northern California Sunday into Monday with rain, mountain snow and gusty southerly winds. Snow levels drop from 6500 to 7000 feet Sunday to 3000 to 3500 feet by early Monday. Palisades and Kirkwood each expect heavy snow Sunday. King Tides bring flooding risk in the Delta December 22 to 25.",
-   "basis": "1nbhais"
+   "text": "Light snow Thursday gives way to a larger system from Friday into early next week, driven by a Pacific jet. Strong ridge-top winds Saturday will move snow around. Grand Targhee leads with 44 inches, and Whitefish is under a Winter Storm Watch from Friday through Monday.",
+   "basis": "co7zlz"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls on and off from Thursday night through Sunday, with a rain-snow mix Friday. Fernie is the top resort, with 11 inches expected Sunday.",
-   "basis": "1ex4yz9"
+   "text": "Snow comes in repeated waves from Thursday night through Monday, with Fernie leading at 30 inches. Cold air arrives by early next week.",
+   "basis": "itlrhy"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Snow ends Wednesday night after heavy bands hit Vermont. Winter Storm Warning at Jay Peak until Wednesday night. Dry, milder weather follows, with only light snow chances Saturday through Monday.",
-   "basis": "3e7aga"
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Ridge-top winds and a strong system bring rain and mountain snow Sunday into Monday. Snow levels start near 6,500 to 7,000 feet and drop to around 3,000 to 3,500 feet by early Monday. Palisades leads the region with 29 inches. Tuesday breaks up the precipitation, and King Tides bring coastal flooding risk in the Delta December 22 to 25.",
+   "basis": "1dy5jil"
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Rain at lower elevations is the main story Thursday and Friday, with snow mainly above the freezing level. Whistler leads with 33 inches, mostly from Thursday's snow, and the weekend turns drier and cooler.",
+   "basis": "ihozmm"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Flurries Thursday and periods of snow Friday bring a few inches to the Alberta resorts. Sunshine Village is the top resort at 16 inches total. Snow returns Sunday, with cold air behind it.",
+   "text": "Periods of snow arrive Friday and continue through the weekend, with a stronger round Sunday. Sunshine Village leads with 16 inches.",
    "basis": "a0hry1"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow and mixed precipitation come and go through the weekend. SilverStar sees 8 inches Saturday as the largest day.",
-   "basis": "mju235"
+   "text": "Snow is light most of the window, then picks up Saturday night into Sunday. SilverStar leads with 12 inches.",
+   "basis": "mf0etb"
   },
   {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Mild, dry weather holds through Saturday. A strong cold front Sunday brings high winds across the region and snow to the Sierra into Monday morning. Mammoth expects 8 to 15 inches Sunday through Monday, with gusts to 65 mph possible.",
-   "basis": "sn3knv"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Dry weather holds through the weekend, with only a few flurries over the northern mountains Thursday. A cold front and atmospheric river could bring snow Monday, though models show little snow for now. Crested Butte and Steamboat both see snow Monday.",
-   "basis": "10xrf24"
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Lighter snow from a shortwave arrives Friday night into Monday, with the strongest snow coming Monday at Jay Peak and Stowe. Jay Peak leads with 9 inches, and a Winter Storm Warning there ran Wednesday night.",
+   "basis": "19php32"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Dry, cold mornings continue through Friday before a warming trend. A deep trough then brings a much colder airmass early next week, with accumulating snow likely in all Utah mountains. Alta, Powder Mountain and Park City each expect 8 inches Monday.",
-   "basis": "rlnqh7"
+   "text": "Dry, milder weather holds through the weekend. A deep trough then brings a much colder air mass and accumulating snow early next week, with Alta and Park City each forecast for 8 inches Monday. Alta's forecaster expects up to 15 inches from Sunday night through Monday night.",
+   "basis": "f9ppm5"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Strong winds hit Sunday with a cold front and snow for the Sierra into Monday morning. Mammoth's forecaster expects up to 15 inches from Sunday through Monday, with gusts to 65 mph, and it leads the region at 8 inches.",
+   "basis": "1rj5jne"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Mostly dry through the weekend, then a strong cold front and an atmospheric river reach Colorado Monday, with temperatures dropping 20 to 25 degrees. Crested Butte's forecaster expects up to 11 inches Monday through Monday night, and Steamboat up to 15 inches.",
+   "basis": "xz9u9t"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Strong northerly winds ease across the Plains, and the weekend looks dry and pleasant. A storm early to mid next week brings strong winds, very cold temperatures and widespread snow. Wolf Creek sees 11 inches Monday with gusts to 70 mph. Taos may see 2 to 4 inches Monday night.",
-   "basis": "vdtc8k"
+   "text": "Strong winds on the Plains ease by Friday, with dry, milder weather for the weekend. A storm arrives Monday with wind, very cold temperatures and snow. Wolf Creek's forecaster expects up to 13 inches Monday through Monday night, with gusts to 70 mph.",
+   "basis": "10bu2a8"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-16T23:36:14.328Z"
+   "issuedAt": "2026-12-17T00:41:00.783Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -120,7 +120,11 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-16T19:26:00+00:00"
+   "issuedAt": "2026-12-17T00:09:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-16T18:18:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -131,12 +135,8 @@
    "issuedAt": "2026-12-16T23:18:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-16T18:18:00+00:00"
-  },
-  {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-16T21:26:00+00:00"
+   "issuedAt": "2026-12-16T23:38:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
@@ -144,12 +144,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-16T23:36:18.028Z"
+   "issuedAt": "2026-12-17T00:41:06.208Z"
   }
  ],
  "api": {
-  "day": "2026-12-16",
-  "calls": 9
+  "day": "2026-12-17",
+  "calls": 1
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
