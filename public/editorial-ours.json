@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-17T06:39:25.083Z",
+ "generatedAt": "2026-12-17T07:41:00.813Z",
  "forecastGeneratedAt": "2026-12-16T21:07:42.838Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-17T06:39:21.578Z",
+ "blendGeneratedAt": "2026-12-17T07:40:55.596Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-17T06:39:25.083Z",
@@ -13,7 +13,7 @@
   "days": 5,
   "toLabel": "Monday Dec 21"
  },
- "overview": "A series of Pacific systems moves into the Northwest through the weekend, with the heaviest mountain snow Friday night through Sunday. A stronger, colder trough follows for the Rockies, Sierra and Wasatch from Sunday into Monday.",
+ "overview": null,
  "regions": [
   {
    "key": "the Cascades",
@@ -22,34 +22,24 @@
    "basis": "13t9342"
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A quick system brings light snow to northern Wyoming Thursday, then an active pattern with gusty winds and heavy snow Friday night into Saturday. A strong storm reaches western areas early Monday, followed by bitter cold Tuesday night. Grand Targhee leads Wyoming, and Whitefish has a Winter Storm Watch from Friday to Monday.",
-   "basis": "1bo8uqy"
-  },
-  {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Ridge high pressure keeps Tahoe dry through Saturday, with morning fog in the valleys. A cold front brings rain and mountain snow Sunday into Monday, with snow levels dropping from 6500 to 7000 ft Sunday to 3000 to 3500 ft by early Monday. Palisades is the strongest snow site in the Sierra, and Tuesday looks to be a break.",
-   "basis": "1otx1rs"
+   "text": "Palisades is forecast for about 30\", 18\" of it Sunday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Sunday and Sunday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and mixed precipitation dominate the Coast Mountains through Friday, with snow mostly confined to higher elevations. Whistler gets 16 inches on Thursday, and flurries increase Sunday into Monday as the weather turns colder.",
-   "basis": "d957e8"
+   "text": "Whistler is forecast for about 23\". Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Thursday night."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Whitefish is forecast for about 20\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Whitefish: 17 to 32 inches Friday through Monday. Winter Storm Watch at Whitefish from Friday to Monday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Periods of snow arrive Friday and continue into Sunday, with the heaviest totals at Whitewater. Temperatures hover near freezing, so expect some changeable snow.",
-   "basis": "rlgykr"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Warm, dry weather holds through the weekend, then a strong cold front brings a band of snow Sunday night into Monday. Brighton and Alta could each see 9 inches, and Powder Mountain may get 7 to 14 inches. Temperatures fall well below freezing through Wednesday.",
-   "basis": "awvnfr"
+   "text": "Fernie is forecast for about 11\". Revelstoke and Kimberley follow."
   },
   {
    "key": "the Eastern Sierra",
@@ -58,35 +48,27 @@
    "basis": "sn3knv"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Dry, mild weather lasts through the weekend, then a strong trough brings a cold front and snow early next week. Crested Butte could see 10 inches on Monday, and temperatures may drop 20 to 25 degrees. Steamboat is forecast 7 inches, with the NWS calling for 6 to 15 inches Monday into Monday night.",
-   "basis": "jukbb8"
-  },
-  {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
    "text": "Periods of snow arrive Friday and return Sunday into Monday, with Lake Louise and Sunshine Village each forecast 7 inches over the period. Wind chills are harsh on Thursday, and temperatures fall sharply by Monday.",
    "basis": "3rnz8z"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow comes and goes through the period with light totals, and the most snow falls Sunday into Monday. Big White and SilverStar see only a few inches, and a mix of rain and snow is possible Friday night.",
-   "basis": "cjlkf8"
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Crested Butte is forecast for about 7\", all of it Monday. Telluride and Aspen Highlands follow. The NWS is calling for more at Crested Butte: 5 to 11 inches Monday through Monday night."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A fast system brings breezy conditions Thursday, then a stronger, colder storm arrives Monday with strong southwest winds and widespread snow along the Continental Divide. Wolf Creek could see 9 inches, with gusts up to 70 mph, and Taos gets a light covering that may rise to 2 to 4 inches Monday night. Temperatures stay well below normal through Christmas week.",
-   "basis": "1gie2tw"
+   "text": "Wolf Creek is forecast for about 9\", all of it Monday. Taos follows."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-17T06:39:21.578Z"
+   "issuedAt": "2026-12-17T07:40:55.596Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,20 +83,16 @@
    "issuedAt": "2026-12-17T05:16:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-17T04:49:00+00:00"
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-16T20:39:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
    "issuedAt": "2026-12-16T20:16:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-16T20:39:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-17T04:41:00+00:00"
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-17T04:49:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -134,7 +112,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-17T06:39:25.083Z"
+   "issuedAt": "2026-12-17T07:41:00.813Z"
   }
  ],
  "api": {
