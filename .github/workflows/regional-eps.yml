@@ -21,6 +21,10 @@ on:
         description: "One model only: icon-eu-eps, icon-d2-eps, icon-ch1-eps or icon-ch2-eps"
         type: string
         default: ""
+      probe:
+        description: "Only list DWD / MeteoSwiss folders and STAC variables (prints only, no secrets, no upload)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,7 +48,12 @@ jobs:
       - name: Install ecCodes and friends
         run: pip install eccodes eccodeslib numpy duckdb==2.0.0
 
+      - name: Probe the open-data layout (prints only)
+        if: inputs.probe
+        run: python3 scripts/archive/regional_eps_probe.py
+
       - name: Collect
+        if: ${{ !inputs.probe }}
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """List what DWD and MeteoSwiss publish now for the regional ensembles (prints only).
 
+Run it from the "Regional ensembles" workflow with the input probe=true.
+
     python3 scripts/archive/regional_eps_probe.py
 
 Added 2026-12-18 (fix/dwd-profiles). The upper-air profile pass of regional_eps.py failed on every run after
