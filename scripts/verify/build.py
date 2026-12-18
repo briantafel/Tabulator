@@ -39,6 +39,8 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 import duckdb
@@ -92,16 +94,178 @@ MAX_TEMP = os.environ.get("VERIFY_MAX_TEMP", "60GiB")
 THREADS = int(os.environ.get("VERIFY_THREADS", "4"))
 _STAGE = ["start"]
 
+# 2026-12-18: Verify died again (runs 49356690488 .. 50263095250), this time inside the temperature stage, which
+# deduplicated every hourly temperature row of every ensemble member in ONE statement (a window over hundreds of
+# millions of rows) and spilled past the 60 GiB cap. The temperature stage is now staged to narrow Parquet once and
+# processed in bounded chunks (temperature_days below), and the build watches its own spill and clock:
+#   * a watchdog thread samples DuckDB's spill every few seconds and remembers each stage's PEAK (stage-boundary
+#     numbers hide the peak, which is how the 60 GiB overrun went unseen while the boundaries read 6-20 GiB);
+#   * spill above SPILL_WARN_FRAC of the cap prints a GitHub warning (the run stays green, the growth is visible);
+#   * spill above SPILL_FAIL_FRAC of the cap, or the whole build running past BUILD_MAX_MIN, interrupts DuckDB and fails
+#     with the stage, the peak and the budget, before the hard cap or the job's 120 min kill does it less clearly;
+#   * out/stages.md (job summary) and out/stages.json list every stage's time, peak spill and memory, pass or fail.
+SPILL_WARN_FRAC = float(os.environ.get("VERIFY_SPILL_WARN_FRAC", "0.5"))
+SPILL_FAIL_FRAC = float(os.environ.get("VERIFY_SPILL_FAIL_FRAC", "0.7"))
+BUILD_MAX_MIN = float(os.environ.get("VERIFY_BUILD_MAX_MIN", "90"))
+WATCH_SECONDS = float(os.environ.get("VERIFY_WATCH_SECONDS", "3"))
+# Temperature chunking: rows are staged into TEMP_BUCKETS hash buckets per source; a chunk is as many buckets of one
+# source as fit in TEMP_CHUNK_ROWS staged rows. More archive = more chunks, not a bigger peak.
+TEMP_BUCKETS = int(os.environ.get("VERIFY_TEMP_BUCKETS", "32"))
+TEMP_CHUNK_ROWS = int(os.environ.get("VERIFY_TEMP_CHUNK_ROWS", "30000000"))
+# Sources allowed to drop to zero rows versus the previous build (comma list). Anything else that had rows and now has
+# none fails the build: a broken parser or collector must not quietly vanish from the scores.
+ALLOW_EMPTY = {s.strip() for s in os.environ.get("VERIFY_ALLOW_EMPTY", "").split(",") if s.strip()}
+
+
+def size_bytes(s: str) -> int:
+    """'60GiB' / '12GB' / '500MiB' → bytes (DuckDB's own units: GB = 1000^3, GiB = 1024^3)."""
+    s = s.strip()
+    units = {"TIB": 2**40, "GIB": 2**30, "MIB": 2**20, "KIB": 2**10, "TB": 10**12, "GB": 10**9, "MB": 10**6, "KB": 10**3}
+    for u, m in units.items():
+        if s.upper().endswith(u):
+            return int(float(s[: -len(u)]) * m)
+    return int(float(s))
+
+
+class Watch:
+    """Per-stage timing and peak spill, plus the loud budget. Public-safe: stage names and byte counts only."""
+
+    def __init__(self, cap_bytes: int):
+        self.cap = cap_bytes
+        self.t0 = time.monotonic()
+        self.rows: list[dict] = []
+        self.cur: dict | None = None
+        self.tripped: str | None = None
+        self.warned = False
+        self.con = None
+        self._probe = None
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._lock = threading.Lock()
+
+    def attach(self, con) -> None:
+        self.con = con
+        try:
+            self._probe = con.cursor()   # a second connection to the same database: reads stats while a query runs
+        except Exception:
+            self._probe = None
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def sample(self, con=None) -> tuple[float, float]:
+        c = con or self._probe
+        if c is None:
+            return 0.0, 0.0
+        mem, tmp = c.execute("SELECT coalesce(sum(memory_usage_bytes), 0), coalesce(sum(temporary_storage_bytes), 0) "
+                             "FROM duckdb_memory()").fetchone()
+        return float(mem), float(tmp)
+
+    def _run(self) -> None:
+        while not self._stop.wait(WATCH_SECONDS):
+            try:
+                mem, tmp = self.sample()
+            except Exception:
+                continue
+            with self._lock:
+                if self.cur is not None:
+                    self.cur["peak_spill"] = max(self.cur["peak_spill"], tmp)
+                    self.cur["peak_mem"] = max(self.cur["peak_mem"], mem)
+            self.check(tmp)
+
+    def check(self, spill: float) -> None:
+        if self.tripped:
+            return
+        label = _STAGE[0]
+        mins = (time.monotonic() - self.t0) / 60
+        if spill > SPILL_FAIL_FRAC * self.cap:
+            self.tripped = (f"VERIFY BUILD OVER ITS SPILL BUDGET in stage '{label}': {spill / 2**30:.1f} GiB spilled, budget "
+                            f"{SPILL_FAIL_FRAC:.0%} of the {self.cap / 2**30:.0f} GiB cap. Stopped before the cap; no scores were "
+                            f"written. See the stage table (out/stages.md) for which stage grew.")
+        elif mins > BUILD_MAX_MIN:
+            self.tripped = (f"VERIFY BUILD OVER ITS TIME BUDGET in stage '{label}': {mins:.0f} min, budget {BUILD_MAX_MIN:.0f} "
+                            f"min (the job is killed at 120). Stopped; no scores were written. See out/stages.md.")
+        elif spill > SPILL_WARN_FRAC * self.cap and not self.warned:
+            self.warned = True
+            print(f"::warning title=verify: spill above {SPILL_WARN_FRAC:.0%} of cap::stage '{label}' spilled "
+                  f"{spill / 2**30:.1f} GiB of the {self.cap / 2**30:.0f} GiB cap. The build still runs; it fails at "
+                  f"{SPILL_FAIL_FRAC:.0%}. The archive is outgrowing a stage: see out/stages.md.", flush=True)
+        if self.tripped and self.con is not None:
+            try:
+                self.con.interrupt()
+            except Exception:
+                pass
+
+    def stage(self, con, label: str) -> None:
+        now = time.monotonic()
+        try:
+            mem, tmp = self.sample(con)
+        except Exception:
+            mem, tmp = float("nan"), float("nan")
+        with self._lock:
+            if self.cur is not None:
+                self.cur.update(secs=now - self.cur["t"], end_mem=mem, end_spill=tmp)
+                if tmp == tmp:
+                    self.cur["peak_spill"] = max(self.cur["peak_spill"], tmp)
+                    self.cur["peak_mem"] = max(self.cur["peak_mem"], mem)
+            self.cur = {"stage": label, "t": now, "start_min": (now - self.t0) / 60, "peak_spill": tmp if tmp == tmp else 0.0,
+                        "peak_mem": mem if mem == mem else 0.0, "secs": None, "end_mem": None, "end_spill": None}
+            self.rows.append(self.cur)
+        if tmp == tmp:
+            self.check(tmp)
+        if self.tripped:
+            raise SystemExit(self.tripped)
+
+    def close(self, outcome: str) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=WATCH_SECONDS + 30)
+        if self._probe is not None:
+            try:
+                self._probe.close()
+            except Exception:
+                pass
+            self._probe = None
+        now = time.monotonic()
+        with self._lock:
+            if self.cur is not None and self.cur["secs"] is None:
+                self.cur["secs"] = now - self.cur["t"]
+                self.cur["outcome"] = outcome
+
+    def write(self, out: Path, outcome: str) -> None:
+        g = lambda v: "—" if v is None or v != v else f"{v / 2**30:.1f}"
+        lines = [f"### Verify build stages ({outcome}; spill cap {self.cap / 2**30:.0f} GiB, warn {SPILL_WARN_FRAC:.0%}, "
+                 f"fail {SPILL_FAIL_FRAC:.0%}; time budget {BUILD_MAX_MIN:.0f} min)\n",
+                 "Each row runs from its label to the next. Peak spill is sampled every few seconds while the stage runs.\n",
+                 "| stage (from) | starts at min | minutes | peak spill GiB | peak memory GiB | spill at end GiB |",
+                 "|---|---|---|---|---|---|"]
+        for r in self.rows:
+            mins = "—" if r["secs"] is None else f"{r['secs'] / 60:.1f}"
+            lines.append(f"| {r['stage']} | {r['start_min']:.1f} | {mins} "
+                         f"| {g(r['peak_spill'])} | {g(r['peak_mem'])} | {g(r['end_spill'])} |")
+        peak = max([r["peak_spill"] for r in self.rows if r["peak_spill"] == r["peak_spill"]] or [0.0])
+        lines.append(f"\nBuild peak spill: {peak / 2**30:.1f} GiB ({peak / self.cap:.0%} of cap); "
+                     f"total {(time.monotonic() - self.t0) / 60:.1f} min.")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "stages.md").write_text("\n".join(lines) + "\n")
+        (out / "stages.json").write_text(json.dumps(
+            {"outcome": outcome, "cap_bytes": self.cap, "peak_spill_bytes": peak,
+             "stages": [{k: v for k, v in r.items() if k != "t"} for r in self.rows]}, indent=1, default=str) + "\n")
+
+
+WATCH = Watch(size_bytes(MAX_TEMP))
+
 
 def stage(con, label: str) -> None:
-    """Remember the current build stage and print memory / spill sizes (counts of bytes only: public-safe)."""
+    """Close the previous stage, open this one, and print memory / spill sizes (byte counts only: public-safe).
+    Raises SystemExit if the watchdog has tripped a budget."""
     _STAGE[0] = label
     try:
-        mem, tmp = con.execute("SELECT coalesce(sum(memory_usage_bytes), 0), coalesce(sum(temporary_storage_bytes), 0) "
-                               "FROM duckdb_memory()").fetchone()
-        print(f"[stage] {label}: memory {mem / 2**30:.1f} GiB, spilled to temp {tmp / 2**30:.1f} GiB", file=sys.stderr)
+        mem, tmp = WATCH.sample(con)
+        print(f"[stage] {label}: memory {mem / 2**30:.1f} GiB, spilled to temp {tmp / 2**30:.1f} GiB, "
+              f"at {(time.monotonic() - WATCH.t0) / 60:.1f} min", file=sys.stderr, flush=True)
     except Exception as e:  # diagnostics must never fail the build
         print(f"[stage] {label}: (memory stats unavailable: {e})", file=sys.stderr)
+    WATCH.stage(con, label)
 
 
 def interior_holes(con, paid: tuple[str, ...]) -> list[tuple[str, str, int]]:
@@ -120,7 +284,48 @@ def interior_holes(con, paid: tuple[str, ...]) -> list[tuple[str, str, int]]:
     return [(a, b, int(c)) for a, b, c in rows]
 
 
-def build(archive: Path, out: Path, resorts_path: Path) -> dict:
+def write_counts(out: Path, counts: dict) -> None:
+    """Row counts per source for the tables a silent failure would empty (PRIVATE: names paid sources; saved with the
+    table in the bucket and sealed, never printed). The next build compares against it (check_counts)."""
+    (out / "table_counts.json").write_text(json.dumps({"version": 1, "counts": counts}, indent=1, sort_keys=True) + "\n")
+
+
+def check_counts(out: Path, previous: Path, public_log: list[str]) -> None:
+    """Fail loudly if a source that had rows in the previous build's table has none now (2026-12-18).
+    The build rescores all history every day, so a count can only fall to zero if a parser, collector or this code
+    broke. VERIFY_ALLOW_EMPTY=src1,src2 lets a deliberately retired source go."""
+    if not previous.exists():
+        log(public_log, f"empty-table guard: no previous counts at {previous.name} (first build with the guard); skipped")
+        return
+    try:
+        prev = json.loads(previous.read_text())["counts"]
+    except Exception as e:
+        log(public_log, f"empty-table guard: previous counts unreadable ({e}); skipped")
+        return
+    now = json.loads((out / "table_counts.json").read_text())["counts"]
+    gone = []
+    for table, by_src in prev.items():
+        cur = now.get(table, {})
+        for src, n in by_src.items():
+            if n and not cur.get(src) and src not in ALLOW_EMPTY:
+                gone.append((table, "a paid source" if src in PAID else src, n))
+        if sum(by_src.values()) and not sum(cur.values()):
+            gone.append((table, "ALL sources", sum(by_src.values())))
+    if gone:
+        msg = ("VERIFY EMPTY-TABLE GUARD: rows that existed in the previous build are gone: " +
+               "; ".join(f"{t}: {s} had {n}, now 0" for t, s, n in sorted(set(gone))) +
+               ". A parser, collector or the build broke; nothing was saved. If a source was retired on purpose, "
+               "set VERIFY_ALLOW_EMPTY in verify.yml.")
+        (out / "log.txt").write_text("\n".join(public_log) + "\n" + msg + "\n")
+        print(f"::error title=verify: empty table::{msg}", flush=True)
+        raise SystemExit(msg)
+    log(public_log, f"empty-table guard: every source with rows last build still has rows ({len(prev)} tables checked)")
+
+
+def build(archive: Path, out: Path, resorts_path: Path, previous_counts: Path | None = None) -> dict:
+    global WATCH
+    WATCH = Watch(size_bytes(MAX_TEMP))
+    _STAGE[0] = "start"
     out.mkdir(parents=True, exist_ok=True)
     public_log: list[str] = []
     files = sorted(str(p) for p in archive.rglob("*.parquet"))
@@ -151,13 +356,35 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     con.execute(f"SET memory_limit = '{MEMORY_LIMIT}'")
     con.execute(f"SET max_temp_directory_size = '{MAX_TEMP}'")
     con.execute(f"SET threads = {THREADS}")
+    work = Path(tempfile.mkdtemp(prefix="verify-stage-"))  # staged narrow Parquet (temperature); outside out/ and temp
+    WATCH.attach(con)
+    outcome = "failed"
     try:
-        return _build(con, files, public_log, out, resorts_path)
+        try:
+            stats = _build(con, files, public_log, out, resorts_path, work)
+        except duckdb.InterruptException:
+            raise SystemExit(WATCH.tripped or "verify build interrupted")
+        if previous_counts is not None:
+            check_counts(out, previous_counts, public_log)
+        outcome = "passed"
+        return stats
+    except BaseException:
+        if WATCH.tripped:   # say it in the public log, as the OOM path does
+            (out / "log.txt").write_text(WATCH.tripped + "\n")
+            print(f"::error title=verify: budget::{WATCH.tripped}", flush=True)
+        raise
     finally:
+        WATCH.close(outcome)
+        try:
+            WATCH.write(out, outcome)
+        except Exception as e:
+            print(f"(stage table not written: {e})", file=sys.stderr)
         shutil.rmtree(tmp_dir, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
 
 
-def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path: Path) -> dict:
+def open_archive(con, files: list[str], resorts_path: Path) -> bool:
+    """Views `raw` and `fsrc` over the archive files, and the `resorts` table. Returns whether slugs combine by max."""
     file_list = "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in files) + "]"
     con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({file_list}, union_by_name = true, hive_partitioning = false)")
 
@@ -178,6 +405,13 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
            THEN timezone(z.tz, CAST(CAST(timezone(z.tz, r.valid_start) AS DATE) + 1 AS TIMESTAMP) + INTERVAL 6 HOUR)
            ELSE r.valid_end END AS valid_end)
     FROM raw r LEFT JOIN resorts z USING (resort_id)""")
+    return combine_max
+
+
+def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path: Path, work: Path) -> dict:
+    stage(con, "read + dedupe forecasts (f0, f1)")
+    combine_max = open_archive(con, files, resorts_path)
+
     # nbm-1/2 read NBM's reversed odd grid rows backwards: wrong values for ~half the resorts.
     has_pv = "parser_version" in [c[0] for c in con.execute("DESCRIBE raw").fetchall()]
     nbm_filter = ("AND NOT (source = 'nbm' AND coalesce(parser_version, '') IN ('nbm-1', 'nbm-2'))"
@@ -297,6 +531,7 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     stage(con, "fc built")
 
     # ---------------------------------------------------------------- forecast temperature
+    stage(con, "precip-weighted temps (ft) + truth tables")
     # Snow-to-liquid ratio depends on the temperature WHILE it precipitates, so
     # each forecast day gets the 2 m temperature weighted by each 6 h block's
     # precipitation (plain mean when the day is dry). Open-Meteo sources only.
@@ -530,7 +765,7 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     # CoCoRaHS / SNODAS / AMeDAS / SLF: scored on their own 24 h windows (windows.py).
     stage(con, "window truth start")
     wstats = window_truth(con, out, lambda m: log(public_log, m), THRESHOLDS, paid_list, THIN_EVENTS)
-    con.execute("DROP TABLE f1")  # last reader was the window pairing
+    con.execute("DROP TABLE IF EXISTS f1")  # last reader was the window pairing (windows.py drops it once narrowed)
     stage(con, "window truth done")
 
     # ---------------------------------------------------------------- scores
@@ -569,13 +804,10 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     con.execute(f"COPY (SELECT * FROM scores ORDER BY ALL) TO '{out / 'scores.csv'}' (HEADER)")
     con.execute(f"COPY (SELECT * FROM station_pairs ORDER BY resort_id, tier) TO '{out / 'station_pairs.csv'}' (HEADER)")
 
-    # ---------------------------------------------------------------- temperature
-    stage(con, "temperature start")
-    temp_stats = temperature(con, out, paid_list)
-    stage(con, "temperature done")
-
-    # ---------------------------------------------------------------- checks + logs
-    stats = dict(wstats)
+    # ---------------------------------------------------------------- checks (counted now, logged below)
+    # 2026-12-18: counted BEFORE the temperature stage so the snow-side tables can be dropped first; they used to sit
+    # in memory / spill (~16 GiB at "temperature start") while temperature ran. Same queries, same numbers.
+    stats = {k: v for k, v in wstats.items() if not k.startswith("_")}
     stats.update({k: v for k, v in estats.items() if k != 'eccc_dropped_by_flag'})
     for name, q in {
         "forecast_days": "SELECT count(*) FROM fc",
@@ -592,13 +824,33 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     if stats["pairs_with_truth"] == 0:
         raise SystemExit("no forecast day found its truth — check station pairs and day alignment")
     stats["alignment"] = {"used": align, "r_start": c_start, "r_end": c_end, "n": n_corr}
-    stats.update(temp_stats)
+    fc_by_source = con.execute("SELECT source, count(*) FROM fc GROUP BY source ORDER BY source").fetchall()
+    pairs_by_source = dict(con.execute("SELECT source, count(*) FROM pairs WHERE obs IS NOT NULL GROUP BY 1").fetchall())
+    # Dead from here on: the temperature stage, the report and the fingerprint read none of them (pairs is on disk).
+    for t in ("fc", "pairs", "det", "truth", "truth2", "sn", "sn_day", "sn_gain", "bc_day", "bc_gain", "sn_peak", "ots",
+              "cand", "thr"):
+        con.execute(f"DROP TABLE IF EXISTS {t}")
+
+    # ---------------------------------------------------------------- temperature
+    stage(con, "temperature start")
+    temp_stats = temperature(con, out, paid_list, work)
+    stage(con, "temperature done")
+
+    # ---------------------------------------------------------------- logs
+    stats.update({k: v for k, v in temp_stats.items() if not k.startswith("_")})
     for k, v in stats.items():
         if k != "alignment":
             log(public_log, f"{k}: {v}")
-    for src, n in con.execute(f"""SELECT source, count(*) FROM fc WHERE source NOT IN ({paid_list})
-                                  GROUP BY source ORDER BY source""").fetchall():
-        log(public_log, f"  {src}: {n} forecast days")
+    for src, n in fc_by_source:
+        if src not in PAID:
+            log(public_log, f"  {src}: {n} forecast days")
+    write_counts(out, {
+        "fc_days": dict(fc_by_source),
+        "pairs_with_truth": pairs_by_source,
+        "window_pairs": wstats.get("_wpairs_by_source", {}),
+        "temp_days": temp_stats["_tday_by_source"],
+        "temp_pairs": temp_stats["_tpairs_by_source"],
+    })
     (out / "log.txt").write_text("\n".join(public_log) + "\n")
     (out / "report.md").write_text(report(con, stats))
     # Proof that a rebuild did not move any score over the days an older build also covers (sealed with the report).
@@ -606,17 +858,11 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     return stats
 
 
-def temperature(con, out: Path, paid_list: str) -> dict:
-    """Daily high / low from every temperature source vs SNOTEL TMAX / TMIN.
-
-    Missing is NULL: a day a source doesn't cover for TEMP_MIN_COVER_H hours
-    has no high or low, and a station day without TMAX / TMIN has no truth.
-    Multi-slug resorts average their faces (a temperature, unlike snow, is not
-    "wherever it fell most"). Ensembles score their member median.
-    """
-    src = ", ".join(f"'{x}'" for x in TEMP_SOURCES)
-    con.execute(f"""
-    CREATE TABLE tb AS
+# The temperature day table, per chunk of staged rows. {src} is a relation with fsrc's columns (fsrc itself, or staged
+# Parquet holding a subset of its rows). Every dedupe partition and every GROUP BY below carries source, resort_id, model
+# and issue_key, so running it on a chunk that holds ALL rows of some (source, resort_id, model, issue_key) groups and
+# NO rows of the others gives exactly the rows the one-statement version gives for those groups.
+TDAY_SQL = """
     WITH r0 AS (
       SELECT source, kind, resort_id, coalesce(tier, 'mid') AS tier, coalesce(station_id, '') AS station_id,
              coalesce(model, '') AS model, coalesce(member, -1) AS member,
@@ -624,8 +870,8 @@ def temperature(con, out: Path, paid_list: str) -> dict:
                   ELSE strftime(coalesce(issued_at, fetched_at), '%Y-%m-%dT%H:%M:%SZ') END AS issue_key,
              CASE WHEN source = 'open-meteo-previous-runs' THEN NULL ELSE coalesce(issued_at, fetched_at) END AS issue_ts,
              valid_start, valid_end, variable, value, elevation_m
-      FROM fsrc
-      WHERE kind IN ('forecast', 'hindcast') AND source IN ({src}) AND resort_id IS NOT NULL
+      FROM {src}
+      WHERE kind IN ('forecast', 'hindcast') AND source IN ({sources}) AND resort_id IS NOT NULL
         AND variable IN ('temp', 'temp_max', 'temp_min') AND value IS NOT NULL AND valid_end > valid_start
       QUALIFY row_number() OVER (
         PARTITION BY source, resort_id, tier, station_id, model, member, issue_key, valid_start, valid_end, variable
@@ -637,13 +883,11 @@ def temperature(con, out: Path, paid_list: str) -> dict:
              min(CASE WHEN variable IN ('temp', 'temp_min') THEN value END) AS lo,
              avg(elevation_m) AS elev
       FROM r0 GROUP BY ALL
-    )
-    SELECT source, kind, resort_id, tier, model, member, issue_key, min(issue_ts) AS issue_ts,
-           valid_start, valid_end, avg(hi) AS hi, avg(lo) AS lo, avg(elev) AS elev
-    FROM per_slug GROUP BY source, kind, resort_id, tier, model, member, issue_key, valid_start, valid_end""")
-    con.execute(f"""
-    CREATE TABLE tday AS
-    WITH x AS (
+    ), tb AS (
+      SELECT source, kind, resort_id, tier, model, member, issue_key, min(issue_ts) AS issue_ts,
+             valid_start, valid_end, avg(hi) AS hi, avg(lo) AS lo, avg(elev) AS elev
+      FROM per_slug GROUP BY source, kind, resort_id, tier, model, member, issue_key, valid_start, valid_end
+    ), x AS (
       SELECT b.*, r.tz, r.region,
              CAST(timezone(r.tz, b.valid_start) AS DATE) AS d0,
              CAST(timezone(r.tz, b.valid_end - INTERVAL 1 SECOND) AS DATE) AS d1
@@ -661,16 +905,108 @@ def temperature(con, out: Path, paid_list: str) -> dict:
              sum(epoch(least(valid_end, day_end) - greatest(valid_start, day_start))) / 3600 AS cov_h,
              -- lift-hours low (the −10 °F veto): coldest HOURLY value 08:00–16:00 local, ≥ 8 of the 9 hours
              CASE WHEN count(*) FILTER (WHERE valid_end - valid_start = INTERVAL 1 HOUR
-                                          AND hour(timezone(tz, valid_start)) BETWEEN {LIFT_FROM} AND {LIFT_TO}) >= {LIFT_MIN_HOURS}
+                                          AND hour(timezone(tz, valid_start)) BETWEEN {lift_from} AND {lift_to}) >= {lift_min}
                   THEN min(lo) FILTER (WHERE valid_end - valid_start = INTERVAL 1 HOUR
-                                         AND hour(timezone(tz, valid_start)) BETWEEN {LIFT_FROM} AND {LIFT_TO}) END AS lift
+                                         AND hour(timezone(tz, valid_start)) BETWEEN {lift_from} AND {lift_to}) END AS lift
       FROM z GROUP BY source, kind, resort_id, region, tz, tier, model, member, issue_key, local_date
     )
     SELECT source, kind, resort_id, region, tz, tier, model, issue_key, min(issue_ts) AS issue_ts, local_date,
            any_value(day_start) AS day_start, median(hi) AS hi, median(lo) AS lo, median(lift) AS lift, avg(elev) AS elev,
            count(*) AS n_members
-    FROM m WHERE cov_h >= {TEMP_MIN_COVER_H}
-    GROUP BY source, kind, resort_id, region, tz, tier, model, issue_key, local_date""")
+    FROM m WHERE cov_h >= {min_cover}
+    GROUP BY source, kind, resort_id, region, tz, tier, model, issue_key, local_date"""
+TEMP_STAGE_COLS = ("source, kind, resort_id, tier, station_id, model, member, period_label, issued_at, fetched_at, "
+                   "valid_start, valid_end, variable, value, elevation_m")
+
+
+def tday_sql(src: str) -> str:
+    return TDAY_SQL.format(src=src, sources=", ".join(f"'{x}'" for x in TEMP_SOURCES), lift_from=LIFT_FROM,
+                           lift_to=LIFT_TO, lift_min=LIFT_MIN_HOURS, min_cover=TEMP_MIN_COVER_H)
+
+
+def temperature_days(con, work: Path, log=print, buckets: int | None = None, chunk_rows: int | None = None) -> dict:
+    """Build `tday` in bounded pieces (2026-12-18; the one-statement version spilled past 60 GiB).
+
+    1. ONE streaming pass over the archive writes the temperature rows (fsrc's columns, unchanged values) to narrow
+       Parquet under `work`, partitioned by source and by a hash bucket of (resort_id, issue_key, model).
+    2. Each chunk = one source's buckets, as many as fit in `chunk_rows` staged rows, runs TDAY_SQL and appends to tday.
+    A bucket holds every row of its (source, resort, issue, model) groups, so the result is row-for-row the old one;
+    the peak is one chunk, not the archive. The staged files are deleted as each chunk finishes."""
+    buckets = buckets or TEMP_BUCKETS
+    chunk_rows = chunk_rows or TEMP_CHUNK_ROWS
+    sources = ", ".join(f"'{x}'" for x in TEMP_SOURCES)
+    stage_dir = work / "temp_stage"
+    shutil.rmtree(stage_dir, ignore_errors=True)
+    work.mkdir(parents=True, exist_ok=True)
+    con.execute("SET partitioned_write_max_open_files = 2000")
+    con.execute("SET partitioned_write_flush_threshold = 65536")   # bounded buffers: ≤ 64 Ki rows per open partition
+    con.execute(f"""
+    COPY (
+      SELECT {TEMP_STAGE_COLS},
+             CAST(hash(resort_id, CASE WHEN source = 'open-meteo-previous-runs' THEN period_label
+                                       ELSE strftime(coalesce(issued_at, fetched_at), '%Y-%m-%dT%H:%M:%SZ') END,
+                       coalesce(model, '')) % {buckets} AS INTEGER) AS b
+      FROM fsrc
+      WHERE kind IN ('forecast', 'hindcast') AND source IN ({sources}) AND resort_id IS NOT NULL
+        AND variable IN ('temp', 'temp_max', 'temp_min') AND value IS NOT NULL AND valid_end > valid_start
+    ) TO '{stage_dir}' (FORMAT parquet, COMPRESSION zstd, PARTITION_BY (source, b), WRITE_PARTITION_COLUMNS true)""")
+    files = sorted(str(p) for p in stage_dir.rglob("*.parquet")) if stage_dir.exists() else []
+    inv = []
+    if files:
+        lst = "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in files) + "]"
+        inv = con.execute(f"""SELECT filename, any_value(source), any_value(b), count(*)
+                              FROM read_parquet({lst}, filename = true, hive_partitioning = false)
+                              GROUP BY filename ORDER BY 2, 3, 1""").fetchall()
+        if con.execute(f"""SELECT count(*) FROM (SELECT filename FROM read_parquet({lst}, filename = true, hive_partitioning = false)
+                           GROUP BY filename HAVING count(DISTINCT source) > 1 OR count(DISTINCT b) > 1)""").fetchone()[0]:
+            raise SystemExit("temperature staging: a staged file mixes sources or buckets — chunks would not be exact")
+    # Greedy chunks: consecutive buckets of ONE source up to chunk_rows staged rows (a bucket is never split).
+    chunks: list[list[str]] = []
+    sizes: list[int] = []
+    cur, cur_src, cur_n = [], None, 0
+    by_bucket: dict[tuple, list] = {}
+    for fn, src, b, n in inv:
+        by_bucket.setdefault((src, b), []).append((fn, n))
+    for (src, b), fl in sorted(by_bucket.items()):
+        n = sum(x[1] for x in fl)
+        if cur and (src != cur_src or cur_n + n > chunk_rows):
+            chunks.append(cur)
+            sizes.append(cur_n)
+            cur, cur_n = [], 0
+        cur_src = src
+        cur += [x[0] for x in fl]
+        cur_n += n
+    if cur:
+        chunks.append(cur)
+        sizes.append(cur_n)
+    staged = sum(x[3] for x in inv)
+    biggest = max(sizes, default=0)
+    log(f"temperature: {staged} staged rows in {len(chunks)} chunks (largest {biggest} rows; target {chunk_rows})")
+    if biggest > 2 * chunk_rows:
+        print(f"::warning title=verify: temperature bucket too big::one hash bucket holds {biggest} rows, over twice the chunk "
+              f"target {chunk_rows}; raise VERIFY_TEMP_BUCKETS so the peak stays bounded", flush=True)
+    if not chunks:
+        con.execute(f"CREATE TABLE tday AS {tday_sql('(SELECT * FROM fsrc LIMIT 0)')}")
+    for i, c in enumerate(chunks):
+        lst = "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in c) + "]"
+        rel = f"(SELECT {TEMP_STAGE_COLS} FROM read_parquet({lst}, hive_partitioning = false))"
+        con.execute(("CREATE TABLE tday AS " if i == 0 else "INSERT INTO tday ") + tday_sql(rel))
+        for f in c:
+            Path(f).unlink(missing_ok=True)
+    shutil.rmtree(stage_dir, ignore_errors=True)
+    return {"temp_staged_rows": staged, "temp_chunks": len(chunks), "temp_largest_chunk": biggest}
+
+
+def temperature(con, out: Path, paid_list: str, work: Path) -> dict:
+    """Daily high / low from every temperature source vs SNOTEL TMAX / TMIN.
+
+    Missing is NULL: a day a source doesn't cover for TEMP_MIN_COVER_H hours
+    has no high or low, and a station day without TMAX / TMIN has no truth.
+    Multi-slug resorts average their faces (a temperature, unlike snow, is not
+    "wherever it fell most"). Ensembles score their member median.
+    """
+    chunk_info = temperature_days(con, work, lambda m: print(m, file=sys.stderr, flush=True))
+    stage(con, "temperature days built")
     con.execute("""
     ALTER TABLE tday ADD COLUMN lead_day INTEGER;
     UPDATE tday SET lead_day =
@@ -800,6 +1136,9 @@ def temperature(con, out: Path, paid_list: str) -> dict:
     con.execute(f"COPY (SELECT * FROM temp_by_resort ORDER BY ALL) TO '{out / 'temp_by_resort.csv'}' (HEADER)")
 
     return {
+        **chunk_info,
+        "_tday_by_source": dict(con.execute("SELECT source, count(*) FROM tday GROUP BY 1").fetchall()),
+        "_tpairs_by_source": dict(con.execute("SELECT source, count(*) FROM tpairs GROUP BY 1").fetchall()),
         "temp_obs_days": con.execute("SELECT count(*) FROM tobs WHERE obs_hi IS NOT NULL").fetchone()[0],
         "temp_obs_faults": bad,
         "temp_pairs": con.execute("SELECT count(*) FROM tpairs").fetchone()[0],
@@ -894,9 +1233,11 @@ if __name__ == "__main__":
     ap.add_argument("archive", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--resorts", type=Path, default=Path("src/data/resorts.json"))
+    ap.add_argument("--previous-counts", type=Path, default=None,
+                    help="table_counts.json from the last saved build: a source whose rows vanish fails the build")
     a = ap.parse_args()
     try:
-        build(a.archive, a.out, a.resorts)
+        build(a.archive, a.out, a.resorts, a.previous_counts)
     except duckdb.OutOfMemoryException as e:
         # Loud, and says where. Nothing was saved from this build; the last good table in the bucket is unchanged.
         msg = (f"VERIFY BUILD OUT OF WORKING SPACE at stage '{_STAGE[0]}' (memory_limit {MEMORY_LIMIT}, max temp {MAX_TEMP}, "
