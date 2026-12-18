@@ -138,7 +138,7 @@ CFG = {**em.MODELS["hrdps"]}
 
 def fake_net(monkeypatch, missing=(), dead=False, exists_last=True):
     """Datamart stand-in: every file is a one-cell field unless listed in missing (404) or dead (timeouts)."""
-    def get(url, breaker, headers=None):
+    def get(url, breaker, headers=None, meta=None):
         if dead:
             raise nr.FetchError(url, "network", "timed out", attempts=4)
         if any(m in url for m in missing) or ("PT048H." in url and not exists_last and "APCP" in url):
@@ -173,7 +173,7 @@ def test_partial_leads_are_not_archived_until_the_salvage_age(monkeypatch):
     fake_net(monkeypatch, missing=("PT018H.", "TMP_AGL-2m_RLatLon0.0225_PT030H."))
     gets = []
     inner = em.hrdps_get
-    monkeypatch.setattr(em, "hrdps_get", lambda url, breaker, headers=None: gets.append(headers) or inner(url, breaker, headers))
+    monkeypatch.setattr(em, "hrdps_get", lambda url, breaker, headers=None, meta=None: gets.append(headers) or inner(url, breaker, headers, meta))
     with pytest.raises(FileNotFoundError, match="4 files missing"):   # TMP, WIND, APCP @18 and TMP @30
         em.collect_hrdps(CFG, CYC, [], 1e18)
     assert gets and all(h == {"Range": "bytes=0-0"} for h in gets)    # only 1-byte probes: the incomplete cycle was not downloaded
@@ -186,6 +186,89 @@ def test_partial_leads_are_salvaged_loudly_at_the_salvage_age_never_as_zero(monk
     assert 18 not in members[None] and 30 in members[None] and "t" not in members[None][30]   # absent, not 0
 
 
+# ---------------------------------------------------------------- hpfx fallback (one host per cycle)
+def fake_hosts(monkeypatch, dd="up", hpfx="up", hpfx_len=1, dd_dies_after=None):
+    """dd/hpfx: up | down (timeouts) | 404. Returns the list of hosts every request went to."""
+    hosts, n = [], [0]
+
+    def get(url, breaker, headers=None, meta=None):
+        host = url.split("/")[2]
+        mode = dd if host == "dd.weather.gc.ca" else hpfx
+        n[0] += 1
+        if dd_dies_after is not None and host == "dd.weather.gc.ca" and n[0] > dd_dies_after:
+            mode = "down"
+        hosts.append(host)
+        if mode == "down":
+            breaker.record()
+            raise nr.FetchError(url, "network", "timed out", attempts=4)
+        if mode == "404":
+            raise nr.FetchError(url, "404", "HTTP 404", 404)
+        if meta is not None:
+            meta["content_range"] = "bytes 0-0/1"
+        return b"x" if headers else b"x" * (hpfx_len if host != "dd.weather.gc.ca" else 1)
+    monkeypatch.setattr(em, "hrdps_get", get)
+    monkeypatch.setattr(em, "grid_from", lambda raw: (np.array([[50.0]]), np.array([[-118.0]])))
+    monkeypatch.setattr(em, "nearest", lambda lat, lon, resorts, km: {"r1": (0, 50.0, -118.0)})
+    monkeypatch.setattr(em, "grib_messages", lambda raw: [("m", np.array([280.0]))])
+    return hosts
+
+
+def test_dd_down_then_the_whole_cycle_is_read_from_hpfx(monkeypatch):
+    hosts = fake_hosts(monkeypatch, dd="down", hpfx="up")
+    ids, pts, members = em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert len(members[None]) == 48 and em.SERVED["host"] == "hpfx.collab.science.gc.ca"
+    assert set(hosts[hosts.index("hpfx.collab.science.gc.ca"):]) == {"hpfx.collab.science.gc.ca"}   # once on hpfx, never back to dd
+
+
+def test_dd_up_never_touches_hpfx(monkeypatch):
+    hosts = fake_hosts(monkeypatch)
+    em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert em.SERVED["host"] == "dd.weather.gc.ca" and "hpfx.collab.science.gc.ca" not in hosts
+
+
+def test_both_down_is_a_transient_failure_naming_both(monkeypatch):
+    fake_hosts(monkeypatch, dd="down", hpfx="down")
+    with pytest.raises(nr.FetchError) as e:
+        em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert e.value.transient and "hpfx also failed" in str(e.value)
+
+
+def test_dd_lagging_404_does_not_switch_to_hpfx(monkeypatch):
+    hosts = fake_hosts(monkeypatch, dd="404", hpfx="up")
+    with pytest.raises(FileNotFoundError):
+        em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert "hpfx.collab.science.gc.ca" not in hosts
+
+
+def test_dd_down_and_hpfx_lagging_404_waits_instead_of_guessing(monkeypatch):
+    fake_hosts(monkeypatch, dd="down", hpfx="404")
+    with pytest.raises(nr.FetchError) as e:
+        em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert e.value.transient and "does not (yet) have" in str(e.value)
+
+
+def test_a_file_whose_size_differs_from_the_stated_size_is_a_failed_fetch(monkeypatch):
+    fake_hosts(monkeypatch, dd="down", hpfx="up", hpfx_len=2)    # server states 1 byte, delivers 2
+    with pytest.raises(nr.FetchError) as e:
+        em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert e.value.kind == "size-mismatch" and e.value.transient
+
+
+def test_a_host_dying_mid_cycle_is_not_patched_with_the_other_host(monkeypatch):
+    hosts = fake_hosts(monkeypatch, dd="up", hpfx="up", dd_dies_after=130)   # dd answers the probes, dies during the download
+    with pytest.raises(nr.FetchError):
+        em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert "hpfx.collab.science.gc.ca" not in hosts and em.SERVED["host"] == "dd.weather.gc.ca"
+
+
+def test_rows_from_the_mirror_are_tagged_in_run_id_and_marker(monkeypatch, tmp_path, capsys):
+    def via_hpfx(cfg, cycle, resorts, deadline):
+        em.SERVED["host"] = "hpfx.collab.science.gc.ca"
+        return good(cfg, cycle, resorts, deadline)
+    rc, err = run_main(monkeypatch, tmp_path, 6.0, via_hpfx, capsys)
+    assert "-hrdps-sfc-hpfx-" in RUN_IDS[0] and "served by hpfx.collab.science.gc.ca" in err
+
+
 # ---------------------------------------------------------------- main(): wait, catch up, fail loudly
 class FixedNow(datetime):
     fixed = None
@@ -195,6 +278,7 @@ class FixedNow(datetime):
         return cls.fixed
 
 
+RUN_IDS: list = []
 DONE: set = set()   # stand-in for the extra-models/done/ markers in R2, shared by the runs of one test
 
 
@@ -212,7 +296,8 @@ def run_main(monkeypatch, tmp_path, hours_after_cycle, collect, capsys):
     monkeypatch.setattr(em, "datetime", FixedNow)
     # Earlier cycles are already archived in this scenario: only the 00z cycle of the day is in play.
     monkeypatch.setattr(em, "COLLECT", {**em.COLLECT, "hrdps": lambda cfg, cycle, r, d: collect(cfg, cycle, r, d) if cycle == CYC else good(cfg, cycle, r, d)})
-    monkeypatch.setattr(em, "to_rows", lambda *a, **k: [{"variable": "precip", "value": 1.0}])
+    RUN_IDS.clear()
+    monkeypatch.setattr(em, "to_rows", lambda *a, **k: RUN_IDS.append(a[-1]) or [{"variable": "precip", "value": 1.0}])
     monkeypatch.setattr(em.subprocess, "run", lambda *a, **k: None)
     # Every other cycle in the window is already archived in this scenario: only the 00z cycle of 2026-12-18 is in play.
     for k in range(-8, 14):
