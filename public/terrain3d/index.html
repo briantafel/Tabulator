@@ -146,18 +146,19 @@ const treeG=new THREE.Group();scene.add(treeG);
 // ---- real 3D trees: instanced low-poly spruce, built around the camera ----
 const treeMat=new THREE.ShaderMaterial({uniforms:{sun:mat.uniforms.sun,cam:{value:new THREE.Vector2()},rT:{value:1000},pxK:{value:600},minPx:{value:18},exg:{value:1.6},Rz:{value:3000},fogC:{value:new THREE.Color(0xf6f5f3)}},
  vertexShader:`attribute vec4 inst;varying vec3 vN;varying float vH;varying float vD;uniform vec2 cam;uniform float rT;uniform float pxK;uniform float minPx;uniform float exg;uniform float Rz;
- void main(){float d=length(inst.xz-cam);float f=1.-smoothstep(rT*.9,rT,d);
-  float dist=max(length((modelMatrix*vec4(inst.xyz,1.)).xyz-cameraPosition),20.);float s=clamp(minPx*dist/(inst.w*exg*pxK),1.,5.);
+ void main(){
+  float dist=max(length((modelMatrix*vec4(inst.xyz,1.)).xyz-cameraPosition),20.);float s=clamp(max(minPx*dist/(inst.w*exg*pxK),7.*dist/(.72*inst.w*pxK)),1.,4.);float f=1.;
   vec3 p=position*inst.w*f*s;
   vN=normal;vH=position.y;vec4 mv=modelViewMatrix*vec4(p+inst.xyz,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`,
  fragmentShader:`uniform vec3 sun;uniform vec3 fogC;varying vec3 vN;varying float vH;varying float vD;
  void main(){vec3 n=normalize(vN);float key=max(dot(n,sun),0.);float fill=max(dot(n,normalize(vec3(.54,.64,.54))),0.);
   float l=.50+.36*key+.12*fill+.10*clamp(vH,0.,1.);l=clamp(l,0.,1.);
-  vec3 c=vec3(.93,.96,.97)*(.16+.74*l)*(.48+.52*clamp(vH*1.15,0.,1.));c*=vec3(.90,.97,.99);c=mix(c,fogC,clamp(vD/14000.,0.,.30));gl_FragColor=vec4(c,1.);}`});
-function treeGeom(){const seg=7,tiers=[[0,.46,.30],[.30,.78,.24],[.58,1,.16]];const P=[];
+  vec3 c=vec3(.66,.75,.73)*(.16+.70*l)*(.48+.52*clamp(vH*1.15,0.,1.));c*=vec3(.90,.97,.99);c=mix(c,fogC,clamp(vD/14000.,0.,.30));gl_FragColor=vec4(c,1.);}`});
+// cone faces wound outward (were inward, so back-face culling hid trees seen from above)
+function treeGeom(){const seg=7,tiers=[[0,.46,.36],[.30,.78,.28],[.58,1,.18]];const P=[];
  // two stacked cones, unit height; [base y, tip y, base radius]
  for(const [y0,y1,r] of tiers)for(let k=0;k<seg;k++){const a0=k/seg*Math.PI*2,a1=(k+1)/seg*Math.PI*2;
-  P.push(r*Math.cos(a0),y0,r*Math.sin(a0), r*Math.cos(a1),y0,r*Math.sin(a1), 0,y1,0);}
+  P.push(r*Math.cos(a1),y0,r*Math.sin(a1), r*Math.cos(a0),y0,r*Math.sin(a0), 0,y1,0);}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.computeVertexNormals();return g;}
 const TG=treeGeom();let treeMesh=null,tBuilt={x:1e9,z:1e9,R:0,r0:700},tMax=0;
 function hT(X,Y){let i=Math.round((X-IN.x0)/IN.cell),j=Math.round((Y-IN.y0)/IN.cell);
@@ -165,45 +166,38 @@ function hT(X,Y){let i=Math.round((X-IN.x0)/IN.cell),j=Math.round((Y-IN.y0)/IN.c
  i=Math.round((X-OUT.x0)/OUT.cell);j=Math.round((Y-OUT.y0)/OUT.cell);
  return i>=0&&j>=0&&i<OUT.nx&&j<OUT.ny&&OUT.edge[j*OUT.nx+i]>0?OUT.H[j*OUT.nx+i]:NaN;}
 function hsh(a,b){let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0;return ((h^(h>>>16))>>>0)/4294967296;}
-function buildTrees(){if(!runPix)return;
- const eyeX=target.x,eyeZ=target.z,cxw=eyeX+CX,cyw=-eyeZ+CY; // ground metres at the point being looked at
- const rB=Math.min(6000,Math.max(1500,R*4)),rT=rB;
- const r0=Math.min(3500,Math.max(700,R*1.6)); // full density inside r0, thinned ~1/d^2 beyond (keeps on-screen density even)
- const sp=Math.max(5,Math.ceil(rB*2/1500)),CAP=80000;
- const BUF=new Float32Array((CAP+4000)*4);
- const i0=Math.floor((cxw-rB)/sp),i1=Math.ceil((cxw+rB)/sp),j0=Math.floor((cyw-rB)/sp),j1=Math.ceil((cyw+rB)/sp);
- let n=0,kk=1,r0b=r0;
- function scan(build){let cin=0,cout=0;n=0;const r0s=r0b*r0b;
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
-   if(build&&n>=CAP+3000)return [cin,cout];
-   const X=(i+hsh(i,j+7)*.8+.1)*sp,Y=(j+hsh(i+13,j)*.8+.1)*sp;
-   const dx=X-cxw,dy=Y-cyw,d2=dx*dx+dy*dy;if(d2>rB*rB)continue;
-   const u=Math.floor((X-TX.x0)/TX.c),v=TX.h-1-Math.floor((Y-TX.y0)/TX.c);if(u<0||v<0||u>=TX.w||v>=TX.h)continue;
-   const tp=tpix.d[(v*tpix.w+u)*4]/255;
-   if(hsh(i+3,j+5)>=Math.min(1,tp*1.25))continue;
-   const inside=d2<=r0s;
-   if(hsh(i+31,j+17)>=(inside?1:(r0s/d2)*kk))continue;
-   if(!build){if(inside)cin++;else cout++;continue;}
-   const z=hT(X,Y);if(!(z>0))continue;
-   const hgt=(z>2700?7+6*hsh(i,j):14+11*hsh(i,j+1));
-   BUF[n*4]=X-CX;BUF[n*4+1]=z-Z0-0.4;BUF[n*4+2]=-(Y-CY);BUF[n*4+3]=hgt;n++;}
-  return [cin,cout];}
- // count first: keep full density near the camera, thin only the far ring to fit the budget
- for(let it=0;it<4;it++){const [cin,cout]=scan(false);
-  if(cin>CAP*0.7&&it<3){r0b*=Math.sqrt(CAP*0.65/cin);continue;}
-  kk=cout>0?Math.min(1,Math.max(0.03,(CAP*0.95-cin)/cout)):1;break;}
- scan(true);
- if(treeMesh){treeG.remove(treeMesh);treeMesh.geometry.dispose();}
- const g=new THREE.InstancedBufferGeometry();g.index=TG.index;g.attributes.position=TG.attributes.position;g.attributes.normal=TG.attributes.normal;
- g.setAttribute('inst',new THREE.InstancedBufferAttribute(BUF.slice(0,n*4),4));g.instanceCount=n;
- treeMesh=new THREE.Mesh(g,treeMat);treeMesh.frustumCulled=false;treeG.add(treeMesh);
- treeMat.uniforms.rT.value=rT;mat.uniforms.treeR.value=rT;tBuilt={x:eyeX,z:eyeZ,R:R,r0:r0};tMax=n;}
-function updTrees(){const on=R<9000;
+// Trees (rebuilt 2026-12-18): every tree is generated ONCE from the tree map, at fixed spots, in 400 m tiles. Nothing is
+// rebuilt when you pan, zoom or rotate, so the same tree is always in the same place. Each tile is frustum-culled, and its
+// instances are stored in a fixed random order so a farther tile simply draws a shorter prefix of the same list
+// (density falls ~1/d^2, which keeps on-screen density even). Size is real height, enlarged only when a tree would be
+// smaller than minPx on screen, using that tree's own distance to the camera.
+const TILE=400,TK=1000;let tiles=null;
+function buildAllTrees(){if(!tpix||tiles)return;tiles=[];
+ const sp=8,x0=IN.x0,y0=IN.y0,x1=IN.x0+IN.nx*IN.cell,y1=IN.y0+IN.ny*IN.cell,nti=Math.ceil((x1-x0)/TILE),ntj=Math.ceil((y1-y0)/TILE);
+ const B=Array.from({length:nti*ntj},()=>[]);
+ for(let j=Math.floor(y0/sp);j<y1/sp;j++)for(let i=Math.floor(x0/sp);i<x1/sp;i++){
+  const X=(i+hsh(i,j+7)*.8+.1)*sp,Y=(j+hsh(i+13,j)*.8+.1)*sp;if(X<x0||Y<y0||X>=x1||Y>=y1)continue;
+  const u=Math.floor((X-TX.x0)/TX.c),v=TX.h-1-Math.floor((Y-TX.y0)/TX.c);if(u<0||v<0||u>=TX.w||v>=TX.h)continue;
+  const tp=tpix.d[(v*tpix.w+u)*4]/255;if(hsh(i+3,j+5)>=Math.min(1,tp*1.25))continue;
+  const z=hT(X,Y);if(!(z>0))continue;
+  const hgt=(z>2700?7+6*hsh(i,j):14+11*hsh(i,j+1));
+  B[Math.floor((Y-y0)/TILE)*nti+Math.floor((X-x0)/TILE)].push([hsh(i+31,j+17),X-CX,z-Z0-0.4,-(Y-CY),hgt]);}
+ let tot=0;
+ for(let q=0;q<B.length;q++){const L=B[q];if(!L.length)continue;L.sort((a,b)=>a[0]-b[0]);
+  const buf=new Float32Array(L.length*4);let ymin=1e9,ymax=-1e9;
+  for(let k=0;k<L.length;k++){const t=L[k];buf[k*4]=t[1];buf[k*4+1]=t[2];buf[k*4+2]=t[3];buf[k*4+3]=t[4];if(t[2]<ymin)ymin=t[2];if(t[2]+t[4]>ymax)ymax=t[2]+t[4];}
+  const ti=q%nti,tj=Math.floor(q/nti),cx=x0+(ti+.5)*TILE-CX,cz=-(y0+(tj+.5)*TILE-CY),cy=(ymin+ymax)/2;
+  const g=new THREE.InstancedBufferGeometry();g.index=TG.index;g.attributes.position=TG.attributes.position;g.attributes.normal=TG.attributes.normal;
+  g.setAttribute('inst',new THREE.InstancedBufferAttribute(buf,4));g.instanceCount=L.length;
+  g.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx,cy,cz),Math.hypot(TILE*.72,(ymax-ymin)/2+60));
+  const m=new THREE.Mesh(g,treeMat);m.frustumCulled=true;treeG.add(m);tiles.push({m,g,n:L.length,cx,cy,cz});tot+=L.length;}
+ window.__treesTotal=tot;mat.uniforms.treeR.value=-1;mat.uniforms.pd.value=.13;}
+function updTrees(){if(!tiles){buildAllTrees();if(!tiles)return;}
  treeMat.uniforms.pxK.value=0.5*innerHeight*camera.projectionMatrix.elements[5];treeMat.uniforms.exg.value=treeG.scale.y;
- if(!on){mat.uniforms.pd.value=.26;if(treeMesh){treeG.remove(treeMesh);treeMesh.geometry.dispose();treeMesh=null;}mat.uniforms.treeR.value=-1;tBuilt.R=0;return;}
- mat.uniforms.pd.value=.13;treeMat.uniforms.cam.value.set(target.x,target.z);treeMat.uniforms.Rz.value=R;
- const moved=Math.hypot(target.x-tBuilt.x,target.z-tBuilt.z);
- if(!treeMesh||moved>0.2*(tBuilt.r0||700)||Math.abs(Math.log(R/Math.max(tBuilt.R,1)))>0.2)buildTrees();}
+ const ex=treeG.scale.y,P=camera.position;let drawn=0;
+ for(const t of tiles){const dx=Math.max(0,Math.abs(P.x-t.cx)-TILE/2),dz=Math.max(0,Math.abs(P.z-t.cz)-TILE/2),dy=P.y-t.cy*ex,d=Math.hypot(dx,dy,dz);
+  const c=d<=TK?t.n:Math.floor(t.n*Math.min(1,(TK/d)*(TK/d)));t.g.instanceCount=c;t.m.visible=c>0;drawn+=c;}
+ window.__treesDrawn=drawn;}
 
 // ---- vector trails: draped polylines drawn as screen-width ribbons ----
 function hAt(X,Y){const fx=(X-X0)/CELL,fy=(Y-Y0)/CELL;const i=Math.max(0,Math.min(NX-2,Math.floor(fx))),j=Math.max(0,Math.min(NY-2,Math.floor(fy)));const tx=fx-i,ty=fy-j;
