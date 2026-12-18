@@ -12,13 +12,19 @@
  * is stored on every row, and the choice of which stations count for which tier is made later (W0.5).
  * ------------------------------------------------------------------ */
 import { readFile } from "node:fs/promises";
-import { UA, sleep, saveRaw, coordsOf } from "./common.js";
+import { sleep, saveRaw, coordsOf } from "./common.js";
+import { fetchRetry, FetchError } from "./fetch-retry.js";
 
 export const PARSER_VERSION = "wind-obs-3";
 const SWOB = "https://api.weather.gc.ca/collections/swob-realtime/items";
 const NWS = "https://api.weather.gov";
 const RADIUS_KM = 40;
-const WINDOW_H = 6;
+const WINDOW_H = 6;            // one request covers this much; a normal run takes the last WINDOW_H (runs overlap on purpose)
+const SWOB_LIMIT = 2000;       // items per request; a response this full is truncated, which is loud, never silent
+export const GRACE_H = 3;      // an ECCC gap this long or shorter is a warning (the next runs re-take it); longer fails the run
+export const CATCHUP_MAX_H = 24; // a gap is re-fetched up to this far back, in WINDOW_H chunks; older is gone for good
+const BREAKER = 3;             // consecutive resort queries that exhausted their retries before the rest are skipped (outage)
+const HOUR = 3600e3;
 
 export const km = ([a, b], [c, d]) => {
   const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2), y = Math.sin(((d - b) * r) / 2);
@@ -153,55 +159,95 @@ export function nwsRows(f, station, { fetchedAt, runId }) {
   return rows;
 }
 
-async function getJson(url, tries = 3) {
-  let err;
-  for (let i = 0; i < tries; i++) {
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "application/geo+json, application/json" }, signal: AbortSignal.timeout(30000) });
-      const text = await res.text();
-      if (res.ok) return { text, json: JSON.parse(text) };
-      err = `HTTP ${res.status}`;
-      if (res.status < 500 && res.status !== 429) break;
-    } catch (e) { err = e.message; }
-    await sleep(2000 * (i + 1));
+const getJson = (url, stats, net = {}) => fetchRetry(url, { headers: { Accept: "application/geo+json, application/json" }, json: true, stats, ...net });
+
+/** The windows one resort needs, oldest first: normally the last WINDOW_H; after missed runs back to
+ *  (covered_until - 1 h), in WINDOW_H chunks, never further than CATCHUP_MAX_H. `lost` is the part older than that. */
+export function eccWindows(nowMs, coveredUntil) {
+  let from = nowMs - WINDOW_H * HOUR, lost = null;
+  if (coveredUntil != null) {
+    const c = Date.parse(coveredUntil);
+    if (Number.isFinite(c)) from = Math.min(from, c - HOUR);
   }
-  throw new Error(`${url} -> ${err}`);
+  const floor = nowMs - CATCHUP_MAX_H * HOUR;
+  if (from < floor) { if (coveredUntil != null && Number.isFinite(Date.parse(coveredUntil)) && Date.parse(coveredUntil) < floor) lost = [Date.parse(coveredUntil), floor]; from = floor; }
+  const out = [];
+  for (let t = from; t < nowMs; t += WINDOW_H * HOUR) out.push([t, Math.min(t + WINDOW_H * HOUR, nowMs)]);
+  return { windows: out, lost };
 }
 
-export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, root = new URL("../..", import.meta.url).pathname }) {
-  const failures = [];
-  const now = Date.parse(fetchedAt), iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
-  const from = iso(now - WINDOW_H * 3600e3), to = iso(now);
-  let rows = 0, extraRows = 0, extraFails = 0, ecStations = new Set(), ecQueries = 0, ecOk = 0;
+/** Decide what a failed resort query means. coveredUntil is the end of the last window known to be archived (null: unknown).
+ *  Returns { hard, text }. Hard (fails the run): not a network problem, an unknown baseline, a gap longer than GRACE_H, or data lost for good. */
+export function judgeGap({ id, err, nowMs, coveredUntil, windowFrom, windowTo }) {
+  const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+  const window = `${iso(windowFrom)}/${iso(windowTo)}`;
+  if (!err.transient) return { hard: true, text: `eccc ${id}: ${err.kind} (not a network blip) for ${window}: ${err.message}` };
+  const c = coveredUntil == null ? NaN : Date.parse(coveredUntil);
+  if (!Number.isFinite(c)) return { hard: true, text: `eccc ${id}: ${err.kind} for ${window}; no record of when ${id} was last archived, so the gap cannot be shown to be short: ${err.message}` };
+  const gapH = (windowTo - c) / HOUR;
+  const recoverUntil = iso(c + CATCHUP_MAX_H * HOUR);
+  if (gapH > CATCHUP_MAX_H) return { hard: true, text: `eccc ${id}: LOST for good: nothing archived since ${iso(c)} (${gapH.toFixed(1)} h), the catch-up reaches only ${CATCHUP_MAX_H} h back; ${err.kind}: ${err.message}` };
+  if (gapH > GRACE_H) return { hard: true, text: `eccc ${id}: ${gapH.toFixed(1)} h uncovered since ${iso(c)} (${err.kind}); still recoverable by the next successful run until ${recoverUntil}: ${err.message}` };
+  return { hard: false, text: `eccc ${id}: ${err.kind}; ${gapH.toFixed(1)} h uncovered since ${iso(c)}, window ${window} is re-taken by the next run (catch-up reaches back to ${recoverUntil}): ${err.message}` };
+}
 
-  // --- ECCC: one box query per Canadian resort, stations then picked by distance.
+/** state: { eccc: { <resortId>: ISO time up to which that resort's SWOB data is archived } } or null when unknown.
+ *  Returns, besides the old fields, state (the same, advanced only over windows that were really fetched), warnings (gaps
+ *  inside GRACE_H that the next run re-takes), netStats and maxFeatures (how close a query came to SWOB_LIMIT). */
+export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, state = null, net = {}, root = new URL("../..", import.meta.url).pathname }) {
+  const failures = [], warnings = [], stats = {}, stateOut = { version: 1, eccc: { ...(state?.eccc ?? {}) } };
+  const now = Date.parse(fetchedAt), iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+  const from = iso(now - WINDOW_H * 3600e3), to = iso(now);   // NWS keeps the plain 6 h window
+  let rows = 0, extraRows = 0, extraFails = 0, ecStations = new Set(), ecQueries = 0, ecOk = 0, maxFeatures = 0, consecutive = 0, tripped = false, recovered = [];
+
+  // --- ECCC: one box query per Canadian resort and WINDOW_H window, stations then picked by distance.
   for (const r of resorts.filter((x) => x.region === "Canada")) {
     const c = coordsOf(r); if (!c) continue;
     ecQueries++;
+    const prev = state?.eccc?.[r.id] ?? null;
+    const { windows, lost } = eccWindows(now, prev);
+    if (lost) { const t = `eccc ${r.id}: LOST for good: nothing archived ${iso(lost[0])} to ${iso(lost[1])}, older than the ${CATCHUP_MAX_H} h catch-up`; failures.push(t); log(`  ✗ wind-obs ${t}`); }
     const d = 0.45, bbox = [c[1] - d, c[0] - d, c[1] + d, c[0] + d].join(",");
-    try {
-      const { text, json } = await getJson(`${SWOB}?f=json&limit=2000&bbox=${bbox}&datetime=${from}/${to}`);
-      await saveRaw(`${rawDir}/eccc-${r.id}.json.gz`, text);
-      for (const f of json.features ?? []) {
-        const g = f.geometry?.coordinates; if (!g) continue;
-        const dist = km(c, [g[1], g[0]]);
-        if (dist > RADIUS_KM) continue;
-        for (const row of swobRows(f, { fetchedAt, runId })) {
-          if (!ecStations.has(row.station_id)) { ecStations.add(row.station_id); }
-          sink.write(row); rows++;
+    let covered = prev, err = null, wFrom = windows[0]?.[0], failedAt = null;
+    if (tripped) err = new FetchError(`${SWOB} (${r.id})`, "network", `not tried: ${BREAKER} resort queries in a row failed, ECCC looks down`, { attempts: 0 });
+    else for (const [i, [t0, t1]] of windows.entries()) {
+      try {
+        const { text, json } = await getJson(`${SWOB}?f=json&limit=${SWOB_LIMIT}&bbox=${bbox}&datetime=${iso(t0)}/${iso(t1)}`, stats, net);
+        const n = json.features?.length ?? 0; maxFeatures = Math.max(maxFeatures, n);
+        if (n >= SWOB_LIMIT) throw new FetchError(`${SWOB} (${r.id})`, "truncated", `${n} features = the limit: the window ${iso(t0)}/${iso(t1)} is cut off, shrink WINDOW_H or paginate`, { attempts: 1 });
+        await saveRaw(`${rawDir}/eccc-${r.id}${i === 0 && windows.length === 1 ? "" : `-${iso(t0).replace(/[-:]/g, "")}`}.json.gz`, text);
+        for (const f of json.features ?? []) {
+          const g = f.geometry?.coordinates; if (!g) continue;
+          const dist = km(c, [g[1], g[0]]);
+          if (dist > RADIUS_KM) continue;
+          for (const row of swobRows(f, { fetchedAt, runId })) {
+            if (!ecStations.has(row.station_id)) { ecStations.add(row.station_id); }
+            sink.write(row); rows++;
+          }
+          try { for (const row of swobExtraRows(f, { fetchedAt, runId })) { ecStations.add(row.station_id); sink.write(row); rows++; extraRows++; } }
+          catch (e) { extraFails++; failures.push(`eccc-extra ${r.id}: ${e.message}`); log(`  ✗ wind-obs eccc extra fields ${r.id} — ${e.message}`); }
+          const id = `eccc:${f.properties?.["msc_id-value"]}`;
+          if (!ecStations.has(`map:${r.id}:${id}`)) {
+            ecStations.add(`map:${r.id}:${id}`);
+            sink.write({ source: "wind-obs", kind: "mapping", resort_id: r.id, station_id: id, lat: g[1], lon: g[0], elevation_m: num(f.properties?.["stn_elev-value"]) !== null ? Math.round(num(f.properties["stn_elev-value"])) : null,
+              fetched_at: fetchedAt, variable: "candidate_distance", value: Number(dist.toFixed(2)), unit: "km", value_text: f.properties?.["stn_nam-value"] ?? null, model: "eccc-swob", run_id: runId, parser_version: PARSER_VERSION });
+          }
         }
-        try { for (const row of swobExtraRows(f, { fetchedAt, runId })) { ecStations.add(row.station_id); sink.write(row); rows++; extraRows++; } }
-        catch (e) { extraFails++; failures.push(`eccc-extra ${r.id}: ${e.message}`); log(`  ✗ wind-obs eccc extra fields ${r.id} — ${e.message}`); }
-        const id = `eccc:${f.properties?.["msc_id-value"]}`;
-        if (!ecStations.has(`map:${r.id}:${id}`)) {
-          ecStations.add(`map:${r.id}:${id}`);
-          sink.write({ source: "wind-obs", kind: "mapping", resort_id: r.id, station_id: id, lat: g[1], lon: g[0], elevation_m: num(f.properties?.["stn_elev-value"]) !== null ? Math.round(num(f.properties["stn_elev-value"])) : null,
-            fetched_at: fetchedAt, variable: "candidate_distance", value: Number(dist.toFixed(2)), unit: "km", value_text: f.properties?.["stn_nam-value"] ?? null, model: "eccc-swob", run_id: runId, parser_version: PARSER_VERSION });
-        }
-      }
-      ecOk++;
-    } catch (e) { failures.push(`eccc ${r.id}: ${e.message}`); log(`  ✗ wind-obs eccc ${r.id} — ${e.message}`); }
-    await sleep(200);
+        covered = iso(t1);
+      } catch (e) { err = e instanceof FetchError ? e : new FetchError(`${SWOB} (${r.id})`, "parse", e.message, { attempts: 1 }); wFrom = t0; failedAt = t1; break; }
+    }
+    if (!err) {
+      ecOk++; consecutive = 0; stateOut.eccc[r.id] = covered;
+      if (prev && windows.length > 1) recovered.push(`${r.id} (re-took ${windows.length * WINDOW_H} h since ${prev})`);
+    } else {
+      if (covered && covered !== prev) stateOut.eccc[r.id] = covered;   // earlier chunks did land
+      if (err.transient && err.attempts > 0) consecutive++;
+      if (consecutive >= BREAKER && !tripped) { tripped = true; log(`  ! wind-obs: ${BREAKER} ECCC queries in a row failed; the rest are not tried this run`); }
+      const j = judgeGap({ id: r.id, err, nowMs: now, coveredUntil: covered, windowFrom: wFrom ?? now - WINDOW_H * HOUR, windowTo: now });
+      (j.hard ? failures : warnings).push(j.text);
+      log(`  ${j.hard ? "✗" : "…"} wind-obs ${j.text}`);
+    }
+    if (!tripped) await sleep(200);
   }
 
   // --- NWS: the curated station list. One request per distinct station.
@@ -212,7 +258,7 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, ro
   for (const [id, s] of stations) {
     nwsTried++;
     try {
-      const { text, json } = await getJson(`${NWS}/stations/${id}/observations?start=${from}&end=${to}&limit=100`);
+      const { text, json } = await getJson(`${NWS}/stations/${id}/observations?start=${from}&end=${to}&limit=100`, stats, net);
       await saveRaw(`${rawDir}/nws-${id}.json.gz`, text);
       const feats = json.features ?? [];
       if (!feats.length) nwsEmpty++;
@@ -232,13 +278,17 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, ro
     await sleep(150);
   }
   const ecCount = [...ecStations].filter((x) => x.startsWith("eccc:")).length;
+  log(`wind-obs: network ${JSON.stringify(stats)} (retries = waits before a retry, recovered = served after a failure, gave_up = requests that used all tries); fullest ECCC response ${maxFeatures}/${SWOB_LIMIT} features`);
+  if (recovered.length) log(`wind-obs: CAUGHT UP after missed runs: ${recovered.join(", ")}`);
   log(`wind-obs: eccc ${ecOk}/${ecQueries} resort queries, ${ecCount} stations; nws ${nwsOk}/${nwsTried} stations (${nwsEmpty} with nothing in ${WINDOW_H} h); ${rows} rows`);
   // Loud about the partner fields: they are the stations nearest lift height. Zero rows means ECCC renamed them; failures mean a bad unit.
   log(`wind-obs: eccc partner/gust fields ${extraRows} rows, ${extraFails} features failed`);
   if (extraRows === 0 || extraFails > 0) log(`::warning title=wind-obs partner fields::${extraRows} rows, ${extraFails} failed features: check SWOB_EXTRA_FIELDS`);
   // Loud about the peak-wind remark: if NWS stops sending rawMessage, wind_peak_gust silently stops. Say how many carried it.
   log(`wind-obs: nws raw METAR text on ${nwsRaw}/${nwsFeats} observations, ${nwsPk} with a PK WND remark`);
-  // Loud: no ECCC wind at all, or too many failed queries, is a fault (the ~28-day origin window makes gaps unrecoverable).
-  const ok = ecQueries > 0 && ecOk / ecQueries >= 0.8 && ecCount > 0 && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && rows > 0;
-  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures };
+  // Loud about ECCC: a resort is a hard failure unless its gap is a short network blip the next run re-takes (see judgeGap).
+  // The old "80 % of queries" rule is gone: one uncovered resort with an unrecoverable window must fail the run, 19 good ones do not excuse it.
+  const eccHard = failures.filter((f) => f.startsWith("eccc "));
+  const ok = ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && rows > 0;
+  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, recovered, netStats: stats, maxFeatures, state: stateOut };
 }

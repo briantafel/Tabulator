@@ -3,8 +3,17 @@ name: Collect wind observations (hourly)
 # W1 of claude/wind-model-plan-2026-11-23.md. ECCC SWOB-ML (Canada, origin keeps only ~28 days, so every missed
 # hour is permanent) and NWS stations (US) into the archive as source=wind-obs. Scheduled by workers/scheduler
 # (hourly, :07). Each run takes the last 6 h, so one skipped run is covered by the next.
+# 2026-12-18 (claude/state-2026-12-18-eccc-resilience.md): every request has a timeout and bounded retries with backoff;
+# R2 wind-obs-state/eccc.json records, per resort, how far ECCC data is archived, so a run after missed runs re-takes the
+# whole gap (up to 24 h). A resort that failed but whose gap is <= 3 h is a warning, not a red run; anything longer, a
+# non-network error, a truncated response or an unknown baseline fails the run and opens one issue.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Collect and print, upload nothing (no archive rows, no state)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   issues: write
@@ -23,13 +32,33 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install duckdb==2.0.0
       - name: Unit tests
-        run: node --test test/wind-obs.test.js
+        run: node --test test/wind-obs.test.js test/wind-obs-resilience.test.js test/fetch-retry.test.js
+      - name: Fetch catch-up state (where each resort is archived up to)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if aws s3 cp "s3://$R2_BUCKET/wind-obs-state/eccc.json" state-in.json --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors; then
+            echo "WIND_STATE_IN=$PWD/state-in.json" >> "$GITHUB_ENV"; cat state-in.json
+          else
+            echo "::warning title=wind-obs state::no catch-up state in R2 (first run, or R2 unreadable): a failed ECCC query will fail this run because its gap cannot be measured"
+          fi
       - name: Collect
         id: collect
         continue-on-error: true
         run: node scripts/archive/wind-obs-run.js out
+      - name: Dry run result (nothing uploaded)
+        if: inputs.dry_run
+        run: |
+          echo "DRY RUN: nothing uploaded"; jq '.sources["wind-obs"] | {ok, rows, eccc_stations, nws_stations, netStats, maxFeatures, warnings, failures, recovered}' out/manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "state that a live run would write:"; cat out/state.json
       - name: Package and upload to R2
-        if: steps.collect.outcome != 'skipped'
+        if: steps.collect.outcome != 'skipped' && !inputs.dry_run
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -48,17 +77,28 @@ jobs:
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
+          # State last, only after the data landed: it says "archived up to here", so it must never run ahead of the data.
+          aws s3 cp out/state.json "s3://$R2_BUCKET/wind-obs-state/eccc.json" --endpoint-url "$ENDPOINT" --only-show-errors
           jq -r '.sources["wind-obs"] | "wind-obs: ok=\(.ok) rows=\(.rows) eccc_stations=\(.eccc_stations) nws_stations=\(.nws_stations)"' out/manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Fail the run if the collector fell short
         if: steps.collect.outcome == 'failure'
-        run: echo "::error::wind-obs fell short — what was collected was still uploaded. ECCC keeps ~28 days, so fix it within days."; exit 1
+        run: echo "::error::wind-obs fell short — what was collected was still uploaded. ECCC keeps ~28 days; the failed windows are listed in the run summary and the issue."; exit 1
       - name: Open an issue on failure
-        if: failure()
+        if: failure() && !inputs.dry_run
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require("fs");
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nWind observation collection failed. ECCC keeps only about 28 days, so repeated failures lose data for good; the next hourly run re-takes the last 6 h.`;
-            const { data: existing } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "wind-obs-failure" });
-            if (existing.length) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
-            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title: "Wind observation collection failed", body, labels: ["wind-obs-failure"] });
+            let failures = [];
+            try { failures = JSON.parse(fs.readFileSync("out/manifest.json", "utf8")).sources["wind-obs"].failures ?? []; } catch (e) { failures = [`(no manifest: ${e.message})`]; }
+            // One issue, de-duplicated: a repeat run with the same failed resorts adds no comment.
+            const sig = "sig:" + failures.map((f) => f.split(":")[0]).sort().join(",");
+            const body = `Run: ${runUrl}\n\nWind observation collection failed (not a short network blip: those are warnings the next hourly run re-takes). ECCC keeps only about 28 days; the collector re-takes up to 24 h of a gap on its own once ECCC answers again.\n\n${failures.map((f) => "- " + f.slice(0, 600)).join("\n") || "- (no failure lines recorded)"}\n\n<!-- ${sig} -->`;
+            const { owner, repo } = context.repo;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "wind-obs-failure" });
+            if (existing.length) {
+              const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number: existing[0].number, per_page: 100 });
+              const lastBody = comments.length ? comments[comments.length - 1].body : existing[0].body;
+              if (!lastBody.includes(`<!-- ${sig} -->`)) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            } else await github.rest.issues.create({ owner, repo, title: "Wind observation collection failed", body, labels: ["wind-obs-failure"] });
