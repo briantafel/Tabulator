@@ -351,7 +351,7 @@ window.__cond=COND;
  const AN=['N','NE','E','SE','S','SW','W','NW'];
  const RAMP=[[-20,'#3a5fc8'],[-14,'#5f8fdc'],[-9,'#9ccbe8'],[-5,'#cfe9e0'],[-3,'#f3e9a0'],[-1.5,'#f2b134'],[0,'#d6402b']].map(r=>[r[0],r[1],hx(r[1])]);
  const ramp=T=>{if(T<=RAMP[0][0])return RAMP[0][2];for(let q=1;q<RAMP.length;q++)if(T<=RAMP[q][0]){const a=RAMP[q-1],b=RAMP[q],f=(T-a[0])/(b[0]-a[0]);return[0,1,2].map(i=>a[2][i]+(b[2][i]-a[2][i])*f);}return RAMP[RAMP.length-1][2];};
- const BEST=[[0,[217,212,204]],[.35,[190,214,238]],[.6,[111,159,224]],[.8,[29,92,204]],[1,[6,38,138]]];
+ const BEST=[[0,[201,220,242]],[.17,[159,192,234]],[.33,[111,159,224]],[.5,[63,123,214]],[.67,[29,92,204]],[.83,[13,63,176]],[1,[6,38,138]]]; // the app's own snow-by-terrain ramp (lib/terrainLive.js RAMP): worst = palest blue
  const bestC=v=>{for(let q=1;q<BEST.length;q++)if(v<=BEST[q][0]){const a=BEST[q-1],b=BEST[q],f=(v-a[0])/(b[0]-a[0]);return[0,1,2].map(i=>a[1][i]+(b[1][i]-a[1][i])*f);}return BEST[BEST.length-1][1];};
 const inM=new Uint8Array(nx*ny);
  {const bt=trails.find(t=>t.d==='b');if(bt){const c=document.createElement('canvas');c.width=nx;c.height=ny;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();for(let k=0;k<bt.p.length;k+=2){const u=(bt.p[k]-IN.x0)/cell,v=(bt.p[k+1]-IN.y0)/cell;k?x.lineTo(u,v):x.moveTo(u,v);}x.closePath();x.fill();const d=x.getImageData(0,0,nx,ny).data;for(let k=0;k<nx*ny;k++)inM[k]=d[k*4+3]>128&&P.sl[k]>=15?1:0;}}
@@ -386,7 +386,7 @@ const inM=new Uint8Array(nx*ny);
   if(layer==='best'){grad(BEST.map(r=>'rgb('+r[1].join(',')+') '+r[0]*100+'%').join(','),'Worse','','Best');
    const bins=new Float32Array(256);let cnt=0;for(let k=0;k<nx*ny;k++)if(inM[k]){bins[Math.min(255,score[k]*256|0)]++;cnt++;}
    const cdf=new Float32Array(256);let run=0,p10=0,p90=0;for(let q=0;q<256;q++){run+=bins[q];cdf[q]=run/Math.max(1,cnt);if(cdf[q]<.1)p10=q;if(cdf[q]<.9)p90=q;}
-   for(let k=0;k<nx*ny;k++){if(!inM[k]){put(k,[255,255,255],0);continue;}const pc=Math.min(1,score[k]/.85);put(k,bestC(pc),.74*(.6+.4*smooth(.1,.45,pc)));}
+   for(let k=0;k<nx*ny;k++){if(!inM[k]){put(k,[255,255,255],0);continue;}const pc=Math.min(1,score[k]/.85);put(k,bestC(pc),.72);}
    spread=(p90-p10)/256;   const top=runsBest();$('cbest').textContent=top.length?'Best runs now: '+top.map(r=>r[0]).join(' · '):'';
    info=(Sd<=0&&+WXD.snowCm>0?(WXD.snowStartHour!=null?'No new snow during lift hours: light snow expected after '+(WXD.snowStartHour%12||12)+(WXD.snowStartHour>=12?' pm':' am')+' · ':''):'')+(Sd>0?'New snow so far today ≈ '+(Sd/2.54).toFixed(2)+' in · ':'')+(sp.alt>0?'Sun '+sp.alt.toFixed(0)+'° up':'Sun is below the horizon')+' · '+frzTxt;
    cap='One score per spot, 0 to 1, a weighted geometric mean of three things. Slope angle (40%): best 28-38°, poor when flat or over 45°. Sun (35%): snow stays best when cold; scores fall to zero as sun-warmed surface temperature nears 0°C. Wind (25%): lee (loaded) and exposed (scoured) spots lose points, more so as wind passes 10-25 mph. Colours are relative: each spot is ranked against the rest of the resort. It does not know how much snow fell, grooming, tracks or lift status. Weather inputs come from the Tabulator forecast data for today (see the note under the time slider). Estimate, not scored. Not avalanche advice: see the Gallatin National Forest Avalanche Center.';}
