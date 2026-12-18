@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-18T06:39:52.346Z",
+ "generatedAt": "2026-12-18T07:37:04.070Z",
  "forecastGeneratedAt": "2026-12-17T21:07:54.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-18T06:39:46.418Z",
+ "blendGeneratedAt": "2026-12-18T07:37:00.239Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-18T06:39:52.346Z",
@@ -18,14 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river brings moderate to heavy mountain snow Friday through Saturday, with snow levels dropping through Friday afternoon. Strong winds, gusting to 45 mph, are likely on the Yakima Valley and Washington Cascades Friday into Saturday. Snow continues Saturday and lingers into Sunday. Crystal Mountain has a Winter Storm Warning through Sunday, and the NWS is calling for more, 45 to 74 inches from Friday through Monday. Stevens Pass is at 37\" for the week.",
-   "basis": "1k0fqlt"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Snow for western and northwestern Wyoming and Montana begins late Friday and persists through at least Monday, with widespread strong winds gusting 40 to 60 mph Friday night through Monday. Grand Targhee peaks Sunday. Whitefish has a Winter Storm Warning from Saturday through Monday. Snow levels are uncertain Saturday into Sunday, with valley snow most likely overnight and in the morning.",
-   "basis": "ezitcr"
+   "text": "Mt. Bachelor is forecast for about 86\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Sunday. The NWS is calling for more at Crystal Mountain: 45 to 74 inches Friday through Monday. Winter Storm Watch at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "Tahoe",
@@ -34,46 +27,40 @@
    "basis": "yi8yus"
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Changeable weather Friday brings rain mixed with snow, with the snow level rising to about 1,200 metres in the afternoon. Snow follows Friday night and returns Sunday. Whitewater peaks at 8\" on Sunday.",
-   "basis": "15uyc2q"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain mixed with snow Friday turns into periods of rain Friday night, so the snow is at lower elevations. Whistler peaks at 14\" Friday, and Cypress Mountain sees rain at times. Flurries return Sunday night and Tuesday night.",
-   "basis": "1iw9bg9"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A cold front brings a band of snow Monday morning through the afternoon, with the commute most affected. The NWS is calling for more, 13 to 24 inches at Snowbird from Sunday night through Tuesday night. Winds drop wind chills to near -30F in the mountains later next week. Brighton and Alta both see about 8 inches Monday and Tuesday.",
-   "basis": "qxupca"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Monday brings strong southwest winds, with gusts of 45 to 60 mph possible in the San Luis Valley and on the Plains. Snow spreads across the Continental Divide Monday. A strong cold front arrives Monday night, and snow with blowing snow arrives Tuesday. Wolf Creek peaks at 11\" Tuesday, and Taos reaches 9\" Tuesday.",
-   "basis": "1nfu785"
-  },
-  {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
    "text": "A strong cold front Sunday brings a High Wind Watch with gusts over 60 mph in valleys, 70 to 80 mph on US-395 and I-580, and over 100 mph on ridgetops. Snow follows into Monday. Mammoth peaks at 10\" Sunday. Very cold air and sub-zero wind chills last through the middle of next week.",
    "basis": "v1v9ne"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Light snow showers are possible over the northern mountains Friday into Saturday, but little accumulation is expected. A deep trough brings widespread snow Monday and Tuesday, with the best chance favoring the San Juans. Telluride peaks at 8\" Tuesday, and temperatures drop 20 to 25 degrees next week.",
-   "basis": "2gcslp"
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 12\", 8\" of it Monday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 10 to 19 inches Monday through Tuesday night."
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Snow spreads in Sunday with periods of snow Sunday and Sunday night. Big White peaks at 4\" Sunday, and SilverStar and Sun Peaks see lighter totals through Monday.",
-   "basis": "ryhehc"
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Telluride is forecast for about 13\", 8\" of it Monday. Steamboat and Crested Butte follow. The NWS is calling for more at Steamboat: 8 to 16 inches Monday through Tuesday night."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Whitefish is forecast for about 13\", 7\" of it Sunday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Whitefish: 17 to 38 inches Friday through Monday. Winter Weather Advisory at Whitefish from Friday to Saturday."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Fernie is forecast for about 10\". Revelstoke and Whitewater follow."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Whistler is forecast for about 10\", 9\" of it Friday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday and Friday night."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Park City is forecast for about 7\", 6\" of it Monday. Brighton and Solitude follow. The NWS is calling for more at Brighton: 11 to 22 inches Sunday night through Tuesday night."
   },
   {
    "key": "the Canadian Rockies",
@@ -86,7 +73,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-18T06:39:46.418Z"
+   "issuedAt": "2026-12-18T07:37:00.239Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,40 +88,40 @@
    "issuedAt": "2026-12-18T04:35:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-18T05:29:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-17T21:21:00+00:00"
-  },
-  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-17T20:21:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-18T04:48:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-18T05:22:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-18T05:35:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-12-17T19:02:00+00:00"
   },
   {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-18T07:09:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-18T05:35:00+00:00"
+  },
+  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-18T05:44:00+00:00"
   },
   {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-17T21:21:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-18T05:29:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-18T04:48:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-18T06:39:52.346Z"
+   "issuedAt": "2026-12-18T07:37:04.070Z"
   }
  ],
  "api": {
