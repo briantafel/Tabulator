@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-18",
+ "resort": "big-sky",
+ "baseElevationM": 2077,
+ "tempSourceElevationM": 2736,
+ "lowF": 23,
+ "highF": 36,
+ "lowC_atSource": -9.3,
+ "highC_atSource": -2.3,
+ "cloudPct": 80,
+ "cloudFrom": "Mostly Cloudy then Slight Chance Light Snow",
+ "windMph": 12,
+ "windRangeMph": [
+  10,
+  14
+ ],
+ "gustMph": 37,
+ "windFromDeg": 225,
+ "windFromName": "southwest",
+ "nwsPeriod": "Friday",
+ "nwsGridElevationM": 2413,
+ "nwsText": "A slight chance of snow after 5pm. Mostly cloudy, with a high near 27. Southwest wind 10 to 14 mph, with gusts as high as 37 mph. Chance of precipitation is 20%.",
+ "tempsGeneratedAt": "2026-12-18T11:07:38.027Z",
+ "tempsModels": [
+  "ecmwf_ifs025",
+  "gem_seamless",
+  "gfs_seamless"
+ ],
+ "nwsGeneratedAt": "2026-12-17T21:15:41.298Z"
+}
