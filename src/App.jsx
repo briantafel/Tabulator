@@ -493,8 +493,12 @@ export default function Tabulator() {
                 says nothing is how the spreadsheet rotted. */}
             {feed?.skeleton && (
               <span className="stamp warn">
-                Snow-Forecast's feed is down, so this sheet is built from our own forecast. Wind is not available and the
-                wind deal-breaker is not checked{feed.skeleton.dropped?.length ? `; ${feed.skeleton.dropped.length} resort${feed.skeleton.dropped.length === 1 ? "" : "s"} left out for missing numbers` : ""}.
+                Snow-Forecast's feed is down, so this sheet is built from our own forecast.{" "}
+                {feed.skeleton.noWind
+                  ? "Wind is not available and the wind deal-breaker is not checked"
+                  : feed.skeleton.windDays < feed.skeleton.totalDays
+                    ? "Wind is model wind (NBM 10 m, not a gust, not yet scored) and is missing for some days, where the wind deal-breaker is not checked"
+                    : "Wind is model wind (NBM 10 m, not a gust, not yet scored), so the wind deal-breaker can miss gusty days"}{feed.skeleton.dropped?.length ? `; ${feed.skeleton.dropped.length} resort${feed.skeleton.dropped.length === 1 ? "" : "s"} left out for missing numbers` : ""}.
               </span>
             )}
             {feed?.stale && (

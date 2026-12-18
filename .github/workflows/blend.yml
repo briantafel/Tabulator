@@ -125,6 +125,26 @@ jobs:
           python3 scripts/blend/nbm_snowline.py out --resorts "$ids" || { echo "::warning title=blend: NBM snow level not read::the sheet uses the 2 C rule for the Cascades, Coast and Tahoe this run"; exit 1; }
           echo "NBM snow-level step: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # NBM's 10 m wind at every app resort, for the sheet's skeleton wind and the 45 mph veto when Snow-Forecast's scrape is down
+      # (flags.json forecast.modelWind, 2026-12-18). Same archive route as the step above; non-fatal and loud: no file means no model wind
+      # (absent, never zero), with a ::warning from build.js.
+      - name: NBM wind for the sheet (model wind)
+        id: nbmwind
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          on=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('forecast.modelWind', 'off'))")
+          if [ "$on" != "on" ]; then echo "forecast.modelWind is $on: not read"; exit 0; fi
+          ids=$(python3 -c "import json; print(','.join(r['id'] for r in json.load(open('src/data/resorts.json'))['resorts'] if not r.get('archiveOnly')))")
+          start=$(date +%s)
+          python3 scripts/blend/nbm_wind.py out --resorts "$ids" || { echo "::warning title=blend: NBM wind not read::the sheet has no model wind this run"; exit 1; }
+          echo "NBM wind step: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
       # Fails (red) and writes nothing when under 90 % of resorts: the app
       # then keeps yesterday's file, which it ignores once it is stale.
       - name: Build our forecast

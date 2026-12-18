@@ -132,6 +132,7 @@ async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null } = {}
   await cp(`${root}public/slr.json`, `${pub}/slr.json`);
   const flags = JSON.parse(await readFile(`${root}public/flags.json`, "utf8"));
   if (flagValue === undefined) delete flags["forecast.nbmSnowLine"]; else flags["forecast.nbmSnowLine"] = flagValue;
+  delete flags["forecast.modelWind"];   // model wind has its own test (model-wind-build.test.js); keep this fixture about the snow line only
   await writeFile(`${pub}/flags.json`, JSON.stringify(flags));
   const fetchedAt = "2026-12-07T16:08:00.000Z";
   await writeFile(`${out}/manifest.json`, JSON.stringify({ fetchedAt }));

@@ -36,10 +36,10 @@ test("buildSkeleton: six days per resort, ours snow and temps, wind null (never 
   assert.equal(a.days[0].tempMax, 3);
   assert.equal(a.days[0].tempMin, -4);
   assert.deepEqual(a.elevation, { mid: 2300 });
-  for (const r of f.resorts) for (const d of r.days) assert.equal(d.windMax, null);
+  for (const r of f.resorts) for (const d of r.days) assert.equal(d.windMax, null);   // no model wind in this blend: null, not calm
   // a resort with no temps gets null temps, not zeros
   assert.equal(f.resorts[1].days[0].tempMax, null);
-  assert.deepEqual(f.skeleton, { noWind: true, dropped: [], built: 2 });
+  assert.deepEqual(f.skeleton, { noWind: true, windModel: null, windDays: 0, totalDays: 12, dropped: [], built: 2 });
   assert.equal(f.generatedAt, "2026-12-18T12:37:00Z");
 });
 
@@ -124,4 +124,23 @@ test("loadForecast: flag off + old scrape is untouched (today's behaviour)", asy
     assert.equal(f.skeleton, null);
     assert.equal(f.stale, true);
   } finally { globalThis.fetch = oldFetch; }
+});
+
+test("buildSkeleton: model wind from the blend becomes windMax, a day without it stays null (never zero), and the veto reads it", async () => {
+  const b = blend();
+  b.resorts.a.days.forEach((d, i) => { if (i !== 2) { d.windMax = 20 + i; d.windSrc = "nbm-10m"; } });
+  b.resorts.a.days[4].windMax = 80;   // km/h, over the 45 mph deal-breaker
+  const f = buildSkeleton({ blend: b, temps, now: NOW, meta: META });
+  const a = f.resorts[0].days;
+  assert.equal(a[0].windMax, 20);
+  assert.equal(a[2].windMax, null);
+  assert.equal(a[4].windMax, 80);
+  assert.equal(f.resorts[1].days[0].windMax, null);
+  assert.equal(f.skeleton.noWind, false);
+  assert.equal(f.skeleton.windModel, "nbm-10m");
+  assert.equal(f.skeleton.windDays, 5);
+  assert.equal(f.skeleton.totalDays, 12);
+  const { vetoOf } = await import("../src/lib/rank.js");
+  assert.equal(vetoOf({ wind: Math.max(...a.map((d) => d.windMax).filter((x) => x != null)) }), "wind");
+  assert.equal(vetoOf({ wind: 60 }), null);   // 60 km/h is 37 mph: no veto
 });

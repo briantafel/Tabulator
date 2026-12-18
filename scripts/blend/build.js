@@ -11,6 +11,7 @@ import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { resortDays, localDate, chooseParams } from "./lib.js";
 import { NBM_LINE, nbmLineResorts, nbmDays } from "./nbm-line.js";
+import { NBM_WIND, windDays } from "./nbm-wind.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
 
@@ -66,6 +67,13 @@ function tally(id, d) {
     if (nbmStat.fallbackDays.length < 60) nbmStat.fallbackDays.push({ resort: id, date: d.date, lead: d.lead, why: d.nbmWhy });
   } else nbmStat.outOfLead++;
 }
+/* Model wind (2026-12-18, flag forecast.modelWind, file-only): NBM's 10 m wind as the day's lift-hours maximum, written as windMax (km/h)
+   with windSrc, for the sheet's skeleton when Snow-Forecast's scrape is down (src/lib/skeleton.js). Off or anything but "on": nothing
+   here runs and the file is today's, byte for byte. On: a day with no complete NBM cycle gets NO windMax (absent, never zero). */
+const windOn = resolved["forecast.modelWind"] === true;
+const windDoc = windOn ? await readJson(`${outDir}/nbm-wind.json`, null) : null;
+const windStat = { days: 0, without: 0, cycles: new Set() };
+if (windOn && !windDoc) console.error("::warning title=blend: no model wind::nbm-wind.json was not written or not readable; the sheet has no model wind this run");
 const midHeights = nbmOn ? await readJson(`${root}src/data/sf-elevations.json`, {}) : {};
 const missed = [];
 for (const r of app) {
@@ -87,6 +95,14 @@ for (const r of app) {
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
       issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm });
     if (nbm) for (const d of days) tally(r.id, d);
+    if (windOn) {
+      const wd = windDoc?.resorts?.[r.id] ? windDays(windDoc.resorts[r.id], r.tz, Date.parse(fetchedAt)) : new Map();
+      for (const d of days) {
+        const w = wd.get(d.date);
+        if (w) { d.windMax = Math.round(w.kmh); d.windSrc = "nbm-10m"; windStat.days++; windStat.cycles.add(w.cycle); }
+        else windStat.without++;
+      }
+    }
     if (days.length) out.resorts[r.id] = { days };
     else missed.push(`${r.id} (no complete days)`);
   } catch (e) { missed.push(`${r.id} (${e.message})`); }
@@ -117,5 +133,11 @@ if (nbmOn) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `### NBM snow line (sheet)\n\n- ${head}\n- ${metaLine}\n- cycles used: ${[...nbmCycles].sort().join(", ") || "none"}; too old: ${[...nbmStale].sort().join(", ") || "none"}\n` +
       (nbmStat.fallback ? `- **FALLBACK reasons:** ${Object.entries(nbmStat.reasons).map(([k, v]) => `${v} × ${k}`).join("; ")}\n` : "")).catch(() => {});
   }
+}
+if (windOn) {
+  out.modelWind = { version: NBM_WIND.version, on: true, source: "NBM 10 m sustained wind, max over lift hours 08-16 local (not a gust, not scored)",
+    fileGeneratedAt: windDoc?.generatedAt ?? null, newestCycle: windDoc?.newestCycle ?? null, cyclesUsed: [...windStat.cycles].sort(), resortDaysWithWind: windStat.days, resortDaysWithout: windStat.without };
+  log(`model wind: ${windStat.days} resort-days with wind, ${windStat.without} without (no complete NBM cycle); cycles ${[...windStat.cycles].sort().join(", ") || "none"}`);
+  if (windStat.without) console.error(`::warning title=blend: model wind missing::${windStat.without} resort-days have no model wind (no complete NBM cycle in the archive)`);
 }
 await writeFile(`${pub}/blend-forecast.json`, JSON.stringify(out) + "\n");

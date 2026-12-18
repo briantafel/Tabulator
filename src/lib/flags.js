@@ -101,6 +101,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   forecast.skeleton (2026-12-18) when Snow-Forecast's scrape (forecast.json) is missing or over 30 h old and our blend is fresh, the
  *     sheet is built from our own files (lib/skeleton.js): resorts, dates, snow and temps from the blend and temps files. Wind and
  *     depths are absent, never invented, and the app says so. File-only. "off" (or a missing key) restores today's behaviour exactly.
+ *   forecast.modelWind (2026-12-18) NBM's 10 m wind as the day's lift-hours maximum, written into the blend file as windMax so the skeleton
+ *     (forecast.skeleton) has wind, and with it the 45 mph veto. Model wind, not a gust, not scored. File-only; built server-side
+ *     (scripts/blend/nbm_wind.py, nbm-wind.js, build.js), not read by the app except through the skeleton. Off or missing: no wind.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -127,6 +130,7 @@ export const FLAGS = Object.freeze([
   F("forecast.blendRefit", "file", null),
   F("forecast.nbmSnowLine", "file", null),
   F("forecast.skeleton", "file", null),
+  F("forecast.modelWind", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
 ]);
 
