@@ -346,7 +346,7 @@ const COND=(()=>{const rad=Math.PI/180;
   return{dT,Tc};}
  return{prep,shadow,sheltering,warming,dirClear};})();
 window.__cond=COND;
-(async function(){const cb=document.getElementById('cbtn'),pn=document.getElementById('cpn');if(!cb)return;
+(async function(){let WXD={};const cb=document.getElementById('cbtn'),pn=document.getElementById('cpn');if(!cb)return;
  const nx=IN.nx>>1,ny=IN.ny>>1,cell=IN.cell*2,H=new Float32Array(nx*ny);
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)H[j*nx+i]=IN.H[(2*j)*IN.nx+2*i];
  const P=COND.prep(H,nx,ny,cell),data=new Uint8Array(nx*ny*4),score=new Float32Array(nx*ny);
@@ -380,15 +380,21 @@ const inM=new Uint8Array(nx*ny);
   const key=sd.value+'|'+m;if(sc.key!==key){sc.lit=COND.shadow(H,nx,ny,cell,sp.az,sp.alt);sc.key=key;}
   const wk=wd+'';if(wc.key!==wk){wc.sx=COND.sheltering(H,nx,ny,cell,wd,250);wc.key=wk;}
   const W=COND.warming(P,H,sc.lit,sp.alt,sp.az,cl,Tb,2077),sf=smooth(10,25,ws);
-  for(let k=0;k<nx*ny;k++){const T=W.Tc[k]+W.dT[k];score[k]=Math.pow(Math.max(.05,angleF(P.sl[k])),.4)*Math.pow(Math.max(.05,sunF(T)),.35)*Math.pow(Math.max(.05,windF(wc.sx[k],P.sl[k],sf)),.25);}
+  const st=WXD.snowStartHour,Sd=(+WXD.snowCm||0)*(st==null?Math.min(1,hr/24):Math.max(0,Math.min(1,(hr-st)/(24-st)))); // today's forecast snow so far (cm): from the hour NWS says it starts, else spread over 24 h (the data has a daily total, not hours)
+  for(let k=0;k<nx*ny;k++){const T=W.Tc[k]+W.dT[k],sx=wc.sx[k];
+   // wind moves falling snow: lee (loaded) spots collect more, scoured spots less
+   const D=Sd*Math.max(0,1+1.0*sf*smooth(8,22,sx)-0.6*sf*(P.sl[k]>8?smooth(3,12,-sx):0));
+   const fresh=.45+.55*smooth(0,8,D);
+   score[k]=Math.pow(Math.max(.05,angleF(P.sl[k])),.35)*Math.pow(Math.max(.05,sunF(T)),.3)*Math.pow(Math.max(.05,windF(sx,P.sl[k],sf)),.2)*Math.pow(fresh,.15);}
+  sc.Sd=Sd;
   const frz=2077+Tb/.0065,frzTxt=Tb<=0?'Freezing level is below the base':(frz>=3402?'Freezing level above the summit':'Freezing level ≈ '+Math.round(frz*3.281).toLocaleString()+' ft');
   let info='',cap='',spread=1;
   if(layer==='best'){grad(BEST.map(r=>'rgb('+r[1].join(',')+') '+r[0]*100+'%').join(','),'Worse','','Best');
    const bins=new Float32Array(256);let cnt=0;for(let k=0;k<nx*ny;k++)if(inM[k]){bins[Math.min(255,score[k]*256|0)]++;cnt++;}
    const cdf=new Float32Array(256);let run=0,p10=0,p90=0;for(let q=0;q<256;q++){run+=bins[q];cdf[q]=run/Math.max(1,cnt);if(cdf[q]<.1)p10=q;if(cdf[q]<.9)p90=q;}
-   for(let k=0;k<nx*ny;k++){if(!inM[k]){put(k,[255,255,255],0);continue;}const pc=cdf[Math.min(255,score[k]*256|0)];put(k,bestC(pc),.74*(.6+.4*smooth(.1,.45,pc)));}
+   for(let k=0;k<nx*ny;k++){if(!inM[k]){put(k,[255,255,255],0);continue;}const pc=Math.min(1,score[k]/.85);put(k,bestC(pc),.74*(.6+.4*smooth(.1,.45,pc)));}
    spread=(p90-p10)/256;   const top=runsBest();$('cbest').textContent=top.length?'Best runs now: '+top.map(r=>r[0]).join(' · '):'';
-   info=(spread<.08?'Little difference across the mountain right now. ':'')+(sp.alt>0?'Sun '+sp.alt.toFixed(0)+'° up':'Sun is below the horizon')+' · '+frzTxt;
+   info=(Sd<=0&&+WXD.snowCm>0?(WXD.snowStartHour!=null?'No new snow during lift hours: light snow expected after '+(WXD.snowStartHour%12||12)+(WXD.snowStartHour>=12?' pm':' am')+' · ':''):'')+(Sd>0?'New snow so far today ≈ '+(Sd/2.54).toFixed(2)+' in · ':'')+(sp.alt>0?'Sun '+sp.alt.toFixed(0)+'° up':'Sun is below the horizon')+' · '+frzTxt;
    cap='One score per spot, 0 to 1, a weighted geometric mean of three things. Slope angle (40%): best 28-38°, poor when flat or over 45°. Sun (35%): snow stays best when cold; scores fall to zero as sun-warmed surface temperature nears 0°C. Wind (25%): lee (loaded) and exposed (scoured) spots lose points, more so as wind passes 10-25 mph. Colours are relative: each spot is ranked against the rest of the resort. It does not know how much snow fell, grooming, tracks or lift status. Weather inputs come from the Tabulator forecast data for today (see the note under the time slider). Estimate, not scored. Not avalanche advice: see the Gallatin National Forest Avalanche Center.';}
   else{$('cbest').textContent='';
    if(layer==='slope'){legend(SL.map(r=>[r[1],r[2]]).concat([['#e9e7e4','under 30°']]));
@@ -409,7 +415,7 @@ const inM=new Uint8Array(nx*ny);
  const show=on=>{mat.uniforms.condOn.value=on?1:0;cb.classList.toggle('on',on);pn.style.display=on?'block':'none';$('hint').style.display=on?'none':'';$('lg').style.display=on?'none':'';if(on){$('ctm').value=stm.value;stm.value=$('ctm').value;applySun();rebuild();update();}};
  cb.onclick=()=>show(mat.uniforms.condOn.value<.5);
  cb.style.display='block';window.__condUpdate=update;window.__score=()=>({score,nx,ny});
- try{const WX=await (await fetch('weather_today.json')).json();
+ try{const WX=await (await fetch('weather_today.json')).json();WXD=WX;
   const tdy=sd.value;if(WX.date!==tdy)throw new Error('weather file is for '+WX.date+', today is '+tdy);
   $('ctt').value=WX.lowF;$('cth').value=WX.highF;$('ccl').value=WX.cloudPct;$('cws').value=WX.windMph;$('cwd').value=WX.windFromDeg;
  }catch(e){console.warn('weather not connected',e);$('cwarn').style.display='block';$('cwarn').textContent="Today's weather could not be loaded ("+e.message+"). Showing placeholder weather.";}
