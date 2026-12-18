@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-18T04:35:56.772Z",
+ "generatedAt": "2026-12-18T05:19:28.014Z",
  "forecastGeneratedAt": "2026-12-17T21:07:54.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-18T04:35:52.832Z",
+ "blendGeneratedAt": "2026-12-18T05:19:24.640Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-18T04:35:56.772Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river is driving the snow. It arrives Friday, with snow levels falling through the day and heavy snow building Friday night into Saturday as winds rise. Forecasters expect heavy snow at Washington's Crystal Mountain, where the NWS calls for more, 45 to 74 inches from Friday through Monday. Mt. Bachelor's 33 inches on Saturday is the biggest day in the region, and it is under a Winter Storm Watch Sunday through Tuesday.",
-   "basis": "1ewk83f"
+   "text": "Mt. Bachelor is forecast for about 93\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Sunday. The NWS is calling for more at Crystal Mountain: 45 to 74 inches Friday through Monday. Winter Storm Watch at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "An atmospheric river brings a long run of mountain snow Friday through Sunday, with a stronger storm Sunday night into Monday. Snow levels are uncertain Saturday into Sunday. Grand Targhee leads with 44 inches for the week, with 24 on Sunday. At Whitefish, the NWS calls for more, 17 to 38 inches from Friday through Monday, under a Winter Storm Warning from Saturday to Monday.",
-   "basis": "1hb4tei"
+   "text": "Grand Targhee is forecast for about 41\", 24\" of it Sunday. Whitefish and Jackson Hole follow. The NWS is calling for more at Whitefish: 17 to 38 inches Friday through Monday."
   },
   {
    "key": "Tahoe",
@@ -36,8 +34,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls at mid-elevations Friday and Saturday, with rain mixing in Friday. Snow returns Sunday and continues into Monday. Fernie leads with 25 inches for the week, with 9 on Sunday.",
-   "basis": "1h4uahc"
+   "text": "Fernie is forecast for about 26\". Whitewater and Kimberley follow."
   },
   {
    "key": "the southern Rockies",
@@ -48,8 +45,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and snow mix Friday, with the heaviest snow at higher elevations. The weekend is mostly drier, with flurries returning Sunday. Whistler leads with 12 inches on Friday. Cypress Mountain sees mostly rain on Friday.",
-   "basis": "1krhl5h"
+   "text": "Whistler is forecast for about 19\", 12\" of it Friday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday and Friday night."
   },
   {
    "key": "the Wasatch",
@@ -58,16 +54,15 @@
    "basis": "1mshroa"
   },
   {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Sunshine Village is forecast for about 17\". Norquay and Lake Louise follow."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
    "text": "Mostly dry weather continues through the weekend, with only light snow showers in the northern mountains. An upper trough brings unsettled weather early next week, and forecasters expect light to moderate snow rather than a big storm. Telluride leads with 16 inches over Monday and Tuesday, with Monday's snow showers starting after 11am.",
    "basis": "nz09jx"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snow falls Friday and again Saturday, then returns Sunday night into Monday. Sunshine Village leads with 17 inches for the week, with 8 on Friday.",
-   "basis": "ljmpyr"
   },
   {
    "key": "the Eastern Sierra",
@@ -78,21 +73,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow comes Sunday and Sunday night as a system moves through. Big White leads with 11 inches for the week, with 4 on Friday and 4 on Sunday.",
-   "basis": "miysdv"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Friday brings scattered snow showers and snow squalls, with the squall watch running Friday night into Saturday at Blue Mountain. Saturday is quiet. A clipper brings light snow Sunday, and a warmer, more active stretch follows Sunday night through Thursday. Blue Mountain leads with 11 inches for the week, with 6 on Friday.",
-   "basis": "ikggoc"
+   "text": "Big White is forecast for about 11\". SilverStar and Sun Peaks follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-18T04:35:52.832Z"
+   "issuedAt": "2026-12-18T05:19:24.640Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -128,23 +116,19 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-17T19:55:00+00:00"
+   "issuedAt": "2026-12-18T04:48:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-18T00:10:00+00:00"
+   "issuedAt": "2026-12-18T04:35:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-12-17T19:02:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-18T00:21:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-18T04:35:56.772Z"
+   "issuedAt": "2026-12-18T05:19:28.014Z"
   }
  ],
  "api": {
