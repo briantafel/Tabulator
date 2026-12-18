@@ -82,7 +82,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     applied in App.jsx. Retiring (step 7).
  *   season.shapingUp (2026-11-17) Shaping up on trips past the forecast, from public/season.json. Still a
  *     Settings row in step 1; file-only from step 7.
- *   radar.peakResort (2026-11-19) the radar headline names the resort the "up to" amount belongs to.
+ *   radar.peakResort (2026-11-19) the radar headline names the resort the "up to" amount belongs to. From 2026-12-18 it
+ *     also puts the headline in regional-to-local order (ranges, best bet, then the state or resort and its amount);
+ *     off restores the original sentence.
  *   terrain.map (2026-11-19) Snow by terrain on the resort sheet, for resorts in public/terrain/index.json.
  *   terrain.zoom (2026-11-19) the expand button and fullscreen pan/zoom map.
  *   terrain.vectors (2026-11-20) labels drawn by the app as vectors over a labels-free picture.

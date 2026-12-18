@@ -10,6 +10,14 @@
  * from anywhere else. It zooms in step by step: the storm, the ranges it
  * crosses, the best part of one range, then the state or resort inside it.
  *
+ * 2026-12-18: with `namePeak` on (the live setting) the sentence runs strictly
+ * from regional to local and the amount moves to the end, beside the place it
+ * belongs to:
+ *
+ *   A strong storm is moving through the Cascades, the BC Interior and the
+ *   Rockies. The best bet for snow is the Cascades. Oregon is the strongest
+ *   move with up to 70" falling at Mt. Bachelor over the next 5 days.
+ *
  * Returned as segments, like verdict.js, so the view colours the computed
  * parts without parsing its own sentence. `hot` marks the five his mock draws
  * in red; the storm's strength is drawn grey there, so it stays grey here.
@@ -205,8 +213,11 @@ export function unitsOf(rows) {
  * @param opts.metric  amount in cm rather than inches
  * @param opts.weather weather.json `resorts` map — its alerts decide how
  *                     strong the storm is (see stormWord)
- * @param opts.namePeak name the resort the "up to" amount belongs to
- *                     (flags.json `peakResort`, Brian 2026-11-19)
+ * @param opts.namePeak the regional-to-local sentence: ranges, best bet, then
+ *                     the state or resort with its own "up to" amount and the
+ *                     resort it belongs to (flags.json `peakResort`, Brian
+ *                     2026-11-19; reordered 2026-12-18). Off: the original
+ *                     sentence in the header comment.
  * @returns segments [{ t, hot }] — never null
  */
 export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false } = {}) {
@@ -288,6 +299,42 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const peakAt = namePeak && !(closer.link.kind === "resort" && closer.link.id === biggest.id)
     ? [{ t: " at ", hot: false }, { t: biggest.name, hot: true, link: { kind: "resort", id: biggest.id, key: biggest.name } }]
     : [];
+
+  /* Brian, 2026-12-18: the sentence should go from regional to local, and the
+     amount belongs to the local place, not to the storm:
+       A strong storm is moving through the Cascades, the BC Interior and the
+       Rockies. The best bet for snow is the Cascades. Oregon is the strongest
+       move with up to 70" falling at Mt. Bachelor over the next 5 days.
+     The amount is the deepest resort inside the closing place (the state, or
+     the resort itself, which then is not named twice), so it can never be a
+     number from a different range than the one the sentence points at. On
+     with the same switch as the resort name (`radar.peakResort`); off keeps
+     the sentence below exactly as it was. */
+  if (namePeak) {
+    const inPlace = closer.link.kind === "state" ? bestRows.filter((r) => r.state === closer.t) : [topResort];
+    const local = inPlace.reduce((a, b) => (b.total > a.total ? b : a));
+    const localAmount = metric
+      ? `${Math.max(1, Math.round(local.total))}cm`
+      : `${Math.max(1, Math.round(cmToIn(local.total)))}"`;
+    return [
+      { t: `A ${word} storm is moving through `, hot: false },
+      ...through,
+      { t: ". The best bet for snow is ", hot: false },
+      ...place(bestName, { kind: kindOf(bestName), key: bestName }),
+      { t: ". ", hot: false },
+      { t: closer.t, hot: true, link: closer.link },
+      { t: " is the strongest move with up to ", hot: false },
+      { t: localAmount, hot: true },
+      { t: " falling", hot: false },
+      ...(closer.link.kind === "state"
+        ? [{ t: " at ", hot: false }, { t: local.name, hot: true, link: { kind: "resort", id: local.id, key: local.name } }]
+        : []),
+      ...(span === 1
+        ? [{ t: " ", hot: false }, { t: "today", hot: true }]
+        : [{ t: " over ", hot: false }, { t: over, hot: true }]),
+      { t: ".", hot: false },
+    ];
+  }
 
   return [
     { t: `A ${word} storm is moving through `, hot: false },

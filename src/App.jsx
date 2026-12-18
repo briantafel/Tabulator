@@ -168,8 +168,9 @@ export default function Tabulator() {
      revert."): no Settings row; flags.json `forecast.bands: "off"` reverts everyone.
      Only read inside our snowfall, which is its parent. */
   const bandsOn = flags["forecast.bands"];
-  /* Radar headline names the resort behind "up to N" (2026-11-19). No
-     Settings row; flags.json `radar.peakResort: "off"` reverts everyone. */
+  /* Radar headline names the resort behind "up to N" (2026-11-19) and, since 2026-12-18, runs from regional to
+     local: ranges, best bet, then the state or resort with its own amount. No Settings row;
+     flags.json `radar.peakResort: "off"` restores the original sentence for everyone. */
   const peakOn = flags["radar.peakResort"];
   /* Snow by terrain on the resort sheet (Brian, 2026-11-19: "roll this out for Alta only").
      No Settings row; flags.json `terrain.map: "off"` removes it for everyone, and with it zoom, vectors and live. */

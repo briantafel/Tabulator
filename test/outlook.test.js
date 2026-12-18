@@ -94,20 +94,48 @@ test("Tahoe names the resort even though Mt. Rose is in Nevada", () => {
   assert.match(s, /best bet for snow is \[Tahoe\], with \[Mt\. Rose\]/);
 });
 
-test("namePeak: the up-to amount names its resort when the best bet is elsewhere", () => {
-  // Kirkwood is the single deepest; the Wasatch wins on its top two.
+test("namePeak: goes from regional to local, amount last (Brian's 2026-12-18 example)", () => {
+  const s = say(outlook(feed({
+    "mt-bachelor": [0, 25, 30, 20, 10, 0], "mt-baker": [0, 20, 20, 10, 5, 0], crystal: [0, 5, 5, 0, 0, 0],
+    fernie: [0, 10, 15, 5, 0, 0], "big-sky": [0, 5, 10, 5, 0, 0],
+  }), { now: NOW, namePeak: true }));
+  assert.match(s, /^A \w+ storm is moving through \[.*the Cascades.*\]\. The best bet for snow is \[the Cascades\]\. /);
+  assert.match(s, /\[Oregon\] is the strongest move with up to \[\d+"\] falling at \[Mt\. Bachelor\] over \[the next 5 days\]\.$/);
+  assert.doesNotMatch(s, /right now|, with /);
+});
+
+test("namePeak: the amount is the deepest resort in the closing place, not elsewhere", () => {
+  // Kirkwood is the single deepest in the country; the Wasatch wins on its top two.
   // cm: Kirkwood 100, Mt. Rose 70 (Tahoe 85) vs Brighton 95, Solitude 92 (Wasatch 93.5).
   const snow = { kirkwood: [75, 3, 0, 13, 1, 8], "mt-rose": [56, 3, 0, 6, 0, 5],
     brighton: [37, 31, 5, 1, 21, 0], solitude: [33, 30, 5, 1, 23, 0] };
   const s = say(outlook(feed(snow), { now: NOW, namePeak: true }));
-  assert.match(s, /with up to \[\d+"\] falling at \[Kirkwood\] over \[the next/);
-  assert.match(s, /best bet for snow is \[the Wasatch\], with \[Brighton\]/);
+  // The Wasatch is all Utah, so the sentence closes on the resort, with the resort's own 37", not Kirkwood's 39".
+  assert.match(s, /best bet for snow is \[the Wasatch\]\. \[Brighton\] is the strongest move with up to \[37"\] falling over \[the next 6 days\]\./);
+  assert.doesNotMatch(s, /Kirkwood/);
   // Off: the old sentence, unchanged.
-  assert.doesNotMatch(say(outlook(feed(snow), { now: NOW })), / at \[/);
+  const off = say(outlook(feed(snow), { now: NOW }));
+  assert.match(off, /, with up to \[\d+"\] falling over \[the next/);
+  assert.match(off, /best bet for snow is \[the Wasatch\], with \[Brighton\] the strongest move right now\.$/);
 });
 
-test("namePeak: no repeat when the sentence already closes on that resort", () => {
+test("namePeak: a resort that closes the sentence is not named twice", () => {
   const s = say(outlook(feed({ kirkwood: [0, 20, 20, 0, 0, 0], palisades: [0, 10, 5, 0, 0, 0] }), { now: NOW, namePeak: true }));
-  assert.doesNotMatch(s, / at \[Kirkwood\]/);
-  assert.match(s, /with \[Kirkwood\] the strongest move/);
+  assert.match(s, /best bet for snow is \[Tahoe\]\. \[Kirkwood\] is the strongest move with up to \[16"\] falling over \[the next 3 days\]\.$/);
+  assert.doesNotMatch(s, / at \[/);
+});
+
+test("namePeak: a one-day storm says today, and cm comes through", () => {
+  const one = say(outlook(feed({ alta: [0, 20, 0, 0, 0, 0] }), { now: new Date("2026-11-02T12:00:00"), namePeak: true }));
+  assert.match(one, /\[Alta\] is the strongest move with up to \[8"\] falling \[today\]\.$/);
+  const cm = say(outlook(feed({ kirkwood: [0, 20, 20, 0, 0, 0] }), { now: NOW, namePeak: true, metric: true }));
+  assert.match(cm, /with up to \[40cm\] falling/);
+});
+
+test("namePeak: the ranges, state and resort are all still tappable", () => {
+  const segs = outlook(feed({ "mt-bachelor": [0, 25, 30, 0, 0, 0], "mt-baker": [0, 20, 20, 0, 0, 0] }), { now: NOW, namePeak: true });
+  const links = segs.filter((x) => x.link).map((x) => x.t);
+  assert.deepEqual(links, ["Cascades", "Cascades", "Oregon", "Mt. Bachelor"]);
+  assert.deepEqual(membersOf(segs.find((x) => x.t === "Oregon").link).sort(), ["mt-bachelor"]);
+  assert.deepEqual(membersOf(segs.find((x) => x.t === "Mt. Bachelor").link), ["mt-bachelor"]);
 });
