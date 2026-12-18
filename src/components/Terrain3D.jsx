@@ -4,7 +4,7 @@
 export default function Terrain3D({ name = "Big Sky" }) {
   return (
     <div className="t3d-pane">
-      <iframe title={`3D terrain, ${name}`} src={`${import.meta.env.BASE_URL}terrain3d/index.html`} allow="fullscreen" />
+      <iframe title={`3D terrain, ${name}`} src={`${import.meta.env.BASE_URL}terrain3d/index.html?embed=1`} allow="fullscreen" />
     </div>
   );
 }

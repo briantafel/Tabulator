@@ -414,13 +414,14 @@ export default function Tabulator() {
     else setPlace({ title: titleOf(link), key: link.key, rows });
   };
 
+  const onMtn = tab === TAB_ONMTN && flags["terrain.onMountain"];
   return (
     <div className="app">
       <div className="phone">
-        <header className={`bar${settings ? " open" : ""}`}>
+        <header className={`bar${settings ? " open" : ""}${onMtn && !settings ? " clear" : ""}`}>
           {/* Brian's settings export (Figma 2142:674): open, the header names
               the panel it heads and turns the same grey. */}
-          <span className="mark">{settings ? "Settings" : "Tabulator"}</span>
+          <span className="mark">{settings ? "Settings" : onMtn ? "Best snow" : "Tabulator"}</span>
           <button className="gear" onClick={() => setSettings((s) => !s)} aria-label={settings ? "Close settings" : "Settings"}>
             {/* Open: an X in the gear's place (Brian's "Settings menu" export,
                 2026-11-18): 16×16, centred where the gear is, black. */}
