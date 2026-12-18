@@ -81,7 +81,7 @@ jobs:
             try { lines = fs.readFileSync("work/failures.txt", "utf8").split("\n").filter((l) => l.trim().startsWith("✗")); } catch (e) {}
             const { failureSignature, newSignatures, marker } = require(`${process.env.GITHUB_WORKSPACE}/scripts/archive/issue-sig.cjs`);
             const { owner, repo } = context.repo;
-            const sigs = lines.map(failureSignature);
+            const sigs = lines.length ? lines.map(failureSignature) : ["run|other"];
             const body = `Run: ${runUrl}\n\nCollection of HRRR precipitation / HRDPS / AIGEFS failed. A cycle that is merely waiting for the source is only a warning until 8 h before the source deletes it, so this is a gap that persisted, a lost cycle, or a real error. HRRR stays on AWS, but the HRDPS Datamart keeps only about a day.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n${marker(sigs)}`;
             const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "extra-models-failure" });
             if (existing.length) {

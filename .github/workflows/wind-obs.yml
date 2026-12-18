@@ -94,7 +94,7 @@ jobs:
             try { lines = JSON.parse(fs.readFileSync("out/manifest.json", "utf8")).sources["wind-obs"].failures ?? []; } catch (e) { lines = [`eccc manifest: no manifest (${e.message})`]; }
             const { failureSignature, newSignatures, marker } = require(`${process.env.GITHUB_WORKSPACE}/scripts/archive/issue-sig.cjs`);
             const { owner, repo } = context.repo;
-            const sigs = lines.map(failureSignature);
+            const sigs = lines.length ? lines.map(failureSignature) : ["run|other"];
             const body = `Run: ${runUrl}\n\nWind observation collection failed (not a short network blip: those are warnings the next hourly run re-takes). ECCC keeps only about 28 days; the collector re-takes up to 24 h of a gap on its own once ECCC answers again.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n${marker(sigs)}`;
             const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "wind-obs-failure" });
             if (existing.length) {
