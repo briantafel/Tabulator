@@ -1,0 +1,61 @@
+{
+  "_readme": "Freshness watchdog table. One row per critical product. Edit maxAgeHours here to change a threshold (see claude/health-watchdog.md). kind 'run' = age of the last SUCCESSFUL GitHub Actions run of `workflow`. kind 'json' = age of a timestamp inside a file as served by the LIVE site (what users actually see): `url` is relative to siteBase, `timestampField` is a top-level key, or `extract: newestEntryRun` takes the newest `run` among the entries of an index file. `source` is 'public' or 'paid/benchmark' and is printed in every message.",
+  "siteBase": "https://briantafel.github.io/Tabulator/",
+  "reminderHours": 12,
+  "products": [
+    {
+      "id": "scoreboard", "name": "Scoreboard", "source": "public",
+      "kind": "run", "workflow": "verify.yml", "maxAgeHours": 36,
+      "blocks": "Scoring of every forecast against what fell; accuracy claims and weight refits.",
+      "why": "Runs daily at 09:07 UTC. 36 h tolerates one late run but not a missed day (it was dead 12-01..12-11 unnoticed)."
+    },
+    {
+      "id": "blend", "name": "Our blend forecast", "source": "public",
+      "kind": "json", "url": "blend-forecast.json", "timestampField": "generatedAt", "maxAgeHours": 6,
+      "blocks": "The forecast users see on days 1-6. Near-term freshness is an accuracy problem (settled rule).",
+      "why": "blend.yml is woken hourly and rebuilds when a model has a new run (HRRR hourly in practice). 6 h = about six missed wakes. Measured on the live site, so a broken Pages deploy also trips it."
+    },
+    {
+      "id": "archive", "name": "Archive", "source": "public",
+      "kind": "run", "workflow": "archive.yml", "maxAgeHours": 13,
+      "blocks": "Saving every forecast exactly as issued. Live-only forecasts cannot be fetched afterwards, so a miss is permanent loss.",
+      "why": "Runs twice a day (06:45 and 21:45 UTC), 15.25 h and 8.75 h apart. 13 h matches watchdog.yml's own limit."
+    },
+    {
+      "id": "snow-forecast", "name": "Snow-Forecast scrape", "source": "paid/benchmark",
+      "kind": "json", "url": "forecast.json", "timestampField": "generatedAt", "maxAgeHours": 24,
+      "blocks": "The paid benchmark rows in the archive and the benchmark column of the scoreboard. Does NOT block the public-data forecast.",
+      "why": "Scraped twice a day (06:07 and 21:07 UTC). Expected to be flaky on GitHub runners (HTTP 403), so the limit allows one missed day-half. forecast.yml can end green with a failed scrape, so the published timestamp is used, not the run result."
+    },
+    {
+      "id": "terrain", "name": "Terrain maps", "source": "public",
+      "kind": "json", "url": "terrain/index.json", "extract": "newestEntryRun", "maxAgeHours": 24,
+      "blocks": "The snow-by-terrain maps. The app hides any map whose forecast run is older than 30 h (src/components/TerrainMap.jsx), so the maps vanish from the app.",
+      "why": "Measured as the newest NBM run among the maps on the live site. Alarm at 24 h gives 6 h of warning before the app hides them."
+    },
+    {
+      "id": "regional-eps", "name": "Regional ensembles (DWD, MeteoSwiss)", "source": "public",
+      "kind": "run", "workflow": "regional-eps.yml", "maxAgeHours": 9,
+      "blocks": "European ensemble inputs. The source files are deleted after about 24 h, so gaps are permanent.",
+      "why": "Runs every 3 h. 9 h = three missed runs in a row."
+    },
+    {
+      "id": "extra-models", "name": "Extra models (HRRR, HRDPS, AIGEFS)", "source": "public",
+      "kind": "run", "workflow": "extra-models.yml", "maxAgeHours": 6,
+      "blocks": "Short-range model inputs to the near-term blend. Canada's HRDPS is kept about a day, so gaps are permanent.",
+      "why": "Runs hourly. 6 h = six missed runs."
+    },
+    {
+      "id": "wind-obs", "name": "Wind observations", "source": "public",
+      "kind": "run", "workflow": "wind-obs.yml", "maxAgeHours": 5,
+      "blocks": "Wind ground truth and the wind veto checks. Each run re-takes the last 6 h, so a gap over 6 h is permanent loss.",
+      "why": "Runs hourly. 5 h alarms one hour before data would be lost for good."
+    },
+    {
+      "id": "pages", "name": "Pages deploy", "source": "public",
+      "kind": "run", "workflow": "pages.yml", "maxAgeHours": 24,
+      "blocks": "Everything users see on the site. Every data commit to main triggers a deploy, so no deploy in a day means publishing is broken.",
+      "why": "Not scheduled; it runs on every push to main, and the hourly blend commits to main. 24 h of silence is abnormal."
+    }
+  ]
+}

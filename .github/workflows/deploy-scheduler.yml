@@ -34,8 +34,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Test the schedule first
-        run: node --test test/scheduler.test.js
+      - name: Test the schedule and the freshness watchdog first
+        run: node --test test/scheduler.test.js test/watchdog.test.js
 
       - name: Check the token is set
         env:

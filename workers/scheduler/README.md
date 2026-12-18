@@ -40,3 +40,8 @@ time from Cloudflare's cron instead. GitHub's own cron lines stay as a backup.
 ## Adding a job
 Add a row to `SCHEDULE` in `index.js`. A row with a `minute` other than 7 needs a matching cron trigger in `wrangler.toml`
 (free plan allows few triggers per account, so prefer :07); `test/scheduler.test.js` fails if a row has no trigger.
+
+## Freshness watchdog (added 2026-12-18)
+The same hourly :07 run also checks that the critical products are fresh and sends a push (ntfy) when one is not. Table of
+products and limits: `health-config.json`. Code: `watchdog.js`. Setup, thresholds and testing: `claude/health-watchdog.md`.
+It cannot stop the job starts above: it runs after them and any error in it is caught.

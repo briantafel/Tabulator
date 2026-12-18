@@ -17,3 +17,15 @@ crons = [
 
 [vars]
 REPO = "briantafel/Tabulator"
+# Freshness watchdog (workers/scheduler/watchdog.js). Own switch: "0" turns it off, the scheduler is unaffected.
+WATCHDOG_ENABLED = "1"
+# "1" = measure and log what it WOULD send, send nothing, write no state.
+WATCHDOG_DRY_RUN = "0"
+# NTFY_SERVER = "https://ntfy.sh"   # optional; default is https://ntfy.sh
+
+# The watchdog's memory (so it alerts once, not every hour). Needs a KV namespace Brian creates once; see
+# claude/health-watchdog.md. Left commented out because a made-up id would fail every deploy of the scheduler.
+# Without it the watchdog still measures and sends the daily health push, but hourly alerts are OFF (and it says so).
+# [[kv_namespaces]]
+# binding = "WATCHDOG_KV"
+# id = "PASTE-THE-ID-FROM-wrangler-kv-namespace-create"

@@ -13,6 +13,8 @@
    throw, which shows as an error in the Worker's Cron Events log, and the
    watchdog workflow (hourly, started from here too) checks the archive. */
 
+import { runWatchdogSafely, runWatchdog, sendPush } from "./watchdog.js";
+
 // workflow file → every N hours (hour of day % N === offset)
 export const SCHEDULE = [
   { file: "watchdog.yml", every: 1, offset: 0 },
@@ -93,8 +95,8 @@ async function dispatch(env, file) {
   throw new Error(`${file}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 
-export default {
-  async scheduled(event, env) {
+/* Starts the due workflows. Throws if a dispatch fails (loud), exactly as before the watchdog was added. */
+async function startDueWorkflows(event, env) {
     if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN secret is not set");
     const t = new Date(event.scheduledTime);
     const files = due(t.getUTCHours(), SCHEDULE, t.getUTCMinutes(), t.getUTCDay());
@@ -102,9 +104,33 @@ export default {
     const failed = results.filter((r) => r.status === "rejected").map((r) => r.reason.message);
     console.log(results.filter((r) => r.status === "fulfilled").map((r) => r.value).join("; "));
     if (failed.length) throw new Error("dispatch failed: " + failed.join("; "));
+}
+
+export default {
+  async scheduled(event, env) {
+    // 1. The scheduler's own job comes first and is never skipped or delayed by the watchdog.
+    let dispatchError = null;
+    try { await startDueWorkflows(event, env); } catch (e) { dispatchError = e; }
+    // 2. Freshness watchdog, once an hour at :07 (not on the :45 trigger). runWatchdogSafely never throws.
+    if (new Date(event.scheduledTime).getUTCMinutes() === DEFAULT_MINUTE) await runWatchdogSafely(env, event.scheduledTime);
+    // 3. A failed dispatch still fails the invocation, as before.
+    if (dispatchError) throw dispatchError;
   },
   // GET https://tabulator-scheduler.<you>.workers.dev/ shows what the next hours start (no token needed).
-  async fetch() {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    // GET /watchdog: a DRY RUN of the freshness watchdog. Measures everything, prints what it would send, sends nothing,
+    // writes nothing. POST /watchdog/test-push (Authorization: Bearer <the NTFY_TOPIC value>) sends one real test push.
+    if (url.pathname === "/watchdog") {
+      const r = await runWatchdogSafelyDry(env);
+      return new Response(r, { headers: { "content-type": "text/plain" } });
+    }
+    if (url.pathname === "/watchdog/test-push" && request.method === "POST") {
+      const given = request.headers.get("Authorization") || "";
+      if (!env.NTFY_TOPIC || given !== `Bearer ${env.NTFY_TOPIC}`) return new Response("forbidden\n", { status: 403 });
+      const res = await sendPush(env, { title: "[Tabulator] TEST: watchdog push works", body: "This is a test push from the Tabulator freshness watchdog. If you can read this on your phone, delivery works.", priority: "default", tags: "white_check_mark" }, fetch);
+      return new Response(res.ok ? "sent\n" : `FAILED: ${res.error}\n`, { status: res.ok ? 200 : 502 });
+    }
     const now = Date.now();
     const lines = [0, 1, 2, 3].flatMap((d) => {
       const t = new Date(now + d * 3600e3), x = t.getUTCHours(), hh = String(x).padStart(2, "0"), wd = t.getUTCDay();
@@ -113,3 +139,10 @@ export default {
     return new Response(lines.join("\n") + "\n", { headers: { "content-type": "text/plain" } });
   },
 };
+
+async function runWatchdogSafelyDry(env) {
+  try {
+    const r = await runWatchdog({ env, dry: true, forceHeartbeat: true });
+    return r.report + "\n";
+  } catch (e) { return `watchdog dry run FAILED: ${e.message}\n`; }
+}
