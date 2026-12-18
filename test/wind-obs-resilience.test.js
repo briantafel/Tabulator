@@ -10,7 +10,7 @@ const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
 const ago = (h) => iso(NOWMS - h * H);
 const RESORTS = ["revelstoke", "whistler", "lake-louise", "fernie"].map((id, i) => ({ id, region: "Canada", nws: [51 - i * 0.01, -118 - i * 0.01] }));
 let seq = 0;
-const feature = (lat, lon) => ({ id: `f${seq++}`, geometry: { coordinates: [lon, lat, 445] }, properties: { "msc_id-value": "1176749", "stn_nam-value": "REVELSTOKE", "date_tm-value": "2026-12-18T09:50:00.000Z",
+const feature = (lat, lon, n = seq++) => ({ id: `f${n}`, geometry: { coordinates: [lon, lat, 445] }, properties: { "msc_id-value": `s${n}`, "stn_nam-value": "REVELSTOKE", "date_tm-value": "2026-12-18T09:50:00.000Z",
   avg_wnd_spd_10m_pst10mts: 12, "avg_wnd_spd_10m_pst10mts-uom": "km/h", max_wnd_spd_10m_pst10mts: 31, "max_wnd_spd_10m_pst10mts-uom": "km/h" } });
 const okRes = (body) => ({ ok: true, status: 200, text: async () => JSON.stringify(body), headers: new Headers() });
 const badRes = (status) => ({ ok: false, status, text: async () => "", headers: new Headers() });
@@ -118,6 +118,35 @@ test("a window that comes back full is halved until it fits: every sub-window is
   assert.equal(result.netStats.window_splits, 1);
   assert.equal(rows.filter((x) => x.variable === "wind_speed_mean" && x.station_id.startsWith("eccc:")).length, 3);   // shared counted once + 2 distinct
   assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+});
+
+test("a server that states numberMatched is believed over the page size", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1) } };
+  let n = 0;
+  const { result, calls } = await run(() => (n++ === 0 ? okRes({ numberMatched: 40, features: [feature(51, -118), feature(51, -118)] }) : okRes({ numberMatched: 1, features: [feature(51, -118)] })), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, true); assert.equal(calls.length, 3);   // 2 of 40 returned -> halved, though far below 2000
+});
+
+test("one station seen from two resorts' boxes is written once per run", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1), whistler: ago(1) } };
+  const f = feature(51, -118, 7);
+  const { rows } = await run(() => okRes({ features: [f] }), { state, resorts: RESORTS.slice(0, 2) });
+  assert.equal(rows.filter((x) => x.variable === "wind_speed_mean" && x.station_id.startsWith("eccc:")).length, 1);
+  assert.equal(rows.filter((x) => x.kind === "mapping" && x.station_id === "eccc:s7").length, 2);   // mapping per resort is kept
+});
+
+test("api.weather.gov down: the NWS loop stops after a few stations instead of burning the timeout", async () => {
+  const { root, rawDir } = await setup();
+  await writeFile(`${root}src/data/wind-stations.json`, JSON.stringify({ nws: { x: Array.from({ length: 30 }, (_, i) => ({ id: `K${i}`, name: "n", elev: 1, km: 1 })) } }));
+  let nws = 0;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (u) => { if (String(u).includes("api.weather.gov")) { nws++; throw new TypeError("fetch failed"); } return okRes({ features: [feature(51, -118)] }); };
+  try {
+    const r = await collect({ resorts: RESORTS.slice(0, 1), sink: { write() {} }, rawDir, fetchedAt: NOW, runId: "r", log() {}, state: { version: 1, eccc: { revelstoke: ago(1) } }, root, net: NO_WAIT });
+    assert.equal(r.ok, false);
+    assert.ok(nws <= 5 * 3, `${nws} requests`);
+    assert.ok(r.failures.some((f) => /not tried/.test(f)));
+  } finally { globalThis.fetch = real; }
 });
 
 test("nothing archived for more than the catch-up reach is reported as lost for good", async () => {

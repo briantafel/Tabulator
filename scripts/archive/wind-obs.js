@@ -168,8 +168,11 @@ const getJson = (url, stats, net = {}) => fetchRetry(url, { headers: { Accept: "
 export async function swobWindow(base, t0, t1, id, stats, net) {
   const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
   const { text, json } = await getJson(`${base}&datetime=${iso(t0)}/${iso(t1)}`, stats, net);
-  if ((json.features?.length ?? 0) < SWOB_LIMIT) return [{ text, json, t0, t1 }];
-  if (t1 - t0 <= MIN_SPLIT_H * HOUR) throw new FetchError(`${SWOB} (${id})`, "truncated", `${json.features.length} features = the limit even for ${iso(t0)}/${iso(t1)}: paginate`, { attempts: 1 });
+  const got = json.features?.length ?? 0, matched = Number(json.numberMatched);
+  // OGC API Features: numberMatched is the true count when the server states it; the full-page test is the fallback.
+  const cut = Number.isFinite(matched) && json.numberMatched !== null && json.numberMatched !== undefined ? matched > got : got >= SWOB_LIMIT;
+  if (!cut) return [{ text, json, t0, t1 }];
+  if (t1 - t0 <= MIN_SPLIT_H * HOUR) throw new FetchError(`${SWOB} (${id})`, "truncated", `${got} of ${Number.isFinite(matched) ? matched : "?"} features even for ${iso(t0)}/${iso(t1)}: paginate`, { attempts: 1 });
   const mid = Math.floor((t0 + t1) / 2000) * 1000;
   return [...await swobWindow(base, t0, mid, id, stats, net), ...await swobWindow(base, mid, t1, id, stats, net)];
 }
@@ -191,7 +194,7 @@ export function eccWindows(nowMs, coveredUntil) {
 
 /** Decide what a failed resort query means. coveredUntil is the end of the last window known to be archived (null: unknown).
  *  Returns { hard, text }. Hard (fails the run): not a network problem, an unknown baseline, a gap longer than GRACE_H, or data lost for good. */
-export function judgeGap({ id, err, nowMs, coveredUntil, windowFrom, windowTo }) {
+export function judgeGap({ id, err, coveredUntil, windowFrom, windowTo }) {
   const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
   const window = `${iso(windowFrom)}/${iso(windowTo)}`;
   if (!err.transient) return { hard: true, text: `eccc ${id}: ${err.kind} (not a network blip) for ${window}: ${err.message}` };
@@ -207,7 +210,14 @@ export function judgeGap({ id, err, nowMs, coveredUntil, windowFrom, windowTo })
 /** state: { eccc: { <resortId>: ISO time up to which that resort's SWOB data is archived } } or null when unknown.
  *  Returns, besides the old fields, state (the same, advanced only over windows that were really fetched), warnings (gaps
  *  inside GRACE_H that the next run re-takes), netStats and maxFeatures (how close a query came to SWOB_LIMIT). */
-export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, state = null, net = {}, root = new URL("../..", import.meta.url).pathname }) {
+export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId, log, state = null, net = {}, deadline = Infinity, root = new URL("../..", import.meta.url).pathname }) {
+  // The same station sits in several resorts' boxes and in overlapping windows: write each observation once per run.
+  // (Across runs the overlap still repeats rows; readers dedupe on station_id + variable + valid_end + period_label, see the state doc.)
+  let sink; const written = new Set(), rawSink = sinkIn;
+  sink = { ...rawSink, write: (row) => {
+    if (row.kind === "observation") { const k = `${row.station_id}|${row.variable}|${row.valid_end}|${row.period_label}`; if (written.has(k)) return; written.add(k); }
+    rawSink.write(row);
+  } };
   const failures = [], warnings = [], stats = {}, stateOut = { version: 1, eccc: { ...(state?.eccc ?? {}) } };
   const now = Date.parse(fetchedAt), iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
   const from = iso(now - WINDOW_H * 3600e3), to = iso(now);   // NWS keeps the plain 6 h window
@@ -221,14 +231,14 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
     const { windows, lost } = eccWindows(now, prev);
     if (lost) { const t = `eccc ${r.id}: LOST for good: nothing archived ${iso(lost[0])} to ${iso(lost[1])}, older than the ${CATCHUP_MAX_H} h catch-up`; failures.push(t); log(`  ✗ wind-obs ${t}`); }
     const d = 0.45, bbox = [c[1] - d, c[0] - d, c[1] + d, c[0] + d].join(",");
-    let covered = prev, err = null, wFrom = windows[0]?.[0], failedAt = null;
-    if (tripped) err = new FetchError(`${SWOB} (${r.id})`, "network", `not tried: ${BREAKER} resort queries in a row failed, ECCC looks down`, { attempts: 0 });
+    let covered = prev, err = null, wFrom = windows[0]?.[0];
+    if (tripped || Date.now() > deadline) err = new FetchError(`${SWOB} (${r.id})`, "network", tripped ? `not tried: ${BREAKER} resort queries in a row failed, ECCC looks down` : "not tried: the run's time budget is used up", { attempts: 0 });
     else for (const [i, [t0, t1]] of windows.entries()) {
       try {
         const pieces = await swobWindow(`${SWOB}?f=json&limit=${SWOB_LIMIT}&bbox=${bbox}`, t0, t1, r.id, stats, net);
         for (const pc of pieces) maxFeatures = Math.max(maxFeatures, pc.json.features?.length ?? 0);
         if (pieces.length > 1) { stats.window_splits = (stats.window_splits ?? 0) + pieces.length - 1; log(`  wind-obs eccc ${r.id}: ${iso(t0)}/${iso(t1)} was over the ${SWOB_LIMIT}-item limit, fetched as ${pieces.length} sub-windows`); }
-        for (const [k, pc] of pieces.entries()) await saveRaw(`${rawDir}/eccc-${r.id}${i === 0 && windows.length === 1 && pieces.length === 1 ? "" : `-${iso(pc.t0).replace(/[-:]/g, "")}`}.json.gz`, pc.text);
+        for (const pc of pieces) await saveRaw(`${rawDir}/eccc-${r.id}${i === 0 && windows.length === 1 && pieces.length === 1 ? "" : `-${iso(pc.t0).replace(/[-:]/g, "")}`}.json.gz`, pc.text);
         const seen = new Set();
         const features = pieces.flatMap((pc) => pc.json.features ?? []).filter((f) => { const k = f.id ?? `${f.properties?.["msc_id-value"]}|${f.properties?.["date_tm-value"]}`; if (seen.has(k)) return false; seen.add(k); return true; });
         for (const f of features) {
@@ -249,7 +259,7 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
           }
         }
         covered = iso(t1);
-      } catch (e) { err = e instanceof FetchError ? e : new FetchError(`${SWOB} (${r.id})`, "parse", e.message, { attempts: 1 }); wFrom = t0; failedAt = t1; break; }
+      } catch (e) { err = e instanceof FetchError ? e : new FetchError(`${SWOB} (${r.id})`, "parse", e.message, { attempts: 1 }); wFrom = t0; break; }
     }
     if (!err) {
       ecOk++; consecutive = 0; stateOut.eccc[r.id] = covered;
@@ -258,7 +268,7 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
       if (covered && covered !== prev) stateOut.eccc[r.id] = covered;   // earlier chunks did land
       if (err.transient && err.attempts > 0) consecutive++;
       if (consecutive >= BREAKER && !tripped) { tripped = true; log(`  ! wind-obs: ${BREAKER} ECCC queries in a row failed; the rest are not tried this run`); }
-      const j = judgeGap({ id: r.id, err, nowMs: now, coveredUntil: covered, windowFrom: wFrom ?? now - WINDOW_H * HOUR, windowTo: now });
+      const j = judgeGap({ id: r.id, err, coveredUntil: covered, windowFrom: wFrom ?? now - WINDOW_H * HOUR, windowTo: now });
       (j.hard ? failures : warnings).push(j.text);
       log(`  ${j.hard ? "✗" : "…"} wind-obs ${j.text}`);
     }
@@ -270,8 +280,10 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
   const stations = new Map(), resortsOf = new Map();
   for (const [resort, ss] of Object.entries(list)) for (const s of ss) { stations.set(s.id, s); (resortsOf.get(s.id) ?? resortsOf.set(s.id, []).get(s.id)).push([resort, s.km]); }
   let nwsOk = 0, nwsTried = 0, nwsEmpty = 0, nwsRaw = 0, nwsPk = 0, nwsFeats = 0;
+  let nwsConsecutive = 0, nwsTripped = false;
   for (const [id, s] of stations) {
     nwsTried++;
+    if (nwsTripped || Date.now() > deadline) { failures.push(`nws ${id}: not tried (${nwsTripped ? `${BREAKER + 2} stations in a row failed, api.weather.gov looks down` : "time budget used up"})`); continue; }
     try {
       const { text, json } = await getJson(`${NWS}/stations/${id}/observations?start=${from}&end=${to}&limit=100`, stats, net);
       await saveRaw(`${rawDir}/nws-${id}.json.gz`, text);
@@ -288,8 +300,11 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
       }
       for (const [resort, dist] of resortsOf.get(id)) sink.write({ source: "wind-obs", kind: "mapping", resort_id: resort, station_id: `nws:${id}`, elevation_m: s.elev != null ? Math.round(s.elev) : null,
         fetched_at: fetchedAt, variable: "candidate_distance", value: dist, unit: "km", value_text: s.name, model: "nws", run_id: runId, parser_version: PARSER_VERSION });
-      nwsOk++;
-    } catch (e) { failures.push(`nws ${id}: ${e.message}`); log(`  ✗ wind-obs nws ${id} — ${e.message}`); }
+      nwsOk++; nwsConsecutive = 0;
+    } catch (e) {
+      failures.push(`nws ${id}: ${e.message}`); log(`  ✗ wind-obs nws ${id} — ${e.message}`);
+      if (e.transient && ++nwsConsecutive >= BREAKER + 2) nwsTripped = true;
+    }
     await sleep(150);
   }
   const ecCount = [...ecStations].filter((x) => x.startsWith("eccc:")).length;
