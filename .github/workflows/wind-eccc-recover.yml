@@ -1,0 +1,96 @@
+name: Recover ECCC wind observations (dispatch-only, bounded)
+
+# Built 2026-12-18, NOT run (claude/state-2026-12-18-eccc-resilience.md). The hourly wind-obs collector used to take a 6 h window per
+# resort and cypress / mont-sainte-anne came back with exactly 2000 items (the server cap), so part of that history may be missing.
+# This re-takes a date range for chosen resorts in small windows that are split if they are still full, drops every observation
+# already in the archive (station + variable + valid_end + period), and uploads the rest as its own run. It never touches the hourly
+# catch-up state (wind-obs-state/eccc.json) and has its own concurrency group, so it cannot delay the hourly runs.
+# ECCC keeps ~28 days of SWOB: run it before the start date ages out (see the state doc). Default is a dry run.
+on:
+  workflow_dispatch:
+    inputs:
+      resorts:
+        description: "comma separated resort ids (Canadian)"
+        type: string
+        default: "cypress,mont-sainte-anne"
+      start:
+        description: "first day (YYYY-MM-DD, UTC)"
+        type: string
+        default: "2026-11-23"
+      end:
+        description: "end day, exclusive (YYYY-MM-DD, UTC); empty = now"
+        type: string
+        default: ""
+      window_h:
+        description: "hours per request (split further if full)"
+        type: string
+        default: "2"
+      dry_run:
+        description: "fetch, de-duplicate and print what would be written; upload nothing"
+        type: boolean
+        default: true
+permissions: { contents: read }
+concurrency:
+  group: wind-eccc-recover
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install duckdb==2.0.0 pytest
+      - name: Unit tests
+        run: |
+          node --test test/wind-eccc-recover.test.js test/wind-obs-resilience.test.js
+          python3 -m pytest -q scripts/archive/test_wind_dedupe.py
+      - name: Download the archive months that the range touches (to de-duplicate against)
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          START="${{ inputs.start }}"; END="${{ inputs.end }}"; [ -n "$END" ] || END=$(date -u +%F)
+          m="${START:0:7}"
+          while [ "$m" \< "${END:0:7}" ] || [ "$m" = "${END:0:7}" ]; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=wind-obs/month=$m/" "existing/month=$m/" --endpoint-url "$ENDPOINT" --only-show-errors
+            m=$(date -u -d "$m-01 +1 month" +%Y-%m)
+          done
+          echo "archive files read for de-duplication: $(find existing -name '*.parquet' | wc -l)"
+      - name: Recover
+        id: recover
+        continue-on-error: true
+        env:
+          WE_RESORTS: ${{ inputs.resorts }}
+          WE_START: ${{ inputs.start }}
+          WE_END: ${{ inputs.end }}
+          WE_WINDOW_H: ${{ inputs.window_h }}
+        run: node scripts/archive/wind-eccc-recover.js out
+      - name: De-duplicate against the archive and package
+        if: steps.recover.outcome != 'skipped'
+        run: |
+          test -f out/manifest.json || { echo "::error::no manifest"; exit 1; }
+          python3 scripts/archive/wind_dedupe.py existing out/rows/wind-obs.ndjson.gz out/dedup | tee -a "$GITHUB_STEP_SUMMARY"
+          RUN_ID=$(jq -r .runId out/manifest.json)
+          for d in out/dedup/*/; do
+            m=$(basename "$d")
+            python3 scripts/archive/to_parquet.py "$d" "up/archive" "$RUN_ID" "$m"
+          done
+          find up -name '*.parquet' -printf '%p %s bytes\n' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload (live runs only)
+        if: ${{ !inputs.dry_run && steps.recover.outcome != 'skipped' }}
+        run: |
+          # Whatever was recovered is uploaded even if some windows failed: a rerun de-duplicates against it and fills the rest.
+          [ -d up ] && aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+      - name: Fail the run if any window was not recovered
+        if: steps.recover.outcome == 'failure'
+        run: echo "::error::some windows were NOT recovered; see the run summary. SWOB keeps ~28 days, so rerun soon."; exit 1
