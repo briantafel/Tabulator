@@ -187,8 +187,9 @@ def test_checkpoint_resumes_without_refetching_and_gives_identical_rows(monkeypa
     assert again == first
     # a checkpoint for other leads is not trusted
     files["tot_prec"][13] = ["tot_prec:13:/e/01/"]
+    files["t_2m"][13] = ["t_2m:13:/e/01/"]
     R.collect_run("icon-eu-eps", cfg, rt, RESORTS, files, consts, "f", "r", partial=tmp_path)
-    assert len(calls) == n + 14
+    assert len(calls) == n + 28
 
 
 def test_deadline_stops_a_run_and_keeps_finished_variables(monkeypatch, tmp_path):
@@ -210,16 +211,101 @@ def test_deadline_stops_a_run_and_keeps_finished_variables(monkeypatch, tmp_path
     assert [p.name for p in tmp_path.glob("*.npz")] == ["tot_prec.npz"]
 
 
-def test_lost_runs_are_reported_once_and_old_profiles_are_known_lost():
+def test_lost_is_reported_by_whichever_invocation_first_sees_it_and_only_once():
     cfg = {"icon-eu-eps": dict(runs=(0, 12)), "icon-d2-eps": dict(runs=(3, 15))}
-    now = datetime(2026, 12, 19, 13, 30, tzinfo=timezone.utc)  # EU 18 12z is 25.5 h old, D2 18 15z 22.5 h
-    lost, known = R.lost_runs(cfg, set(), now)
-    assert lost == ["icon-eu-eps-2026121812: LOST — never archived, and now older than the 23 h the server keeps it"]
-    lost, known = R.lost_runs(cfg, {"icon-eu-eps-2026121812"}, now)
-    assert lost and "+profile-2026121812" in lost[0]  # after the cut-over: a lost profile fails
-    now = datetime(2026, 12, 18, 11, 0, tzinfo=timezone.utc)  # EU 17 12z, 23 h old, before the cut-over
-    lost, known = R.lost_runs(cfg, {"icon-eu-eps-2026121712"}, now)
-    assert not lost and known and "known lost" in known[0]
+    # 2026-12-20 18:00: EU 18 12z is 54 h old. The invocations in its 23-26 h window were all missed: still reported.
+    now = datetime(2026, 12, 20, 18, 0, tzinfo=timezone.utc)
+    done = {f"{m}-{d}" for m in cfg for d in ("2026121800", "2026121803", "2026121815", "2026121900", "2026121903",
+                                              "2026121912", "2026121915")}
+    done |= {k.replace("-2026", "+profile-2026") for k in done}
+    lost = R.lost_runs(cfg, done, set(), now)
+    assert lost == ["icon-eu-eps-2026121812"]
+    assert R.lost_runs(cfg, done, {"icon-eu-eps-2026121812"}, now) == []  # marker written: never again
+    # surface archived, profile not: the profile is lost
+    assert R.lost_runs(cfg, done | {"icon-eu-eps-2026121812"}, set(), now) == ["icon-eu-eps+profile-2026121812"]
+    # runs issued before LOST_TRACKING_FROM are the documented gap, not re-reported
+    assert all(k[-10:] >= "2026121800" for k in R.lost_runs(cfg, set(), set(), now))
+    # younger than 23 h: still on the server, not lost
+    assert not any(k.endswith(("2026122003", "2026122000")) for k in R.lost_runs(cfg, set(), set(), now))
+
+
+def test_failed_checkpoint_upload_warns_then_fails_if_it_repeats():
+    assert R.checkpoint_verdict("k", True, False)[0] == "warning"
+    kind, msg = R.checkpoint_verdict("k", True, True)
+    assert kind == "failure" and "NOT resumable" in msg
+    assert R.checkpoint_verdict("k", False, True)[0] == "cleared"
+    assert R.checkpoint_verdict("k", False, False)[0] is None
+
+
+def test_bucket_partial_reports_a_failed_put(monkeypatch, tmp_path):
+    import subprocess
+    monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setenv("R2_ACCOUNT_ID", "a")
+    monkeypatch.setattr(R, "bucket_cmd", lambda *a: subprocess.CompletedProcess(a, 1, "", "denied"))
+    assert R.bucket_partial("put", "k", tmp_path) is False
+    monkeypatch.setattr(R, "bucket_cmd", lambda *a: subprocess.CompletedProcess(a, 0, "", ""))
+    assert R.bucket_partial("put", "k", tmp_path) is True
+
+
+# ---------------------------------------------------------------- completeness (2026-12-18 review)
+def test_profile_missing_requires_every_level_and_lead():
+    leads = [3, 9]
+    full = {(l, lv) for l in leads for lv in (850, 500)}
+    assert R.profile_missing({"t": full, "fi": full}, leads, (850, 500)) == []
+    short = R.profile_missing({"t": full - {(9, 500)}, "fi": {(l, 850) for l in leads}}, leads, (850, 500))
+    assert len(short) == 2 and "t: 1 of 4" in short[0] and "levels [500] hPa absent" in short[1]
+    assert R.profile_missing({"HZEROCL ctrl": {(3, None)}}, leads, (None,)) == ["HZEROCL ctrl: 1 of 2 (lead, level), leads [9]"]
+    assert R.PROFILE_EXPECTED_LEVELS == {"icon-eu-eps": (850, 500, 300), "icon-d2-eps": (1000, 975, 950, 850, 700, 500)}
+    assert all(lv in R.PROFILE_LEVELS for v in R.PROFILE_EXPECTED_LEVELS.values() for lv in v)
+
+
+def test_z_bounds_are_per_level():
+    assert R.profile_bounds("z_850hpa") == (-1000, 7000)
+    assert R.profile_bounds("z_300hpa")[0] > 5000
+
+
+def _snow_run(monkeypatch, files, cfg):
+    def fake_messages(raw):
+        var, lead = raw.decode().split(":")[:2]
+        yield {"perturbationNumber": 1}, np.array([float(lead), 0.0, 0.0])
+    monkeypatch.setattr(R, "grib_messages", fake_messages)
+    monkeypatch.setattr(R, "http", lambda url, **k: url.encode())
+    consts = {"clat": CLAT, "clon": CLON, "hsurf": np.array([1620.0, 0, 0])}
+    return R.collect_run("icon-eu-eps", cfg, datetime(2026, 11, 11, 0, tzinfo=timezone.utc), RESORTS, files, consts, "f", "r")
+
+
+def test_snow_we_is_only_the_sum_of_all_its_parts(monkeypatch):
+    cfg = dict(source="dwd-icon-eps", max_km=5.0)
+    both = {v: {l: [f"{v}:{l}:/e/01/"] for l in range(0, 13)} for v in ("tot_prec", "snow_gsp", "snow_con")}
+    rows = _snow_run(monkeypatch, both, cfg)
+    snow = [r["value"] for r in rows if r["variable"] == "snow_we"]
+    assert snow == [12.0, 12.0]  # 6 + 6 per block: grid-scale + convective
+    no_con = {v: f for v, f in both.items() if v != "snow_con"}
+    assert not [r for r in _snow_run(monkeypatch, no_con, cfg) if r["variable"] == "snow_we"]  # never gsp alone
+    # MeteoSwiss: snow_we is grid-scale by definition (no SNOW_CON published)
+    ch = _snow_run(monkeypatch, no_con, dict(cfg, snow_parts=("snow_gsp",)))
+    assert [r["value"] for r in ch if r["variable"] == "snow_we"] == [6.0, 6.0]
+
+
+def test_a_component_missing_a_lead_fails_instead_of_undercounting(monkeypatch):
+    files = {v: {l: [f"{v}:{l}:/e/01/"] for l in range(0, 13)} for v in ("tot_prec", "snow_gsp", "snow_con")}
+    del files["snow_con"][4]
+    try:
+        _snow_run(monkeypatch, files, dict(source="dwd-icon-eps", max_km=5.0))
+    except RuntimeError as e:
+        assert "incomplete fields" in str(e) and "snow_con" in str(e)
+    else:
+        raise AssertionError("expected a loud failure")
+
+
+def test_only_rejects_unknown_models(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path), "--only", "icon-eu-eps,rm -rf"])
+    try:
+        R.main()
+    except SystemExit as e:
+        assert "unknown model" in str(e)
+    else:
+        raise AssertionError("expected SystemExit")
 
 
 def test_not_collected_entries_need_reason_and_date():
