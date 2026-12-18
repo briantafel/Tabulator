@@ -21,6 +21,10 @@ on:
         description: "One model only: icon-eu-eps, icon-d2-eps, icon-ch1-eps or icon-ch2-eps"
         type: string
         default: ""
+      recheck:
+        description: "With dry_run: also re-read each model's newest archived run (checks row counts; uploads nothing)"
+        type: boolean
+        default: false
       probe:
         description: "Only list DWD / MeteoSwiss folders and STAC variables (prints only, no secrets, no upload)"
         type: boolean
@@ -65,23 +69,61 @@ jobs:
         run: |
           args="work"
           [ "${{ inputs.dry_run }}" = "true" ] && args="$args --dry-run"
+          [ "${{ inputs.dry_run }}" = "true" ] && [ "${{ inputs.recheck }}" = "true" ] && args="$args --recheck"
           [ -n "${{ inputs.only }}" ] && args="$args --only ${{ inputs.only }}"
           python3 -c "import eccodes; print('ecCodes', eccodes.codes_get_api_version())"
           python3 scripts/archive/regional_eps.py $args
 
-      - name: Open an issue on failure
-        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts these via workflow_dispatch
+      # One open issue while the collection is failing. A repeat of a failure already on the issue adds no comment
+      # (no email): the issue body is edited instead (silent) with the latest run and a count. A NEW kind of failure
+      # (same text once run times and long numbers are masked) adds one comment. A green scheduled run closes the
+      # issue with one comment. Dry runs, probes and branch runs never touch it. (2026-12-18: the old step commented
+      # on every failed run, 8 emails a day for one known problem.)
+      - name: Report failure on the issue (de-duplicated)
+        if: (failure() || cancelled()) && github.ref == 'refs/heads/main' && !inputs.dry_run && !inputs.probe
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require("fs");
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nA regional ensemble run (DWD or MeteoSwiss) could not be collected. These files are deleted after ~24 h, so a run not collected in time is lost. The run summary lists which model run failed and why.`;
-            const { data: existing } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "regional-eps-failure" });
-            if (existing.length) {
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: existing[0].number, body });
+            let lines = [];
+            try { lines = fs.readFileSync("work/failures.txt", "utf8").split("\n").filter(Boolean); } catch (e) {}
+            if (!lines.length) lines = ["the job was cancelled or crashed before writing its summary (see the run log)"];
+            const mask = l => l.replace(/\d{4}-\d{2}-\d{2}[T ]\d{2}(:\d{2})?(:\d{2})?Z?/g, "<time>").replace(/\d{3,}/g, "#");
+            const sigs = [...new Set(lines.map(mask))];
+            const { owner, repo } = context.repo;
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "regional-eps-failure" });
+            const intro = "A regional ensemble run (DWD or MeteoSwiss) could not be collected. These files are deleted after ~24 h, so a run not collected in time is lost. Each run summary lists which model run failed and why. This issue gets a comment only for a new kind of failure; it closes itself on the next green run.";
+            const block = (seen, n) => `${intro}\n\nLatest failing run: ${runUrl}\nFailing runs since this opened: ${n}\n\n<!-- seen-failures\n${seen.join("\n")}\nseen-failures -->`;
+            if (!open.length) {
+              await github.rest.issues.create({ owner, repo, title: "Regional ensemble collection failed",
+                labels: ["regional-eps-failure"], body: block(sigs, 1) + "\n\nFailures:\n" + lines.map(l => "- " + l).join("\n") });
+              return;
+            }
+            const issue = open[0];
+            const body = issue.body || "";
+            const m = body.match(/<!-- seen-failures\n([\s\S]*?)\nseen-failures -->/);
+            const seen = m ? m[1].split("\n").filter(Boolean) : [];
+            const n = (parseInt((body.match(/Failing runs since this opened: (\d+)/) || [])[1] || "1", 10)) + 1;
+            const fresh = lines.filter(l => !seen.includes(mask(l)));
+            const tail = body.includes("\n\nFailures:\n") ? body.slice(body.indexOf("\n\nFailures:\n")) : "";
+            await github.rest.issues.update({ owner, repo, issue_number: issue.number, body: block([...new Set([...seen, ...sigs])], n) + tail });
+            if (fresh.length) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
+                body: `New kind of failure in ${runUrl}:\n` + fresh.map(l => "- " + l).join("\n") });
             } else {
-              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo,
-                title: "Regional ensemble collection failed", body, labels: ["regional-eps-failure"] });
+              core.info(`Same failure as already reported on #${issue.number}: issue body updated, no comment.`);
+            }
+
+      - name: Close the failure issue after a green run
+        if: success() && github.ref == 'refs/heads/main' && !inputs.dry_run && !inputs.probe
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "regional-eps-failure" });
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            for (const issue of open) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `Recovered: ${runUrl} collected without failures. Closing.` });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: "closed" });
             }

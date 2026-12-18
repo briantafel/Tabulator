@@ -79,15 +79,42 @@ def test_profile_leads_land_on_synoptic_hours():
     assert R.profile_leads(3, 27) == [3, 9, 15, 21, 27]  # ICON-D2 03z/15z
 
 
-def test_dwd_profile_files_parse_lead_and_level_and_ignore_model_levels(monkeypatch):
-    html = ('<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_003_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_003_300_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_004_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111015_003_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_model-level_2026111103_003_60_t.grib2.bz2">x</a>')
-    monkeypatch.setattr(R, "http", lambda url, **k: html.encode())
-    got = R.dwd_profile_files("icon-d2-eps", 3, "t", "2026111103", {3, 9})
-    assert list(got) == [(3, 850)]  # 300 hPa not wanted, lead 4 not synoptic, old run, model level skipped
+def test_dwd_profile_files_read_isobaric_levels_in_pa(monkeypatch):
+    # Layout from probe run 50293299333 (2026-12-18): p/T/lvt1/100/lv1/<Pa>/r/<run>/e/<member>/s/PT<lll>H00M.grib2
+    run = "2026-11-11T03:00"
+    tree = {
+        "T/lvt1/100/lv1/": ["100000/", "97500/", "85000/", "30000/"],
+        f"T/lvt1/100/lv1/85000/r/{run}/e/": ["01/", "02/"],
+        f"T/lvt1/100/lv1/97500/r/{run}/e/": ["01/", "02/"],
+        f"T/lvt1/100/lv1/100000/r/{run}/e/": ["01/"],  # one member only: not complete, skipped
+    }
+    seen = []
+
+    def fake_ls(url):
+        seen.append(url)
+        rel = url.split("/p/")[1]
+        if rel in tree:
+            return tree[rel]
+        if rel.endswith("/s/"):
+            return ["PT003H00M.grib2", "PT004H00M.grib2", "PT009H00M.grib2"]
+        return None
+
+    monkeypatch.setattr(R, "ls", fake_ls)
+    rt = datetime(2026, 11, 11, 3, tzinfo=timezone.utc)
+    got = R.dwd_profile_files("icon-d2-eps", rt, "t", {3, 9}, 2)
+    assert sorted(got) == [(3, 850), (3, 975), (9, 850), (9, 975)]  # 300 hPa not wanted, lead 4 not synoptic
+    assert len(got[(3, 850)]) == 2 and got[(3, 850)][0].endswith("/85000/r/2026-11-11T03:00/e/01/s/PT003H00M.grib2")
+    assert not any("/lvt1/150/" in u for u in seen)  # model levels never read
+
+
+def test_dwd_profile_files_fail_loudly_if_level_folders_are_not_pa(monkeypatch):
+    monkeypatch.setattr(R, "ls", lambda url: ["850/", "500/"])
+    try:
+        R.dwd_profile_files("icon-d2-eps", datetime(2026, 11, 11, 3, tzinfo=timezone.utc), "t", {3}, 2)
+    except RuntimeError as e:
+        assert "not pressures in Pa" in str(e)
+    else:
+        raise AssertionError("expected a loud failure")
 
 
 def test_profile_rows_are_instants_with_units_converted_and_fills_dropped(monkeypatch):
@@ -119,3 +146,83 @@ def test_profile_rows_are_instants_with_units_converted_and_fills_dropped(monkey
     assert by["t_700hpa"]["valid_start"] == by["t_700hpa"]["valid_end"] == "2026-11-11T06:00:00Z"
     assert by["t_700hpa"]["period_label"] == "instant" and by["t_700hpa"]["member"] == 2
     R.check_plausible(rows)
+
+
+def test_profile_rows_accept_a_level_coded_in_pa(monkeypatch):
+    monkeypatch.setattr(R, "grib_messages", lambda raw: iter([({"perturbationNumber": 1, "level": 85000}, np.array([263.15, 0, 0]))]))
+    monkeypatch.setattr(R, "http", lambda url, **k: url.encode())
+    consts = {"clat": CLAT, "clon": CLON, "hsurf": np.array([1620.0, 0, 0])}
+    rows = R.profile_rows("icon-d2-eps", dict(source="dwd-icon-eps", max_km=5.0), datetime(2026, 11, 11, 0, tzinfo=timezone.utc),
+                          RESORTS, [(6, "/e/01/x", "t_850hpa", "C", R.DWD_PROFILE["t"][3], 850)], consts, "f", "r")
+    assert [r["value"] for r in rows] == [-10.0]
+
+
+# ---------------------------------------------------------------- time limit and carry-over (2026-12-18)
+def _surface_fakes(monkeypatch, calls):
+    def fake_messages(raw):
+        var, lead = raw.decode().split(":")[:2]
+        yield {"perturbationNumber": 1}, np.array([float(lead), 0.0, 0.0])
+
+    def fake_http(url, **k):
+        calls.append(url)
+        return url.encode()
+
+    monkeypatch.setattr(R, "grib_messages", fake_messages)
+    monkeypatch.setattr(R, "http", fake_http)
+
+
+def test_checkpoint_resumes_without_refetching_and_gives_identical_rows(monkeypatch, tmp_path):
+    calls = []
+    _surface_fakes(monkeypatch, calls)
+    consts = {"clat": CLAT, "clon": CLON, "hsurf": np.array([1620.0, 0, 0])}
+    rt = datetime(2026, 11, 11, 0, tzinfo=timezone.utc)
+    files = {"tot_prec": {l: [f"tot_prec:{l}:/e/01/"] for l in range(0, 13)},
+             "t_2m": {l: [f"t_2m:{l}:/e/01/"] for l in range(0, 13)}}
+    cfg = dict(source="dwd-icon-eps", max_km=5.0)
+    first = R.collect_run("icon-eu-eps", cfg, rt, RESORTS, files, consts, "f", "r", partial=tmp_path)
+    assert sorted(p.name for p in tmp_path.glob("*.npz")) == ["t_2m.npz", "tot_prec.npz"]
+    n = len(calls)
+    again = R.collect_run("icon-eu-eps", cfg, rt, RESORTS, files, consts, "f", "r", partial=tmp_path)
+    assert len(calls) == n  # nothing re-read
+    assert again == first
+    # a checkpoint for other leads is not trusted
+    files["tot_prec"][13] = ["tot_prec:13:/e/01/"]
+    R.collect_run("icon-eu-eps", cfg, rt, RESORTS, files, consts, "f", "r", partial=tmp_path)
+    assert len(calls) == n + 14
+
+
+def test_deadline_stops_a_run_and_keeps_finished_variables(monkeypatch, tmp_path):
+    calls = []
+    _surface_fakes(monkeypatch, calls)
+    consts = {"clat": CLAT, "clon": CLON, "hsurf": np.array([1620.0, 0, 0])}
+    rt = datetime(2026, 11, 11, 0, tzinfo=timezone.utc)
+    files = {"tot_prec": {l: [f"tot_prec:{l}:/e/01/"] for l in range(0, 13)},
+             "t_2m": {l: [f"t_2m:{l}:/e/01/"] for l in range(0, 13)}}
+    clock = iter([0.0, 100.0])  # first variable before the deadline, second after
+    monkeypatch.setattr(R.time, "time", lambda: next(clock, 100.0))
+    try:
+        R.collect_run("icon-eu-eps", dict(source="dwd-icon-eps", max_km=5.0), rt, RESORTS, files, consts, "f", "r",
+                      partial=tmp_path, deadline=50.0)
+    except R.OutOfTime:
+        pass
+    else:
+        raise AssertionError("expected OutOfTime")
+    assert [p.name for p in tmp_path.glob("*.npz")] == ["tot_prec.npz"]
+
+
+def test_lost_runs_are_reported_once_and_old_profiles_are_known_lost():
+    cfg = {"icon-eu-eps": dict(runs=(0, 12)), "icon-d2-eps": dict(runs=(3, 15))}
+    now = datetime(2026, 12, 19, 13, 30, tzinfo=timezone.utc)  # EU 18 12z is 25.5 h old, D2 18 15z 22.5 h
+    lost, known = R.lost_runs(cfg, set(), now)
+    assert lost == ["icon-eu-eps-2026121812: LOST — never archived, and now older than the 23 h the server keeps it"]
+    lost, known = R.lost_runs(cfg, {"icon-eu-eps-2026121812"}, now)
+    assert lost and "+profile-2026121812" in lost[0]  # after the cut-over: a lost profile fails
+    now = datetime(2026, 12, 18, 11, 0, tzinfo=timezone.utc)  # EU 17 12z, 23 h old, before the cut-over
+    lost, known = R.lost_runs(cfg, {"icon-eu-eps-2026121712"}, now)
+    assert not lost and known and "known lost" in known[0]
+
+
+def test_not_collected_entries_need_reason_and_date():
+    for k, (why, since) in R.NOT_COLLECTED.items():
+        assert why and len(since) == 10
+    assert set(R.PROFILE_VARS) == {m for m, c in R.MODELS.items() if c["kind"] == "dwd"}

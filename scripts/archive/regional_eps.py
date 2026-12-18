@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Regional European ensembles, straight from the weather services (free).
 
-    python3 scripts/archive/regional_eps.py <workDir> [--dry-run] [--only MODEL]
+    python3 scripts/archive/regional_eps.py <workDir> [--dry-run [--recheck]] [--only MODEL]
+
+--recheck (dry runs only): also re-read each model's newest already-archived run, ignoring its done markers, to
+check a code change against a known row count. Nothing is uploaded.
 
 Added 2026-11-11 (claude/lean-data-plan.md). Both services keep files for
 only ~24 hours, so a model run we don't collect is lost for good. Each
@@ -42,7 +45,24 @@ after ~24 h. Rows are INSTANTS (valid_start == valid_end, period_label
 
 FAIL LOUDLY: a target run that is on the server but cannot be collected makes
 the exit code non-zero. Missing variables are logged; missing precipitation
-fails the run.
+fails the run. A profile variable the model is expected to have (PROFILE_VARS)
+that is not on the server fails the run. A run that was never archived and has
+aged out of the server's window is reported LOST once (age 23–26 h, one
+invocation), as a failure.
+
+Time (2026-12-18): one slow-DWD invocation took 15 min per ICON-EU variable and
+the 60-minute job timeout cancelled it mid-run, losing everything it had read.
+Now every fetch loop stops at HARD_STOP_S (before the job timeout), and each
+surface variable, once read, is checkpointed (regional/partial/<run key>/ in the
+bucket), so the next invocation resumes where this one stopped instead of
+starting over. A carried-over run is listed as waiting, and fails loudly as LOST
+if it is still unarchived when it leaves the server's window.
+
+DWD pressure levels (fixed 2026-12-18, probe run 50293299333): they live at
+<model>/p/<VAR>/lvt1/100/lv1/<Pa>/r/<run>/e/<member>/s/PT<lll>H00M.grib2
+(level type 100 = isobaric, level folder in Pa; lvt1/150/ = model levels). From
+2026-12-04 to 2026-12-18 the pass read "100" and "150" as hPa and collected no
+profiles; those runs are gone from the server (see PROFILE_KNOWN_LOST_BEFORE).
 """
 from __future__ import annotations
 
@@ -71,7 +91,7 @@ PROFILE_PARSER_VERSION = "regional-eps-profile-1"
 G0 = 9.80665
 # Levels that bracket resort tiers (~500–4000 m) plus 500 hPa for the dendritic
 # layer. Only the ones each server actually publishes are fetched.
-PROFILE_LEVELS = (1000, 950, 925, 900, 850, 800, 750, 700, 650, 600, 500)
+PROFILE_LEVELS = (1000, 975, 950, 925, 900, 850, 800, 750, 700, 650, 600, 500)
 # our profile var → (DWD dir, row prefix, unit, transform)
 DWD_PROFILE = {
     "t": ("t", "t", "C", lambda a: a - 273.15),
@@ -79,19 +99,51 @@ DWD_PROFILE = {
     "qv": ("qv", "q", "g/kg", lambda a: a * 1000.0),
     "fi": ("fi", "z", "m", lambda a: a / G0),
 }
+# Pressure-level variables each DWD model publishes (probe 2026-12-18). A missing one fails the run.
+# ICON-D2-EPS: T, RELHUM, FI at 1000/975/950/850/700/500 hPa. ICON-EU-EPS: T, FI at 850/500 (and 300) hPa.
+PROFILE_VARS = {"icon-eu-eps": ("t", "fi"), "icon-d2-eps": ("t", "relhum", "fi")}
+# Deliberately NOT collected, each with a reason and the date it was decided. Printed in every run summary.
+NOT_COLLECTED = {
+    "icon-eu-eps humidity on pressure levels": (
+        "DWD publishes no RELHUM for ICON-EU-EPS (p/RELHUM/ 404) and QV only on model levels 72-74 (probe run 50293299333)",
+        "2026-12-18"),
+    "icon-eu-eps / icon-d2-eps pressure-level wind (U, V)": (
+        "published at the same levels but never archived by this pass; ridge wind comes from upper-air.yml (HRRR, GEFS, IFS)",
+        "2026-12-18"),
+}
+for _k, _v in NOT_COLLECTED.items():
+    if not (isinstance(_v, tuple) and len(_v) == 2 and _v[0] and re.fullmatch(r"\d{4}-\d{2}-\d{2}", _v[1] or "")):
+        raise SystemExit(f"NOT_COLLECTED entry '{_k}' needs a reason and a YYYY-MM-DD date")
+# Profile runs issued before this were not collected (pressure-level path misread, 2026-12-04 to 2026-12-18; the
+# failures were reported on every run). If one of them is no longer on the server it is listed as known lost, not
+# failed again. Any later run that cannot be collected fails.
+PROFILE_KNOWN_LOST_BEFORE = datetime(2026, 12, 18, 12, tzinfo=timezone.utc)
+
 # MeteoSwiss single-level heights; fills (≤ −900 or ≥ 9000) are dropped.
 CH_PROFILE = {"HZEROCL": ("freezing_level", "m"), "SNOWLMT": ("snow_limit", "m")}
 CH_NAMES = {n for n, _ in CH_PROFILE.values()}
 # MeteoSwiss writes 9999 where there is no 0 °C level / no snow limit (first live
 # run 2026-11-11: up to half of SNOWLMT values); the plausibility gate caught it.
-TIME_LIMIT_S = 50 * 60
+TIME_LIMIT_S = 50 * 60   # no new model run is started after this
+HARD_STOP_S = 52 * 60    # a run in progress stops here (job timeout is 60 min, incl. ~2 min setup); work so far is kept
+WINDOW_H = 23            # runs younger than this are looked for on the server
+LOST_WINDOW_H = 26       # an unarchived run aged WINDOW_H..LOST_WINDOW_H is reported LOST (one invocation every 3 h)
+
+
+class OutOfTime(Exception):
+    """A run in progress reached HARD_STOP_S; it is carried over to the next invocation."""
+
+
+def check_deadline(deadline: float | None) -> None:
+    if deadline is not None and time.time() > deadline:
+        raise OutOfTime("stopped at the time limit")
 BLOCK_H = 6
 
 # DWD reorganised its open data after 2026-12-03 (the old /weather/nwp/<model>/grib/<HH>/<var>/ tree is gone, 404).
 # New layout, one uncompressed file per member per lead:
 #   <DWD>/<model>/p/<VARIABLE>/r/<YYYY-MM-DDTHH:00>/e/<member>/s/PT<lll>H00M.grib2
-# Pressure levels: <DWD>/<model>/p/<VAR>/lvt1/<hPa>/r/<run>/e/<member>/s/… (not yet confirmed by a live run;
-# the first dry run logs what is found). Constants: <DWD>/<model>/p/CLAT/r/<run>/e/…/…grib2
+# Pressure levels: <DWD>/<model>/p/<VAR>/lvt1/100/lv1/<Pa>/r/<run>/e/<member>/s/… (confirmed by probe run 50293299333,
+# 2026-12-18; lvt1/150/lv1/<n>/ are model levels). Constants: <DWD>/<model>/p/CLAT/r/<run>/e/…/…grib2
 DWD = "https://opendata.dwd.de/weather/nwp/v1/m"
 STAC = "https://data.geo.admin.ch/api/stac/v1/search"
 
@@ -293,8 +345,13 @@ def first_grib(url: str, run_dir: str, depth: int = 6) -> str | None:
     return first_grib(url + (run_dir if run_dir in dirs else dirs[-1]), run_dir, depth - 1)
 
 
+_CONSTS: dict[str, dict] = {}
+
+
 def dwd_constants(model: str, rt: datetime) -> dict[str, np.ndarray]:
-    """Grid cell centres and surface height (time-invariant files)."""
+    """Grid cell centres and surface height (time-invariant files; read once per invocation)."""
+    if model in _CONSTS:
+        return _CONSTS[model]
     out = {}
     for var in ("clat", "clon", "hsurf"):
         url = first_grib(f"{DWD}/{model}/p/{var.upper()}/r/", f"{rt:%Y-%m-%dT%H:00}/")
@@ -307,6 +364,8 @@ def dwd_constants(model: str, rt: datetime) -> dict[str, np.ndarray]:
             out[var] = vals
             break
         log(f"    constants: {var} from {url.split('/p/')[1]} ({len(out.get(var, []))} cells)")
+    if {"clat", "clon", "hsurf"} <= set(out):
+        _CONSTS[model] = out
     return out
 
 
@@ -361,9 +420,68 @@ def ch_constants(collection: str) -> dict[str, np.ndarray]:
     return out
 
 
+# ---------------------------------------------------------------- checkpoints (2026-12-18)
+def save_partial(path: Path, ids: list[str], leads: dict, s: dict) -> None:
+    """One variable's values at the resort cells, s[member][lead] = array over ids, as a dense .npz."""
+    members = sorted(s)
+    lead_list = sorted(leads)
+    data = np.full((len(members), len(lead_list), len(ids)), np.nan)
+    present = np.zeros((len(members), len(lead_list)), bool)
+    for i, m in enumerate(members):
+        for j, l in enumerate(lead_list):
+            if l in s[m]:
+                data[i, j] = s[m][l]
+                present[i, j] = True
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, ids=np.array(ids), members=np.array(members), leads=np.array(lead_list),
+                        data=data, present=present)
+
+
+def load_partial(path: Path, ids: list[str], leads: dict) -> dict | None:
+    """The saved series if it was read for the same resort cells and the same complete leads; else None (re-read)."""
+    if not path.exists():
+        return None
+    try:
+        z = np.load(path)
+        if list(z["ids"]) != ids or sorted(int(l) for l in z["leads"]) != sorted(leads):
+            log(f"    checkpoint {path.name}: resorts or leads differ from this run, re-reading")
+            return None
+        n_files = min(len(u) for u in leads.values())
+        if len(z["members"]) < n_files:
+            log(f"    checkpoint {path.name}: {len(z['members'])} members, the server has {n_files}, re-reading")
+            return None
+        s: dict[int, dict[int, np.ndarray]] = {}
+        for i, m in enumerate(z["members"]):
+            for j, l in enumerate(z["leads"]):
+                if z["present"][i, j]:
+                    s.setdefault(int(m), {})[int(l)] = z["data"][i, j]
+        return s
+    except Exception as e:  # a damaged checkpoint is re-read, never trusted
+        log(f"    checkpoint {path.name} unreadable ({e}), re-reading")
+        return None
+
+
+def bucket_partial(action: str, key: str, local: Path) -> None:
+    """get / put / drop the checkpoints of one run in the bucket. Best effort: a failure costs only time."""
+    if not os.environ.get("R2_BUCKET"):
+        return
+    remote = f"s3://{os.environ['R2_BUCKET']}/regional/partial/{key}/"
+    if action == "get":
+        r = bucket_cmd("cp", remote, str(local), "--recursive")
+    elif action == "put":
+        r = bucket_cmd("cp", str(local), remote, "--recursive")
+    else:
+        r = bucket_cmd("rm", remote, "--recursive")
+    if r.returncode:
+        log(f"    note: checkpoint {action} for {key} failed (exit {r.returncode}): {r.stderr.strip()[-200:]}")
+
+
 # ---------------------------------------------------------------- one model run
 def collect_run(model: str, cfg: dict, run_time: datetime, resorts: list[dict], files_by_var: dict, consts: dict,
-                fetched_at: str, run_id: str) -> list[dict]:
+                fetched_at: str, run_id: str, partial: Path | None = None, deadline: float | None = None,
+                on_var=None) -> list[dict]:
+    """partial: folder of per-variable checkpoints for this run (read if present, written after each variable).
+    deadline: raise OutOfTime once passed (checked between file chunks). on_var(): called after a checkpoint is written."""
     if "clat" not in consts or "clon" not in consts:
         raise RuntimeError("grid coordinates not found")
     cells = nearest_cells(consts["clat"], consts["clon"], resorts, cfg["max_km"])
@@ -385,11 +503,18 @@ def collect_run(model: str, cfg: dict, run_time: datetime, resorts: list[dict], 
 
     mismatch = 0
     for var, leads in files_by_var.items():
+        ck = partial / f"{var}.npz" if partial is not None else None
+        saved = load_partial(ck, ids, leads) if ck is not None else None
+        if saved is not None:
+            series[var] = saved
+            log(f"    {var}: {len(leads)} leads, {len(saved)} members from the checkpoint of an earlier invocation")
+            continue
         s = series.setdefault(var, {})
         jobs = [(lead, url) for lead, sources in sorted(leads.items()) for url in sources]
         # chunked: the network runs ahead of the (serial) GRIB decode, so an unbounded pool.map would hold every file in memory
         with ThreadPoolExecutor(max_workers=16) as pool:
             for i in range(0, len(jobs), 256):
+                check_deadline(deadline)
                 for lead, url, raw in pool.map(lambda j: (j[0], j[1], fetch(j[1])), jobs[i:i + 256]):
                     for keys, vals in grib_messages(raw):
                         member = member_of(url, keys)
@@ -398,6 +523,10 @@ def collect_run(model: str, cfg: dict, run_time: datetime, resorts: list[dict], 
                             mismatch += 1
                         s.setdefault(member, {})[lead] = np.asarray(vals)[idx]
         log(f"    {var}: {len(leads)} leads, {len(s)} members ({time.time() - T0:.0f} s)")
+        if ck is not None:
+            save_partial(ck, ids, leads, s)
+            if on_var:
+                on_var()
     if mismatch:
         log(f"    note: {mismatch} messages whose GRIB perturbationNumber differs from the member folder (folder used)")
 
@@ -473,25 +602,30 @@ def profile_leads(run_hour: int, max_lead: int) -> list[int]:
 
 
 def dwd_profile_files(model: str, rt: datetime, dvar: str, leads: set[int], members: int) -> dict[tuple[int, int], list[str]]:
-    """(lead, hPa) → [URL per member] for pressure-level files of one variable and run."""
-    base = f"{DWD}/{model}/p/{dvar.upper()}/lvt1/"
+    """(lead, hPa) → [URL per member] for pressure-level files of one variable and run.
+
+    Layout (probe 2026-12-18): <model>/p/<VAR>/lvt1/100/lv1/<level in Pa>/r/<run>/e/<member>/s/PT<lll>H00M.grib2.
+    lvt1/100 is GRIB level type 100 (isobaric); lvt1/150 (model levels) is not read."""
+    base = f"{DWD}/{model}/p/{dvar.upper()}/lvt1/100/lv1/"
     out: dict[tuple[int, int], list[str]] = {}
     names = ls(base)
     if names is None:
         return out
-    levels = [n for n in names if re.fullmatch(r"\d+/", n)]
-    wanted = [n for n in levels if int(n[:-1]) in PROFILE_LEVELS]
-    log(f"    {dvar} {base.split('/p/')[1]}: folders {names[:14]}; wanted levels present: {[n[:-1] for n in wanted]}")
-    for name in wanted:
-        run_base = f"{base}{name}r/{rt:%Y-%m-%dT%H:00}/e/"
+    pa = [int(n[:-1]) for n in names if re.fullmatch(r"\d+/", n)]
+    if any(p % 100 or not 10000 <= p <= 110000 for p in pa):
+        raise RuntimeError(f"{base}: level folders {names[:14]} are not pressures in Pa — the layout changed again")
+    wanted = sorted((p for p in pa if p // 100 in PROFILE_LEVELS), reverse=True)
+    log(f"    {dvar} {base.split('/p/')[1]}: levels {sorted(p // 100 for p in pa)} hPa; wanted present: {[p // 100 for p in wanted]}")
+    for p in wanted:
+        run_base = f"{base}{p}/r/{rt:%Y-%m-%dT%H:00}/e/"
         files, seen = dwd_member_files(run_base, members)
         if not files:
             first = (ls(run_base) or [])[:3]
             sample = (ls(f"{run_base}{first[0]}s/") or [])[:3] if first else []
-            log(f"      {name[:-1]} hPa: no complete lead (members seen {seen}; e/ → {first}; s/ → {sample})")
+            log(f"      {p // 100} hPa: no complete lead (members seen {seen}; e/ → {first}; s/ → {sample})")
         for lead, urls in files.items():
             if lead in leads:
-                out[(lead, int(name[:-1]))] = urls
+                out[(lead, p // 100)] = urls
     return out
 
 
@@ -515,7 +649,7 @@ def ch_variables(collection: str, ref: datetime) -> list[str]:
 
 
 def profile_rows(model: str, cfg: dict, run_time: datetime, resorts: list[dict], fields: list[tuple],
-                 consts: dict, fetched_at: str, run_id: str) -> list[dict]:
+                 consts: dict, fetched_at: str, run_id: str, deadline: float | None = None) -> list[dict]:
     """fields: (lead, url, variable_name, unit, transform, wanted_level or None).
     Each GRIB message is matched to the requested level (DWD files hold one
     level; a MeteoSwiss file is single-level). One instant row per member."""
@@ -536,12 +670,14 @@ def profile_rows(model: str, cfg: dict, run_time: datetime, resorts: list[dict],
     rows, mb = [], 0.0
     with ThreadPoolExecutor(max_workers=16) as pool:
         for i in range(0, len(fields), 256):
+            check_deadline(deadline)
             for (lead, url, variable, unit, tf, level), raw in pool.map(fetch, fields[i:i + 256]):
                 mb += len(raw) / 1e6
                 t = run_time + timedelta(hours=lead)
                 stamp = t.isoformat().replace("+00:00", "Z")
                 for keys, vals in grib_messages(raw):
-                    if level is not None and keys.get("level") not in (None, level):
+                    # isobaricInhPa gives the level in hPa; accept Pa too, in case a file is coded isobaricInPa
+                    if level is not None and keys.get("level") not in (None, level, level * 100):
                         continue
                     member = member_of(url, keys)
                     arr = tf(np.asarray(vals, dtype=float)[idx])
@@ -623,6 +759,36 @@ def write_and_upload(work: Path, model: str, cfg: dict, run_time: datetime, rows
         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
 
 
+def target_runs(cfg: dict, now: datetime, lo_h: float, hi_h: float) -> list[datetime]:
+    """The model's run times aged lo_h <= age < hi_h hours (windows that meet do not overlap or leave a gap)."""
+    out = []
+    for back in range(0, 3):
+        day = (now - timedelta(days=back)).date()
+        for h in cfg["runs"]:
+            rt = datetime(day.year, day.month, day.day, h, tzinfo=timezone.utc)
+            if timedelta(hours=lo_h) <= now - rt < timedelta(hours=hi_h):
+                out.append(rt)
+    return out
+
+
+def lost_runs(models: dict, done: set[str], now: datetime) -> tuple[list[str], list[str]]:
+    """(lost, known_lost): runs aged WINDOW_H..LOST_WINDOW_H with no done marker, i.e. no longer looked for on the
+    server and never archived. Reported in exactly one invocation (they run every 3 h). Profile runs from before
+    PROFILE_KNOWN_LOST_BEFORE are known lost (already reported), listed but not failed again."""
+    lost, known = [], []
+    for model, cfg in models.items():
+        for rt in target_runs(cfg, now, WINDOW_H, LOST_WINDOW_H):
+            surf, prof = f"{model}-{rt:%Y%m%d%H}", f"{model}+profile-{rt:%Y%m%d%H}"
+            if surf not in done:
+                lost.append(f"{surf}: LOST — never archived, and now older than the {WINDOW_H} h the server keeps it")
+            elif prof not in done:
+                if rt < PROFILE_KNOWN_LOST_BEFORE:
+                    known.append(f"{prof}: known lost (issued before {PROFILE_KNOWN_LOST_BEFORE:%Y-%m-%d %H}Z; DWD path misread)")
+                else:
+                    lost.append(f"{prof}: LOST — profile never archived, and now older than the {WINDOW_H} h the server keeps it")
+    return lost, known
+
+
 def main() -> int:
     args = sys.argv[1:]
     if not args:
@@ -631,7 +797,11 @@ def main() -> int:
     work = Path(args[0])
     dry = "--dry-run" in args
     only = args[args.index("--only") + 1] if "--only" in args else None
+    recheck = "--recheck" in args
+    if recheck and not dry:
+        raise SystemExit("--recheck re-reads archived runs and is only allowed with --dry-run")
     started = time.time()
+    deadline = started + HARD_STOP_S
     resorts = [r for r in json.loads((ROOT / "src/data/resorts.json").read_text())["resorts"] if r.get("latlon") or r.get("nws")]
     for r in resorts:
         r["latlon"] = r.get("latlon") or r.get("nws")
@@ -639,145 +809,170 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     fetched_at = now.isoformat().replace("+00:00", "Z")
     gh = os.environ.get("GITHUB_RUN_ID", "local")
-    failures, collected, waiting = [], [], []
+    failures, collected, waiting, known_lost = [], [], [], []
+    models = {m: c for m, c in MODELS.items() if not only or m == only}
+    lost_done = set(done)  # LOST is judged on the real markers
+    if recheck:
+        for model, cfg in models.items():
+            archived = sorted(rt for rt in target_runs(cfg, now, 1, WINDOW_H) if f"{model}-{rt:%Y%m%d%H}" in done)
+            if archived:
+                rt = archived[-1]
+                done -= {f"{model}-{rt:%Y%m%d%H}", f"{model}+profile-{rt:%Y%m%d%H}"}
+                log(f"  recheck: re-reading {model} {rt:%Y-%m-%d %H}z (dry run, ignoring its done markers)")
 
-    for model, cfg in MODELS.items():
-        if only and model != only:
+    # Every target run still on the servers, OLDEST first across all models: the run closest to deletion goes first,
+    # so a slow server never starves an older run behind newer ones.
+    cands = sorted(((rt, model) for model, cfg in models.items() for rt in target_runs(cfg, now, 1, WINDOW_H)),
+                   key=lambda x: (x[0], list(models).index(x[1])))
+    for rt, model in cands:
+        cfg = models[model]
+        key = f"{model}-{rt:%Y%m%d%H}"
+        if key in done:
             continue
-        # Every target run in the last ~24 h (the servers' window), newest first.
-        cands = []
-        for back in range(0, 2):
-            day = (now - timedelta(days=back)).date()
-            for h in cfg["runs"]:
-                rt = datetime(day.year, day.month, day.day, h, tzinfo=timezone.utc)
-                if timedelta(hours=1) < now - rt < timedelta(hours=23):
-                    cands.append(rt)
-        for rt in sorted(cands, reverse=True):
-            key = f"{model}-{rt:%Y%m%d%H}"
-            if key in done:
-                continue
-            if time.time() - started > TIME_LIMIT_S:
-                waiting.append(f"{key}: time limit, next invocation")
-                continue
-            try:
-                expected = cfg["leads"](rt.hour)
-                files_by_var, missing = {}, []
-                NOTES.clear()
-                if cfg["kind"] == "dwd":
-                    for var, (dvar, _, _) in VARS.items():
-                        if var not in cfg.get("vars", VARS):
-                            continue
-                        leads = {l: u for l, u in dwd_files(model, rt, dvar, cfg["members"]).items()}
-                        if leads:
-                            files_by_var[var] = leads
-                        else:
-                            missing.append(var)
-                    consts = dwd_constants(model, rt) if files_by_var else {}
-                else:
-                    for var, (_, cvar, _) in VARS.items():
-                        pert = ch_items(cfg["collection"], rt, cvar, True)
-                        ctrl = ch_items(cfg["collection"], rt, cvar, False)
-                        leads = {l: [u for u in (ctrl.get(l), pert.get(l)) if u] for l in set(pert) | set(ctrl)}
-                        if leads:
-                            files_by_var[var] = leads
-                        else:
-                            missing.append(var)
-                    consts = ch_constants(cfg["collection"]) if files_by_var else {}
-                if "tot_prec" not in files_by_var:
-                    if now - rt < timedelta(hours=8):
-                        waiting.append(f"{key}: not published yet")
-                    else:
-                        failures.append(f"{key}: precipitation not found on the server ({'; '.join(NOTES[:3]) or 'no complete lead for every member'})")
-                    continue
-                have = set(files_by_var["tot_prec"])
-                if not set(expected) <= have:
-                    short = sorted(set(expected) - have)
-                    if now - rt < timedelta(hours=8):
-                        waiting.append(f"{key}: still publishing ({len(short)} leads to come)")
+        if time.time() - started > TIME_LIMIT_S:
+            waiting.append(f"{key}: time limit, next invocation")
+            continue
+        try:
+            expected = cfg["leads"](rt.hour)
+            files_by_var, missing = {}, []
+            NOTES.clear()
+            if cfg["kind"] == "dwd":
+                for var, (dvar, _, _) in VARS.items():
+                    if var not in cfg.get("vars", VARS):
                         continue
-                    failures.append(f"{key}: incomplete after 8 h — missing leads {short[:10]}…")
+                    leads = {l: u for l, u in dwd_files(model, rt, dvar, cfg["members"]).items()}
+                    if leads:
+                        files_by_var[var] = leads
+                    else:
+                        missing.append(var)
+                consts = dwd_constants(model, rt) if files_by_var else {}
+            else:
+                for var, (_, cvar, _) in VARS.items():
+                    pert = ch_items(cfg["collection"], rt, cvar, True)
+                    ctrl = ch_items(cfg["collection"], rt, cvar, False)
+                    leads = {l: [u for u in (ctrl.get(l), pert.get(l)) if u] for l in set(pert) | set(ctrl)}
+                    if leads:
+                        files_by_var[var] = leads
+                    else:
+                        missing.append(var)
+                consts = ch_constants(cfg["collection"]) if files_by_var else {}
+            if "tot_prec" not in files_by_var:
+                if now - rt < timedelta(hours=8):
+                    waiting.append(f"{key}: not published yet")
+                else:
+                    failures.append(f"{key}: precipitation not found on the server ({'; '.join(NOTES[:3]) or 'no complete lead for every member'})")
+                continue
+            have = set(files_by_var["tot_prec"])
+            if not set(expected) <= have:
+                short = sorted(set(expected) - have)
+                if now - rt < timedelta(hours=8):
+                    waiting.append(f"{key}: still publishing ({len(short)} leads to come)")
                     continue
-                if missing:
-                    log(f"  · {key}: not offered: {', '.join(missing)}")
-                run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-{gh}"
-                rows = collect_run(model, cfg, rt, resorts, files_by_var, consts, fetched_at, run_id)
-                if not rows:
-                    raise RuntimeError("no rows built")
-                check_plausible(rows)
-                write_and_upload(work, model, cfg, rt, rows, run_id, dry)
-                collected.append(f"{key}: {len(rows)} rows")
-                log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
-            except Exception as e:
-                failures.append(f"{key}: {e}")
-                log(f"  ✗ {key}: {e}")
+                failures.append(f"{key}: incomplete after 8 h — missing leads {short[:10]}…")
+                continue
+            if missing:
+                log(f"  · {key}: not offered: {', '.join(missing)}")
+            run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-{gh}"
+            partial = work / "partial" / key
+            if not dry:
+                bucket_partial("get", key, partial)
+            rows = collect_run(model, cfg, rt, resorts, files_by_var, consts, fetched_at, run_id, partial=partial,
+                               deadline=deadline, on_var=None if dry else (lambda: bucket_partial("put", key, partial)))
+            if not rows:
+                raise RuntimeError("no rows built")
+            check_plausible(rows)
+            write_and_upload(work, model, cfg, rt, rows, run_id, dry)
+            if not dry:
+                bucket_partial("drop", key, partial)
+            collected.append(f"{key}: {len(rows)} rows")
+            log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
+        except OutOfTime:
+            n = len(list((work / "partial" / key).glob("*.npz")))
+            waiting.append(f"{key}: carried over at the time limit ({n} variable(s) checkpointed; resumes next invocation)")
+            log(f"  … {key}: carried over at the time limit ({n} variable(s) checkpointed)")
+        except Exception as e:
+            failures.append(f"{key}: {e}")
+            log(f"  ✗ {key}: {e}")
 
     # ---- second pass: upper-air profiles, with whatever time is left
-    for model, cfg in MODELS.items():
-        if only and model != only:
+    done_now = done | {c.split(":")[0] for c in collected}
+    for rt, model in cands:
+        cfg = models[model]
+        key = f"{model}+profile-{rt:%Y%m%d%H}"
+        if key in done or f"{model}-{rt:%Y%m%d%H}" not in done_now:
+            continue  # profiles only for runs whose surface pass is archived (so the run is complete)
+        # A profile pass takes ~3–10 min, so stop starting them 12 min before the soft limit; HARD_STOP_S ends one
+        # that runs long (nothing is lost: it is retried next invocation while the files are up).
+        if time.time() - started > TIME_LIMIT_S - 12 * 60:
+            waiting.append(f"{key}: time limit, next invocation")
             continue
-        cands = []
-        for back in range(0, 2):
-            day = (now - timedelta(days=back)).date()
-            for h in cfg["runs"]:
-                rt = datetime(day.year, day.month, day.day, h, tzinfo=timezone.utc)
-                if timedelta(hours=1) < now - rt < timedelta(hours=23):
-                    cands.append(rt)
-        for rt in sorted(cands, reverse=True):
-            key = f"{model}+profile-{rt:%Y%m%d%H}"
-            if key in done or f"{model}-{rt:%Y%m%d%H}" not in done | {c.split(":")[0] for c in collected}:
-                continue  # profiles only for runs whose surface pass is archived (so the run is complete)
-            # A profile pass takes ~4–10 min (D2 03z: 120 files, 1.7 GB, 230 s on 2026-11-11), so stop
-            # starting them 12 min before the soft limit; the 60-min job timeout must never cut one off.
-            if time.time() - started > TIME_LIMIT_S - 12 * 60:
-                waiting.append(f"{key}: time limit, next invocation")
-                continue
-            try:
-                NOTES.clear()
-                leads = profile_leads(rt.hour, cfg["profile_max_lead"])
-                fields = []
-                if cfg["kind"] == "dwd":
-                    have = []
-                    for pvar, (dvar, prefix, unit, tf) in DWD_PROFILE.items():
-                        files = dwd_profile_files(model, rt, dvar, set(leads), cfg["members"])
-                        if files:
-                            have.append(f"{dvar} {sorted({lv for _, lv in files})}")
-                        fields += [(l, u, f"{prefix}_{lv}hpa", unit, tf, lv) for (l, lv), urls in sorted(files.items()) for u in urls]
-                    log(f"  {key}: pressure levels offered: {'; '.join(have) or 'none'}")
-                    consts = dwd_constants(model, rt)
+        try:
+            NOTES.clear()
+            leads = profile_leads(rt.hour, cfg["profile_max_lead"])
+            fields, absent = [], []
+            if cfg["kind"] == "dwd":
+                have = []
+                for pvar in PROFILE_VARS[model]:
+                    dvar, prefix, unit, tf = DWD_PROFILE[pvar]
+                    files = dwd_profile_files(model, rt, dvar, set(leads), cfg["members"])
+                    if files:
+                        have.append(f"{dvar} {sorted({lv for _, lv in files})}")
+                    else:
+                        absent.append(dvar)
+                    fields += [(l, u, f"{prefix}_{lv}hpa", unit, tf, lv) for (l, lv), urls in sorted(files.items()) for u in urls]
+                log(f"  {key}: pressure levels found: {'; '.join(have) or 'none'}")
+                consts = dwd_constants(model, rt)
+            else:
+                offered = ch_variables(cfg["collection"], rt)
+                log(f"  {key}: STAC variables offered: {', '.join(offered) or 'none'}")
+                for cvar, (name, unit) in CH_PROFILE.items():
+                    if cvar not in offered:
+                        continue
+                    for pert in (False, True):
+                        for l, u in ch_items(cfg["collection"], rt, cvar, pert).items():
+                            if l in leads:
+                                fields.append((l, u, name, unit, lambda a: a, None))
+                consts = ch_constants(cfg["collection"])
+            if absent or not fields:
+                why = f"{', '.join(absent) or 'every variable'} not found on the server ({'; '.join(NOTES[:3]) or 'see the levels logged above'})"
+                if rt < PROFILE_KNOWN_LOST_BEFORE and not fields:
+                    known_lost.append(f"{key}: known lost — {why}")
                 else:
-                    offered = ch_variables(cfg["collection"], rt)
-                    log(f"  {key}: STAC variables offered: {', '.join(offered) or 'none'}")
-                    for cvar, (name, unit) in CH_PROFILE.items():
-                        if cvar not in offered:
-                            continue
-                        for pert in (False, True):
-                            for l, u in ch_items(cfg["collection"], rt, cvar, pert).items():
-                                if l in leads:
-                                    fields.append((l, u, name, unit, lambda a: a, None))
-                    consts = ch_constants(cfg["collection"])
-                if not fields:
-                    failures.append(f"{key}: no profile fields found on the server ({'; '.join(NOTES[:3]) or 'see the offered list above'})")
-                    continue
-                run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-prof-{gh}"
-                rows = profile_rows(model, cfg, rt, resorts, fields, consts, fetched_at, run_id)
-                if not rows:
-                    raise RuntimeError("no profile rows built")
-                check_plausible(rows)
-                write_and_upload(work, model, cfg, rt, rows, run_id, dry, marker_key=key)
-                collected.append(f"{key}: {len(rows)} rows")
-                log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
-            except Exception as e:
-                failures.append(f"{key}: {e}")
-                log(f"  ✗ {key}: {e}")
+                    failures.append(f"{key}: {why}")
+                continue
+            run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-prof-{gh}"
+            rows = profile_rows(model, cfg, rt, resorts, fields, consts, fetched_at, run_id, deadline=deadline)
+            if not rows:
+                raise RuntimeError("no profile rows built")
+            check_plausible(rows)
+            write_and_upload(work, model, cfg, rt, rows, run_id, dry, marker_key=key)
+            collected.append(f"{key}: {len(rows)} rows")
+            log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
+        except OutOfTime:
+            waiting.append(f"{key}: carried over at the time limit (retried next invocation)")
+            log(f"  … {key}: carried over at the time limit")
+        except Exception as e:
+            failures.append(f"{key}: {e}")
+            log(f"  ✗ {key}: {e}")
+
+    lost, known = lost_runs(models, lost_done, now)
+    failures += lost
+    known_lost += known
 
     lines = ["regional ensembles:"] + [f"  ✓ {c}" for c in collected] + [f"  … {w}" for w in waiting] + [f"  ✗ {f}" for f in failures]
     if not (collected or waiting or failures):
         lines.append("  nothing to do (every run on the server is already archived)")
+    lines += ["", "deliberately NOT collected (regional_eps.py NOT_COLLECTED):"]
+    lines += [f"  - {k}: {why} (since {since})" for k, (why, since) in NOT_COLLECTED.items()]
+    lines += [f"  - {k}" for k in known_lost]
     report = "\n".join(lines)
     log("\n" + report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(f"### Regional ensembles\n\n```\n{report}\n```\n")
+    # For the workflow's failure issue: one line per failure, so it can tell a new failure from a repeat.
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "failures.txt").write_text("".join(f"{f}\n" for f in failures))
     return 1 if failures else 0
 
 
