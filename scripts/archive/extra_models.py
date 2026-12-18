@@ -56,6 +56,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+from net_retry import Breaker, FetchError, Policy, fetch_bytes  # noqa: E402
 from regional_eps import grib_messages  # noqa: E402
 from upper_air import (bucket, exists, get_range, grid_from, http, iso, log, merge_ranges,  # noqa: E402
                        nearest, parse_noaa_idx)
@@ -75,6 +76,21 @@ MODELS = {
     "aigefs": dict(source="noaa-aigefs", cycles=(0, 12), last=240, ready_h=5, max_km=20.0, keep_days=2,
                    members=31, per_minute=80),
 }
+# A cycle that cannot be collected yet (source unreachable, or not fully published) is retried by every hourly run and
+# is NOT a failure while the source still holds it. It becomes one `loud_after_h` hours after the cycle time, i.e. 8 h
+# before the source deletes it (keep_days * 24), so there is still time to act. At that point HRDPS archives whatever
+# the Datamart has (gaps dropped, never zero) and says so.
+GRACE_BEFORE_DELETE_H = 8
+HRDPS_POLICY = Policy(timeout=30, tries=4, base=2, cap=30, max_total=150)  # one file: at most ~2.5 min, never 7 x 90 s
+HRDPS_BREAKER = 6   # files that exhausted retries in one cycle before the rest are not tried (a stalled server costs minutes)
+NET_STATS: dict = {}   # retries / recovered / gave_up counters for the run summary
+GAPS: list[str] = []   # files a salvaged HRDPS cycle did not have
+
+
+def loud_after_h(cfg) -> float:
+    return cfg["keep_days"] * 24 - GRACE_BEFORE_DELETE_H
+
+
 PLAUSIBLE = {"precip": (0, 300), "snow": (0, 400), "temp_min": (-60, 45), "temp_max": (-60, 45),
              "wind_speed_max": (0, 400)}
 
@@ -232,8 +248,31 @@ def hrdps_url(root: str, cycle: datetime, lead: int, var: str, level: str) -> st
     return (f"{base}/{cycle:%H}/{lead:03d}/{cycle:%Y%m%dT%HZ}_MSC_HRDPS_{var}_{level}_RLatLon0.0225_PT{lead:03d}H.grib2")
 
 
+def hrdps_get(url: str, breaker: Breaker, headers: dict | None = None) -> bytes:
+    return fetch_bytes(url, headers, HRDPS_POLICY, breaker, stats=NET_STATS)
+
+
+def hrdps_exists(url: str, breaker: Breaker) -> bool:
+    """True if the file is there, False on 404. Network trouble and 5xx raise FetchError (transient): an unreachable
+    Datamart is never read as 'cycle not published'."""
+    try:
+        hrdps_get(url, breaker, {"Range": "bytes=0-0"})
+        return True
+    except FetchError as e:
+        if e.kind == "404":
+            return False
+        raise
+
+
 def collect_hrdps(cfg, cycle, resorts, deadline):
-    root = next((r for r in MSC_ROOTS if exists(hrdps_url(r, cycle, cfg["last"], "APCP", "Sfc"))), None)
+    """cfg["salvage"] (set by main once the cycle is within GRACE_BEFORE_DELETE_H of deletion) archives what the Datamart
+    has instead of waiting for all of it; the files it lacks are listed in GAPS."""
+    salvage = bool(cfg.get("salvage"))
+    GAPS.clear()
+    breaker = Breaker(HRDPS_BREAKER)
+    root = next((r for r in MSC_ROOTS if hrdps_exists(hrdps_url(r, cycle, cfg["last"], "APCP", "Sfc"), breaker)), None)
+    if root is None and salvage:
+        root = next((r for r in MSC_ROOTS if hrdps_exists(hrdps_url(r, cycle, 1, "TMP", "AGL-2m"), breaker)), None)
     if root is None:
         raise FileNotFoundError("cycle not complete on the Datamart (or older than its ~1 day)")
     jobs = []
@@ -242,7 +281,17 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
             if name == "precip" and l % BLOCK_H:
                 continue
             jobs.append((l, hrdps_url(root, cycle, l, var, level), name, tf))
-    lat, lon = grid_from(http(jobs[0][1]))
+    grid = None
+    for job in jobs[:6]:   # the first file that exists gives the grid (a 404 on one is a gap, not a reason to stop)
+        try:
+            grid = grid_from(hrdps_get(job[1], breaker))
+            break
+        except FetchError as e:
+            if e.kind != "404":
+                raise
+    if grid is None:
+        raise FileNotFoundError("none of the first HRDPS files exist: no grid to read")
+    lat, lon = grid
     pts = nearest(lat, lon, resorts, cfg["max_km"])
     if not pts:
         raise RuntimeError("no resort inside the HRDPS grid")
@@ -255,9 +304,9 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
         if time.time() > deadline:
             raise TimeoutError("time limit")
         try:
-            raw = http(u)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
+            raw = hrdps_get(u, breaker)
+        except FetchError as e:
+            if e.kind == "404":
                 return l, name, None, 0
             raise
         msgs = [np.asarray(v, dtype=float)[cells] for _, v in grib_messages(raw)]
@@ -268,17 +317,24 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
 
     vals: dict[int, dict[str, np.ndarray]] = {}
     missing, nbytes, t0 = [], 0, time.time()
-    with ThreadPoolExecutor(max_workers=8) as pool:  # MSC asks for moderate load
+    pool = ThreadPoolExecutor(max_workers=8)  # MSC asks for moderate load
+    try:
         for l, name, arr, n in pool.map(fetch, jobs):
             nbytes += n
             if arr is None:
                 missing.append(f"{name}@{l}h")
             else:
                 vals.setdefault(l, {})[name] = arr
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)   # a raised error does not leave 1000 queued downloads running
     log(f"    {len(ids)} resorts on the grid ({'dated' if '{d}' in root else 'legacy'} Datamart path); "
         f"fetched {nbytes / 1e6:.0f} MB in {time.time() - t0:.0f} s")
     if missing:
-        raise RuntimeError(f"{len(missing)} files missing from a complete cycle (first: {missing[0]})")
+        if not salvage:
+            # Not archived: a partial cycle would get a done marker and never be completed. Retried every hour.
+            raise FileNotFoundError(f"{len(missing)} files missing from the cycle on the Datamart (first: {missing[0]})")
+        GAPS.extend(missing)
+        log(f"    GAP: {len(missing)} files missing, salvaging the rest: {', '.join(missing[:12])}")
     return ids, pts, {None: vals}
 
 
@@ -484,10 +540,16 @@ def main() -> int:
                 waiting.append(f"{key}: time limit (next run continues)")
                 continue
             t = time.time()
-            log(f"  {key}:")
+            age_h = (now - cycle).total_seconds() / 3600
+            # Only live hourly runs age cycles toward "loud"; an explicit --cycle / --range reports as before.
+            live = "--range" not in a and "--cycle" not in a
+            loud = live and age_h >= loud_after_h(cfg)
+            cfg_run = {**cfg, "salvage": loud}
+            log(f"  {key}: (age {age_h:.1f} h)")
+            GAPS.clear()
             try:
                 run_id = f"{cycle:%Y-%m-%dT%H%M}Z-{model}-sfc-{gh}"
-                ids, pts, members = COLLECT[model](cfg, cycle, resorts, started + TIME_LIMIT_S)
+                ids, pts, members = COLLECT[model](cfg_run, cycle, resorts, started + TIME_LIMIT_S)
                 rows = to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id)
                 d = work / run_id
                 (d / "rows").mkdir(parents=True, exist_ok=True)
@@ -505,8 +567,12 @@ def main() -> int:
                     r = bucket("cp", str(d / "done.json"), f"s3://{b}/extra-models/done/{key}.json")
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
-                ok.append(f"{key}: {len(rows)} rows in {time.time() - t:.0f} s" + (" (dry run)" if dry else ""))
+                ok.append(f"{key}: {len(rows)} rows in {time.time() - t:.0f} s" + (" (dry run)" if dry else "")
+                          + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and age_h >= cfg["ready_h"] + 1 else ""))
                 log(f"  ✓ {ok[-1]}")
+                if model == "hrdps" and GAPS:
+                    failures.append(f"{key}: archived WITH {len(GAPS)} MISSING FILES (first: {GAPS[0]}) — the Datamart never had them; "
+                                    f"those blocks are absent (not zero). Cycle was {age_h:.0f} h old, source keeps ~{cfg['keep_days'] * 24} h.")
                 if dry:
                     break
             except FileNotFoundError as e:
@@ -520,19 +586,47 @@ def main() -> int:
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                     ok.append(f"{key}: NOT ON AWS — recorded as a gap")
+                elif loud:
+                    # Salvage found nothing at all and the source is about to delete the cycle: a real, permanent gap.
+                    failures.append(f"{key}: NOT AVAILABLE on {cfg['source']} {age_h:.0f} h after the cycle ({e}); source keeps "
+                                    f"~{cfg['keep_days'] * 24} h, so this cycle is lost. Recorded as a gap so this reports once.")
+                    if not dry:
+                        m = work / f"{key}.missing.json"
+                        m.parent.mkdir(parents=True, exist_ok=True)
+                        m.write_text(json.dumps({"cycle": iso(cycle), "missing": str(e)}))
+                        r = bucket("cp", str(m), f"s3://{os.environ['R2_BUCKET']}/extra-models/done/{key}.json")
+                        if r.returncode:
+                            raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                 else:
-                    waiting.append(f"{key}: {e}")
+                    waiting.append(f"{key}: not collectable yet — {e} (age {age_h:.1f} h; retried every run; failure from {loud_after_h(cfg):.0f} h)")
+            except FetchError as e:
+                if not e.transient:
+                    failures.append(f"{key}: {e}")   # a 4xx is a bug or a permission change, not weather
+                    log(f"  ✗ {key}: {e}")
+                elif loud or not live:
+                    failures.append(f"{key}: source unreachable ({e.kind}) {age_h:.0f} h after the cycle — {e}; "
+                                    f"{cfg['source']} keeps ~{cfg['keep_days'] * 24} h, so it is lost unless it recovers soon")
+                    log(f"  ✗ {failures[-1]}")
+                else:
+                    waiting.append(f"{key}: source unreachable ({e.kind}), will retry next hour (age {age_h:.1f} h; failure from {loud_after_h(cfg):.0f} h) — {e}")
+                    log(f"  … {waiting[-1]}")
             except TimeoutError:
                 waiting.append(f"{key}: time limit (next run continues)")
             except Exception as e:
                 failures.append(f"{key}: {e}")
                 log(f"  ✗ {key}: {e}")
+    if NET_STATS:
+        ok.append("HRDPS network: " + ", ".join(f"{k}={v}" for k, v in sorted(NET_STATS.items())) + " (retries = sleeps before a retry; recovered = served after a failure; gave_up = files that used all tries)")
     report = "\n".join(["More models (HRRR precip, HRDPS, AIGEFS):"] + [f"  ✓ {o}" for o in ok]
                        + [f"  … {w}" for w in waiting] + [f"  ✗ {f}" for f in failures]
                        + ([] if ok or waiting or failures else ["  nothing new"]))
     if "--range" in a and not dry and not failures and not waiting:
         report += "\nBACKFILL COMPLETE — disable the backfill workflow"
     log("\n" + report)
+    if waiting and os.environ.get("GITHUB_ACTIONS"):
+        print("::warning title=extra-models cycles waiting (will retry)::" + " | ".join(waiting)[:600].replace("\n", " "))
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "failures.txt").write_text("".join(f"✗ {f}\n" for f in failures))   # read by the workflow's issue step (a step cannot read another step's summary)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(f"### More models\n\n```\n{report}\n```\n")

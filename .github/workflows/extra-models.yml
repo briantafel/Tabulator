@@ -5,6 +5,9 @@ name: More models (HRRR precipitation, Canada HRDPS, NOAA AIGEFS)
 # precipitation (+ HRRR snow, + hourly-model temp/wind extremes) at resort
 # points, same rows as NBM. HRDPS lives ~1 day on the MSC Datamart, so this
 # runs every hour (GitHub cron runs late; done markers make extra runs cheap).
+# 2026-12-18 (claude/state-2026-12-18-eccc-resilience.md): a cycle that cannot be collected (Datamart slow, unreachable
+# or incomplete) is retried by every hourly run and is only a warning until 8 h before the source deletes it; then it
+# fails the run (HRDPS first archives what exists, listing the missing files). Per-file timeout + bounded retries.
 on:
   # scheduled by workers/scheduler (Cloudflare); GitHub cron removed 2026-11-23
   workflow_dispatch:
@@ -45,7 +48,7 @@ jobs:
       - name: Install
         run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytest
       - name: Test
-        run: python3 -m pytest -q scripts/archive/test_extra_models.py scripts/archive/test_upper_air.py
+        run: python3 -m pytest -q scripts/archive/test_extra_models.py scripts/archive/test_upper_air.py scripts/archive/test_net_retry.py
       - name: Collect
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -71,14 +74,19 @@ jobs:
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require("fs");
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nCollection of HRRR precipitation / HRDPS / AIGEFS failed. HRRR stays on AWS, but the HRDPS Datamart keeps only about a day, so a failure that lasts loses HRDPS data. The summary says which model and cycle failed and why.`;
-            const { data: existing } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "extra-models-failure" });
+            // Collect writes each failed model/cycle and why; copy those lines into the issue.
+            let lines = [];
+            try { lines = fs.readFileSync("work/failures.txt", "utf8").split("\n").filter((l) => l.trim().startsWith("✗")); } catch (e) {}
+            const sig = "sig:" + lines.map((l) => (l.match(/(hrrr|hrdps|aigefs)-\d{10}/) || ["?"])[0]).sort().join(",");
+            const body = `Run: ${runUrl}\n\nCollection of HRRR precipitation / HRDPS / AIGEFS failed. A cycle that is merely waiting for the source (slow, unreachable or incomplete) is only a warning until 8 h before the source deletes it, so this is a gap that persisted or a real error. HRRR stays on AWS, but the HRDPS Datamart keeps only about a day.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n<!-- ${sig} -->`;
+            const { owner, repo } = context.repo;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "extra-models-failure" });
             if (existing.length) {
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: existing[0].number, body });
+              const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number: existing[0].number, per_page: 100 });
+              const lastBody = comments.length ? comments[comments.length - 1].body : existing[0].body;
+              if (!lastBody.includes(`<!-- ${sig} -->`)) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });   // same cycles as the last report: no repeat
             } else {
-              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo,
-                title: "Extra model collection failed (HRRR precip, HRDPS, AIGEFS)", body, labels: ["extra-models-failure"] });
+              await github.rest.issues.create({ owner, repo, title: "Extra model collection failed (HRRR precip, HRDPS, AIGEFS)", body, labels: ["extra-models-failure"] });
             }
