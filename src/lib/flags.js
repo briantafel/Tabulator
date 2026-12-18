@@ -98,6 +98,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     below NBM's day line. File-only and built server-side, like blendRefit. Brian approved it on the score alone, with no
  *     Settings row, as long as it is reversible: "off" (or a missing key) gives today's number exactly, and the 2 °C number stays in
  *     the file as snow2c either way it is on. Read by scripts/blend/build.js, not by the app.
+ *   forecast.skeleton (2026-12-18) when Snow-Forecast's scrape (forecast.json) is missing or over 30 h old and our blend is fresh, the
+ *     sheet is built from our own files (lib/skeleton.js): resorts, dates, snow and temps from the blend and temps files. Wind and
+ *     depths are absent, never invented, and the app says so. File-only. "off" (or a missing key) restores today's behaviour exactly.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -123,6 +126,7 @@ export const FLAGS = Object.freeze([
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
   F("forecast.nbmSnowLine", "file", null),
+  F("forecast.skeleton", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
 ]);
 

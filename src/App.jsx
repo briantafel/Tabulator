@@ -491,6 +491,12 @@ export default function Tabulator() {
                 instead, reading like the sample-data line. Quieter, but the
                 one thing it must not become is silent — a stale forecast that
                 says nothing is how the spreadsheet rotted. */}
+            {feed?.skeleton && (
+              <span className="stamp warn">
+                Snow-Forecast's feed is down, so this sheet is built from our own forecast. Wind is not available and the
+                wind deal-breaker is not checked{feed.skeleton.dropped?.length ? `; ${feed.skeleton.dropped.length} resort${feed.skeleton.dropped.length === 1 ? "" : "s"} left out for missing numbers` : ""}.
+              </span>
+            )}
             {feed?.stale && (
               <span className="stamp warn">
                 This forecast is over a day old — the scrape may be failing.
@@ -502,7 +508,7 @@ export default function Tabulator() {
             <span className="stamp">build {import.meta.env.VITE_BUILD}</span>
             {feed?.generatedAt && (
               <span className="stamp">
-                scraped {new Date(feed.generatedAt).toLocaleString(undefined, {
+                {feed.skeleton ? "built" : "scraped"} {new Date(feed.generatedAt).toLocaleString(undefined, {
                   month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
                 })}
               </span>

@@ -1,5 +1,6 @@
 import resortData from "../data/resorts.json" with { type: "json" };
 import { parseFlags } from "./flags.js";
+import { needsSkeleton, buildSkeleton } from "./skeleton.js";
 
 /* Reads the static forecast.json that the scheduled scrape commits. No live
  * API call from the browser — Snow-Forecast blocks cross-origin requests,
@@ -124,9 +125,13 @@ export function rollSample(forecast, history, weather, now = new Date()) {
 
 export async function loadForecast() {
   const preset = embedded("__TABULATOR_FORECAST__");
-  const [forecast, history] = preset
+  /* forecast.json is Snow-Forecast's scrape. Missing is no longer fatal by itself: with forecast.skeleton on, the sheet
+     can be built from our own files (lib/skeleton.js) below. Off: a missing file throws exactly as before. */
+  const flagsEarly = parseFlags(preset ? null : await getJson("flags.json", null));
+  const skeletonOn = flagsEarly["forecast.skeleton"] === "on";
+  let [forecast, history] = preset
     ? [preset, embedded("__TABULATOR_HISTORY__") ?? { days: {} }]
-    : await Promise.all([getJson("forecast.json"), getJson("history.json", { days: {} })]);
+    : await Promise.all([getJson("forecast.json", skeletonOn ? null : undefined), getJson("history.json", { days: {} })]);
 
   /* Skier reports are genuinely optional — a resort with none, or a scrape
      that has not run yet, must degrade to "no reports", never to an error. */
@@ -151,7 +156,7 @@ export async function loadForecast() {
      a 404 or bad JSON all mean "everything off", i.e. the app as it was.
      Keyed by the new names; the old names in flags.json are still read. A data
      file is fetched when its switch is not "off" for everyone. */
-  const flags = parseFlags(preset ? null : await getJson("flags.json", null));
+  const flags = flagsEarly;
 
   /* Days 7–10 (scripts/projections). Only fetched when the switch could be
      on for someone, and only ever used through lib/projections.js. */
@@ -173,6 +178,13 @@ export async function loadForecast() {
      makes projections its parent in step 6); lib/longrange.js says when they are not shown. */
   const longrange = flags["forecast.longRange"] === "off" || flags["forecast.projections"] === "off" || preset ? null : await getJson("longrange.json", null);
 
+  /* The scrape is missing or over 30 h old and our blend is fresh: build the sheet from ours. Wind is absent, never
+     invented (the feed says so). Otherwise the scrape stands, stale banner and all. */
+  if (skeletonOn && !preset && needsSkeleton(forecast)) {
+    const sk = buildSkeleton({ blend, temps });
+    if (sk) forecast = sk;
+  }
+
   if (!forecast?.resorts?.length) throw new Error("forecast.json has no resorts");
 
   const rolled = rollSample(forecast, history, weather);
@@ -181,6 +193,7 @@ export async function loadForecast() {
     generatedAt: rolled.forecast.generatedAt,
     stale: isStale(rolled.forecast.generatedAt),
     synthetic: !!rolled.forecast.synthetic,
+    skeleton: rolled.forecast.skeleton ?? null,
     horizonDays: rolled.forecast.horizonDays ?? 6,
     dates: rolled.forecast.resorts[0].days.map((d) => d.date),
     resorts: rolled.forecast.resorts,

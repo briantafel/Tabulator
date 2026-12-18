@@ -155,7 +155,7 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
   assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "radar.regionalMap": "regionalMap" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 16);
+  assert.equal(FLAGS.length, 17);
 });
 
 test("a circular or missing parent is never on", () => {
@@ -220,6 +220,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "forecast.blendRefit": false, // file-only, off; read by scripts/blend/build.js only
       "forecast.nbmSnowLine": false, // file-only; not in this fixture, so off (the live file turns it on); read by scripts/blend/build.js only
       "radar.regionalMap": false,   // not in today's file: off
+      "forecast.skeleton": false,   // file-only, not in this fixture (the live file turns it on); read by lib/forecast.js only
     };
   };
   for (const p of [null, true, false]) for (const s of [null, true, false]) for (const t of [null, true, false]) for (const n of [null, true, false]) {
