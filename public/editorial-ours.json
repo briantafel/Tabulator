@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-18T03:40:16.921Z",
+ "generatedAt": "2026-12-18T04:35:56.772Z",
  "forecastGeneratedAt": "2026-12-17T21:07:54.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-18T03:40:13.433Z",
+ "blendGeneratedAt": "2026-12-18T04:35:52.832Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-18T01:42:04.738Z",
+ "writtenAt": "2026-12-18T04:35:56.772Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-18",
@@ -13,78 +13,86 @@
   "days": 5,
   "toLabel": "Tuesday Dec 22"
  },
- "overview": "A wet, active pattern runs through the weekend as an atmospheric river and a Pacific trough push snow into the mountains of the Northwest and Northern Rockies.",
+ "overview": "A wet Pacific system drives heavy mountain snow across the Cascades and Northern Rockies Friday into the weekend, with a stronger storm for Sunday night into Monday as colder air arrives. The Sierra, Southern Rockies and Wasatch get a cold, windy push Sunday through Tuesday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 90\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Sunday. The NWS is calling for more at Crystal Mountain: 45 to 74 inches Friday through Monday. Winter Storm Watch at Mt. Bachelor from Sunday to Tuesday."
+   "text": "An atmospheric river is driving the snow. It arrives Friday, with snow levels falling through the day and heavy snow building Friday night into Saturday as winds rise. Forecasters expect heavy snow at Washington's Crystal Mountain, where the NWS calls for more, 45 to 74 inches from Friday through Monday. Mt. Bachelor's 33 inches on Saturday is the biggest day in the region, and it is under a Winter Storm Watch Sunday through Tuesday.",
+   "basis": "1ewk83f"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 44\", 23\" of it Sunday. Whitefish and Jackson Hole follow. The NWS is calling for more at Whitefish: 17 to 38 inches Friday through Monday."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Fernie is forecast for about 27\". Whitewater and Kimberley follow."
+   "text": "An atmospheric river brings a long run of mountain snow Friday through Sunday, with a stronger storm Sunday night into Monday. Snow levels are uncertain Saturday into Sunday. Grand Targhee leads with 44 inches for the week, with 24 on Sunday. At Whitefish, the NWS calls for more, 17 to 38 inches from Friday through Monday, under a Winter Storm Warning from Saturday to Monday.",
+   "basis": "1hb4tei"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 25\", 15\" of it Sunday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Sunday and Sunday night. Winter Storm Watch at Palisades from Sunday to Monday."
+   "text": "A Winter Storm Watch covers the Sierra and Tahoe above 3,500 feet from Sunday morning to Monday afternoon. Snow falls heavily Sunday evening into Monday, with winds gusting to 60 mph in the mountains. Palisades and Sugar Bowl each get about 16 inches on Sunday, and Kirkwood about 17.",
+   "basis": "1sy26dt"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow falls at mid-elevations Friday and Saturday, with rain mixing in Friday. Snow returns Sunday and continues into Monday. Fernie leads with 25 inches for the week, with 9 on Sunday.",
+   "basis": "1h4uahc"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "The weekend stays dry and mild before a strong system arrives Monday. Winds gusting to 65 mph are forecast at Wolf Creek, with snow showers through Tuesday night. Wolf Creek leads with 24 inches, and its biggest day is Tuesday at 13 inches. Ski Santa Fe gets 14 inches on Tuesday alone.",
+   "text": "Dry, mild weather holds through the weekend. A strong cold front and wind arrive Monday, with gusts of 40 to 55 mph possible across the Plains. Snow spreads into the mountains Monday and Tuesday, with very cold air behind it. Wolf Creek gets 13 inches on Tuesday, with winds gusting to 65 mph Monday night.",
    "basis": "1q8i7ih"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 21\", 13\" of it Friday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday and Friday night."
+   "text": "Rain and snow mix Friday, with the heaviest snow at higher elevations. The weekend is mostly drier, with flurries returning Sunday. Whistler leads with 12 inches on Friday. Cypress Mountain sees mostly rain on Friday.",
+   "basis": "1krhl5h"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Dry weather holds through the weekend, then a deep, cold trough brings snow to Utah on Monday, with a band of snow along the cold front. Powder Mountain leads with 16 inches, and its biggest day is Monday at 11 inches. Alta and Snowbird each get 8 inches on Monday. Wind chills could reach -30 F in the mountains later next week.",
-   "basis": "1tkwp17"
+   "text": "A cold storm arrives Monday with a band of snow along the front. Snow is more uncertain after the front passes, with the best chances south and east of the Great Salt Lake. Powder Mountain leads with 10 inches on Monday. Temperatures fall sharply midweek, with wind chills near minus 30 in the mountains.",
+   "basis": "1mshroa"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Generally dry weather lasts through the weekend, with only light, scattered snow showers over the northern mountains on Friday and Saturday. A deep trough brings unsettled weather early next week, with Telluride leading at 16 inches and its biggest day on Tuesday at 9 inches.",
+   "text": "Mostly dry weather continues through the weekend, with only light snow showers in the northern mountains. An upper trough brings unsettled weather early next week, and forecasters expect light to moderate snow rather than a big storm. Telluride leads with 16 inches over Monday and Tuesday, with Monday's snow showers starting after 11am.",
    "basis": "nz09jx"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 17\". Norquay and Lake Louise follow."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Big White is forecast for about 12\". SilverStar and Sun Peaks follow."
+   "text": "Snow falls Friday and again Saturday, then returns Sunday night into Monday. Sunshine Village leads with 17 inches for the week, with 8 on Friday.",
+   "basis": "ljmpyr"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Dry and mild weather runs through Saturday, then a strong cold front Sunday brings potentially damaging winds gusting over 60 mph in valleys and above 100 mph on the Sierra ridges. Snow follows for the Sierra into Monday. Mammoth leads with 11 inches, and its biggest day is Sunday at 8 inches.",
-   "basis": "1j5npz5"
+   "text": "Calm, mild weather holds through Saturday. A strong cold front arrives Sunday with High Wind Watches across eastern California and western Nevada. Gusts may top 60 mph in the valleys and 100 mph on Sierra ridges. Mammoth gets 9 inches on Sunday, with gusts to 75 mph Sunday night.",
+   "basis": "5u5r0j"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Snow comes Sunday and Sunday night as a system moves through. Big White leads with 11 inches for the week, with 4 on Friday and 4 on Sunday.",
+   "basis": "miysdv"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Blue Mountain is forecast for about 11\", 6\" of it Friday. Tremblant and Jay Peak follow. Snow Squall Watch at Blue Mountain from Friday night to Saturday."
+   "text": "Friday brings scattered snow showers and snow squalls, with the squall watch running Friday night into Saturday at Blue Mountain. Saturday is quiet. A clipper brings light snow Sunday, and a warmer, more active stretch follows Sunday night through Thursday. Blue Mountain leads with 11 inches for the week, with 6 on Friday.",
+   "basis": "ikggoc"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-18T03:40:13.433Z"
+   "issuedAt": "2026-12-18T04:35:52.832Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -96,7 +104,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-17T22:27:00+00:00"
+   "issuedAt": "2026-12-18T04:35:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -136,12 +144,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-18T03:40:16.921Z"
+   "issuedAt": "2026-12-18T04:35:56.772Z"
   }
  ],
  "api": {
   "day": "2026-12-18",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
