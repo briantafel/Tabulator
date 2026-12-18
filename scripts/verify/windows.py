@@ -200,7 +200,7 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
              sum(f.value * epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))
                          / epoch(f.valid_end - f.valid_start)) AS amt,
              sum(epoch(least(f.valid_end, t.we) - greatest(f.valid_start, t.ws))) / 3600 AS cov_h
-      FROM tw t JOIN f1 f ON f.resort_id = t.resort_id AND f.space = t.space AND f.tier = 'mid'
+      FROM twk t JOIN f1w f ON f.resort_id = t.resort_id AND f.space = t.space AND f.fd = t.fd
         AND f.valid_start < t.we AND f.valid_end > t.ws
       WHERE f.source = ? AND t.wid % ? = ?
       GROUP BY t.wid, f.source, f.kind, f.model, f.member, f.issue_key
@@ -229,14 +229,37 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
     FROM l WHERE lead_day >= 0 AND (lead_hours IS NULL OR lead_hours > -1)
     GROUP BY resort_id, region, product, truth_source, space, station_id, station_km, st_elev, delev_mid,
              elev_class, ws, we, source, model, issue_key, lead_day"""
+    # 2026-12-18 (runtime: this loop was ~35 of the build's ~60 min and grows with the archive). Two exact speed-ups:
+    #   * f1w: ONE narrow mid-tier copy of f1, sorted by source, so each chunk's `source = ?` skips other sources'
+    #     row groups instead of rescanning all of f1 (~40 times); f1 itself is dropped here (nothing reads it after).
+    #   * a day key on the join. Joined on resort and space alone, every forecast period was compared with every window
+    #     of its resort (thousands) and the time overlap filtered afterwards. Now a period is keyed by the UTC day of
+    #     its start (fd), and each window lists every day a period overlapping it can start on: from (ws - longest
+    #     period) to we. An overlapping period has exactly one fd, which is always in its window's list, so each
+    #     (period, window) pair is found once; the overlap test below still decides, so the result is unchanged.
+    con.execute("""
+    CREATE TABLE f1w AS
+    SELECT source, kind, resort_id, space, model, member, issue_key, issue_ts, valid_start, valid_end, value,
+           CAST(floor(epoch(valid_start) / 86400) AS BIGINT) AS fd
+    FROM f1 WHERE tier = 'mid' ORDER BY source, resort_id, valid_start""")
+    con.execute("DROP TABLE f1")
+    longest = con.execute("SELECT coalesce(max(epoch(valid_end - valid_start)), 0) FROM f1w").fetchone()[0]
+    con.execute(f"""
+    CREATE TABLE twk AS
+    SELECT wid, resort_id, space, ws, we,
+           unnest(range(CAST(floor((epoch(ws) - {float(longest)}) / 86400) AS BIGINT),
+                        CAST(floor(epoch(we) / 86400) AS BIGINT) + 1)) AS fd
+    FROM tw""")
     chunks = []
-    for src, top in con.execute("SELECT source, max(member) FROM f1 WHERE tier = 'mid' GROUP BY source ORDER BY source").fetchall():
+    for src, top in con.execute("SELECT source, max(member) FROM f1w GROUP BY source ORDER BY source").fetchall():
         buckets = 6 if top is not None and top > 1 else 1   # ensembles: split the windows so one source never holds it all
         chunks += [(src, buckets, i) for i in range(buckets)]
     for i, (src, buckets, bucket) in enumerate(chunks):
         con.execute(("CREATE TABLE wpairs AS " if i == 0 else "INSERT INTO wpairs ") + wpairs_sql, [src, buckets, bucket])
     if not chunks:
         raise SystemExit("window truth: no forecast rows to pair with the observation windows")
+    con.execute("DROP TABLE twk")
+    con.execute("DROP TABLE f1w")
     con.execute("""ALTER TABLE wpairs ADD COLUMN split VARCHAR;
                    UPDATE wpairs SET split = CASE winter WHEN 2024 THEN 'train' WHEN 2025 THEN 'test' ELSE 'live' END""")
     con.execute(f"COPY wpairs TO '{out / 'wpairs.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
@@ -339,6 +362,8 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
     stats = {
         "window_truth_rows": con.execute("SELECT count(*) FROM tw").fetchone()[0],
         "window_pairs": con.execute("SELECT count(*) FROM wpairs").fetchone()[0],
+        # PRIVATE (names paid sources): for build.py's empty-table guard only; never logged.
+        "_wpairs_by_source": dict(con.execute("SELECT source, count(*) FROM wpairs GROUP BY 1").fetchall()),
     }
     for product, n_res, n_win in con.execute("""SELECT product, count(DISTINCT resort_id), count(*) FROM tw
                                                 GROUP BY 1 ORDER BY 1""").fetchall():
@@ -347,6 +372,8 @@ def window_truth(con, out: Path, log, thresholds: dict, paid_list: str, thin_eve
         log(f"  height class {ec}: {n} resort-product pairs")
     log(f"window pairs (forecast × truth window): {stats['window_pairs']}")
     (out / "truth_windows.md").write_text(_report(con))
+    for t in ("wpairs", "wmatch", "tw", "truth_pairs", "wthr", "tiers"):   # all on disk now; frees space for temperature
+        con.execute(f"DROP TABLE IF EXISTS {t}")
     return stats
 
 
