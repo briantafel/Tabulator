@@ -80,6 +80,7 @@ jobs:
       - name: Test the builder and the SLR fit
         run: |
           python3 scripts/verify/test_build.py
+          python3 scripts/verify/test_temperature.py
           python3 scripts/verify/test_longrange.py
           python3 scripts/model/test_slr.py
           python3 scripts/model/test_blend.py
@@ -94,10 +95,25 @@ jobs:
           aws s3 sync "s3://$R2_BUCKET/archive/" archive/ --endpoint-url "$ENDPOINT" --only-show-errors
           echo "archive: $(find archive -name '*.parquet' | wc -l) files, $(du -sh archive | cut -f1)"
 
-      - name: Build the table
+      # 2026-12-18: the snow / water tables are built (and saved below) whatever temperature does. Temperature, which
+      # outgrew the runner from 2026-12-14 and took the whole run down with it, is its own step right after.
+      - name: Build the table (snow and water)
+        id: build
+        shell: bash
         run: |
           python3 scripts/verify/build.py archive out
           cat out/log.txt >> "$GITHUB_STEP_SUMMARY"
+
+      # Temperature scoring (daily high / low vs SNOTEL) in a process of its own. If it fails, the run still ends RED and
+      # the alert says "temperature", but the snow tables above are saved, and the bucket is told temperature is NOT
+      # current (temp_status.json; the old temperature files are removed, not left looking fresh).
+      - name: Build the temperature table
+        id: temperature
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 scripts/verify/build.py archive out --temperature
+          grep -E '^(temperature input|temp_)' out/log.txt >> "$GITHUB_STEP_SUMMARY" || true
 
       # Fit on 2024-25, judge on 2025-26. Results go only into the sealed report.
       - name: Fit and judge SLR v1
@@ -123,6 +139,7 @@ jobs:
 
       # Temperature model: per-resort high correction + lead weights. Fit 2024-25, judge 2025-26.
       - name: Fit and judge the temperature model
+        if: steps.temperature.outcome == 'success'
         run: python3 scripts/model/temps.py out/temp_pairs.parquet out
 
       # Daily digest (Brian, 2026-11-12): temps vs paid, snowfall hit rates, wind by
@@ -148,12 +165,49 @@ jobs:
         continue-on-error: true
         run: python3 scripts/model/ensmean.py out
 
+      # One-off proof (2026-12-18) that the rebuilt temperature step scores what the old one did: the temp_pairs fingerprint
+      # (hash and per-source sums over forecast days up to 2026-11-30) against the last good run's table. Counts only here;
+      # the per-source detail goes into the sealed report. Archive data that arrived late can move a few rows: read it
+      # before calling a difference a bug. Informational: it never fails the run. Remove once read.
+      - name: Temperature overlap check against the last good run (one-off)
+        id: tempoverlap
+        if: steps.temperature.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          mkdir -p /tmp/oldtemp
+          aws s3 cp "s3://$R2_BUCKET/verify/2026-12-14/temp_pairs.parquet" /tmp/oldtemp/temp_pairs.parquet --endpoint-url "$ENDPOINT" --only-show-errors
+          python3 scripts/verify/fingerprint.py /tmp/oldtemp --json /tmp/old_tp.json > /dev/null
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          sys.path.insert(0, "scripts/verify")
+          from fingerprint import compare
+          old = json.load(open("/tmp/old_tp.json")); new = json.load(open("out/overlap_fingerprint.json"))
+          d = compare(old, new, ("temp_pairs",))
+          a, b = old["temp_pairs"], new["temp_pairs"]
+          open("out/temp_overlap_check.txt", "w").write("\n".join(d) + "\n" if d else "IDENTICAL\n")
+          n_src = sum(1 for k in set(a["by_source"]) | set(b["by_source"]) if a["by_source"].get(k) != b["by_source"].get(k))
+          print(f"temp_pairs overlap check (forecast days through {new['through']}): old run {a['rows']} rows, new run {b['rows']} rows, "
+                f"checksum {'IDENTICAL' if a['checksum'] == b['checksum'] else 'DIFFERENT'}, "
+                f"{n_src} of {len(set(a['by_source']) | set(b['by_source']))} sources differ (names in the sealed report)")
+          PY
+
       - name: Save to the bucket
         if: success()
+        shell: bash
         run: |
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           DAY=$(date -u +%Y-%m-%d)
           rm -rf out/longrange_tmp
+          # 2026-12-18: the snow tables are saved even when temperature failed. What is NOT saved is a temperature file
+          # that looks current: temp_status.json says which it is, and on failure the old temperature files are removed
+          # from verify/latest so nothing downstream (temps promotion, the digest) can read yesterday's as today's.
+          if [ -f out/temp_status.json ] && grep -q '"status": "ok"' out/temp_status.json; then TEMP_OK=1; else TEMP_OK=0; fi
+          if [ "$TEMP_OK" = 0 ]; then
+            echo "::error title=verify: temperature NOT current::The temperature table was not built this run. Snow tables are saved; temperature files are marked missing (temp_status.json)."
+            [ -f out/temp_status.json ] || echo '{"status": "failed", "error": "the temperature step did not run"}' > out/temp_status.json
+          fi
           # 2026-11-24: pairs.parquet grew with the NBM backfill and R2 rejected the CLI's
           # multipart upload (InvalidPart on CompleteMultipartUpload). Single PUTs are fine on
           # R2 up to ~5 GB, so send every file in one piece and print sizes (public-safe).
@@ -161,7 +215,13 @@ jobs:
           ls -lh out/*.parquet
           aws s3 cp out/ "s3://$R2_BUCKET/verify/$DAY/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 cp out/ "s3://$R2_BUCKET/verify/latest/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
-          echo "saved to verify/$DAY/ and verify/latest/"
+          if [ "$TEMP_OK" = 0 ]; then
+            for f in temp_pairs.parquet temp_scores.csv temp_matched.csv temp_by_resort.csv temp-model.json temps_report.md; do
+              aws s3 rm "s3://$R2_BUCKET/verify/latest/$f" --endpoint-url "$ENDPOINT" --only-show-errors
+            done
+            echo "removed the old temperature files from verify/latest/ (temperature not current)"
+          fi
+          echo "saved to verify/$DAY/ and verify/latest/ (temperature ok: $TEMP_OK)"
 
       # Always, so a failed build still hands Claude its diagnostics (sealed).
       - name: Encrypt the report
@@ -210,19 +270,65 @@ jobs:
           path: sealed/
           retention-days: 7
 
-      - name: Fail loudly if long-range scoring failed
-        if: always() && (steps.longrange.outcome == 'failure' || steps.ensmean.outcome == 'failure' || steps.canada.outcome == 'failure')
+      - name: Fail loudly if temperature or long-range scoring failed
+        if: always() && (steps.temperature.outcome == 'failure' || steps.longrange.outcome == 'failure' || steps.ensmean.outcome == 'failure' || steps.canada.outcome == 'failure')
+        shell: bash
         run: |
-          echo "::error::Long-range, ensemble-mean or Canada water verification failed — see the step logs. The rest of the report was saved."
+          if [ "${{ steps.temperature.outcome }}" = "failure" ]; then
+            echo "::error title=verify: TEMPERATURE failed::The temperature table was not built (see the 'Build the temperature table' step). The snow tables were saved. Temperature scores in the bucket are marked missing, not current."
+          fi
+          if [ "${{ steps.longrange.outcome }}" = "failure" ] || [ "${{ steps.ensmean.outcome }}" = "failure" ] || [ "${{ steps.canada.outcome }}" = "failure" ]; then
+            echo "::error::Long-range, ensemble-mean or Canada water verification failed — see the step logs. The rest of the report was saved."
+          fi
           exit 1
 
       - name: Open an issue on failure
         if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts this via workflow_dispatch
         uses: actions/github-script@v7
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          TEMP_OUTCOME: ${{ steps.temperature.outcome }}
         with:
           script: |
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nForecast scoring did not finish, so the scoreboard and any accuracy claim that depends on it are stale. The archive itself is untouched; the next daily run re-scores.`;
-            const { data: existing } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "verify-failure" });
-            if (existing.length) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
-            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title: "Scoring (verify) run failed", body, labels: ["verify-failure"] });
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            // How many UTC days in a row has the daily Verify run failed? Today counts (this run just failed). Walk back over
+            // earlier days that had a scheduled / manual run: a day with any success ends the streak; a day with only
+            // failures extends it. (Push runs are left out: they test code, not the daily scoring.)
+            const today = new Date().toISOString().slice(0, 10);
+            const { data: runs } = await github.rest.actions.listWorkflowRuns({
+              owner, repo, workflow_id: "verify.yml", status: "completed", per_page: 100 });
+            const days = {};
+            for (const r of runs.workflow_runs) {
+              if (!["schedule", "workflow_dispatch"].includes(r.event)) continue;
+              const d = r.created_at.slice(0, 10);
+              if (d >= today) continue;
+              days[d] = days[d] || { ok: false, bad: false };
+              if (r.conclusion === "success") days[d].ok = true;
+              else if (r.conclusion === "failure" || r.conclusion === "timed_out") days[d].bad = true;
+            }
+            let streak = 1;
+            for (const d of Object.keys(days).sort().reverse()) {
+              if (days[d].ok) break;
+              if (days[d].bad) streak++;
+            }
+            const tempOnly = process.env.BUILD_OUTCOME === "success" && process.env.TEMP_OUTCOME === "failure";
+            const what = tempOnly
+              ? "The snow and water tables were built and SAVED. The temperature table failed and was NOT saved: temperature scores in the bucket are marked missing (temp_status.json) and the old temperature files were removed, so nothing shows yesterday's temperature as current. The temperature model cannot be refit or promoted until this passes."
+              : "Forecast scoring did not finish, so the scoreboard and any accuracy claim that depends on it are stale. The archive itself is untouched; the next daily run re-scores.";
+            const streakLine = streak >= 2 ? `**FAILED ${streak} DAYS IN A ROW** (the daily Verify run has not succeeded on ${streak} UTC days up to ${today}).\n\n` : "";
+            const body = `${streakLine}Run: ${runUrl}\n\n${what}`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "verify-failure" });
+            let number;
+            if (existing.length) {
+              number = existing[0].number;
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            } else {
+              const t = await github.rest.issues.create({ owner, repo, title: "Scoring (verify) run failed", body, labels: ["verify-failure"] });
+              number = t.data.number;
+            }
+            if (streak >= 2) {
+              // a distinct, visible alert: a label (created on first use) and the title
+              await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: ["verify-failing-streak"] });
+              await github.rest.issues.update({ owner, repo, issue_number: number, title: `Scoring (verify) FAILED ${streak} DAYS IN A ROW` });
+            }
