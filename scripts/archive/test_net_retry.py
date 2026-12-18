@@ -1,8 +1,6 @@
 """Tests for net_retry.py and the HRDPS resilience in extra_models.py (no network, no sleeping).
 python3 -m pytest -q scripts/archive/test_net_retry.py"""
-import gzip
 import io
-import json
 import socket
 import sys
 import urllib.error
@@ -173,8 +171,12 @@ def test_cycle_not_complete_raises_file_not_found_so_it_is_retried(monkeypatch):
 
 def test_partial_leads_are_not_archived_until_the_salvage_age(monkeypatch):
     fake_net(monkeypatch, missing=("PT018H.", "TMP_AGL-2m_RLatLon0.0225_PT030H."))
+    gets = []
+    inner = em.hrdps_get
+    monkeypatch.setattr(em, "hrdps_get", lambda url, breaker, headers=None: gets.append(headers) or inner(url, breaker, headers))
     with pytest.raises(FileNotFoundError, match="4 files missing"):   # TMP, WIND, APCP @18 and TMP @30
         em.collect_hrdps(CFG, CYC, [], 1e18)
+    assert gets and all(h == {"Range": "bytes=0-0"} for h in gets)    # only 1-byte probes: the incomplete cycle was not downloaded
 
 
 def test_partial_leads_are_salvaged_loudly_at_the_salvage_age_never_as_zero(monkeypatch):
@@ -212,6 +214,11 @@ def run_main(monkeypatch, tmp_path, hours_after_cycle, collect, capsys):
     monkeypatch.setattr(em, "COLLECT", {**em.COLLECT, "hrdps": lambda cfg, cycle, r, d: collect(cfg, cycle, r, d) if cycle == CYC else good(cfg, cycle, r, d)})
     monkeypatch.setattr(em, "to_rows", lambda *a, **k: [{"variable": "precip", "value": 1.0}])
     monkeypatch.setattr(em.subprocess, "run", lambda *a, **k: None)
+    # Every other cycle in the window is already archived in this scenario: only the 00z cycle of 2026-12-18 is in play.
+    for k in range(-8, 14):
+        c = CYC + __import__("datetime").timedelta(hours=6 * k)
+        if c != CYC:
+            DONE.add(f"hrdps-{c:%Y%m%d%H}")
     monkeypatch.setenv("R2_BUCKET", "b")
     monkeypatch.setattr(em, "bucket", fake_bucket)
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
@@ -235,7 +242,7 @@ def good(cfg, cycle, resorts, deadline):
 
 def test_a_blip_does_not_fail_the_run_and_the_next_run_catches_up(monkeypatch, tmp_path, capsys):
     rc, err = run_main(monkeypatch, tmp_path, 5.1, unreachable, capsys)       # the 05:07 run on 2026-12-18
-    assert rc == 0 and "will retry next hour" in err and "hrdps-2026121800" in err, err
+    assert rc == 0 and "retried every hour" in err and "hrdps-2026121800" in err, err
     rc, err = run_main(monkeypatch, tmp_path, 6.1, good, capsys)               # the 06:07 run
     assert rc == 0 and "CAUGHT UP" in err and "✓ hrdps-2026121800" in err
     assert "hrdps-2026121800" in DONE
@@ -246,7 +253,8 @@ def test_a_blip_does_not_fail_the_run_and_the_next_run_catches_up(monkeypatch, t
 
 def test_a_lasting_outage_fails_with_specifics_before_the_datamart_deletes_the_cycle(monkeypatch, tmp_path, capsys):
     rc, err = run_main(monkeypatch, tmp_path, 17.0, unreachable, capsys)       # loud from 24 − 8 = 16 h
-    assert rc == 1 and "✗ hrdps-2026121800" in err and "source unreachable (network)" in err and "keeps ~24 h" in err
+    assert rc == 1 and "✗ hrdps-2026121800: still not archived 17 h" in err and "source unreachable (network)" in err and "7 h left" in err
+    assert "hrdps-2026121800" not in DONE           # not lost yet: no marker, tried again next hour
 
 
 def test_a_cycle_that_never_completes_is_waited_for_then_fails(monkeypatch, tmp_path, capsys):
@@ -255,7 +263,56 @@ def test_a_cycle_that_never_completes_is_waited_for_then_fails(monkeypatch, tmp_
     rc, err = run_main(monkeypatch, tmp_path, 8.0, incomplete, capsys)
     assert rc == 0 and "not collectable yet" in err
     rc, err = run_main(monkeypatch, tmp_path, 17.0, incomplete, capsys)
-    assert rc == 1 and "NOT AVAILABLE" in err and "lost" in err
+    assert rc == 1 and "still not archived 17 h" in err
+
+
+def timeout(cfg, cycle, resorts, deadline):
+    raise TimeoutError("time limit")
+
+
+def test_the_loss_is_recorded_once_at_the_last_chance_for_every_failure_class(monkeypatch, tmp_path, capsys):
+    for h, collect in ((23.5, unreachable), (23.5, timeout), (23.5, lambda c, y, r, d: (_ for _ in ()).throw(FileNotFoundError("incomplete"))),
+                       (23.5, lambda c, y, r, d: (_ for _ in ()).throw(RuntimeError("bad grid")))):
+        DONE.clear()
+        rc, err = run_main(monkeypatch, tmp_path, h, collect, capsys)
+        assert rc == 1 and "LOST" in err and "recorded as a gap" in err, (collect, err)
+        assert "hrdps-2026121800" in DONE
+        rc, err = run_main(monkeypatch, tmp_path, h + 1, collect, capsys)         # next hour: already recorded, silent
+        assert rc == 0 and "hrdps-2026121800" not in err
+
+
+def test_a_cycle_cannot_age_out_of_the_candidate_list_unrecorded(monkeypatch, tmp_path, capsys):
+    # The verifier's cases: a timeout at 23.5 h and again at 24.5 h used to exit 0 and drop the cycle with no record.
+    rc, err = run_main(monkeypatch, tmp_path, 24.5, timeout, capsys)
+    assert rc == 1 and "LOST" in err and "hrdps-2026121800" in DONE
+    DONE.clear()
+    rc, err = run_main(monkeypatch, tmp_path, 40.0, unreachable, capsys)          # a run skipped for a day: still caught and recorded
+    assert rc == 1 and "hrdps-2026121800" in DONE
+
+
+def test_a_slow_run_does_not_hide_a_cycle_near_deletion(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(em, "TIME_LIMIT_S", 0)       # every cycle is skipped for the run's time limit
+    rc, err = run_main(monkeypatch, tmp_path, 20.0, good, capsys)
+    assert rc == 1 and "time limit" in err and "hrdps-2026121800" not in DONE   # loud, not yet past retention: no marker
+    rc, err = run_main(monkeypatch, tmp_path, 24.5, good, capsys)
+    assert rc == 1 and "hrdps-2026121800" in DONE
+    monkeypatch.setattr(em, "TIME_LIMIT_S", 0)
+    DONE.clear()
+    rc, err = run_main(monkeypatch, tmp_path, 8.0, good, capsys)                  # a young cycle skipped by the limit is only a wait
+    assert rc == 0 and "run time limit reached" in err
+
+
+def test_the_closest_to_deletion_goes_first(monkeypatch, tmp_path, capsys):
+    order = []
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path), "--only", "hrdps"])
+    FixedNow.fixed = datetime(2026, 12, 18, 17, tzinfo=timezone.utc)
+    monkeypatch.setattr(em, "datetime", FixedNow)
+    monkeypatch.setattr(em, "COLLECT", {**em.COLLECT, "hrdps": lambda c, y, r, d: order.append(y) or (_ for _ in ()).throw(FileNotFoundError("x"))})
+    monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setattr(em, "bucket", fake_bucket)
+    DONE.clear()
+    em.main()
+    assert order[0] == min(order)                                                 # oldest (loud) first
 
 
 def test_salvaged_gaps_fail_the_run_loudly(monkeypatch, tmp_path, capsys):
@@ -281,3 +338,7 @@ def test_a_4xx_or_a_parser_error_fails_at_once_not_after_a_wait(monkeypatch, tmp
 
 def test_loud_age_is_eight_hours_before_the_source_deletes():
     assert em.loud_after_h(em.MODELS["hrdps"]) == 16 and em.loud_after_h(em.MODELS["hrrr"]) == 64
+
+
+if __name__ == "__main__":   # `python3 scripts/archive/test_net_retry.py` runs the tests instead of silently doing nothing
+    sys.exit(pytest.main([__file__, "-q"]))

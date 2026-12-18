@@ -281,6 +281,15 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
             if name == "precip" and l % BLOCK_H:
                 continue
             jobs.append((l, hrdps_url(root, cycle, l, var, level), name, tf))
+    if not salvage:
+        # Ask for 1 byte of every file first (cheap) so a cycle with a hole is not downloaded (~300 MB) every hour until it is
+        # complete or salvage time; only a cycle whose files are all there is downloaded, once.
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            flags = list(pool.map(lambda j: hrdps_exists(j[1], breaker), jobs))
+        absent = [j for j, here in zip(jobs, flags) if not here]
+        if absent:
+            names = [f"{j[2]}@{j[0]}h" for j in absent]
+            raise FileNotFoundError(f"{len(absent)} files missing from the cycle on the Datamart (first: {names[0]}); nothing downloaded")
     grid = None
     for job in jobs[:6]:   # the first file that exists gives the grid (a 404 on one is a gap, not a reason to stop)
         try:
@@ -477,6 +486,34 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     return rows
 
 
+def unresolved(model, cfg, key, cycle, age_h, live, loud, reason, failures, waiting, work, dry, attempted=True):
+    """A cycle that could not be collected this run. Never silent once it matters:
+      not live (--cycle/--range)  reported as before: a wait (HRRR gap logic elsewhere) or a failure for a real error
+      live, young                 a wait, retried every hour (warning only)
+      live, loud (8 h to deletion) a failure every hour (the issue de-duplicates)
+      live, final (1 h to deletion or past it)  a failure AND a gap marker in R2, so the loss is recorded once and the
+                                  cycle never leaves the candidate list unrecorded."""
+    keep_h = cfg["keep_days"] * 24
+    final = live and (age_h >= keep_h - 1 if attempted else age_h >= keep_h)
+    left = max(0.0, keep_h - age_h)
+    if not live:
+        waiting.append(f"{key}: {reason}")
+    elif final:
+        failures.append(f"{key}: LOST: {reason} — {age_h:.0f} h old, {cfg['source']} keeps ~{keep_h} h; recorded as a gap, nothing archived (never zero)")
+        if not dry:
+            m = work / f"{key}.missing.json"
+            m.parent.mkdir(parents=True, exist_ok=True)
+            m.write_text(json.dumps({"cycle": iso(cycle), "missing": reason}))
+            r = bucket("cp", str(m), f"s3://{os.environ['R2_BUCKET']}/extra-models/done/{key}.json")
+            if r.returncode:
+                raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
+    elif loud:
+        failures.append(f"{key}: still not archived {age_h:.0f} h after the cycle ({reason}); {left:.0f} h left before {cfg['source']} deletes it")
+    else:
+        waiting.append(f"{key}: {reason} (age {age_h:.1f} h; retried every hour; failure from {loud_after_h(cfg):.0f} h)")
+    log(f"  {'✗' if (final or loud) and live else '…'} {(failures if (final or loud) and live else waiting)[-1]}")
+
+
 def range_cycles(spec: str, hours) -> list[datetime]:
     """'20241101-20250430,20251101-20260430' → every cycle in those days, newest first."""
     out = set()
@@ -529,21 +566,25 @@ def main() -> int:
             cands = [datetime.strptime(a[a.index("--cycle") + 1], "%Y%m%d%H").replace(tzinfo=timezone.utc)]
         else:
             days = cfg["keep_days"]
+            # One extra day beyond the source's retention: a cycle must not fall out of this list unarchived and unrecorded
+            # (a skipped run or a time-limit skip near the end would otherwise lose it silently). Past retention it is
+            # tried once more and, if it fails, recorded as a gap and reported (see `unresolved`).
             cands = sorted({datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc)
-                            for d in (now - timedelta(days=i) for i in range(days + 1)) for h in cfg["cycles"]}, reverse=True)
-            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days)]
+                            for d in (now - timedelta(days=i) for i in range(days + 2)) for h in cfg["cycles"]}, reverse=True)
+            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + 1)]
+            # Cycles closest to deletion first, so a long AIGEFS run or the time limit never starves them.
+            cands.sort(key=lambda c: (0, c) if (now - c).total_seconds() / 3600 >= loud_after_h(cfg) else (1, now - c))
         for cycle in cands:
             key = f"{model}-{cycle:%Y%m%d%H}"
             if key in done:
                 continue
+            age_h = (now - cycle).total_seconds() / 3600
+            live = "--range" not in a and "--cycle" not in a   # only live hourly runs age cycles toward "loud"
+            loud = live and age_h >= loud_after_h(cfg)
             if time.time() - started > TIME_LIMIT_S - 5 * 60:
-                waiting.append(f"{key}: time limit (next run continues)")
+                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit reached before this cycle (next run continues)", failures, waiting, work, dry, attempted=False)
                 continue
             t = time.time()
-            age_h = (now - cycle).total_seconds() / 3600
-            # Only live hourly runs age cycles toward "loud"; an explicit --cycle / --range reports as before.
-            live = "--range" not in a and "--cycle" not in a
-            loud = live and age_h >= loud_after_h(cfg)
             cfg_run = {**cfg, "salvage": loud}
             log(f"  {key}: (age {age_h:.1f} h)")
             GAPS.clear()
@@ -586,35 +627,25 @@ def main() -> int:
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                     ok.append(f"{key}: NOT ON AWS — recorded as a gap")
-                elif loud:
-                    # Salvage found nothing at all and the source is about to delete the cycle: a real, permanent gap.
-                    failures.append(f"{key}: NOT AVAILABLE on {cfg['source']} {age_h:.0f} h after the cycle ({e}); source keeps "
-                                    f"~{cfg['keep_days'] * 24} h, so this cycle is lost. Recorded as a gap so this reports once.")
-                    if not dry:
-                        m = work / f"{key}.missing.json"
-                        m.parent.mkdir(parents=True, exist_ok=True)
-                        m.write_text(json.dumps({"cycle": iso(cycle), "missing": str(e)}))
-                        r = bucket("cp", str(m), f"s3://{os.environ['R2_BUCKET']}/extra-models/done/{key}.json")
-                        if r.returncode:
-                            raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                 else:
-                    waiting.append(f"{key}: not collectable yet — {e} (age {age_h:.1f} h; retried every run; failure from {loud_after_h(cfg):.0f} h)")
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"not collectable yet: {e}", failures, waiting, work, dry)
             except FetchError as e:
                 if not e.transient:
                     failures.append(f"{key}: {e}")   # a 4xx is a bug or a permission change, not weather
                     log(f"  ✗ {key}: {e}")
-                elif loud or not live:
-                    failures.append(f"{key}: source unreachable ({e.kind}) {age_h:.0f} h after the cycle — {e}; "
-                                    f"{cfg['source']} keeps ~{cfg['keep_days'] * 24} h, so it is lost unless it recovers soon")
+                elif not live:
+                    failures.append(f"{key}: source unreachable ({e.kind}): {e}")
                     log(f"  ✗ {failures[-1]}")
                 else:
-                    waiting.append(f"{key}: source unreachable ({e.kind}), will retry next hour (age {age_h:.1f} h; failure from {loud_after_h(cfg):.0f} h) — {e}")
-                    log(f"  … {waiting[-1]}")
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"source unreachable ({e.kind}): {e}", failures, waiting, work, dry)
             except TimeoutError:
-                waiting.append(f"{key}: time limit (next run continues)")
+                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit hit while collecting it", failures, waiting, work, dry)
             except Exception as e:
-                failures.append(f"{key}: {e}")
-                log(f"  ✗ {key}: {e}")
+                if live and age_h >= cfg["keep_days"] * 24 - 1:
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"error: {e}", failures, waiting, work, dry)   # last chance: record the loss
+                else:
+                    failures.append(f"{key}: {e}")
+                    log(f"  ✗ {key}: {e}")
     if NET_STATS:
         ok.append("HRDPS network: " + ", ".join(f"{k}={v}" for k, v in sorted(NET_STATS.items())) + " (retries = sleeps before a retry; recovered = served after a failure; gave_up = files that used all tries)")
     report = "\n".join(["More models (HRRR precip, HRDPS, AIGEFS):"] + [f"  ✓ {o}" for o in ok]
