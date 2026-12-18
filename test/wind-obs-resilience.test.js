@@ -1,0 +1,125 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { collect, eccWindows, judgeGap, GRACE_H, CATCHUP_MAX_H } from "../scripts/archive/wind-obs.js";
+
+const NOW = "2026-12-18T10:08:00.000Z", NOWMS = Date.parse(NOW), H = 3600e3;
+const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+const ago = (h) => iso(NOWMS - h * H);
+const RESORTS = ["revelstoke", "whistler", "lake-louise", "fernie"].map((id, i) => ({ id, region: "Canada", nws: [51 - i * 0.01, -118 - i * 0.01] }));
+const feature = (lat, lon) => ({ id: "f", geometry: { coordinates: [lon, lat, 445] }, properties: { "msc_id-value": "1176749", "stn_nam-value": "REVELSTOKE", "date_tm-value": "2026-12-18T09:50:00.000Z",
+  avg_wnd_spd_10m_pst10mts: 12, "avg_wnd_spd_10m_pst10mts-uom": "km/h", max_wnd_spd_10m_pst10mts: 31, "max_wnd_spd_10m_pst10mts-uom": "km/h" } });
+const okRes = (body) => ({ ok: true, status: 200, text: async () => JSON.stringify(body), headers: new Headers() });
+const badRes = (status) => ({ ok: false, status, text: async () => "", headers: new Headers() });
+const NO_WAIT = { sleep: async () => {}, rand: () => 0 };
+
+async function setup() {
+  const root = await mkdtemp(join(tmpdir(), "wind-")) + "/";
+  await mkdir(`${root}src/data`, { recursive: true });
+  await writeFile(`${root}src/data/wind-stations.json`, JSON.stringify({ nws: { "mt-rose": [{ id: "KSLD", name: "Slide", elev: 2941, km: 1.5 }] } }));
+  return { root, rawDir: join(root, "raw") };
+}
+/** handler(url) → response | Error, for SWOB; NWS always answers with one empty observation list. */
+async function run(handler, { state = null, resorts = RESORTS } = {}) {
+  const { root, rawDir } = await setup();
+  const calls = [], rows = [], logs = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => { calls.push(String(url)); if (String(url).includes("api.weather.gov")) return okRes({ features: [{ geometry: { coordinates: [-119.9, 39.3] }, properties: { timestamp: "2026-12-18T10:00:00+00:00", windSpeed: { value: 18, unitCode: "wmoUnit:km_h-1" } } }] }); const r = handler(String(url), calls.length); if (r instanceof Error) throw r; return r; };
+  try {
+    const result = await collect({ resorts, sink: { write: (r) => rows.push(r) }, rawDir, fetchedAt: NOW, runId: "r", log: (l) => logs.push(l), state, root, net: NO_WAIT });
+    return { result, calls: calls.filter((u) => u.includes("swob")), rows, logs };
+  } finally { globalThis.fetch = realFetch; }
+}
+const good = () => okRes({ features: [feature(51, -118)] });
+const dead = () => new TypeError("fetch failed");
+
+test("timeout then success: collected, nothing failed, retry counted", async () => {
+  let n = 0;
+  const { result, rows } = await run(() => (n++ === 0 ? Object.assign(new Error("timeout"), { name: "TimeoutError" }) : good()), { resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.failures, []); assert.deepEqual(result.warnings, []);
+  assert.equal(result.netStats.recovered, 1);
+  assert.ok(rows.some((r) => r.variable === "wind_speed_mean"));
+});
+
+test("the 2026-12-18 shape: ECCC down for one run, last archived 1 h ago -> warning, green, state NOT advanced, nothing written as zero", async () => {
+  const state = { version: 1, eccc: Object.fromEntries(RESORTS.map((r) => [r.id, ago(1)])) };
+  const { result, rows, calls } = await run(dead, { state });
+  assert.equal(result.ok, true);
+  assert.equal(result.failures.length, 0);
+  assert.equal(result.warnings.length, RESORTS.length);
+  assert.match(result.warnings[0], /revelstoke: network; 1\.0 h uncovered since .* re-taken by the next run/);
+  assert.deepEqual(result.state.eccc, state.eccc);                       // unchanged: the catch-up window stays open
+  assert.equal(rows.filter((r) => r.station_id?.startsWith("eccc:")).length, 0);   // missing is no row, never 0
+  assert.ok(calls.length <= 3 * 3 + 1);                                  // breaker: 3 resorts x 3 tries, the 4th not tried
+});
+
+test("ECCC down for longer than the grace period -> hard failure naming the resort, the gap and the recovery deadline", async () => {
+  const state = { version: 1, eccc: Object.fromEntries(RESORTS.map((r) => [r.id, ago(GRACE_H + 2)])) };
+  const { result } = await run(dead, { state });
+  assert.equal(result.ok, false);
+  assert.match(result.failures[0], /eccc revelstoke: 5\.\d h uncovered since 2026-12-18T05:08:00Z \(network\); still recoverable by the next successful run until 2026-12-19T05:08:00Z/);
+});
+
+test("no catch-up state: a failed query cannot be shown to be short, so it fails the run", async () => {
+  const { result } = await run(dead, { state: null, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, false);
+  assert.match(result.failures[0], /no record of when revelstoke was last archived/);
+});
+
+test("catch-up: after 8 missed hours the next successful run re-takes them in 6 h chunks and advances the state", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(8) } };
+  const { result, calls } = await run(good, { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 2);
+  const ranges = calls.map((u) => decodeURIComponent(u.match(/datetime=([^&]+)/)[1]).split("/"));
+  assert.equal(ranges[0][0], iso(NOWMS - 9 * H));   // starts 1 h before the last covered point
+  assert.equal(ranges[0][1], ranges[1][0]);                                  // contiguous chunks
+  assert.equal(ranges[1][1], iso(NOWMS));
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+  assert.match(result.recovered[0], /revelstoke \(re-took 12 h/);
+});
+
+test("catch-up that fails half way keeps the part that landed and measures the gap from there", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(8) } };
+  let n = 0;
+  const { result } = await run(() => (n++ === 0 ? good() : dead()), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS - 9 * H + 6 * H));    // end of the first chunk
+  assert.equal(result.ok, true);                                             // 3.0 h uncovered is inside the grace
+  assert.match(result.warnings[0], /3\.0 h uncovered/);
+});
+
+test("5xx that persists is a transient gap; a 403 is a hard failure after ONE attempt", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1) } };
+  let r = await run(() => badRes(503), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(r.result.ok, true); assert.match(r.result.warnings[0], /5xx/); assert.equal(r.calls.length, 3);
+  r = await run(() => badRes(403), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(r.result.ok, false); assert.match(r.result.failures[0], /4xx \(not a network blip\)/); assert.equal(r.calls.length, 1);
+});
+
+test("a response as full as the limit is truncated: loud, nothing archived from it", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1) } };
+  const { result, rows } = await run(() => okRes({ features: Array.from({ length: 2000 }, () => feature(51, -118)) }), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, false);
+  assert.match(result.failures[0], /truncated/);
+  assert.equal(rows.filter((x) => x.station_id?.startsWith("eccc:")).length, 0);
+});
+
+test("nothing archived for more than the catch-up reach is reported as lost for good", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(CATCHUP_MAX_H + 5) } };
+  const { result } = await run(good, { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, false);
+  assert.match(result.failures[0], /LOST for good/);
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));                      // reported once, then the state moves on
+});
+
+test("eccWindows / judgeGap: normal run is the last 6 h; grace boundary", () => {
+  const w = eccWindows(NOWMS, ago(0.5));
+  assert.equal(w.windows.length, 1); assert.equal(w.windows[0][0], NOWMS - 6 * H); assert.equal(w.lost, null);
+  const e = Object.assign(new Error("x"), { transient: true, kind: "network" });
+  const args = { id: "x", err: e, nowMs: NOWMS, windowFrom: NOWMS - 6 * H, windowTo: NOWMS };
+  assert.equal(judgeGap({ ...args, coveredUntil: ago(GRACE_H) }).hard, false);
+  assert.equal(judgeGap({ ...args, coveredUntil: ago(GRACE_H + 0.1) }).hard, true);
+});

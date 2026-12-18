@@ -76,7 +76,8 @@ def _classify(e: Exception) -> tuple[str, int | None, str, float | None]:
 
 
 def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy(), breaker: Breaker | None = None,
-                *, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random, clock=time.monotonic) -> bytes:
+                *, stats: dict | None = None, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random,
+                clock=time.monotonic) -> bytes:
     if breaker and breaker.tripped:
         raise FetchError(url, "breaker", f"{breaker.n} files in this cycle already failed; not trying more", attempts=0)
     t0, last = clock(), None
@@ -84,7 +85,10 @@ def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": policy.ua, **(headers or {})})
             with opener(req, timeout=policy.timeout) as r:
-                return r.read()
+                data = r.read()
+            if stats is not None and attempt > 1:
+                stats["recovered"] = stats.get("recovered", 0) + 1  # failed at least once, then served
+            return data
         except Exception as e:  # noqa: BLE001 - classified below, never swallowed
             kind, status, detail, retry_after = _classify(e)
             last = FetchError(url, kind, detail, status, attempt)
@@ -95,7 +99,12 @@ def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy()
             wait = min(policy.cap, retry_after if retry_after is not None else policy.base * 2 ** (attempt - 1)) + rand() * policy.base
             if clock() - t0 + wait + policy.timeout > policy.max_total:
                 break
+            if stats is not None:
+                stats["retries"] = stats.get("retries", 0) + 1
+                stats[last.kind] = stats.get(last.kind, 0) + 1
             sleep(wait)
+    if stats is not None:
+        stats["gave_up"] = stats.get("gave_up", 0) + 1
     if breaker:
         breaker.record()
     raise last
