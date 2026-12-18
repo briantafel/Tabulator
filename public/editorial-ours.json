@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-18T07:37:04.070Z",
+ "generatedAt": "2026-12-18T08:35:52.517Z",
  "forecastGeneratedAt": "2026-12-17T21:07:54.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-18T07:37:00.239Z",
+ "blendGeneratedAt": "2026-12-18T08:35:48.644Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-18T06:39:52.346Z",
+ "writtenAt": "2026-12-18T08:35:52.517Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-18",
@@ -13,59 +13,66 @@
   "days": 5,
   "toLabel": "Tuesday Dec 22"
  },
- "overview": "A wet Pacific storm track brings a long snow spell to the Cascades and northern Rockies from Friday into Monday. Cold air follows Sunday and Monday, and the central and southern Rockies and the Sierra get their biggest snow Monday into Tuesday.",
+ "overview": "A wet Pacific system brings heavy mountain snow to the Cascades Friday into Saturday, and another front moves in Sunday into Monday. Sierra and Rockies storms follow Sunday through Tuesday, driven by a deep western trough and an arctic front.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 86\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Sunday. The NWS is calling for more at Crystal Mountain: 45 to 74 inches Friday through Monday. Winter Storm Watch at Mt. Bachelor from Sunday to Tuesday."
+   "text": "A moist Pacific system and atmospheric river bring heavy snow to the Cascades from Friday into Saturday, with snow levels falling through the weekend. The Washington Cascades get the most, and the Forecast Discussion expects heavier totals at higher elevations. Mt. Bachelor has a peak of 8 inches Saturday. Stevens Pass has 40 to 68 inches, per NWS, Friday through Monday, under a Winter Storm Warning.",
+   "basis": "1mubda9"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front brings a Winter Storm Watch for the northern Sierra and southern Cascades above 3,500 feet from Sunday morning to Monday afternoon. Snow levels fall from 5,500 to 6,500 feet Sunday to 3,500 to 4,500 feet by Monday. Winds could gust to 60 mph, with blowing snow. Palisades peaks at 15\" Sunday. Mid-week brings a dry break Tuesday and Wednesday.",
-   "basis": "yi8yus"
+   "text": "Dry, cold, foggy weather holds through Saturday. A system arrives Sunday with rain, heavy mountain snow and gusty winds, and a Winter Storm Watch covers the northern Sierra and southern Cascades above 3,500 feet. Snow levels drop to around 3,500 to 4,500 feet by Monday morning. Sugar Bowl is in line for 14 inches Sunday, with NWS calling for 17 to 27 inches over Sunday and Monday. Winds are the bigger concern, with mountain gusts possibly reaching 60 mph.",
+   "basis": "r0fhuf"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A strong cold front Sunday brings a High Wind Watch with gusts over 60 mph in valleys, 70 to 80 mph on US-395 and I-580, and over 100 mph on ridgetops. Snow follows into Monday. Mammoth peaks at 10\" Sunday. Very cold air and sub-zero wind chills last through the middle of next week.",
-   "basis": "v1v9ne"
+   "text": "Mild and dry through Saturday, then a strong cold front Sunday brings potentially damaging winds, with ridgetop gusts over 100 mph. Snow follows into Monday, and Mammoth gets an 11 inch peak Sunday with gusts up to 75 mph. Very cold air settles in through the middle of next week, with sub-zero wind chills in the Sierra.",
+   "basis": "1394ltp"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 12\", 8\" of it Monday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 10 to 19 inches Monday through Tuesday night."
+   "text": "Quiet, mild weather holds through the weekend. A cold front brings strong winds Monday, and Arctic air arrives Monday night. Snow is likely Tuesday into Wednesday, mostly in the San Juans and southern mountains. Wolf Creek has an 8 inch peak Monday, with NWS calling for 10 to 19 inches Monday through Tuesday night, and winds gusting to 65 mph.",
+   "basis": "1n5rp7h"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 13\", 8\" of it Monday. Steamboat and Crested Butte follow. The NWS is calling for more at Steamboat: 8 to 16 inches Monday through Tuesday night."
+   "text": "Mostly dry through the weekend, with a chance of light snow over the northern mountains Friday into Saturday. A deep trough brings widespread snow Monday and Tuesday, with temperatures dropping 20 to 25 degrees. The San Juans look likely to get the most. Telluride has an 8 inch peak Monday, and Steamboat has NWS calling for 8 to 16 inches Monday through Tuesday night.",
+   "basis": "ekupx0"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 13\", 7\" of it Sunday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Whitefish: 17 to 38 inches Friday through Monday. Winter Weather Advisory at Whitefish from Friday to Saturday."
+   "text": "An atmospheric river brings a long stretch of mountain snow from Friday through Sunday, with snow levels uncertain and valley snow possible Saturday night. A front and winter storm follow Sunday night into Monday with wind and colder temperatures. Whitefish has a 7 inch peak Sunday, and NWS calls for 17 to 38 inches Friday through Monday, under a Winter Storm Warning from Saturday to Monday.",
+   "basis": "j4xk0y"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Fernie is forecast for about 10\". Revelstoke and Whitewater follow."
+   "text": "Snow mixed with rain at first, then periods of snow through the weekend. Fernie has a 4 inch peak Sunday, and Revelstoke has a 4 inch peak Friday.",
+   "basis": "1ouokd0"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 10\", 9\" of it Friday. Cypress Mountain follows. Environment Canada has rain mixed in at Whistler Friday and Friday night."
+   "text": "Rain mixed with snow Friday, with rain at lower elevations, then mostly mixed sun and cloud. Whistler has a 9 inch peak Friday, and Cypress Mountain gets 5 inches Friday with some rain.",
+   "basis": "nz6usj"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Park City is forecast for about 7\", 6\" of it Monday. Brighton and Solitude follow. The NWS is calling for more at Brighton: 11 to 22 inches Sunday night through Tuesday night."
+   "text": "Warming through the weekend, then a cold front brings a band of snow Monday morning. Dangerously cold air follows, with wind chills near -30F in the mountains by midweek. Park City has a 6 inch peak Monday, and Brighton has NWS calling for 11 to 22 inches Sunday night through Tuesday night.",
+   "basis": "ot8lwq"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "A mix of snow and wind arrives Friday with southwest gusts to 40 km/h. Periods of snow return Saturday, then a stronger system brings snow Sunday night into Monday. Sunshine Village peaks at 3\" Saturday.",
+   "text": "Snow Friday and Saturday, then flurries and more snow Sunday and Monday. Sunshine Village has a 3 inch peak Saturday, and Lake Louise has a 2 inch peak Friday and Saturday.",
    "basis": "15ay6sv"
   }
  ],
@@ -73,7 +80,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-18T07:37:00.239Z"
+   "issuedAt": "2026-12-18T08:35:48.644Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -121,12 +128,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-18T07:37:04.070Z"
+   "issuedAt": "2026-12-18T08:35:52.517Z"
   }
  ],
  "api": {
   "day": "2026-12-18",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
