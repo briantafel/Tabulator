@@ -1,24 +1,28 @@
 name: Verify overlap check (read-only)
 
-# Added 2026-12-12. Proves the Verify fix (commit 73fa020) did not move any score: compares the last good build
-# (verify/2026-11-30/, run 46387608728) with the rebuild (verify/2026-12-12/, run 48912060844) over the dates both
-# cover, and explains why pairs_with_truth rose. Reads two folders in the private bucket, writes nothing back.
-# Manual only; deliberately not triggered by push. Output is counts and ids only (public-safe).
+# Added 2026-12-12. Proves a Verify fix did not move any score: compares an older saved build with a newer one over the
+# dates both cover (pairs, window pairs and, since 2026-12-18, temperature pairs), and explains why counts rose.
+# First use: commit 73fa020 (verify/2026-11-30/ vs verify/2026-12-12/).
+#
+# 2026-12-18: new_day = "build" builds the NEW side on the runner from the archive with the checked-out ref's
+# scripts/verify/build.py (dispatch it on a branch to test a fix before merging) and prints that build's per-stage
+# minutes / peak-spill table. The fresh tables stay on the runner: nothing is written to the bucket, no artifacts.
+# Manual only; deliberately not triggered by push. Output is counts, ids and sizes; paid source names are masked.
 on:
   workflow_dispatch:
     inputs:
       old_day:
         description: "old verify/ folder"
         type: string
-        default: "2026-11-30"
+        default: "2026-12-14"
       new_day:
-        description: "new verify/ folder"
+        description: "new verify/ folder, or 'build' to build it here from the archive with this ref's code"
         type: string
-        default: "2026-12-12"
+        default: "build"
       through:
         description: "compare rows up to this date"
         type: string
-        default: "2026-11-30"
+        default: "2026-12-10"
 
 permissions:
   contents: read
@@ -30,7 +34,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 170
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -53,16 +57,51 @@ jobs:
         shell: bash
         run: pip install duckdb==2.0.0 "numpy>=2,<3"
 
-      - name: Download the two builds
+      - name: Tests (build mode)
+        if: inputs.new_day == 'build'
+        shell: bash
+        run: |
+          python3 scripts/verify/test_build.py
+          python3 scripts/verify/test_build_chunks.py
+
+      - name: Download the archive (build mode)
+        if: inputs.new_day == 'build'
+        shell: bash
+        run: |
+          df -h / /mnt || true
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 sync "s3://$R2_BUCKET/archive/" archive/ --endpoint-url "$ENDPOINT" --only-show-errors
+          echo "archive: $(find archive -name '*.parquet' | wc -l) files, $(du -sh archive | cut -f1)"
+
+      # Same settings as verify.yml (12 GB memory, 60 GiB temp cap, 4 threads, 90 min budget). The empty-table guard
+      # has no previous table_counts.json here; it says so and skips.
+      - name: Build the table with this ref's code (build mode)
+        if: inputs.new_day == 'build'
+        shell: bash
+        run: python3 scripts/verify/build.py archive out --previous-counts none.json
+
+      - name: Stage table (build mode)
+        if: always() && inputs.new_day == 'build'
+        shell: bash
+        run: |
+          f=out/stages.md
+          if [ -f "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; cat "$f"; else echo "no stage table"; fi
+          rm -rf archive
+          df -h / /mnt || true
+
+      - name: Download the builds
         shell: bash
         run: |
           set -euo pipefail
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           sudo mkdir -p /mnt/ovl && sudo chown "$USER" /mnt/ovl
-          for D in "$OLD_DAY" "$NEW_DAY"; do
+          DAYS="$OLD_DAY"
+          [ "$NEW_DAY" = "build" ] || DAYS="$OLD_DAY $NEW_DAY"
+          for D in $DAYS; do
             mkdir -p "/mnt/ovl/$D"
-            for F in wpairs.parquet pairs.parquet; do
-              aws s3 cp "s3://$R2_BUCKET/verify/$D/$F" "/mnt/ovl/$D/$F" --endpoint-url "$ENDPOINT" --only-show-errors
+            for F in wpairs.parquet pairs.parquet temp_pairs.parquet; do
+              aws s3 cp "s3://$R2_BUCKET/verify/$D/$F" "/mnt/ovl/$D/$F" --endpoint-url "$ENDPOINT" --only-show-errors \
+                || echo "no $F in verify/$D/"
             done
           done
           ls -lh /mnt/ovl/*/
@@ -71,5 +110,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -I scripts/diag/verify_overlap_check.py "/mnt/ovl/$OLD_DAY" "/mnt/ovl/$NEW_DAY" \
+          NEW="/mnt/ovl/$NEW_DAY"
+          if [ "$NEW_DAY" = "build" ]; then NEW="$GITHUB_WORKSPACE/out"; fi
+          python3 -I scripts/diag/verify_overlap_check.py "/mnt/ovl/$OLD_DAY" "$NEW" \
             --through "$THROUGH" --tmp /mnt/ovl/tmp --mem 12GB 2>&1 | tee overlap.txt

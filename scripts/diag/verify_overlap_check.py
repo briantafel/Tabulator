@@ -28,7 +28,12 @@ NULL = "~NULL~"
 LINES: list[str] = []
 
 
+PAID_MASK = (("snow-forecast-hindcast", "paid-source-B"), ("snow-forecast", "paid-source-A"))
+
+
 def say(s=""):
+    for name, mask in PAID_MASK:   # 2026-12-18: the Action log is public; paid source names never appear in it
+        s = s.replace(name, mask)
     print(s, flush=True)
     LINES.append(s)
 
@@ -304,6 +309,66 @@ def pairs(con, old, new, through):
             "after": after_new - after_old, "new_res": new_res_rows, "backfill": backfill_rows, "matched_net": matched_net}
 
 
+# ------------------------------------------------------------------------------------------- temp_pairs
+def temp_pairs(con, old, new, through):
+    """2026-12-18: the temperature stage was rebuilt (staged + chunked). Same rows, same numbers over the overlap."""
+    say("## temp_pairs.parquet (temperature stage, the code the 2026-12-18 fix changed)")
+    co, cn = cols(con, old), cols(con, new)
+    if co != cn:
+        say(f"NOTE column sets differ: only old {sorted(set(co) - set(cn))}, only new {sorted(set(cn) - set(co))}")
+    have = [c for c in co if c in cn]
+    keys = pick(have, ["source_label", "resort_id", "tier", "issue_key", "lead_day", "local_date", "var"], "temp_pairs",
+                ["source_label", "resort_id", "issue_key", "local_date", "var"])
+    say(f"join key: {', '.join(keys)}; rows restricted to local_date <= {through}")
+    for tag, path in (("o", old), ("n", new)):
+        con.execute(f"DROP TABLE IF EXISTS t_{tag}")
+        con.execute(f"""CREATE TABLE t_{tag} AS SELECT {key_sql(keys)}, count(*) AS cnt,
+              avg(fc_raw) AS fc_raw, count(fc_raw) AS fc_raw_n, avg(fc_adj) AS fc_adj, count(fc_adj) AS fc_adj_n,
+              max(n_members) AS nm_max, min(n_members) AS nm_min, avg(obs) AS obs, count(obs) AS obs_n
+            FROM read_parquet('{path}') WHERE local_date <= DATE '{through}' GROUP BY ALL""")
+    on = " AND ".join(f"o.{k} = n.{k}" for k in keys)
+    con.execute("DROP TABLE IF EXISTS tj")
+    con.execute(f"""CREATE TABLE tj AS SELECT {", ".join(f"coalesce(o.{k}, n.{k}) AS {k}" for k in keys)},
+        o.cnt AS o_cnt, n.cnt AS n_cnt, o.fc_raw AS o_raw, n.fc_raw AS n_raw, o.fc_raw_n AS o_raw_n, n.fc_raw_n AS n_raw_n,
+        o.fc_adj AS o_adj, n.fc_adj AS n_adj, o.fc_adj_n AS o_adj_n, n.fc_adj_n AS n_adj_n,
+        o.nm_max AS o_nmx, n.nm_max AS n_nmx, o.nm_min AS o_nmn, n.nm_min AS n_nmn, o.obs AS o_obs, n.obs AS n_obs
+        FROM t_o o FULL OUTER JOIN t_n n ON {on}""")
+    both = "o_cnt IS NOT NULL AND n_cnt IS NOT NULL"
+    dfc = (f"(o_raw_n > 0) <> (n_raw_n > 0) OR abs(o_raw - n_raw) >= {TOL} "
+           f"OR (o_adj_n > 0) <> (n_adj_n > 0) OR abs(o_adj - n_adj) >= {TOL}")
+    dnm = "o_nmx IS DISTINCT FROM n_nmx OR o_nmn IS DISTINCT FROM n_nmn OR o_cnt <> n_cnt"
+    r = con.execute(f"""SELECT count(*) FILTER (WHERE n_cnt IS NULL), count(*) FILTER (WHERE o_cnt IS NULL),
+        count(*) FILTER (WHERE {both}), count(*) FILTER (WHERE {both} AND ({dfc})), count(*) FILTER (WHERE {both} AND ({dnm})),
+        count(*) FILTER (WHERE {both} AND abs(o_obs - n_obs) >= {TOL}), (SELECT count(*) FROM t_o) FROM tj""").fetchone()
+    only_old, only_new, matched, fc_diff, nm_diff, obs_diff, old_keys = r
+    table(["measure", "keys"], [["only in OLD", only_old], ["only in NEW", only_new], ["matched", matched],
+                                [f"matched, forecast (raw or lapse-adjusted) differs >= {TOL} or NULL vs number", fc_diff],
+                                ["matched, n_members / row count differs", nm_diff],
+                                [f"matched, obs differs (informational: SNOTEL revisions)", obs_diff]])
+    say("By source_label:")
+    table(["source_label", "only old", "only new", "matched", "forecast differs", "n_members differs"], con.execute(f"""
+        SELECT source_label, count(*) FILTER (WHERE n_cnt IS NULL), count(*) FILTER (WHERE o_cnt IS NULL),
+               count(*) FILTER (WHERE {both}), count(*) FILTER (WHERE {both} AND ({dfc})),
+               count(*) FILTER (WHERE {both} AND ({dnm})) FROM tj GROUP BY 1 ORDER BY 1""").fetchall())
+    if fc_diff or nm_diff:
+        say("Sample of matched rows that differ (25):")
+        table(keys + ["old raw", "new raw", "old n_members", "new n_members"], con.execute(f"""
+            SELECT {", ".join(keys)}, o_raw, n_raw, o_nmx, n_nmx FROM tj WHERE {both} AND (({dfc}) OR ({dnm}))
+            ORDER BY abs(coalesce(o_raw, 0) - coalesce(n_raw, 0)) DESC LIMIT 25""").fetchall())
+    if only_old:
+        say("Keys only in OLD, by source_label and month:")
+        table(["source_label", "month", "keys"], con.execute("""SELECT source_label, substr(local_date, 1, 7), count(*) FROM tj
+            WHERE n_cnt IS NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 25""").fetchall())
+    return {"only_old": only_old, "old_keys": old_keys, "fc_diff": fc_diff, "nm_diff": nm_diff, "only_new": only_new,
+            "matched": matched}
+
+
+def stage_table(new_dir):
+    f = new_dir / "stages.md"
+    if f.exists():
+        say(f.read_text())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("old", type=Path)
@@ -319,8 +384,14 @@ def main():
     con = connect(a.tmp, a.mem)
     say(f"# Verify overlap check: old {a.old.name} vs new {a.new.name}, overlap through {a.through}")
     say()
+    stage_table(a.new)
     w = wpairs(con, a.old / "wpairs.parquet", a.new / "wpairs.parquet", a.through)
     p = pairs(con, a.old / "pairs.parquet", a.new / "pairs.parquet", a.through)
+    t = None
+    if (a.old / "temp_pairs.parquet").exists() and (a.new / "temp_pairs.parquet").exists():
+        t = temp_pairs(con, a.old / "temp_pairs.parquet", a.new / "temp_pairs.parquet", a.through)
+    else:
+        say("temp_pairs.parquet not in both folders: temperature not compared")
 
     fails = []
     for name, x in (("wpairs", w), ("pairs", p)):
@@ -330,6 +401,11 @@ def main():
         fails.append(f"wpairs: matched rows differ (n_members {w['nm_diff']:,}, forecast {w['fc_diff']:,})")
     if p["fc_diff"]:
         fails.append(f"pairs: {p['fc_diff']:,} matched rows differ in fc_amount")
+    if t is not None:
+        if t["only_old"] > FAIL_FRAC * t["old_keys"]:
+            fails.append(f"temp_pairs: {t['only_old']:,} keys only in old > 0.1% of {t['old_keys']:,}")
+        if t["fc_diff"] or t["nm_diff"]:
+            fails.append(f"temp_pairs: matched rows differ (forecast {t['fc_diff']:,}, n_members {t['nm_diff']:,})")
     say("## Summary")
     say(f"- wpairs: only old {w['only_old']:,} of {w['old_keys']:,} ({pct(w['only_old'], w['old_keys'])}); only new {w['only_new']:,}; "
         f"matched {w['matched']:,}; n_members differs {w['nm_diff']:,}; fc differs {w['fc_diff']:,}")
@@ -337,6 +413,9 @@ def main():
         f"matched {p['matched']:,}; fc differs {p['fc_diff']:,}; truth gained {p['obs_gain']:,}, lost {p['obs_lost']:,}, changed {p['obs_chg']:,}")
     say(f"- rise in pairs with truth {p['rise']:,}: new dates {p['after']:,}, new resorts {p['new_res']:,}, "
         f"backfilled keys {p['backfill']:,}, truth changes on matched keys {p['matched_net']:,}")
+    if t is not None:
+        say(f"- temp_pairs: only old {t['only_old']:,} of {t['old_keys']:,} ({pct(t['only_old'], t['old_keys'])}); only new "
+            f"{t['only_new']:,}; matched {t['matched']:,}; forecast differs {t['fc_diff']:,}; n_members differs {t['nm_diff']:,}")
     say("RESULT: " + ("FAIL - " + "; ".join(fails) if fails else "PASS (judge new-only rows and the +45% split above)"))
     summ = os.environ.get("GITHUB_STEP_SUMMARY")
     if summ:
