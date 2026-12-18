@@ -86,6 +86,8 @@ jobs:
         run: node scripts/archive/wind-eccc-recover.js out
       - name: De-duplicate against the archive and package
         if: steps.recover.outcome != 'skipped'
+        env:
+          RECOVER_OUTCOME: ${{ steps.recover.outcome }}
         run: |
           set -eo pipefail
           test -f out/manifest.json || { echo "::error::no manifest: the recovery itself broke"; exit 1; }
@@ -95,7 +97,16 @@ jobs:
           shopt -s nullglob
           dirs=(out/dedup/*/)
           if [ ${#dirs[@]} -eq 0 ]; then
-            echo "nothing to recover: $(sed -n 's/.* rows in, \([0-9]*\) already archived.*/\1/p' dedupe.txt) rows were already archived, no new observations (a finished job, not a failure)" | tee -a "$GITHUB_STEP_SUMMARY"
+            # The summary must say what happened: wind_dedupe prints "N rows in, D already archived" or "0 rows in (nothing was fetched)".
+            IN=$(sed -n 's/^wind_dedupe: \([0-9]*\) rows in.*/\1/p' dedupe.txt); DUP=$(sed -n 's/.* rows in, \([0-9]*\) already archived.*/\1/p' dedupe.txt)
+            if [ "$RECOVER_OUTCOME" != "success" ]; then
+              msg="NOTHING WRITTEN and the recovery FAILED (see the Recover step and the last step): ${IN:-0} rows fetched, ${DUP:-0} of them already archived. NOT a finished job."
+            elif [ "${IN:-0}" = "0" ]; then
+              msg="nothing written: the recovery fetched 0 observations for this range and no window failed. If the stations should have reported, check them."
+            else
+              msg="nothing to recover: all $IN fetched rows were already archived (a finished job, not a failure)"
+            fi
+            echo "$msg" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             for d in "${dirs[@]}"; do python3 scripts/archive/to_parquet.py "$d" up/archive "$RUN_ID" "$(basename "$d")"; done
           fi

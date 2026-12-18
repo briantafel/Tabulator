@@ -58,7 +58,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from net_retry import Breaker, FetchError, Policy, fetch_bytes  # noqa: E402
 from regional_eps import grib_messages  # noqa: E402
-from upper_air import (bucket, exists, get_range, grid_from, http, iso, log, merge_ranges,  # noqa: E402
+from upper_air import (bucket, get_range, grid_from, http, iso, log, merge_ranges,  # noqa: E402
                        nearest, parse_noaa_idx)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,17 +78,44 @@ HPFX_ROOT = "https://hpfx.collab.science.gc.ca/{d}/WXO-DD/model_hrdps/continenta
 NOMADS = "https://nomads.ncep.noaa.gov/pub/data/nccf/com"
 
 MODELS = {
-    "hrrr": dict(source="noaa-hrrr", cycles=(0, 6, 12, 18), last=48, ready_h=3, max_km=3.0, keep_days=3),
-    "hrdps": dict(source="msc-hrdps", cycles=(0, 6, 12, 18), last=48, ready_h=5, max_km=3.0, keep_days=1),
+    "hrrr": dict(source="noaa-hrrr", cycles=(0, 6, 12, 18), last=48, ready_h=3, max_km=3.0, keep_days=3, past_cap=2),
+    "hrdps": dict(source="msc-hrdps", cycles=(0, 6, 12, 18), last=48, ready_h=5, max_km=3.0, keep_days=1, past_cap=4),
     "aigefs": dict(source="noaa-aigefs", cycles=(0, 12), last=240, ready_h=5, max_km=20.0, keep_days=2,
-                   members=31, per_minute=80),
+                   members=31, per_minute=80, past_cap=1),
 }
+# past_cap: how many cycles PAST the source's retention one live run may try (newest first). They go after every cycle still
+# inside retention, so fresh day 1-3 runs are never delayed by history, and a first run that finds days of unmarked old cycles
+# (no gap marker existed before 2026-12-18) cannot spend the 50 min re-downloading them (an AIGEFS cycle alone is ~15 min).
+# HRDPS gets more: a cycle the Datamart dropped costs one 404.
 # A cycle that cannot be collected yet (source unreachable, or not fully published) is retried by every hourly run and
 # is NOT a failure while the source still holds it. It becomes one `loud_after_h` hours after the cycle time, i.e. 8 h
 # before the source deletes it (keep_days * 24), so there is still time to act. At that point HRDPS archives whatever
 # the Datamart has (gaps dropped, never zero) and says so.
 GRACE_BEFORE_DELETE_H = 8
-LOST_MARGIN_DAYS = 2   # live runs still look at cycles this long PAST the source's retention: a cycle with neither a done marker nor a gap marker is tried once more and, failing, recorded as lost (a scheduler that skipped a day cannot make one vanish)
+LOST_MARGIN_DAYS = 2   # live runs still look at cycles this long PAST the source's retention: a cycle with neither a done marker nor a gap marker is tried again; it is recorded as lost ONLY if the source answers 404 for it (a scheduler that skipped a day cannot make one vanish)
+LEAVE_WARN_H = 2       # a cycle within this many hours of leaving the live list with no marker fails the run (never drops out silently)
+
+
+class NotOnSource(FileNotFoundError):
+    """The source answered 404 for the cycle: it is not there (not published yet if young, deleted if past retention).
+    Other FileNotFoundErrors mean 'cannot tell' (an HTTP error that is not a 404) and never become a loss record."""
+
+
+def presence(url: str) -> str:
+    """'here', 'absent' (404) or 'unknown' (any other HTTP error: no proof either way). Network errors raise."""
+    try:
+        http(url, headers={"Range": "bytes=0-0"}, retries=1)
+        return "here"
+    except urllib.error.HTTPError as e:
+        return "absent" if e.code == 404 else "unknown"
+
+
+def require_cycle(url: str, what: str) -> None:
+    p = presence(url)
+    if p == "absent":
+        raise NotOnSource(f"{what} (404)")
+    if p == "unknown":
+        raise FileNotFoundError(f"{what} (the source answered an HTTP error that is not a 404: not proof it is gone)")
 HRDPS_POLICY = Policy(timeout=30, tries=4, base=2, cap=30, max_total=150)  # one file: at most ~2.5 min, never 7 x 90 s
 HRDPS_BREAKER = 6   # files that exhausted retries in one cycle before the rest are not tried (a stalled server costs minutes)
 NET_STATS: dict = {}   # retries / recovered / gave_up counters for the run summary
@@ -161,8 +188,7 @@ def hrrr_picks(idx: list[dict], lead: int) -> list[tuple[dict, str, str, object]
 def collect_hrrr(cfg, cycle, resorts, deadline):
     leads = list(range(1, cfg["last"] + 1))
     url = lambda l: f"{HRRR_URL}/hrrr.{cycle:%Y%m%d}/conus/hrrr.t{cycle:%H}z.wrfsfcf{l:02d}.grib2"
-    if not exists(url(cfg["last"]) + ".idx"):
-        raise FileNotFoundError("cycle not complete on the bucket yet")
+    require_cycle(url(cfg["last"]) + ".idx", "cycle not complete on the bucket yet")
 
     def index(l):
         try:
@@ -332,8 +358,8 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
     GAPS.clear()
     SERVED.clear()
     root, breaker = hrdps_pick_root(cycle, cfg, salvage)
-    if root is None:
-        raise FileNotFoundError("cycle not complete on the Datamart (or older than its ~1 day)")
+    if root is None:   # every probe answered 404 (an unreachable host raises FetchError instead)
+        raise NotOnSource("cycle not complete on the Datamart (or older than its ~1 day)")
     SERVED["host"] = re.match(r"https://([^/]+)", root).group(1)
     jobs = []
     for l in range(1, cfg["last"] + 1):
@@ -364,7 +390,7 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
             if e.kind != "404":
                 raise
     if grid is None:
-        raise FileNotFoundError("none of the first HRDPS files exist: no grid to read")
+        raise NotOnSource("none of the first HRDPS files exist (404): no grid to read")
     lat, lon = grid
     pts = nearest(lat, lon, resorts, cfg["max_km"])
     if not pts:
@@ -474,8 +500,7 @@ def collect_aigefs(cfg, cycle, resorts, deadline):
     is too few for a low/high or a peak wind)."""
     leads = list(range(BLOCK_H, cfg["last"] + 1, BLOCK_H))
     members = range(cfg["members"])
-    if not exists(aigefs_url(cycle, cfg["members"] - 1, cfg["last"])):
-        raise FileNotFoundError("cycle not complete on NOMADS yet (or older than its ~2 days)")
+    require_cycle(aigefs_url(cycle, cfg["members"] - 1, cfg["last"]), "cycle not complete on NOMADS yet (or older than its ~2 days)")
     first = http(aigefs_url(cycle, 0, BLOCK_H))
     lat, lon = grid_from(first)
     pts = nearest(lat, lon, resorts, cfg["max_km"])
@@ -551,20 +576,25 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     return rows
 
 
-def unresolved(model, cfg, key, cycle, age_h, live, loud, reason, failures, waiting, work, dry, attempted=True):
-    """A cycle that could not be collected this run. Never silent once it matters:
-      not live (--cycle/--range)  reported as before: a wait (HRRR gap logic elsewhere) or a failure for a real error
-      live, young                 a wait, retried every hour (warning only)
-      live, loud (8 h to deletion) a failure every hour (the issue de-duplicates)
-      live, final (1 h to deletion or past it)  a failure AND a gap marker in R2, so the loss is recorded once and the
-                                  cycle never leaves the candidate list unrecorded."""
+def unresolved(model, cfg, key, cycle, age_h, live, loud, reason, failures, waiting, work, dry, outcome="error"):
+    """A cycle that could not be collected this run. Never silent once it matters, and never recorded as lost unless the
+    source said so. `outcome`: "absent" = we asked and the source answered 404; "error" = we asked and something else went
+    wrong (unreachable, 4xx, a parser error); "skipped" = not asked this run (time limit, per-run cap of past cycles).
+      not live (--cycle/--range)  a wait
+      live, absent from 1 h before retention ends   LOST: a failure AND a gap marker in R2 (recorded once)
+      live, within LEAVE_WARN_H of leaving the list a failure: it leaves unrecorded, someone has to look (no marker:
+                                  the source never confirmed the loss, and for HRRR AWS keeps everything)
+      live, error past retention  a failure every run, no marker (the next run asks again)
+      live, skipped past retention a wait (warning): not asked is not lost
+      live, loud (8 h to deletion) a failure every run
+      live, young                 a wait, retried every hour"""
     keep_h = cfg["keep_days"] * 24
-    final = live and (age_h >= keep_h - 1 if attempted else age_h >= keep_h)
+    window_h = (cfg["keep_days"] + LOST_MARGIN_DAYS) * 24
     left = max(0.0, keep_h - age_h)
     if not live:
         waiting.append(f"{key}: {reason}")
-    elif final:
-        failures.append(f"{key}: LOST: {reason} — {age_h:.0f} h old, {cfg['source']} keeps ~{keep_h} h; recorded as a gap, nothing archived (never zero)")
+    elif outcome == "absent" and age_h >= keep_h - 1:
+        failures.append(f"{key}: LOST: {reason} — {age_h:.0f} h old, {cfg['source']} keeps ~{keep_h} h and answered 404; recorded as a gap, nothing archived (never zero)")
         if not dry:
             m = work / f"{key}.missing.json"
             m.parent.mkdir(parents=True, exist_ok=True)
@@ -572,11 +602,19 @@ def unresolved(model, cfg, key, cycle, age_h, live, loud, reason, failures, wait
             r = bucket("cp", str(m), f"s3://{os.environ['R2_BUCKET']}/extra-models/done/{key}.json")
             if r.returncode:
                 raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
+    elif age_h >= window_h - LEAVE_WARN_H:
+        failures.append(f"{key}: LEAVES the live list unrecorded ({reason}; {age_h:.0f} h old) — the source never answered 404, so no gap marker "
+                        f"was written. Check by hand: extra_models.py work --only {model} --cycle {cycle:%Y%m%d%H}")
+    elif age_h >= keep_h and outcome == "skipped":
+        waiting.append(f"{key}: past {cfg['source']}'s ~{keep_h} h retention ({age_h:.0f} h old), not tried this run ({reason}); not recorded as lost (unconfirmed)")
+    elif age_h >= keep_h:
+        failures.append(f"{key}: {reason} — {age_h:.0f} h old, past {cfg['source']}'s ~{keep_h} h retention; the source did not answer 404, so no gap marker (asked again next run)")
     elif loud:
         failures.append(f"{key}: still not archived {age_h:.0f} h after the cycle ({reason}); {left:.0f} h left before {cfg['source']} deletes it")
     else:
         waiting.append(f"{key}: {reason} (age {age_h:.1f} h; retried every hour; failure from {loud_after_h(cfg):.0f} h)")
-    log(f"  {'✗' if (final or loud) and live else '…'} {(failures if (final or loud) and live else waiting)[-1]}")
+    red = bool(failures) and failures[-1].startswith(f"{key}:")
+    log(f"  {'✗' if red else '…'} {(failures if red else waiting)[-1]}")
 
 
 def range_cycles(spec: str, hours) -> list[datetime]:
@@ -631,14 +669,28 @@ def main() -> int:
             cands = [datetime.strptime(a[a.index("--cycle") + 1], "%Y%m%d%H").replace(tzinfo=timezone.utc)]
         else:
             days = cfg["keep_days"]
-            # One extra day beyond the source's retention: a cycle must not fall out of this list unarchived and unrecorded
-            # (a skipped run or a time-limit skip near the end would otherwise lose it silently). Past retention it is
-            # tried once more and, if it fails, recorded as a gap and reported (see `unresolved`).
+            # LOST_MARGIN_DAYS beyond the source's retention: a cycle must not fall out of this list unarchived and unrecorded
+            # (a skipped run or a time-limit skip near the end would otherwise lose it silently). Past retention it is asked for
+            # again (at most past_cap per run); a 404 records it as a gap, anything else is reported and never marked, and a
+            # cycle about to leave the list unrecorded fails the run (see `unresolved`).
             cands = sorted({datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc)
                             for d in (now - timedelta(days=i) for i in range(days + LOST_MARGIN_DAYS + 1)) for h in cfg["cycles"]}, reverse=True)
-            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + LOST_MARGIN_DAYS)]
-            # Cycles closest to deletion first, so a long AIGEFS run or the time limit never starves them.
-            cands.sort(key=lambda c: (0, c) if (now - c).total_seconds() / 3600 >= loud_after_h(cfg) else (1, now - c))
+            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + LOST_MARGIN_DAYS)
+                     and f"{model}-{c:%Y%m%d%H}" not in done]
+            age = lambda c: (now - c).total_seconds() / 3600
+            # Order: cycles inside retention that are close to deletion (oldest first, so the time limit never starves them),
+            # then the young ones (newest first: days 1-3 freshness), then cycles PAST retention, newest first, at most past_cap.
+            inside = [c for c in cands if age(c) < days * 24]
+            past = sorted((c for c in cands if age(c) >= days * 24), reverse=True)
+            inside.sort(key=lambda c: (0, c) if age(c) >= loud_after_h(cfg) else (1, now - c))
+            cap = cfg["past_cap"]
+            if len(past) > cap:
+                log(f"  {model}: {len(past)} unarchived cycles past {cfg['source']}'s retention; trying the newest {cap} this run (past_cap), "
+                    f"deferring {len(past) - cap} to later runs")
+                for c in past[cap:]:
+                    unresolved(model, cfg, f"{model}-{c:%Y%m%d%H}", c, age(c), True, True,
+                               f"deferred by the per-run cap of {cap} past-retention cycles", failures, waiting, work, dry, outcome="skipped")
+            cands = inside + past[:cap]
         for cycle in cands:
             key = f"{model}-{cycle:%Y%m%d%H}"
             if key in done:
@@ -647,7 +699,7 @@ def main() -> int:
             live = "--range" not in a and "--cycle" not in a   # only live hourly runs age cycles toward "loud"
             loud = live and age_h >= loud_after_h(cfg)
             if time.time() - started > TIME_LIMIT_S - 5 * 60:
-                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit reached before this cycle (next run continues)", failures, waiting, work, dry, attempted=False)
+                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit reached before this cycle (next run continues)", failures, waiting, work, dry, outcome="skipped")
                 continue
             t = time.time()
             cfg_run = {**cfg, "salvage": loud}
@@ -689,7 +741,7 @@ def main() -> int:
                 if dry:
                     break
             except FileNotFoundError as e:
-                if "--range" in a and not dry:
+                if "--range" in a and not dry and isinstance(e, NotOnSource):
                     # A past cycle that AWS doesn't have will never appear: mark it so the
                     # backfill can finish, and list it (gaps stay gaps, never zeros).
                     m = work / f"{key}.missing.json"
@@ -700,10 +752,13 @@ def main() -> int:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                     ok.append(f"{key}: NOT ON AWS — recorded as a gap")
                 else:
-                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"not collectable yet: {e}", failures, waiting, work, dry)
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"not collectable yet: {e}", failures, waiting, work, dry,
+                               outcome="absent" if isinstance(e, NotOnSource) else "error")
             except FetchError as e:
-                if not e.transient and live and age_h >= cfg["keep_days"] * 24 - 1:
-                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"{e.kind} error: {e}", failures, waiting, work, dry)   # last chance: record the loss
+                if e.kind == "404" and live:
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"not collectable: {e}", failures, waiting, work, dry, outcome="absent")
+                elif not e.transient and live and age_h >= cfg["keep_days"] * 24 - 1:
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"{e.kind} error: {e}", failures, waiting, work, dry)   # loud; never a loss record (not a 404)
                 elif not e.transient:
                     failures.append(f"{key}: {e}")   # a 4xx is a bug or a permission change, not weather
                     log(f"  ✗ {key}: {e}")
@@ -713,10 +768,10 @@ def main() -> int:
                 else:
                     unresolved(model, cfg, key, cycle, age_h, live, loud, f"source unreachable ({e.kind}): {e}", failures, waiting, work, dry)
             except TimeoutError:
-                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit hit while collecting it", failures, waiting, work, dry)
+                unresolved(model, cfg, key, cycle, age_h, live, loud, "run time limit hit while collecting it", failures, waiting, work, dry, outcome="skipped")
             except Exception as e:
                 if live and age_h >= cfg["keep_days"] * 24 - 1:
-                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"error: {e}", failures, waiting, work, dry)   # last chance: record the loss
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"error: {e}", failures, waiting, work, dry)   # loud; never a loss record (not a 404)
                 else:
                     failures.append(f"{key}: {e}")
                     log(f"  ✗ {key}: {e}")
