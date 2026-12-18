@@ -568,7 +568,7 @@ def main() -> int:
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                 ok.append(f"{key}: {len(rows)} rows in {time.time() - t:.0f} s" + (" (dry run)" if dry else "")
-                          + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and age_h >= cfg["ready_h"] + 1 else ""))
+                          + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and not dry and age_h >= cfg["ready_h"] + 1 else ""))
                 log(f"  ✓ {ok[-1]}")
                 if model == "hrdps" and GAPS:
                     failures.append(f"{key}: archived WITH {len(GAPS)} MISSING FILES (first: {GAPS[0]}) — the Datamart never had them; "
