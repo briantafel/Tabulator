@@ -415,6 +415,8 @@ export default function Tabulator() {
   };
 
   const onMtn = tab === TAB_ONMTN && flags["terrain.onMountain"];
+  const [onMtnSeen, setOnMtnSeen] = useState(false);
+  useEffect(() => { if (onMtn) setOnMtnSeen(true); }, [onMtn]);
   return (
     <div className="app">
       <div className="phone">
@@ -664,7 +666,8 @@ export default function Tabulator() {
             </>
           )}
 
-          {tab === TAB_ONMTN && flags["terrain.onMountain"] && <Terrain3D />}
+          {/* Kept mounted once opened (hidden, not removed) so coming back to the tab is instant and keeps the camera. */}
+          {onMtnSeen && flags["terrain.onMountain"] && <Terrain3D hidden={tab !== TAB_ONMTN} />}
 
           {feed && tab === "radar" && (
             <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn}
