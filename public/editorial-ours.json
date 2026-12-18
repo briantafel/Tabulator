@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-18T21:38:40.476Z",
+ "generatedAt": "2026-12-18T22:36:31.711Z",
  "forecastGeneratedAt": "2026-12-17T21:07:54.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-18T21:38:35.846Z",
+ "blendGeneratedAt": "2026-12-18T22:36:28.899Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-18T21:38:40.476Z",
+ "writtenAt": "2026-12-18T22:36:31.711Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-18",
@@ -13,65 +13,66 @@
   "days": 5,
   "toLabel": "Tuesday Dec 22"
  },
- "overview": "A wet Pacific system brings snow to the Cascades through Monday, then a stronger cold front sweeps the Sierra and Rockies Sunday into Tuesday, with cold and wind following. The Rockies and Wasatch get the bulk of the snow Monday and Tuesday.",
+ "overview": "A wet Pacific system brings mountain snow to the Cascades through Monday, then a stronger cold front sweeps the Sierra and Rockies Sunday into Tuesday, with the coldest air of the season following it.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river, a wet band of moisture off the Pacific, is pushing snow into the Cascades. A cold air mass drops snow levels through Saturday, and the heaviest snow falls Saturday night into Sunday. Mt. Bachelor's forecast tops out at 8\" on Saturday. Stevens Pass is under a Winter Storm Warning through Sunday, and the National Weather Service is calling for 37 to 63 inches Friday through Monday.",
+   "text": "An atmospheric river is feeding moist air into Oregon and Washington, with a sharper trough cutting through Sunday that pushes snow levels down. Mt. Bachelor's biggest day is Saturday at 8\". The NWS is calling for more, 40 to 72 inches Friday through Tuesday night, and a Winter Storm Watch runs Sunday to Tuesday. Stevens Pass is under a Winter Storm Warning through Sunday.",
    "basis": "1nny04j"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A quick, cold system arrives Sunday, with heavy mountain snow and gusty winds. Snow is heaviest Sunday evening, when travel is most hazardous, and a Winter Storm Warning runs from Sunday morning to Monday afternoon above 3500 feet. Sugar Bowl is forecast to get 14\" on Sunday.",
+   "text": "A fast, cold front arrives Sunday, bringing heavy mountain snow and gusty winds. Sugar Bowl expects 14\" on Sunday, with the NWS calling for 20 to 33 inches through Monday night. A Winter Storm Warning runs Sunday to Monday. Snow levels drop to around 2,000 feet by Monday, so the snow tapers off in the lower valleys.",
    "basis": "876oqn"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A strong cold front arrives Sunday with some of the season's strongest winds, gusting to 60 mph at Mammoth on Sunday. Snow follows the front into Monday, and a Winter Storm Warning covers Mono County. Snow at Mammoth then gives way to much colder air, with sub-zero wind chills in the Sierra through midweek.",
+   "text": "A strong cold front arrives Sunday with damaging winds, peaking late morning through Sunday evening, then snow for the Sierra into Monday. Mammoth expects 11\" Sunday, under a Winter Storm Warning Sunday to Monday, with gusts up to 75 mph on the mountain. Temperatures drop sharply behind the front, with sub-zero wind chills in the Sierra.",
    "basis": "188h5f7"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 12\", 8\" of it Monday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 10 to 19 inches Monday through Tuesday."
+   "text": "The weekend stays dry and mild before a Pacific storm arrives Monday, with strong winds, then snow spreading Monday afternoon through Tuesday. Wolf Creek's biggest day is Monday at 8\", and the NWS is calling for 10 to 19 inches Monday through Tuesday. Taos sees snow showers and blowing snow Monday through Tuesday, with very cold air behind the front.",
+   "basis": "1h5bo1w"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A deep trough brings a cold front and snow across the Divide Monday through Tuesday, with blowing snow and hazardous travel at all elevations. The Colorado Divide is most likely to see heavy amounts. Telluride is forecast for 8\" Monday, with the coldest air of the season following midweek.",
+   "text": "Mild, mostly dry weather continues through the weekend. A strong cold front brings widespread snow Monday into Tuesday, with the best chance of heavy mountain snow in years. Telluride's biggest day is Monday at 8\". Expect slippery travel and blowing snow, and the coldest temperatures of the season by Wednesday and Thursday mornings.",
    "basis": "1d0xlg1"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "An atmospheric river brings snow to northwest Montana and north-central Idaho, with the heaviest totals above 5,500 feet. A cold front and a developing surface trough bring widespread snow Saturday night into Sunday, followed by a potent winter storm Sunday evening into Monday. Whitefish is under a Winter Storm Warning Saturday to Monday, and the National Weather Service expects 20 to 35 inches Friday through Tuesday.",
+   "text": "An atmospheric river sends heavy mountain snow through Monday, followed by a cold front and a potent winter storm Sunday evening into Monday. Whitefish's biggest day is Sunday at 7\", and the NWS is calling for 20 to 35 inches Friday through Tuesday. Winter Storm Warning runs Saturday to Monday, and the Absaroka Mountains are under a Winter Storm Watch for the weekend.",
    "basis": "1to9llz"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Periods of snow and rain arrive Friday, with snow levels changing on a mild, wet southerly flow. Snow returns Sunday and Monday as a colder air mass arrives. Fernie is forecast for 4\" on Sunday.",
+   "text": "Mixed rain and snow Friday gives way to a steadier snow pattern Sunday and Monday. Fernie's biggest day is Sunday at 4\", with snow continuing into Monday. Strong winds and wind chills near minus 10 come with the Saturday flurries.",
    "basis": "1ouokd0"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain and wet flurries dominate Friday, with snow levels high and the flow from the southwest. Cloudy skies and a chance of flurries carry through Sunday. Whistler is forecast for 9\" on Friday, then little more than flurries.",
+   "text": "Showers and flurries continue through the weekend with milder temperatures than the interior. Whistler's biggest day is Friday at 9\", and Cypress Mountain sees rain or snow showers with mild temperatures.",
    "basis": "nz6usj"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A band of snow arrives with a strong cold front Monday morning, then turns much colder. Park City and Brighton are each forecast for about 6\" Monday. The forecast warns of dangerously cold air, with wind chills as low as -30 in the mountains, and lingering snow Tuesday, possibly from lake-effect bands.",
+   "text": "Quiet and unusually mild through the weekend, then a strong cold front brings a band of snow Monday morning across northern Utah. Park City's biggest day is Monday at 6\", and the NWS is calling for 9 to 17 inches Sunday night through Tuesday night. Behind the front, dangerously cold air arrives with wind chills near minus 30 in the mountains.",
    "basis": "h504ow"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Heavy snow and strong southwest winds hit Friday, then a few flurries Saturday. Periods of snow arrive Sunday and Monday as temperatures fall. Sunshine Village is forecast for 3\" on Saturday, and Environment Canada expects 7 to 10 inches at Norquay Friday through Saturday.",
+   "text": "Snow at times heavy Friday, then periods of snow returning Sunday and Monday. Sunshine Village's biggest day is Saturday at 3\". Environment Canada expects 7 to 10 inches at Norquay Friday through Saturday, with cold wind chills through the weekend.",
    "basis": "1o69554"
   }
  ],
@@ -79,7 +80,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-18T21:38:35.846Z"
+   "issuedAt": "2026-12-18T22:36:28.899Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -127,12 +128,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-18T21:38:40.476Z"
+   "issuedAt": "2026-12-18T22:36:31.711Z"
   }
  ],
  "api": {
   "day": "2026-12-18",
-  "calls": 6
+  "calls": 7
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
