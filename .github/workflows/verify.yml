@@ -80,6 +80,7 @@ jobs:
       - name: Test the builder and the SLR fit
         run: |
           python3 scripts/verify/test_build.py
+          python3 scripts/verify/test_build_chunks.py
           python3 scripts/verify/test_longrange.py
           python3 scripts/model/test_slr.py
           python3 scripts/model/test_blend.py
@@ -94,10 +95,25 @@ jobs:
           aws s3 sync "s3://$R2_BUCKET/archive/" archive/ --endpoint-url "$ENDPOINT" --only-show-errors
           echo "archive: $(find archive -name '*.parquet' | wc -l) files, $(du -sh archive | cut -f1)"
 
+      # 2026-12-18: the last saved build's per-source row counts. A source whose rows vanish fails the build
+      # (build.py check_counts); missing on the first run after the guard shipped, which the build says and skips.
+      - name: Fetch the previous build's row counts
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/table_counts.json" prev_counts.json --endpoint-url "$ENDPOINT" --only-show-errors \
+            || echo "no previous table_counts.json (first run with the empty-table guard)"
+
       - name: Build the table
         run: |
-          python3 scripts/verify/build.py archive out
+          python3 scripts/verify/build.py archive out --previous-counts prev_counts.json
           cat out/log.txt >> "$GITHUB_STEP_SUMMARY"
+
+      # Per-stage minutes and PEAK spill, pass or fail, so growth toward the 60 GiB cap / 120 min limit is visible
+      # every day instead of only when it breaks (public-safe: stage names and sizes).
+      - name: Stage table
+        if: always()
+        run: |
+          if [ -f out/stages.md ]; then cat out/stages.md >> "$GITHUB_STEP_SUMMARY"; cat out/stages.md; else echo "no stage table (build did not start)"; fi
 
       # Fit on 2024-25, judge on 2025-26. Results go only into the sealed report.
       - name: Fit and judge SLR v1
@@ -216,8 +232,9 @@ jobs:
           echo "::error::Long-range, ensemble-mean or Canada water verification failed — see the step logs. The rest of the report was saved."
           exit 1
 
+      # The Worker's daily run arrives as workflow_dispatch; push runs on main rescore too, so they report as well (2026-12-18).
       - name: Open an issue on failure
-        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts this via workflow_dispatch
+        if: failure() && github.ref == 'refs/heads/main'
         uses: actions/github-script@v7
         with:
           script: |
