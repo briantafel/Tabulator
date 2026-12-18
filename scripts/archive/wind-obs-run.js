@@ -22,7 +22,7 @@ if (process.env.WIND_STATE_IN) {
   catch (e) { state = null; log(`::warning title=wind-obs state::no usable catch-up state (${e.message}); a failed ECCC query will fail the run because its gap cannot be measured`); }
 } else log("wind-obs: no state file given (local run)");
 let result;
-try { result = await wind.collect({ resorts, sink, rawDir: `${outDir}/raw/wind-obs`, fetchedAt, runId, log, state }); }
+try { result = await wind.collect({ resorts, sink, rawDir: `${outDir}/raw/wind-obs`, fetchedAt, runId, log, state, deadline: Date.now() + 24 * 60e3 }); }
 catch (e) { log(`✗ wind-obs — ${e.message}`); result = { ok: false, error: e.message }; }
 await sink.close();
 const { state: stateOut, ...manifestResult } = result;
