@@ -78,7 +78,8 @@ def setup(con, resorts_path: Path) -> None:
 def temperature(con, out: Path) -> str:
     tp = out / "temp_pairs.parquet"
     if not tp.exists():
-        return "## Temperature\n\n_temp_pairs.parquet missing — build.py failed upstream._\n"
+        return ("## Temperature\n\n**NOT CURRENT: temp_pairs.parquet was not built this run** (the temperature step failed; see "
+                "temp_status.json). No temperature scores are shown rather than old ones.\n")
     con.execute(f"""
     CREATE TABLE td AS
     SELECT p.source_label, any_value(p.paid) AS paid, p.var, p.split, p.resort_id, any_value(z.macro) AS macro,

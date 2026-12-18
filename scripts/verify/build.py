@@ -36,9 +36,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import duckdb
@@ -90,16 +92,52 @@ def log(lines: list[str], msg: str) -> None:
 MEMORY_LIMIT = os.environ.get("VERIFY_MEMORY_LIMIT", "12GB")
 MAX_TEMP = os.environ.get("VERIFY_MAX_TEMP", "60GiB")
 THREADS = int(os.environ.get("VERIFY_THREADS", "4"))
+# Temperature is built one source at a time; a source with more than this many rows is split into resort buckets.
+TEMP_CHUNK_ROWS = int(os.environ.get("VERIFY_TEMP_CHUNK_ROWS", "25000000"))
+TEMP_MAX_BUCKETS = 32
 _STAGE = ["start"]
+_PEAK = {"mem": 0.0, "tmp": 0.0, "stop": None}
+
+
+def _sample(con) -> tuple[float, float]:
+    mem, tmp = con.execute("SELECT coalesce(sum(memory_usage_bytes), 0), coalesce(sum(temporary_storage_bytes), 0) "
+                           "FROM duckdb_memory()").fetchone()
+    return mem / 2**30, tmp / 2**30
+
+
+def start_peak_sampler(con, every: float = 3.0) -> None:
+    """Sample memory / spill every few seconds on its own cursor, so a stage line can say how high it PEAKED (the figure
+    at the end of a stage is after its temporary tables are gone). Diagnostics only: any failure here is swallowed."""
+    import threading
+    stop = threading.Event()
+    _PEAK["stop"] = stop
+    cur = con.cursor()
+
+    def run():
+        while not stop.wait(every):
+            try:
+                m, t = _sample(cur)
+                _PEAK["mem"], _PEAK["tmp"] = max(_PEAK["mem"], m), max(_PEAK["tmp"], t)
+            except Exception:
+                pass
+    threading.Thread(target=run, daemon=True).start()
+
+
+def stop_peak_sampler() -> None:
+    if _PEAK["stop"] is not None:
+        _PEAK["stop"].set()
 
 
 def stage(con, label: str) -> None:
-    """Remember the current build stage and print memory / spill sizes (counts of bytes only: public-safe)."""
+    """Remember the current build stage and print memory / spill sizes (counts of bytes only: public-safe).
+    `peak` is the highest value sampled since the previous stage line."""
     _STAGE[0] = label
     try:
-        mem, tmp = con.execute("SELECT coalesce(sum(memory_usage_bytes), 0), coalesce(sum(temporary_storage_bytes), 0) "
-                               "FROM duckdb_memory()").fetchone()
-        print(f"[stage] {label}: memory {mem / 2**30:.1f} GiB, spilled to temp {tmp / 2**30:.1f} GiB", file=sys.stderr)
+        mem, tmp = _sample(con)
+        pm, pt = max(_PEAK["mem"], mem), max(_PEAK["tmp"], tmp)
+        _PEAK["mem"] = _PEAK["tmp"] = 0.0
+        print(f"[stage] {label}: memory {mem:.1f} GiB, spilled to temp {tmp:.1f} GiB "
+              f"(peak since last stage: memory {pm:.1f}, spill {pt:.1f})", file=sys.stderr)
     except Exception as e:  # diagnostics must never fail the build
         print(f"[stage] {label}: (memory stats unavailable: {e})", file=sys.stderr)
 
@@ -120,9 +158,7 @@ def interior_holes(con, paid: tuple[str, ...]) -> list[tuple[str, str, int]]:
     return [(a, b, int(c)) for a, b, c in rows]
 
 
-def build(archive: Path, out: Path, resorts_path: Path) -> dict:
-    out.mkdir(parents=True, exist_ok=True)
-    public_log: list[str] = []
+def _archive_files(archive: Path, public_log: list[str]) -> list[str]:
     files = sorted(str(p) for p in archive.rglob("*.parquet"))
     if not files:
         raise SystemExit(f"no parquet files under {archive}")
@@ -143,7 +179,10 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     files = [f for f in files if "/source=era5/" not in f]
     if n_era5:
         log(public_log, f"left out {n_era5} era5 files (reanalysis; read by slr.py, not paired)")
+    return files
 
+
+def _connect():
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     tmp_dir = tempfile.mkdtemp(prefix="verify-duckdb-")  # outside out/, which is uploaded wholesale
@@ -152,32 +191,63 @@ def build(archive: Path, out: Path, resorts_path: Path) -> dict:
     con.execute(f"SET max_temp_directory_size = '{MAX_TEMP}'")
     con.execute(f"SET threads = {THREADS}")
     try:
+        start_peak_sampler(con)
+    except Exception:
+        pass
+    return con, tmp_dir
+
+
+def _state_dir(out: Path) -> Path:
+    """Hand-off folder between the snow build and the temperature build (NOT inside out/, which is uploaded)."""
+    return out.resolve().parent / (out.resolve().name + ".state")
+
+
+def build(archive: Path, out: Path, resorts_path: Path) -> dict:
+    """The snow / water build: pairs, scores, window truth, ECCC. Temperature is built apart (build_temperature)."""
+    out.mkdir(parents=True, exist_ok=True)
+    public_log: list[str] = []
+    files = _archive_files(archive, public_log)
+    con, tmp_dir = _connect()
+    try:
         return _build(con, files, public_log, out, resorts_path)
     finally:
+        stop_peak_sampler()
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path: Path) -> dict:
-    file_list = "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in files) + "]"
-    con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({file_list}, union_by_name = true, hive_partitioning = false)")
+def _file_list(files: list[str]) -> str:
+    return "[" + ", ".join("'" + f.replace("'", "''") + "'" for f in files) + "]"
 
-    meta = json.loads(resorts_path.read_text())
-    combine_max = meta.get("combine", {}).get("rule") == "max"
-    resorts = [(r["id"], r["region"], r["tz"], len(r.get("slugs", [])) > 1) for r in meta["resorts"]]
-    con.execute("CREATE TABLE resorts(resort_id VARCHAR, region VARCHAR, tz VARCHAR, multi_slug BOOLEAN)")
-    con.executemany("INSERT INTO resorts VALUES (?, ?, ?, ?)", resorts)
 
-    # ---------------------------------------------------------------- forecasts
-    # Archived Snow-Forecast rows before parser sf-archive-3 / sf-hindcast-2 end
-    # "night" 12 real hours after 18:00, which overlaps (spring) or leaves a gap
-    # (autumn) across DST. Snow-Forecast's night is 18:00 → 06:00 local.
-    con.execute("""
-    CREATE VIEW fsrc AS
+def _fsrc_select(raw: str) -> str:
+    """The forecast source view: Snow-Forecast's old "night" periods end at 06:00 local (see below). `raw` is a relation."""
+    return f"""
     SELECT r.* REPLACE (
       CASE WHEN r.source IN ('snow-forecast', 'snow-forecast-hindcast') AND r.period_label = 'night'
            THEN timezone(z.tz, CAST(CAST(timezone(z.tz, r.valid_start) AS DATE) + 1 AS TIMESTAMP) + INTERVAL 6 HOUR)
            ELSE r.valid_end END AS valid_end)
-    FROM raw r LEFT JOIN resorts z USING (resort_id)""")
+    FROM {raw} r LEFT JOIN resorts z USING (resort_id)"""
+
+
+def _base_views(con, files: list[str], resorts_path: Path) -> dict:
+    """raw (every archive row), resorts, and fsrc (raw with Snow-Forecast's night fixed). Returns the resorts.json content."""
+    con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({_file_list(files)}, union_by_name = true, hive_partitioning = false)")
+    meta = json.loads(resorts_path.read_text())
+    resorts = [(r["id"], r["region"], r["tz"], len(r.get("slugs", [])) > 1) for r in meta["resorts"]]
+    con.execute("CREATE TABLE resorts(resort_id VARCHAR, region VARCHAR, tz VARCHAR, multi_slug BOOLEAN)")
+    con.executemany("INSERT INTO resorts VALUES (?, ?, ?, ?)", resorts)
+    # ---------------------------------------------------------------- forecasts
+    # Archived Snow-Forecast rows before parser sf-archive-3 / sf-hindcast-2 end
+    # "night" 12 real hours after 18:00, which overlaps (spring) or leaves a gap
+    # (autumn) across DST. Snow-Forecast's night is 18:00 → 06:00 local.
+    con.execute("CREATE VIEW fsrc AS" + _fsrc_select("raw"))
+    return meta
+
+
+def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path: Path) -> dict:
+    meta = _base_views(con, files, resorts_path)
+    combine_max = meta.get("combine", {}).get("rule") == "max"
+
     # nbm-1/2 read NBM's reversed odd grid rows backwards: wrong values for ~half the resorts.
     has_pv = "parser_version" in [c[0] for c in con.execute("DESCRIBE raw").fetchall()]
     nbm_filter = ("AND NOT (source = 'nbm' AND coalesce(parser_version, '') IN ('nbm-1', 'nbm-2'))"
@@ -569,10 +639,11 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     con.execute(f"COPY (SELECT * FROM scores ORDER BY ALL) TO '{out / 'scores.csv'}' (HEADER)")
     con.execute(f"COPY (SELECT * FROM station_pairs ORDER BY resort_id, tier) TO '{out / 'station_pairs.csv'}' (HEADER)")
 
-    # ---------------------------------------------------------------- temperature
-    stage(con, "temperature start")
-    temp_stats = temperature(con, out, paid_list)
-    stage(con, "temperature done")
+    # Temperature is NOT built here (2026-12-18): it runs as its own later process (build_temperature) so an overrun there
+    # can never discard the snow tables above. Hand it the station pairs it needs, typed exactly as they are here.
+    state = _state_dir(out)
+    state.mkdir(parents=True, exist_ok=True)
+    con.execute(f"COPY station_pairs TO '{state / 'station_pairs.parquet'}' (FORMAT parquet)")
 
     # ---------------------------------------------------------------- checks + logs
     stats = dict(wstats)
@@ -592,7 +663,6 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     if stats["pairs_with_truth"] == 0:
         raise SystemExit("no forecast day found its truth — check station pairs and day alignment")
     stats["alignment"] = {"used": align, "r_start": c_start, "r_end": c_end, "n": n_corr}
-    stats.update(temp_stats)
     for k, v in stats.items():
         if k != "alignment":
             log(public_log, f"{k}: {v}")
@@ -606,43 +676,7 @@ def _build(con, files: list[str], public_log: list[str], out: Path, resorts_path
     return stats
 
 
-def temperature(con, out: Path, paid_list: str) -> dict:
-    """Daily high / low from every temperature source vs SNOTEL TMAX / TMIN.
-
-    Missing is NULL: a day a source doesn't cover for TEMP_MIN_COVER_H hours
-    has no high or low, and a station day without TMAX / TMIN has no truth.
-    Multi-slug resorts average their faces (a temperature, unlike snow, is not
-    "wherever it fell most"). Ensembles score their member median.
-    """
-    src = ", ".join(f"'{x}'" for x in TEMP_SOURCES)
-    con.execute(f"""
-    CREATE TABLE tb AS
-    WITH r0 AS (
-      SELECT source, kind, resort_id, coalesce(tier, 'mid') AS tier, coalesce(station_id, '') AS station_id,
-             coalesce(model, '') AS model, coalesce(member, -1) AS member,
-             CASE WHEN source = 'open-meteo-previous-runs' THEN period_label
-                  ELSE strftime(coalesce(issued_at, fetched_at), '%Y-%m-%dT%H:%M:%SZ') END AS issue_key,
-             CASE WHEN source = 'open-meteo-previous-runs' THEN NULL ELSE coalesce(issued_at, fetched_at) END AS issue_ts,
-             valid_start, valid_end, variable, value, elevation_m
-      FROM fsrc
-      WHERE kind IN ('forecast', 'hindcast') AND source IN ({src}) AND resort_id IS NOT NULL
-        AND variable IN ('temp', 'temp_max', 'temp_min') AND value IS NOT NULL AND valid_end > valid_start
-      QUALIFY row_number() OVER (
-        PARTITION BY source, resort_id, tier, station_id, model, member, issue_key, valid_start, valid_end, variable
-        ORDER BY fetched_at DESC) = 1
-    ), per_slug AS (
-      SELECT source, kind, resort_id, tier, station_id, model, member, issue_key, min(issue_ts) AS issue_ts,
-             valid_start, valid_end,
-             max(CASE WHEN variable IN ('temp', 'temp_max') THEN value END) AS hi,
-             min(CASE WHEN variable IN ('temp', 'temp_min') THEN value END) AS lo,
-             avg(elevation_m) AS elev
-      FROM r0 GROUP BY ALL
-    )
-    SELECT source, kind, resort_id, tier, model, member, issue_key, min(issue_ts) AS issue_ts,
-           valid_start, valid_end, avg(hi) AS hi, avg(lo) AS lo, avg(elev) AS elev
-    FROM per_slug GROUP BY source, kind, resort_id, tier, model, member, issue_key, valid_start, valid_end""")
-    con.execute(f"""
-    CREATE TABLE tday AS
+TDAY_SQL = """
     WITH x AS (
       SELECT b.*, r.tz, r.region,
              CAST(timezone(r.tz, b.valid_start) AS DATE) AS d0,
@@ -670,15 +704,32 @@ def temperature(con, out: Path, paid_list: str) -> dict:
            any_value(day_start) AS day_start, median(hi) AS hi, median(lo) AS lo, median(lift) AS lift, avg(elev) AS elev,
            count(*) AS n_members
     FROM m WHERE cov_h >= {TEMP_MIN_COVER_H}
-    GROUP BY source, kind, resort_id, region, tz, tier, model, issue_key, local_date""")
-    con.execute("""
-    ALTER TABLE tday ADD COLUMN lead_day INTEGER;
-    UPDATE tday SET lead_day =
-      CASE WHEN source = 'open-meteo-previous-runs' THEN CAST(regexp_extract(issue_key, '(\\d+)$', 1) AS INTEGER)
-           WHEN kind = 'hindcast' THEN 0
-           ELSE datediff('day', CAST(timezone(tz, issue_ts) AS DATE), local_date) END;
-    DELETE FROM tday WHERE lead_day < 0""")
+    GROUP BY source, kind, resort_id, region, tz, tier, model, issue_key, local_date
+"""
 
+
+def _source_of(path: str) -> str | None:
+    m = re.search(r"/source=([^/]+)/", path)
+    return m.group(1) if m else None
+
+
+def temperature(con, out: Path, paid_list: str, files: list[str]) -> dict:
+    """Daily high / low from every temperature source vs SNOTEL TMAX / TMIN.
+
+    Missing is NULL: a day a source doesn't cover for TEMP_MIN_COVER_H hours
+    has no high or low, and a station day without TMAX / TMIN has no truth.
+    Multi-slug resorts average their faces (a temperature, unlike snow, is not
+    "wherever it fell most"). Ensembles score their member median.
+
+    2026-12-18: rebuilt to fit the runner (Verify died in this step from 2026-12-14: the one-shot hourly dedupe, a
+    window function over every temperature row of every source and member, spilled past 60 GiB). The scoring is the same:
+      * the truth is built first, and the forecast rows are cut to the resort/tier pairs that have truth and to the days
+        the truth covers (tpairs inner-joins on exactly those, so nothing else could ever reach a score);
+      * the dedupe (latest fetch wins) is a hash aggregate, arg_max over fetched_at, in place of a sort-based window;
+      * the work runs one source at a time, and a big source in resort buckets (every key below carries source and
+        resort_id, so each bucket is exactly the rows it would have produced in one piece).
+    The old single-statement logic is kept in test_build.py and the two are compared there on a synthetic archive.
+    """
     # SNOTEL daily TMAX / TMIN: the station-local day the reading starts.
     con.execute("""
     CREATE TABLE tobs AS
@@ -716,6 +767,94 @@ def temperature(con, out: Path, paid_list: str) -> dict:
                          OR obs_lo > obs_hi""").fetchone()[0]
     con.execute("""UPDATE tobs SET obs_hi = NULL, obs_lo = NULL WHERE obs_hi NOT BETWEEN -45 AND 35
                    OR obs_lo NOT BETWEEN -50 AND 30 OR obs_lo > obs_hi""")
+
+    con.execute("CREATE TABLE tkeys AS SELECT DISTINCT resort_id, tier FROM tobs")
+
+
+    # -------- forecasts, one source (and resort bucket) at a time
+    # How many temperature rows each source has (one pass over the archive; also the guard for the per-source file lists).
+    src_sql = ", ".join(f"'{x}'" for x in TEMP_SOURCES)
+    base_where = (f"kind IN ('forecast', 'hindcast') AND source IN ({src_sql}) AND resort_id IS NOT NULL "
+                  "AND variable IN ('temp', 'temp_max', 'temp_min') AND value IS NOT NULL AND valid_end > valid_start")
+    n_all = dict(con.execute(f"SELECT source, count(*) FROM raw WHERE {base_where} GROUP BY source").fetchall())
+    keys = con.execute("SELECT count(*) FROM tkeys").fetchone()[0]
+    lo, hi = con.execute("SELECT min(local_date), max(local_date) FROM tobs").fetchone()
+    lo_ts = f"TIMESTAMPTZ '{lo} 00:00:00+00' - INTERVAL 2 DAY" if lo else "TIMESTAMPTZ '1900-01-01 00:00:00+00'"
+    hi_ts = f"TIMESTAMPTZ '{hi} 00:00:00+00' + INTERVAL 3 DAY" if hi else "TIMESTAMPTZ '2200-01-01 00:00:00+00'"
+    print(f"temperature input: {sum(n_all.values()):,} hourly/period rows over {len(n_all)} sources; "
+          f"{keys} resort-tiers with SNOTEL truth; truth days {lo} to {hi}", file=sys.stderr)
+    by_dir: dict[str, list[str]] = {}
+    for f in files:
+        d = _source_of(f)
+        if d in TEMP_SOURCES:
+            by_dir.setdefault(d, []).append(f)
+    first = True
+    for srcname in sorted(n_all):
+        # Read only this source's files. Proven, not assumed: the same filter over those files must find every row the
+        # whole archive has for the source, or the run stops (a source filed under another folder would be missed).
+        sfiles = by_dir.get(srcname, [])
+        con.execute("DROP VIEW IF EXISTS fsrc_one")
+        if sfiles:
+            con.execute("CREATE VIEW fsrc_one AS" + _fsrc_select(
+                f"read_parquet({_file_list(sfiles)}, union_by_name = true, hive_partitioning = false)"))
+        else:
+            con.execute("CREATE VIEW fsrc_one AS SELECT * FROM fsrc WHERE false")
+        n_dir = con.execute(f"SELECT count(*) FROM fsrc_one WHERE {base_where}").fetchone()[0]
+        if n_dir != n_all[srcname]:
+            raise SystemExit(f"temperature: source '{srcname if srcname not in PAID else 'a paid source'}' has {n_all[srcname]} "
+                             f"temperature rows in the archive but {n_dir} under its own folder; refusing to score a partial read")
+        buckets = max(1, min(TEMP_MAX_BUCKETS, -(-n_all[srcname] // TEMP_CHUNK_ROWS)))
+        for b in range(buckets):
+            label = srcname if srcname not in PAID else "a paid source"
+            con.execute(f"""
+            CREATE TABLE tb AS
+            WITH r0 AS (
+              SELECT source, resort_id, tier, station_id, model, member, issue_key, valid_start, valid_end, variable,
+                     s.kind AS kind, s.issue_ts AS issue_ts, s.elevation_m AS elevation_m, s.value AS value
+              FROM (
+                SELECT source, resort_id, coalesce(tier, 'mid') AS tier, coalesce(station_id, '') AS station_id,
+                       coalesce(model, '') AS model, coalesce(member, -1) AS member,
+                       CASE WHEN source = 'open-meteo-previous-runs' THEN period_label
+                            ELSE strftime(coalesce(issued_at, fetched_at), '%Y-%m-%dT%H:%M:%SZ') END AS issue_key,
+                       valid_start, valid_end, variable,
+                       -- the row of the latest fetch wins, whole: kind, issue time, elevation and value come from that one row
+                       arg_max(struct_pack(kind := kind,
+                                           issue_ts := CASE WHEN source = 'open-meteo-previous-runs' THEN NULL
+                                                            ELSE coalesce(issued_at, fetched_at) END,
+                                           elevation_m := elevation_m, value := value), fetched_at) AS s
+                FROM fsrc_one
+                WHERE {base_where} AND source = '{srcname}'
+                  AND (resort_id, coalesce(tier, 'mid')) IN (SELECT resort_id, tier FROM tkeys)
+                  AND valid_end > {lo_ts} AND valid_start < {hi_ts}
+                  AND hash(resort_id) % {buckets} = {b}
+                GROUP BY ALL
+              )
+            ), per_slug AS (
+              SELECT source, kind, resort_id, tier, station_id, model, member, issue_key, min(issue_ts) AS issue_ts,
+                     valid_start, valid_end,
+                     max(CASE WHEN variable IN ('temp', 'temp_max') THEN value END) AS hi,
+                     min(CASE WHEN variable IN ('temp', 'temp_min') THEN value END) AS lo,
+                     avg(elevation_m) AS elev
+              FROM r0 GROUP BY ALL
+            )
+            SELECT source, kind, resort_id, tier, model, member, issue_key, min(issue_ts) AS issue_ts,
+                   valid_start, valid_end, avg(hi) AS hi, avg(lo) AS lo, avg(elev) AS elev
+            FROM per_slug GROUP BY source, kind, resort_id, tier, model, member, issue_key, valid_start, valid_end""")
+            con.execute(("CREATE TABLE tday AS " if first else "INSERT INTO tday ") + TDAY_SQL.format(
+                LIFT_FROM=LIFT_FROM, LIFT_TO=LIFT_TO, LIFT_MIN_HOURS=LIFT_MIN_HOURS, TEMP_MIN_COVER_H=TEMP_MIN_COVER_H))
+            first = False
+            con.execute("DROP TABLE tb")
+            stage(con, f"temperature {label} {b + 1}/{buckets}")
+    con.execute("DROP VIEW IF EXISTS fsrc_one")
+    if first:
+        raise SystemExit("temperature: the archive holds no temperature forecast rows")
+    con.execute("""
+    ALTER TABLE tday ADD COLUMN lead_day INTEGER;
+    UPDATE tday SET lead_day =
+      CASE WHEN source = 'open-meteo-previous-runs' THEN CAST(regexp_extract(issue_key, '(\\d+)$', 1) AS INTEGER)
+           WHEN kind = 'hindcast' THEN 0
+           ELSE datediff('day', CAST(timezone(tz, issue_ts) AS DATE), local_date) END;
+    DELETE FROM tday WHERE lead_day < 0""")
 
     con.execute(f"""
     CREATE TABLE tpairs AS
@@ -808,6 +947,58 @@ def temperature(con, out: Path, paid_list: str) -> dict:
     }
 
 
+TEMP_OUTPUTS = ("temp_pairs.parquet", "temp_scores.csv", "temp_matched.csv", "temp_by_resort.csv")
+
+
+def build_temperature(archive: Path, out: Path, resorts_path: Path) -> dict:
+    """The temperature build, a process of its own that runs after build() has saved the snow tables in `out`.
+
+    Reads the archive again and the station pairs build() handed over. Adds temp_pairs.parquet and the temp_*.csv files,
+    the temperature section of report.md, its lines in log.txt, and temp_pairs in overlap_fingerprint.json. Always leaves
+    out/temp_status.json: "ok", or "failed" with the stage and the reason, in which case no temperature file is left in
+    out (nothing partial). Failures are loud: the exception still propagates and the process exits non-zero."""
+    stats: dict = {}
+    t0 = datetime.now(timezone.utc)
+    status = {"status": "failed", "built_at": t0.strftime("%Y-%m-%dT%H:%M:%SZ"), "stage": "start",
+              "error": "temperature did not finish"}
+    state = _state_dir(out) / "station_pairs.parquet"
+    if not (out / "log.txt").exists() or not state.exists():
+        raise SystemExit(f"temperature: the snow build has not run (missing {out / 'log.txt'} or {state})")
+    con = None
+    tmp_dir = None
+    try:
+        public_log: list[str] = []
+        files = _archive_files(archive, public_log)
+        con, tmp_dir = _connect()
+        _base_views(con, files, resorts_path)
+        con.execute(f"CREATE TABLE station_pairs AS SELECT * FROM read_parquet('{state}')")
+        paid_list = ", ".join(f"'{p}'" for p in PAID)
+        stage(con, "temperature start")
+        stats = temperature(con, out, paid_list, files)
+        stage(con, "temperature done")
+        log_path = out / "log.txt"
+        lines = [f"{k}: {v}" for k, v in stats.items()]
+        for ln in lines:
+            print(ln, file=sys.stderr)
+        log_path.write_text(log_path.read_text() + "\n".join(lines) + "\n")
+        rep = out / "report.md"
+        rep.write_text(rep.read_text().replace(TEMP_PLACEHOLDER, report_temperature(con, stats), 1))
+        (out / "overlap_fingerprint.json").write_text(json.dumps(fingerprint(out), indent=1, sort_keys=True) + "\n")
+        status.update(status="ok", stage="done", error=None, temp_pairs=stats["temp_pairs"])
+        return stats
+    except BaseException as e:
+        for name in TEMP_OUTPUTS:   # nothing partial is left behind to be uploaded
+            (out / name).unlink(missing_ok=True)
+        status.update(stage=_STAGE[0], error=str(e).splitlines()[0][:300] if str(e) else type(e).__name__,
+                      peak_spill_gib=round(_PEAK["tmp"], 1))
+        raise
+    finally:
+        stop_peak_sampler()
+        (out / "temp_status.json").write_text(json.dumps(status, indent=1, sort_keys=True) + "\n")
+        if tmp_dir:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
 def table(con, sql: str) -> str:
     rel = con.execute(sql)
     cols = [d[0] for d in rel.description]
@@ -818,6 +1009,11 @@ def table(con, sql: str) -> str:
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     lines += ["| " + " | ".join(fmt(v) for v in r) + " |" for r in rows]
     return "\n".join(lines) + "\n"
+
+
+TEMP_PLACEHOLDER = ("\n## Temperature: NOT BUILT IN THIS RUN\n\n"
+                    "The temperature table is built by its own later step. If this notice is still here, that step failed or did not run: "
+                    "no temperature numbers below are current (see temp_status.json).\n")
 
 
 def report(con, stats: dict) -> str:
@@ -853,6 +1049,13 @@ def report(con, stats: dict) -> str:
         table(con, """SELECT source_label, space, threshold, n, events, round(pod, 2) pod, round(far, 2) far,
                       round(csi, 2) csi, round(freq_bias, 2) bias, round(mae, 2) mae, thin FROM scores
                       WHERE lead_day = 0 AND region = 'ALL' AND split IN ('test') ORDER BY space, threshold, source_label"""),
+        TEMP_PLACEHOLDER,
+    ]
+    return "\n".join(parts) + "\n"
+
+
+def report_temperature(con, stats: dict) -> str:
+    parts = [
         "\n## Temperature: which source is closest at ski elevation\n",
         f"Truth: SNOTEL daily TMAX/TMIN at strict mid pairs. Forecasts moved to the station's elevation at "
         f"{LAPSE_C_PER_M * 1000:.1f} °C/km. °F. Station days with TMAX: {stats['temp_obs_days']:,} "
@@ -894,15 +1097,29 @@ if __name__ == "__main__":
     ap.add_argument("archive", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--resorts", type=Path, default=Path("src/data/resorts.json"))
+    ap.add_argument("--temperature", action="store_true",
+                    help="build the temperature table (run after the snow build, as its own process)")
     a = ap.parse_args()
+    what = "TEMPERATURE" if a.temperature else "VERIFY"
     try:
-        build(a.archive, a.out, a.resorts)
+        if a.temperature:
+            build_temperature(a.archive, a.out, a.resorts)
+        else:
+            build(a.archive, a.out, a.resorts)
     except duckdb.OutOfMemoryException as e:
-        # Loud, and says where. Nothing was saved from this build; the last good table in the bucket is unchanged.
-        msg = (f"VERIFY BUILD OUT OF WORKING SPACE at stage '{_STAGE[0]}' (memory_limit {MEMORY_LIMIT}, max temp {MAX_TEMP}, "
-               f"threads {THREADS}). The archive outgrew the build's intermediate tables. No scores were written. "
-               f"DuckDB said: {str(e).splitlines()[0]}")
-        a.out.mkdir(parents=True, exist_ok=True)
-        (a.out / "log.txt").write_text(msg + "\n")
-        print(f"::error title=verify: out of working space::{msg}")
+        # Loud, and says where.
+        if a.temperature:
+            msg = (f"TEMPERATURE BUILD OUT OF WORKING SPACE at stage '{_STAGE[0]}' (memory_limit {MEMORY_LIMIT}, max temp "
+                   f"{MAX_TEMP}, threads {THREADS}). The snow tables were built before this step and are NOT affected; "
+                   f"no temperature file was written, so temperature scores are missing, not current. "
+                   f"DuckDB said: {str(e).splitlines()[0]}")
+            with open(a.out / "log.txt", "a") as fh:
+                fh.write(msg + "\n")
+        else:
+            msg = (f"VERIFY BUILD OUT OF WORKING SPACE at stage '{_STAGE[0]}' (memory_limit {MEMORY_LIMIT}, max temp {MAX_TEMP}, "
+                   f"threads {THREADS}). The archive outgrew the build's intermediate tables. No scores were written. "
+                   f"DuckDB said: {str(e).splitlines()[0]}")
+            a.out.mkdir(parents=True, exist_ok=True)
+            (a.out / "log.txt").write_text(msg + "\n")
+        print(f"::error title={what.lower()}: out of working space::{msg}")
         raise SystemExit(msg)

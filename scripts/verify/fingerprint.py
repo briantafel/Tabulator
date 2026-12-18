@@ -4,7 +4,7 @@
   python3 scripts/verify/fingerprint.py DIR [--through 2026-11-30] [--json out.json]
   python3 scripts/verify/fingerprint.py --compare OLD.json NEW.json
 
-DIR holds pairs.parquet and wpairs.parquet (a verify/<day>/ folder from the bucket, or a build's out/).
+DIR holds pairs.parquet, wpairs.parquet and/or temp_pairs.parquet (a verify/<day>/ folder from the bucket, or a build's out/).
 Only rows whose forecast day (pairs.local_date) or window end (wpairs.we) is on or before --through are counted, so a
 new build can be checked against an older one over the period both cover. Public-safe: counts, sums and hashes only.
 Values are rounded (4 dp for pairs, 3 dp for wpairs) before hashing, so float summation order cannot flip a hash;
@@ -51,14 +51,28 @@ def fingerprint(directory: Path, through: str = DEFAULT_THROUGH) -> dict:
             "lead_day, n_members, coalesce(CAST(round(fc, 3) AS VARCHAR), 'NULL'), coalesce(CAST(round(obs, 3) AS VARCHAR), 'NULL'))",
             f"CAST(we AS DATE) <= DATE '{through}'",
             (["sum_fc", "sum_obs"], "round(sum(fc), 3), round(sum(obs), 3)"))
-    if "pairs" not in out and "wpairs" not in out:
-        raise SystemExit(f"fingerprint: neither pairs.parquet nor wpairs.parquet in {directory}")
+    # 2026-12-18: the temperature scoring pairs (daily high / low / lift-hours low vs SNOTEL), so a rebuild of the
+    # temperature step can be proven against an older run the same way.
+    t = directory / "temp_pairs.parquet"
+    if t.exists():
+        out["temp_pairs"] = _one(
+            con, t, "source_label",
+            "concat_ws('|', source_label, resort_id, tier, issue_key, lead_day, CAST(local_date AS VARCHAR), var, "
+            "coalesce(station_id, ''), coalesce(pair_quality, ''), coalesce(CAST(n_members AS VARCHAR), 'NULL'), "
+            "coalesce(CAST(round(fc_raw, 4) AS VARCHAR), 'NULL'), coalesce(CAST(round(fc_adj, 4) AS VARCHAR), 'NULL'), "
+            "coalesce(CAST(round(obs, 4) AS VARCHAR), 'NULL'))",
+            f"local_date <= DATE '{through}'",
+            (["sum_fc", "sum_obs"], "round(sum(fc_raw), 3), round(sum(obs), 3)"))
+    if not any(k in out for k in ("pairs", "wpairs", "temp_pairs")):
+        raise SystemExit(f"fingerprint: none of pairs.parquet, wpairs.parquet, temp_pairs.parquet in {directory}")
     return out
 
 
-def compare(old: dict, new: dict) -> list[str]:
+def compare(old: dict, new: dict, tables=("pairs", "wpairs", "temp_pairs")) -> list[str]:
     diffs = []
-    for t in ("pairs", "wpairs"):
+    for t in tables:
+        if t == "temp_pairs" and t not in old and t not in new:
+            continue   # neither side has temperature (older fingerprints do not)
         if t not in old or t not in new:
             diffs.append(f"{t}: missing on one side")
             continue
@@ -78,9 +92,10 @@ if __name__ == "__main__":
     ap.add_argument("--through", default=DEFAULT_THROUGH)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--compare", nargs=2, type=Path, metavar=("OLD", "NEW"))
+    ap.add_argument("--tables", default="pairs,wpairs,temp_pairs", help="comma list, for --compare")
     a = ap.parse_args()
     if a.compare:
-        d = compare(json.loads(a.compare[0].read_text()), json.loads(a.compare[1].read_text()))
+        d = compare(json.loads(a.compare[0].read_text()), json.loads(a.compare[1].read_text()), tuple(a.tables.split(",")))
         print("\n".join(d) if d else "IDENTICAL over the overlap window")
         sys.exit(1 if d else 0)
     if not a.dir:

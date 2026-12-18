@@ -15,7 +15,7 @@ from pathlib import Path
 import duckdb
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build import build, interior_holes  # noqa: E402
+from build import build, build_temperature, interior_holes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 UTC = timezone.utc
@@ -35,16 +35,20 @@ def local(d, h, off):  # local wall time → UTC
 
 
 def write_archive(rows, root: Path) -> None:
-    arch = root / "source=x" / "month=2025-01"
-    arch.mkdir(parents=True)
+    """One parquet file per source under source=<name>/month=2025-01, like the real archive."""
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     types = {"elevation_m": "INTEGER", "lat": "DOUBLE", "lon": "DOUBLE", "value": "DOUBLE", "member": "SMALLINT",
              "issued_at": "TIMESTAMPTZ", "fetched_at": "TIMESTAMPTZ", "valid_start": "TIMESTAMPTZ",
              "valid_end": "TIMESTAMPTZ"}
     con.execute("CREATE TABLE t(" + ", ".join(f"{c} {types.get(c, 'VARCHAR')}" for c in COLS) + ")")
-    con.executemany(f"INSERT INTO t VALUES ({', '.join('?' * len(COLS))})", [[r[c] for c in COLS] for r in rows])
-    con.execute(f"COPY t TO '{arch / 'test.parquet'}' (FORMAT parquet)")
+    for src in sorted({r["source"] for r in rows}):
+        con.execute("DELETE FROM t")
+        con.executemany(f"INSERT INTO t VALUES ({', '.join('?' * len(COLS))})",
+                        [[r[c] for c in COLS] for r in rows if r["source"] == src])
+        arch = root / f"source={src}" / "month=2025-01"
+        arch.mkdir(parents=True)
+        con.execute(f"COPY t TO '{arch / 'test.parquet'}' (FORMAT parquet)")
 
 
 def test_interior_holes():
@@ -253,6 +257,16 @@ def main():
         write_archive(rows, tmp / "archive")
 
         stats = build(tmp / "archive", tmp / "out", ROOT / "src/data/resorts.json")
+        # The snow tables are complete before temperature starts, and the report says temperature is not built yet.
+        assert (tmp / "out" / "pairs.parquet").exists() and not (tmp / "out" / "temp_pairs.parquet").exists()
+        assert not (tmp / "out" / "temp_status.json").exists()
+        assert "NOT BUILT IN THIS RUN" in (tmp / "out" / "report.md").read_text()
+        tstats = build_temperature(tmp / "archive", tmp / "out", ROOT / "src/data/resorts.json")
+        stats.update(tstats)
+        assert '"status": "ok"' in (tmp / "out" / "temp_status.json").read_text()
+        assert "NOT BUILT IN THIS RUN" not in (tmp / "out" / "report.md").read_text()
+        assert "temp_pairs: " in (tmp / "out" / "log.txt").read_text()
+        assert "temp_pairs" in (tmp / "out" / "overlap_fingerprint.json").read_text()
         q = duckdb.connect()
         q.execute("SET TimeZone = 'UTC'")
         q.execute(f"CREATE VIEW p AS SELECT * FROM read_parquet('{tmp / 'out' / 'pairs.parquet'}')")

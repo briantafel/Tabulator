@@ -40,6 +40,11 @@ jobs:
       - name: Fetch the judged model
         run: |
           ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          # 2026-12-18: Verify marks the temperature outputs it did not build (temp_status.json); never promote from those.
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/temp_status.json" /tmp/temp_status.json --endpoint-url "$ENDPOINT" --only-show-errors \
+            || { echo "::error::verify/latest/temp_status.json is missing: the latest Verify run has not reported on temperature. Not promoting."; exit 1; }
+          grep -q '"status": "ok"' /tmp/temp_status.json \
+            || { echo "::error::the latest Verify run did NOT build the temperature table (temp_status.json: $(tr -d '\n' < /tmp/temp_status.json)). Not promoting."; exit 1; }
           aws s3 cp "s3://$R2_BUCKET/verify/latest/temp-model.json" /tmp/temp-model.json --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 cp "s3://$R2_BUCKET/verify/latest/slr.json" /tmp/slr.json --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 cp "s3://$R2_BUCKET/verify/latest/blend.json" /tmp/blend.json --endpoint-url "$ENDPOINT" --only-show-errors
