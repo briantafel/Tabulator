@@ -31,7 +31,15 @@ jobs:
 
       - run: npm ci
 
+      # Snow-Forecast is the one source here that can refuse a runner's address
+      # (HTTP 403 from the AWS-hosted runners, seen 2026-12-05..18). It must not
+      # take the public-data steps down with it: NWS weather, skier reports and
+      # the read-out do not need it. continue-on-error keeps them running; a
+      # failed scrape writes nothing (scripts/scrape.js), so forecast.json stays
+      # the last good file, and the last step turns the run red.
       - name: Scrape forecast
+        id: scrape
+        continue-on-error: true
         run: npm run scrape
 
       # Skier reports are secondary: a failure here must not cost the forecast
@@ -140,8 +148,11 @@ jobs:
         run: gh workflow run terrain-refresh.yml --ref main
 
       - name: Fail the run if the reports, weather or read-out failed
-        if: steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure'
+        if: steps.scrape.outcome == 'failure' || steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure'
         run: |
+          if [ "${{ steps.scrape.outcome }}" = "failure" ]; then
+            echo "::error::Snow-Forecast scrape failed — public/forecast.json is the LAST GOOD file and is going stale; see the Scrape forecast step and the run summary for the failure class (access-denied = the site refused this runner's address)."
+          fi
           if [ "${{ steps.reports.outcome }}" = "failure" ]; then
             echo "::error::Skier reports scrape failed — forecast was still committed; reports.json kept from the last good run."
           fi
@@ -176,12 +187,11 @@ jobs:
             const body = [
               "Run: " + runUrl,
               "",
-              "Most likely causes, in order:",
-              "1. A resort slug changed - check `src/data/resorts.json`.",
-              "2. Snow-Forecast changed the `data-row` attributes the parser targets.",
-              "3. Requests blocked from GitHub's IP ranges - run `npm run scrape`",
-              "   locally to compare. If local works and CI does not, move the",
-              "   schedule to a machine on a residential connection.",
+              "The run summary has the failure class (access-denied / not-found / parse / rate-limited / server-error / network) and the URLs.",
+              "",
+              "- access-denied (HTTP 403) on many resorts: the site is refusing this runner's address. Check whether runs on Azure runners succeed while AWS ones fail (the log starts with `Cloud:`). Do not work around it; see the workflow notes.",
+              "- not-found: a resort slug changed - check `src/data/resorts.json`.",
+              "- parse: Snow-Forecast changed the `data-row` attributes the parser targets.",
             ].join("\n");
             const title = "Forecast scrape failed";
             const { data: existing } = await github.rest.issues.listForRepo({
