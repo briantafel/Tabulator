@@ -6,6 +6,7 @@ name: Recover ECCC wind observations (dispatch-only, bounded)
 # already in the archive (station + variable + valid_end + period), and uploads the rest as its own run. It never touches the hourly
 # catch-up state (wind-obs-state/eccc.json) and has its own concurrency group, so it cannot delay the hourly runs.
 # ECCC keeps ~28 days of SWOB: run it before the start date ages out (see the state doc). Default is a dry run.
+# `end` is capped 8 h before now (hourly runs re-take the last 6 h and may upload while this job runs).
 on:
   workflow_dispatch:
     inputs:
@@ -56,41 +57,57 @@ jobs:
         run: |
           node --test test/wind-eccc-recover.test.js test/wind-obs-resilience.test.js
           python3 -m pytest -q scripts/archive/test_wind_dedupe.py
-      - name: Download the archive months that the range touches (to de-duplicate against)
+      - name: Validate the inputs and plan the range (inputs reach the shell only as env vars)
+        id: plan
+        env:
+          WE_RESORTS: ${{ inputs.resorts }}
+          WE_START: ${{ inputs.start }}
+          WE_END: ${{ inputs.end }}
+          WE_WINDOW_H: ${{ inputs.window_h }}
+        run: node scripts/archive/wind-eccc-recover.js out --plan | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Download every archive month the range can sit in (to de-duplicate against)
+        env:
+          MONTHS: ${{ steps.plan.outputs.months }}
         run: |
-          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-          START="${{ inputs.start }}"; END="${{ inputs.end }}"; [ -n "$END" ] || END=$(date -u +%F)
-          m="${START:0:7}"
-          while [ "$m" \< "${END:0:7}" ] || [ "$m" = "${END:0:7}" ]; do
-            aws s3 sync "s3://$R2_BUCKET/archive/source=wind-obs/month=$m/" "existing/month=$m/" --endpoint-url "$ENDPOINT" --only-show-errors
-            m=$(date -u -d "$m-01 +1 month" +%Y-%m)
+          # The hourly job files rows under the month they were FETCHED (later than the observation month), so this is the start
+          # month through the current month, not only start..end.
+          for m in $MONTHS; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=wind-obs/month=$m/" "existing/month=$m/" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
           done
-          echo "archive files read for de-duplication: $(find existing -name '*.parquet' | wc -l)"
+          echo "archive partitions compared: $MONTHS ($(find existing -name '*.parquet' | wc -l) files)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Recover
         id: recover
         continue-on-error: true
         env:
           WE_RESORTS: ${{ inputs.resorts }}
           WE_START: ${{ inputs.start }}
-          WE_END: ${{ inputs.end }}
+          WE_END: ${{ steps.plan.outputs.end }}
           WE_WINDOW_H: ${{ inputs.window_h }}
         run: node scripts/archive/wind-eccc-recover.js out
       - name: De-duplicate against the archive and package
         if: steps.recover.outcome != 'skipped'
         run: |
-          test -f out/manifest.json || { echo "::error::no manifest"; exit 1; }
-          python3 scripts/archive/wind_dedupe.py existing out/rows/wind-obs.ndjson.gz out/dedup | tee -a "$GITHUB_STEP_SUMMARY"
-          RUN_ID=$(jq -r .runId out/manifest.json)
-          for d in out/dedup/*/; do
-            m=$(basename "$d")
-            python3 scripts/archive/to_parquet.py "$d" "up/archive" "$RUN_ID" "$m"
-          done
-          find up -name '*.parquet' -printf '%p %s bytes\n' | tee -a "$GITHUB_STEP_SUMMARY"
+          set -eo pipefail
+          test -f out/manifest.json || { echo "::error::no manifest: the recovery itself broke"; exit 1; }
+          python3 scripts/archive/wind_dedupe.py existing out/rows/wind-obs.ndjson.gz out/dedup | tee dedupe.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          RUN_ID=$(jq -r .runId out/manifest.json); DATE=${RUN_ID:0:10}
+          mkdir -p up/runs "up/raw/source=wind-obs/date=$DATE"
+          shopt -s nullglob
+          dirs=(out/dedup/*/)
+          if [ ${#dirs[@]} -eq 0 ]; then
+            echo "nothing to recover: $(sed -n 's/.* rows in, \([0-9]*\) already archived.*/\1/p' dedupe.txt) rows were already archived, no new observations (a finished job, not a failure)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            for d in "${dirs[@]}"; do python3 scripts/archive/to_parquet.py "$d" up/archive "$RUN_ID" "$(basename "$d")"; done
+          fi
+          # Same record the hourly job leaves: raw SWOB responses and the run manifest.
+          [ -d out/raw/wind-obs ] && tar -cf "up/raw/source=wind-obs/date=$DATE/$RUN_ID.tar" -C out/raw/wind-obs .
+          cp out/manifest.json "up/runs/$RUN_ID.json"
+          find up -type f -printf '%p %s bytes\n' | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload (live runs only)
         if: ${{ !inputs.dry_run && steps.recover.outcome != 'skipped' }}
         run: |
           # Whatever was recovered is uploaded even if some windows failed: a rerun de-duplicates against it and fills the rest.
-          [ -d up ] && aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
-      - name: Fail the run if any window was not recovered
+          aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+      - name: Fail the run if any window or range was not recovered
         if: steps.recover.outcome == 'failure'
-        run: echo "::error::some windows were NOT recovered; see the run summary. SWOB keeps ~28 days, so rerun soon."; exit 1
+        run: echo "::error::some windows or a whole range were NOT recovered (unrecoverable ranges are named in the run summary); SWOB keeps ~28 days."; exit 1
