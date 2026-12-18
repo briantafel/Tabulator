@@ -9,6 +9,7 @@ jitter, a cap on total time per request, and a clear kind for every failure.
         "408"      request timeout                                   (transient: retried)
         "404"      not there (yet): never retried here, the caller decides
         "4xx"      any other client error: a bug or a permission, never retried
+        "size-mismatch"  the bytes received are not the size the server stated for the file (never used)
         "breaker"  too many files already failed in this cycle: not even tried
 
 Nothing here ever returns partial or substitute bytes: a file is whole or an error. Missing is never zero.
@@ -23,7 +24,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-TRANSIENT = {"network", "5xx", "429", "408", "breaker"}
+TRANSIENT = {"network", "5xx", "429", "408", "breaker", "size-mismatch"}
 
 
 class FetchError(RuntimeError):
@@ -76,7 +77,7 @@ def _classify(e: Exception) -> tuple[str, int | None, str, float | None]:
 
 
 def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy(), breaker: Breaker | None = None,
-                *, stats: dict | None = None, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random,
+                *, stats: dict | None = None, meta: dict | None = None, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random,
                 clock=time.monotonic) -> bytes:
     if breaker and breaker.tripped:
         raise FetchError(url, "breaker", f"{breaker.n} files in this cycle already failed; not trying more", attempts=0)
@@ -86,6 +87,8 @@ def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy()
             req = urllib.request.Request(url, headers={"User-Agent": policy.ua, **(headers or {})})
             with opener(req, timeout=policy.timeout) as r:
                 data = r.read()
+                if meta is not None:   # what the server said about this file, for callers that verify sizes
+                    meta.update(status=r.status, content_range=r.headers.get("Content-Range"), content_length=r.headers.get("Content-Length"), etag=r.headers.get("ETag"))
             if stats is not None and attempt > 1:
                 stats["recovered"] = stats.get("recovered", 0) + 1  # failed at least once, then served
             return data

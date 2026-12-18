@@ -68,6 +68,13 @@ BLOCK_H = 6
 HRRR_URL = "https://noaa-hrrr-bdp-pds.s3.amazonaws.com"
 MSC_ROOTS = ("https://dd.weather.gc.ca/{d}/WXO-DD/model_hrdps/continental/2.5km",
              "https://dd.weather.gc.ca/model_hrdps/continental/2.5km")
+# Fallback host for HRDPS ONLY (added 2026-12-18). hpfx is MSC's high-performance mirror of the Datamart. Evidence that it serves
+# the same bytes: ONE probe, one cycle (2026-12-18 00z), FOUR files (APCP and TMP at 6 h and 12 h): same sha256 prefix, ETag,
+# Last-Modified and Content-Length as dd.weather.gc.ca (run 50296526760). Retention on hpfx is NOT known to equal dd's, so
+# keep_days and every deadline in this file still assume dd's ~1 day. Rules: one host per cycle, never mixed; hpfx is used only
+# when dd is UNREACHABLE for that cycle (network error, timeout, 5xx), never because dd answered 404 (not published yet:
+# hpfx lags dd and the lag can differ); every file's size must equal the size the server stated.
+HPFX_ROOT = "https://hpfx.collab.science.gc.ca/{d}/WXO-DD/model_hrdps/continental/2.5km"
 NOMADS = "https://nomads.ncep.noaa.gov/pub/data/nccf/com"
 
 MODELS = {
@@ -84,6 +91,7 @@ GRACE_BEFORE_DELETE_H = 8
 HRDPS_POLICY = Policy(timeout=30, tries=4, base=2, cap=30, max_total=150)  # one file: at most ~2.5 min, never 7 x 90 s
 HRDPS_BREAKER = 6   # files that exhausted retries in one cycle before the rest are not tried (a stalled server costs minutes)
 NET_STATS: dict = {}   # retries / recovered / gave_up counters for the run summary
+SERVED: dict = {}      # {"host": ...} of the HRDPS cycle last collected
 GAPS: list[str] = []   # files a salvaged HRDPS cycle did not have
 
 
@@ -248,52 +256,101 @@ def hrdps_url(root: str, cycle: datetime, lead: int, var: str, level: str) -> st
     return (f"{base}/{cycle:%H}/{lead:03d}/{cycle:%Y%m%dT%HZ}_MSC_HRDPS_{var}_{level}_RLatLon0.0225_PT{lead:03d}H.grib2")
 
 
-def hrdps_get(url: str, breaker: Breaker, headers: dict | None = None) -> bytes:
-    return fetch_bytes(url, headers, HRDPS_POLICY, breaker, stats=NET_STATS)
+def hrdps_get(url: str, breaker: Breaker, headers: dict | None = None, meta: dict | None = None) -> bytes:
+    return fetch_bytes(url, headers, HRDPS_POLICY, breaker, stats=NET_STATS, meta=meta)
 
 
-def hrdps_exists(url: str, breaker: Breaker) -> bool:
+def hrdps_exists(url: str, breaker: Breaker, sizes: dict | None = None) -> bool:
     """True if the file is there, False on 404. Network trouble and 5xx raise FetchError (transient): an unreachable
-    Datamart is never read as 'cycle not published'."""
+    Datamart is never read as 'cycle not published'. If `sizes` is given, the file's total size (from Content-Range) is
+    recorded there so the download can be checked against it."""
+    meta: dict = {}
     try:
-        hrdps_get(url, breaker, {"Range": "bytes=0-0"})
-        return True
+        hrdps_get(url, breaker, {"Range": "bytes=0-0"}, meta=meta)
     except FetchError as e:
         if e.kind == "404":
             return False
         raise
+    m = re.search(r"/(\d+)\s*$", meta.get("content_range") or "")
+    if sizes is not None and m:
+        sizes[url] = int(m.group(1))
+    return True
+
+
+def hrdps_checked(url: str, breaker: Breaker, sizes: dict) -> bytes:
+    """Download, and refuse bytes whose length differs from the size the server stated for that file."""
+    raw = hrdps_get(url, breaker)
+    want = sizes.get(url)
+    if want is not None and len(raw) != want:
+        breaker.record()
+        raise FetchError(url, "size-mismatch", f"received {len(raw)} bytes, the server states {want}")
+    return raw
+
+
+def hrdps_pick_root(cycle: datetime, cfg, salvage: bool):
+    """The one host+path this cycle is read from: (root, breaker). dd.weather.gc.ca first. Only if dd is UNREACHABLE
+    (transient FetchError) is hpfx tried; dd answering 404 means 'not published yet' and is never a reason to switch."""
+    probes = [(cfg["last"], "APCP", "Sfc")] + ([(1, "TMP", "AGL-2m")] if salvage else [])
+    down = None
+    breaker = Breaker(HRDPS_BREAKER)
+    for lead, var, level in probes:
+        for r in MSC_ROOTS:
+            try:
+                if hrdps_exists(hrdps_url(r, cycle, lead, var, level), breaker):
+                    return r, breaker
+            except FetchError as e:
+                if not e.transient:
+                    raise
+                down = e
+                break
+        if down:
+            break
+    if down is None:
+        return None, breaker
+    fb = Breaker(HRDPS_BREAKER)
+    try:
+        for lead, var, level in probes:
+            if hrdps_exists(hrdps_url(HPFX_ROOT, cycle, lead, var, level), fb):
+                log(f"    dd.weather.gc.ca unreachable ({down.kind}); this whole cycle is read from hpfx.collab.science.gc.ca")
+                return HPFX_ROOT, fb
+    except FetchError as e:
+        raise FetchError(down.url, down.kind, f"{down.detail}; fallback hpfx also failed ({e.kind}: {e.detail})", status=down.status, attempts=down.attempts)
+    raise FetchError(down.url, down.kind, f"{down.detail}; hpfx answered but does not (yet) have the cycle's last file", status=down.status, attempts=down.attempts)
 
 
 def collect_hrdps(cfg, cycle, resorts, deadline):
     """cfg["salvage"] (set by main once the cycle is within GRACE_BEFORE_DELETE_H of deletion) archives what the Datamart
-    has instead of waiting for all of it; the files it lacks are listed in GAPS."""
+    has instead of waiting for all of it; the files it lacks are listed in GAPS. SERVED["host"] says which host served it."""
     salvage = bool(cfg.get("salvage"))
     GAPS.clear()
-    breaker = Breaker(HRDPS_BREAKER)
-    root = next((r for r in MSC_ROOTS if hrdps_exists(hrdps_url(r, cycle, cfg["last"], "APCP", "Sfc"), breaker)), None)
-    if root is None and salvage:
-        root = next((r for r in MSC_ROOTS if hrdps_exists(hrdps_url(r, cycle, 1, "TMP", "AGL-2m"), breaker)), None)
+    SERVED.clear()
+    root, breaker = hrdps_pick_root(cycle, cfg, salvage)
     if root is None:
         raise FileNotFoundError("cycle not complete on the Datamart (or older than its ~1 day)")
+    SERVED["host"] = re.match(r"https://([^/]+)", root).group(1)
     jobs = []
     for l in range(1, cfg["last"] + 1):
         for var, level, name, tf in HRDPS_FILES:
             if name == "precip" and l % BLOCK_H:
                 continue
             jobs.append((l, hrdps_url(root, cycle, l, var, level), name, tf))
-    if not salvage:
-        # Ask for 1 byte of every file first (cheap) so a cycle with a hole is not downloaded (~300 MB) every hour until it is
-        # complete or salvage time; only a cycle whose files are all there is downloaded, once.
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            flags = list(pool.map(lambda j: hrdps_exists(j[1], breaker), jobs))
-        absent = [j for j, here in zip(jobs, flags) if not here]
-        if absent:
-            names = [f"{j[2]}@{j[0]}h" for j in absent]
+    # Ask for 1 byte of every file first (cheap): it gives each file's stated size for the download check, and a cycle with a
+    # hole is not downloaded (~300 MB) every hour until it is complete or salvage time.
+    sizes: dict = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        flags = list(pool.map(lambda j: hrdps_exists(j[1], breaker, sizes), jobs))
+    absent = [j for j, here in zip(jobs, flags) if not here]
+    if absent:
+        names = [f"{j[2]}@{j[0]}h" for j in absent]
+        if not salvage:
             raise FileNotFoundError(f"{len(absent)} files missing from the cycle on the Datamart (first: {names[0]}); nothing downloaded")
+        GAPS.extend(names)
+        jobs = [j for j, here in zip(jobs, flags) if here]
+        log(f"    GAP: {len(names)} files missing, salvaging the rest: {', '.join(names[:12])}")
     grid = None
     for job in jobs[:6]:   # the first file that exists gives the grid (a 404 on one is a gap, not a reason to stop)
         try:
-            grid = grid_from(hrdps_get(job[1], breaker))
+            grid = grid_from(hrdps_checked(job[1], breaker, sizes))
             break
         except FetchError as e:
             if e.kind != "404":
@@ -313,7 +370,7 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
         if time.time() > deadline:
             raise TimeoutError("time limit")
         try:
-            raw = hrdps_get(u, breaker)
+            raw = hrdps_checked(u, breaker, sizes)
         except FetchError as e:
             if e.kind == "404":
                 return l, name, None, 0
@@ -589,8 +646,13 @@ def main() -> int:
             log(f"  {key}: (age {age_h:.1f} h)")
             GAPS.clear()
             try:
-                run_id = f"{cycle:%Y-%m-%dT%H%M}Z-{model}-sfc-{gh}"
+                SERVED.clear()
                 ids, pts, members = COLLECT[model](cfg_run, cycle, resorts, started + TIME_LIMIT_S)
+                host = SERVED.get("host") if model == "hrdps" else None
+                # Provenance: every row of a cycle read from the fallback mirror carries "-hpfx" in its run_id; the done marker and
+                # the run summary name the host. One host per cycle, never mixed.
+                tag = "-hpfx" if host and host != "dd.weather.gc.ca" else ""
+                run_id = f"{cycle:%Y-%m-%dT%H%M}Z-{model}-sfc{tag}-{gh}"
                 rows = to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id)
                 d = work / run_id
                 (d / "rows").mkdir(parents=True, exist_ok=True)
@@ -604,11 +666,12 @@ def main() -> int:
                     r = bucket("cp", str(d / "up"), f"s3://{b}/", "--recursive")
                     if r.returncode:
                         raise RuntimeError(f"upload failed: {r.stderr[-300:]}")
-                    (d / "done.json").write_text(json.dumps({"cycle": iso(cycle), "rows": len(rows), "run_id": run_id}))
+                    (d / "done.json").write_text(json.dumps({"cycle": iso(cycle), "rows": len(rows), "run_id": run_id, "host": host}))
                     r = bucket("cp", str(d / "done.json"), f"s3://{b}/extra-models/done/{key}.json")
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                 ok.append(f"{key}: {len(rows)} rows in {time.time() - t:.0f} s" + (" (dry run)" if dry else "")
+                          + (f" — served by {host} (fallback mirror: dd.weather.gc.ca unreachable for this cycle)" if tag else "")
                           + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and not dry and age_h >= cfg["ready_h"] + 1 else ""))
                 log(f"  ✓ {ok[-1]}")
                 if model == "hrdps" and GAPS:
