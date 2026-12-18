@@ -403,10 +403,10 @@ const inM=new Uint8Array(nx*ny);
   $('cnf').textContent=info;$('ccp').textContent=cap+(layer==='best'?'':' Slider covers lift hours, 9 AM–4 PM (Big Sky hours page).');tex.needsUpdate=true;}
  let tmr;const sched=()=>{clearTimeout(tmr);tmr=setTimeout(update,140);};
  for(const id of['ctt','cth','ccl','cws','cwd'])$(id).oninput=sched;
- $('ctm').oninput=()=>{stm.value=$('ctm').value;applySun();sched();};$('ctm').onchange=()=>{rebuild();};
- $('cnow').onclick=()=>{setNow();$('ctm').value=stm.value;stm.value=$('ctm').value;applySun();rebuild();sched();};
+ $('ctm').oninput=()=>{sched();}; /* the slider moves the SNOW model only; the 3D lighting stays put so shading never reads as a gradient change */$('ctm').onchange=()=>{};
+ $('cnow').onclick=()=>{setNow();$('ctm').value=Math.min(960,Math.max(540,+stm.value));sched();};
  pn.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;pn.querySelectorAll('.ch button').forEach(x=>x.classList.toggle('on',x===b));update();});
- const show=on=>{mat.uniforms.condOn.value=on?1:0;cb.classList.toggle('on',on);pn.style.display=on?'block':'none';$('hint').style.display=on?'none':'';$('lg').style.display=on?'none':'';if(on){$('ctm').value=stm.value;stm.value=$('ctm').value;applySun();rebuild();update();}};
+ const show=on=>{mat.uniforms.condOn.value=on?1:0;cb.classList.toggle('on',on);pn.style.display=on?'block':'none';$('hint').style.display=on?'none':'';$('lg').style.display=on?'none':'';if(on){const nowM=Math.min(960,Math.max(540,+stm.value));stm.value=660;applySun();rebuild();$('ctm').value=nowM;update();} /* lighting fixed at 11 AM */};
  cb.onclick=()=>show(mat.uniforms.condOn.value<.5);
  cb.style.display='block';window.__condUpdate=update;window.__score=()=>({score,nx,ny});
  try{const WX=await (await fetch('weather_today.json')).json();WXD=WX;
