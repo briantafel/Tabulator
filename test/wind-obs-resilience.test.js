@@ -9,7 +9,8 @@ const NOW = "2026-12-18T10:08:00.000Z", NOWMS = Date.parse(NOW), H = 3600e3;
 const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
 const ago = (h) => iso(NOWMS - h * H);
 const RESORTS = ["revelstoke", "whistler", "lake-louise", "fernie"].map((id, i) => ({ id, region: "Canada", nws: [51 - i * 0.01, -118 - i * 0.01] }));
-const feature = (lat, lon) => ({ id: "f", geometry: { coordinates: [lon, lat, 445] }, properties: { "msc_id-value": "1176749", "stn_nam-value": "REVELSTOKE", "date_tm-value": "2026-12-18T09:50:00.000Z",
+let seq = 0;
+const feature = (lat, lon) => ({ id: `f${seq++}`, geometry: { coordinates: [lon, lat, 445] }, properties: { "msc_id-value": "1176749", "stn_nam-value": "REVELSTOKE", "date_tm-value": "2026-12-18T09:50:00.000Z",
   avg_wnd_spd_10m_pst10mts: 12, "avg_wnd_spd_10m_pst10mts-uom": "km/h", max_wnd_spd_10m_pst10mts: 31, "max_wnd_spd_10m_pst10mts-uom": "km/h" } });
 const okRes = (body) => ({ ok: true, status: 200, text: async () => JSON.stringify(body), headers: new Headers() });
 const badRes = (status) => ({ ok: false, status, text: async () => "", headers: new Headers() });
@@ -103,8 +104,20 @@ test("a response as full as the limit is truncated: loud, nothing archived from 
   const state = { version: 1, eccc: { revelstoke: ago(1) } };
   const { result, rows } = await run(() => okRes({ features: Array.from({ length: 2000 }, () => feature(51, -118)) }), { state, resorts: RESORTS.slice(0, 1) });
   assert.equal(result.ok, false);
-  assert.match(result.failures[0], /truncated/);
+  assert.match(result.failures[0], /truncated.*even for/);
   assert.equal(rows.filter((x) => x.station_id?.startsWith("eccc:")).length, 0);
+});
+
+test("a window that comes back full is halved until it fits: every sub-window is archived, boundary duplicates dropped", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1) } };
+  const span = (u) => { const [a, b] = decodeURIComponent(u.match(/datetime=([^&]+)/)[1]).split("/").map(Date.parse); return b - a; };
+  const shared = feature(51, -118);   // sits on a sub-window boundary: returned by both halves
+  const { result, rows, calls } = await run((u) => okRes({ features: span(u) > 3 * H ? Array.from({ length: 2000 }, () => feature(51, -118)) : [shared, feature(51, -118)] }), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, true, result.failures.join("|"));
+  assert.equal(calls.length, 3);                                              // 6 h full -> two 3 h halves
+  assert.equal(result.netStats.window_splits, 1);
+  assert.equal(rows.filter((x) => x.variable === "wind_speed_mean" && x.station_id.startsWith("eccc:")).length, 3);   // shared counted once + 2 distinct
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
 });
 
 test("nothing archived for more than the catch-up reach is reported as lost for good", async () => {

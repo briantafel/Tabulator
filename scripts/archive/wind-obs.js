@@ -23,6 +23,7 @@ const WINDOW_H = 6;            // one request covers this much; a normal run tak
 const SWOB_LIMIT = 2000;       // items per request; a response this full is truncated, which is loud, never silent
 export const GRACE_H = 3;      // an ECCC gap this long or shorter is a warning (the next runs re-take it); longer fails the run
 export const CATCHUP_MAX_H = 24; // a gap is re-fetched up to this far back, in WINDOW_H chunks; older is gone for good
+const MIN_SPLIT_H = 0.25;      // a window is never split below this (15 min)
 const BREAKER = 3;             // consecutive resort queries that exhausted their retries before the rest are skipped (outage)
 const HOUR = 3600e3;
 
@@ -161,6 +162,18 @@ export function nwsRows(f, station, { fetchedAt, runId }) {
 
 const getJson = (url, stats, net = {}) => fetchRetry(url, { headers: { Accept: "application/geo+json, application/json" }, json: true, stats, ...net });
 
+/** One resort's window. A response as full as SWOB_LIMIT is cut off (the 0.9° boxes around Cypress and Mont-Sainte-Anne hit it on
+ *  2026-12-18, which before this check was silent), so the window is halved and each half asked for, down to MIN_SPLIT_H.
+ *  Still full at that size: loud ("truncated"). Returns [{text, json, t0, t1}] covering [t0, t1]. */
+export async function swobWindow(base, t0, t1, id, stats, net) {
+  const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+  const { text, json } = await getJson(`${base}&datetime=${iso(t0)}/${iso(t1)}`, stats, net);
+  if ((json.features?.length ?? 0) < SWOB_LIMIT) return [{ text, json, t0, t1 }];
+  if (t1 - t0 <= MIN_SPLIT_H * HOUR) throw new FetchError(`${SWOB} (${id})`, "truncated", `${json.features.length} features = the limit even for ${iso(t0)}/${iso(t1)}: paginate`, { attempts: 1 });
+  const mid = Math.floor((t0 + t1) / 2000) * 1000;
+  return [...await swobWindow(base, t0, mid, id, stats, net), ...await swobWindow(base, mid, t1, id, stats, net)];
+}
+
 /** The windows one resort needs, oldest first: normally the last WINDOW_H; after missed runs back to
  *  (covered_until - 1 h), in WINDOW_H chunks, never further than CATCHUP_MAX_H. `lost` is the part older than that. */
 export function eccWindows(nowMs, coveredUntil) {
@@ -212,11 +225,13 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, st
     if (tripped) err = new FetchError(`${SWOB} (${r.id})`, "network", `not tried: ${BREAKER} resort queries in a row failed, ECCC looks down`, { attempts: 0 });
     else for (const [i, [t0, t1]] of windows.entries()) {
       try {
-        const { text, json } = await getJson(`${SWOB}?f=json&limit=${SWOB_LIMIT}&bbox=${bbox}&datetime=${iso(t0)}/${iso(t1)}`, stats, net);
-        const n = json.features?.length ?? 0; maxFeatures = Math.max(maxFeatures, n);
-        if (n >= SWOB_LIMIT) throw new FetchError(`${SWOB} (${r.id})`, "truncated", `${n} features = the limit: the window ${iso(t0)}/${iso(t1)} is cut off, shrink WINDOW_H or paginate`, { attempts: 1 });
-        await saveRaw(`${rawDir}/eccc-${r.id}${i === 0 && windows.length === 1 ? "" : `-${iso(t0).replace(/[-:]/g, "")}`}.json.gz`, text);
-        for (const f of json.features ?? []) {
+        const pieces = await swobWindow(`${SWOB}?f=json&limit=${SWOB_LIMIT}&bbox=${bbox}`, t0, t1, r.id, stats, net);
+        for (const pc of pieces) maxFeatures = Math.max(maxFeatures, pc.json.features?.length ?? 0);
+        if (pieces.length > 1) { stats.window_splits = (stats.window_splits ?? 0) + pieces.length - 1; log(`  wind-obs eccc ${r.id}: ${iso(t0)}/${iso(t1)} was over the ${SWOB_LIMIT}-item limit, fetched as ${pieces.length} sub-windows`); }
+        for (const [k, pc] of pieces.entries()) await saveRaw(`${rawDir}/eccc-${r.id}${i === 0 && windows.length === 1 && pieces.length === 1 ? "" : `-${iso(pc.t0).replace(/[-:]/g, "")}`}.json.gz`, pc.text);
+        const seen = new Set();
+        const features = pieces.flatMap((pc) => pc.json.features ?? []).filter((f) => { const k = f.id ?? `${f.properties?.["msc_id-value"]}|${f.properties?.["date_tm-value"]}`; if (seen.has(k)) return false; seen.add(k); return true; });
+        for (const f of features) {
           const g = f.geometry?.coordinates; if (!g) continue;
           const dist = km(c, [g[1], g[0]]);
           if (dist > RADIUS_KM) continue;
