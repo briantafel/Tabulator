@@ -90,15 +90,15 @@ jobs:
           script: |
             const fs = require("fs");
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            let failures = [];
-            try { failures = JSON.parse(fs.readFileSync("out/manifest.json", "utf8")).sources["wind-obs"].failures ?? []; } catch (e) { failures = [`(no manifest: ${e.message})`]; }
-            // One issue, de-duplicated: a repeat run with the same failed resorts adds no comment.
-            const sig = "sig:" + failures.map((f) => f.split(":")[0]).sort().join(",");
-            const body = `Run: ${runUrl}\n\nWind observation collection failed (not a short network blip: those are warnings the next hourly run re-takes). ECCC keeps only about 28 days; the collector re-takes up to 24 h of a gap on its own once ECCC answers again.\n\n${failures.map((f) => "- " + f.slice(0, 600)).join("\n") || "- (no failure lines recorded)"}\n\n<!-- ${sig} -->`;
+            let lines = [];
+            try { lines = JSON.parse(fs.readFileSync("out/manifest.json", "utf8")).sources["wind-obs"].failures ?? []; } catch (e) { lines = [`eccc manifest: no manifest (${e.message})`]; }
+            const { failureSignature, newSignatures, marker } = require(`${process.env.GITHUB_WORKSPACE}/scripts/archive/issue-sig.cjs`);
             const { owner, repo } = context.repo;
+            const sigs = lines.map(failureSignature);
+            const body = `Run: ${runUrl}\n\nWind observation collection failed (not a short network blip: those are warnings the next hourly run re-takes). ECCC keeps only about 28 days; the collector re-takes up to 24 h of a gap on its own once ECCC answers again.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n${marker(sigs)}`;
             const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "wind-obs-failure" });
             if (existing.length) {
-              const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number: existing[0].number, per_page: 100 });
-              const lastBody = comments.length ? comments[comments.length - 1].body : existing[0].body;
-              if (!lastBody.includes(`<!-- ${sig} -->`)) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+              // Post only if some failure (scope + severity) has not been posted anywhere on this issue before: a repeat is silent, an escalation never is.
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: existing[0].number, per_page: 100 });
+              if (newSignatures(sigs, [existing[0].body, ...comments.map((c) => c.body)]).length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
             } else await github.rest.issues.create({ owner, repo, title: "Wind observation collection failed", body, labels: ["wind-obs-failure"] });
