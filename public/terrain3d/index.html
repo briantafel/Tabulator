@@ -354,7 +354,7 @@ window.__cond=COND;
  const BEST=[[0,[201,220,242]],[.17,[159,192,234]],[.33,[111,159,224]],[.5,[63,123,214]],[.67,[29,92,204]],[.83,[13,63,176]],[1,[6,38,138]]]; // the app's own snow-by-terrain ramp (lib/terrainLive.js RAMP): worst = palest blue
  const bestC=v=>{for(let q=1;q<BEST.length;q++)if(v<=BEST[q][0]){const a=BEST[q-1],b=BEST[q],f=(v-a[0])/(b[0]-a[0]);return[0,1,2].map(i=>a[1][i]+(b[1][i]-a[1][i])*f);}return BEST[BEST.length-1][1];};
 const inM=new Uint8Array(nx*ny);
- {const bt=trails.find(t=>t.d==='b');if(bt){const c=document.createElement('canvas');c.width=nx;c.height=ny;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();for(let k=0;k<bt.p.length;k+=2){const u=(bt.p[k]-IN.x0)/cell,v=(bt.p[k+1]-IN.y0)/cell;k?x.lineTo(u,v):x.moveTo(u,v);}x.closePath();x.fill();const d=x.getImageData(0,0,nx,ny).data;for(let k=0;k<nx*ny;k++)inM[k]=d[k*4+3]>128&&P.sl[k]>=15?1:0;}}
+ {const bt=trails.find(t=>t.d==='b');if(bt){const c=document.createElement('canvas');c.width=nx;c.height=ny;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();for(let k=0;k<bt.p.length;k+=2){const u=(bt.p[k]-IN.x0)/cell,v=(bt.p[k+1]-IN.y0)/cell;k?x.lineTo(u,v):x.moveTo(u,v);}x.closePath();x.fill();const d=x.getImageData(0,0,nx,ny).data;for(let k=0;k<nx*ny;k++)inM[k]=d[k*4+3]>128?1:0;}}
  let layer='best',sc={lit:null,key:''},wc={sx:null,key:''};
  const put=(k,rgb,a)=>{const o=k*4;data[o]=rgb[0];data[o+1]=rgb[1];data[o+2]=rgb[2];data[o+3]=Math.round(255*Math.max(0,Math.min(1,a)));};
  const smooth=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
