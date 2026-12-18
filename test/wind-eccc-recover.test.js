@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { recover, recoverWindows, planRange, parseDay, END_LAG_H } from "../scripts/archive/wind-eccc-recover.js";
+import { recover, recoverWindows, planRange, parseDay, parseEnd, END_LAG_H } from "../scripts/archive/wind-eccc-recover.js";
 
 const H = 3600e3, FROM = Date.parse("2026-12-01T00:00:00Z");
 const RESORT = { id: "cypress", region: "Canada", nws: [49.39, -123.2] };
@@ -57,6 +57,12 @@ test("inputs are validated: real ISO dates, start before end, end capped before 
   assert.throws(() => parseDay("start", "2026-13-01"), /real YYYY-MM-DD/);
   assert.throws(() => parseDay("start", "2026-12-18; rm -rf /"), /real YYYY-MM-DD/);
   assert.throws(() => planRange({ start: "2026-12-19", end: "2026-12-18", nowMs: now }), /not before end/);
+  // the plan's own printed end must be accepted by the Recover step (this failed every live dispatch)
+  const planned = planRange({ start: "2026-11-23", end: "", nowMs: now });
+  const again = planRange({ start: "2026-11-23", end: new Date(planned.toMs).toISOString().replace(".000Z", "Z"), nowMs: now });
+  assert.equal(again.toMs, planned.toMs);
+  assert.throws(() => parseEnd("2026-12-18T05:30:00Z"), /real YYYY-MM-DD/);
+  assert.throws(() => parseEnd("2026-12-18T05:00:00Z; rm -rf /"), /real YYYY-MM-DD/);
   const p = planRange({ start: "2026-11-23", end: "", nowMs: now });
   assert.equal(p.toMs, Date.parse("2026-12-18T04:00:00Z"));          // 12:30 - 8 h, on the hour
   assert.ok(p.toMs <= now - END_LAG_H * H);
