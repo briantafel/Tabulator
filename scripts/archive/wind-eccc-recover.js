@@ -40,12 +40,20 @@ export function parseDay(name, v) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(`${v}T00:00:00Z`)) || new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) !== v) throw new Error(`${name} must be a real YYYY-MM-DD date, got "${v}"`);
   return Date.parse(`${v}T00:00:00Z`);
 }
+/** End of range: a date, or the exact whole-hour UTC timestamp that --plan prints (so the Recover step can take the plan's own output back). */
+export function parseEnd(v) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):00:00Z$/.exec(v);
+  if (!m) return parseDay("end", v);
+  const ms = Date.parse(v);
+  if (Number.isNaN(ms) || new Date(ms).toISOString() !== `${m[1]}T${m[2]}:00:00.000Z`) throw new Error(`end must be a real YYYY-MM-DD date or whole-hour UTC timestamp, got "${v}"`);
+  return ms;
+}
 /** Validate the range. Returns { fromMs, toMs, capped, warnings, months } or throws. months = every archive partition that can hold a row
  *  for the range: the hourly job files rows under the month they were FETCHED, which is the observation month or any later month up to now. */
 export function planRange({ start, end, nowMs }) {
   const fromMs = parseDay("start", start || "2026-11-23");
   const lagged = Math.floor((nowMs - END_LAG_H * HOUR) / HOUR) * HOUR;
-  let toMs = end ? parseDay("end", end) : lagged, capped = false;
+  let toMs = end ? parseEnd(end) : lagged, capped = false;
   if (toMs > lagged) { toMs = lagged; capped = true; }
   if (!(fromMs < toMs)) throw new Error(`start ${iso(fromMs)} is not before end ${iso(toMs)} (end is capped ${END_LAG_H} h before now)`);
   const warnings = [];
