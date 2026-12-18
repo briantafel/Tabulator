@@ -691,7 +691,7 @@ body { background: #F2F2F2; }
 .tabs {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 402px; z-index: 20; background: #fff;
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(var(--n, 3), 1fr);
   border-top: 1px solid var(--line); padding: 12px 0 26px;
 }
 .tabs button { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #9A9A9A; }
@@ -1861,3 +1861,7 @@ body { background: #F2F2F2; }
 .rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
 .rmf-lg-n { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); text-align: center; }   /* a one-resort scene: the pattern is not scored */
 @media (prefers-reduced-motion: reduce) { .rmf { animation: none; } }
+
+/* On Mountain 3D view (terrain.view3d): between the top and the tab bar, level under it (tabs are z 20). */
+.t3d-pane { position: fixed; top: 0; bottom: 84px; left: 50%; transform: translateX(-50%); width: 100%; max-width: 402px; z-index: 15; background: #F6F5F3; }
+.t3d-pane iframe { width: 100%; height: 100%; border: 0; display: block; }

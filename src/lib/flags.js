@@ -104,6 +104,8 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
  *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
+ *   terrain.onMountain (2026-12-18) the On Mountain tab: a 3D terrain view of Big Sky (public/terrain3d/) in a fourth tab. A Settings row;
+ *     "preview" (the default) is off on every phone until that phone turns it on.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
  *     (components/LongRange.jsx, public/longrange.json). No parent yet: the plan gives it forecast.projections
  *     in step 6, together with the day-11 floor. Adding the parent here would hide today's odds on every phone
@@ -126,6 +128,7 @@ export const FLAGS = Object.freeze([
   F("forecast.blendRefit", "file", null),
   F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
+  F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

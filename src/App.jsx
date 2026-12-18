@@ -20,6 +20,7 @@ import { score } from "./lib/scoring.js";
    unaliased import silently resolved to that instead — the storage
    read never ran and Reload forecast was one typo from breaking. */
 import { load as loadSaved, save as saveLocal } from "./lib/store.js";
+import Terrain3D from "./components/Terrain3D.jsx";
 import { FLAG_DEFAULTS, resolveFlags, nextOverride, canChoose } from "./lib/flags.js";
 import { oursReadoutMatches } from "./lib/readout.js";
 import { extendFeed, MAX_DAYS } from "./lib/projections.js";
@@ -52,13 +53,18 @@ const ICON = {
      21x21 at 3.5,3.5 — see ICON_BOX. Replaces the mountain outline; the route id stays "mountains". */
   mountains:
     "M15.238 7L21 7L21 5.25L16.988 5.25L21 1.238L19.763 0L15.75 4.014L15.75 0L14 0L14 5.764L12.763 7L11.375 7L11.375 3.5L9.625 3.5L9.625 7L8.237 7L7 5.764L7 0L5.25 0L5.25 4.014L1.237 0L0 1.238L4.012 5.25L0 5.25L0 7L5.762 7L7 8.238L7 9.625L3.5 9.625L3.5 11.375L7 11.375L7 12.764L5.763 14L0 14L0 15.75L4.013 15.75L0 19.763L1.237 21L5.25 16.988L5.25 21L7 21L7 15.238L8.238 14L9.625 14L9.625 17.5L11.375 17.5L11.375 14L12.762 14L14 15.238L14 21L15.75 21L15.75 16.988L19.762 21L21 19.763L16.987 15.75L21 15.75L21 14L15.237 14L14 12.764L14 11.375L17.5 11.375L17.5 9.625L14 9.625L14 8.238L15.238 7ZM12.25 12.25L8.75 12.25L8.75 8.75L12.25 8.75L12.25 12.25Z",
+  /* Placeholder mountain outline for On Mountain; Brian's own icon replaces it. */
+  onmountain: "M2 27L12 8L17.5 18L21 12L30 27Z",
   radar:
     "M30.0036 3.41451L28.5893 2.00024L15.2948 15.2948C15.1127 15.4835 15.0119 15.7361 15.0141 15.9983C15.0164 16.2606 15.1216 16.5114 15.307 16.6968C15.4925 16.8823 15.7433 16.9874 16.0055 16.9897C16.2678 16.992 16.5204 16.8912 16.709 16.709L20.8895 12.5293C21.6669 13.6258 22.0534 14.9516 21.9869 16.294C21.9205 17.6365 21.4049 18.9177 20.523 19.932C19.6411 20.9463 18.444 21.6348 17.1238 21.8872C15.8036 22.1396 14.4369 21.9411 13.2431 21.3235C12.0492 20.706 11.0975 19.7053 10.5406 18.482C9.98367 17.2588 9.8539 15.8838 10.1721 14.578C10.4903 13.2721 11.238 12.111 12.2952 11.281C13.3524 10.451 14.6578 10.0003 16.0019 10.0012V8.00096C14.1909 7.99848 12.4324 8.60968 11.0132 9.73487C9.59411 10.8601 8.59807 12.4329 8.18754 14.1968C7.77701 15.9607 7.97623 17.8117 8.75269 19.4479C9.52916 21.0841 10.8371 22.4089 12.4631 23.2064C14.0892 24.0038 15.9374 24.2268 17.7065 23.8391C19.4756 23.4513 21.0611 22.4755 22.2044 21.071C23.3478 19.6665 23.9816 17.916 24.0024 16.105C24.0232 14.2941 23.4299 12.5295 22.3191 11.099L25.1661 8.252C27.0074 10.4134 28.0139 13.1626 28.0034 16.0019C28.0034 18.3756 27.2995 20.6959 25.9808 22.6696C24.662 24.6432 22.7877 26.1814 20.5947 27.0898C18.4017 27.9982 15.9886 28.2358 13.6606 27.7728C11.3325 27.3097 9.19406 26.1667 7.51563 24.4882C5.8372 22.8098 4.69417 20.6713 4.23109 18.3433C3.76802 16.0152 4.00568 13.6021 4.91405 11.4092C5.82241 9.2162 7.36066 7.34183 9.33429 6.02309C11.3079 4.70436 13.6283 4.00048 16.0019 4.00048V2.00024C13.2327 2.00024 10.5256 2.82143 8.22301 4.35995C5.92045 5.89848 4.12582 8.08524 3.06606 10.6437C2.00631 13.2022 1.72903 16.0175 2.26929 18.7335C2.80955 21.4496 4.14308 23.9444 6.10125 25.9026C8.05942 27.8608 10.5543 29.1943 13.2703 29.7346C15.9864 30.2748 18.8017 29.9975 21.3601 28.9378C23.9186 27.878 26.1054 26.0834 27.6439 23.7808C29.1824 21.4783 30.0036 18.7712 30.0036 16.0019C30.0147 12.6325 28.7979 9.37447 26.5808 6.83722L30.0036 3.41451Z",
 };
 const TABS = ["trips", "mountains", "radar"];
+/* On Mountain (2026-12-18): added after radar while terrain.onMountain is on. While testing it shows for everyone who has
+   the switch on; the plan (claude/plan-on-mountain-tab-2026-12-18.md) makes it appear only near a resort, by GPS. */
+const TAB_ONMTN = "onmountain";
 /* What each tab says. The ids above are routes and stay as they are; only the words on screen change.
    Brian, 2026-12-02 (Figma 4281:825): "mountains" reads "snow finder". */
-const TAB_LABEL = { trips: "trips", mountains: "snow finder", radar: "radar" };
+const TAB_LABEL = { trips: "trips", mountains: "snow finder", radar: "radar", onmountain: "on mountain" };
 /* The viewBox each icon is drawn on, and where its path sits in it. trips and radar are Brian's 32-grid exports;
    snow finder is Figma's 28x28 group with the 21x21 glyph at 3.5,3.5. Both render at 28 px (.tg svg). */
 const ICON_BOX = { mountains: { viewBox: "0 0 28 28", at: "translate(3.5 3.5)" } };
@@ -88,6 +94,8 @@ export default function Tabulator() {
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
   /* And for the regional snowfall map (radar.regionalMap, 2026-12-02). */
   const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
+  /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
+  const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
   /* The regional map's fullscreen player: { scene } while open. */
   const [regionalOpen, setRegionalOpen] = useState(null);
   const [settings, setSettings] = useState(false);
@@ -145,6 +153,7 @@ export default function Tabulator() {
     "season.shapingUp": seasonOverride,
     "forecast.snowfall": snowOverride,
     "radar.regionalMap": regionalOverride,
+    "terrain.onMountain": view3dOverride,
   });
   const projMode = modes["forecast.projections"];
   const projections = flags["forecast.projections"];
@@ -188,6 +197,8 @@ export default function Tabulator() {
      blend's numbers, so it also needs our snowfall on. */
   const regionalMode = modes["radar.regionalMap"];
   const regionalOn = flags["radar.regionalMap"] && snowOn;
+  const view3dMode = modes["terrain.onMountain"];
+  const chooseView3d = (on) => setView3dOverride(nextOverride(on, view3dMode));
   const chooseRegional = (on) => setRegionalOverride(nextOverride(on, regionalMode));
   const snowStale = snowOn && !blendFresh(feedRaw.blend);
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
@@ -265,6 +276,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("season", seasonOverride); }, [seasonOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
+  useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
@@ -477,6 +489,13 @@ export default function Tabulator() {
               {flags["radar.regionalMap"] && !snowOn && <span className="stamp warn">Regional map needs the Tabulator snowfall.</span>}
               {regionalOn && regional.status && <span className="stamp warn">{regional.status}</span>}
             </div>}
+            {canChoose(view3dMode) && flags["terrain.map"] && <div className="set">
+              <span className="set-label">3D terrain </span>
+              <span className="pill sm">
+                <button className={!flags["terrain.onMountain"] ? "on" : ""} onClick={() => chooseView3d(false)}>Off</button>
+                <button className={flags["terrain.onMountain"] ? "on" : ""} onClick={() => chooseView3d(true)}>On</button>
+              </span>
+            </div>}
             {canChoose(seasonMode) && feedRaw?.season && <div className="set">
               <span className="set-label">Shaping up</span>
               <span className="pill sm">
@@ -644,6 +663,8 @@ export default function Tabulator() {
             </>
           )}
 
+          {tab === TAB_ONMTN && flags["terrain.onMountain"] && <Terrain3D />}
+
           {feed && tab === "radar" && (
             <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn}
               gridResorts={projections ? feed.resorts : base.resorts}
@@ -764,8 +785,8 @@ export default function Tabulator() {
           })()}
         </main>
 
-        <nav className="tabs">
-          {TABS.map((k) => (
+        <nav className="tabs" style={{ "--n": flags["terrain.onMountain"] ? 4 : 3 }}>
+          {(flags["terrain.onMountain"] ? [...TABS, TAB_ONMTN] : TABS).map((k) => (
             <button
               key={k}
               className={tab === k ? "on" : ""}
