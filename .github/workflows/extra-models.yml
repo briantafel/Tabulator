@@ -76,17 +76,16 @@ jobs:
           script: |
             const fs = require("fs");
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            // Collect writes each failed model/cycle and why; copy those lines into the issue.
+            // Collect writes each failed model/cycle and why to work/failures.txt.
             let lines = [];
             try { lines = fs.readFileSync("work/failures.txt", "utf8").split("\n").filter((l) => l.trim().startsWith("✗")); } catch (e) {}
-            const sig = "sig:" + lines.map((l) => (l.match(/(hrrr|hrdps|aigefs)-\d{10}/) || ["?"])[0]).sort().join(",");
-            const body = `Run: ${runUrl}\n\nCollection of HRRR precipitation / HRDPS / AIGEFS failed. A cycle that is merely waiting for the source (slow, unreachable or incomplete) is only a warning until 8 h before the source deletes it, so this is a gap that persisted or a real error. HRRR stays on AWS, but the HRDPS Datamart keeps only about a day.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n<!-- ${sig} -->`;
+            const { failureSignature, newSignatures, marker } = require(`${process.env.GITHUB_WORKSPACE}/scripts/archive/issue-sig.cjs`);
             const { owner, repo } = context.repo;
+            const sigs = lines.map(failureSignature);
+            const body = `Run: ${runUrl}\n\nCollection of HRRR precipitation / HRDPS / AIGEFS failed. A cycle that is merely waiting for the source is only a warning until 8 h before the source deletes it, so this is a gap that persisted, a lost cycle, or a real error. HRRR stays on AWS, but the HRDPS Datamart keeps only about a day.\n\n${lines.map((l) => "- " + l.trim().slice(0, 700)).join("\n") || "- see the run summary"}\n\n${marker(sigs)}`;
             const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "extra-models-failure" });
             if (existing.length) {
-              const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number: existing[0].number, per_page: 100 });
-              const lastBody = comments.length ? comments[comments.length - 1].body : existing[0].body;
-              if (!lastBody.includes(`<!-- ${sig} -->`)) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });   // same cycles as the last report: no repeat
-            } else {
-              await github.rest.issues.create({ owner, repo, title: "Extra model collection failed (HRRR precip, HRDPS, AIGEFS)", body, labels: ["extra-models-failure"] });
-            }
+              // Post only if some failure (scope + severity) has not been posted anywhere on this issue before: a repeat is silent, an escalation never is.
+              const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: existing[0].number, per_page: 100 });
+              if (newSignatures(sigs, [existing[0].body, ...comments.map((c) => c.body)]).length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            } else await github.rest.issues.create({ owner, repo, title: "Extra model collection failed (HRRR precip, HRDPS, AIGEFS)", body, labels: ["extra-models-failure"] });
