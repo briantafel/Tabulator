@@ -77,7 +77,7 @@ def _classify(e: Exception) -> tuple[str, int | None, str, float | None]:
 
 
 def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy(), breaker: Breaker | None = None,
-                *, stats: dict | None = None, meta: dict | None = None, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random,
+                *, stats: dict | None = None, meta: dict | None = None, head_only: bool = False, opener=urllib.request.urlopen, sleep=time.sleep, rand=random.random,
                 clock=time.monotonic) -> bytes:
     if breaker and breaker.tripped:
         raise FetchError(url, "breaker", f"{breaker.n} files in this cycle already failed; not trying more", attempts=0)
@@ -86,7 +86,7 @@ def fetch_bytes(url: str, headers: dict | None = None, policy: Policy = Policy()
         try:
             req = urllib.request.Request(url, headers={"User-Agent": policy.ua, **(headers or {})})
             with opener(req, timeout=policy.timeout) as r:
-                data = r.read()
+                data = b"" if head_only else r.read()   # head_only: headers only, the body is dropped unread (a probe whose Range was ignored must not download the file)
                 if meta is not None:   # what the server said about this file, for callers that verify sizes
                     meta.update(status=r.status, content_range=r.headers.get("Content-Range"), content_length=r.headers.get("Content-Length"), etag=r.headers.get("ETag"))
             if stats is not None and attempt > 1:

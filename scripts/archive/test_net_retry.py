@@ -138,7 +138,7 @@ CFG = {**em.MODELS["hrdps"]}
 
 def fake_net(monkeypatch, missing=(), dead=False, exists_last=True):
     """Datamart stand-in: every file is a one-cell field unless listed in missing (404) or dead (timeouts)."""
-    def get(url, breaker, headers=None, meta=None):
+    def get(url, breaker, headers=None, meta=None, head_only=False):
         if dead:
             raise nr.FetchError(url, "network", "timed out", attempts=4)
         if any(m in url for m in missing) or ("PT048H." in url and not exists_last and "APCP" in url):
@@ -173,7 +173,7 @@ def test_partial_leads_are_not_archived_until_the_salvage_age(monkeypatch):
     fake_net(monkeypatch, missing=("PT018H.", "TMP_AGL-2m_RLatLon0.0225_PT030H."))
     gets = []
     inner = em.hrdps_get
-    monkeypatch.setattr(em, "hrdps_get", lambda url, breaker, headers=None, meta=None: gets.append(headers) or inner(url, breaker, headers, meta))
+    monkeypatch.setattr(em, "hrdps_get", lambda url, breaker, headers=None, meta=None, head_only=False: gets.append(headers) or inner(url, breaker, headers, meta, head_only))
     with pytest.raises(FileNotFoundError, match="4 files missing"):   # TMP, WIND, APCP @18 and TMP @30
         em.collect_hrdps(CFG, CYC, [], 1e18)
     assert gets and all(h == {"Range": "bytes=0-0"} for h in gets)    # only 1-byte probes: the incomplete cycle was not downloaded
@@ -191,7 +191,7 @@ def fake_hosts(monkeypatch, dd="up", hpfx="up", hpfx_len=1, dd_dies_after=None):
     """dd/hpfx: up | down (timeouts) | 404. Returns the list of hosts every request went to."""
     hosts, n = [], [0]
 
-    def get(url, breaker, headers=None, meta=None):
+    def get(url, breaker, headers=None, meta=None, head_only=False):
         host = url.split("/")[2]
         mode = dd if host == "dd.weather.gc.ca" else hpfx
         n[0] += 1
@@ -269,6 +269,32 @@ def test_rows_from_the_mirror_are_tagged_in_run_id_and_marker(monkeypatch, tmp_p
     assert "-hrdps-sfc-hpfx-" in RUN_IDS[0] and "served by hpfx.collab.science.gc.ca" in err
 
 
+# ---------------------------------------------------------------- Range ignored
+def test_a_probe_that_ignores_range_uses_content_length_and_never_reads_the_body():
+    class R:
+        status, headers = 200, {"Content-Range": None, "Content-Length": "123", "ETag": "e"}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): raise AssertionError("the body must not be read by a probe")
+    meta = {}
+    nr.fetch_bytes(URL, {"Range": "bytes=0-0"}, meta=meta, head_only=True, opener=lambda req, timeout: R())
+    assert meta["status"] == 200 and meta["content_length"] == "123" and meta["content_range"] is None
+
+
+def test_range_ignored_and_no_size_are_counted_unverified(monkeypatch):
+    em.NET_STATS.clear()
+    def get(url, breaker, headers=None, meta=None, head_only=False):
+        assert head_only
+        meta.update(status=200, content_range=None, content_length="1" if "PT001H" not in url else None)
+        return b""
+    monkeypatch.setattr(em, "hrdps_get", get)
+    sizes = {}
+    assert em.hrdps_exists("https://x/PT002H.grib2", nr.Breaker(3), sizes) and sizes == {"https://x/PT002H.grib2": 1}
+    assert em.hrdps_exists("https://x/PT001H.grib2", nr.Breaker(3), sizes) and "https://x/PT001H.grib2" not in sizes
+    assert em.NET_STATS["range_ignored"] == 1 and em.NET_STATS["unverified"] == 1
+    em.NET_STATS.clear()
+
+
 # ---------------------------------------------------------------- main(): wait, catch up, fail loudly
 class FixedNow(datetime):
     fixed = None
@@ -300,7 +326,7 @@ def run_main(monkeypatch, tmp_path, hours_after_cycle, collect, capsys):
     monkeypatch.setattr(em, "to_rows", lambda *a, **k: RUN_IDS.append(a[-1]) or [{"variable": "precip", "value": 1.0}])
     monkeypatch.setattr(em.subprocess, "run", lambda *a, **k: None)
     # Every other cycle in the window is already archived in this scenario: only the 00z cycle of 2026-12-18 is in play.
-    for k in range(-8, 14):
+    for k in range(-24, 24):
         c = CYC + __import__("datetime").timedelta(hours=6 * k)
         if c != CYC:
             DONE.add(f"hrdps-{c:%Y%m%d%H}")
@@ -364,6 +390,32 @@ def test_the_loss_is_recorded_once_at_the_last_chance_for_every_failure_class(mo
         assert "hrdps-2026121800" in DONE
         rc, err = run_main(monkeypatch, tmp_path, h + 1, collect, capsys)         # next hour: already recorded, silent
         assert rc == 0 and "hrdps-2026121800" not in err
+
+
+def forbidden(cfg, cycle, resorts, deadline):
+    raise nr.FetchError("https://dd.weather.gc.ca/f", "4xx", "HTTP 403", 403)
+
+
+def test_a_403_is_loud_every_hour_and_recorded_once_at_the_last_chance_even_at_48_h(monkeypatch, tmp_path, capsys):
+    rc, err = run_main(monkeypatch, tmp_path, 12.0, forbidden, capsys)
+    assert rc == 1 and "hrdps-2026121800" not in DONE                      # a real error: red, no loss recorded yet
+    for h in (24.5, 48.5):
+        DONE.clear()
+        rc, err = run_main(monkeypatch, tmp_path, h, forbidden, capsys)
+        assert rc == 1 and "LOST" in err and "hrdps-2026121800" in DONE, (h, err)
+        rc, err = run_main(monkeypatch, tmp_path, h + 1, forbidden, capsys)   # next hour: recorded, silent
+        assert rc == 0 and "hrdps-2026121800" not in err
+
+
+def test_a_day_without_any_run_cannot_make_a_cycle_vanish(monkeypatch, tmp_path, capsys):
+    # The scheduler skipped 24-48 h: the first run that sees the cycle is already past retention. It is tried and recorded once.
+    rc, err = run_main(monkeypatch, tmp_path, 47.0, unreachable, capsys)
+    assert rc == 1 and "hrdps-2026121800" in DONE and "LOST" in err
+    rc, err = run_main(monkeypatch, tmp_path, 48.0, unreachable, capsys)
+    assert rc == 0
+    DONE.clear()
+    rc, err = run_main(monkeypatch, tmp_path, 71.0, lambda c, y, r, d: (_ for _ in ()).throw(RuntimeError("bad")), capsys)   # still inside retention + margin
+    assert rc == 1 and "hrdps-2026121800" in DONE
 
 
 def test_a_cycle_cannot_age_out_of_the_candidate_list_unrecorded(monkeypatch, tmp_path, capsys):

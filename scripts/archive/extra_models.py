@@ -88,6 +88,7 @@ MODELS = {
 # before the source deletes it (keep_days * 24), so there is still time to act. At that point HRDPS archives whatever
 # the Datamart has (gaps dropped, never zero) and says so.
 GRACE_BEFORE_DELETE_H = 8
+LOST_MARGIN_DAYS = 2   # live runs still look at cycles this long PAST the source's retention: a cycle with neither a done marker nor a gap marker is tried once more and, failing, recorded as lost (a scheduler that skipped a day cannot make one vanish)
 HRDPS_POLICY = Policy(timeout=30, tries=4, base=2, cap=30, max_total=150)  # one file: at most ~2.5 min, never 7 x 90 s
 HRDPS_BREAKER = 6   # files that exhausted retries in one cycle before the rest are not tried (a stalled server costs minutes)
 NET_STATS: dict = {}   # retries / recovered / gave_up counters for the run summary
@@ -256,8 +257,8 @@ def hrdps_url(root: str, cycle: datetime, lead: int, var: str, level: str) -> st
     return (f"{base}/{cycle:%H}/{lead:03d}/{cycle:%Y%m%dT%HZ}_MSC_HRDPS_{var}_{level}_RLatLon0.0225_PT{lead:03d}H.grib2")
 
 
-def hrdps_get(url: str, breaker: Breaker, headers: dict | None = None, meta: dict | None = None) -> bytes:
-    return fetch_bytes(url, headers, HRDPS_POLICY, breaker, stats=NET_STATS, meta=meta)
+def hrdps_get(url: str, breaker: Breaker, headers: dict | None = None, meta: dict | None = None, head_only: bool = False) -> bytes:
+    return fetch_bytes(url, headers, HRDPS_POLICY, breaker, stats=NET_STATS, meta=meta, head_only=head_only)
 
 
 def hrdps_exists(url: str, breaker: Breaker, sizes: dict | None = None) -> bool:
@@ -266,14 +267,20 @@ def hrdps_exists(url: str, breaker: Breaker, sizes: dict | None = None) -> bool:
     recorded there so the download can be checked against it."""
     meta: dict = {}
     try:
-        hrdps_get(url, breaker, {"Range": "bytes=0-0"}, meta=meta)
+        hrdps_get(url, breaker, {"Range": "bytes=0-0"}, meta=meta, head_only=True)
     except FetchError as e:
         if e.kind == "404":
             return False
         raise
     m = re.search(r"/(\d+)\s*$", meta.get("content_range") or "")
-    if sizes is not None and m:
-        sizes[url] = int(m.group(1))
+    if sizes is not None:
+        if m:
+            sizes[url] = int(m.group(1))                       # 206 Content-Range: the file's total size
+        elif meta.get("status") == 200 and str(meta.get("content_length") or "").isdigit():
+            sizes[url] = int(meta["content_length"])           # Range ignored: a 200's Content-Length IS the total (body not read)
+            NET_STATS["range_ignored"] = NET_STATS.get("range_ignored", 0) + 1
+        else:
+            NET_STATS["unverified"] = NET_STATS.get("unverified", 0) + 1   # the server stated no size: this file cannot be size-checked
     return True
 
 
@@ -340,6 +347,7 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
     with ThreadPoolExecutor(max_workers=8) as pool:
         flags = list(pool.map(lambda j: hrdps_exists(j[1], breaker, sizes), jobs))
     absent = [j for j, here in zip(jobs, flags) if not here]
+    SERVED["unverified"] = sum(1 for j, here in zip(jobs, flags) if here and j[1] not in sizes)
     if absent:
         names = [f"{j[2]}@{j[0]}h" for j in absent]
         if not salvage:
@@ -627,8 +635,8 @@ def main() -> int:
             # (a skipped run or a time-limit skip near the end would otherwise lose it silently). Past retention it is
             # tried once more and, if it fails, recorded as a gap and reported (see `unresolved`).
             cands = sorted({datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc)
-                            for d in (now - timedelta(days=i) for i in range(days + 2)) for h in cfg["cycles"]}, reverse=True)
-            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + 1)]
+                            for d in (now - timedelta(days=i) for i in range(days + LOST_MARGIN_DAYS + 1)) for h in cfg["cycles"]}, reverse=True)
+            cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + LOST_MARGIN_DAYS)]
             # Cycles closest to deletion first, so a long AIGEFS run or the time limit never starves them.
             cands.sort(key=lambda c: (0, c) if (now - c).total_seconds() / 3600 >= loud_after_h(cfg) else (1, now - c))
         for cycle in cands:
@@ -666,12 +674,13 @@ def main() -> int:
                     r = bucket("cp", str(d / "up"), f"s3://{b}/", "--recursive")
                     if r.returncode:
                         raise RuntimeError(f"upload failed: {r.stderr[-300:]}")
-                    (d / "done.json").write_text(json.dumps({"cycle": iso(cycle), "rows": len(rows), "run_id": run_id, "host": host}))
+                    (d / "done.json").write_text(json.dumps({"cycle": iso(cycle), "rows": len(rows), "run_id": run_id, "host": host, "unverified_files": SERVED.get("unverified")}))
                     r = bucket("cp", str(d / "done.json"), f"s3://{b}/extra-models/done/{key}.json")
                     if r.returncode:
                         raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
                 ok.append(f"{key}: {len(rows)} rows in {time.time() - t:.0f} s" + (" (dry run)" if dry else "")
                           + (f" — served by {host} (fallback mirror: dd.weather.gc.ca unreachable for this cycle)" if tag else "")
+                          + (f" — {SERVED['unverified']} files UNVERIFIED (the server stated no size for them)" if SERVED.get("unverified") else "")
                           + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and not dry and age_h >= cfg["ready_h"] + 1 else ""))
                 log(f"  ✓ {ok[-1]}")
                 if model == "hrdps" and GAPS:
@@ -693,7 +702,9 @@ def main() -> int:
                 else:
                     unresolved(model, cfg, key, cycle, age_h, live, loud, f"not collectable yet: {e}", failures, waiting, work, dry)
             except FetchError as e:
-                if not e.transient:
+                if not e.transient and live and age_h >= cfg["keep_days"] * 24 - 1:
+                    unresolved(model, cfg, key, cycle, age_h, live, loud, f"{e.kind} error: {e}", failures, waiting, work, dry)   # last chance: record the loss
+                elif not e.transient:
                     failures.append(f"{key}: {e}")   # a 4xx is a bug or a permission change, not weather
                     log(f"  ✗ {key}: {e}")
                 elif not live:
