@@ -9,32 +9,80 @@
  * exits non-zero so the Action goes red.
  * ------------------------------------------------------------------ */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, readFile, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { parseResortPage } from "./parse.js";
 import { openHistory, recordDay } from "./history.js";
 
 const BASE = "https://www.snow-forecast.com/resorts";
 const UA = "Tabulator/1.0 (personal ski-trip planner; low volume; 1 req/1.5s)";
 const DELAY_MS = 1500;      // deliberately unhurried
-const RETRIES = 2;
+const RETRIES = 2;          // for 429 / 5xx / network faults only
+const MAX_RETRY_WAIT_MS = 120_000;
 const MIN_OK_RATIO = 0.8;   // below this the run is considered failed
+// Consecutive access-denied (401/403) answers after which the whole run stops.
+// A 403 is the site refusing this address, not a flaky page: asking 134 more
+// times (and 3x each) does not change the answer, it only hammers the host and
+// burns 10 minutes of runner time. Stop, say so, keep the last good file.
+const BLOCK_ABORT_AFTER = 5;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const root = new URL("..", import.meta.url).pathname;
 
-async function fetchPage(slug, tier) {
-  const url = `${BASE}/${slug}/6day/${tier}`;
-  let lastErr;
-  for (let attempt = 0; attempt <= RETRIES; attempt++) {
-    if (attempt) await sleep(DELAY_MS * (attempt + 1));
-    try {
-      const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en" } });
-      if (res.status === 404) throw new Error(`404 — slug "${slug}" is wrong or was renamed`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.text();
-    } catch (e) { lastErr = e; }
+/** A fetch failure with a class, so the log and the issue say WHAT happened.
+ *  kind: access-denied (401/403) | not-found (404) | rate-limited (429) |
+ *        server-error (5xx) | network | parse */
+export class ScrapeError extends Error {
+  constructor(kind, message, { url, status = null, retryAfterMs = null } = {}) {
+    super(message);
+    this.kind = kind; this.url = url; this.status = status; this.retryAfterMs = retryAfterMs;
   }
-  throw new Error(`${slug}: ${lastErr.message}`);
+}
+
+/** Retry-After as milliseconds (seconds or HTTP date); null when absent/invalid. */
+export function retryAfterMs(header, now = Date.now()) {
+  if (header == null || header === "") return null;
+  const secs = Number(header);
+  if (Number.isFinite(secs)) return Math.max(0, secs * 1000);
+  const t = Date.parse(header);
+  return Number.isFinite(t) ? Math.max(0, t - now) : null;
+}
+
+export function classifyStatus(status) {
+  if (status === 401 || status === 403) return "access-denied";
+  if (status === 404) return "not-found";
+  if (status === 429) return "rate-limited";
+  if (status >= 500) return "server-error";
+  return "http-error";
+}
+
+/** One page, bounded retries. 401/403/404 are final on the first answer;
+ *  429/5xx/network faults retry with backoff, waiting at least Retry-After
+ *  (capped). `io` is injectable for tests. */
+export async function fetchPage(slug, tier, io = {}) {
+  const doFetch = io.fetch || fetch;
+  const wait = io.sleep || sleep;
+  const url = `${BASE}/${slug}/6day/${tier}`;
+  let last;
+  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+    if (attempt) {
+      const backoff = DELAY_MS * 2 ** attempt;
+      await wait(Math.min(MAX_RETRY_WAIT_MS, Math.max(backoff, last?.retryAfterMs ?? 0)));
+    }
+    try {
+      const res = await doFetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en" } });
+      if (res.ok) return await res.text();
+      const kind = classifyStatus(res.status);
+      const ra = retryAfterMs(res.headers?.get?.("retry-after"));
+      last = new ScrapeError(kind, `${kind} (HTTP ${res.status}) for ${url}`, { url, status: res.status, retryAfterMs: ra });
+      if (kind === "not-found") last.message = `not-found (HTTP 404) for ${url} — slug "${slug}" is wrong or was renamed`;
+      if (kind === "access-denied" || kind === "not-found" || kind === "http-error") throw last;
+    } catch (e) {
+      if (e instanceof ScrapeError && ["access-denied", "not-found", "http-error"].includes(e.kind)) throw e;
+      if (!(e instanceof ScrapeError)) last = new ScrapeError("network", `network (${e.cause?.code || e.message}) for ${url}`, { url });
+    }
+  }
+  throw last;
 }
 
 /** Where a resort spans several lift-connected slugs, fold them together.
@@ -67,6 +115,30 @@ async function readJson(path, fallback) {
   try { return JSON.parse(await readFile(path, "utf8")); } catch { return fallback; }
 }
 
+/** Failure counts by class -> the run summary and a small JSON the workflow's
+ *  issue step quotes. Written whenever anything failed, even a partial run. */
+async function reportFailures({ failureDetails, total, ok, aborted }) {
+  if (!failureDetails.length) return;
+  const byKind = {};
+  for (const f of failureDetails) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
+  const md = [
+    "## Snow-Forecast scrape failures",
+    "",
+    `${ok}/${total} resorts parsed. ${aborted ? `**Run stopped early:** ${aborted}` : ""}`,
+    "",
+    "| class | count |", "|---|---|",
+    ...Object.entries(byKind).map(([k, n]) => `| ${k} | ${n} |`),
+    "",
+    "First failures:",
+    ...failureDetails.slice(0, 15).map((f) => `- ${f.resort} (${f.kind}${f.status ? ` ${f.status}` : ""}): ${f.url}`),
+    "",
+  ].join("\n");
+  try {
+    if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+    if (process.env.RUNNER_TEMP) await writeFile(`${process.env.RUNNER_TEMP}/scrape-failure.md`, md);
+  } catch (e) { console.error(`note: could not write the failure summary (${e.message})`); }
+}
+
 async function main() {
   const cfg = await readJson(`${root}src/data/resorts.json`);
   // archiveOnly resorts are the archive's business (scripts/archive), not the app's.
@@ -77,15 +149,28 @@ async function main() {
 
   const out = [];
   const failures = [];
+  const failureDetails = [];
+  let consecutiveDenied = 0;
+  let aborted = null;
 
-  for (const r of cfg.resorts) {
+  outer: for (const r of cfg.resorts) {
     const parsed = [];
     for (const slug of r.slugs) {
       try {
-        parsed.push(parseResortPage(await fetchPage(slug, tier), { now }));
+        const html = await fetchPage(slug, tier);
+        try { parsed.push(parseResortPage(html, { now })); }
+        catch (pe) { throw new ScrapeError("parse", `parse (${pe.message}) for ${BASE}/${slug}/6day/${tier}`, { url: `${BASE}/${slug}/6day/${tier}` }); }
+        consecutiveDenied = 0;
       } catch (e) {
+        const kind = e.kind || "network";
         failures.push(`${r.name} (${slug}): ${e.message}`);
+        failureDetails.push({ resort: r.name, slug, kind, status: e.status ?? null, url: e.url ?? null });
         console.error(`  ✗ ${r.name} [${slug}] — ${e.message}`);
+        consecutiveDenied = kind === "access-denied" ? consecutiveDenied + 1 : 0;
+        if (consecutiveDenied >= BLOCK_ABORT_AFTER) {
+          aborted = `${consecutiveDenied} consecutive access-denied (HTTP 401/403) answers from snow-forecast.com: this runner's address is being refused. Stopped after ${failureDetails.length} requests instead of retrying all ${cfg.resorts.length} resorts.`;
+          break outer;
+        }
       }
       await sleep(DELAY_MS);
     }
@@ -98,9 +183,12 @@ async function main() {
   const ratio = out.length / cfg.resorts.length;
   console.error(`\n${out.length}/${cfg.resorts.length} resorts (${(ratio * 100).toFixed(0)}%)`);
 
-  if (ratio < MIN_OK_RATIO) {
-    console.error(`\nFAILED: below the ${MIN_OK_RATIO * 100}% threshold. Not writing output.`);
-    failures.forEach((f) => console.error(`  - ${f}`));
+  await reportFailures({ failureDetails, total: cfg.resorts.length, ok: out.length, aborted });
+
+  if (aborted || ratio < MIN_OK_RATIO) {
+    console.error(`\nFAILED: ${aborted || `below the ${MIN_OK_RATIO * 100}% threshold`}. Not writing output; the last good public/forecast.json and public/history.json are kept (failed resorts are never written as zero snow).`);
+    failures.slice(0, 20).forEach((f) => console.error(`  - ${f}`));
+    if (failures.length > 20) console.error(`  ... and ${failures.length - 20} more`);
     process.exit(1);
   }
 
@@ -138,4 +226,4 @@ async function main() {
   failures.forEach((f) => console.error(`  - ${f}`));
 }
 
-main().catch((e) => { console.error(`\nfatal: ${e.stack || e.message}`); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { console.error(`\nfatal: ${e.stack || e.message}`); process.exit(1); });
