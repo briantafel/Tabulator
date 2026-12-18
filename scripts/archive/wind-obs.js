@@ -160,7 +160,7 @@ export function nwsRows(f, station, { fetchedAt, runId }) {
   return rows;
 }
 
-const getJson = (url, stats, net = {}) => fetchRetry(url, { headers: { Accept: "application/geo+json, application/json" }, json: true, stats, ...net });
+export const getJson = (url, stats, net = {}) => fetchRetry(url, { headers: { Accept: "application/geo+json, application/json" }, json: true, stats, ...net });
 
 /** One resort's window. A response as full as SWOB_LIMIT is cut off (the 0.9° boxes around Cypress and Mont-Sainte-Anne hit it on
  *  2026-12-18, which before this check was silent), so the window is halved and each half asked for, down to MIN_SPLIT_H.

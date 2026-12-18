@@ -14,6 +14,11 @@ import duckdb
 
 
 def main(existing: str, new: str, out: str) -> int:
+    import gzip as _gz
+    with _gz.open(new, "rt") as f:
+        if not f.readline():
+            print("wind_dedupe: 0 rows in (nothing was fetched), 0 to write")
+            return 0
     files = sorted(Path(existing).rglob("*.parquet"))
     if not files:
         print(f"no parquet files under {existing}: refusing to de-duplicate against nothing", file=sys.stderr)
