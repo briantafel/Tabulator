@@ -104,6 +104,20 @@ jobs:
             }
             if (a.action === "none") return;
             const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: LABEL });
+            // check_failed is a state, not an event: say it once, then stay quiet until something else has been said (a
+            // recovery, a new alert). The check cannot read the bucket then, so the issue's own latest comment is the memory.
+            const MARK = "<!-- regional-state:check_failed -->";
+            if (a.action === "check_failed") {
+              a.body += `\n\n${MARK}`;
+              if (open.length) {
+                const all = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: open[0].number, per_page: 100 });
+                const last = all.length ? all[all.length - 1] : null;
+                if ((last && last.body && last.body.includes(MARK)) || (!last && open[0].body && open[0].body.includes(MARK))) {
+                  core.warning("Freshness check still cannot run; already said so on the issue, not commenting again.");
+                  return;
+                }
+              }
+            }
             let number;
             if (open.length) {
               number = open[0].number;
