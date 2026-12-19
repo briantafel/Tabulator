@@ -712,6 +712,7 @@ def main() -> int:
                 log(f"  ✗ {key}: {e}")
 
     # ---- second pass: upper-air profiles, with whatever time is left
+    profile_warnings: list[str] = []
     for model, cfg in MODELS.items():
         if only and model != only:
             continue
@@ -756,7 +757,14 @@ def main() -> int:
                                     fields.append((l, u, name, unit, lambda a: a, None))
                     consts = ch_constants(cfg["collection"])
                 if not fields:
-                    failures.append(f"{key}: no profile fields found on the server ({'; '.join(NOTES[:3]) or 'see the offered list above'})")
+                    msg = f"{key}: no profile fields found on the server ({'; '.join(NOTES[:3]) or 'see the offered list above'})"
+                    if cfg["kind"] == "dwd":
+                        # DWD's v1 tree publishes no 500-1000 hPa levels (state-2026-12-12-dwd-v1-layout). That is a
+                        # known server-side gap, not a collector fault: report it loudly (annotation + summary) but
+                        # do not fail the run, so surface-pass failures are not buried in a permanently red job.
+                        profile_warnings.append(msg)
+                    else:
+                        failures.append(msg)
                     continue
                 run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-prof-{gh}"
                 rows = profile_rows(model, cfg, rt, resorts, fields, consts, fetched_at, run_id)
@@ -771,7 +779,10 @@ def main() -> int:
                 log(f"  ✗ {key}: {e}")
 
     lines = ["regional ensembles:"] + [f"  ✓ {c}" for c in collected] + [f"  … {w}" for w in waiting] + [f"  ✗ {f}" for f in failures]
-    if not (collected or waiting or failures):
+    if profile_warnings:
+        lines += ["  PROFILE WARNINGS (not published by the server; run not failed):"] + [f"  ⚠ {w}" for w in profile_warnings]
+        print(f"::warning title=regional-eps profiles unavailable::{len(profile_warnings)} DWD profile run(s) had no pressure-level fields on the server", flush=True)
+    if not (collected or waiting or failures or profile_warnings):
         lines.append("  nothing to do (every run on the server is already archived)")
     report = "\n".join(lines)
     log("\n" + report)
