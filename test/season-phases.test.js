@@ -104,7 +104,7 @@ test("degraded phases reach the workflow: writeDegraded appends degraded=<names>
   assert.equal(writeDegraded([], f), false);
   assert.equal(writeDegraded(["avalanche", "cpc"], f), true);
   assert.equal(readFileSync(f, "utf8"), "pushed=x\ndegraded=avalanche,cpc\n");
-  assert.equal(writeDegraded(["cpc"], undefined), false);
+  assert.equal(writeDegraded(["cpc"], ""), false);   // no file (not undefined: CI sets GITHUB_OUTPUT, which the default would pick up)
 });
 
 test("season.yml: a degraded run raises the deduped season-failure issue (not just an annotation); redeploy failure says the file WAS pushed", () => {
