@@ -17,7 +17,7 @@
  * ------------------------------------------------------------------ */
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { fetchText, sleep } from "../archive/common.js";
+import { phase, PHASE_BUDGETS_MS } from "./phase.js";
 import { awdbFetch, awdbBudget } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
 import { coordsOf } from "../archive/common.js";
@@ -120,31 +120,34 @@ async function collectAvalanche(resorts, today) {
   try { prev = JSON.parse(await readFile(`${outDir}/season.json`, "utf8")).avalanche ?? {}; } catch { /* first run */ }
   const out = {};
   const north = resorts.filter((r) => coordsOf(r) && !r.country);
+  const bud = phase("avalanche", PHASE_BUDGETS_MS.avalanche);   // hard time budget; see phase.js
+  let skipped = 0;
 
   // US: zones from the avalanche.org map layer, then each zone's product.
   let layer = null;
   try {
-    const res = await fetchText(`https://api.avalanche.org/v2/public/products/map-layer`);
+    const res = await bud.get(`https://api.avalanche.org/v2/public/products/map-layer`);
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
     layer = JSON.parse(res.text);
   } catch (e) { console.log(`::warning::avalanche.org map layer: ${e.message}`); }
   const products = new Map();
   let logged = false;
   for (const r of north.filter((x) => x.region !== "Canada")) {
+    if (bud.expired()) { skipped++; continue; }
     const z = layer ? zoneFor(coordsOf(r), layer) : null;
     if (!z) continue;
     const key = `${z.centerId}/${z.zoneId}`;
     if (!products.has(key)) {
       let parsed = null;
       try {
-        const res = await fetchText(`https://api.avalanche.org/v2/public/product?type=forecast&center_id=${encodeURIComponent(z.centerId)}&zone_id=${encodeURIComponent(z.zoneId)}`);
+        const res = await bud.get(`https://api.avalanche.org/v2/public/product?type=forecast&center_id=${encodeURIComponent(z.centerId)}&zone_id=${encodeURIComponent(z.zoneId)}`);
         if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
         const json = JSON.parse(res.text);
         if (!logged) { console.log(`avalanche.org product keys: ${Object.keys(json ?? {}).join(",")}; danger[0]: ${JSON.stringify(json?.danger?.[0] ?? null)}`); logged = true; }
         parsed = parseAvorgProduct(json);
       } catch (e) { console.log(`::warning::avalanche.org ${key}: ${e.message}`); }
       products.set(key, parsed);
-      await sleep(500);
+      await bud.sleep(500);
     }
     let p = products.get(key);
     /* Utah: avalanche.org carries no elevation bands for UAC; its own feed
@@ -155,13 +158,13 @@ async function collectAvalanche(resorts, today) {
       if (!products.has(ukey)) {
         let u = null;
         try {
-          const res = await fetchText(`https://utahavalanchecenter.org/forecast/${uacSlug(z.link)}/json`);
+          const res = await bud.get(`https://utahavalanchecenter.org/forecast/${uacSlug(z.link)}/json`);
           if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
           u = parseUacForecast(JSON.parse(res.text));
           if (!u) console.log(`::warning::UAC ${ukey}: no 24-value overall_danger_rose in the feed`);
         } catch (e) { console.log(`::warning::UAC ${ukey}: ${e.message}`); }
         products.set(ukey, u);
-        await sleep(500);
+        await bud.sleep(500);
       }
       const u = products.get(ukey);
       if (u) p = { ...(p ?? {}), bands: u.bands, issued: p?.issued ?? u.issued };
@@ -177,17 +180,19 @@ async function collectAvalanche(resorts, today) {
 
   // Canada: the point endpoint.
   for (const r of north.filter((x) => x.region === "Canada")) {
+    if (bud.expired()) { skipped++; continue; }
     const [lat, lon] = coordsOf(r);
     try {
-      const res = await fetchText(`https://avcan-services-api.prod.avalanche.ca/forecasts/en/products/point?lat=${lat}&long=${lon}`);
+      const res = await bud.get(`https://avcan-services-api.prod.avalanche.ca/forecasts/en/products/point?lat=${lat}&long=${lon}`);
       if (res.status === 404) continue;              // outside every forecast area
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       const p = parseAvcanProduct(JSON.parse(res.text));
       const max = maxBand(p.bands);
       out[r.id] = { source: "avalanche.ca", ...p, offSeason: max == null, max, history: withHistory(prev[r.id], today, max) };
     } catch (e) { console.log(`::warning::avalanche.ca ${r.id}: ${e.message}`); }
-    await sleep(500);
+    await bud.sleep(500);
   }
+  if (skipped) console.log(`::error title=Season avalanche phase out of time::avalanche used its ${PHASE_BUDGETS_MS.avalanche / 1000} s budget; ${skipped} resort(s) have no avalanche entry today (the file still ships)`);
   const rated = Object.values(out).filter((x) => x.max != null).length;
   console.log(`avalanche: ${Object.keys(out).length} resorts in a forecast zone, ${rated} with a current rating`);
   return out;
@@ -211,17 +216,19 @@ export function parseCpcAttrs(a) {
 }
 async function collectOutlook(resorts) {
   const out = {};
-  let logged = false, ok = 0, tried = 0;
+  let logged = false, ok = 0, tried = 0, skipped = 0;
+  const bud = phase("cpc", PHASE_BUDGETS_MS.cpc);   // hard time budget; see phase.js
   for (const r of resorts.filter((x) => coordsOf(x) && !x.country && x.region !== "Canada")) {
     const [lat, lon] = coordsOf(r);
     const one = {};
     for (const [key, svc] of [["d6_10", "cpc_6_10_day_outlk"], ["d8_14", "cpc_8_14_day_outlk"]]) {
       for (const [layer, what] of [[0, "temp"], [1, "precip"]]) {
+        if (bud.expired()) { skipped++; continue; }
         tried++;
         try {
           const q = new URLSearchParams({ geometry: `${lon},${lat}`, geometryType: "esriGeometryPoint", inSR: "4326",
             spatialRel: "esriSpatialRelIntersects", outFields: "*", returnGeometry: "false", f: "json" });
-          const res = await fetchText(`${CPC}/${svc}/MapServer/${layer}/query?${q}`);
+          const res = await bud.get(`${CPC}/${svc}/MapServer/${layer}/query?${q}`);
           if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
           const json = JSON.parse(res.text);
           const attrs = json?.features?.[0]?.attributes ?? null;
@@ -234,6 +241,7 @@ async function collectOutlook(resorts) {
     out[r.id] = one;
   }
   console.log(`CPC outlooks: ${ok}/${tried} point queries answered`);
+  if (skipped) console.log(`::error title=Season outlook phase out of time::CPC used its ${PHASE_BUDGETS_MS.cpc / 1000} s budget; ${skipped} point queries were not made (the file still ships)`);
   return out;
 }
 
@@ -249,8 +257,9 @@ export function parseEnso(html) {
   return status || synopsis ? { status, synopsis } : null;
 }
 async function collectEnso() {
+  const bud = phase("enso", PHASE_BUDGETS_MS.enso);   // hard time budget; see phase.js
   try {
-    const res = await fetchText("https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml");
+    const res = await bud.get("https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml");
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
     const e = parseEnso(res.text);
     console.log(`ENSO: ${JSON.stringify(e)}`);
@@ -265,7 +274,8 @@ async function main() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`);
+  const budget = awdbBudget({ totalMs: PHASE_BUDGETS_MS.awdb });   // ONE budget for the stations call and every data chunk
+  const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`, { budget });
   if (st.status !== 200) throw new Error(`AWDB stations HTTP ${st.status}`);
   const stations = JSON.parse(st.text);
   if (!Array.isArray(stations) || stations.length < 100) throw new Error(`AWDB stations list has ${stations?.length ?? 0} entries — expected hundreds`);
@@ -286,7 +296,6 @@ async function main() {
   const series = new Map();
   const stats = { medians: 0, sample: null };
   const failures = [];
-  const budget = awdbBudget();
   for (let i = 0; i < ids.length; i += CHUNK) {
     try { budget.check(); } catch (e) { throw new Error(`${e.message}${failures.length ? `; failed so far: ${failures.join("; ")}` : ""}`); }
     const q = new URLSearchParams({
@@ -294,7 +303,7 @@ async function main() {
       elements: ELEMENTS.join(","), beginDate: waterYearStart(now), endDate: today,
       centralTendencyType: "MEDIAN",
     });
-    const res = await awdbFetch(`${API}/data?${q}`);
+    const res = await awdbFetch(`${API}/data?${q}`, { budget });
     budget.record(res.status === 200);
     if (res.status !== 200) { failures.push(`chunk ${i / CHUNK}: HTTP ${res.status}`); continue; }
     parseDaily(JSON.parse(res.text), series, stats);
@@ -334,12 +343,14 @@ async function main() {
      Snow-Forecast's paid depths once it is as close (Brian, 2026-11-17).
      Secondary: a failure here is logged loudly but does not stop the file. */
   const check = [];
-  let otsOk = 0, otsTried = 0;
+  let otsOk = 0, otsTried = 0, otsSkipped = 0;
+  const otsBud = phase("onthesnow", PHASE_BUDGETS_MS.onthesnow);   // hard time budget; see phase.js
   for (const r of resorts) {
     if (!out[r.id] || !r.otsPath) continue;
+    if (otsBud.expired()) { otsSkipped++; continue; }
     otsTried++;
     try {
-      const res = await fetchText(`https://www.onthesnow.com/${r.otsPath}/skireport`, { delayMs: 1500 });
+      const res = await otsBud.get(`https://www.onthesnow.com/${r.otsPath}/skireport`);
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       const rows = skireportToRows(res.text, { resort: r, fetchedAt: now.toISOString(), runId: "season" });
       out[r.id].reported = reportedSummary(rows, out[r.id].asOf);
@@ -349,9 +360,10 @@ async function main() {
     } catch (e) {
       console.log(`::warning::onthesnow ${r.id}: ${e.message}`);
     }
-    await sleep(1500);
+    await otsBud.sleep(1500);
   }
   console.log(`onthesnow: ${otsOk}/${otsTried} resort reports read`);
+  if (otsSkipped) console.log(`::error title=Season resort-report phase out of time::onthesnow used its ${PHASE_BUDGETS_MS.onthesnow / 1000} s budget; ${otsSkipped} resort(s) have no resort report today (the file still ships)`);
   if (otsTried && otsOk < otsTried / 2) console.log(`::error::onthesnow: only ${otsOk}/${otsTried} reports read — the page shape may have moved`);
   const cmp = compareNewSnow(check);
   console.log(`new-snow check (ours = SNOTEL SWE gain x SLR, theirs = resort-reported, 7 days):`);

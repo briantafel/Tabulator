@@ -33,7 +33,9 @@ jobs:
           node-version: 22
 
       # Step limits (a step that hits its own limit ends RED, so the failure issue below always runs; only the job
-      # limit ends the whole job grey): 11 + 2 min leaves room under the 15-minute job limit for the issue step.
+      # limit ends the whole job grey). Build: its phases are budgeted in scripts/season/phase.js (worst case 585 s + 60 s
+      # margin = 645 s < 11 min). Worst chains: build 11 -> issue 1 = 12 min; build 10.75 + commit 2 + redeploy 1 + issue 1 =
+      # 14.75 min; both under the 15-minute job limit (asserted in test/season-phases.test.js).
       - name: Build public/season.json
         timeout-minutes: 11
         run: node scripts/season/build.js public
@@ -61,11 +63,14 @@ jobs:
 
       - name: Redeploy the site
         if: steps.commit.outputs.pushed == 'true'
+        timeout-minutes: 1
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
 
       - name: Open an issue on failure
+        timeout-minutes: 1
         if: (failure() || cancelled()) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts this via workflow_dispatch; cancelled() = the 15-min timeout ended the job grey
         uses: actions/github-script@v7
         with:

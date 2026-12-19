@@ -114,9 +114,9 @@ test("season.yml: the issue step runs on failure() || cancelled(); build and com
   const wf = parse(readFileSync(new URL("../.github/workflows/season.yml", import.meta.url), "utf8")).jobs.season;
   const byName = (re) => wf.steps.find((s) => re.test(s.name ?? ""));
   assert.match(byName(/Open an issue/).if, /^\(failure\(\) \|\| cancelled\(\)\)/);
-  const limits = wf.steps.map((s) => s["timeout-minutes"] ?? 0);
   assert.ok(byName(/Build public/)["timeout-minutes"] && byName(/Commit season/)["timeout-minutes"]);
-  assert.ok(limits.reduce((a, b) => a + b, 0) + 1 < wf["timeout-minutes"], `step limits ${limits} must leave room under ${wf["timeout-minutes"]}`);
+  // (the step limits now sum to 15 = the job limit on purpose: build 11 + commit 2 + redeploy 1 + issue 1. Steps are skipped after a
+  // failure, so the longest REAL chains are asserted in test/season-phases.test.js instead of the plain sum.)
   assert.equal(wf["timeout-minutes"], 15);
-  assert.equal(wf.steps.filter((s) => !s["timeout-minutes"] && s.run).length, 1, "only the one-line redeploy dispatch has no own limit");
+  assert.equal(wf.steps.filter((s) => !s["timeout-minutes"] && s.run).length, 0, "every run step has its own limit");
 });
