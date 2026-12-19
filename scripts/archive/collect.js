@@ -140,7 +140,7 @@ if (failed.length) {
     const clean = (t) => String(t ?? "").replace(/[\r\n]+/g, " ").slice(0, 400);
     for (const [name, s] of failed) {
       if (/snow-forecast/.test(name)) { // paid: don't name it or quote it in public annotations
-        console.log("::error title=archive source failed::a paid source failed — see the Collect step");
+        console.log(`::error title=archive source failed::a paid source failed (${s.attempt?.status ?? "unknown"}) — see the Collect step`);
         continue;
       }
       const why = s.error ?? (s.failures?.length ? s.failures.slice(0, 3).join(" | ") : "returned ok=false");

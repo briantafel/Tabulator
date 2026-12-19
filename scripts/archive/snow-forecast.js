@@ -168,18 +168,35 @@ export function pageToRows(html, { resort, slug, tier, fetchedAt, runId }) {
   return { rows, elevation };
 }
 
-export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log }) {
-  let ok = 0, tried = 0;
-  const failures = [];
-  const elevations = {}; // resort id → mid elevation, for the ensembles
+/* Consecutive access-denied (401/403) answers after which this source stops for the run. A 403 is the site
+   refusing this runner's address: the other pages get the same answer, so asking for ~350 more only hammers the
+   host and holds the run for 12+ minutes. The run says so (status "refused" in the manifest, a red annotation)
+   and the other sources are still collected and uploaded. The workflow then tries again on a fresh runner. */
+export const BLOCK_ABORT_AFTER = 5;
+const DENIED = new Set([401, 403]);
 
-  for (const resort of resorts) {
+export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io = {} }) {
+  const get = io.fetchText || fetchText;
+  const nap = io.sleep || sleep;
+  let ok = 0, tried = 0, consecutiveDenied = 0, total = 0;
+  const failures = [];
+  const httpStatuses = {};
+  const elevations = {}; // resort id → mid elevation, for the ensembles
+  let refusedMsg = null;
+  for (const resort of resorts) total += resort.slugs.length * TIERS.length;
+
+  outer: for (const resort of resorts) {
     for (const slug of resort.slugs) {
       for (const tier of TIERS) {
         tried++;
         const url = `${BASE}/${slug}/6day/${tier}`;
         try {
-          const { status, text } = await fetchText(url, { delayMs: DELAY_MS });
+          let res;
+          try { res = await get(url, { delayMs: DELAY_MS }); }
+          catch (e) { httpStatuses.network = (httpStatuses.network ?? 0) + 1; consecutiveDenied = 0; throw e; }
+          const { status, text } = res;
+          httpStatuses[status] = (httpStatuses[status] ?? 0) + 1;
+          consecutiveDenied = DENIED.has(status) ? consecutiveDenied + 1 : 0;
           if (status === 404) throw new Error(`404 — slug "${slug}" is wrong or was renamed`);
           if (status !== 200) throw new Error(`HTTP ${status}`);
           await saveRaw(`${rawDir}/${slug}-${tier}.html.gz`, text);
@@ -192,10 +209,23 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log }) 
           failures.push(`${slug}/${tier}: ${e.message}`);
           log(`  ✗ snow-forecast ${slug}/${tier} — ${e.message}`);
         }
-        await sleep(DELAY_MS);
+        if (consecutiveDenied >= BLOCK_ABORT_AFTER) {
+          refusedMsg = `${consecutiveDenied} consecutive access-denied (HTTP 401/403) answers: this runner's address is being refused. Stopped after ${tried} of ${total} pages.`;
+          log(`  ✗ snow-forecast — ${refusedMsg}`);
+          break outer;
+        }
+        await nap(DELAY_MS);
       }
     }
   }
-  log(`snow-forecast: ${ok}/${tried} pages`);
-  return { ok: ok / tried >= MIN_OK_RATIO, pages: ok, tried, failures, elevations };
+  log(`snow-forecast: ${ok}/${tried} pages${tried < total ? ` (${total - tried} not attempted)` : ""}`);
+  const status = refusedMsg ? "refused" : failures.length ? (ok ? "partial" : "failed") : "ok";
+  /* A first-class record of the attempt, so a missing snapshot is a stated gap in runs/<id>.json and never a silent
+     one. Rows are not written for it: the archive schema and every reader of it stay as they were. */
+  const attempt = { status, httpStatuses, pagesOk: ok, pagesTried: tried, pagesTotal: total, ...(refusedMsg ? { refused: refusedMsg } : {}) };
+  return {
+    ok: !refusedMsg && tried > 0 && ok / tried >= MIN_OK_RATIO,
+    pages: ok, tried, total, attempt,
+    failureCount: failures.length, failures: failures.slice(0, 30), elevations,
+  };
 }

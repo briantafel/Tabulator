@@ -27,6 +27,10 @@ on:
         description: "Also archive the forecast.json history from git (one-time)"
         type: boolean
         default: false
+      retry_attempt:
+        description: "Snow-Forecast retry number (0 = a normal run). Set by the workflow itself after a refused Snow-Forecast pass; leave as 0 by hand."
+        type: string
+        default: "0"
 
 permissions:
   contents: write  # commits public/projections.json + calibration.json (only)
@@ -56,8 +60,16 @@ jobs:
           REPO: ${{ github.repository }}
           EVENT: ${{ github.event_name }}
           SELF: ${{ github.run_id }}
+          RETRY: ${{ inputs.retry_attempt || '0' }}
         run: |
           set -euo pipefail
+          # A Snow-Forecast retry (started by a refused pass below) waits first, so it lands on a different runner at
+          # a later time. It collects Snow-Forecast only; the other sources already ran in the original pass.
+          if [ "$RETRY" -ge 1 ]; then
+            wait_min=$(( RETRY * 10 + 5 ))   # retry 1 waits 15 min, retry 2 waits 25 min
+            echo "Snow-Forecast retry $RETRY: waiting $wait_min min." | tee -a "$GITHUB_STEP_SUMMARY"
+            sleep $(( wait_min * 60 ))
+          fi
           if [ "$EVENT" != "schedule" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           recent=$(gh api "repos/$REPO/actions/workflows/archive.yml/runs?per_page=10" \
             | jq --arg self "$SELF" --argjson cut "$(( $(date -u +%s) - 6*3600 ))" \
@@ -122,6 +134,7 @@ jobs:
         continue-on-error: true
         env:
           SKIP_SOURCES: open-meteo-ensemble,open-meteo-forecast
+          ONLY_SOURCES: ${{ (inputs.retry_attempt || '0') != '0' && 'snow-forecast' || '' }}
         run: node scripts/archive/collect.js out
 
       # Projections are built by ensembles-om.yml now. This commit step only
@@ -226,6 +239,23 @@ jobs:
                 --endpoint-url "$ENDPOINT" --only-show-errors
             done
           fi
+
+      # Paid Snow-Forecast snapshots cannot be refilled, so a refused or failed pass is asked again later from a fresh
+      # runner (2 retries, ~15 and ~25 min after). The manifest in runs/ records every attempt's status. This run
+      # still goes red below; a green retry never hides it.
+      - name: Start a later Snow-Forecast retry
+        if: always() && steps.collect.outcome == 'failure' && fromJSON(inputs.retry_attempt || '0') < 2
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ fromJSON(inputs.retry_attempt || '0') + 1 }}
+        run: |
+          st=$(jq -r '.sources["snow-forecast"].attempt.status // "none"' out/manifest.json 2>/dev/null || echo none)
+          echo "snow-forecast status in this pass: $st"
+          if [ "$st" = "ok" ] || [ "$st" = "none" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
+          gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" \
+            && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
+            || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
 
       - name: Fail the run if any source or one-time job fell short
         if: steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure'
