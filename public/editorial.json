@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-19T15:42:07.462Z",
+ "generatedAt": "2026-12-19T21:13:30.765Z",
  "forecastGeneratedAt": "2026-12-19T15:34:00.799Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-19T15:42:07.462Z",
+ "writtenAt": "2026-12-19T21:13:30.765Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-19",
@@ -11,61 +11,61 @@
   "days": 6,
   "toLabel": "Thursday Dec 24"
  },
- "overview": "A wet, cold pattern runs through the week. A strong system hits California and the Sierra on Sunday, the Pacific Northwest on Saturday and Sunday, and the Rockies and Utah on Monday, followed by a much colder push after Monday. A second storm arrives Thursday and Christmas Day in the Northwest.",
+ "overview": "A storm arrives in the Sierra and Tahoe Sunday, with snow dropping late Sunday into Monday. Later storms follow, with the Pacific Northwest seeing rain and snow again around Christmas Eve and a deep trough bringing wind and snow to the Rockies Monday through Wednesday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A storm moves in Sunday and clears Monday, bringing rain, mountain snow and strong southerly wind to the Sierra. Snow levels drop to 5,000 to 6,500 feet, and forecasters are uncertain about exact totals and track. Sugar Bowl leads with 31 inches, 19 of them on Sunday. Winter Storm Warning runs Sunday to Monday above 3,500 feet. Another round of snow is possible Thursday.",
-   "basis": "1b50ezq"
+   "text": "A storm moves through Sunday, with rain turning to mountain snow above 3500 feet and strong south winds gusting to 65 mph on the peaks. Winter Storm Warning runs from Sunday to Monday afternoon. Sugar Bowl leads the Sierra with 31 inches. The NWS calls for 42 to 64 inches from Sunday through Thursday night.",
+   "basis": "1hgdg1o"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river drives snow across the Cascades through Sunday, then a cooler, drier northwest flow settles in Monday night through Tuesday. Crystal Mountain leads with 32 inches. Forecasters expect the next storm to arrive around Christmas Day, and their discussion says it will be generally weaker than this one.",
-   "basis": "17ohztl"
+   "text": "An atmospheric river sags south, then the system pinches off, and snow levels stay well below the passes. Oregon's Mt. Bachelor sees the best of it through Sunday. Crystal Mountain leads Washington at 32 inches. The NWS calls for 53 to 84 inches from Saturday through Thursday night.",
+   "basis": "18timw3"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow is steady here through the weekend, with a colder spell Sunday. Whitewater leads with 17 inches, 9 of them Sunday. Snow returns Thursday.",
+   "text": "Cold air and snow arrive Sunday, with snow again Thursday. Whitewater leads with 17 inches.",
    "basis": "8tx77w"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A strong cold front arrives Sunday with damaging winds and snow into Monday. Forecasters call these likely the strongest winds of the winter so far. Mammoth expects 14 inches, 10 of them on Sunday, under a Winter Storm Warning Sunday to Monday. Expect very cold temperatures through midweek.",
+   "text": "A fast-moving storm brings damaging winds Sunday, with gusts of 60 to 80 mph in lower elevations. Snow follows late Sunday afternoon into Monday morning, with whiteout conditions possible over the passes. Mammoth expects 14 inches, mostly Sunday night.",
    "basis": "19phknn"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mostly rain and mixed precipitation this weekend, turning to flurries and rain later in the week. Cypress Mountain leads with 13 inches, most of it midweek.",
+   "text": "Mostly showers and flurries through the weekend. A wetter system arrives Wednesday and Thursday with rain at lower elevations. Cypress Mountain leads with 13 inches.",
    "basis": "t1wqk9"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Heavy snow falls in the mountains through the weekend. Snow spreads into the valleys of western Montana on Sunday night and Monday. Whitefish leads with 13 inches, and the NWS is calling for more, 15 to 31 inches from Saturday through Thursday night. A Winter Storm Warning runs Saturday to Monday.",
-   "basis": "11s94ce"
+   "text": "An atmospheric river brings heavy snow to the mountains through Sunday, with a strong cold front pushing through Sunday night and Monday. Northwest Montana sees close to a foot or more in places. Whitefish leads with 13 inches. The NWS calls for 16 to 34 inches from Sunday through Thursday night.",
+   "basis": "1hf56qr"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Dry and mild through the weekend. A strong cold front brings the next widespread snow Monday afternoon through Tuesday morning, with blowing snow and hazardous travel over passes. Telluride leads with 10 inches. Temperatures then drop well below normal Wednesday and Thursday, likely the coldest of the season.",
-   "basis": "1xwvatd"
+   "text": "Dry and mild through the weekend, then a strong cold front brings widespread snow and gusts over 50 mph from Monday afternoon into Tuesday morning. Temperatures drop sharply behind it, with Wednesday and Thursday mornings the coldest of the season so far. Telluride leads with 10 inches.",
+   "basis": "2v0wu1"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A mild weekend turns windy Sunday night as a cold front sweeps through. Snow falls Monday, with moderate to heavy amounts in the Wasatch valleys, and lingers Tuesday. Park City leads with 8 inches. Forecasters warn of dangerously cold air with wind chills near -30 in the mountains, easing by Thursday.",
-   "basis": "1lsxlzt"
+   "text": "Winds pick up Sunday evening, then a strong cold front crosses Monday with heavy snow in the mountains. Some snow lingers into Tuesday, heaviest south and east of the Great Salt Lake. Wind chills could reach -30 Wednesday morning. Park City leads with 8 inches.",
+   "basis": "18x50pf"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Warm and windy Monday, with a fire weather concern along the I-25 corridor and high wind watches in many areas. An arctic front arrives Tuesday, and the best snow falls Tuesday into Wednesday morning. Wolf Creek leads with 6 inches, and the NWS is calling for more, 11 to 20 inches over Monday through Tuesday.",
-   "basis": "zcy9n1"
+   "text": "A winter storm brings snow and blowing snow from Tuesday into Wednesday, with an arctic front early Tuesday and wind gusts of 45 to 60 mph. Wolf Creek leads with 6 inches.",
+   "basis": "1fobqcg"
   }
  ],
  "ahead": null,
@@ -76,7 +76,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-19T15:42:07.272Z"
+   "issuedAt": "2026-12-19T21:13:30.548Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -84,48 +84,48 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-19T12:08:00+00:00"
+   "issuedAt": "2026-12-19T16:58:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-19T12:16:00+00:00"
+   "issuedAt": "2026-12-19T18:23:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-19T10:40:00+00:00"
+   "issuedAt": "2026-12-19T20:02:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-19T08:31:00+00:00"
+   "issuedAt": "2026-12-19T20:13:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-19T10:28:00+00:00"
+   "issuedAt": "2026-12-19T20:35:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:28:00+00:00"
+   "issuedAt": "2026-12-19T18:01:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:46:00+00:00"
+   "issuedAt": "2026-12-19T17:20:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:42:00+00:00"
+   "issuedAt": "2026-12-19T17:43:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:49:00+00:00"
+   "issuedAt": "2026-12-19T20:34:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T15:42:07.462Z"
+   "issuedAt": "2026-12-19T21:13:30.765Z"
   }
  ],
  "api": {
   "day": "2026-12-19",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
