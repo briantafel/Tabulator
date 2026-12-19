@@ -1,31 +1,56 @@
 /* Time budgets for the season build, so its worst case is a number and not a hope.
  *
- * The Build step has an 11-minute limit (season.yml). A step that hits it ends RED (so the alert issue runs) but loses
- * the whole file; we want our own loud error first. Every network phase therefore gets a hard wall-clock budget
- * (PHASE_BUDGETS_MS). Inside a phase, EVERY attempt is checked against what is left before it starts, its timeout is
- * shrunk to what is left, and pauses are cut to what is left, so a phase can never run past its budget. The secondary
- * phases (resort reports, avalanche, outlooks, ENSO) stop early and say so loudly, and the file still ships with what
- * they got; AWDB (the primary data) fails the build instead (awdb-fetch.js).
+ * ONE shared deadline (HARD_DEADLINE_MS, 510 s) covers the whole build process. It is shorter than the Build step's limit
+ * (9 min, season.yml) so our own loud error comes first, and the chain build + commit + redeploy + issue stays under the
+ * 15-minute job limit (arithmetic in test/season-phases.test.js).
  *
- * Worst case, in order: AWDB 300 s + OnTheSnow 140 s + avalanche 80 s + CPC outlooks 50 s + ENSO 15 s = 585 s,
- * plus TAIL_MARGIN_MS for start-up, parsing and writing = 645 s < 660 s (the step limit). test/season-phases.test.js
- * asserts this arithmetic. Normal run (2026-12-19 logs): AWDB ~70 s, OnTheSnow ~100 s, avalanche ~27 s, CPC ~15 s, ENSO <1 s. */
+ * Who gets what (a fixed per-phase slice would have failed healthy runs: 53 successful runs, test/fixtures/season-run-durations.json,
+ * AWDB up to 311.5 s, CPC up to 101.9 s, OnTheSnow up to 118.8 s):
+ *  - AWDB is the primary data (a failure loses the whole file, so days-1-3 freshness is never traded away): it gets everything
+ *    the later phases do not need, i.e. the usable time minus LATE_RESERVE_MS = 375 s (1.2 x its slowest healthy run).
+ *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets min(its cap, what is left on the shared deadline).
+ *    The caps are ~1.5 x each phase's slowest healthy run. They stop early and say so loudly (and the workflow raises an
+ *    issue); the file still ships with what they got.
+ * Inside a phase EVERY attempt is checked against what is left, its timeout is shrunk to it, and pauses are cut to it. */
+import { appendFileSync } from "node:fs";
 import { fetchText, sleep } from "../archive/common.js";
 
-export const STEP_LIMIT_MS = 11 * 60_000;          // season.yml, "Build public/season.json"
-export const PHASE_BUDGETS_MS = { awdb: 300_000, onthesnow: 140_000, avalanche: 80_000, cpc: 50_000, enso: 15_000 };
-export const TAIL_MARGIN_MS = 60_000;
+export const STEP_LIMIT_MS = 9 * 60_000;           // season.yml, "Build public/season.json"
+export const HARD_DEADLINE_MS = 510_000;           // the whole process; 8.5 min
+export const TAIL_MARGIN_MS = 15_000;              // start-up, parsing, writing (normal: under 1 s)
+export const LATE_RESERVE_MS = 120_000;            // what AWDB leaves for the four later phases (their healthy sum: 108 s typical, 187 s worst seen)
+export const USABLE_MS = HARD_DEADLINE_MS - TAIL_MARGIN_MS;
+/* awdb = its cap on the shared deadline; the others are caps, each also limited to what is left. */
+export const PHASE_BUDGETS_MS = { awdb: USABLE_MS - LATE_RESERVE_MS, onthesnow: 180_000, avalanche: 60_000, cpc: 150_000, enso: 15_000 };
 export const PER_ATTEMPT_MS = 20_000;              // one request, connect through body (secondary phases)
 export const TRIES = 2;                            // at most two attempts per URL (a 429 is never retried)
 export const PAUSE_MS = 2_000;
 
-export function phase(name, totalMs, { now = Date.now, io = {} } = {}) {
+/* The shared deadline for the whole build. capFor(cap) = the smaller of a phase's cap and what is left. */
+export function deadline({ totalMs = USABLE_MS, now = Date.now } = {}) {
   const start = now();
+  const remainingMs = () => Math.max(0, totalMs - (now() - start));
+  return { remainingMs, capFor: (capMs) => Math.min(capMs, remainingMs()) };
+}
+
+/* The workflow's "loud" channel for a secondary phase that ran out of time: a step output the issue step reads. */
+export function writeDegraded(names, file = process.env.GITHUB_OUTPUT, append = appendFileSync) {
+  if (!names.length || !file) return false;
+  append(file, `degraded=${names.join(",")}\n`);
+  return true;
+}
+
+export function phase(name, capMs, { now = Date.now, io = {}, deadline: dl } = {}) {
+  const totalMs = dl ? dl.capFor(capMs) : capMs;
+  const start = now();
+  let timedOut = totalMs <= 0;
   const get = io.fetchText || fetchText;
   const nap = io.sleep || sleep;
   const remainingMs = () => Math.max(0, totalMs - (now() - start));
   return {
     name, totalMs, remainingMs,
+    /* true once a request was refused or cut short because the budget ran out (not for an ordinary failure) */
+    get timedOut() { return timedOut; },
     expired: () => remainingMs() <= 0,
     /* A politeness pause, never longer than what is left of the budget. */
     sleep: (ms) => nap(Math.min(ms, remainingMs())),
@@ -35,9 +60,9 @@ export function phase(name, totalMs, { now = Date.now, io = {} } = {}) {
       let lastErr;
       for (let i = 0; i < TRIES; i++) {
         const left = remainingMs();
-        if (left <= 0) { const e = new Error(`${name} time budget (${Math.round(totalMs / 1000)} s) spent`); e.budgetSpent = true; throw lastErr ?? e; }
+        if (left <= 0) { timedOut = true; const e = new Error(`${name} time budget (${Math.round(totalMs / 1000)} s) spent`); e.budgetSpent = true; throw lastErr ?? e; }
         try { return await get(url, { ...opts, timeoutMs: Math.min(PER_ATTEMPT_MS, left), retries: 0, retry429: false }); }
-        catch (e) { lastErr = e; if (e.rateLimited || i === TRIES - 1) throw e; }
+        catch (e) { lastErr = e; if (remainingMs() <= 0) timedOut = true; if (e.rateLimited || i === TRIES - 1) throw e; }
         await nap(Math.min(PAUSE_MS, remainingMs()));
       }
       throw lastErr;

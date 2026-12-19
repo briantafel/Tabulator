@@ -51,10 +51,11 @@ export async function awdbFetch(url, io = {}) {
 /* Overall budget for ALL AWDB calls (the stations list and the data chunks). Each refused chunk can wait ~2 min in
  * awdbFetch, and ~45 chunks would outlast the workflow's limits: GitHub then ends the job grey "cancelled" instead of red.
  * So the build gives up early and loudly: after MAX_REFUSED_IN_A_ROW chunks in a row that AWDB still refused, or when the
- * wall-clock budget is spent. The budget is 5 min (normal: ~70 s): AWDB worst case 300 s + the other phases' worst case
- * (scripts/season/phase.js, 285 s + margin) fits the 11-minute Build step. */
+ * wall-clock budget is spent. The budget is 375 s: everything on the build's shared 510 s deadline except the 120 s kept for the
+ * later phases (scripts/season/phase.js). Healthy runs: median ~70 s, slowest of 53 runs 311.5 s (2026-12-08, no warnings),
+ * so no healthy run is cut short; a slower one fails the build loudly (last good season.json kept). */
 export const MAX_REFUSED_IN_A_ROW = 3;
-export const TOTAL_BUDGET_MS = 5 * 60_000;
+export const TOTAL_BUDGET_MS = 375_000;   // = PHASE_BUDGETS_MS.awdb (asserted in test/season-phases.test.js)
 
 export function awdbBudget({ maxRefused = MAX_REFUSED_IN_A_ROW, totalMs = TOTAL_BUDGET_MS, now = Date.now } = {}) {
   const start = now();
@@ -64,7 +65,7 @@ export function awdbBudget({ maxRefused = MAX_REFUSED_IN_A_ROW, totalMs = TOTAL_
     check() {
       if (refusedInARow >= maxRefused) throw new Error(`AWDB refused ${refusedInARow} data chunks in a row after retries; giving up early so the build fails loudly (last good season.json kept)`);
       const spent = now() - start;
-      if (spent > totalMs) throw new Error(`AWDB data requests used up their ${Math.round(totalMs / 60000)}-minute budget (${Math.round(spent / 60000)} min spent); giving up so the build fails loudly (last good season.json kept)`);
+      if (spent > totalMs) throw new Error(`AWDB data requests used up their ${Math.round(totalMs / 1000)}-second budget (${Math.round(spent / 1000)} s spent); giving up so the build fails loudly (last good season.json kept)`);
     },
     /* Time left; awdbFetch cuts every attempt and pause to this. */
     remainingMs: () => Math.max(0, totalMs - (now() - start)),

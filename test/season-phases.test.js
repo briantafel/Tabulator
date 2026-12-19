@@ -1,9 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parse } from "yaml";
-import { phase, PHASE_BUDGETS_MS, TAIL_MARGIN_MS, STEP_LIMIT_MS, PER_ATTEMPT_MS, TRIES, PAUSE_MS } from "../scripts/season/phase.js";
+import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS, TAIL_MARGIN_MS, STEP_LIMIT_MS, PER_ATTEMPT_MS, TRIES, HARD_DEADLINE_MS, USABLE_MS, LATE_RESERVE_MS } from "../scripts/season/phase.js";
+import { keptHistory, withHistory } from "../scripts/season/avalanche.js";
 import { awdbFetch, awdbBudget, TOTAL_BUDGET_MS, AWDB_TIMEOUT_MS, AWDB_WAITS_MS } from "../scripts/season/awdb-fetch.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -13,36 +16,135 @@ const wfOf = (name, job) => parse(read(`../.github/workflows/${name}`)).jobs[job
 function clock() { let t = 0; return { now: () => t, advance: (ms) => { t += ms; }, get t() { return t; } }; }
 const stalled = (c, log = []) => async (u, o) => { log.push({ at: c.t, timeoutMs: o.timeoutMs, retries: o.retries }); c.advance(o.timeoutMs); throw new Error("fetch failed (timeout)"); };
 
-test("worst-case table: every phase budget is stated, and AWDB + tail + margin fits the 11-minute Build step", () => {
-  const rows = Object.entries(PHASE_BUDGETS_MS);
-  const total = rows.reduce((a, [, ms]) => a + ms, 0);
-  console.log("  [worst case] " + rows.map(([k, ms]) => `${k} ${ms / 1000} s`).join(" + ") + ` = ${total / 1000} s; + margin ${TAIL_MARGIN_MS / 1000} s = ${(total + TAIL_MARGIN_MS) / 1000} s; step limit ${STEP_LIMIT_MS / 1000} s`);
-  assert.deepEqual(Object.keys(PHASE_BUDGETS_MS), ["awdb", "onthesnow", "avalanche", "cpc", "enso"]);
+const FIXTURE = JSON.parse(read("./fixtures/season-run-durations.json")).runs;
+const LATE = ["onthesnow", "avalanche", "cpc", "enso"];
+
+test("shared deadline: the budgets, the Build step limit and the job chain are consistent (arithmetic printed)", () => {
+  assert.equal(HARD_DEADLINE_MS, 510_000);
+  assert.equal(USABLE_MS + TAIL_MARGIN_MS, HARD_DEADLINE_MS);
+  assert.equal(PHASE_BUDGETS_MS.awdb, USABLE_MS - LATE_RESERVE_MS, "AWDB gets everything the later phases are not reserved");
   assert.equal(PHASE_BUDGETS_MS.awdb, TOTAL_BUDGET_MS, "the AWDB budget IS the awdbBudget (stations call included)");
-  assert.equal(total, 585_000);
-  assert.ok(total + TAIL_MARGIN_MS < STEP_LIMIT_MS, `${total + TAIL_MARGIN_MS} ms must be under ${STEP_LIMIT_MS} ms`);
+  assert.deepEqual(Object.keys(PHASE_BUDGETS_MS), ["awdb", "onthesnow", "avalanche", "cpc", "enso"]);
   const wf = wfOf("season.yml", "season");
-  assert.equal(wf.steps.find((s) => /Build public/.test(s.name))["timeout-minutes"] * 60_000, STEP_LIMIT_MS);
-  // normal run (2026-12-19 logs) is far inside every budget: AWDB ~70 s, onthesnow ~100 s, avalanche ~27 s, CPC ~15 s, ENSO <1 s
-  const normal = { awdb: 70_000, onthesnow: 100_000, avalanche: 27_000, cpc: 15_000, enso: 1_000 };
-  for (const [k, ms] of Object.entries(normal)) assert.ok(ms < PHASE_BUDGETS_MS[k], `${k}: a normal run must not be cut short`);
-  // per-request caps
-  assert.ok(PER_ATTEMPT_MS * TRIES + PAUSE_MS < PHASE_BUDGETS_MS.enso + 30_000);
-  assert.equal(TRIES, 2);
+  const step = (re) => wf.steps.find((s) => re.test(s.name ?? s.uses ?? ""));
+  const [checkout, setup, build, commit, redeploy, issue] = [/checkout/, /setup-node/, /Build public/, /Commit season/, /Redeploy/, /Open an issue/].map((re) => step(re)["timeout-minutes"]);
+  const job = wf["timeout-minutes"];
+  assert.equal(build * 60_000, STEP_LIMIT_MS);
+  assert.ok(HARD_DEADLINE_MS < STEP_LIMIT_MS, "our own deadline fires before the step limit");
+  const hang = checkout + setup + build + issue;                                  // build hangs to its step limit; commit/redeploy skipped
+  const late = checkout + setup + HARD_DEADLINE_MS / 60_000 + commit + redeploy + issue; // build runs to the very end, then every later step runs to its limit
+  console.log(`  [chain] hung build: ${checkout}+${setup}+${build}+${issue} = ${hang} min; slowest success path: ${checkout}+${setup}+${HARD_DEADLINE_MS / 60_000}+${commit}+${redeploy}+${issue} = ${late} min; job limit ${job} min`);
+  assert.equal(job, 15);
+  assert.ok(hang < job && late < job);
+  // the slowest healthy runs (53 successful runs) fit the usable time with room to spare
+  const worstTotal = Math.max(...FIXTURE.map((r) => r.total));
+  assert.ok(worstTotal * 1000 < USABLE_MS * 0.9, `slowest healthy run ${worstTotal} s vs usable ${USABLE_MS / 1000} s`);
 });
 
-test("season.yml: every step has its own limit; the longest failure chains stay under the 15-minute job limit; issue step still runs on failure/cancel", () => {
+/* The real per-phase durations of every successful run (2026-12-19), replayed through the real phase/deadline objects on a fake clock:
+   no healthy run may be cut short, refused or failed. (The earlier "normal run" test compared invented numbers with the budgets.) */
+test("REPLAY: all 53 real successful runs fit their budgets; none would be cut short, flagged or failed", () => {
+  assert.equal(FIXTURE.length, 53);
+  const rows = [];
+  for (const run of FIXTURE) {
+    const c = clock(); const dl = deadline({ now: c.now });
+    const awdb = awdbBudget({ now: c.now, totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });
+    c.advance(run.awdb * 1000);
+    assert.ok(awdb.remainingMs() > 0, `${run.id}: AWDB ${run.awdb} s used up its budget`);
+    assert.doesNotThrow(() => awdb.check(), `${run.id}: awdb check`);
+    for (const k of LATE) {
+      if (run[k] == null) continue;
+      const bud = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl });
+      assert.ok(bud.totalMs > run[k] * 1000, `${run.id}: ${k} took ${run[k]} s but its budget was ${bud.totalMs / 1000} s (cut short)`);
+      c.advance(run[k] * 1000);
+      assert.ok(!bud.expired() && !bud.timedOut, `${run.id}: ${k} flagged`);
+    }
+    assert.ok(dl.remainingMs() > 0, `${run.id}: whole build overran the shared deadline`);
+    rows.push({ id: run.id, awdb: run.awdb, headroom: Math.round(dl.remainingMs() / 1000) });
+  }
+  const tightest = rows.sort((a, b) => a.headroom - b.headroom)[0];
+  const slowestAwdb = Math.max(...FIXTURE.map((r) => r.awdb));
+  const maxOf = (k) => Math.max(...FIXTURE.map((r) => r[k] ?? 0));
+  console.log(`  [replay] 53/53 fit. slowest AWDB ${slowestAwdb} s of ${PHASE_BUDGETS_MS.awdb / 1000}; ots ${maxOf("onthesnow")}/${PHASE_BUDGETS_MS.onthesnow / 1000}, avalanche ${maxOf("avalanche")}/${PHASE_BUDGETS_MS.avalanche / 1000}, cpc ${maxOf("cpc")}/${PHASE_BUDGETS_MS.cpc / 1000}, enso ${maxOf("enso")}/${PHASE_BUDGETS_MS.enso / 1000}; tightest run ${tightest.id} had ${tightest.headroom} s of the shared deadline left`);
+  // the replay is only meaningful if the fixture really holds the slow runs the review found
+  assert.ok(slowestAwdb >= 311 && maxOf("cpc") >= 101 && maxOf("onthesnow") >= 118);
+});
+
+test("shared deadline: AWDB stalled to its cap leaves the later phases exactly the reserve, whole build never passes the hard deadline", async () => {
+  const c = clock(); const dl = deadline({ now: c.now });
+  const naps = async (ms) => { c.advance(ms); };
+  const awdb = awdbBudget({ now: c.now, totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });
+  await awdbFetch("https://x/stations", { budget: awdb, fetchText: stalled(c), sleep: naps, log: () => {} }).catch(() => {});
+  await awdbFetch("https://x/data", { budget: awdb, fetchText: stalled(c), sleep: naps, log: () => {} }).catch(() => {});
+  assert.equal(c.t, PHASE_BUDGETS_MS.awdb);
+  assert.equal(dl.remainingMs(), LATE_RESERVE_MS);
+  const flagged = [];
+  for (const [k, items, pause] of [["onthesnow", 65, 1500], ["avalanche", 74, 500], ["cpc", 180, 0], ["enso", 1, 0]]) {
+    const bud = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl, io: { fetchText: stalled(c), sleep: naps } });
+    for (let i = 0; i < items; i++) { if (bud.expired()) continue; await bud.get("https://x/" + i).catch(() => {}); await bud.sleep(pause); }
+    if (bud.timedOut) flagged.push(k);
+  }
+  assert.ok(c.t <= USABLE_MS, `${c.t} ms > usable ${USABLE_MS}`);
+  assert.ok(c.t + TAIL_MARGIN_MS <= HARD_DEADLINE_MS && HARD_DEADLINE_MS < STEP_LIMIT_MS);
+  assert.deepEqual(flagged, ["onthesnow", "avalanche", "cpc", "enso"], "every later phase is flagged (loud) when AWDB ate the whole budget");
+  console.log(`  [stalled everything] ended at ${c.t / 1000} s of ${HARD_DEADLINE_MS / 1000} s; flagged out of time: ${flagged.join(", ")}`);
+});
+
+test("a phase flags timedOut only when the budget ran out, not on an ordinary failure; budget 0 is flagged at once", async () => {
+  const bad = phase("t", 60_000, { io: { fetchText: async () => { throw new Error("HTTP down"); }, sleep: async () => {} } });
+  await assert.rejects(bad.get("u"), /HTTP down/);
+  assert.equal(bad.timedOut, false);
+  const c = clock(); const dl = deadline({ now: c.now, totalMs: 1000 }); c.advance(1000);
+  const none = phase("t", 60_000, { now: c.now, deadline: dl });
+  assert.equal(none.totalMs, 0); assert.equal(none.timedOut, true); assert.equal(none.expired(), true);
+});
+
+test("degraded phases reach the workflow: writeDegraded appends degraded=<names> to GITHUB_OUTPUT; nothing when none or no file", () => {
+  const f = join(mkdtempSync(join(tmpdir(), "go-")), "out"); writeFileSync(f, "pushed=x\n");
+  assert.equal(writeDegraded([], f), false);
+  assert.equal(writeDegraded(["avalanche", "cpc"], f), true);
+  assert.equal(readFileSync(f, "utf8"), "pushed=x\ndegraded=avalanche,cpc\n");
+  assert.equal(writeDegraded(["cpc"], undefined), false);
+});
+
+test("season.yml: a degraded run raises the deduped season-failure issue (not just an annotation); redeploy failure says the file WAS pushed", () => {
   const wf = wfOf("season.yml", "season");
-  const lim = (re) => (wf.steps.find((s) => re.test(s.name ?? "")) ?? {})["timeout-minutes"];
-  const [build, commit, redeploy, issue] = [lim(/Build public/), lim(/Commit season/), lim(/Redeploy/), lim(/Open an issue/)];
-  for (const [n, v] of Object.entries({ build, commit, redeploy, issue })) assert.ok(v > 0, `${n} needs timeout-minutes`);
-  const buildWorstMin = (PHASE_BUDGETS_MS.awdb + PHASE_BUDGETS_MS.onthesnow + PHASE_BUDGETS_MS.avalanche + PHASE_BUDGETS_MS.cpc + PHASE_BUDGETS_MS.enso + TAIL_MARGIN_MS) / 60_000;
-  const job = wf["timeout-minutes"];
-  assert.equal(job, 15);
-  assert.ok(build + issue < job, "build times out -> commit and redeploy skipped -> issue");
-  assert.ok(buildWorstMin + commit + redeploy + issue < job, `${buildWorstMin} + ${commit} + ${redeploy} + ${issue} must be under ${job}`);
-  assert.match(wf.steps.find((s) => /Open an issue/.test(s.name)).if, /^\(failure\(\) \|\| cancelled\(\)\)/);
-  for (const s of wf.steps.filter((s) => s.run)) assert.ok(s["timeout-minutes"], `step "${s.name}" has no limit`);
+  const issue = wf.steps.find((s) => /Open an issue/.test(s.name));
+  assert.match(issue.if, /steps\.build\.outputs\.degraded != ''/);
+  assert.match(issue.if, /failure\(\) \|\| cancelled\(\)/);
+  assert.equal(wf.steps.find((s) => /Build public/.test(s.name)).id, "build");
+  assert.match(issue.with.script, /labels: "season-failure"/);
+  assert.match(issue.with.script, /redeploy step failed/);
+  assert.match(issue.with.script, /WAS refreshed and pushed to main/);
+  assert.equal(issue.env.REDEPLOY, "${{ steps.redeploy.outcome }}");
+  assert.equal(wf.steps.find((s) => /Redeploy/.test(s.name)).id, "redeploy");
+  // run the script's decision with each outcome combination
+  const decide = (env) => {
+    const src = issue.with.script;
+    let captured; const github = { rest: { issues: { listForRepo: async () => ({ data: [] }), create: async (x) => { captured = x; }, createComment: async () => {} } } };
+    const fn = new Function("github", "context", "process", `return (async () => { ${src} })();`);
+    return fn(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1 }, { env }).then(() => captured);
+  };
+  return Promise.all([
+    decide({ DEGRADED: "cpc", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /WAS built and saved.*cpc/); }),
+    decide({ DEGRADED: "", BUILD: "success", COMMIT: "success", REDEPLOY: "failure" }).then((x) => { assert.match(x.body, /WAS refreshed and pushed.*redeploy step failed/); assert.doesNotMatch(x.body, /was not refreshed/); }),
+    decide({ DEGRADED: "", BUILD: "failure", COMMIT: "skipped", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed/); assert.match(x.title, /build failed/); }),
+    decide({ DEGRADED: "enso", BUILD: "success", COMMIT: "failure", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed.*enso/); }),
+  ]);
+});
+
+test("avalanche: a resort skipped for time keeps its 14-day history (no stub entry); the next run that reaches it continues that history", () => {
+  const hist = [["2026-12-17", 2], ["2026-12-18", 3]];
+  const prev = { a: { max: 3, history: hist }, b: { max: 1, history: [["2026-12-18", 1]] } };
+  const out = { b: { max: 2, history: withHistory(prev.b, "2026-12-19", 2) } };
+  const kept = keptHistory({ prev, out, skippedIds: ["a", "b", "never-had-one"] });
+  assert.deepEqual(kept, { a: hist }, "b was refreshed (in out), 'never-had-one' has nothing to keep");
+  // skipped again the next day: history comes from the kept list, not lost
+  assert.deepEqual(keptHistory({ prev: {}, prevKept: kept, out: {}, skippedIds: ["a"] }), { a: hist });
+  // and when reached again, it continues
+  assert.deepEqual(withHistory({ history: kept.a }, "2026-12-20", 4), [...hist, ["2026-12-20", 4]]);
+  const src = read("../scripts/season/build.js");
+  assert.match(src, /avalancheHistoryKept/); assert.match(src, /prevKept\[r\.id\]/);
 });
 
 test("pages.yml: the build job and every build step have limits (a hung step ends RED so the alert job fires); normal run is far inside them", () => {
@@ -51,9 +153,9 @@ test("pages.yml: the build job and every build step have limits (a hung step end
   const total = b.steps.reduce((a, s) => a + (s["timeout-minutes"] ?? 0), 0);
   assert.ok(b.steps.every((s) => s["timeout-minutes"] > 0), "every step needs its own limit");
   assert.ok(total <= 14, `step limits sum to ${total} min, must stay under the 15-min job limit`);
-  // measured on 40 successful runs (2026-12-19): build job 39-75 s, longest step (npm test) ~20 s; the smallest limit is 60 s per quick step, 3 min for npm ci/test
+  // measured on 40 successful runs (2026-12-19): build job 39-75 s, longest step (npm test) 38 s at most; the smallest limit is 60 s per quick step, 3 min for npm ci/test
   const lim = (re) => b.steps.find((s) => re.test(s.name ?? s.run ?? s.uses ?? ""))["timeout-minutes"];
-  assert.ok(lim(/npm test/) * 60 >= 20 * 5 && lim(/npm ci/) >= 3);
+  assert.ok(lim(/npm test/) * 60 >= 38 * 4 && lim(/npm ci/) >= 3);
   const alert = wfOf("pages.yml", "alert");
   assert.match(alert.if, /needs\.build\.result == 'failure'/);
   assert.doesNotMatch(read("../.github/workflows/pages.yml"), /\$\{\{[^}]*[-+*/][^}]*\d[^}]*\}\}/, "no arithmetic inside ${{ }}");
@@ -64,8 +166,8 @@ test("static guard: build.js makes no network call or sleep outside a phase budg
   assert.doesNotMatch(src, /\bfetchText\(/);
   assert.doesNotMatch(src, /[^.\w]sleep\(/);
   assert.doesNotMatch(src, /\bfetch\(/);
-  for (const k of ["avalanche", "cpc", "enso", "onthesnow"]) assert.match(src, new RegExp(`phase\\("${k}", PHASE_BUDGETS_MS\\.${k}\\)`), k);
-  assert.match(src, /awdbBudget\(\{ totalMs: PHASE_BUDGETS_MS\.awdb \}\)/);
+  for (const k of ["avalanche", "cpc", "enso", "onthesnow"]) assert.match(src, new RegExp(`phase\\("${k}", PHASE_BUDGETS_MS\\.${k}, \\{ deadline: dl \\}\\)`), k);
+  assert.match(src, /awdbBudget\(\{ totalMs: dl\.capFor\(PHASE_BUDGETS_MS\.awdb\) \}\)/);
   assert.match(src, /awdbFetch\(`\$\{API\}\/stations\?stationTriplets=\*:\*:SNTL`, \{ budget \}\)/, "the stations call counts in the AWDB budget");
   assert.match(src, /awdbFetch\(`\$\{API\}\/data\?\$\{q\}`, \{ budget \}\)/);
 });

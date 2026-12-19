@@ -17,11 +17,11 @@
  * ------------------------------------------------------------------ */
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { phase, PHASE_BUDGETS_MS } from "./phase.js";
+import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS } from "./phase.js";
 import { awdbFetch, awdbBudget } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
 import { coordsOf } from "../archive/common.js";
-import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, parseUacForecast, uacSlug } from "./avalanche.js";
+import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
 import { pickStations, toMetric } from "../archive/snotel.js";
 import { summarise, pickPrimary, againstHistory } from "./season.js";
 
@@ -31,6 +31,10 @@ const FIELD = { SNWD: "depthCm", WTEQ: "sweMm", PREC: "precipMm", TMAX: "tmaxC",
 const MEDIAN_FIELD = { SNWD: "depthMedCm", WTEQ: "sweMedMm" };
 const CHUNK = 20;
 const MIN_RESORTS = 20;
+
+/* Secondary phases that ran out of time (names). Written to the step output after the file is saved; season.yml raises an issue. */
+const degraded = [];
+const dl = deadline();   // ONE shared deadline for the whole build (phase.js)
 
 const outDir = process.argv[2] ?? "public";
 const root = new URL("../../", import.meta.url).pathname;
@@ -116,12 +120,13 @@ export function compareNewSnow(pairs) {
  *  Secondary like the resort reports: failures warn loudly, the file still
  *  ships, and a resort with no forecast simply has no entry. */
 async function collectAvalanche(resorts, today) {
-  let prev = {};
-  try { prev = JSON.parse(await readFile(`${outDir}/season.json`, "utf8")).avalanche ?? {}; } catch { /* first run */ }
+  let prev = {}, prevKept = {};
+  try { const old = JSON.parse(await readFile(`${outDir}/season.json`, "utf8")); prev = old.avalanche ?? {}; prevKept = old.avalancheHistoryKept ?? {}; } catch { /* first run */ }
   const out = {};
   const north = resorts.filter((r) => coordsOf(r) && !r.country);
-  const bud = phase("avalanche", PHASE_BUDGETS_MS.avalanche);   // hard time budget; see phase.js
-  let skipped = 0;
+  const bud = phase("avalanche", PHASE_BUDGETS_MS.avalanche, { deadline: dl });   // hard time budget; see phase.js
+  const skippedIds = [];   // skipped for time
+  const noEntryIds = [];   // no entry today for any reason that is not "no zone here" (time, or the whole map layer failed)
 
   // US: zones from the avalanche.org map layer, then each zone's product.
   let layer = null;
@@ -133,9 +138,9 @@ async function collectAvalanche(resorts, today) {
   const products = new Map();
   let logged = false;
   for (const r of north.filter((x) => x.region !== "Canada")) {
-    if (bud.expired()) { skipped++; continue; }
+    if (bud.expired()) { skippedIds.push(r.id); noEntryIds.push(r.id); continue; }
     const z = layer ? zoneFor(coordsOf(r), layer) : null;
-    if (!z) continue;
+    if (!z) { if (!layer) noEntryIds.push(r.id); continue; }
     const key = `${z.centerId}/${z.zoneId}`;
     if (!products.has(key)) {
       let parsed = null;
@@ -174,13 +179,13 @@ async function collectAvalanche(resorts, today) {
     out[r.id] = {
       source: "avalanche.org", center: z.center, zone: z.zone, link: z.link, offSeason: z.offSeason,
       issued: p?.issued ?? null, bands, max, problems: p?.problems ?? [], persistent: !!p?.persistent,
-      history: withHistory(prev[r.id], today, max),
+      history: withHistory(prev[r.id] ?? { history: prevKept[r.id] }, today, max),
     };
   }
 
   // Canada: the point endpoint.
   for (const r of north.filter((x) => x.region === "Canada")) {
-    if (bud.expired()) { skipped++; continue; }
+    if (bud.expired()) { skippedIds.push(r.id); noEntryIds.push(r.id); continue; }
     const [lat, lon] = coordsOf(r);
     try {
       const res = await bud.get(`https://avcan-services-api.prod.avalanche.ca/forecasts/en/products/point?lat=${lat}&long=${lon}`);
@@ -188,14 +193,20 @@ async function collectAvalanche(resorts, today) {
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       const p = parseAvcanProduct(JSON.parse(res.text));
       const max = maxBand(p.bands);
-      out[r.id] = { source: "avalanche.ca", ...p, offSeason: max == null, max, history: withHistory(prev[r.id], today, max) };
-    } catch (e) { console.log(`::warning::avalanche.ca ${r.id}: ${e.message}`); }
+      out[r.id] = { source: "avalanche.ca", ...p, offSeason: max == null, max, history: withHistory(prev[r.id] ?? { history: prevKept[r.id] }, today, max) };
+    } catch (e) { console.log(`::warning::avalanche.ca ${r.id}: ${e.message}`); noEntryIds.push(r.id); }
     await bud.sleep(500);
   }
-  if (skipped) console.log(`::error title=Season avalanche phase out of time::avalanche used its ${PHASE_BUDGETS_MS.avalanche / 1000} s budget; ${skipped} resort(s) have no avalanche entry today (the file still ships)`);
+  /* A resort skipped for time must not lose its 14-day danger history: it is kept under avalancheHistoryKept (no stub entry,
+     so the app never shows a made-up "no rating"); the next run that reaches the resort picks it up again. */
+  const kept = keptHistory({ prev, prevKept, out, skippedIds: noEntryIds });
+  if (skippedIds.length || bud.timedOut) {
+    degraded.push("avalanche");
+    console.log(`::error title=Season avalanche phase out of time::avalanche used its ${Math.round(bud.totalMs / 1000)} s budget; ${skippedIds.length} resort(s) have no avalanche entry today, history kept for ${Object.keys(kept).length} (the file still ships)`);
+  }
   const rated = Object.values(out).filter((x) => x.max != null).length;
   console.log(`avalanche: ${Object.keys(out).length} resorts in a forecast zone, ${rated} with a current rating`);
-  return out;
+  return { out, kept };
 }
 
 /** NOAA CPC 6–10 and 8–14 day outlooks at each US resort's point
@@ -217,7 +228,7 @@ export function parseCpcAttrs(a) {
 async function collectOutlook(resorts) {
   const out = {};
   let logged = false, ok = 0, tried = 0, skipped = 0;
-  const bud = phase("cpc", PHASE_BUDGETS_MS.cpc);   // hard time budget; see phase.js
+  const bud = phase("cpc", PHASE_BUDGETS_MS.cpc, { deadline: dl });   // hard time budget; see phase.js
   for (const r of resorts.filter((x) => coordsOf(x) && !x.country && x.region !== "Canada")) {
     const [lat, lon] = coordsOf(r);
     const one = {};
@@ -241,7 +252,10 @@ async function collectOutlook(resorts) {
     out[r.id] = one;
   }
   console.log(`CPC outlooks: ${ok}/${tried} point queries answered`);
-  if (skipped) console.log(`::error title=Season outlook phase out of time::CPC used its ${PHASE_BUDGETS_MS.cpc / 1000} s budget; ${skipped} point queries were not made (the file still ships)`);
+  if (skipped || bud.timedOut) {
+    degraded.push("cpc");
+    console.log(`::error title=Season outlook phase out of time::CPC used its ${Math.round(bud.totalMs / 1000)} s budget; ${skipped} point queries were not made (the file still ships)`);
+  }
   return out;
 }
 
@@ -257,7 +271,7 @@ export function parseEnso(html) {
   return status || synopsis ? { status, synopsis } : null;
 }
 async function collectEnso() {
-  const bud = phase("enso", PHASE_BUDGETS_MS.enso);   // hard time budget; see phase.js
+  const bud = phase("enso", PHASE_BUDGETS_MS.enso, { deadline: dl });   // hard time budget; see phase.js
   try {
     const res = await bud.get("https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml");
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
@@ -265,7 +279,11 @@ async function collectEnso() {
     console.log(`ENSO: ${JSON.stringify(e)}`);
     if (!e) console.log("::warning::ENSO discussion: no status line found — the page shape may have moved");
     return e;
-  } catch (e) { console.log(`::warning::ENSO: ${e.message}`); return null; }
+  } catch (e) {
+    console.log(`::warning::ENSO: ${e.message}`);
+    if (bud.timedOut) { degraded.push("enso"); console.log(`::error title=Season ENSO phase out of time::ENSO used its ${Math.round(bud.totalMs / 1000)} s budget (the file still ships without it)`); }
+    return null;
+  }
 }
 
 async function main() {
@@ -274,7 +292,7 @@ async function main() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const budget = awdbBudget({ totalMs: PHASE_BUDGETS_MS.awdb });   // ONE budget for the stations call and every data chunk
+  const budget = awdbBudget({ totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });   // ONE budget for the stations call and every data chunk
   const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`, { budget });
   if (st.status !== 200) throw new Error(`AWDB stations HTTP ${st.status}`);
   const stations = JSON.parse(st.text);
@@ -344,7 +362,7 @@ async function main() {
      Secondary: a failure here is logged loudly but does not stop the file. */
   const check = [];
   let otsOk = 0, otsTried = 0, otsSkipped = 0;
-  const otsBud = phase("onthesnow", PHASE_BUDGETS_MS.onthesnow);   // hard time budget; see phase.js
+  const otsBud = phase("onthesnow", PHASE_BUDGETS_MS.onthesnow, { deadline: dl });   // hard time budget; see phase.js
   for (const r of resorts) {
     if (!out[r.id] || !r.otsPath) continue;
     if (otsBud.expired()) { otsSkipped++; continue; }
@@ -363,14 +381,17 @@ async function main() {
     await otsBud.sleep(1500);
   }
   console.log(`onthesnow: ${otsOk}/${otsTried} resort reports read`);
-  if (otsSkipped) console.log(`::error title=Season resort-report phase out of time::onthesnow used its ${PHASE_BUDGETS_MS.onthesnow / 1000} s budget; ${otsSkipped} resort(s) have no resort report today (the file still ships)`);
+  if (otsSkipped || otsBud.timedOut) {
+    degraded.push("onthesnow");
+    console.log(`::error title=Season resort-report phase out of time::onthesnow used its ${Math.round(otsBud.totalMs / 1000)} s budget; ${otsSkipped} resort(s) have no resort report today (the file still ships)`);
+  }
   if (otsTried && otsOk < otsTried / 2) console.log(`::error::onthesnow: only ${otsOk}/${otsTried} reports read — the page shape may have moved`);
   const cmp = compareNewSnow(check);
   console.log(`new-snow check (ours = SNOTEL SWE gain x SLR, theirs = resort-reported, 7 days):`);
   for (const c of check) console.log(`  ${c.id.padEnd(18)} ours ${String(c.ours).padStart(4)} cm   reported ${String(c.theirs).padStart(4)} cm`);
   console.log(`  summary: ${JSON.stringify(cmp)}`);
 
-  const avalanche = await collectAvalanche(resorts, today);
+  const { out: avalanche, kept: avalancheHistoryKept } = await collectAvalanche(resorts, today);
   const outlook = await collectOutlook(resorts);
   const enso = await collectEnso();
   /* What past ENSO winters did per region (scripts/season/enso-history.js,
@@ -394,6 +415,7 @@ async function main() {
     ],
     newSnowCheck: cmp,
     avalanche,
+    ...(Object.keys(avalancheHistoryKept).length ? { avalancheHistoryKept } : {}),
     outlook,
     enso,
     ensoHistory,
@@ -401,6 +423,7 @@ async function main() {
   };
   await writeFile(`${outDir}/season.json`, JSON.stringify(doc));
   console.log(`wrote ${outDir}/season.json`);
+  if (writeDegraded(degraded)) console.log(`::warning::season.json shipped, but these phases ran out of time: ${degraded.join(", ")}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

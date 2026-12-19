@@ -91,6 +91,18 @@ export function withHistory(prevEntry, today, max) {
   return hist.slice(-14);
 }
 
+/* Resorts the avalanche phase skipped for time keep their history (a stub entry would show a false "no rating"):
+ * {resortId: history} for every skipped resort that is not in `out`, from today's file or the already-kept list. */
+export function keptHistory({ prev = {}, prevKept = {}, out = {}, skippedIds = [] }) {
+  const kept = {};
+  for (const id of skippedIds) {
+    if (out[id]) continue;
+    const h = prev[id]?.history ?? prevKept[id];
+    if (Array.isArray(h) && h.length) kept[id] = h;
+  }
+  return kept;
+}
+
 /* Utah Avalanche Center (2026-11-18). UAC's zones come through avalanche.org's
  * map layer with an overall level only; its product there has no danger, so
  * the elevation chart was empty. UAC publishes its own documented feed:

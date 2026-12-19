@@ -1,0 +1,482 @@
+{
+"_about": "Per-phase wall-clock seconds of the 53 successful season.yml runs (2026-12-19), from each run's log timestamps: awdb = start of 'node scripts/season/build.js' to the 'AWDB value shape' line (stations call + all data chunks); onthesnow = that line to 'onthesnow: n/m'; avalanche = 'summary:' line to 'avalanche:'; cpc = to 'CPC outlooks:'; enso = to 'ENSO:'. null = that phase did not exist in the code of that run. Fetch with: gh api repos/briantafel/tabulator/actions/runs/<id>/logs. A real run is replayed against the budgets in test/season-phases.test.js.",
+"runs": [
+{
+"id": "50520469079",
+"awdb": 26.4,
+"onthesnow": 74.3,
+"avalanche": 27.3,
+"cpc": 13.3,
+"enso": 0.3,
+"total": 141.7
+},
+{
+"id": "50507676553",
+"awdb": 17.4,
+"onthesnow": 66.1,
+"avalanche": 25.8,
+"cpc": 23.2,
+"enso": 0.6,
+"total": 133.1
+},
+{
+"id": "50502672841",
+"awdb": 69.6,
+"onthesnow": 100.3,
+"avalanche": 27.1,
+"cpc": 14.9,
+"enso": 0.3,
+"total": 212.2
+},
+{
+"id": "50496875762",
+"awdb": 54.2,
+"onthesnow": 69.7,
+"avalanche": 28.1,
+"cpc": 12.8,
+"enso": 0.3,
+"total": 165.0
+},
+{
+"id": "50495417589",
+"awdb": 15.8,
+"onthesnow": 92.8,
+"avalanche": 24.6,
+"cpc": 22.7,
+"enso": 0.5,
+"total": 156.4
+},
+{
+"id": "50494530256",
+"awdb": 40.5,
+"onthesnow": 86.7,
+"avalanche": 25.3,
+"cpc": 25.8,
+"enso": 0.5,
+"total": 178.8
+},
+{
+"id": "50311806223",
+"awdb": 60.0,
+"onthesnow": 112.8,
+"avalanche": 26.4,
+"cpc": 22.8,
+"enso": 0.4,
+"total": 222.3
+},
+{
+"id": "50071638767",
+"awdb": 116.0,
+"onthesnow": 60.4,
+"avalanche": 28.1,
+"cpc": 14.6,
+"enso": 0.3,
+"total": 219.5
+},
+{
+"id": "49558913933",
+"awdb": 36.9,
+"onthesnow": 64.9,
+"avalanche": 28.1,
+"cpc": 27.4,
+"enso": 0.3,
+"total": 157.6
+},
+{
+"id": "49304934632",
+"awdb": 21.0,
+"onthesnow": 59.5,
+"avalanche": 29.0,
+"cpc": 16.9,
+"enso": 0.3,
+"total": 126.7
+},
+{
+"id": "49119426895",
+"awdb": 18.7,
+"onthesnow": 64.5,
+"avalanche": 25.7,
+"cpc": 31.8,
+"enso": 0.5,
+"total": 141.2
+},
+{
+"id": "48564040553",
+"awdb": 220.6,
+"onthesnow": 60.3,
+"avalanche": 28.9,
+"cpc": 14.0,
+"enso": 0.2,
+"total": 324.1
+},
+{
+"id": "48320066661",
+"awdb": 60.5,
+"onthesnow": 58.0,
+"avalanche": 37.2,
+"cpc": 15.5,
+"enso": 0.3,
+"total": 171.4
+},
+{
+"id": "48077732827",
+"awdb": 311.5,
+"onthesnow": 60.6,
+"avalanche": 28.8,
+"cpc": 18.8,
+"enso": 0.3,
+"total": 420.0
+},
+{
+"id": "48069169019",
+"awdb": 26.4,
+"onthesnow": 59.0,
+"avalanche": 29.5,
+"cpc": 14.0,
+"enso": 0.2,
+"total": 129.0
+},
+{
+"id": "47658960739",
+"awdb": 128.2,
+"onthesnow": 54.9,
+"avalanche": 32.1,
+"cpc": 11.6,
+"enso": 0.2,
+"total": 226.9
+},
+{
+"id": "47528734604",
+"awdb": 55.7,
+"onthesnow": 56.1,
+"avalanche": 27.4,
+"cpc": 23.6,
+"enso": 0.4,
+"total": 163.1
+},
+{
+"id": "47382136376",
+"awdb": 45.6,
+"onthesnow": 62.0,
+"avalanche": 24.6,
+"cpc": 23.6,
+"enso": 0.3,
+"total": 156.1
+},
+{
+"id": "47350622510",
+"awdb": 44.2,
+"onthesnow": 55.8,
+"avalanche": 28.9,
+"cpc": 101.9,
+"enso": 0.1,
+"total": 231.0
+},
+{
+"id": "47284144640",
+"awdb": 41.7,
+"onthesnow": 56.3,
+"avalanche": 36.4,
+"cpc": 17.8,
+"enso": 0.2,
+"total": 152.5
+},
+{
+"id": "47123118073",
+"awdb": 35.8,
+"onthesnow": 57.6,
+"avalanche": 24.3,
+"cpc": 62.5,
+"enso": 0.4,
+"total": 180.7
+},
+{
+"id": "46898998547",
+"awdb": 55.4,
+"onthesnow": 57.0,
+"avalanche": 27.9,
+"cpc": 20.3,
+"enso": 0.2,
+"total": 160.8
+},
+{
+"id": "46663814887",
+"awdb": 40.8,
+"onthesnow": 56.6,
+"avalanche": 23.5,
+"cpc": 28.0,
+"enso": 0.4,
+"total": 149.2
+},
+{
+"id": "46435477194",
+"awdb": 48.4,
+"onthesnow": 58.5,
+"avalanche": 26.4,
+"cpc": 26.5,
+"enso": 0.3,
+"total": 160.0
+},
+{
+"id": "46271088165",
+"awdb": 27.0,
+"onthesnow": 118.8,
+"avalanche": 27.0,
+"cpc": 23.5,
+"enso": 0.3,
+"total": 196.7
+},
+{
+"id": "46013076701",
+"awdb": 37.8,
+"onthesnow": 54.0,
+"avalanche": 37.6,
+"cpc": 17.1,
+"enso": 0.2,
+"total": 146.6
+},
+{
+"id": "45835841218",
+"awdb": 12.3,
+"onthesnow": 54.1,
+"avalanche": 25.3,
+"cpc": 17.9,
+"enso": 0.2,
+"total": 109.9
+},
+{
+"id": "45630645342",
+"awdb": 12.9,
+"onthesnow": 53.8,
+"avalanche": 30.9,
+"cpc": 35.0,
+"enso": 0.1,
+"total": 132.8
+},
+{
+"id": "45410615768",
+"awdb": 33.5,
+"onthesnow": 54.3,
+"avalanche": 26.1,
+"cpc": 18.2,
+"enso": 0.2,
+"total": 132.4
+},
+{
+"id": "45190826186",
+"awdb": 44.8,
+"onthesnow": 54.5,
+"avalanche": 26.1,
+"cpc": 18.6,
+"enso": 0.3,
+"total": 144.3
+},
+{
+"id": "45184487530",
+"awdb": 83.6,
+"onthesnow": 53.9,
+"avalanche": 26.6,
+"cpc": 14.3,
+"enso": 0.1,
+"total": 178.5
+},
+{
+"id": "45130601254",
+"awdb": 36.4,
+"onthesnow": 55.3,
+"avalanche": 26.9,
+"cpc": 14.6,
+"enso": 0.2,
+"total": 133.4
+},
+{
+"id": "45068102629",
+"awdb": 43.2,
+"onthesnow": 55.8,
+"avalanche": 26.5,
+"cpc": 20.7,
+"enso": 0.2,
+"total": 146.3
+},
+{
+"id": "44946782655",
+"awdb": 29.7,
+"onthesnow": 56.8,
+"avalanche": 26.4,
+"cpc": 23.9,
+"enso": 0.3,
+"total": 137.1
+},
+{
+"id": "44823747574",
+"awdb": 16.1,
+"onthesnow": 57.4,
+"avalanche": 22.3,
+"cpc": 24.0,
+"enso": 0.4,
+"total": 120.2
+},
+{
+"id": "44625966519",
+"awdb": 18.1,
+"onthesnow": 56.7,
+"avalanche": 24.1,
+"cpc": 20.2,
+"enso": 0.3,
+"total": 119.4
+},
+{
+"id": "44406743345",
+"awdb": 14.4,
+"onthesnow": 59.2,
+"avalanche": 23.2,
+"cpc": 20.3,
+"enso": 0.3,
+"total": 117.3
+},
+{
+"id": "44372859265",
+"awdb": 12.0,
+"onthesnow": 56.4,
+"avalanche": 22.5,
+"cpc": 14.5,
+"enso": 0.2,
+"total": 105.7
+},
+{
+"id": "44372858574",
+"awdb": 12.4,
+"onthesnow": 55.6,
+"avalanche": 25.0,
+"cpc": 15.0,
+"enso": 0.3,
+"total": 108.3
+},
+{
+"id": "44346154953",
+"awdb": 39.8,
+"onthesnow": 55.9,
+"avalanche": 22.3,
+"cpc": 20.6,
+"enso": 0.4,
+"total": 139.0
+},
+{
+"id": "44188625725",
+"awdb": 58.7,
+"onthesnow": 55.2,
+"avalanche": 21.5,
+"cpc": 21.2,
+"enso": 0.4,
+"total": 157.1
+},
+{
+"id": "44187638391",
+"awdb": 41.1,
+"onthesnow": 52.4,
+"avalanche": 22.5,
+"cpc": 10.6,
+"enso": 0.0,
+"total": 126.7
+},
+{
+"id": "44187601664",
+"awdb": 14.8,
+"onthesnow": 54.6,
+"avalanche": 21.7,
+"cpc": 19.9,
+"enso": 0.4,
+"total": 111.4
+},
+{
+"id": "44184485134",
+"awdb": 11.6,
+"onthesnow": 52.3,
+"avalanche": 20.9,
+"cpc": 11.9,
+"enso": 0.2,
+"total": 97.0
+},
+{
+"id": "44184053561",
+"awdb": 11.5,
+"onthesnow": 52.0,
+"avalanche": 22.4,
+"cpc": 12.1,
+"enso": 0.3,
+"total": 98.3
+},
+{
+"id": "44183668117",
+"awdb": 10.6,
+"onthesnow": 52.6,
+"avalanche": 25.4,
+"cpc": 10.6,
+"enso": 0.1,
+"total": 99.3
+},
+{
+"id": "44182785459",
+"awdb": 13.3,
+"onthesnow": 54.5,
+"avalanche": 20.1,
+"cpc": 19.5,
+"enso": 0.4,
+"total": 107.8
+},
+{
+"id": "44182007374",
+"awdb": 15.7,
+"onthesnow": 54.6,
+"avalanche": 27.2,
+"cpc": 16.2,
+"enso": 0.3,
+"total": 114.1
+},
+{
+"id": "44180718464",
+"awdb": 11.5,
+"onthesnow": 52.1,
+"avalanche": 28.2,
+"cpc": null,
+"enso": null,
+"total": 91.8
+},
+{
+"id": "44179906468",
+"awdb": 37.1,
+"onthesnow": 54.7,
+"avalanche": null,
+"cpc": null,
+"enso": null,
+"total": 91.9
+},
+{
+"id": "44179456690",
+"awdb": 14.9,
+"onthesnow": 55.3,
+"avalanche": null,
+"cpc": null,
+"enso": null,
+"total": 70.1
+},
+{
+"id": "44169487417",
+"awdb": 9.7,
+"onthesnow": null,
+"avalanche": null,
+"cpc": null,
+"enso": null,
+"total": 9.7
+},
+{
+"id": "44168590601",
+"awdb": 49.9,
+"onthesnow": null,
+"avalanche": null,
+"cpc": null,
+"enso": null,
+"total": 49.9
+}
+]
+}
