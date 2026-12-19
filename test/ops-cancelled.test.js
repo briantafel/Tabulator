@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
-import { unreported, main, marker, LOOKBACK_HOURS } from "../scripts/ops/cancelled-runs.js";
+import { unreported, main, marker, LOOKBACK_HOURS, allPages } from "../scripts/ops/cancelled-runs.js";
 
 const NOW = Date.parse("2026-12-19T20:00:00Z");
 const iso = (hAgo) => new Date(NOW - hAgo * 3600_000).toISOString();
@@ -23,8 +23,8 @@ function fakeGh({ cancelled = {}, issues = {}, jobs = {}, comments = {} }) {
   const gh = ([path]) => {
     let m;
     if ((m = path.match(/workflows\/([\w.]+)\/runs\?status=cancelled/))) return { workflow_runs: cancelled[m[1]] ?? [] };
-    if ((m = path.match(/issues\?state=open&labels=([\w-]+)/))) return issues[m[1]] ?? [];
-    if ((m = path.match(/issues\/(\d+)\/comments/))) return comments[m[1]] ?? [];
+    if ((m = path.match(/issues\?state=all&labels=([\w-]+)/))) return issues[m[1]] ?? [];
+    if ((m = path.match(/issues\/(\d+)\/comments\?per_page=(\d+)&page=(\d+)/))) { const all = comments[m[1]] ?? [], n = Number(m[2]), pg = Number(m[3]); return all.slice((pg - 1) * n, pg * n); }
     if ((m = path.match(/actions\/runs\/(\d+)\/jobs/))) return { total_count: jobs[m[1]] ?? 0 };
     throw new Error("unexpected " + path);
   };
@@ -127,4 +127,37 @@ test("watchdog simulation: hourly ticks over 72 h (trace printed)", () => {
   });
   // (no Worker in this sim, so a later start at 13 h is just the next overdue check: what matters is exactly one start in the first 13 h)
   assert.deepEqual(displaced.filter((h) => h < 13), [0]);
+});
+
+/* Spam guard (2026-12-19 review): issue #1 passes 100 comments; the dedupe markers must still be found. */
+test("scenario: more than 100 comments on the issue: a marker on page 2 or 3 is still found, nothing re-posted", async () => {
+  const filler = (n) => Array.from({ length: n }, (_, i) => ({ body: `noise ${i}` }));
+  const cs = [...filler(100), ...filler(60), { body: `old report ${marker(77)}` }, ...filler(10)]; // marker is comment 161: page 2
+  const f = fakeGh({ cancelled: { "archive.yml": [run(77, 3)] }, issues: { "archive-failure": [{ number: 1, body: "x", state: "open" }] }, comments: { 1: cs } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: f.gh, post: f.post, log: () => {} }), 0);
+  assert.equal(f.posts.length, 0);
+  // and with the marker on page 3 of 250
+  const f2 = fakeGh({ cancelled: { "archive.yml": [run(77, 3)] }, issues: { "archive-failure": [{ number: 1, body: "x" }] }, comments: { 1: [...filler(220), { body: marker(77) }, ...filler(29)] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: f2.gh, post: f2.post, log: () => {} }), 0);
+  // a genuinely new run is still reported on that issue
+  const f3 = fakeGh({ cancelled: { "archive.yml": [run(77, 3), run(78, 2)] }, issues: { "archive-failure": [{ number: 1, body: "x" }] }, comments: { 1: [...filler(130), { body: marker(77) }] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: f3.gh, post: f3.post, log: () => {} }), 1);
+  assert.match(f3.posts[0][1].body, new RegExp(marker(78)));
+  assert.equal(f3.posts[0][0], "repos/o/r/issues/1/comments");
+});
+
+test("allPages: an endless list is an error, not a silent truncation", () => {
+  assert.throws(() => allPages(() => Array.from({ length: 100 }, () => ({})), "x", { maxPages: 3 }), /refusing to guess/);
+});
+
+test("scenario: the issue was closed 5 h ago: the new cancelled run is commented there, not opened as a duplicate; its old marker is still honoured", async () => {
+  const closed = { number: 1, body: "", state: "closed", closed_at: iso(5) };
+  const f = fakeGh({ cancelled: { "archive.yml": [run(77, 8), run(78, 2)] }, issues: { "archive-failure": [closed] }, comments: { 1: [{ body: marker(77) }] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: f.gh, post: f.post, log: () => {} }), 1);
+  assert.equal(f.posts[0][0], "repos/o/r/issues/1/comments");
+  assert.match(f.posts[0][1].body, new RegExp(marker(78)));
+  // closed long ago (30 h): outside the window, so a fresh issue is opened
+  const old = fakeGh({ cancelled: { "archive.yml": [run(79, 2)] }, issues: { "archive-failure": [{ ...closed, closed_at: iso(30) }] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: old.gh, post: old.post, log: () => {} }), 1);
+  assert.equal(old.posts[0][0], "repos/o/r/issues");
 });
