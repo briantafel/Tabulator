@@ -248,8 +248,9 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          NEXT: ${{ fromJSON(inputs.retry_attempt || '0') + 1 }}
+          CUR: ${{ inputs.retry_attempt || '0' }}
         run: |
+          NEXT=$(( CUR + 1 ))
           st=$(jq -r '.sources["snow-forecast"].attempt.status // "none"' out/manifest.json 2>/dev/null || echo none)
           echo "snow-forecast status in this pass: $st"
           if [ "$st" = "ok" ] || [ "$st" = "none" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
