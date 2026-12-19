@@ -38,6 +38,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Start the archive if it is overdue
+        id: overdue
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -51,9 +53,28 @@ jobs:
           # Snow-Forecast scrape every hour). NOT counted: a cancelled run with zero jobs (displaced from the concurrency queue
           # before it started), skipped runs, and Snow-Forecast-only retries (run-name "(Snow-Forecast retry N)").
           # The 13 h threshold itself is unchanged.
+          # If the job count cannot be read (API error, empty, null, not a plain number) we cannot tell a timed-out run from a
+          # displaced one, and guessing "0 jobs" would start a paid scrape. So: fail loudly and start NOTHING this tick
+          # (the next step raises a deduped issue).
+          n=""
+          jobs_of() {
+            local out
+            if ! out=$(gh api "repos/$REPO/actions/runs/$1/jobs?per_page=1" --jq .total_count 2>&1); then
+              echo "::error title=Watchdog cannot read the jobs of run $1::jobs API call failed: ${out:0:200}. Not starting an archive run this tick."
+              return 1
+            fi
+            case "$out" in
+              ''|*[!0-9]*) echo "::error title=Watchdog cannot read the jobs of run $1::expected a job count, got '${out:0:80}'. Not starting an archive run this tick."; return 1;;
+            esac
+            if [ "${#out}" -gt 9 ]; then echo "::error title=Watchdog cannot read the jobs of run $1::implausible job count '${out:0:20}'. Not starting an archive run this tick."; return 1; fi
+            n=$out
+          }
           started_ids='[]'
           for id in $(echo "$runs" | jq -r '.workflow_runs[] | select(.conclusion=="cancelled") | .id'); do
-            n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=1" --jq .total_count)
+            if ! jobs_of "$id"; then
+              echo "**Watchdog could not decide** whether run $id started (jobs lookup failed); no archive run was started this tick." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
             if [ "$n" -gt 0 ]; then started_ids=$(echo "$started_ids" | jq -c --argjson i "$id" '. + [$i]'); fi
           done
           last=$(echo "$runs" | jq -r --argjson ok "$started_ids" '[.workflow_runs[] | select(.conclusion != "skipped") | select(.conclusion != "cancelled" or (.id as $i | $ok | index($i) != null)) | select((.display_title // "") | test("retry") | not) | .run_started_at] | max // empty')
@@ -71,6 +92,28 @@ jobs:
           echo "::warning::Archive overdue: no run started in ${age_h} h. Starting one."
           echo "**Archive overdue** (${age_h} h since the last start): started a run." >> "$GITHUB_STEP_SUMMARY"
           gh workflow run archive.yml -R "$REPO" --ref main
+
+      # The overdue check above fails red (and starts nothing) when it cannot read GitHub's answers. A red scheduled run
+      # alone is easy to miss, so raise one deduped issue (comment on the open one if it exists).
+      - name: Raise an issue if the overdue check failed
+        if: ${{ always() && steps.overdue.outcome == 'failure' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          body="Run: $RUN_URL
+
+          The archive watchdog could not complete its overdue check (see the ::error:: lines in the run). It started no archive run on this tick, so if the archive is overdue nothing will start it until this is fixed."
+          existing=$(gh api "repos/$REPO/issues?state=open&labels=watchdog-failing&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh api -X POST "repos/$REPO/issues/$existing/comments" -f body="$body" >/dev/null
+          else
+            gh api -X POST "repos/$REPO/issues" -f title="Archive watchdog cannot run its overdue check" -f body="$body" -f 'labels[]=watchdog-failing' >/dev/null
+          fi
+          echo "::notice::watchdog-failing issue raised or updated"
 
       # Runs that ended grey "cancelled" (displaced from the one-pending-run queue, or ended by a job timeout) raise no
       # alert of their own. Reported once per run. It runs AFTER the archive start (and even if that failed) so it can never block the start; a failure here is red, never quiet.
