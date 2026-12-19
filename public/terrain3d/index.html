@@ -525,7 +525,7 @@ window.__cam=(r,t,p,x,y,z)=>{R=r;th=t;ph=p;target.set(x,y,z);good.copy(target);u
 // "Glades" jump button: flies to each glade zone in turn (the zones are small and off the default view)
 {const cs=ZONES.map(z=>{let sx=0,sy=0;for(const q of z.ring){sx+=q[0];sy+=q[1];}return {n:z.n,X:sx/z.ring.length,Y:sy/z.ring.length};});const seen=new Set();for(const z of LZ){if(seen.has(z.n))continue;seen.add(z.n);let sx=0,sy=0,m=z.line.length/2;for(let k=0;k<z.line.length;k+=2){sx+=z.line[k];sy+=z.line[k+1];}cs.push({n:z.n,X:sx/m,Y:sy/m});}
  if(cs.length){const b=document.createElement('button');b.id='gjump';b.textContent='\u{1F332} Glades ('+cs.length+')';
-  b.style.cssText='position:fixed;top:'+(document.body.classList.contains('embed')?'72px':'12px')+';right:12px;z-index:30;padding:9px 14px;border-radius:20px;border:0;background:#2e7d4f;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28)';
+  b.style.cssText='position:fixed;'+(document.body.classList.contains('embed')?'top:58px;left:14px;':'top:12px;right:12px;')+'z-index:30;padding:9px 14px;border-radius:20px;border:0;background:#2e7d4f;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28)';
   document.body.appendChild(b);let gi=-1,anim=0;
   b.onclick=()=>{gi=(gi+1)%cs.length;const c=cs[gi],z=hT(c.X,c.Y);if(!(z>0))return;b.textContent='\u{1F332} '+c.n+' ('+(gi+1)+'/'+cs.length+')';
    const t0=performance.now(),from={x:target.x,y:target.y,z:target.z,R,th,ph},to={x:c.X-CX,y:z-Z0,z:-(c.Y-CY),R:650,th:.9,ph:.62};const id=++anim;
