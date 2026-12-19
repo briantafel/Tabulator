@@ -63,6 +63,7 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parents[2]
 T0 = time.time()
 UA = "tabulator-archive/1.0 (+https://github.com/briantafel/tabulator)"
@@ -668,6 +669,11 @@ def main() -> int:
     fetched_at = now.isoformat().replace("+00:00", "Z")
     gh = os.environ.get("GITHUB_RUN_ID", "local")
     failures, collected, waiting = [], [], []
+    outcomes: list[dict] = []   # one record per cycle attempted, for regional_status (state.json / gaps.json)
+
+    def outcome(model, kind, rt, result, variable, reason=""):
+        outcomes.append({"key": f"{model}{'+profile' if kind == 'profile' else ''}-{rt:%Y%m%d%H}", "model": model, "kind": kind,
+                         "run": rt.strftime("%Y-%m-%dT%H:%M:%SZ"), "result": result, "variable": variable, "reason": reason})
 
     for model, cfg in MODELS.items():
         if only and model != only:
@@ -716,6 +722,7 @@ def main() -> int:
                         waiting.append(f"{key}: not published yet")
                     else:
                         failures.append(f"{key}: precipitation not found on the server ({'; '.join(NOTES[:3]) or 'no complete lead for every member'})")
+                        outcome(model, "surface", rt, "failed", "tot_prec", failures[-1])
                     continue
                 have = set(files_by_var["tot_prec"])
                 if not set(expected) <= have:
@@ -724,6 +731,7 @@ def main() -> int:
                         waiting.append(f"{key}: still publishing ({len(short)} leads to come)")
                         continue
                     failures.append(f"{key}: incomplete after 8 h — missing leads {short[:10]}…")
+                    outcome(model, "surface", rt, "failed", "tot_prec (leads)", failures[-1])
                     continue
                 if missing:
                     log(f"  · {key}: not offered: {', '.join(missing)}")
@@ -734,9 +742,11 @@ def main() -> int:
                 check_plausible(rows)
                 write_and_upload(work, model, cfg, rt, rows, run_id, dry)
                 collected.append(f"{key}: {len(rows)} rows")
+                outcome(model, "surface", rt, "collected", None)
                 log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
             except Exception as e:
                 failures.append(f"{key}: {e}")
+                outcome(model, "surface", rt, "failed", "unknown (exception, see reason)", f"{key}: {e}")
                 log(f"  ✗ {key}: {e}")
 
     # ---- second pass: upper-air profiles, with whatever time is left
@@ -791,8 +801,10 @@ def main() -> int:
                         # known server-side gap, not a collector fault: report it loudly (annotation + summary) but
                         # do not fail the run, so surface-pass failures are not buried in a permanently red job.
                         profile_warnings.append(msg)
+                        outcome(model, "profile", rt, "unavailable", "pressure-level profile fields", msg)
                     else:
                         failures.append(msg)
+                        outcome(model, "profile", rt, "failed", "profile fields (STAC)", msg)
                     continue
                 run_id = f"{rt:%Y-%m-%dT%H%M}Z-{model}-prof-{gh}"
                 rows = profile_rows(model, cfg, rt, resorts, fields, consts, fetched_at, run_id)
@@ -801,10 +813,23 @@ def main() -> int:
                 check_plausible(rows)
                 write_and_upload(work, model, cfg, rt, rows, run_id, dry, marker_key=key)
                 collected.append(f"{key}: {len(rows)} rows")
+                outcome(model, "profile", rt, "collected", None)
                 log(f"  ✓ {key}: {len(rows)} rows ({time.time() - started:.0f} s elapsed)")
             except Exception as e:
                 failures.append(f"{key}: {e}")
+                outcome(model, "profile", rt, "failed", "profile fields (exception, see reason)", f"{key}: {e}")
                 log(f"  ✗ {key}: {e}")
+
+    # ---- record what was attempted (status manifest). Never changes what is collected; a write failure is loud.
+    if not dry and os.environ.get("R2_BUCKET"):
+        try:
+            import regional_status as RS
+            touched = {(m, k) for m in MODELS if not only or m == only for k in ("surface", "profile")}
+            state = RS.record_run(RS.load_state(), now, gh, outcomes, touched)
+            RS.save_state(state)
+        except Exception as e:
+            failures.append(f"status manifest not written: {e}")
+            print(f"::error title=regional-eps status manifest::{e}", flush=True)
 
     lines = ["regional ensembles:"] + [f"  ✓ {c}" for c in collected] + [f"  … {w}" for w in waiting] + [f"  ✗ {f}" for f in failures]
     if profile_warnings:
