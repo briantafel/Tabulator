@@ -61,7 +61,7 @@ def fake_terrain(la, lo):
     return 3000 + 0.25 * y + 400 * np.sin(x / 700) * np.cos(y / 900) + 150 * np.sin(x / 150 + y / 210)
 
 
-def fake_dem(bbox, lat_c, lon_c, fine=False):
+def fake_dem(bbox, lat_c, lon_c, fine=False, rid=None):
     res = 1 / 10800
     W, S, E, N = bbox
     cols, rows = int(round((E - W) / res)), int(round((N - S) / res))
