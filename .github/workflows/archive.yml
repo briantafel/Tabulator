@@ -48,7 +48,7 @@ jobs:
   # less than 6 hours ago. Manual runs always go ahead.
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 35   # a Snow-Forecast retry sleeps up to 25 min here before collecting
     permissions:
       actions: read
     outputs:
