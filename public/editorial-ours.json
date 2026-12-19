@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-19T16:41:47.242Z",
+ "generatedAt": "2026-12-19T17:32:51.201Z",
  "forecastGeneratedAt": "2026-12-19T15:34:00.799Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-19T16:41:41.862Z",
+ "blendGeneratedAt": "2026-12-19T17:32:46.916Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-19T14:41:16.806Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A wet atmospheric river stalls over the region through Monday, then eases Monday night and turns drier Thursday into Friday. Mt. Bachelor leads with 74\" and a Winter Storm Warning from Sunday to Tuesday. Crystal Mountain has a Winter Storm Warning through Sunday, and the NWS is calling for more, 61 to 100 inches from Saturday through Thursday night.",
-   "basis": "1c5s455"
+   "text": "Mt. Bachelor is forecast for about 72\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Saturday night and Sunday. The NWS is calling for more at Crystal Mountain: 61 to 100 inches Saturday through Thursday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet air brings mostly rain and snow showers to the Coast Mountains, with a change to periods of rain Wednesday and Thursday. Cypress Mountain leads with 43\", with its biggest day on Thursday. Whistler stays cooler and is more likely to see flurries and periods of snow.",
-   "basis": "7n6u3j"
+   "text": "Cypress Mountain is forecast for about 45\", 33\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "Tahoe",
@@ -36,14 +34,12 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls off and on from Sunday through Monday, with a return of periods of snow Thursday. Whitewater leads at 30\", with its biggest day on Monday. Fernie and RED Mountain see similar snow, and temperatures stay cold.",
-   "basis": "3xv05d"
+   "text": "Whitewater is forecast for about 30\". Fernie and RED Mountain follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong atmospheric river brings heavy snow to the mountains, with a trough pushing the storm track south. Whitefish leads at 26\" with a Winter Storm Warning through Monday. The NWS is calling for more, 14 to 30 inches at Grand Targhee from Saturday through Thursday night, with the best snow in northwest Montana and the Wyoming ranges.",
-   "basis": "43ijm7"
+   "text": "Whitefish is forecast for about 27\". Grand Targhee and Big Sky follow. The NWS is calling for more at Grand Targhee: 14 to 30 inches Saturday through Thursday night. Winter Weather Advisory at Whitefish from Friday to Saturday."
   },
   {
    "key": "the Wasatch",
@@ -72,8 +68,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Periods of snow move through Sunday into Monday before tapering to flurries. SilverStar leads at 12\", with its biggest day on Saturday. Big White sees similar snow, with more flurries around Christmas.",
-   "basis": "pbpjpd"
+   "text": "SilverStar is forecast for about 11\". Big White and Sun Peaks follow."
   },
   {
    "key": "the Canadian Rockies",
@@ -84,8 +79,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Light snow arrives Sunday night into Monday, then high pressure brings dry weather Tuesday. Warm air moves in Wednesday, with rain Wednesday and Thursday that erodes the snowpack. Jay Peak leads at 10\", with its biggest day on Monday, and Stowe sees similar totals.",
-   "basis": "528ttj"
+   "text": "Jay Peak is forecast for about 10\", 6\" of it Monday. Stowe and Smugglers' Notch follow."
   }
  ],
  "ahead": {
@@ -98,7 +92,7 @@
    },
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-19T12:08:00+00:00",
+    "issuedAt": "2026-12-19T16:58:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
@@ -108,12 +102,17 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-19T10:28:00+00:00",
+    "issuedAt": "2026-12-19T17:09:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
+    "name": "NWS TFX Area Forecast Discussion",
+    "issuedAt": "2026-12-19T11:18:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+   },
+   {
     "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-19T11:46:00+00:00",
+    "issuedAt": "2026-12-19T17:20:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
@@ -133,7 +132,7 @@
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-19T11:49:00+00:00",
+    "issuedAt": "2026-12-19T17:08:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
@@ -156,7 +155,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-19T16:41:41.862Z"
+   "issuedAt": "2026-12-19T17:32:46.916Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -168,7 +167,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-19T12:08:00+00:00"
+   "issuedAt": "2026-12-19T16:58:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -180,11 +179,15 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-19T10:28:00+00:00"
+   "issuedAt": "2026-12-19T17:09:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-19T11:18:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:46:00+00:00"
+   "issuedAt": "2026-12-19T17:20:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -200,7 +203,7 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:49:00+00:00"
+   "issuedAt": "2026-12-19T17:08:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -208,7 +211,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T16:41:47.242Z"
+   "issuedAt": "2026-12-19T17:32:51.201Z"
   }
  ],
  "api": {
