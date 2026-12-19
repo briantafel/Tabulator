@@ -79,15 +79,32 @@ def test_profile_leads_land_on_synoptic_hours():
     assert R.profile_leads(3, 27) == [3, 9, 15, 21, 27]  # ICON-D2 03z/15z
 
 
-def test_dwd_profile_files_parse_lead_and_level_and_ignore_model_levels(monkeypatch):
-    html = ('<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_003_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_003_300_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111103_004_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_pressure-level_2026111015_003_850_t.grib2.bz2">x</a>'
-            '<a href="icon-d2-eps_germany_icosahedral_model-level_2026111103_003_60_t.grib2.bz2">x</a>')
-    monkeypatch.setattr(R, "http", lambda url, **k: html.encode())
-    got = R.dwd_profile_files("icon-d2-eps", 3, "t", "2026111103", {3, 9})
-    assert list(got) == [(3, 850)]  # 300 hPa not wanted, lead 4 not synoptic, old run, model level skipped
+def test_dwd_profile_files_use_v1_level_type_100_and_convert_pa_to_hpa(monkeypatch):
+    tree = {
+        "T/lvt1/": ["100/", "150/"],
+        "T/lvt1/100/lv1/": ["85000/", "50000/", "97550/"],
+        "T/lvt1/100/lv1/85000/r/2026-12-18T03:00/e/": ["1/", "2/"],
+        "T/lvt1/100/lv1/50000/r/2026-12-18T03:00/e/": ["1/", "2/"],
+    }
+    for lv in ("85000", "50000"):
+        for m in ("1", "2"):
+            tree[f"T/lvt1/100/lv1/{lv}/r/2026-12-18T03:00/e/{m}/s/"] = ["PT003H00M.grib2", "PT004H00M.grib2", "PT009H00M.grib2"]
+    tree["T/lvt1/100/lv1/50000/r/2026-12-18T03:00/e/2/s/"] = ["PT003H00M.grib2"]  # lead 9 half published at 500 hPa
+
+    monkeypatch.setattr(R, "ls", lambda url: tree.get(url.split("/p/")[1]))
+    got = R.dwd_profile_files("icon-d2-eps", datetime(2026, 12, 18, 3, tzinfo=timezone.utc), "t", {3, 9}, 2)
+    assert sorted(got) == [(3, 500), (3, 850), (9, 850)]  # lead 4 not wanted, lead 9 incomplete at 500 hPa, 975.5 hPa skipped
+    assert got[(3, 850)] == [f"{R.DWD}/icon-d2-eps/p/T/lvt1/100/lv1/85000/r/2026-12-18T03:00/e/{m}/s/PT003H00M.grib2" for m in ("1", "2")]
+
+
+def test_dwd_profile_files_without_pressure_levels_returns_nothing(monkeypatch):
+    monkeypatch.setattr(R, "ls", lambda url: ["150/"])
+    assert R.dwd_profile_files("icon-d2-eps", datetime(2026, 12, 18, 3, tzinfo=timezone.utc), "t", {3}, 2) == {}
+
+
+def test_profile_bounds_cover_300hpa_height_and_wind():
+    assert R.profile_bounds("z_300hpa")[1] > 9500
+    assert R.profile_bounds("u_850hpa") and R.profile_bounds("w_700hpa")
 
 
 def test_profile_rows_are_instants_with_units_converted_and_fills_dropped(monkeypatch):

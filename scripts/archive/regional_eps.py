@@ -78,6 +78,11 @@ DWD_PROFILE = {
     "relhum": ("relhum", "rh", "%", lambda a: a),
     "qv": ("qv", "q", "g/kg", lambda a: a * 1000.0),
     "fi": ("fi", "z", "m", lambda a: a / G0),
+    # added 2026-12-18: published at the same levels (OMEGA by D2-EPS only); wind and lift help the
+    # orographic and snow-level work. Missing folders are simply skipped.
+    "u": ("u", "u", "m/s", lambda a: a),
+    "v": ("v", "v", "m/s", lambda a: a),
+    "omega": ("omega", "w", "Pa/s", lambda a: a),
 }
 # MeteoSwiss single-level heights; fills (≤ −900 or ≥ 9000) are dropped.
 CH_PROFILE = {"HZEROCL": ("freezing_level", "m"), "SNOWLMT": ("snow_limit", "m")}
@@ -473,25 +478,44 @@ def profile_leads(run_hour: int, max_lead: int) -> list[int]:
 
 
 def dwd_profile_files(model: str, rt: datetime, dvar: str, leads: set[int], members: int) -> dict[tuple[int, int], list[str]]:
-    """(lead, hPa) → [URL per member] for pressure-level files of one variable and run."""
+    """(lead, hPa) → [URL per member] for pressure-level files of one variable and run.
+
+    DWD v1 layout (found 2026-12-18; the 2026-12-12 collector wrongly read lvt1/<n>/ as hPa):
+      <DWD>/<model>/p/<VAR>/lvt1/<level type>/lv1/<level>/r/<run>/e/<member>/s/PT<lll>H00M.grib2
+    level type 100 = isobaric surface, level in Pa (ICON-D2-EPS 1000/975/950/850/700/500 hPa, ICON-EU-EPS
+    850/500/300 hPa on 2026-12-18); level type 150 = model level (not collected here). Every pressure level the
+    server offers is taken: the archive keeps what is published and the blend decides what to use."""
     base = f"{DWD}/{model}/p/{dvar.upper()}/lvt1/"
     out: dict[tuple[int, int], list[str]] = {}
-    names = ls(base)
+    types = ls(base)
+    if types is None:
+        return out
+    if "100/" not in types:
+        log(f"    {dvar} {base.split('/p/')[1]}: level types {types[:8]}; no pressure levels (type 100)")
+        return out
+    lbase = f"{base}100/lv1/"
+    names = ls(lbase)
     if names is None:
         return out
-    levels = [n for n in names if re.fullmatch(r"\d+/", n)]
-    wanted = [n for n in levels if int(n[:-1]) in PROFILE_LEVELS]
-    log(f"    {dvar} {base.split('/p/')[1]}: folders {names[:14]}; wanted levels present: {[n[:-1] for n in wanted]}")
-    for name in wanted:
-        run_base = f"{base}{name}r/{rt:%Y-%m-%dT%H:00}/e/"
+    levels = sorted(n for n in names if re.fullmatch(r"\d+/", n))
+    hpas = {n: int(n[:-1]) / 100.0 for n in levels}
+    bad = [n for n, h in hpas.items() if h != int(h) or not 1 <= h <= 1100]
+    if bad:
+        log(f"    {dvar}: level folders that are not whole hPa in Pa, skipped: {bad}")
+    log(f"    {dvar} {lbase.split('/p/')[1]}: hPa offered {sorted(int(h) for n, h in hpas.items() if n not in bad)}")
+    for name in levels:
+        if name in bad:
+            continue
+        hpa = int(hpas[name])
+        run_base = f"{lbase}{name}r/{rt:%Y-%m-%dT%H:00}/e/"
         files, seen = dwd_member_files(run_base, members)
         if not files:
             first = (ls(run_base) or [])[:3]
             sample = (ls(f"{run_base}{first[0]}s/") or [])[:3] if first else []
-            log(f"      {name[:-1]} hPa: no complete lead (members seen {seen}; e/ → {first}; s/ → {sample})")
+            log(f"      {hpa} hPa: no complete lead (members seen {seen}; e/ → {first}; s/ → {sample})")
         for lead, urls in files.items():
             if lead in leads:
-                out[(lead, int(name[:-1]))] = urls
+                out[(lead, hpa)] = urls
     return out
 
 
@@ -541,8 +565,8 @@ def profile_rows(model: str, cfg: dict, run_time: datetime, resorts: list[dict],
                 t = run_time + timedelta(hours=lead)
                 stamp = t.isoformat().replace("+00:00", "Z")
                 for keys, vals in grib_messages(raw):
-                    if level is not None and keys.get("level") not in (None, level):
-                        continue
+                    if level is not None and keys.get("level") not in (None, level, level * 100):
+                        continue  # eccodes reports isobaric levels in hPa or Pa depending on version; folder is authoritative
                     member = member_of(url, keys)
                     arr = tf(np.asarray(vals, dtype=float)[idx])
                     for k, rid in enumerate(ids):
@@ -572,7 +596,11 @@ def profile_bounds(variable: str):
     if variable.startswith("q_"):
         return (0, 40)
     if variable.startswith("z_"):
-        return (-1000, 7000)
+        return (-1000, 17000)  # 300 hPa sits near 9 km
+    if re.fullmatch(r"[uv]_\d+hpa", variable):
+        return (-150, 150)
+    if re.fullmatch(r"w_\d+hpa", variable):
+        return (-30, 30)
     if variable in ("freezing_level", "snow_limit"):
         return (-500, 7000)
     return None
