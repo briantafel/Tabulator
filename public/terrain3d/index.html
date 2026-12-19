@@ -237,7 +237,7 @@ async function eastRuns(){
  return n;}
 let eastN=await eastRuns();
 // glades and terrain parks: a curated list per resort (OpenStreetMap does not mark them), matched by run name
-let ZONES=[];try{const F=await (await fetch('features.json')).json();ZONES=F.zones||[];for(const z of ZONES){const p=[];for(const q of z.ring)p.push(q[0],q[1]);p.push(z.ring[0][0],z.ring[0][1]);trails.push({d:'n',n:z.n,k:'g',z:1,p});}
+let ZONES=[];try{const F=await (await fetch('features.json')).json();ZONES=F.zones||[];for(const L of (F.lines||[]))trails.push({d:L.d||'a',n:L.n,k:'g',p:L.p});for(const z of ZONES){const p=[];for(const q of z.ring)p.push(q[0],q[1]);p.push(z.ring[0][0],z.ring[0][1]);trails.push({d:'n',n:z.n,k:'g',z:1,p});}
  const nz=x=>x.toLowerCase().replace(/[\u2019'`.]/g,'').replace(/\s+/g,' ').trim();const nm=a=>new Set((a||[]).map(nz));const G=nm(F.glades),PK=nm(F.parks);
  for(const tr of trails){const n=nz(tr.n||'');if(!n||tr.d==='l'||tr.d==='b')continue;if(G.has(n))tr.k='g';else if(PK.has(n))tr.k='p';}}catch(e){}
 const GW=24;let LZ=[];
@@ -523,7 +523,7 @@ addEventListener('keydown',e=>{const k={ArrowLeft:[40,0],ArrowRight:[-40,0],Arro
 cv.addEventListener('wheel',e=>{e.preventDefault();R=R*Math.exp(e.deltaY*0.0012);upd();},{passive:false});
 window.__cam=(r,t,p,x,y,z)=>{R=r;th=t;ph=p;target.set(x,y,z);good.copy(target);upd();};
 // "Glades" jump button: flies to each glade zone in turn (the zones are small and off the default view)
-{const cs=ZONES.map(z=>{let sx=0,sy=0;for(const q of z.ring){sx+=q[0];sy+=q[1];}return {n:z.n,X:sx/z.ring.length,Y:sy/z.ring.length};});
+{const cs=ZONES.map(z=>{let sx=0,sy=0;for(const q of z.ring){sx+=q[0];sy+=q[1];}return {n:z.n,X:sx/z.ring.length,Y:sy/z.ring.length};});const seen=new Set();for(const z of LZ){if(seen.has(z.n))continue;seen.add(z.n);let sx=0,sy=0,m=z.line.length/2;for(let k=0;k<z.line.length;k+=2){sx+=z.line[k];sy+=z.line[k+1];}cs.push({n:z.n,X:sx/m,Y:sy/m});}
  if(cs.length){const b=document.createElement('button');b.id='gjump';b.textContent='\u{1F332} Glades ('+cs.length+')';
   b.style.cssText='position:fixed;top:12px;right:12px;z-index:30;padding:9px 14px;border-radius:20px;border:0;background:#2e7d4f;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28)';
   document.body.appendChild(b);let gi=-1,anim=0;
