@@ -60,7 +60,7 @@ assert rp.plan(idx, now, nbm_c, ifs_c, only=["old-nbm"], skip={"old-nbm"})[0] ==
 f4, r4, d4 = rp.plan_waves(idx, now, nbm_c, ifs_c, anchored={"new-nbm", "old-nbm"}, app_ids=app, skip={"old-nbm"})
 assert f4 == ["new-nbm"] and "old-nbm" not in d4 and "old-ifs" in d4, (f4, d4)
 sk = rp.load_skips()
-assert "mont-sainte-anne" in sk and all(e["reason"] and e["since"] for e in sk.values())
+assert all(e["reason"] and e["since"] for e in sk.values()), sk   # the list may be empty; an entry always says why and since when
 real = rp.app_resorts()
 assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
 print("refresh plan tests passed")
