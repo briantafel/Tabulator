@@ -8,6 +8,12 @@
 import { fetchText, sleep } from "../archive/common.js";
 
 export const AWDB_WAITS_MS = [30_000, 90_000];
+/* One attempt, connect through body, is cut off after this long (fetchText's AbortSignal). Without it a stalled connection
+ * waits for undici's own 300 s header/body timeouts, and 429s made fetchText itself sleep 60 s + 120 s per try on top of
+ * the waits below (~11 min for one request). fetchText's own retries are switched off (retries: 0): the three tries and
+ * their pauses are the ones here, so the worst case for one request is AWDB_WORST_CASE_MS, whatever AWDB does. */
+export const AWDB_TIMEOUT_MS = 45_000;
+export const AWDB_WORST_CASE_MS = (AWDB_WAITS_MS.length + 1) * AWDB_TIMEOUT_MS + AWDB_WAITS_MS.reduce((a, b) => a + b, 0); // 255 s
 const RETRYABLE = (s) => s === 403 || s === 429 || s >= 500;
 
 export async function awdbFetch(url, io = {}) {
@@ -19,11 +25,11 @@ export async function awdbFetch(url, io = {}) {
     const more = i < AWDB_WAITS_MS.length;
     const tail = `for ${url.split("?")[0]}${more ? `; asking again in ${AWDB_WAITS_MS[i] / 1000} s` : "; giving up"}`;
     try {
-      res = await get(url); err = null;
+      res = await get(url, { timeoutMs: io.timeoutMs ?? AWDB_TIMEOUT_MS, retries: 0 }); err = null;
       if (!RETRYABLE(res.status)) return res;
       log(`::warning::AWDB answered HTTP ${res.status}${res.status === 403 ? " (this runner's address may be refused)" : ""} ${tail}`);
     } catch (e) {
-      // fetchText has already tried 3 times; a connect timeout here is the same kind of refusal from the network.
+      // a timeout or reset here is the same kind of refusal from the network.
       err = e; res = undefined;
       log(`::warning::AWDB request failed (${e.message}) ${tail}`);
     }

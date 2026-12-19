@@ -32,11 +32,15 @@ jobs:
         with:
           node-version: 22
 
+      # Step limits (a step that hits its own limit ends RED, so the failure issue below always runs; only the job
+      # limit ends the whole job grey): 11 + 2 min leaves room under the 15-minute job limit for the issue step.
       - name: Build public/season.json
+        timeout-minutes: 11
         run: node scripts/season/build.js public
 
       - name: Commit season.json
         id: commit
+        timeout-minutes: 2
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"

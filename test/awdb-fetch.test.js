@@ -62,3 +62,61 @@ test("simulated build loop: 45 chunks all refused ends in 3 chunks (about 6 min 
   assert.match(err.message, /giving up early/);
   assert.ok(waited <= MAX_REFUSED_IN_A_ROW * 120_000 && waited < 15 * 60_000);
 });
+
+/* 2026-12-19 review: slow paths past the 15-minute job limit. Real fetchText against local servers that stall or answer 429. */
+import { createServer } from "node:http";
+import { AWDB_TIMEOUT_MS, AWDB_WORST_CASE_MS } from "../scripts/season/awdb-fetch.js";
+const serve = (handler) => new Promise((res) => { const hits = []; const srv = createServer((q, r) => { hits.push(Date.now()); handler(q, r); }); srv.listen(0, "127.0.0.1", () => res({ srv, hits, url: `http://127.0.0.1:${srv.address().port}/x` })); });
+
+test("worst case for ONE request is far under the 9-minute budget and the 15-minute job limit", () => {
+  assert.equal(AWDB_WORST_CASE_MS, 3 * AWDB_TIMEOUT_MS + 120_000);
+  assert.ok(AWDB_WORST_CASE_MS <= 5 * 60_000, `${AWDB_WORST_CASE_MS} ms`);
+  assert.ok(TOTAL_BUDGET_MS + AWDB_WORST_CASE_MS < 15 * 60_000, "budget spent + one last slow chunk still ends before the job limit");
+});
+
+test("a stalled connection (no answer at all) is cut off per attempt, 3 tries, then throws; no sleep longer than the planned pauses", async () => {
+  const { srv, hits, url } = await serve(() => { /* never answers */ });
+  const naps = []; const t0 = Date.now();
+  try {
+    await assert.rejects(awdbFetch(url, { timeoutMs: 150, sleep: async (ms) => { naps.push(ms); }, log: () => {} }), /fetch failed|timeout|abort/i);
+  } finally { srv.closeAllConnections?.(); srv.close(); }
+  assert.equal(hits.length, 3);
+  assert.deepEqual(naps, AWDB_WAITS_MS);
+  assert.ok(Date.now() - t0 < 3000, `took ${Date.now() - t0} ms`);
+});
+
+test("a body that stalls half-way is cut off too", async () => {
+  const { srv, hits, url } = await serve((q, r) => { r.writeHead(200, { "Content-Length": "1000" }); r.write("abc"); /* then nothing */ });
+  const t0 = Date.now();
+  try { await assert.rejects(awdbFetch(url, { timeoutMs: 150, sleep: async () => {}, log: () => {} })); } finally { srv.closeAllConnections?.(); srv.close(); }
+  assert.equal(hits.length, 3);
+  assert.ok(Date.now() - t0 < 3000);
+});
+
+test("HTTP 429 is paced by awdbFetch's 30 s / 90 s pauses only: fetchText no longer sleeps 60 s + 120 s itself", async () => {
+  const { srv, hits, url } = await serve((q, r) => { r.writeHead(429); r.end("slow down"); });
+  const naps = []; const t0 = Date.now();
+  try { await assert.rejects(awdbFetch(url, { sleep: async (ms) => { naps.push(ms); }, log: () => {} }), /429/); } finally { srv.close(); }
+  assert.equal(hits.length, 3);
+  assert.deepEqual(naps, AWDB_WAITS_MS);
+  assert.ok(Date.now() - t0 < 2000, "no hidden real sleep inside fetchText (it would take minutes)");
+});
+
+test("the real fetchText is asked for an explicit timeout and no inner retries", async () => {
+  const seen = [];
+  await awdbFetch("https://x/y", { fetchText: async (u, o) => { seen.push(o); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
+  assert.deepEqual(seen, [{ timeoutMs: AWDB_TIMEOUT_MS, retries: 0 }]);
+});
+
+test("season.yml: the issue step runs on failure() || cancelled(); build and commit steps have their own limits under the job limit", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parse } = await import("yaml");
+  const wf = parse(readFileSync(new URL("../.github/workflows/season.yml", import.meta.url), "utf8")).jobs.season;
+  const byName = (re) => wf.steps.find((s) => re.test(s.name ?? ""));
+  assert.match(byName(/Open an issue/).if, /^\(failure\(\) \|\| cancelled\(\)\)/);
+  const limits = wf.steps.map((s) => s["timeout-minutes"] ?? 0);
+  assert.ok(byName(/Build public/)["timeout-minutes"] && byName(/Commit season/)["timeout-minutes"]);
+  assert.ok(limits.reduce((a, b) => a + b, 0) + 1 < wf["timeout-minutes"], `step limits ${limits} must leave room under ${wf["timeout-minutes"]}`);
+  assert.equal(wf["timeout-minutes"], 15);
+  assert.equal(wf.steps.filter((s) => !s["timeout-minutes"] && s.run).length, 1, "only the one-line redeploy dispatch has no own limit");
+});
