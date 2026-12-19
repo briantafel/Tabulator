@@ -112,3 +112,20 @@ with tempfile.TemporaryDirectory() as t:
     assert run(str(live), str(t / "stage")) == 0 and (live / "regional" / "s1.json").exists() and not (live / "index.json").exists()
     assert run(str(live), str(t / "empty")) != 0, "nothing to publish is loud"
 print("refresh workflow tests passed")
+
+# ---- freshness measure: oldest app map age, hidden maps listed
+from datetime import datetime, timedelta, timezone  # noqa: E402
+_now = datetime(2026, 12, 19, 12, 0, tzinfo=timezone.utc)
+_iso = lambda h: (_now - timedelta(hours=h)).isoformat()  # noqa: E731
+_rows = rpub.freshness({"a": {"run": _iso(3)}, "b": {"run": _iso(41)}, "_refreshed": "x", "archive-only": {"run": _iso(900)}}, {"a", "b", "c"}, _now)
+assert [r for _, r in _rows] == ["c", "b", "a"], _rows           # no map at all is the oldest, then the 41 h map
+assert _rows[0][0] is None and abs(_rows[1][0] - 41) < 1e-6 and abs(_rows[2][0] - 3) < 1e-6
+print("freshness ok")
+
+# ---- render job hardening (2026-12-19)
+rt = (WF / "terrain-render.yml").read_text()
+assert "packages.microsoft.com" in rt and rt.index("packages.microsoft.com") < rt.index("apt-get update"), "the Microsoft apt source must be removed BEFORE apt-get update"
+assert "fetch_osm.py osm" in rt and "curl -fsSL --retry 5" not in rt, "OpenSkiMap exports must go through the validating downloader"
+assert 'OSM_OK:-1}" = "0"' in rt and 'fails="$fails $id"' in rt, "a failed OpenSkiMap download must fail every resort of the batch by name"
+assert "ijson" in rt.split("- name: Install")[1].split("- name:")[0], "fetch_osm.py needs ijson installed first"
+print("render hardening ok")

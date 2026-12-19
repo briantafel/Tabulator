@@ -13,6 +13,7 @@ at any depth). A resort replaces its old entry only if its files are all present
 live. Anything else is skipped LOUDLY and the exit code is 1 at the end; nothing half-written is ever published.
 """
 import json
+import os
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -98,6 +99,48 @@ def publish_regional(live, stage):
     return done, bad
 
 
+MAX_AGE_H = 30   # src/components/TerrainMap.jsx hides a map older than this
+
+
+def freshness(index, app_ids, now=None):
+    """Age in hours of every app resort's live map, from its forecast run: [(hours or None, id)], oldest first (a resort
+    with no map at all counts as oldest, None). Archive-only resorts are not drawn by the app and are left out."""
+    now = now or datetime.now(timezone.utc)
+    rows = []
+    for rid in sorted(app_ids):
+        run = (index.get(rid) or {}).get("run") if isinstance(index.get(rid), dict) else None
+        rows.append((None if not run else (now - datetime.fromisoformat(run)).total_seconds() / 3600, rid))
+    return sorted(rows, key=lambda r: (r[0] is not None, -(r[0] or 0)))
+
+
+def write_freshness(live, label, now=None):
+    """Print and append to the job summary: the oldest map age across the app's resorts, and every map the app is
+    already hiding (older than MAX_AGE_H or missing). Never raises: a summary problem must not hide a publish result."""
+    try:
+        from refresh_plan import app_resorts, load_skips
+        rows = freshness(json.loads((Path(live) / "index.json").read_text()), app_resorts(), now)
+        skips = load_skips()
+        stale = [(h, r) for h, r in rows if h is None or h > MAX_AGE_H]
+        counted = [r for r in rows if r[1] not in skips] or rows   # a deliberate skip is listed below, not allowed to hide the real number
+        oldest_h, oldest = counted[0]
+        head = (f"Oldest map: {oldest} has NO map" if oldest_h is None else f"Oldest map: {oldest}, {oldest_h:.1f} h old (run time)")
+        head += " (not counting resorts on the skip list)" if len(counted) != len(rows) else ""
+        lines = [f"### Terrain map freshness after {label}", "", f"**{head}.** {len(rows) - len(stale)} of {len(rows)} app maps are "
+                 f"within {MAX_AGE_H} h; **{len(stale)}** are older and hidden by the app.", ""]
+        for h, r in stale:
+            why = f" (deliberately skipped: {skips[r]['reason']})" if r in skips else ""
+            lines.append(f"- {r}: {'no map' if h is None else f'{h:.1f} h old'}{why}")
+        print("\n".join(lines))
+        for h, r in stale:
+            if r not in skips:
+                print(f"::warning::terrain map {r} is {'missing' if h is None else f'{h:.1f} h old'}: the app hides it (limit {MAX_AGE_H} h)")
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                f.write("\n".join(lines) + "\n")
+    except Exception as ex:  # noqa: BLE001
+        print(f"::warning::could not work out map freshness: {ex}")
+
+
 def fold_in(live, other):
     """Maps OTHER has that LIVE lacks or has older (by run)."""
     live, other = Path(live), Path(other)
@@ -141,5 +184,6 @@ if __name__ == "__main__":
     rdone, rbad = publish_regional(args[0], args[1])
     bad += [f"regional:{x}" for x in rbad]
     print(f"{len(done)} published, {len(rdone)} regional, {len(bad)} skipped")
+    write_freshness(args[0], f"this publish ({len(done)} redrawn)")
     if bad:
         sys.exit(f"{len(bad)} skipped: {' '.join(bad)}")
