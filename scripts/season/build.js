@@ -18,6 +18,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { fetchText, sleep } from "../archive/common.js";
+import { awdbFetch } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
 import { coordsOf } from "../archive/common.js";
 import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, parseUacForecast, uacSlug } from "./avalanche.js";
@@ -264,7 +265,7 @@ async function main() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const st = await fetchText(`${API}/stations?stationTriplets=*:*:SNTL`);
+  const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`);
   if (st.status !== 200) throw new Error(`AWDB stations HTTP ${st.status}`);
   const stations = JSON.parse(st.text);
   if (!Array.isArray(stations) || stations.length < 100) throw new Error(`AWDB stations list has ${stations?.length ?? 0} entries — expected hundreds`);
@@ -291,7 +292,7 @@ async function main() {
       elements: ELEMENTS.join(","), beginDate: waterYearStart(now), endDate: today,
       centralTendencyType: "MEDIAN",
     });
-    const res = await fetchText(`${API}/data?${q}`);
+    const res = await awdbFetch(`${API}/data?${q}`);
     if (res.status !== 200) { failures.push(`chunk ${i / CHUNK}: HTTP ${res.status}`); continue; }
     parseDaily(JSON.parse(res.text), series, stats);
   }
