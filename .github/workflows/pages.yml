@@ -26,6 +26,18 @@ jobs:
       - run: npm ci
       - run: npm run lint   # catches hook-order mistakes (react-hooks/rules-of-hooks) before deploy
       - run: npm test
+      # The Python tests for the archive status check and the terrain refresh had no CI run at all. Two of the four are
+      # plain scripts (module-level asserts, no pytest functions), so they are run directly: pytest would collect 0 tests
+      # from them and exit 5. Needs only numpy, ijson, pyyaml and pytest (no ecCodes).
+      - name: Python tests (regional status, terrain refresh)
+        shell: bash
+        run: |
+          python3 -m pip install --retries 5 -q pytest pyyaml numpy ijson
+          python3 -m pytest -q scripts/archive/test_regional_status.py
+          for t in scripts/maps/test_fetch_osm.py scripts/maps/test_refresh_workflow.py scripts/maps/test_refresh_plan.py; do
+            echo "== $t"
+            python3 "$t"
+          done
       # Snow-by-terrain maps are refreshed after every forecast run and live on the orphan branch `terrain-live`
       # (terrain-refresh.yml), not in main's history. Fold the newest ones into the bundle. If that branch is missing or
       # looks incomplete, the maps committed on main are deployed instead and the log says so.
