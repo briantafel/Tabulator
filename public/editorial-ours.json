@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-19T14:15:06.147Z",
+ "generatedAt": "2026-12-19T14:41:16.806Z",
  "forecastGeneratedAt": "2026-12-19T14:07:11.871Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-19T13:33:18.655Z",
+ "blendGeneratedAt": "2026-12-19T14:41:13.005Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-19T14:15:06.147Z",
+ "writtenAt": "2026-12-19T14:41:16.806Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-19",
@@ -13,80 +13,82 @@
   "days": 6,
   "toLabel": "Thursday Dec 24"
  },
- "overview": "A wet, active stretch runs through the weekend, with the heaviest snow in the Cascades and the northern Rockies. Systems keep arriving, with a weaker atmospheric river around Christmas Eve and mild, wet weather mid-week in the Northeast.",
+ "overview": "A wet atmospheric river hits the Pacific Northwest through Monday, then drier air arrives Thursday before another weaker river around Christmas Day. In the Sierra and Rockies, a strong cold front brings wind and snow Sunday into Monday, followed by an arctic blast from Tuesday into Thursday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong atmospheric river brings moderate to heavy mountain snow through Monday. Winds turn northerly Sunday, and the Oregon Cascades keep showers through Tuesday. Mt. Bachelor leads with 67\" and a Winter Storm Warning from Sunday to Tuesday. The NWS is calling for more at Crystal Mountain, 61 to 100 inches Saturday through Thursday night. Drier weather arrives Thursday into Friday, then another weaker atmospheric river around Christmas Day.",
-   "basis": "12a4uv0"
+   "text": "A moist atmospheric river is driving heavy mountain snow through Monday, with lower-elevation snow possible in the Blue Mountain foothills and the Yakima and Kittitas valleys. Mt. Bachelor leads with 73\" total, and a Winter Storm Warning runs from Sunday to Tuesday. Forecasters expect things to dry out Thursday into Friday before another weaker river brings rain and snow around Christmas Day.",
+   "basis": "1qi5g9"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Coast Mountains storms are weaker and more showery. Cypress Mountain sees a rain and snow mix into Thursday, with its 31\" peak on Thursday. Whistler gets periods of snow Wednesday night and a 21\" day Thursday. Temperatures stay near freezing, so expect a mix of snow and rain.",
-   "basis": "6i1lul"
+   "text": "Coast Mountains resorts mostly see flurries and showers through the weekend. Cypress Mountain has 43\" total, but its big day is Thursday, when rain periods are forecast and snow is limited to higher terrain. Whistler gets 29\" total with mixed flurries and snow later in the week.",
+   "basis": "7n6u3j"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A system brings rain, mountain snow and gusty winds to the Sierra through Monday. Kirkwood sees heavy snow Sunday, with a Winter Storm Warning from Sunday to Monday, and its 21\" peak Sunday. Winds gust to 72 mph at Kirkwood. Tuesday and Wednesday are dry before another round of snow for the holiday weekend.",
-   "basis": "131mi63"
+   "text": "A storm arrives Sunday with strong south winds, gusts near 65 mph in the mountains, and a Winter Storm Warning from Sunday to Monday above 3,500 feet. Kirkwood leads with 30\" total and a 20\" Sunday. The forecaster says more snow is possible, 31 to 46 inches from Sunday through Thursday night. A break comes Tuesday and Wednesday before active weather returns for the holiday weekend.",
+   "basis": "1nc542i"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls at most Kootenay resorts from Sunday through Monday, with cold temperatures. Whitewater tops the list at 30\" and its peak day is Monday at 10\". The region sees more periods of snow Thursday as temperatures drop into the 20s.",
-   "basis": "1k7k6qk"
+   "text": "Snow falls across the Kootenays from Sunday into Monday, with Whitewater leading at 31\" total. Fernie also gets its heaviest snow Sunday and Monday, with wind chills near minus 12 at times. Thursday brings more periods of snow across the region.",
+   "basis": "1k2lpi8"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong atmospheric river brings heavy snow to the mountains, and a trough pushes in Sunday night into Monday. Whitefish gets a Winter Storm Warning from Saturday to Monday, with its 12\" peak on Monday. Grand Targhee sees snow showers into Tuesday. The NWS is calling for more there, 14 to 30 inches Saturday through Thursday night. Cold air follows the front for most of the week.",
-   "basis": "cbpn3v"
+   "text": "A strong atmospheric river brings heavy snow to mountain passes, with a band of valley snow likely Sunday night into Monday in western Montana. Whitefish has 26\" total, peaking at 11\" Monday, under a Winter Storm Warning from Saturday to Monday. Monday afternoon through midweek will bring some of the coldest air of the winter so far. Winds in northwest Wyoming gust 60 mph or more at high elevations.",
+   "basis": "1xd0w6w"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A strong cold front sweeps through Monday with moderate to heavy snow along the Wasatch. Alta and Snowbird each see a 16 to 17\" stretch, peaking Tuesday. The NWS is calling for more at Alta, 15 to 26 inches from Sunday night through Wednesday. Behind the front, Utah sees its coldest air of the season, with wind chills near -30 F in the mountains.",
-   "basis": "wlgaky"
+   "text": "A strong cold front crosses Utah Sunday night into Monday, bringing a band of moderate to heavy snow, most likely during the Monday morning commute. Alta and Snowbird both show 18\" total. Behind the front, the coldest air of the season arrives, with wind chills near minus 30 in the mountains, before temperatures warm rapidly by Thursday afternoon.",
+   "basis": "1r7tsuo"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A strong cold front brings damaging winds on Sunday with a High Wind Warning. Snow follows for the Sierra into Monday, with Mammoth's peak at 8\" Sunday. Gusts reach 75 mph Sunday night. Very cold weather lingers through mid-week, with sub-zero wind chills.",
-   "basis": "1lyvax9"
+   "text": "Strong southwest winds and a cold front bring damaging gusts Sunday, with snow spreading into the Sierra through Monday. Mammoth has 13\" total, peaking at 7\" Sunday, and a Winter Storm Warning runs from Sunday to Monday. Very cold temperatures and sub-zero wind chills in the Sierra follow through midweek.",
+   "basis": "1m8ug4i"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Dry, mild weather holds through the weekend. A deep trough brings the best widespread snow in weeks Monday afternoon through Tuesday morning. Telluride is the top resort at 12\" and expects a 7\" peak Tuesday. The NWS is calling for more at Telluride, 10 to 19 inches Monday through Tuesday night. Wednesday and Thursday mornings are likely to be the coldest of the season.",
-   "basis": "1snx0io"
+   "text": "Dry, mild weather holds through the weekend, then a deep trough and strong cold front bring the best widespread snow in weeks from Monday afternoon through Tuesday morning. Telluride leads with 13\" total. Blowing snow and hazardous travel are possible over mountain passes. Wednesday and Thursday mornings could be the coldest of the season so far.",
+   "basis": "1hiq20v"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Mild weather holds through the weekend. Strong winds arrive Monday with high wind watches. An arctic front crosses early Tuesday, and snow runs Tuesday into Wednesday morning. Wolf Creek leads at 12\" and peaks at 9\" Tuesday. The NWS is calling for more at Wolf Creek, 11 to 20 inches Monday through Tuesday. Temperatures stay below freezing through Thursday morning.",
-   "basis": "1xxumue"
+   "text": "Mild, dry weather holds through the weekend, then strong winds return Monday, with High Wind Watches and fire weather concerns along the I-25 corridor. An arctic front arrives early Tuesday, and snow is most likely Tuesday into Wednesday morning, with the heaviest totals south of US-50. Wolf Creek leads with 13\" total and may see 11 to 20 inches Monday through Tuesday, according to the NWS. Wind chills drop into the single digits.",
+   "basis": "gn8zpb"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "SilverStar is forecast for about 10\". Big White and Sun Peaks follow. Environment Canada has rain mixed in at SilverStar Saturday."
+   "text": "SilverStar is forecast for about 11\". Big White and Sun Peaks follow. Environment Canada has rain mixed in at SilverStar Saturday."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 10\", 5\" of it Monday. Norquay and Lake Louise follow."
+   "text": "Snow arrives Sunday night and continues into Monday, with the biggest day Monday. Sunshine Village leads with 11\" total, peaking at 6\" Monday. Winds are west and gusty near noon Saturday, with wind chill near minus 12 early in the day.",
+   "basis": "1psbph"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 10\", 6\" of it Monday. Stowe and Smugglers' Notch follow."
+   "text": "A weak clipper brings light snow to the northern Adirondacks and Greens Sunday night into early Monday, with some snow-covered roads possible for the Monday commute. Jay Peak leads with 10\" total, peaking at 6\" Monday. Mild air arrives Wednesday, with rain likely Thursday and temperatures climbing into the 50s, so the snowpack will shrink.",
+   "basis": "e9x04f"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says a deeper pattern may return around Friday Dec 25 for the West, though its outlook carries low confidence.",
+  "text": "The Weather Prediction Center says a storm could bring snow to western mountains around Friday Dec 25 and Saturday Dec 26, with confidence in the timing still limited.",
   "sources": [
    {
     "name": "NWS PDT Area Forecast Discussion",
@@ -158,7 +160,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-19T13:33:18.655Z"
+   "issuedAt": "2026-12-19T14:41:13.005Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -214,7 +216,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T14:15:06.147Z"
+   "issuedAt": "2026-12-19T14:41:16.806Z"
   }
  ],
  "api": {
