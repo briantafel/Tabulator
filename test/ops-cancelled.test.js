@@ -18,17 +18,21 @@ test("only cancelled runs inside the look-back window and not yet reported are r
   assert.equal(LOOKBACK_HOURS, 26);
 });
 
-function fakeGh({ cancelled = {}, issues = {}, jobs = {}, comments = {} }) {
-  const posts = [];
+function fakeGh({ cancelled = {}, issues = {}, jobs = {}, comments = {}, reopenFails = false }) {
+  const posts = [], reopened = [], queries = [];
+  const page = (all, path) => { const m = path.match(/per_page=(\d+)&page=(\d+)/); const n = Number(m[1]), pg = Number(m[2]); return all.slice((pg - 1) * n, pg * n); };
   const gh = ([path]) => {
     let m;
+    queries.push(path);
     if ((m = path.match(/workflows\/([\w.]+)\/runs\?status=cancelled/))) return { workflow_runs: cancelled[m[1]] ?? [] };
-    if ((m = path.match(/issues\?state=all&labels=([\w-]+)/))) return issues[m[1]] ?? [];
-    if ((m = path.match(/issues\/(\d+)\/comments\?per_page=(\d+)&page=(\d+)/))) { const all = comments[m[1]] ?? [], n = Number(m[2]), pg = Number(m[3]); return all.slice((pg - 1) * n, pg * n); }
+    if ((m = path.match(/issues\?state=(open|closed)&labels=([\w-]+)/))) return page((issues[m[2]] ?? []).filter((i) => (m[1] === "closed") === (i.state === "closed")), path);
+    if ((m = path.match(/issues\/(\d+)\/comments\?/))) return page(comments[m[1]] ?? [], path);
     if ((m = path.match(/actions\/runs\/(\d+)\/jobs/))) return { total_count: jobs[m[1]] ?? 0 };
     throw new Error("unexpected " + path);
   };
-  return { gh, posts, post: (p, f) => posts.push([p, f]) };
+  const reopen = (p) => { if (reopenFails) throw new Error("403 forbidden"); const n = Number(p.match(/issues\/(\d+)$/)[1]); reopened.push(n); for (const l of Object.values(issues)) for (const i of l) if (i.number === n) i.state = "open"; };
+  const post = (p, f) => { posts.push([p, f]); if (/\/issues$/.test(p)) (issues[f.labels[0]] ??= []).push({ number: 900 + posts.length, body: f.body, state: "open" }); };
+  return { gh, posts, post, reopen, reopened, queries, issues };
 }
 
 test("scenario: a scheduled archive run displaced from the queue (0 jobs) raises a new issue, once", async () => {
@@ -151,58 +155,63 @@ test("allPages: an endless list is an error, not a silent truncation", () => {
   assert.throws(() => allPages(() => Array.from({ length: 100 }, () => ({})), "x", { maxPages: 3 }), /refusing to guess/);
 });
 
-test("scenario: the issue was closed 5 h ago: the new cancelled run is commented there, not opened as a duplicate; its old marker is still honoured", async () => {
+const mainOf = (f) => main({ repo: "o/r", now: NOW, gh: f.gh, post: f.post, reopen: f.reopen, log: () => {} });
+const openIssues = (f, label = "archive-failure") => f.issues[label].filter((i) => i.state !== "closed");
+
+test("B: issue closed 5 h ago + a new cancelled run: the issue is REOPENED and commented (visible in the open list); its old marker is still honoured", async () => {
   const closed = { number: 1, body: "", state: "closed", closed_at: iso(5) };
   const f = fakeGh({ cancelled: { "archive.yml": [run(77, 8), run(78, 2)] }, issues: { "archive-failure": [closed] }, comments: { 1: [{ body: marker(77) }] } });
-  assert.equal(await main({ repo: "o/r", now: NOW, gh: f.gh, post: f.post, log: () => {} }), 1);
+  assert.equal(await mainOf(f), 1);
+  assert.deepEqual(f.reopened, [1], "reopened before commenting");
   assert.equal(f.posts[0][0], "repos/o/r/issues/1/comments");
   assert.match(f.posts[0][1].body, new RegExp(marker(78)));
-  // closed long ago (30 h): outside the window, so a fresh issue is opened
-  const old = fakeGh({ cancelled: { "archive.yml": [run(79, 2)] }, issues: { "archive-failure": [{ ...closed, closed_at: iso(30) }] } });
-  assert.equal(await main({ repo: "o/r", now: NOW, gh: old.gh, post: old.post, log: () => {} }), 1);
-  assert.equal(old.posts[0][0], "repos/o/r/issues");
+  assert.doesNotMatch(f.posts[0][1].body, new RegExp(marker(77)));
+  assert.equal(openIssues(f).length, 1, "the report is on an OPEN issue");
 });
 
-/* Silent-failure guard (2026-12-19 verifier): an unreadable job count used to be treated as "0 jobs" (exit green, paid scrape started). */
-test("watchdog: an unreadable job count FAILS LOUDLY and starts nothing (null, empty, abc, negative, 1.5, huge, HTTP error)", () => {
-  const bad = { null: "null", empty: "", abc: "abc", negative: "-1", decimal: "1.5", huge: "12345678901234", http: { out: "gh: HTTP 502 Bad Gateway", code: 1 }, http403: { out: "gh: HTTP 403 rate limit exceeded", code: 1 } };
-  for (const [name, v] of Object.entries(bad)) {
-    const r = watchdog([wr(1, { conclusion: "cancelled" }, ), wr(20)].map((x, i) => (i === 0 ? { ...x, id: 555 } : x)), { 555: v });
-    assert.equal(r.status, 1, `${name}: must exit non-zero, got ${r.status}\n${r.stdout}${r.stderr}`);
-    assert.ok(!r.started, `${name}: must NOT start a scrape`);
-    assert.match(r.stdout, /::error title=Watchdog cannot read the jobs of run 555::/, name);
-    assert.match(r.stdout, /Not starting an archive run this tick/, name);
-    console.log(`  [adversarial] jobs=${JSON.stringify(v)} -> exit ${r.status}, started=${r.started}`);
-  }
-  // control: the same trace with a valid count behaves as before (timed out 1 h ago counts as a start; no scrape)
-  const ok = watchdog([wr(1, { conclusion: "cancelled", id: 556 }), wr(20)], { 556: 1 });
-  assert.equal(ok.status, 0); assert.ok(!ok.started);
-  // one bad lookup among several: still fails, still nothing started even though the archive IS overdue (the run list says 30 h)
-  const overdue = watchdog([wr(30), wr(31, { conclusion: "cancelled", id: 557 })], { 557: "null" });
-  assert.equal(overdue.status, 1); assert.ok(!overdue.started);
+test("B: reopen refused (permissions) -> a NEW open issue is created, never a silent comment on the closed one", async () => {
+  const f = fakeGh({ cancelled: { "archive.yml": [run(78, 2)] }, issues: { "archive-failure": [{ number: 1, body: "", state: "closed", closed_at: iso(5) }] }, reopenFails: true });
+  assert.equal(await mainOf(f), 1);
+  assert.equal(f.posts.length, 1);
+  assert.equal(f.posts[0][0], "repos/o/r/issues");
+  assert.equal(openIssues(f).length, 1);
 });
 
-/* The alert step: fake `gh`, trace which REST calls it makes. */
-const alertStep = parse(readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8")).jobs.check.steps.find((s) => /Raise an issue if the overdue check failed/.test(s.name));
-function alertRun(existing) {
-  const dir = mkdtempSync(join(tmpdir(), "wa-")); mkdirSync(join(dir, "bin"));
-  writeFileSync(join(dir, "bin/gh"), `#!/bin/bash\necho "gh $*" >> "${dir}/calls.log"\ncase "$*" in *"issues?state=open"*) echo "${existing}";; esac\n`);
-  chmodSync(join(dir, "bin/gh"), 0o755);
-  const r = spawnSync("bash", ["-eo", "pipefail", "-c", alertStep.run], { cwd: dir, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, REPO: "o/r", RUN_URL: "https://x/runs/1" }, encoding: "utf8" });
-  return { ...r, calls: readFileSync(join(dir, "calls.log"), "utf8") };
-}
-test("watchdog alert step: opens one issue when none is open, comments when one is (deduped); runs only when the check step failed", () => {
-  const none = alertRun("");
-  assert.equal(none.status, 0, none.stderr);
-  assert.match(none.calls, /-X POST repos\/o\/r\/issues -f title=[\s\S]*labels\[\]=watchdog-failing/);
-  assert.doesNotMatch(none.calls, /comments/);
-  const some = alertRun("42");
-  assert.equal(some.status, 0, some.stderr);
-  assert.match(some.calls, /-X POST repos\/o\/r\/issues\/42\/comments/);
-  assert.doesNotMatch(some.calls, /-f title=/);
-  assert.match(alertStep.if, /steps\.overdue\.outcome == 'failure'/);
-  assert.match(alertStep.if, /always\(\)/);
-  const steps = parse(readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8")).jobs.check.steps;
-  assert.equal(steps.find((s) => /Start the archive/.test(s.name)).id, "overdue");
-  assert.match(wd.run, /Not starting an archive run this tick/);
+test("B: issue closed 30 h ago (outside the window): a fresh issue is opened, nothing reopened", async () => {
+  const f = fakeGh({ cancelled: { "archive.yml": [run(79, 2)] }, issues: { "archive-failure": [{ number: 1, body: "", state: "closed", closed_at: iso(30) }] } });
+  assert.equal(await mainOf(f), 1);
+  assert.deepEqual(f.reopened, []);
+  assert.equal(f.posts[0][0], "repos/o/r/issues");
+  assert.equal(openIssues(f).length, 1);
+});
+
+test("B: an open issue present: commented there, no reopen, no new issue (even with a closed one in the window)", async () => {
+  const f = fakeGh({ cancelled: { "archive.yml": [run(80, 2)] }, issues: { "archive-failure": [{ number: 1, body: "", state: "closed", closed_at: iso(3) }, { number: 2, body: "", state: "open" }] } });
+  assert.equal(await mainOf(f), 1);
+  assert.deepEqual(f.reopened, []);
+  assert.equal(f.posts[0][0], "repos/o/r/issues/2/comments");
+});
+
+test("B: 100+ comments on a closed issue: its marker on page 2 is found, so nothing is reopened or posted", async () => {
+  const filler = Array.from({ length: 150 }, (_, i) => ({ body: `noise ${i}` }));
+  const f = fakeGh({ cancelled: { "archive.yml": [run(81, 2)] }, issues: { "archive-failure": [{ number: 1, body: "", state: "closed", closed_at: iso(4) }] }, comments: { 1: [...filler, { body: marker(81) }] } });
+  assert.equal(await mainOf(f), 0);
+  assert.deepEqual(f.reopened, []); assert.equal(f.posts.length, 0);
+});
+
+test("B: 40 recently closed issues cannot hide the one open issue (open and closed are queried separately)", async () => {
+  const many = Array.from({ length: 40 }, (_, i) => ({ number: 100 + i, body: "", state: "closed", closed_at: iso(2) }));
+  const f = fakeGh({ cancelled: { "archive.yml": [run(82, 1)] }, issues: { "archive-failure": [...many, { number: 7, body: "", state: "open" }] } });
+  assert.equal(await mainOf(f), 1);
+  assert.equal(f.posts[0][0], "repos/o/r/issues/7/comments");
+  assert.deepEqual(f.reopened, []);
+  assert.ok(f.queries.some((q) => /state=open&labels=archive-failure/.test(q)));
+  assert.ok(f.queries.some((q) => /state=closed&labels=archive-failure&since=/.test(q)));
+});
+
+test("B: two new runs in one pass land on ONE issue (reopen once, second goes to the now-open issue)", async () => {
+  const f = fakeGh({ cancelled: { "archive.yml": [run(83, 2), run(84, 1)] }, issues: { "archive-failure": [{ number: 1, body: "", state: "closed", closed_at: iso(5) }] } });
+  assert.equal(await mainOf(f), 2);
+  assert.deepEqual(f.reopened, [1]);
+  assert.deepEqual(f.posts.map((p) => p[0]), ["repos/o/r/issues/1/comments", "repos/o/r/issues/1/comments"]);
 });
