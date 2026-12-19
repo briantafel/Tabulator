@@ -600,7 +600,7 @@ def profile_bounds(variable: str):
     if re.fullmatch(r"[uv]_\d+hpa", variable):
         return (-150, 150)
     if re.fullmatch(r"w_\d+hpa", variable):
-        return (-30, 30)
+        return (-100, 100)  # Pa/s; D2 500 hPa reached -32.5 in convection on 2026-12-18
     if variable in ("freezing_level", "snow_limit"):
         return (-500, 7000)
     return None
