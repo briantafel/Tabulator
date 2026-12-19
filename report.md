@@ -1,0 +1,366 @@
+# OSM Big Sky audit
+
+elements: 700  counts: {'piste:nordic': 17, 'lift': 52, 'other-named': 6, 'piste:downhill': 602, 'piste:skitour': 23}
+downhill ways/relations: 602 (named 354, unnamed 144, area/relation 19)
+features with 'glade' in a tag or key: 21
+
+## Named downhill runs
+- 17 Green
+- 1st Gully
+- 2nd Gully
+- 3rd Gully
+- 4th Gully
+- 5th Gully
+- 6th Gully
+- A-Z Chutes
+- Ace
+- Africa
+- Alder Gulch
+- Alecat
+- Alpine Meadows
+- Ambush
+- Ambush Glades
+- Ambush Meadows
+- American Spirit
+- Apron
+- Aspen  Meadows
+- Aspen Meadows
+- Backtrack
+- Bacon Rind
+- Bad Dog
+- Bad Dog Gully
+- Badlands
+- Bavarian Forest
+- Bear Back
+- Bear's Lair
+- Beargrass
+- Beginner's Luck
+- Big Couloir
+- Big Horn
+- Big Horn Cut-Off
+- Big Rock Tongue
+- Big Sky Entrance
+- Big Tree Cutoff
+- Bitteroot
+- Black & Blue
+- Blackfoot
+- Blackrock Gully
+- Blue Moon
+- Blue Room
+- Bluebird
+- Bobcat
+- Bolivia
+- Bone Crusher Hiking Area
+- Bootlegger
+- Boston Tree Party (Glade)
+- Bozeman Trail
+- Broken Arrow
+- Broken Heart
+- Broken promise
+- Buckaroo
+- Buffalo Jump
+- CJ Rd
+- Cabin Access
+- Cabin Fever
+- Calamity Jane
+- Cardio Trio
+- Castro's
+- Chet's Knob
+- Chickadee
+- Chicken Head Bowl
+- Chuck's Run
+- Chuckles
+- Cinnabar
+- Clark's
+- Class 4
+- Clubhouse Loop
+- Cold Spring
+- Colter's Hell
+- Comet
+- Community Matters
+- Congo
+- Congo Line
+- Coulee
+- Country Club
+- Cow Flats
+- Crazy Horse
+- Crazy Raven
+- Cron's
+- Cupajo
+- DTM
+- Dakota Gully
+- Dakota Road
+- Daku's Dip
+- Dead Top
+- Deep South
+- Deepwater Bowl
+- Diamond Hitch
+- Dictator Chutes
+- Dirtbag Wall
+- Dodgeball
+- Dogwood/Lost Frontier
+- Dollinger's Descent
+- Double Jack
+- Dream Catcher
+- Drop Off
+- Drover
+- Duck Walk
+- Dude Park
+- El Dorado
+- Elk Park Meadows
+- Elk Park Ridge
+- Elkhorn
+- Erika's
+- Everett's Anger
+- Exit Chute
+- Family Tree
+- Fast Lane
+- Feather
+- Firehole
+- Flyrock Gully
+- Forbidden Forest
+- Freemont's Forest
+- Gambler
+- Gator Way
+- Giddy Up
+- Glacier Way
+- Gladiator
+- Goldfinch
+- Goshawk
+- Great Falls
+- Great Falls Gully
+- Great White
+- Grizzly
+- Grizzly Meadows
+- Gun Mount
+- Hangman's
+- Harbor's Natural Halfpipe
+- Harry's Water Road
+- Headwaters Bowl
+- Headwaters Hiking Area
+- Heaven's Gate
+- Hellroaring
+- Hells Half Acre
+- Hideaway
+- High Tide
+- Highlands Access
+- Highline
+- Highway
+- Highway 102
+- Hippy Highway
+- Hollywood
+- Homeward Bound
+- Hook 'em Home
+- Horseshoe
+- Horseshoe Bowl
+- Horseshoe Cutoff
+- Howard's End
+- Huntley Hollow
+- Ice House
+- In the Rough
+- Iron Horse
+- Iron Maiden
+- Jack Creek
+- Jackrabbit
+- Jaws
+- Jay Walk
+- Jockstrap
+- K1 Return
+- Kaela's Brothers
+- King
+- Kircher's Cliffs
+- LRT Traverse
+- Larkspur
+- Laughing Lisa
+- Lazy Jack
+- Legend
+- Lenin
+- Liberty Bowl
+- Liftline Cut
+- Little Calf
+- Little Dogie
+- Little Ewe
+- Little Thunder
+- Little Tree
+- Little Wing
+- Lizette
+- Lobo
+- Lobo Meadows
+- Lois Lane
+- Lone Creek
+- Lone Creek Gully
+- Lone Moose
+- Lone Moose Access
+- Lone Tree
+- Lone Wolf
+- Lookout Ridge
+- Low Bench
+- Low Bid
+- Low Dog
+- Lower Bearcat Gully
+- Lower Pine Marten
+- Lower Pinnacles
+- Lower South Glades
+- Lower Trapline
+- Lupine
+- Mad Wolf
+- Madagascar
+- Madison Avenue
+- Magic Meadows
+- Manian Speedway
+- Marlboro Country
+- Marmot Meadows
+- Marshall
+- Marx
+- Meadowlark
+- Meriwether
+- Meriwether Cuttoff
+- Middle River
+- Midnight
+- Mine Shaft
+- Mockingbird
+- Moonlight
+- Moonshine
+- Moose Drop
+- Morningstar
+- Mr. K
+- Mule Skinner
+- Natawista
+- Nebraska
+- Never Sweat
+- North Summit Snowfield
+- Obsidian
+- Old Cow Flats
+- Old Faithful
+- Old Rosebud Access
+- Old Tippy's
+- Otter Slide
+- Outer Limits
+- Outlook Way
+- PB&J Way
+- Pacifier
+- Pack Saddle Glades
+- Papa Bear
+- Parachute
+- Paradise
+- Park Avenue
+- Patrol Trees
+- Peru
+- Pine Marten
+- Pioneer Glades
+- Playground
+- Plenty Coup
+- Pomp
+- Ponderosa
+- Pony Express
+- Porcupine
+- Powder River
+- Ptarmigan
+- Ram's Glade
+- Return to Yellowstone Club
+- Rice Bowl
+- Riffle
+- Rips
+- Rising Bull Access
+- Robbie's Runout
+- Rock Creek
+- Rock Pocket
+- Rock Valley
+- Rockville Bowl
+- Rosebud Access
+- Rudy
+- Runaway
+- SA Road
+- Sacajawea
+- Safari
+- Screaming Left
+- Shady Chute
+- Shaftway
+- Short Stack
+- Silver Fox Gully
+- Silver Knife
+- Single Jack
+- Six Shooter SPMC
+- Ski time
+- Skittles Road
+- Smithy
+- Snake Pit
+- Snakebite
+- Soul Hole
+- South Glades
+- South Wall
+- Spotted Elk
+- Springville
+- St. Alphonse Trees
+- Stacey's Way
+- Stage Fright
+- Steep & Deep
+- Sticks & Stones
+- Stillwater Bowl
+- Stillwater Traverse
+- Stump Farm
+- Stumpy's
+- Stutzman's Rock
+- Sugar N Spice
+- Sunlight
+- Sunset Boulevard
+- Swift Bear
+- Swifty Park
+- Take a Bough
+- Taylor's Trees
+- The Bowl
+- The Gullies Traverse
+- The Nile
+- The Snake
+- The Wave
+- Three Forks
+- Three Moons
+- Timberwolf
+- Tippy's Tumble
+- To Southern Comfort
+- Todd's Hole
+- Tohelluride
+- Trapline
+- Trembler
+- Turkey Traverse
+- Twin Tunnels
+- Ulery's Trace
+- Under the Rainbow
+- Upper A-Z Chutes
+- Upper Africa
+- Upper Bearcat Gully
+- Upper Morningstar
+- Upper Pinnacles
+- Upper Sunlight
+- Vuarnet Cliffs
+- Wagon Train
+- Wapiti
+- War Dance
+- Whiskey
+- White Fang
+- White Magic
+- White Otter
+- White Otter Access
+- White Pine
+- White Wing
+- White Witch
+- Whitebark
+- Whitetail
+- Wild Bill
+- Wolf
+- Wolf Den
+- Wolverine
+- Woodlands Return
+- Woodward
+- Yaak
+- Yellow Brick Road
+- Yellow Hammer
+- Yellow Mule
+- Yeti Traverse
+- Yogi's
+- dolanator
+
+## Other named features (woods/forest/park/trees/etc.)
+- Elk Meadow Trail [other-named]
+- Lone Moose Meadows [other-named]
+- Mountain to Meadow [other-named]
