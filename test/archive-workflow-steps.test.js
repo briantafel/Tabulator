@@ -10,7 +10,8 @@ import { parse } from "yaml";
  * re-scrape starts. These tests run those very scripts (taken out of the YAML) in bash with a fake `aws`/`gh`/`jq`
  * environment, so a change to the workflow that breaks the behaviour is caught here, not in a red run. */
 
-const wf = parse(readFileSync(new URL("../.github/workflows/archive.yml", import.meta.url), "utf8"));
+const load = (file) => parse(readFileSync(new URL(`../.github/workflows/${file}`, import.meta.url), "utf8"));
+const wf = load("archive.yml");
 const steps = wf.jobs.archive.steps;
 const step = (re) => steps.find((s) => re.test(s.name ?? ""));
 
@@ -91,4 +92,53 @@ test("Snow-Forecast ok: no retry; Snow-Forecast failed with ok=false and status 
 
 test("the workflow's retry condition stops after 2 retries", () => {
   assert.match(retry().if, /fromJSON\(inputs\.retry_attempt \|\| '0'\) < 2/);
+});
+
+/* ---- item 3: a retry must never displace a waiting scheduled run; cancelled runs must raise an alert ---- */
+const pendingRuns = (status) => JSON.stringify({ workflow_runs: [{ id: 111, status }, { id: 1, status: "in_progress" }] });
+const dispatched = (r) => /gh workflow run (archive|forecast)\.yml/.test(r.calls);
+
+test("archive retry is NOT started while a scheduled run waits for the slot (it would cancel it); loud, not quiet", () => {
+  for (const status of ["pending", "queued", "waiting"]) {
+    const r = runStep(retry(), sandbox({ manifest: refused, ghRuns: pendingRuns(status) }), { CUR: "0", SELF: "1" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!dispatched(r), `${status}: ${r.calls}`);
+    assert.match(r.stdout, /::error::Snow-Forecast retry NOT started/);
+  }
+});
+
+test("archive retry still starts when nothing else is waiting (the running run itself is ignored)", () => {
+  const r = runStep(retry(), sandbox({ manifest: refused, ghRuns: JSON.stringify({ workflow_runs: [{ id: 1, status: "in_progress" }, { id: 90, status: "completed" }] }) }), { CUR: "0", SELF: "1" });
+  assert.ok(dispatched(r), r.stdout + r.calls);
+});
+
+test("forecast retry has the same guard", () => {
+  const f = load("forecast.yml").jobs.fetch.steps.find((x) => /Start a later retry/.test(x.name));
+  const waits = runStep(f, sandbox({ ghRuns: pendingRuns("pending") }), { CUR: "1", SELF: "1" });
+  assert.ok(!dispatched(waits)); assert.match(waits.stdout, /::error::Snow-Forecast scrape retry NOT started/);
+  const free = runStep(f, sandbox({ ghRuns: JSON.stringify({ workflow_runs: [{ id: 1, status: "in_progress" }] }) }), { CUR: "1", SELF: "1" });
+  assert.ok(dispatched(free)); assert.match(free.calls, /attempt=2/);
+});
+
+test("job timeouts end grey 'cancelled': the issue steps and the gate alert job treat that as a problem", () => {
+  for (const [file, job] of [["archive.yml", "archive"], ["forecast.yml", "fetch"]]) {
+    const w = load(file);
+    const alert = w.jobs[job].steps.find((x) => /Open an issue on failure/.test(x.name));
+    assert.match(alert.if, /failure\(\) \|\| cancelled\(\)/, `${file} issue step`);
+    const g = w.jobs["alert-gate"];
+    assert.ok(g, `${file} has the gate alert job`);
+    assert.match(g.if, /needs\.gate\.result == 'cancelled'/); assert.match(g.if, /needs\.gate\.result == 'failure'/);
+    assert.equal(g.permissions.issues, "write");
+  }
+  assert.match(load("season.yml").jobs.season.steps.find((x) => /Open an issue/.test(x.name)).if, /cancelled\(\)/);
+});
+
+test("retries are named so the watchdog can tell them from a full pass", () => {
+  assert.match(wf["run-name"], /Snow-Forecast retry/);
+  assert.match(load("forecast.yml")["run-name"], /retry attempt/);
+});
+
+test("a Snow-Forecast-only retry does not make the next scheduled full pass step aside", () => {
+  const gate = wf.jobs.gate.steps.find((x) => x.id === "check").run;
+  assert.match(gate, /test\("retry"\) \| not/);
 });

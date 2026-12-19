@@ -1,5 +1,9 @@
 name: Archive forecasts
 
+# The run list shows retries as their own title, so the watchdog (watchdog.yml) can tell an Snow-Forecast-only retry
+# from a full scheduled run and not count the retry as "the archive is on time".
+run-name: ${{ inputs.retry_attempt && inputs.retry_attempt != '0' && format('Archive forecasts (Snow-Forecast retry {0})', inputs.retry_attempt) || 'Archive forecasts' }}
+
 # Started 2026-10-29. Twice a day, 30 minutes after the app's own scrape, it
 # collects every forecast and observation the archive tracks — Snow-Forecast
 # at all three tiers, the Open-Meteo ensembles, SNOTEL, NWS gridpoints and
@@ -74,6 +78,7 @@ jobs:
           recent=$(gh api "repos/$REPO/actions/workflows/archive.yml/runs?per_page=10" \
             | jq --arg self "$SELF" --argjson cut "$(( $(date -u +%s) - 6*3600 ))" \
               '[.workflow_runs[] | select((.id|tostring) != $self) | select(.conclusion != "cancelled" and .conclusion != "skipped")
+                | select((.display_title // "") | test("retry") | not)
                 | select((.run_started_at|fromdateiso8601) > $cut)] | length')
           if [ "$recent" -gt 0 ]; then
             echo "Another archive run started in the last 6 h: this scheduled run steps aside." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -275,8 +280,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CUR: ${{ inputs.retry_attempt || '0' }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.run_id }}
         run: |
+          set -o pipefail
           NEXT=$(( CUR + 1 ))
+          # The concurrency group (archive, shared with backfill.yml) keeps ONE pending run. A new run that arrives while
+          # another waits cancels the waiting one: grey, no issue. A retry must never displace a scheduled full run (the
+          # twice-daily archive cannot be refilled), so it is not started while anything else is waiting for the slot;
+          # the run says so loudly and stays red. The waiting run is itself a full pass that scrapes Snow-Forecast again.
+          waiting=0
+          for wf in archive.yml backfill.yml; do
+            n=$(gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=30" \
+              | jq --arg self "$SELF" '[.workflow_runs[] | select((.id|tostring) != $self) | select(.status=="queued" or .status=="pending" or .status=="waiting")] | length') \
+              || { echo "::error::could not list waiting runs for $wf: Snow-Forecast retry NOT started (it could displace a waiting run)."; exit 0; }
+            waiting=$(( waiting + n ))
+          done
+          if [ "$waiting" -gt 0 ]; then
+            echo "::error::Snow-Forecast retry NOT started: $waiting other archive/backfill run(s) are waiting for the slot and a retry would cancel them. That waiting run scrapes Snow-Forecast itself; this run stays red."
+            exit 0
+          fi
           st=$(jq -r '.sources["snow-forecast"].attempt.status // "none"' out/manifest.json 2>/dev/null || echo none)
           # (not `// "none"`: jq's // treats false as missing, which would hide exactly the case we want)
           sfok=$(jq -r '.sources["snow-forecast"].ok | tostring' out/manifest.json 2>/dev/null || echo none)
@@ -298,8 +321,10 @@ jobs:
           echo "::error::One or more archive sources failed — see the Collect step. What succeeded was still uploaded."
           exit 1
 
+      # cancelled() as well: when the 60-minute job limit ends the job it goes grey "cancelled", not red, and
+      # failure() alone would raise no issue. (A hand cancel also lands here: the issue says so.)
       - name: Open an issue on failure
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/github-script@v7
         with:
           script: |
@@ -314,6 +339,7 @@ jobs:
               "Run: " + runUrl,
               "",
               "A gap in the archive cannot be refilled later, so this is worth a look.",
+              "If the run shows as cancelled, the job hit its time limit (or someone cancelled it by hand).",
               "The Collect step lists which source failed; the manifest in the bucket",
               "under runs/ has the details. A failed upload means the secrets or the",
               "bucket, not the sources.",
@@ -340,3 +366,29 @@ jobs:
                 labels: ["archive-failure"],
               });
             }
+
+  # The gate is a separate job: if its 35-minute limit ends it (grey "cancelled") or it fails, the archive job is
+  # skipped and nothing above would raise an issue. This job does, so a lost archive pass is never silent.
+  alert-gate:
+    needs: gate
+    if: always() && (needs.gate.result == 'failure' || needs.gate.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          GATE_RESULT: ${{ needs.gate.result }}
+        with:
+          script: |
+            const runUrl = [context.serverUrl, context.repo.owner, context.repo.repo, "actions/runs", context.runId].join("/");
+            const body = [
+              "Run: " + runUrl,
+              "",
+              "The archive run's gate job ended " + process.env.GATE_RESULT + " (a timeout is the likely cause when cancelled), so NO archive pass ran.",
+              "A gap in the archive cannot be refilled later; start a run by hand if the watchdog has not.",
+            ].join("\n");
+            const { data: existing } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "archive-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title: "Forecast archive run failed", body, labels: ["archive-failure"] });
