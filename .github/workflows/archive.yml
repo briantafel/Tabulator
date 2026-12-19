@@ -184,6 +184,32 @@ jobs:
           if ! ls imports/*.ndjson.gz >/dev/null 2>&1; then echo "no hindcast files waiting in imports/"; exit 0; fi
           node scripts/archive/import-hindcast.js imports/*.ndjson.gz out/hindcast-rows
 
+      # The run manifest (status refused/partial/failed, HTTP status counts, pages tried/total) is the record that every
+      # attempt happened, so it is uploaded on its own, BEFORE and independent of packaging: a Snow-Forecast retry that
+      # is fully refused has 0 rows, the Package step then stops with "no rows converted", and without this step
+      # runs/<id>.json would never reach R2. Same file, same key as the Package/Upload path writes later (identical
+      # content, so the second write is harmless). If this step cannot upload, the run goes red at the end.
+      - name: Upload the run manifest (even with 0 rows)
+        id: manifest
+        if: always() && steps.collect.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          test -f out/manifest.json || { echo "::error::collect.js wrote no manifest, so no attempt record can be uploaded"; exit 1; }
+          RUN_ID=$(jq -r .runId out/manifest.json)
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp out/manifest.json "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
+          echo "run manifest runs/$RUN_ID.json uploaded"
+
       - name: Package raw files and Parquet
         run: |
           test -f out/manifest.json || { echo "::error::collect.js wrote no manifest"; exit 1; }
@@ -252,15 +278,20 @@ jobs:
         run: |
           NEXT=$(( CUR + 1 ))
           st=$(jq -r '.sources["snow-forecast"].attempt.status // "none"' out/manifest.json 2>/dev/null || echo none)
-          echo "snow-forecast status in this pass: $st"
-          if [ "$st" = "ok" ] || [ "$st" = "none" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
+          # (not `// "none"`: jq's // treats false as missing, which would hide exactly the case we want)
+          sfok=$(jq -r '.sources["snow-forecast"].ok | tostring' out/manifest.json 2>/dev/null || echo none)
+          echo "snow-forecast status in this pass: $st (source ok=$sfok)"
+          # Retry only when Snow-Forecast itself failed. "partial" with ok=true (a few pages missed, enough kept) while
+          # ANOTHER source failed must not trigger a paid 357-page re-scrape.
+          if [ "$st" = "ok" ] || [ "$st" = "none" ] || [ "$sfok" != "false" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
           gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" \
             && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
             || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
 
       - name: Fail the run if any source or one-time job fell short
-        if: steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure'
+        if: always() && (steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure' || steps.manifest.outcome == 'failure')
         run: |
+          [ "${{ steps.manifest.outcome }}" = "failure" ] && echo "::error::The run manifest could not be uploaded to R2 — the attempt is NOT recorded in runs/. See the Upload the run manifest step."
           [ "${{ steps.hindcast.outcome }}" = "failure" ] && echo "::error::The hindcast import failed — see its step. The files stay in imports/ to retry."
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
