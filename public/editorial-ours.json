@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-19T08:36:57.181Z",
+ "generatedAt": "2026-12-19T09:33:34.720Z",
  "forecastGeneratedAt": "2026-12-19T06:07:51.905Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-19T08:36:53.748Z",
+ "blendGeneratedAt": "2026-12-19T09:33:31.959Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-19T08:36:57.181Z",
@@ -89,7 +89,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-19T05:15:00+00:00",
+    "issuedAt": "2026-12-19T08:48:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -109,7 +109,7 @@
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-19T05:18:00+00:00",
+    "issuedAt": "2026-12-19T09:29:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
@@ -127,7 +127,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-19T08:36:53.748Z"
+   "issuedAt": "2026-12-19T09:33:31.959Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -155,7 +155,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-19T05:15:00+00:00"
+   "issuedAt": "2026-12-19T08:48:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -171,11 +171,11 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-19T05:18:00+00:00"
+   "issuedAt": "2026-12-19T09:29:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T08:36:57.181Z"
+   "issuedAt": "2026-12-19T09:33:34.720Z"
   }
  ],
  "api": {
