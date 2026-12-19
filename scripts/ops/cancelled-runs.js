@@ -39,9 +39,9 @@ export function describe(run, jobCount, w) {
   ].join("\n");
 }
 
-const defaultGh = (args) => JSON.parse(execFileSync("gh", ["api", ...args], { encoding: "utf8", maxBuffer: 50e6 }) || "null");
+export const defaultGh = (args) => JSON.parse(execFileSync("gh", ["api", ...args], { encoding: "utf8", maxBuffer: 50e6 }) || "null");
 const defaultReopen = (path) => execFileSync("gh", ["api", "-X", "PATCH", path, "-f", "state=open"], { encoding: "utf8" });
-const defaultPost = (path, fields) => execFileSync("gh", ["api", "-X", "POST", path, ...Object.entries(fields).flatMap(([k, v]) => (Array.isArray(v) ? v.flatMap((x) => ["-f", `${k}[]=${x}`]) : ["-f", `${k}=${v}`]))], { encoding: "utf8" });
+export const defaultPost = (path, fields) => execFileSync("gh", ["api", "-X", "POST", path, ...Object.entries(fields).flatMap(([k, v]) => (Array.isArray(v) ? v.flatMap((x) => ["-f", `${k}[]=${x}`]) : ["-f", `${k}=${v}`]))], { encoding: "utf8" });
 
 /* Every page of a list endpoint (100 per page). */
 export function allPages(gh, path, { pageSize = 100, maxPages = 50 } = {}) {

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
 import { unreported, main, marker, LOOKBACK_HOURS, allPages } from "../scripts/ops/cancelled-runs.js";
+import { main as wdIssue, decide as wdDecide, LABEL as WD_LABEL, REMIND_MS, FAIL_MARK, OK_MARK } from "../scripts/ops/watchdog-issue.js";
 
 const NOW = Date.parse("2026-12-19T20:00:00Z");
 const iso = (hAgo) => new Date(NOW - hAgo * 3600_000).toISOString();
@@ -71,7 +72,7 @@ function watchdog(runs, jobs = {}) {
   chmodSync(join(dir, "bin/gh"), 0o755);
   const r = spawnSync("bash", ["-eo", "pipefail", "-c", wd.run], { cwd: dir, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, REPO: "o/r", MAX_AGE_HOURS: "13", GITHUB_STEP_SUMMARY: join(dir, "sum.md") }, encoding: "utf8" });
   let calls = ""; try { calls = readFileSync(join(dir, "calls.log"), "utf8"); } catch { /* none */ }
-  return { ...r, started: /gh workflow run archive\.yml/.test(calls) };
+  return { ...r, started: /gh workflow run archive\.yml/.test(calls), calls, jobCalls: (calls.match(/\/jobs/g) ?? []).length };
 }
 let nextId = 1000;
 const wr = (hAgo, over) => ({ id: nextId++, status: "completed", conclusion: "success", display_title: "Archive forecasts", run_started_at: new Date(Date.now() - hAgo * 3600_000).toISOString(), ...over });
@@ -214,4 +215,119 @@ test("B: two new runs in one pass land on ONE issue (reopen once, second goes to
   assert.equal(await mainOf(f), 2);
   assert.deepEqual(f.reopened, [1]);
   assert.deepEqual(f.posts.map((p) => p[0]), ["repos/o/r/issues/1/comments", "repos/o/r/issues/1/comments"]);
+});
+
+/* --- watchdog review fixes (2026-12-19): the jobs lookup only when it can change the answer; one issue per state change --- */
+const bad = (code = 1, out = "HTTP 502: Bad Gateway") => ({ out, code });
+
+test("watchdog (b): an unreadable jobs count for an OLD cancelled run (older than 13 h, cannot decide anything) does NOT fail the tick; no lookup is even made", () => {
+  const old = wr(20, { conclusion: "cancelled" });
+  const r = watchdog([wr(14), old, wr(30)], { [old.id]: bad() });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.equal(r.jobCalls, 0, "no jobs lookup for a run that cannot change the outcome");
+  assert.ok(r.started, "14 h since the last real start: overdue, started as before");
+});
+
+test("watchdog (b): an unreadable jobs count that MATTERS (cancelled 5 h ago, last real run 20 h ago) fails the tick and starts nothing", () => {
+  for (const jb of [bad(), { out: "", code: 0 }, { out: "null", code: 0 }, { out: "abc", code: 0 }, { out: "99999999999", code: 0 }]) {
+    const c = wr(5, { conclusion: "cancelled" });
+    const r = watchdog([c, wr(20)], { [c.id]: jb });
+    assert.equal(r.status, 1, `jobs answer ${JSON.stringify(jb)}: ${r.stdout}`);
+    assert.ok(!r.started);
+    assert.match(r.stdout, /::error title=Watchdog cannot read the jobs of run/);
+  }
+});
+
+test("watchdog (b): no lookup when already on time or when a run is active, even if a cancelled run's count would be unreadable", () => {
+  const c = wr(3, { conclusion: "cancelled" });
+  const onTime = watchdog([c, wr(5)], { [c.id]: bad() });
+  assert.equal(onTime.status, 0); assert.equal(onTime.jobCalls, 0); assert.ok(!onTime.started);
+  const c2 = wr(3, { conclusion: "cancelled" });
+  const active = watchdog([wr(1, { status: "in_progress", conclusion: null }), c2, wr(20)], { [c2.id]: bad() });
+  assert.equal(active.status, 0); assert.equal(active.jobCalls, 0); assert.ok(!active.started);
+});
+
+test("watchdog (b): newest cancelled run decides first; a displaced one (0 jobs) then an older timed-out one (jobs) -> on time; both displaced -> overdue", () => {
+  const a = wr(2, { conclusion: "cancelled" }), b = wr(8, { conclusion: "cancelled" });
+  assert.ok(!watchdog([a, b, wr(20)], { [a.id]: 0, [b.id]: 1 }).started);
+  const c = wr(2, { conclusion: "cancelled" }), d = wr(8, { conclusion: "cancelled" });
+  assert.ok(watchdog([c, d, wr(20)], { [c.id]: 0, [d.id]: 0 }).started);
+});
+
+test("watchdog (c): every step has its own timeout-minutes, summing under the job limit; the issue step runs with always() and sees the overdue outcome", () => {
+  const job = parse(readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8")).jobs.check;
+  for (const st of job.steps) assert.ok(st["timeout-minutes"] > 0, `step ${st.name ?? st.uses} has no limit`);
+  const sum = job.steps.reduce((a, st) => a + st["timeout-minutes"], 0);
+  assert.ok(sum < job["timeout-minutes"], `step limits ${sum} must be under the job limit ${job["timeout-minutes"]}`);
+  const issue = job.steps.find((st) => /watchdog-failing issue/.test(st.name));
+  assert.match(issue.if, /always\(\)/);
+  assert.equal(issue.env.OVERDUE_OUTCOME, "${{ steps.overdue.outcome }}");
+  assert.match(issue.run, /watchdog-issue\.js/);
+});
+
+/* A fake issue tracker for watchdog-issue.js: posts are timestamped with the simulated time. */
+function tracker() {
+  const t = { clock: 0, issues: [], comments: {}, posts: [], failList: false };
+  const stamp = () => new Date(t.clock).toISOString();
+  t.gh = ([path]) => {
+    if (t.failList) throw new Error("HTTP 502");
+    let m;
+    if (/issues\?state=open&labels=watchdog-failing/.test(path)) return t.issues.filter((i) => i.state === "open").slice(0, 1);
+    if ((m = path.match(/issues\/(\d+)\/comments\?per_page=(\d+)&page=(\d+)/))) return (t.comments[m[1]] ?? []).slice((m[3] - 1) * m[2], m[3] * m[2]);
+    throw new Error("unexpected " + path);
+  };
+  t.post = (path, f) => {
+    t.posts.push([path, f]);
+    let m;
+    if (/\/issues$/.test(path)) { const n = 500 + t.issues.length; t.issues.push({ number: n, state: "open", created_at: stamp() }); t.comments[n] = []; }
+    else if ((m = path.match(/issues\/(\d+)\/comments$/))) t.comments[m[1]].push({ body: f.body, created_at: stamp() });
+  };
+  t.tick = (outcome) => wdIssue({ repo: "o/r", outcome, runUrl: "https://x/run", now: t.clock, gh: t.gh, post: t.post, log: () => {} });
+  return t;
+}
+
+test("watchdog (a): a failure that persists for 24 hourly ticks posts at most 5 times (first + a reminder every 6 h), then ONE recovery comment, then silence", async () => {
+  const t = tracker(); const H = 3600_000; const acts = [];
+  for (let h = 0; h < 24; h++) { t.clock = h * H; acts.push(await t.tick("failure")); }
+  const failing = t.posts.length;
+  console.log(`  [watchdog issue] 24 failing ticks -> ${failing} posts at ticks ${acts.map((a, i) => (a === "none" ? null : i)).filter((x) => x != null)}`);
+  assert.ok(failing <= 5, `${failing} posts in 24 ticks`);
+  assert.equal(acts[0], "create");
+  assert.equal(t.posts[0][0], "repos/o/r/issues");
+  assert.deepEqual(t.posts[0][1].labels, [WD_LABEL]);
+  const at = acts.map((a, i) => (a === "none" ? null : i)).filter((x) => x != null);
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] >= 6, `reminders closer than 6 h: ${at}`);
+  // recovery: exactly one comment, then nothing while healthy
+  t.clock = 24 * H; assert.equal(await t.tick("success"), "recovered");
+  const afterRecovery = t.posts.length;
+  assert.match(t.posts.at(-1)[1].body, /Recovered/);
+  assert.ok(t.posts.at(-1)[1].body.includes(OK_MARK));
+  for (let h = 25; h < 30; h++) { t.clock = h * H; assert.equal(await t.tick("success"), "none"); }
+  assert.equal(t.posts.length, afterRecovery, "healthy ticks after recovery post nothing");
+  // a NEW failure after recovery is reported at once (not held back by the 6 h spacing)
+  t.clock = 30 * H; assert.equal(await t.tick("failure"), "comment");
+  t.clock = 31 * H; assert.equal(await t.tick("failure"), "none");
+  assert.equal(t.issues.length, 1, "one issue the whole time, never a duplicate");
+});
+
+test("watchdog (a): healthy ticks with no open issue post nothing; a skipped/cancelled overdue step does nothing", async () => {
+  const t = tracker();
+  for (let h = 0; h < 5; h++) { t.clock = h * 3600_000; assert.equal(await t.tick("success"), "none"); }
+  assert.equal(await t.tick("skipped"), "none"); assert.equal(await t.tick("cancelled"), "none");
+  assert.equal(t.posts.length, 0);
+});
+
+test("watchdog (a): an issue lookup failure is red on a failing tick (the alert could not be raised) but only a warning on a passing tick", async () => {
+  const t = tracker(); t.failList = true;
+  await assert.rejects(t.tick("failure"), /502/);
+  assert.equal(await t.tick("success"), "none");
+});
+
+test("watchdog (a): decide(): a legacy open issue with no markers counts as failing since its creation", () => {
+  const now = Date.parse("2026-12-19T20:00:00Z");
+  const issue = { number: 1, created_at: new Date(now - 7 * 3600_000).toISOString() };
+  assert.equal(wdDecide({ failed: true, issue, comments: [], now }), "comment");
+  assert.equal(wdDecide({ failed: true, issue: { ...issue, created_at: new Date(now - 5 * 3600_000).toISOString() }, comments: [], now }), "none");
+  assert.equal(wdDecide({ failed: false, issue, comments: [], now }), "recovered");
+  assert.equal(wdDecide({ failed: true, issue, comments: [{ body: FAIL_MARK, created_at: new Date(now - REMIND_MS).toISOString() }], now }), "comment");
 });
