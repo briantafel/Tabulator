@@ -58,15 +58,18 @@ test("scenario: a job-timeout cancel (jobs started) comments on the open issue i
 
 /* The watchdog step itself, run in bash against a fake `gh`. */
 const wd = parse(readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8")).jobs.check.steps.find((s) => /Start the archive/.test(s.name));
-function watchdog(runs) {
+/* Fake `gh api`: the run list for .../archive.yml/runs, and for .../actions/runs/<id>/jobs the job count (what `--jq .total_count` prints). */
+function watchdog(runs, jobs = {}) {
   const dir = mkdtempSync(join(tmpdir(), "wd-")); mkdirSync(join(dir, "bin"));
-  writeFileSync(join(dir, "bin/gh"), `#!/bin/bash\necho "gh $*" >> "${dir}/calls.log"\nif [ "$1" = api ]; then cat <<'EOF2'\n${JSON.stringify({ workflow_runs: runs })}\nEOF2\nfi\n`);
+  const jobCase = Object.entries(jobs).map(([id, n]) => `*/actions/runs/${id}/jobs*) echo ${n};;`).join("\n");
+  writeFileSync(join(dir, "bin/gh"), `#!/bin/bash\necho "gh $*" >> "${dir}/calls.log"\nif [ "$1" = api ]; then case "$2" in\n${jobCase}\n*/actions/runs/*/jobs*) echo 0;;\n*) cat <<'EOF2'\n${JSON.stringify({ workflow_runs: runs })}\nEOF2\n;;\nesac; fi\n`);
   chmodSync(join(dir, "bin/gh"), 0o755);
   const r = spawnSync("bash", ["-eo", "pipefail", "-c", wd.run], { cwd: dir, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, REPO: "o/r", MAX_AGE_HOURS: "13", GITHUB_STEP_SUMMARY: join(dir, "sum.md") }, encoding: "utf8" });
   let calls = ""; try { calls = readFileSync(join(dir, "calls.log"), "utf8"); } catch { /* none */ }
   return { ...r, started: /gh workflow run archive\.yml/.test(calls) };
 }
-const wr = (hAgo, over) => ({ status: "completed", conclusion: "success", display_title: "Archive forecasts", run_started_at: new Date(Date.now() - hAgo * 3600_000).toISOString(), ...over });
+let nextId = 1000;
+const wr = (hAgo, over) => ({ id: nextId++, status: "completed", conclusion: "success", display_title: "Archive forecasts", run_started_at: new Date(Date.now() - hAgo * 3600_000).toISOString(), ...over });
 
 test("watchdog: a displaced (cancelled) scheduled run plus a recent Snow-Forecast retry is NOT 'on time': it starts a full run", () => {
   const r = watchdog([wr(10, { display_title: "Archive forecasts (Snow-Forecast retry 1)" }), wr(14, { conclusion: "cancelled" }), wr(26)]);
@@ -80,4 +83,48 @@ test("watchdog: unchanged behaviour when a full pass ran recently (13 h threshol
   assert.ok(watchdog([wr(14)]).started);
   assert.match(wd.env.MAX_AGE_HOURS, /13/);
   assert.ok(!watchdog([wr(1, { status: "in_progress", conclusion: null }), wr(20)]).started, "a running run means nothing to do");
+});
+
+/* Runaway guard (2026-12-19 review): a cancelled run that STARTED a job (a job timeout ends "cancelled") must count as a
+ * start, or hourly timeouts would start a full paid 357-page scrape every hour. A displaced run (0 jobs) must not count. */
+test("watchdog: a timed-out (cancelled, job started) run counts as a start; a displaced (0 jobs) run does not", () => {
+  const timedOut = wr(5, { conclusion: "cancelled" });
+  assert.ok(!watchdog([timedOut, wr(20)], { [timedOut.id]: 1 }).started, "a run that started and timed out 5 h ago: no new scrape yet");
+  const displaced = wr(5, { conclusion: "cancelled" });
+  assert.ok(watchdog([displaced, wr(20)], { [displaced.id]: 0 }).started, "displaced before any job: still overdue");
+});
+
+test("watchdog simulation: hourly ticks over 72 h (trace printed)", () => {
+  const H = 3600_000;
+  // Each scenario is a function: given the sim hour and the runs so far, what does a watchdog-started run end as?
+  const simulate = (name, { seed, endOf, hours = 72 }) => {
+    const runs = seed.map((r) => ({ ...r })); // r = {id, at (sim hour of start), title, conclusion, jobs}
+    const starts = [];
+    for (let t = 0; t < hours; t++) {
+      const asOf = (r) => ({ id: r.id, status: t - r.at < (r.lasts ?? 1) ? "in_progress" : "completed", conclusion: t - r.at < (r.lasts ?? 1) ? null : r.conclusion, display_title: r.title ?? "Archive forecasts", run_started_at: new Date(Date.now() - (t - r.at) * H).toISOString() });
+      const visible = runs.filter((r) => r.at <= t).map(asOf).reverse();
+      const jobs = Object.fromEntries(runs.map((r) => [r.id, r.jobs ?? 1]));
+      const res = watchdog(visible, jobs);
+      assert.equal(res.status, 0, res.stderr);
+      if (res.started) { starts.push(t); runs.push({ id: nextId++, at: t, ...endOf(t) }); }
+    }
+    console.log(`  [sim] ${name}: watchdog-started runs at hour(s) ${JSON.stringify(starts)} (${starts.length} in ${hours} h)`);
+    return starts;
+  };
+  const ok = { conclusion: "success", jobs: 1, lasts: 1 };
+  const to = { conclusion: "cancelled", jobs: 1, lasts: 1 };
+  // normal day: the Worker starts a good run every 12 h (hours 0, 12, ...), so the watchdog never starts one
+  const normal = simulate("normal day (good run every 12 h)", { seed: [0, 12, 24, 36, 48, 60].map((at) => ({ id: nextId++, at, ...ok })), endOf: () => ok });
+  assert.deepEqual(normal, []);
+  // repeated 60-min timeouts: the only run is 14 h old at hour 0; every watchdog-started run times out. At most one per 13 h.
+  const timeouts = simulate("every run times out after 60 min", { seed: [{ id: nextId++, at: -14, ...ok }], endOf: () => to });
+  assert.ok(timeouts.length >= 1 && timeouts.length <= Math.ceil(72 / 13), `runaway: ${timeouts}`);
+  for (let i = 1; i < timeouts.length; i++) assert.ok(timeouts[i] - timeouts[i - 1] >= 13, `starts closer than 13 h: ${timeouts}`);
+  // displaced scheduled run (0 jobs, cancelled) + a recent Snow-Forecast retry + an old good run: must start ONE full run, then settle
+  const displaced = simulate("displaced scheduled run + recent retry", {
+    seed: [{ id: nextId++, at: -26, ...ok }, { id: nextId++, at: -14, conclusion: "cancelled", jobs: 0 }, { id: nextId++, at: -10, title: "Archive forecasts (Snow-Forecast retry 1)", ...ok }],
+    endOf: () => ok,
+  });
+  // (no Worker in this sim, so a later start at 13 h is just the next overdue check: what matters is exactly one start in the first 13 h)
+  assert.deepEqual(displaced.filter((h) => h < 13), [0]);
 });

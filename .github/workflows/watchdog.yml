@@ -46,10 +46,17 @@ jobs:
           set -euo pipefail
           runs=$(gh api "repos/$REPO/actions/workflows/archive.yml/runs?per_page=10")
           active=$(echo "$runs" | jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending")] | length')
-          # "Last start" counts only runs that really were a full pass: not cancelled/skipped runs (a run displaced from the
-          # concurrency queue or ended by a timeout is NOT "the archive ran") and not Snow-Forecast-only retries (named
-          # "(Snow-Forecast retry N)" by run-name in archive.yml). The 13 h threshold itself is unchanged.
-          last=$(echo "$runs" | jq -r '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped") | select((.display_title // "") | test("retry") | not) | .run_started_at] | max // empty')
+          # "Last start" counts runs that really started: any finished or failed run, AND a cancelled run that started at least one
+          # job (a job that hits its timeout ends "cancelled"; if that did not count, hourly timeouts would start a full paid
+          # Snow-Forecast scrape every hour). NOT counted: a cancelled run with zero jobs (displaced from the concurrency queue
+          # before it started), skipped runs, and Snow-Forecast-only retries (run-name "(Snow-Forecast retry N)").
+          # The 13 h threshold itself is unchanged.
+          started_ids='[]'
+          for id in $(echo "$runs" | jq -r '.workflow_runs[] | select(.conclusion=="cancelled") | .id'); do
+            n=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=1" --jq .total_count)
+            if [ "$n" -gt 0 ]; then started_ids=$(echo "$started_ids" | jq -c --argjson i "$id" '. + [$i]'); fi
+          done
+          last=$(echo "$runs" | jq -r --argjson ok "$started_ids" '[.workflow_runs[] | select(.conclusion != "skipped") | select(.conclusion != "cancelled" or (.id as $i | $ok | index($i) != null)) | select((.display_title // "") | test("retry") | not) | .run_started_at] | max // empty')
           now=$(date -u +%s)
           if [ -n "$last" ]; then age_h=$(( (now - $(date -u -d "$last" +%s)) / 3600 )); else age_h=999; fi
           echo "last archive run started: ${last:-never} (${age_h} h ago); active now: $active"
