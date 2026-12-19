@@ -122,3 +122,29 @@ def test_gaps_manifest_lists_only_missing_cycles():
                                 out("icon-d2-eps", "surface", rt, "failed")], {("icon-eu-eps", "surface"), ("icon-d2-eps", "surface")})
     g = S.gaps_doc(st, NOW)["gaps"]
     assert [x["key"] for x in g] == ["icon-d2-eps-2026121900"] and g[0]["status"] == "failed"
+
+
+def test_old_records_are_pruned_after_30_days_and_gap_manifest_says_so():
+    st = S.empty_state()
+    old = NOW - timedelta(days=31)
+    recent = NOW - timedelta(days=29)
+    for rt, status in ((old, "lost"), (old + timedelta(hours=12), "failed"), (recent, "lost"), (NOW - timedelta(hours=3), "failed")):
+        key = S.cycle_key("icon-eu-eps", "surface", rt)
+        st["cycles"][key] = {"model": "icon-eu-eps", "kind": "surface", "run": S.iso(rt), "status": status}
+    assert S.prune_old(st, NOW) == 2
+    assert len(st["cycles"]) == 2
+    doc = S.gaps_doc(st, NOW)
+    assert [g["run"] for g in doc["gaps"]] == sorted(g["run"] for g in doc["gaps"]) and len(doc["gaps"]) == 2
+    assert doc["pruned_before"] == S.iso(NOW - timedelta(days=30))
+    assert "no longer listed" in doc["pruned_note"]
+    # nothing to prune: pruned_before stays unset, so an untouched manifest does not claim a cut-off
+    fresh = S.empty_state()
+    assert S.prune_old(fresh, NOW) == 0 and S.gaps_doc(fresh, NOW)["pruned_before"] is None
+
+
+def test_record_run_also_prunes():
+    st = S.empty_state()
+    old = NOW - timedelta(days=40)
+    st["cycles"][S.cycle_key("icon-eu-eps", "surface", old)] = {"model": "icon-eu-eps", "kind": "surface", "run": S.iso(old), "status": "lost"}
+    S.record_run(st, NOW, "1", [out("icon-eu-eps", "surface", eu(5), "failed")], {("icon-eu-eps", "surface")})
+    assert all(c["run"] != S.iso(old) for c in st["cycles"].values()) and len(st["cycles"]) == 1

@@ -44,6 +44,7 @@ DWD_DELETE_H = 24
 STILL_DOWN_H = 6       # "still down" comment cadence
 CONSECUTIVE = 2        # failed invocations in a row for the same model + kind
 KEEP_COLLECTED_DAYS = 4
+KEEP_RECORD_DAYS = 30  # failed / unavailable / lost records older than this are pruned (state.json and gaps.json were unbounded)
 LOOKBACK_H = 72        # how far back `check` looks for cycles that slipped past without any record
 KINDS = ("surface", "profile")
 
@@ -106,7 +107,22 @@ def record_run(state: dict, now: datetime, run_id: str, outcomes: list[dict], to
     cutoff = now - timedelta(days=KEEP_COLLECTED_DAYS)
     state["cycles"] = {k: c for k, c in state["cycles"].items()
                        if c.get("status") != "collected" or parse_iso(c["run"]) > cutoff}
+    prune_old(state, now)
     return state
+
+
+def prune_old(state: dict, now: datetime, days: int = KEEP_RECORD_DAYS) -> int:
+    """Drop cycle records (any status) whose model run is older than `days`. Returns how many were dropped.
+    Nothing is silently forgotten: `pruned_before` records the cut-off, and gaps.json carries it, so a reader knows
+    that gaps before that date are no longer LISTED (not that there were none). Missing data stays missing."""
+    cutoff = now - timedelta(days=days)
+    old = [k for k, c in state.get("cycles", {}).items() if parse_iso(c["run"]) <= cutoff]
+    for k in old:
+        del state["cycles"][k]
+    if old:
+        prev = state.get("pruned_before")
+        state["pruned_before"] = max(filter(None, [prev, iso(cutoff)]))
+    return len(old)
 
 
 # ---------------------------------------------------------------- freshness
@@ -249,6 +265,9 @@ def gaps_doc(state: dict, now: datetime) -> dict:
     return {"version": 1, "updated": iso(now),
             "note": "Cycles NOT in the archive. status failed/unavailable = still being retried; lost = past the collection "
                     "limit, gone for good. Treat every one as missing data, never as zero snow.",
+            "pruned_before": state.get("pruned_before"),
+            "pruned_note": f"Records are kept {KEEP_RECORD_DAYS} days. Cycles before pruned_before (if set) are no longer listed here; "
+                           "that is not a statement that they were collected.",
             "gaps": gaps}
 
 
@@ -260,6 +279,9 @@ def check(out: str | None) -> int:
     for k, c in state["cycles"].items():  # a done marker is the truth: anything archived is not a gap
         if k in done and c.get("status") != "collected":
             c.update(status="collected", collected_at=c.get("collected_at") or iso(now))
+    pruned = prune_old(state, now)
+    if pruned:
+        print(f"pruned {pruned} cycle record(s) older than {KEEP_RECORD_DAYS} days (pruned_before {state['pruned_before']})", flush=True)
     alerts, lost = evaluate(now, done, state)
     for l in lost:
         c = state["cycles"].get(l["key"], {})
