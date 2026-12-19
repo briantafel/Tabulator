@@ -46,8 +46,23 @@ jobs:
           pip install ijson rasterio cairosvg scipy matplotlib pillow eccodes eccodeslib ecmwf-opendata numpy
       - name: Blender (only used when a relief is not cached)
         run: |
-          sudo apt-get update -q >/dev/null
-          sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null || echo "apt install failed"
+          # ubuntu-latest is now Ubuntu 26.04, which ships a packages.microsoft.com apt source. That host answered
+          # "403 Forbidden ... no longer signed" on 2026-12-08..17 and `apt-get update` exit 100 killed this whole job
+          # (runs 49674892743, 49703512210, 49712055991, 49933231661). Nothing here installs from it: drop it first.
+          for f in $(grep -l -i "packages.microsoft.com" /etc/apt/sources.list.d/* 2>/dev/null); do
+            echo "removing apt source $f (not needed; its host fails intermittently)"; sudo rm -f "$f"
+          done
+          ok=0
+          for i in 1 2 3; do
+            if sudo apt-get update -q >/dev/null; then ok=1; break; fi
+            echo "::warning::apt-get update failed (try $i/3)"; sleep $((i * 20))
+          done
+          if [ $ok = 1 ]; then
+            sudo apt-get install -y -q libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 >/dev/null \
+              || echo "::warning::Blender system libraries could not be installed: resorts without a cached relief will fail"
+          else
+            echo "::warning::apt is unavailable: Blender system libraries not installed. Resorts with a cached relief still draw; any without one will fail loudly."
+          fi
           f=Blender4.2/blender-4.2.3-linux-x64.tar.xz
           for u in https://download.blender.org/release/$f https://mirrors.ocf.berkeley.edu/blender/release/$f https://ftp.nluug.nl/pub/graphics/blender/release/$f; do
             curl -fsSL --retry 4 --retry-delay 10 -o b.tar.xz "$u" && xz -t b.tar.xz && break
@@ -56,12 +71,11 @@ jobs:
           [ -f b.tar.xz ] || { echo "::warning::Blender could not be downloaded: resorts without a cached relief will fail"; exit 0; }
           tar -xf b.tar.xz
           echo "BLENDER=$PWD/blender-4.2.3-linux-x64/blender" >> $GITHUB_ENV
-      - name: OpenSkiMap exports
+      - name: OpenSkiMap exports (each file is checked complete before any resort reads it)
         run: |
-          mkdir -p osm
-          for k in ski_areas lifts runs; do
-            curl -fsSL --retry 5 --retry-delay 15 --retry-all-errors -o osm/$k.geojson https://tiles.openskimap.org/geojson/$k.geojson
-          done
+          # fetch_osm.py retries with backoff and rejects a cut-short download. If it still fails, every resort of this
+          # batch is marked failed by name below (a plain message, not a parse trace) and keeps its last good map.
+          python3 scripts/maps/fetch_osm.py osm || echo "OSM_OK=0" >> "$GITHUB_ENV"
       - name: Cached reliefs (and earlier pilot renders to seed from)
         run: |
           mkdir -p cache seed
@@ -86,6 +100,10 @@ jobs:
           fails=""
           for id in $IDS; do
             echo "::group::$id"
+            if [ "${OSM_OK:-1}" = "0" ]; then
+              echo "::error::$id NOT redrawn: the OpenSkiMap export failed its completeness check after retries (see the download step). Its last good map stays live until the app hides it at 30 h."
+              fails="$fails $id"; echo "::endgroup::"; continue
+            fi
             before=$(sha256sum "cache/$id-relief-cache.json" 2>/dev/null | cut -d' ' -f1)
             dem_before=$(cat "cache/$id-dem-cache.npz" "cache/$id-demwide-cache.npz" 2>/dev/null | sha256sum | cut -d' ' -f1)
             if DEM_CACHE=cache RELIEF_CACHE=cache RELIEF_SEED="seed/$id" NBM_CACHE=nbm OSM_DIR=osm \

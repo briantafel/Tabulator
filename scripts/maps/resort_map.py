@@ -46,16 +46,21 @@ OSM_GEOJSON = "https://tiles.openskimap.org/geojson/{}.geojson"
 
 
 def stream_features(kind):
-    """Stream OpenSkiMap features (ski_areas / lifts / runs) without loading the file whole."""
+    """Stream OpenSkiMap features (ski_areas / lifts / runs) without loading the file whole. A cut-short or corrupt export
+    stops this resort with one plain sentence (scripts/maps/fetch_osm.py normally rejects such a file before we get here)."""
     import ijson
     local = os.environ.get("OSM_DIR") and Path(os.environ["OSM_DIR"]) / f"{kind}.geojson"
-    if local and local.exists():
-        with open(local, "rb") as f:
+    try:
+        if local and local.exists():
+            with open(local, "rb") as f:
+                yield from ijson.items(f, "features.item", use_float=True)
+            return
+        req = urllib.request.Request(OSM_GEOJSON.format(kind), headers=UA)
+        with urllib.request.urlopen(req, timeout=600) as f:
             yield from ijson.items(f, "features.item", use_float=True)
-        return
-    req = urllib.request.Request(OSM_GEOJSON.format(kind), headers=UA)
-    with urllib.request.urlopen(req, timeout=600) as f:
-        yield from ijson.items(f, "features.item", use_float=True)
+    except ijson.common.JSONError as ex:
+        sys.exit(f"OpenSkiMap {kind} export is incomplete or corrupt ({str(ex).splitlines()[0]}): the download was cut short. "
+                 f"No map is drawn from it; this resort keeps its last good map.")
 
 
 def rings_of(geom):
@@ -125,6 +130,20 @@ def ski_area(r, osm_id, elev_name=None):
         print(f"WARNING {r['id']}: OpenSkiMap area {osm_id} not found; using {len(ids)} area(s) matched by name and distance")
         EXTRA_IDS.update(i for i in ids if i)
         return got, elev_name
+    if pt and pt[0] is not None:
+        # say what OpenSkiMap DOES have nearby (any geometry, 15 km) so the next person can fix the id without guessing
+        near = []
+        for f in stream_features("ski_areas"):
+            g = f.get("geometry") or {}
+            pts = [(la, lo) for ring in rings_of(g) for la, lo in ring] or ([(g["coordinates"][1], g["coordinates"][0])] if g.get("type") == "Point" else [])
+            if pts:
+                d = min(math.hypot((la - pt[0]) * 111.3, (lo - pt[1]) * 111.3 * math.cos(math.radians(pt[0]))) for la, lo in pts)
+                if d < 15:
+                    near.append((d, f["properties"].get("name"), f["properties"].get("id"), g.get("type")))
+        for d, nm, i, gt in sorted(near, key=lambda x: x[0])[:8]:
+            print(f"  nearby in OpenSkiMap: '{nm}' id {i} ({gt}, {d:.1f} km)")
+        if not near:
+            print("  nothing in OpenSkiMap's ski_areas export within 15 km of the resort's point")
     sys.exit(f"{r['id']}: OpenSkiMap area {osm_id} not found or has no outline, and no nearby area matched by name")
 
 
