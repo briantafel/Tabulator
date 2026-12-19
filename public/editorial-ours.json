@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-19T14:41:16.806Z",
+ "generatedAt": "2026-12-19T15:35:53.084Z",
  "forecastGeneratedAt": "2026-12-19T14:07:11.871Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-19T14:41:13.005Z",
+ "blendGeneratedAt": "2026-12-19T15:35:50.112Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-19T14:41:16.806Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A moist atmospheric river is driving heavy mountain snow through Monday, with lower-elevation snow possible in the Blue Mountain foothills and the Yakima and Kittitas valleys. Mt. Bachelor leads with 73\" total, and a Winter Storm Warning runs from Sunday to Tuesday. Forecasters expect things to dry out Thursday into Friday before another weaker river brings rain and snow around Christmas Day.",
-   "basis": "1qi5g9"
+   "text": "Mt. Bachelor is forecast for about 74\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Saturday night and Sunday. The NWS is calling for more at Crystal Mountain: 61 to 100 inches Saturday through Thursday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
@@ -36,8 +35,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls across the Kootenays from Sunday into Monday, with Whitewater leading at 31\" total. Fernie also gets its heaviest snow Sunday and Monday, with wind chills near minus 12 at times. Thursday brings more periods of snow across the region.",
-   "basis": "1k2lpi8"
+   "text": "Whitewater is forecast for about 30\". Fernie and RED Mountain follow."
   },
   {
    "key": "the northern Rockies",
@@ -111,11 +109,6 @@
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
-    "name": "NWS TFX Area Forecast Discussion",
-    "issuedAt": "2026-12-19T11:18:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
-   },
-   {
     "name": "NWS SLC Area Forecast Discussion",
     "issuedAt": "2026-12-19T11:46:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
@@ -160,7 +153,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-19T14:41:13.005Z"
+   "issuedAt": "2026-12-19T15:35:50.112Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -185,10 +178,6 @@
   {
    "name": "NWS RIW Area Forecast Discussion",
    "issuedAt": "2026-12-19T10:28:00+00:00"
-  },
-  {
-   "name": "NWS TFX Area Forecast Discussion",
-   "issuedAt": "2026-12-19T11:18:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -216,7 +205,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T14:41:16.806Z"
+   "issuedAt": "2026-12-19T15:35:53.084Z"
   }
  ],
  "api": {
