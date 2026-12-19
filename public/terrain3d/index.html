@@ -240,10 +240,11 @@ let eastN=await eastRuns();
 let ZONES=[];try{const F=await (await fetch('features.json')).json();ZONES=F.zones||[];for(const z of ZONES){const p=[];for(const q of z.ring)p.push(q[0],q[1]);p.push(z.ring[0][0],z.ring[0][1]);trails.push({d:'n',n:z.n,k:'g',z:1,p});}
  const nz=x=>x.toLowerCase().replace(/[\u2019'`.]/g,'').replace(/\s+/g,' ').trim();const nm=a=>new Set((a||[]).map(nz));const G=nm(F.glades),PK=nm(F.parks);
  for(const tr of trails){const n=nz(tr.n||'');if(!n||tr.d==='l'||tr.d==='b')continue;if(G.has(n))tr.k='g';else if(PK.has(n))tr.k='p';}}catch(e){}
+const GW=24;let LZ=[];
 // run corridors (west bundled + east live) clear the trees
 {const cvm=document.createElement('canvas');cvm.width=TX.w;cvm.height=TX.h;const cx=cvm.getContext('2d');cx.fillStyle='#000';cx.fillRect(0,0,TX.w,TX.h);
  cx.strokeStyle='#fff';cx.lineWidth=3.2;cx.lineJoin='round';cx.lineCap='round';
- for(const tr of trails){if(tr.d==='l'||tr.d==='b'||tr.z)continue;cx.beginPath();for(let k=0;k<tr.p.length;k+=2){const u=(tr.p[k]-TX.x0)/TX.c,v=TX.h-(tr.p[k+1]-TX.y0)/TX.c;k?cx.lineTo(u,v):cx.moveTo(u,v);}cx.stroke();}
+ for(const tr of trails){if(tr.d==='l'||tr.d==='b'||tr.z||tr.k==='g')continue;cx.beginPath();for(let k=0;k<tr.p.length;k+=2){const u=(tr.p[k]-TX.x0)/TX.c,v=TX.h-(tr.p[k+1]-TX.y0)/TX.c;k?cx.lineTo(u,v):cx.moveTo(u,v);}cx.stroke();}
  runPix=cx.getImageData(0,0,TX.w,TX.h).data;const rt=new THREE.CanvasTexture(cvm);rt.minFilter=THREE.LinearFilter;rt.generateMipmaps=false;mat.uniforms.runTex.value=rt;}
 
 // glade zone mask (same grid as the tree map): ~30 m either side of each glade line
@@ -254,11 +255,16 @@ let gMask=null;{const c=document.createElement('canvas');c.width=TX.w;c.height=T
  for(const tr of trails){if(tr.k!=='g'||tr.z)continue;any=true;g.beginPath();for(let k=0;k<tr.p.length;k+=2){const u=(tr.p[k]-TX.x0)/TX.c,v=TX.h-(tr.p[k+1]-TX.y0)/TX.c;k?g.lineTo(u,v):g.moveTo(u,v);}g.stroke();}
  if(any){const d=g.getImageData(0,0,TX.w,TX.h).data;gMask=new Uint8Array(TX.w*TX.h);for(let i=0;i<gMask.length;i++)gMask[i]=d[i*4]>100?1:0;}}
 // official-map glade zones: filled mask (tree-map cells replaced), green ground tint, and spaced canopy trees with bare trunks
-let zMask=null;const ZP=ZONES;
-{if(ZP.length){const c=document.createElement('canvas');c.width=TX.w;c.height=TX.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,TX.w,TX.h);g.fillStyle='#fff';
- for(const z of ZP){g.beginPath();z.ring.forEach((q,k)=>{const u=(q[0]-TX.x0)/TX.c,v=TX.h-(q[1]-TX.y0)/TX.c;k?g.lineTo(u,v):g.moveTo(u,v);});g.closePath();g.fill();}
- const d=g.getImageData(0,0,TX.w,TX.h).data;zMask=new Uint8Array(TX.w*TX.h);for(let i=0;i<zMask.length;i++)zMask[i]=d[i*4]>100?1:0;}}
 function pip(x,y,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
+// glade runs from the run data become glade areas: a corridor of trees along the line, spaced like the painted glades
+for(const tr of trails){if(tr.k!=='g'||tr.z||tr.d==='l'||tr.p.length<4)continue;const mx=tr.p[tr.p.length>>1&~1],my=tr.p[(tr.p.length>>1&~1)+1];
+ if(ZONES.some(z=>pip(mx,my,z.ring)))continue;LZ.push({n:tr.n,line:tr.p});}
+const ZP=ZONES.concat(LZ);window.__lineGlades=LZ.length;
+let zMask=null;
+{if(ZP.length){const c=document.createElement('canvas');c.width=TX.w;c.height=TX.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,TX.w,TX.h);g.fillStyle='#fff';
+ for(const z of ZONES){g.beginPath();z.ring.forEach((q,k)=>{const u=(q[0]-TX.x0)/TX.c,v=TX.h-(q[1]-TX.y0)/TX.c;k?g.lineTo(u,v):g.moveTo(u,v);});g.closePath();g.fill();}
+ g.strokeStyle='#fff';g.lineWidth=2*GW/TX.c;g.lineJoin='round';g.lineCap='round';for(const z of LZ){g.beginPath();for(let k=0;k<z.line.length;k+=2){const u=(z.line[k]-TX.x0)/TX.c,v=TX.h-(z.line[k+1]-TX.y0)/TX.c;k?g.lineTo(u,v):g.moveTo(u,v);}g.stroke();}
+ const d=g.getImageData(0,0,TX.w,TX.h).data;zMask=new Uint8Array(TX.w*TX.h);for(let i=0;i<zMask.length;i++)zMask[i]=d[i*4]>100?1:0;}}
 function gladeGeom(){const seg=6,tiers=[[.30,.62,.30],[.48,.82,.27],[.66,1,.20]],P=[];
  for(const [y0,y1,r] of tiers)for(let k=0;k<seg;k++){const a0=k/seg*Math.PI*2,a1=(k+1)/seg*Math.PI*2;P.push(r*Math.cos(a1),y0,r*Math.sin(a1), r*Math.cos(a0),y0,r*Math.sin(a0), 0,y1,0);}
  const tr=.025,ty=.36;for(let k=0;k<4;k++){const a0=k/4*Math.PI*2,a1=(k+1)/4*Math.PI*2,x0=tr*Math.cos(a0),z0=tr*Math.sin(a0),x1=tr*Math.cos(a1),z1=tr*Math.sin(a1);
@@ -272,20 +278,21 @@ const gladeMat=new THREE.ShaderMaterial({uniforms:treeMat.uniforms,vertexShader:
   vec3 c=mix(trunk,crown,isC)*(.30+.90*l);c=mix(c,fogC,clamp(vD/14000.,0.,.25));gl_FragColor=vec4(c,1.);}`});
 function nearLift(X,Y){for(const tr of trails){if(tr.d!=='l')continue;const p=tr.p;for(let k=0;k<p.length-2;k+=2){const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy||1;let t=((X-ax)*dx+(Y-ay)*dy)/L2;t=Math.max(0,Math.min(1,t));if(Math.hypot(X-(ax+dx*t),Y-(ay+dy*t))<14)return true;}}return false;}
 function buildGlades(){if(!ZP.length)return;const G=new THREE.Group();let nT=0;const tint=[],inst=[];
- const okTree=(X,Y)=>{const u=Math.floor((X-TX.x0)/TX.c),v=TX.h-1-Math.floor((Y-TX.y0)/TX.c);
-  if(u>=0&&v>=0&&u<TX.w&&v<TX.h){if(pMask&&pMask[v*TX.w+u])return false;if(runPix&&runPix[(v*TX.w+u)*4]>100)return false;}
+ const dl=(X,Y,p)=>{let m=1e9;for(let k=0;k<p.length-2;k+=2){const ax=p[k],ay=p[k+1],dx=p[k+2]-ax,dy=p[k+3]-ay,L2=dx*dx+dy*dy||1;let t=((X-ax)*dx+(Y-ay)*dy)/L2;t=t<0?0:t>1?1:t;m=Math.min(m,Math.hypot(X-ax-t*dx,Y-ay-t*dy));}return m;};
+ const okTree=(X,Y,ln)=>{const u=Math.floor((X-TX.x0)/TX.c),v=TX.h-1-Math.floor((Y-TX.y0)/TX.c);
+  if(u>=0&&v>=0&&u<TX.w&&v<TX.h){if(pMask&&pMask[v*TX.w+u])return false;if(!ln&&runPix&&runPix[(v*TX.w+u)*4]>100)return false;}
   if(nearLift(X,Y))return false;const z=hT(X,Y);if(!(z>0))return false;const zx=hT(X+6,Y),zy=hT(X,Y+6);if(!(zx>0&&zy>0))return false;
   return Math.hypot(zx-z,zy-z)/6<=1.15;};   // steeper than about 49 deg: rock, no trees
- for(const zn of ZP){const ring=zn.ring;let xa=1e9,xb=-1e9,ya=1e9,yb=-1e9;for(const q of ring){xa=Math.min(xa,q[0]);xb=Math.max(xb,q[0]);ya=Math.min(ya,q[1]);yb=Math.max(yb,q[1]);}
+ for(const zn of ZP){const ln=zn.line,ring=ln?null:zn.ring;let xa=1e9,xb=-1e9,ya=1e9,yb=-1e9;if(ln){for(let k=0;k<ln.length;k+=2){xa=Math.min(xa,ln[k]-GW);xb=Math.max(xb,ln[k]+GW);ya=Math.min(ya,ln[k+1]-GW);yb=Math.max(yb,ln[k+1]+GW);}}else for(const q of ring){xa=Math.min(xa,q[0]);xb=Math.max(xb,q[0]);ya=Math.min(ya,q[1]);yb=Math.max(yb,q[1]);}
   const ci=Math.floor(xa/10),cj=Math.floor(ya/10);
-  for(let j=cj;j<=yb/10;j++)for(let i=ci;i<=xb/10;i++){const X=i*10,Y=j*10;if(!pip(X+5,Y+5,ring))continue;
+  for(let j=cj;j<=yb/10;j++)for(let i=ci;i<=xb/10;i++){const X=i*10,Y=j*10;if(ln?dl(X+5,Y+5,ln)>GW:!pip(X+5,Y+5,ring))continue;
    const h=[hT(X,Y),hT(X+10,Y),hT(X+10,Y+10),hT(X,Y+10)];if(h.some(v=>!(v>0)))continue;
    const P=[[X,Y,h[0]],[X+10,Y,h[1]],[X+10,Y+10,h[2]],[X,Y+10,h[3]]].map(p=>[p[0]-CX,p[2]-Z0+.8,-(p[1]-CY)]);
    tint.push(...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]);}
   if(zn.trees&&zn.trees.length){   // trees at the positions painted on the resort map
-   for(const [X,Y,hp] of zn.trees){if(!okTree(X,Y))continue;const z=hT(X,Y),hgt=Math.max(9,Math.min(18,hp*.55));inst.push(X-CX,z-Z0-0.4,-(Y-CY),hgt);nT++;}}
-  else{const sp=12;for(let j=Math.floor(ya/sp);j<=yb/sp;j++)for(let i=Math.floor(xa/sp);i<=xb/sp;i++){
-   const X=(i+hsh(i+101,j+3)*.8+.1)*sp,Y=(j+hsh(i+7,j+211)*.8+.1)*sp;if(!pip(X,Y,ring)||!okTree(X,Y))continue;const z=hT(X,Y);
+   for(const [X,Y,hp] of zn.trees){if(!okTree(X,Y,0))continue;const z=hT(X,Y),hgt=Math.max(9,Math.min(18,hp*.55));inst.push(X-CX,z-Z0-0.4,-(Y-CY),hgt);nT++;}}
+  else{const sp=ln?14:12;for(let j=Math.floor(ya/sp);j<=yb/sp;j++)for(let i=Math.floor(xa/sp);i<=xb/sp;i++){
+   const X=(i+hsh(i+101,j+3)*.8+.1)*sp,Y=(j+hsh(i+7,j+211)*.8+.1)*sp;if((ln?dl(X,Y,ln)>GW:!pip(X,Y,ring))||!okTree(X,Y,!!ln))continue;const z=hT(X,Y);
    inst.push(X-CX,z-Z0-0.4,-(Y-CY),z>2850?10+5*hsh(i,j+9):12+6*hsh(i+4,j));nT++;}}}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(tint),3));
  const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x2fae5f,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));tm.frustumCulled=false;tm.renderOrder=2;G.add(tm);
