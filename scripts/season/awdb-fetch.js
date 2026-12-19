@@ -32,3 +32,25 @@ export async function awdbFetch(url, io = {}) {
   if (err) throw err;
   return res;
 }
+
+/* Overall budget for the data chunks. Each refused chunk can wait ~2 min in awdbFetch, and ~45 chunks would outlast the
+ * workflow's 15-minute timeout: GitHub then ends the job grey "cancelled" instead of red. So the build gives up early and
+ * loudly: after MAX_REFUSED_IN_A_ROW chunks in a row that AWDB still refused, or when the wall-clock budget is spent.
+ * Both limits sit well under the job timeout so the failure (and the alert issue) always comes from our own error. */
+export const MAX_REFUSED_IN_A_ROW = 3;
+export const TOTAL_BUDGET_MS = 9 * 60_000;
+
+export function awdbBudget({ maxRefused = MAX_REFUSED_IN_A_ROW, totalMs = TOTAL_BUDGET_MS, now = Date.now } = {}) {
+  const start = now();
+  let refusedInARow = 0;
+  return {
+    /* Call before each chunk; throws a clear error when the budget is spent. */
+    check() {
+      if (refusedInARow >= maxRefused) throw new Error(`AWDB refused ${refusedInARow} data chunks in a row after retries; giving up early so the build fails loudly (last good season.json kept)`);
+      const spent = now() - start;
+      if (spent > totalMs) throw new Error(`AWDB data requests used up their ${Math.round(totalMs / 60000)}-minute budget (${Math.round(spent / 60000)} min spent); giving up so the build fails loudly (last good season.json kept)`);
+    },
+    /* Call after each chunk with whether AWDB finally answered 200. */
+    record(ok) { refusedInARow = ok ? 0 : refusedInARow + 1; },
+  };
+}
