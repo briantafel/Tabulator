@@ -14,13 +14,21 @@ export async function awdbFetch(url, io = {}) {
   const get = io.fetchText || fetchText;
   const nap = io.sleep || sleep;
   const log = io.log || console.log;
-  let res;
+  let res, err;
   for (let i = 0; i <= AWDB_WAITS_MS.length; i++) {
-    res = await get(url);
-    if (!RETRYABLE(res.status)) return res;
     const more = i < AWDB_WAITS_MS.length;
-    log(`::warning::AWDB answered HTTP ${res.status}${res.status === 403 ? " (this runner's address may be refused)" : ""} for ${url.split("?")[0]}${more ? `; asking again in ${AWDB_WAITS_MS[i] / 1000} s` : "; giving up"}`);
+    const tail = `for ${url.split("?")[0]}${more ? `; asking again in ${AWDB_WAITS_MS[i] / 1000} s` : "; giving up"}`;
+    try {
+      res = await get(url); err = null;
+      if (!RETRYABLE(res.status)) return res;
+      log(`::warning::AWDB answered HTTP ${res.status}${res.status === 403 ? " (this runner's address may be refused)" : ""} ${tail}`);
+    } catch (e) {
+      // fetchText has already tried 3 times; a connect timeout here is the same kind of refusal from the network.
+      err = e; res = undefined;
+      log(`::warning::AWDB request failed (${e.message}) ${tail}`);
+    }
     if (more) await nap(AWDB_WAITS_MS[i]);
   }
+  if (err) throw err;
   return res;
 }

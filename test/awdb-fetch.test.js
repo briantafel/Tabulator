@@ -23,3 +23,13 @@ test("persistent 403 is returned (so the caller fails loudly) after 3 tries", as
 test("404 and 200 are final at once", async () => {
   for (const code of [200, 404]) { const f = seq(code); await awdbFetch("u", { ...f, sleep: async () => { throw new Error("no wait"); }, log: () => {} }); assert.equal(f.calls.length, 1); }
 });
+
+test("a thrown network fault is retried, then rethrown loudly", async () => {
+  let n = 0; const logs = [];
+  await assert.rejects(awdbFetch("https://x/y", { fetchText: async () => { n++; throw new Error("fetch failed (UND_ERR_CONNECT_TIMEOUT)"); }, sleep: async () => {}, log: (s) => logs.push(s) }), /CONNECT_TIMEOUT/);
+  assert.equal(n, 3);
+  assert.equal(logs.length, 3);
+  let m = 0;
+  const r = await awdbFetch("u", { fetchText: async () => { if (m++ === 0) throw new Error("boom"); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
+  assert.equal(r.status, 200);
+});
