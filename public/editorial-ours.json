@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-19T18:38:47.951Z",
+ "generatedAt": "2026-12-19T19:40:54.798Z",
  "forecastGeneratedAt": "2026-12-19T15:34:00.799Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-19T18:38:44.489Z",
+ "blendGeneratedAt": "2026-12-19T19:40:49.493Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-19T18:38:47.951Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Atmospheric river moisture keeps moderate to heavy mountain snow falling through Monday, with the Oregon and Washington Cascades favored late Sunday into Monday. Snow levels sit well below the passes. Crystal Mountain has a Winter Storm Warning from Saturday to Sunday, and Mt. Bachelor is under one from Sunday to Tuesday. Mt. Bachelor's total is 70\". Forecasters expect drier weather Thursday into Friday, then another weaker system around Christmas Day.",
-   "basis": "1jt0nzm"
+   "text": "Mt. Bachelor is forecast for about 71\". Crystal Mountain and Stevens Pass follow. The National Weather Service has heavy snow at Crystal Mountain Saturday night and Sunday. The NWS is calling for more at Crystal Mountain: 61 to 100 inches Saturday through Thursday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Mild, showery Pacific weather dominates. Snow is mostly flurries and rain showers until Wednesday, when a system brings periods of snow to the higher terrain. Whistler's largest day is 18\" on Thursday, and Cypress Mountain's is 31\" on Thursday, mostly as rain there.",
-   "basis": "7edxso"
+   "text": "Cypress Mountain is forecast for about 46\", 31\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
   },
   {
    "key": "Tahoe",
@@ -136,7 +134,7 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-19T17:40:00+00:00",
+    "issuedAt": "2026-12-19T18:59:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
@@ -154,7 +152,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-19T18:38:44.489Z"
+   "issuedAt": "2026-12-19T19:40:49.493Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -202,11 +200,11 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-19T17:40:00+00:00"
+   "issuedAt": "2026-12-19T18:59:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-19T18:38:47.951Z"
+   "issuedAt": "2026-12-19T19:40:54.798Z"
   }
  ],
  "api": {
