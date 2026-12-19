@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     # A hung step must end RED so the alert job below fires: a step that hits its own limit ends "failure", but a job that
     # hits ITS limit ends grey "cancelled" and raises nothing. So every step has its own limit (sum 14 min), and the job
-    # limit (15) is only the backstop. Normal run (40 successful runs, 2026-12): 39-75 s in all, longest step npm test ~20 s.
+    # limit (15) is only the backstop. Normal run (40 successful runs, 2026-12): 39-75 s in all, longest step npm test 38 s at most (3 min limit = ~4.7x).
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
