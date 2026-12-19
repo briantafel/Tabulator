@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { leadingBlanks } from "../src/lib/dates.js";
 
-import { RESORT_META as RESORTS, isStale } from "../src/lib/forecast.js";
+import { RESORT_META as RESORTS, isStale, ageHours } from "../src/lib/forecast.js";
 import { score, before, flags, rainRisk, tempSeverity, windSeverity } from "../src/lib/scoring.js";
 import { snowTxt, snowUnit, snowWithUnit, tempTxt, windTxt, cmToIn, cToF, kmhToMph } from "../src/lib/units.js";
 import { HORIZON_DAYS } from "../src/lib/constants.js";
@@ -184,6 +184,14 @@ test("rain risk reads freezing level against the mid station", () => {
 });
 
 /* ----------------------------- staleness ----------------------------- */
+
+test("a missed run (older than 17 h; slots are at most 15 h apart) is flagged stale, with its age", () => {
+  const now = new Date("2026-01-10T12:00:00Z");
+  assert.equal(isStale("2026-01-09T22:00:00Z", now), false); // 14 h: normal
+  assert.equal(isStale("2026-01-09T18:00:00Z", now), true);  // 18 h: a slot was missed
+  assert.equal(ageHours("2026-01-09T00:00:00Z", now), 36);
+  assert.equal(ageHours(undefined, now), null);
+});
 
 test("a forecast older than a day is flagged stale", () => {
   const now = new Date("2026-01-10T12:00:00Z");

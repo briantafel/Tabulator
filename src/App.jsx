@@ -14,7 +14,7 @@ import TripDetail from "./components/TripDetail.jsx";
 import { RegionalFullscreen } from "./components/RegionalMap.jsx";
 import { useRegionalMap } from "./lib/useRegionalMap.js";
 
-import { loadForecast, dropPast } from "./lib/forecast.js";
+import { loadForecast, dropPast, ageHours } from "./lib/forecast.js";
 import { score } from "./lib/scoring.js";
 /* Aliased: `load` is already this file's forecast loader, and an
    unaliased import silently resolved to that instead — the storage
@@ -516,7 +516,7 @@ export default function Tabulator() {
                 says nothing is how the spreadsheet rotted. */}
             {feed?.stale && (
               <span className="stamp warn">
-                This forecast is over a day old — the scrape may be failing.
+                {(() => { const h = ageHours(feed.generatedAt); return h == null ? "This forecast's age is unknown" : `This forecast is ${h >= 48 ? `${Math.floor(h / 24)} days` : `${h} h`} old`; })()} — the scrape may be failing or refused.
               </span>
             )}
             {/* Which build you are actually running. Brian could not tell

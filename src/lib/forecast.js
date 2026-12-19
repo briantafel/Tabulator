@@ -198,13 +198,21 @@ export async function loadForecast() {
   };
 }
 
-/** A scrape older than a day means the Action is failing. Say so in the UI
- *  rather than presenting stale numbers as current — the silent-rot failure
- *  mode is what killed the spreadsheet. */
+/** The sheet is scraped at 06:07 and 21:07 UTC, so a healthy file is never more than 15 h old. Past 17 h (15 h plus
+ *  slack for a late start) a run was missed or refused: say so, with the age, rather than presenting stale numbers as
+ *  current. (Was 26 h until 2026-12-19; the file sat 33 h stale on 12-18 and the banner only just fired.)
+ *  The silent-rot failure mode is what killed the spreadsheet. */
+export const STALE_AFTER_HOURS = 17;
 export function isStale(generatedAt, now = new Date()) {
   if (!generatedAt) return true;
   const age = now - new Date(generatedAt);
-  return !Number.isFinite(age) || age > 26 * 60 * 60 * 1000;
+  return !Number.isFinite(age) || age > STALE_AFTER_HOURS * 60 * 60 * 1000;
+}
+
+/** Whole hours since the file was written, or null when unknown. */
+export function ageHours(generatedAt, now = new Date()) {
+  const age = now - new Date(generatedAt ?? NaN);
+  return Number.isFinite(age) && age >= 0 ? Math.floor(age / 3600000) : null;
 }
 
 /** Drop days that have already ended on this phone (Brian, 2026-11-19: "still

@@ -8,6 +8,11 @@ name: Fetch forecast
 on:
   # scheduled by workers/scheduler (Cloudflare); GitHub cron removed 2026-11-23
   workflow_dispatch:         # so you can trigger it by hand from the Actions tab
+    inputs:
+      attempt:
+        description: "Retry number (1 = a normal run). Set by the workflow itself when the Snow-Forecast scrape failed; leave as 1 by hand."
+        type: string
+        default: "1"
 
 permissions:
   contents: write
@@ -19,7 +24,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Retry runs (attempt 2 and 3, started by a failed scrape below) wait first, so they land on a different runner at
+  # a different time, and step aside if the sheet has been refreshed in the meantime. A normal run (attempt 1) goes
+  # straight through. A retry is a polite later request, not a workaround: nothing is spoofed or rotated.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          ATTEMPT: ${{ inputs.attempt || '1' }}
+        run: |
+          set -euo pipefail
+          if [ "$ATTEMPT" -le 1 ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          wait_min=$(( (ATTEMPT - 1) * 10 + 5 ))   # attempt 2 waits 15 min, attempt 3 waits 25 min
+          echo "Retry attempt $ATTEMPT: waiting $wait_min min before asking Snow-Forecast again." | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep $(( wait_min * 60 ))
+          git pull -q --ff-only origin main
+          gen=$(jq -r '.generatedAt // empty' public/forecast.json)
+          age=$(( $(date -u +%s) - $(date -u -d "$gen" +%s) ))
+          if [ "$age" -lt 10800 ]; then
+            echo "public/forecast.json is only $((age/60)) min old: another run refreshed it. Nothing to retry." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "public/forecast.json is $((age/3600)) h old: retrying." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
   fetch:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +184,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run terrain-refresh.yml --ref main
 
+      # Snow-Forecast refused or failed: ask again later from a fresh runner (bounded: 3 attempts in all, ~15 and ~25
+      # min after the failure). This run still goes red below, and every attempt that fails is red and opens/extends
+      # the alert issue, so the failure is never hidden by a later success. The sheet's own banner shows the file's
+      # age (src/lib/forecast.js isStale) in the meantime.
+      - name: Start a later retry of the scrape
+        if: steps.scrape.outcome == 'failure' && fromJSON(inputs.attempt || '1') < 3
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ fromJSON(inputs.attempt || '1') + 1 }}
+        run: |
+          gh workflow run forecast.yml --ref main -f attempt="$NEXT" \
+            && echo "::warning::Snow-Forecast scrape failed: retry attempt $NEXT started (it waits first)." \
+            || echo "::error::Snow-Forecast scrape failed AND the retry could not be started."
+
       - name: Fail the run if the reports, weather or read-out failed
         if: steps.scrape.outcome == 'failure' || steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure'
         run: |
@@ -190,6 +242,7 @@ jobs:
               "The run summary has the failure class (access-denied / not-found / parse / rate-limited / server-error / network) and the URLs.",
               "",
               "- access-denied (HTTP 403) on many resorts: the site is refusing this runner's address. Check whether runs on Azure runners succeed while AWS ones fail (the log starts with `Cloud:`). Do not work around it; see the workflow notes.",
+              "- A later retry (up to 3 attempts, 15 and 25 min apart) starts by itself; a green retry means the sheet is fresh again, but this issue stays open for the owner to close.",
               "- not-found: a resort slug changed - check `src/data/resorts.json`.",
               "- parse: Snow-Forecast changed the `data-row` attributes the parser targets.",
             ].join("\n");
