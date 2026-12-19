@@ -288,7 +288,7 @@ function buildGlades(){if(!ZP.length)return;const G=new THREE.Group();let nT=0;c
    const X=(i+hsh(i+101,j+3)*.8+.1)*sp,Y=(j+hsh(i+7,j+211)*.8+.1)*sp;if(!pip(X,Y,ring)||!okTree(X,Y))continue;const z=hT(X,Y);
    inst.push(X-CX,z-Z0-0.4,-(Y-CY),z>2850?10+5*hsh(i,j+9):12+6*hsh(i+4,j));nT++;}}}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(tint),3));
- const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x2fae5f,transparent:true,opacity:.26,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));tm.frustumCulled=false;tm.renderOrder=2;G.add(tm);
+ const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x2fae5f,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));tm.frustumCulled=false;tm.renderOrder=2;G.add(tm);
  const geo=new THREE.InstancedBufferGeometry(),b=gladeGeom();geo.attributes.position=b.attributes.position;geo.attributes.normal=b.attributes.normal;
  geo.setAttribute('inst',new THREE.InstancedBufferAttribute(new Float32Array(inst),4));geo.instanceCount=nT;
  const im=new THREE.Mesh(geo,gladeMat);im.frustumCulled=false;G.add(im);treeG.add(G);window.__gladeTrees=nT;}
@@ -515,6 +515,16 @@ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;
 addEventListener('keydown',e=>{const k={ArrowLeft:[40,0],ArrowRight:[-40,0],ArrowUp:[0,40],ArrowDown:[0,-40]}[e.key];if(k){panBy(k[0],k[1]);upd();e.preventDefault();}});
 cv.addEventListener('wheel',e=>{e.preventDefault();R=R*Math.exp(e.deltaY*0.0012);upd();},{passive:false});
 window.__cam=(r,t,p,x,y,z)=>{R=r;th=t;ph=p;target.set(x,y,z);good.copy(target);upd();};
+// "Glades" jump button: flies to each glade zone in turn (the zones are small and off the default view)
+{const cs=ZONES.map(z=>{let sx=0,sy=0;for(const q of z.ring){sx+=q[0];sy+=q[1];}return {n:z.n,X:sx/z.ring.length,Y:sy/z.ring.length};});
+ if(cs.length){const b=document.createElement('button');b.id='gjump';b.textContent='\u{1F332} Glades ('+cs.length+')';
+  b.style.cssText='position:fixed;top:12px;right:12px;z-index:30;padding:9px 14px;border-radius:20px;border:0;background:#2e7d4f;color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28)';
+  document.body.appendChild(b);let gi=-1,anim=0;
+  b.onclick=()=>{gi=(gi+1)%cs.length;const c=cs[gi],z=hT(c.X,c.Y);if(!(z>0))return;b.textContent='\u{1F332} '+c.n+' ('+(gi+1)+'/'+cs.length+')';
+   const t0=performance.now(),from={x:target.x,y:target.y,z:target.z,R,th,ph},to={x:c.X-CX,y:z-Z0,z:-(c.Y-CY),R:650,th:.9,ph:.62};const id=++anim;
+   const step=now=>{if(id!==anim)return;const k=Math.min(1,(now-t0)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    target.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e,from.z+(to.z-from.z)*e);R=from.R+(to.R-from.R)*e;th=from.th+(to.th-from.th)*e;ph=from.ph+(to.ph-from.ph)*e;good.copy(target);upd();if(k<1)requestAnimationFrame(step);};
+   requestAnimationFrame(step);};}}
 window.__feat=()=>trails.filter(t=>t.k).map(t=>{const n=t.p.length/2|0,X=t.p[n&~1],Y=t.p[(n&~1)+1];return [t.n,t.k,X-CX,hAt(X,Y)-Z0,-(Y-CY)];});
 document.getElementById('gear').onclick=()=>document.getElementById('ui').classList.toggle('open');
 document.getElementById('rs').onclick=()=>{R=home.R;th=home.th;ph=home.ph;target.copy(home.t);upd();};
