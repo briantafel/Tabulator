@@ -45,6 +45,7 @@ jobs:
         run: pip install eccodes eccodeslib numpy duckdb==2.0.0
 
       - name: Collect
+        id: collect
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
@@ -60,19 +61,59 @@ jobs:
           python3 -c "import eccodes; print('ecCodes', eccodes.codes_get_api_version())"
           python3 scripts/archive/regional_eps.py $args
 
-      - name: Open an issue on failure
-        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts these via workflow_dispatch
+      # Freshness check (added 2026-12-19). Looks at the archive's done markers, not at run colour: a cycle older
+      # than 9 h with no marker is data about to be lost (the services delete files at ~24 h). Writes
+      # regional/status/gaps.json (cycles missing from the archive) and decides ONE issue comment per state change.
+      # Exits 1 while an alert is active, so the run is red.
+      - name: Freshness check and gap manifest
+        id: fresh
+        if: always() && inputs.dry_run != true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: python3 scripts/archive/regional_status.py check --out "$RUNNER_TEMP/regional-alert.json"
+
+      - name: Update the alert issue (one comment per state change)
+        if: always() && inputs.dry_run != true
         uses: actions/github-script@v7
+        env:
+          ALERT_FILE: ${{ runner.temp }}/regional-alert.json
+          CHECK_OUTCOME: ${{ steps.fresh.outcome }}
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
         with:
           script: |
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nA regional ensemble run (DWD or MeteoSwiss) could not be collected. These files are deleted after ~24 h, so a run not collected in time is lost. The run summary lists which model run failed and why.`;
-            const { data: existing } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "regional-eps-failure" });
-            if (existing.length) {
-              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: existing[0].number, body });
+            const fs = require("fs");
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const LABEL = "regional-eps-failure";
+            let a = null;
+            try { a = JSON.parse(fs.readFileSync(process.env.ALERT_FILE, "utf8")); } catch (e) { /* no file */ }
+            if (!a) {
+              // The check itself never produced a decision (e.g. the bucket could not be read). That is a failure to
+              // watch the data, so say so, once per run, instead of staying silent.
+              if (process.env.CHECK_OUTCOME !== "skipped" && process.env.CHECK_OUTCOME !== "success") {
+                a = { action: "check_failed", title: "Regional ensemble collection: freshness check could not run",
+                      body: `The freshness check did not complete (check step: ${process.env.CHECK_OUTCOME}, collector step: ${process.env.COLLECT_OUTCOME}). Nobody is watching how old the uncollected DWD/MeteoSwiss cycles are until it runs again. Run: ${runUrl}`,
+                      add_labels: [LABEL], remove_labels: [] };
+              } else { return; }
+            }
+            if (a.action === "none") return;
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: LABEL });
+            let number;
+            if (open.length) {
+              number = open[0].number;
+              await github.rest.issues.createComment({ owner, repo, issue_number: number, body: a.body });
+              if (a.title && a.action !== "check_failed") await github.rest.issues.update({ owner, repo, issue_number: number, title: a.title });
             } else {
-              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo,
-                title: "Regional ensemble collection failed", body, labels: ["regional-eps-failure"] });
+              const t = await github.rest.issues.create({ owner, repo, title: a.title, body: a.body, labels: a.add_labels });
+              number = t.data.number;
+            }
+            if (a.add_labels.length) await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: a.add_labels });
+            for (const name of a.remove_labels) {
+              try { await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name }); } catch (e) { /* label not on the issue */ }
             }
