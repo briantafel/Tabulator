@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """fetch_osm.py: a truncated or corrupt OpenSkiMap download is never kept, retries recover, and exhaustion fails loudly.
     python3 scripts/maps/test_fetch_osm.py"""
+import contextlib
 import http.server
+import io
 import json
 import sys
 import tempfile
@@ -66,7 +68,11 @@ with tempfile.TemporaryDirectory() as t:
     # CLI: one bad export -> exit 1; all good -> 0
     plan.update({"/ski_areas.geojson": [GOOD], "/lifts.geojson": [GOOD], "/runs.geojson": [cut]})
     hits.clear()
-    assert fo.main([t, "--tries", "1", "--base", base]) == 1
+    # the failure output is captured: printed raw, its "::error::" line would be read by Actions as a real annotation on a green run
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert fo.main([t, "--tries", "1", "--base", base]) == 1
+    assert "::error::OpenSkiMap download failed" in out.getvalue(), out.getvalue()
     plan["/runs.geojson"] = [GOOD]
     assert fo.main([t, "--tries", "1", "--base", base]) == 0
 srv.shutdown()

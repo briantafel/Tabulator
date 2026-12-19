@@ -1,0 +1,62 @@
+name: Python tests
+
+# The Python tests for the archive status check and the terrain refresh. They were run inside pages.yml (2026-12-19),
+# which let a PyPI hiccup or a failing test block the deploy that carries fresh data to the app. They now run here,
+# on their own, and can never block a deploy. A red run opens ONE issue labelled python-tests-failing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/python-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-tests
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned packages (3 tries)
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            if python3 -m pip install -q -r scripts/requirements-python-tests.txt; then exit 0; fi
+            echo "::warning::pip install failed (try $i of 3)"; sleep $((i * 20))
+          done
+          echo "::error::pip install failed 3 times"; exit 1
+      # Two of the four are plain scripts (module-level asserts, no pytest functions): pytest would collect 0 tests from
+      # them and exit 5, so they are run directly. Any failure stops the step (bash -e), red and loud.
+      - name: Run the tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pytest -q scripts/archive/test_regional_status.py
+          for t in scripts/maps/test_fetch_osm.py scripts/maps/test_refresh_workflow.py scripts/maps/test_refresh_plan.py; do
+            echo "== $t"
+            python3 "$t"
+          done
+      - name: Open an issue on failure
+        if: failure() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe Python tests (regional status, terrain refresh) failed or could not install. This does NOT block deploys; it means those scripts may be broken or the test setup is.`;
+            const { owner, repo } = context.repo;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "python-tests-failing" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Python tests failing", body, labels: ["python-tests-failing"] });

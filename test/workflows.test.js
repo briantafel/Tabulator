@@ -111,3 +111,29 @@ test("archiveOnly resorts are complete for the archive and absent from the app",
   const ids = intlData.resorts.map((r) => r.id);
   assert.equal(new Set(ids).size, ids.length, "duplicate resort id");
 });
+
+/* 2026-12-19: the Python tests once ran inside pages.yml, so a PyPI hiccup or a failing archive/terrain test blocked the
+ * deploy that carries fresh data to the app. They live in python-tests.yml now; pages.yml must stay free of them. */
+test("pages.yml deploys without Python tests or pip, and alerts on a real failure only", () => {
+  const raw = readFileSync(DIR + "pages.yml", "utf8");
+  assert.doesNotMatch(raw, /pip install|pytest|setup-python|scripts\/maps\/test_|scripts\/archive\/test_/, "no Python test step may sit in front of the deploy");
+  const doc = parse(raw);
+  assert.deepEqual(doc.jobs.alert.needs, ["build", "deploy"]);
+  const cond = doc.jobs.alert.if;
+  assert.match(cond, /needs\.build\.result == 'failure'/);
+  assert.match(cond, /needs\.deploy\.result == 'failure'/);
+  assert.doesNotMatch(cond, /cancelled/, "a run cancelled by cancel-in-progress must not raise an alert");
+  assert.match(raw, /pages-deploy-failing/);
+});
+
+test("python-tests.yml runs the Python tests apart from the deploy, pinned, with a deduped alert", () => {
+  const raw = readFileSync(DIR + "python-tests.yml", "utf8");
+  const doc = parse(raw);
+  const on = doc.on ?? doc[true];
+  assert.ok("workflow_dispatch" in on && on.push.paths.includes("scripts/**"));
+  assert.match(raw, /python-tests-failing/);
+  const req = readFileSync(DIR + "../../scripts/requirements-python-tests.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#"));
+  assert.ok(req.length >= 4 && req.every((l) => /==\d/.test(l)), `every package must be pinned: ${req}`);
+  assert.match(raw, /for i in 1 2 3/);
+  for (const t of ["test_regional_status.py", "test_fetch_osm.py", "test_refresh_workflow.py", "test_refresh_plan.py"]) assert.ok(raw.includes(t), t);
+});
