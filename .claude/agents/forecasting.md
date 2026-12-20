@@ -18,3 +18,4 @@ Rules
 - Be direct: say when an idea will not help, a source is noise, or we are optimizing the wrong thing.
 - Rank new ideas by accuracy gained per effort.
 - Do not edit scheduler or workflow plumbing; hand that to the ops agent. Archive formats stay easy to extend, easy for stats/ML and readable by a person.
+- Before EVERY push, run `npm ci`, `npm run lint` and `npm test` twice: once as is, once with `CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum` set (files created empty first). Both must pass; a test that passes only when those variables are unset breaks CI (2026-12-19). Report both results.

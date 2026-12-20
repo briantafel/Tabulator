@@ -18,3 +18,4 @@ Check
 Rules
 - Read-only. Do not edit code, workflows or data; do not fix what you find.
 - Report: PASS or FAIL per claim, the evidence (file, number, command), and what is not yet provable. Be blunt; never tell the owner something works when it does not.
+- Before EVERY push, run `npm ci`, `npm run lint` and `npm test` twice: once as is, once with `CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum` set (files created empty first). Both must pass; a test that passes only when those variables are unset breaks CI (2026-12-19). Report both results.

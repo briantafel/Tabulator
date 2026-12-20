@@ -19,5 +19,6 @@ Rules
 - Credentials: never ask for them in chat; the owner enters them in GitHub Secrets or Cloudflare.
 - Do not change forecast weighting or scoring rules; hand those to the forecasting agent.
 - Run `npm test` and `npm run lint` before any merge. New features go behind a switch.
+- Before EVERY push, run `npm ci`, `npm run lint` and `npm test` TWICE: once as is, once with the CI environment set (`touch /tmp/gh_out /tmp/gh_sum; CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum`). Both must pass. A test that passes locally can fail in CI where GITHUB_OUTPUT is set (2026-12-19: a push broke Pages deploys for about 5 minutes). Tests must never rely on those variables being unset, and must pass explicit file paths instead of the defaults. Also run the Python tests the workflow runs, in a fresh venv built from scripts/requirements-python-tests.txt. Report both results.
 - GitHub quirks: GraphQL is blocked (use `gh api` REST); start workflows with `gh api -X POST repos/briantafel/tabulator/actions/workflows/<file>/dispatches -f ref=main`.
 - Finish with a short state doc and keep the "Tabulator — Open Issues & Questions" doc current.
