@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-20T21:26:27.802Z",
+ "generatedAt": "2026-12-20T21:59:14.789Z",
  "forecastGeneratedAt": "2026-12-20T06:08:17.329Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-20T21:26:27.802Z",
+ "writtenAt": "2026-12-20T21:59:14.789Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-20",
@@ -11,70 +11,71 @@
   "days": 5,
   "toLabel": "Thursday Dec 24"
  },
- "overview": "A run of Pacific systems keeps hitting the West this week: an atmospheric river and cold front Sunday and Monday, a second system Wednesday through Thursday, and more energy moving in over the holiday weekend. Colorado, New Mexico and the Northeast get their own fronts midweek.",
+ "overview": "A run of Pacific systems keeps the West busy this week. Snow hits the Cascades and Sierra Sunday and Monday, a cold front pushes into the Rockies and Utah Monday, and another round of snow reaches the Northwest and Northern California mountains by Wednesday and Thursday.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low over western Oregon and a cold front are bringing snow to the Washington Cascades through Monday. Snow levels sit near sea level, so the foothills get the most. Stevens Pass has the largest total in the region, 35 inches, and Crystal Mountain has the biggest day, 16 inches on Sunday. The NWS has a winter storm warning for Stevens and Crystal through Monday. Another system arrives Wednesday into Thursday, with snow for the mountains and rain in the lowlands.",
+   "text": "A cold trough and an atmospheric river are bringing snow to the Washington and Oregon mountains through Monday. Snow levels drop as a cold trough moves in, with the best snow on the Washington side. Stevens Pass has the most Sunday, at 10 inches. Another system arrives Wednesday into Thursday, bringing snow to the mountains and rain to the lowlands. Snow levels look low enough for the passes.",
    "basis": "1759w4n"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A storm moves into northern California Sunday afternoon with heavy snow, strong southerly winds and thunderstorms, mostly Sunday evening. Kirkwood has the biggest total in the area, 30 inches, and it saw 17 inches on Sunday. The NWS has a winter storm warning through Monday, and it expects Kirkwood to total 29 to 46 inches from Sunday through Thursday night. Christmas Eve brings rain, snow and wind, with lower snow levels possible.",
+   "text": "A winter storm brings heavy snow to the Sierra and Tahoe Sunday night into Monday, with strong southerly winds and rain at lower elevations. Kirkwood has the most snow so far, at 30 inches. Tuesday and Wednesday are dry and cold. A storm arrives Thursday and Friday with rain, snow and breezy winds.",
    "basis": "l5eo1"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is the largest total on this coast, 17 inches, and it looks to get its snow Wednesday and Thursday, after a mostly quiet Monday. Environment Canada expects periods of snow Wednesday night and Thursday, with a little rain mixed in. Cypress Mountain is more likely to see rain than snow on Thursday, so expect a wet day there.",
+   "text": "Snow falls at the Whistler and Cypress Mountain sites Sunday night and Monday. A warm, rainy spell follows Wednesday into Thursday. Whistler gets the most snow in that stretch, at 17 inches.",
    "basis": "x72vcw"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls across the Kootenays from Sunday afternoon into Monday, then clears to a mix of sun and cloud Tuesday. Whitewater has the biggest total here, 17 inches, with 10 inches on Sunday. A snowfall warning is in effect from Sunday night through Monday night. More snow is expected Wednesday through Thursday.",
+   "text": "Snow falls across southeastern BC Sunday and Sunday night, ending Monday, with strong northerly winds Sunday. Whitewater gets the most, at 17 inches. Snow returns Wednesday into Thursday.",
    "basis": "jer6b0"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong winds hit first on Sunday, with gusts of 70 to 80 mph along US-395 in Mono County. Snow follows Sunday afternoon into Monday morning, heaviest with rates of 2 to 3 inches an hour. Mammoth has the biggest total here, 14 inches, and it saw 9 inches on Sunday. A winter storm warning is in effect through Monday. The NWS warns that two more storms could hit over the holiday period, Christmas Eve through December 28.",
+   "text": "Strong southwest winds arrive Sunday, followed by a cold front that brings heavy snow to the Sierra Sunday evening. Snow levels drop quickly behind the front, and icy roads are likely through Monday morning. Mammoth gets the most snow, at 14 inches. Two storms are expected over the Christmas holiday period.",
    "basis": "va3tcb"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong atmospheric river has brought heavy snow to northwest Montana. A cold front brings another round Sunday night into Monday with gusts of 40 to 50 mph, and a flash freeze may follow. Whitefish has the biggest total here, 14 inches. A small round of snow is expected around Christmas, and the NWS says a white Christmas is all but certain for many valleys. Jackson Hole and Grand Targhee see snow and blowing snow Monday, with light snow again Thursday.",
+   "text": "An atmospheric river brings heavy snow to northwest Montana and the mountains east of Highway 93 through Monday. A strong cold front follows Monday, with gusty winds and a cold snap behind it. Another, smaller system brings snow around Christmas, and Whitefish has the most snow so far, at 14 inches.",
    "basis": "1q5rt6l"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A cold front brings snow and strong winds to Colorado and Utah's mountains Monday afternoon through Tuesday. Blowing snow may cut visibility to under a mile at times, especially for the Monday evening commute. Telluride has the biggest total here, 10 inches, and Crested Butte and Aspen Highlands follow with 10 inches each. Temperatures drop sharply after the front, with the coldest air around Wednesday and Thursday mornings.",
+   "text": "A deep trough and a strong cold front bring snow and strong winds to Colorado Monday into Tuesday. Blowing snow will make travel hard, especially Monday evening. Telluride has the most snow, at 10 inches. Behind the front, temperatures drop to the coldest of the season by Wednesday and Thursday mornings.",
    "basis": "bq59p3"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Solitude is forecast for about 9\". Park City and Powder Mountain follow. The NWS is calling for more at Solitude: 10 to 21 inches Sunday night through Tuesday night. Winter Weather Advisory at Solitude from Monday."
+   "text": "A strong cold front brings moderate to heavy snow to northern Utah Monday morning, during the commute. Snow lightens Monday evening, then returns Tuesday, mostly south and east of the Great Salt Lake. Solitude gets the most snow so far, at 9 inches. Temperatures fall to dangerous levels by Wednesday morning.",
+   "basis": "17xriqh"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Widespread snow crosses Vermont and northern New York overnight into Monday morning. Jay Peak has the biggest total here, 6 inches, and Mont-Sainte-Anne has a 5-inch day on Wednesday. Tuesday is quiet. Then Wednesday brings a warm pattern, with temperatures in the 40s and 50s and a warm, windy rainstorm on Christmas Eve that could melt most of the remaining snow.",
+   "text": "Snow moves across Vermont and northern New York Monday morning, making the commute slick. Tuesday is quiet and cool. A strong warm-up follows Wednesday, with a windy rainstorm likely Christmas Eve that could break temperature records. Jay Peak has the most snow so far, at 6 inches.",
    "basis": "13zynem"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A strong cold front crosses Colorado Monday, with damaging winds in the San Luis Valley and the Sangre de Cristo and Wet Mountains. Wolf Creek has the biggest total here, 7 inches, with 5 inches on Monday. The NWS says the front brings arctic air and snow Tuesday and Wednesday. Snow reaches northern and central New Mexico late Monday night through Wednesday, and Taos could see 10 to 19 inches through Tuesday night, per the NWS.",
+   "text": "High winds and critical fire weather hit the San Luis Valley and the southern I-25 corridor Monday. A strong front brings snow and arctic air Tuesday and Wednesday, with difficult travel over the passes. Wolf Creek has the most snow so far, at 7 inches.",
    "basis": "qnxr3t"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center says the Pacific Northwest and Rockies get another system around Christmas Eve and Christmas Day, with snow for the western mountains and rain in the lowlands. Forecasters expect more snow to reach western mountains around Friday Dec 25.",
+  "text": "The Weather Prediction Center says a cold front arrives around Thursday Dec 25 with snow for the Cascades, with snow levels low enough to reach the passes. The Climate Prediction Center expects more systems into the weekend and early January.",
   "sources": [
    {
     "name": "NWS SEW Area Forecast Discussion",
@@ -145,7 +146,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-20T21:26:27.603Z"
+   "issuedAt": "2026-12-20T21:59:14.571Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -193,12 +194,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-20T21:26:27.802Z"
+   "issuedAt": "2026-12-20T21:59:14.789Z"
   }
  ],
  "api": {
   "day": "2026-12-20",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
