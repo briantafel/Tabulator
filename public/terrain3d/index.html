@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 <div id="cwarn" style="color:#a15c00;margin-top:4px;display:none"></div>
 <div style="display:none"><b id="ctv"></b><b id="chv"></b><b id="ccv"></b><b id="cwv"></b><b id="cdv"></b><div id="cnf"></div><div id="ccp"></div>
 <input id="ctt" type="range" min="-20" max="50" step="1" value="8"><input id="cth" type="range" min="-20" max="50" step="1" value="22"><input id="ccl" type="range" min="0" max="100" step="5" value="0"><input id="cws" type="range" min="0" max="50" step="1" value="20"><input id="cwd" type="range" min="0" max="355" step="5" value="250"></div></div>
-<div id="lbl"></div><div id="lg"><span><i style="background:#009e73"></i>● Easy</span><span><i style="background:#0072b2"></i>■ Intermediate</span><span><i style="background:#111"></i>◆ Advanced</span><span><i style="background:#d55e00"></i>◆◆ Expert</span><span><i style="background:repeating-linear-gradient(90deg,#cc79a7 0 5px,transparent 5px 8px)"></i>Lift</span><span id="east" style="display:none"></span></div>
+<div id="lbl"></div><div id="lg"><span><i style="background:#009e73"></i><b style="color:#009e73">●</b> Easy</span><span><i style="background:#0072b2"></i><b style="color:#0072b2">■</b> Intermediate</span><span><i style="background:#111"></i><b style="color:#111">◆</b> Advanced</span><span><i style="background:#d55e00"></i><b style="color:#d55e00">◆◆</b> Expert</span><span><i style="background:repeating-linear-gradient(90deg,#cc79a7 0 5px,transparent 5px 8px)"></i>Lift</span><span id="east" style="display:none"></span></div>
 <div id="tip" style="position:fixed;display:none;background:#1b2430;color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none"></div><div id="hint">Drag: rotate · Two fingers: pan + zoom · Mouse: right-drag pans, scroll zooms</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -573,7 +573,7 @@ msg.remove();
 
 // ---- name labels for runs and lifts, shown when zoomed in ----
 const lblBox=document.getElementById('lbl');const LB=[];
-trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');const SY={e:'\u25CF ',i:'\u25A0 ',a:'\u25C6 ',x:'\u25C6\u25C6 ',t:'\u25C6\u25C6 '};el.textContent=(tr.k==='g'?'\u{1F332}':'')+(tr.k==='p'?'\u25C6 ':(tr.k==='g'?'':'')+(SY[tr.d]||''))+(tr.k==='g'&&!SY[tr.d]?' ':'')+(tr.k==='g'&&SY[tr.d]?' ':'')+tr.n;if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*6.4+26});});
+trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');const SY={e:'\u25CF',i:'\u25A0',a:'\u25C6',x:'\u25C6\u25C6',t:'\u25C6\u25C6'},hx=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');el.textContent='';if(tr.k==='g')el.append('\u{1F332}');const sym=tr.k==='p'?'\u25C6':SY[tr.d];if(sym){const b=document.createElement('b');b.textContent=sym;b.style.cssText='margin:0 3px;font-weight:900;color:'+(tr.k==='p'?'#111':hx(DC[tr.d]));el.append(b);}else if(tr.k==='g')el.append(' ');el.append(tr.n);if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*6.4+26});});
 const OC=new THREE.Vector3();
 function occl(P,e){const cp=camera.position,px=P.x,py=(P.y+8)*e,pz=P.z,N=56;
  for(let i=1;i<N;i++){const t=i/N;if(t>.985)break;const x=cp.x+(px-cp.x)*t,z=cp.z+(pz-cp.z)*t,y=cp.y+(py-cp.y)*t;
