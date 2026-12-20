@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 #ui label{display:block;margin:6px 0 0;font-size:11px;color:#5b6f7d}
 #ui input[type=range]{width:100%}
 #ui button{margin-top:8px;margin-right:4px;font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer}
-#lbl{z-index:2;position:fixed;inset:0;pointer-events:none;overflow:hidden}#lbl span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:600 11px/1.1 system-ui,sans-serif;color:#26323c;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;display:none}#lbl span.l{color:#b45f00;font-style:italic}#lg{position:fixed;left:12px;bottom:46px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#42586a;background:rgba(246,245,243,.8);padding:4px 8px;border-radius:8px}
+#lbl{z-index:2;position:fixed;inset:0;pointer-events:none;overflow:hidden}#lbl span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:600 11px/1.1 system-ui,sans-serif;color:#26323c;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;display:none}#lbl span.l{color:#a0457f;font-style:italic}#lg{position:fixed;left:12px;bottom:46px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#42586a;background:rgba(246,245,243,.8);padding:4px 8px;border-radius:8px}
 #lg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
 #msg{position:fixed;left:0;right:0;top:45%;text-align:center;color:#6d6a66}
 #hint{background:rgba(246,245,243,.8);padding:2px 8px;border-radius:6px;width:fit-content;position:fixed;left:12px;right:12px;bottom:8px;font-size:11px;color:#5b6f7d;text-align:right}
@@ -49,7 +49,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 <div id="cwarn" style="color:#a15c00;margin-top:4px;display:none"></div>
 <div style="display:none"><b id="ctv"></b><b id="chv"></b><b id="ccv"></b><b id="cwv"></b><b id="cdv"></b><div id="cnf"></div><div id="ccp"></div>
 <input id="ctt" type="range" min="-20" max="50" step="1" value="8"><input id="cth" type="range" min="-20" max="50" step="1" value="22"><input id="ccl" type="range" min="0" max="100" step="5" value="0"><input id="cws" type="range" min="0" max="50" step="1" value="20"><input id="cwd" type="range" min="0" max="355" step="5" value="250"></div></div>
-<div id="lbl"></div><div id="lg"><span><i style="background:#2e9e4d"></i>Easy</span><span><i style="background:#1f6fd6"></i>Intermediate</span><span><i style="background:#1b1f24"></i>Advanced</span><span><i style="background:#b3122c"></i>Expert</span><span><i style="background:repeating-linear-gradient(90deg,#f08a00 0 5px,transparent 5px 8px)"></i>Lift</span><span id="east" style="display:none"></span></div>
+<div id="lbl"></div><div id="lg"><span><i style="background:#009e73"></i>● Easy</span><span><i style="background:#0072b2"></i>■ Intermediate</span><span><i style="background:#111"></i>◆ Advanced</span><span><i style="background:#d55e00"></i>◆◆ Expert</span><span><i style="background:repeating-linear-gradient(90deg,#cc79a7 0 5px,transparent 5px 8px)"></i>Lift</span><span id="east" style="display:none"></span></div>
 <div id="tip" style="position:fixed;display:none;background:#1b2430;color:#fff;font-size:11px;padding:3px 7px;border-radius:5px;pointer-events:none"></div><div id="hint">Drag: rotate · Two fingers: pan + zoom · Mouse: right-drag pans, scroll zooms</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -215,6 +215,13 @@ trails.push({d:'b',n:'Resort boundary',p:await (await fetch('boundary.json')).js
 // East side of the resort: the bundled run data stops at X~2500 m, so fetch the rest live from OpenStreetMap (read-only).
 const bnd=trails[trails.length-1].p;
 function inPoly(x,y){let c=false;for(let i=0,j=bnd.length-2;i<bnd.length;i+=2){const xi=bnd[i],yi=bnd[i+1],xj=bnd[j],yj=bnd[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;j=i;}return c;}
+function dupB(p){const B=window.__B0||(window.__B0=trails.filter(t=>t.d!=='b'&&t.p&&t.p.length>=4));let hit=0,tot=0;
+ for(let k=0;k<p.length;k+=2){tot++;const x=p[k],y=p[k+1];let ok=false;
+  for(const t of B){const q=t.p;for(let i=0;i<q.length-2;i+=2){const ax=q[i],ay=q[i+1],dx=q[i+2]-ax,dy=q[i+3]-ay;
+   if(x<Math.min(ax,ax+dx)-20||x>Math.max(ax,ax+dx)+20||y<Math.min(ay,ay+dy)-20||y>Math.max(ay,ay+dy)+20)continue;
+   const L2=dx*dx+dy*dy||1;let u=((x-ax)*dx+(y-ay)*dy)/L2;u=u<0?0:u>1?1:u;if(Math.hypot(ax+u*dx-x,ay+u*dy-y)<=20){ok=true;break;}}if(ok)break;}
+  if(ok)hit++;}
+ return tot>0&&hit/tot>=.6;}
 async function eastRuns(){
  const q='[out:json][timeout:40];(way["piste:type"="downhill"](45.2455,-111.4659,45.3161,-111.3555);way["aerialway"~"^(chair_lift|gondola|cable_car|mixed_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|rope_tow)$"](45.2455,-111.4659,45.3161,-111.3555););out tags geom;';
  const Rr=6378137,lon0=-111.4506,lat0=45.2775,cf=Math.cos(lat0*Math.PI/180),my0=Rr*Math.log(Math.tan(Math.PI/4+lat0*Math.PI/360));
@@ -227,7 +234,7 @@ async function eastRuns(){
  const DIF={novice:'e',easy:'e',intermediate:'i',advanced:'a',expert:'x',freeride:'t'};let n=0;
  for(const w of js.elements||[]){if(!w.geometry||w.geometry.length<2)continue;const tg=w.tags||{};
   const p=[];for(const g of w.geometry){p.push(Math.round(Rr*(g.lon-lon0)*Math.PI/180*cf),Math.round((Rr*Math.log(Math.tan(Math.PI/4+g.lat*Math.PI/360))-my0)*cf));}
-  let mx=0;for(let k=0;k<p.length;k+=2)mx+=p[k];mx/=p.length/2;if(mx<2450)continue;            // west side already bundled
+  if(dupB(p))continue;            // already in the bundled west data (same line within 20 m)
   let ins=0;for(let k=0;k<p.length;k+=2)if(inPoly(p[k],p[k+1]))ins++;if(ins<p.length/4)continue;   // drops neighbouring areas
   const lift=!!tg.aerialway;let d=lift?'l':(DIF[tg['piste:difficulty']]||'n');
   if(!lift){const L=Math.hypot(p[p.length-2]-p[0],p[p.length-1]-p[1]);let len=0;for(let k=2;k<p.length;k+=2)len+=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);
@@ -237,9 +244,14 @@ async function eastRuns(){
  return n;}
 let eastN=await eastRuns();
 // glades and terrain parks: a curated list per resort (OpenStreetMap does not mark them), matched by run name
-let ZONES=[];try{const F=await (await fetch('features.json')).json();ZONES=F.zones||[];for(const L of (F.lines||[]))trails.push({d:L.d||'a',n:L.n,k:'g',p:L.p});for(const z of ZONES){const p=[];for(const q of z.ring)p.push(q[0],q[1]);p.push(z.ring[0][0],z.ring[0][1]);trails.push({d:'n',n:z.n,k:'g',z:1,p});}
+let ZONES=[];try{const F=await (await fetch('features.json')).json();ZONES=F.zones||[];
+ {const nz0=x=>x.toLowerCase().replace(/[\u2019'`.]/g,'').replace(/\s+/g,' ').trim();const base=x=>nz0(x.split(' \u00b7 ')[0]).replace(/\b(glades?|trees|forest)\b/g,'').trim();
+  for(const z of ZONES){const b=base(z.n);if(!b||z.snapped)continue;let cx=0,cy=0;for(const q of z.ring){cx+=q[0];cy+=q[1];}cx/=z.ring.length;cy/=z.ring.length;let bd=1e9,bx=0,by=0;
+   for(const t of trails){if(t.d==='l'||t.d==='b'||t.z||!t.n||base(t.n)!==b)continue;for(let k=0;k<t.p.length-2;k+=2){const ax=t.p[k],ay=t.p[k+1],dx=t.p[k+2]-ax,dy=t.p[k+3]-ay,L2=dx*dx+dy*dy||1;let u=((cx-ax)*dx+(cy-ay)*dy)/L2;u=Math.max(0,Math.min(1,u));const px=ax+u*dx,py=ay+u*dy,d=Math.hypot(px-cx,py-cy);if(d<bd){bd=d;bx=px;by=py;}}}
+   if(bd>12&&bd<150){const sx=bx-cx,sy=by-cy;for(const q of z.ring){q[0]+=sx;q[1]+=sy;}for(const q of (z.trees||[])){q[0]+=sx;q[1]+=sy;}z.snapped=Math.round(bd);}}}
+ for(const L of (F.lines||[]))trails.push({d:L.d||'a',n:L.n,k:'g',p:L.p});for(const z of ZONES){const p=[];for(const q of z.ring)p.push(q[0],q[1]);p.push(z.ring[0][0],z.ring[0][1]);trails.push({d:z.d||'n',n:z.n,k:'g',z:1,p});}
  const nz=x=>x.toLowerCase().replace(/[\u2019'`.]/g,'').replace(/\s+/g,' ').trim();const nm=a=>new Set((a||[]).map(nz));const G=nm(F.glades),PK=nm(F.parks);
- for(const tr of trails){const n=nz(tr.n||'');if(!n||tr.d==='l'||tr.d==='b')continue;if(G.has(n))tr.k='g';else if(PK.has(n))tr.k='p';}}catch(e){}
+ const DF=F.diff||{};for(const tr of trails){const n=nz(tr.n||'');if(!n||tr.d==='l'||tr.d==='b')continue;if(G.has(n))tr.k='g';else if(PK.has(n))tr.k='p';if(!tr.z&&DF[n])tr.d=DF[n];}}catch(e){}
 const GW=24;let LZ=[];
 // run corridors (west bundled + east live) clear the trees
 {const cvm=document.createElement('canvas');cvm.width=TX.w;cvm.height=TX.h;const cx=cvm.getContext('2d');cx.fillStyle='#000';cx.fillRect(0,0,TX.w,TX.h);
@@ -307,7 +319,7 @@ function buildGlades(){if(!ZP.length)return;const G=new THREE.Group();let nT=0;c
  const im=new THREE.Mesh(geo,gladeMat);im.frustumCulled=false;G.add(im);treeG.add(G);window.__gladeTrees=nT;}
 buildGlades();
 window.__zones=()=>ZONES;
-const DC={e:[0x2e,0x9e,0x4d],i:[0x1f,0x6f,0xd6],a:[0x1b,0x1f,0x24],x:[0xb3,0x12,0x2c],t:[0xb3,0x12,0x2c],n:[0x6b,0x7c,0x8a],l:[0xf0,0x8a,0x00],b:[0x7a,0x6a,0x9a]};
+const DC={e:[0x00,0x9e,0x73],i:[0x00,0x72,0xb2],a:[0x11,0x11,0x11],x:[0xd5,0x5e,0x00],t:[0xd5,0x5e,0x00],n:[0x6b,0x7c,0x8a],l:[0xcc,0x79,0xa7],b:[0x7a,0x6a,0x9a]};
 const DN={b:'Resort boundary',e:'Easy',i:'Intermediate',a:'Advanced',x:'Expert',t:'Extreme',n:'Unrated',l:'Lift'};
 const WM={e:1.6,i:1.6,a:1.6,x:1.6,t:1.6,n:1.4,l:1.5,b:1.0};   // line half-width in metres
 function ribbons(isHalo,order){
@@ -317,7 +329,7 @@ function ribbons(isHalo,order){
    for(let q=0;q<m;q++){const u=q/m;dense.push([x0+(x1-x0)*u,y0+(y1-y0)*u]);}}
   dense.push([l[l.length-2],l[l.length-1]]);
   const lift=t==='l';const w=dense.map(([X,Y])=>[X-CX,hAt(X,Y)-Z0+(lift?14:3),-(Y-CY)]);let acc=0;
-  const kk=tr.k,col=isHalo?[255,255,255]:(kk==='g'?[0x2f,0x7d,0x4f]:kk==='p'?[0xe0,0x45,0x7b]:DC[t]);const wm=(kk?1.7:WM[t])*(isHalo?1.8:1);
+  const kk=tr.k,col=isHalo?[255,255,255]:(kk==='g'?(t==='n'?[0x2f,0x7d,0x4f]:DC[t]):kk==='p'?[0xe0,0x45,0x7b]:DC[t]);const wm=(kk?1.7:WM[t])*(isHalo?1.8:1);
   for(let k=0;k<w.length;k++){const pv=w[Math.max(0,k-2)],nx=w[Math.min(w.length-1,k+2)];
    if(k>0)acc+=Math.hypot(w[k][0]-w[k-1][0],w[k][2]-w[k-1][2]);
    for(const sd of [-1,1]){P.push(...w[k]);Pv.push(...pv);Nx.push(...nx);S.push(sd);C.push(col[0]/255,col[1]/255,col[2]/255);Wd.push(wm);Ar.push(acc);Ds.push(lift?1:(kk==='g'?2:kk==='p'?3:0));}
@@ -361,7 +373,7 @@ const hov=trails.map(tr=>{const pts=[];for(let k=0;k<tr.p.length;k+=2)pts.push(n
 cv.addEventListener('pointermove',e=>{if(e.buttons){tip.style.display='none';return;}
  const rc=cv.getBoundingClientRect();let best=null,bd=9*9;
  hov.forEach((pts,ti)=>{const tr=trails[ti];if(!on[tr.d]||tr.d==='b')return;for(let k=0;k<pts.length;k++){v3.copy(pts[k]);v3.y*=+ex.value;v3.project(camera);if(v3.z>1||v3.z<-1)continue;const sx=(v3.x+1)/2*rc.width,sy=(1-v3.y)/2*rc.height;const d=(sx-(e.clientX-rc.left))**2+(sy-(e.clientY-rc.top))**2;if(d<bd){bd=d;best=tr;}}});
- if(best){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.textContent=(best.n||'Unnamed')+' · '+(best.k==='g'?(best.z?'Glade (resort-map zone)':'Glade'):best.k==='p'?'Terrain park':DN[best.d]);}else tip.style.display='none';});
+ if(best){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';tip.textContent=(best.n||'Unnamed')+' · '+(best.k==='g'?(best.z?'Glade (resort-map zone)':'Glade')+(best.d!=='n'?' · '+DN[best.d]:''):best.k==='p'?'Terrain park':DN[best.d]);}else tip.style.display='none';});
 function setSun(){const az=+sa.value*Math.PI/180,al=+sh.value*Math.PI/180;
  mat.uniforms.sun.value.set(Math.sin(az)*Math.cos(al),Math.sin(al),-Math.cos(az)*Math.cos(al)).normalize();}
 const ex=document.getElementById('ex'),sa=document.getElementById('sa'),sh=document.getElementById('sh'),vv=document.getElementById('vv');
@@ -561,7 +573,7 @@ msg.remove();
 
 // ---- name labels for runs and lifts, shown when zoomed in ----
 const lblBox=document.getElementById('lbl');const LB=[];
-trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');el.textContent=(tr.k==='g'?'\u{1F332} ':tr.k==='p'?'\u25C6 ':'')+tr.n;if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*6.4+8});});
+trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');const SY={e:'\u25CF ',i:'\u25A0 ',a:'\u25C6 ',x:'\u25C6\u25C6 ',t:'\u25C6\u25C6 '};el.textContent=(tr.k==='g'?'\u{1F332}':'')+(tr.k==='p'?'\u25C6 ':(tr.k==='g'?'':'')+(SY[tr.d]||''))+(tr.k==='g'&&!SY[tr.d]?' ':'')+(tr.k==='g'&&SY[tr.d]?' ':'')+tr.n;if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*6.4+26});});
 const OC=new THREE.Vector3();
 function occl(P,e){const cp=camera.position,px=P.x,py=(P.y+8)*e,pz=P.z,N=56;
  for(let i=1;i<N;i++){const t=i/N;if(t>.985)break;const x=cp.x+(px-cp.x)*t,z=cp.z+(pz-cp.z)*t,y=cp.y+(py-cp.y)*t;
