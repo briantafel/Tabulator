@@ -11,3 +11,6 @@ out/
 up/
 readout-debug
 __pycache__/
+
+# a stray folder named -q once came from running test_terrain_pilot.py under pytest -q (fixed there)
+/-q/

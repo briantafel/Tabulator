@@ -19,7 +19,9 @@ assert not tp.nbm_looks_empty(2.5, 4.3)   # real forecast, rain shadow
 assert tp.nbm_looks_empty(0.0, 4.3)       # fill: nothing anywhere while IFS has snow
 assert not tp.nbm_looks_empty(0.0, 1.0)   # IFS light: no basis to call NBM empty
 
-work = Path(sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp(prefix="pilot-test-"))
+# A flag such as pytest's -q is not a directory (2026-12-20: `pytest -q` made this script write a folder literally named "-q" into the repo root).
+_dirs = [a for a in sys.argv[1:] if not a.startswith("-")]
+work = Path(_dirs[0] if _dirs else tempfile.mkdtemp(prefix="pilot-test-"))
 work.mkdir(parents=True, exist_ok=True)
 RID = "alta"
 elev = json.loads((tp.ROOT / "src/data/resort-elevations.json").read_text())["resorts"][RID]
