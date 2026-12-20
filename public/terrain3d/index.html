@@ -309,7 +309,7 @@ buildGlades();
 window.__zones=()=>ZONES;
 const DC={e:[0x2e,0x9e,0x4d],i:[0x1f,0x6f,0xd6],a:[0x1b,0x1f,0x24],x:[0xb3,0x12,0x2c],t:[0xb3,0x12,0x2c],n:[0x6b,0x7c,0x8a],l:[0xf0,0x8a,0x00],b:[0x7a,0x6a,0x9a]};
 const DN={b:'Resort boundary',e:'Easy',i:'Intermediate',a:'Advanced',x:'Expert',t:'Extreme',n:'Unrated',l:'Lift'};
-const WM={e:2.6,i:2.6,a:2.6,x:2.6,t:2.6,n:2.2,l:1.8,b:1.2};   // line half-width in metres
+const WM={e:1.6,i:1.6,a:1.6,x:1.6,t:1.6,n:1.4,l:1.5,b:1.0};   // line half-width in metres
 function ribbons(isHalo,order){
  const P=[],Pv=[],Nx=[],S=[],C=[],Wd=[],Ar=[],Ds=[],I=[];let nv=0;
  for(const tr of trails){const l=tr.p,t=tr.d;const dense=[];
@@ -543,9 +543,13 @@ window.__feat=()=>trails.filter(t=>t.k).map(t=>{const n=t.p.length/2|0,X=t.p[n&~
 document.getElementById('gear').onclick=()=>document.getElementById('ui').classList.toggle('open');
 document.getElementById('rs').onclick=()=>{R=home.R;th=home.th;ph=home.ph;target.copy(home.t);upd();};
 document.getElementById('top').onclick=()=>{ph=0.05;th=0;R=RMAX;target.set(1500,0,-800);good.copy(target);upd();};
-function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+function size(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+ // embedded in the app: the app header covers the top 111 px and the legend panel the bottom, so aim the view at the middle of what is left
+ if(document.body.classList.contains('embed')){const cp=document.getElementById('cpn'),pt=cp&&cp.offsetParent?cp.getBoundingClientRect().top:h,sh=-Math.round(h/2-(111+Math.min(h,pt))/2);camera.setViewOffset(w,h,0,sh,w,h);}else camera.clearViewOffset();
+ camera.updateProjectionMatrix();
  const tn=Math.tan(17.5*Math.PI/180)*2;RMAX=Math.min(52000,1.08*Math.max((LIM.x1-LIM.x0)/(tn*camera.aspect),(LIM.z1-LIM.z0)/tn));if(R>RMAX)R=RMAX;}
 addEventListener('resize',size);size();
+if(window.ResizeObserver&&document.getElementById('cpn'))new ResizeObserver(()=>size()).observe(document.getElementById('cpn'));
 setSun();upd();
 msg.textContent='Computing shadows…';
 await new Promise(r=>setTimeout(r,30));
