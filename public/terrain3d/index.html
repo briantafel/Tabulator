@@ -45,7 +45,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 <button id="cbtn" style="display:none">Best snow</button>
 <div id="cpn"><div id="cbest" style="font-weight:700;font-size:13px;color:#26323c;margin-bottom:6px"></div>
 <div id="clg"></div>
-<label style="margin-top:6px"><b id="ctl"></b> <button id="cnow" style="font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:1px 8px;margin-left:6px;cursor:pointer">Now</button><input id="ctm" type="range" min="540" max="960" step="10" value="720"></label>
+<label style="margin-top:6px"><b id="ctl" style="font-size:15px"></b> <button id="cnow" style="font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:1px 8px;margin-left:6px;cursor:pointer">Now</button><input id="ctm" type="range" min="540" max="960" step="10" value="720"></label>
 <div id="cwarn" style="color:#a15c00;margin-top:4px;display:none"></div>
 <div style="display:none"><b id="ctv"></b><b id="chv"></b><b id="ccv"></b><b id="cwv"></b><b id="cdv"></b><div id="cnf"></div><div id="ccp"></div>
 <input id="ctt" type="range" min="-20" max="50" step="1" value="8"><input id="cth" type="range" min="-20" max="50" step="1" value="22"><input id="ccl" type="range" min="0" max="100" step="5" value="0"><input id="cws" type="range" min="0" max="50" step="1" value="20"><input id="cwd" type="range" min="0" max="355" step="5" value="250"></div></div>
@@ -487,6 +487,9 @@ const inM=new Uint8Array(nx*ny);
   $('cnf').textContent=info;$('ccp').textContent=cap+(layer==='best'?'':' Slider covers lift hours, 9 AM–4 PM (Big Sky hours page).');tex.needsUpdate=true;}
  let tmr;const sched=()=>{clearTimeout(tmr);tmr=setTimeout(update,140);};
  for(const id of['ctt','cth','ccl','cws','cwd'])$(id).oninput=sched;
+ {const sl=$('ctm'),bub=document.createElement('div');bub.style.cssText='position:fixed;z-index:99999;padding:6px 12px;border-radius:14px;background:#1f2d3a;color:#fff;font:700 17px system-ui,sans-serif;pointer-events:none;display:none;transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,.3)';document.body.appendChild(bub);let bt;
+ const live=()=>{const v=+sl.value,t=fmt(v);$('ctl').textContent=t;bub.textContent=t;const r=sl.getBoundingClientRect(),f=(v-sl.min)/(sl.max-sl.min);bub.style.left=(r.left+14+f*(r.width-28))+'px';bub.style.top=(r.top-46)+'px';bub.style.display='block';clearTimeout(bt);bt=setTimeout(()=>{bub.style.display='none';},1100);};
+ sl.addEventListener('input',live);}
  $('ctm').oninput=()=>{sched();}; /* the slider moves the SNOW model only; the 3D lighting stays put so shading never reads as a gradient change */$('ctm').onchange=()=>{};
  $('cnow').onclick=()=>{setNow();$('ctm').value=Math.min(960,Math.max(540,+stm.value));sched();};
  pn.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{layer=b.dataset.l;pn.querySelectorAll('.ch button').forEach(x=>x.classList.toggle('on',x===b));update();});
