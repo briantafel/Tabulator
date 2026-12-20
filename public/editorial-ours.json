@@ -1,97 +1,237 @@
 {
- "generatedAt": "2026-12-20T03:37:00.793Z",
+ "generatedAt": "2026-12-20T04:42:32.108Z",
  "forecastGeneratedAt": "2026-12-19T21:29:35.995Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-20T03:36:57.946Z",
+ "blendGeneratedAt": "2026-12-20T04:42:27.561Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-20T04:42:32.108Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-20",
   "to": "2026-12-24",
   "days": 5,
   "toLabel": "Thursday Dec 24"
  },
- "overview": null,
+ "overview": "A string of systems runs through the West this week. An atmospheric river hits the Pacific Northwest Sunday into Monday, then a cold front and a fresh system arrive for the middle and end of the week.",
  "regions": [
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 56\". Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Mt. Bachelor Sunday and Sunday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
+   "text": "An atmospheric river brings heavy snow to the Cascades Sunday into Monday, with a cold front lowering the snow level below the pass levels. Forecasters expect another system to bring renewed snow to the mountains late in the week. Mt. Bachelor has the largest total here at 55\", with a 20-inch day forecast Thursday, and a Winter Storm Warning runs Sunday through Tuesday.",
+   "basis": "1mnlmme"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 49\", 38\" of it Thursday. Whistler follows. Environment Canada has rain mixed in at Whistler Thursday."
+   "text": "Coast Mountains forecasts are mostly rain and mixed precipitation. Cypress Mountain looks best at 49\", mainly from a 38-inch Thursday, but the Environment Canada forecast there shows periods of rain for that day. Expect wet snow with uncertain depths at lower elevations.",
+   "basis": "7l5ejd"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 32\", 20\" of it Sunday. Sugar Bowl and Palisades follow. The National Weather Service has heavy snow at Kirkwood Sunday and Sunday night. The NWS is calling for more at Kirkwood: 38 to 58 inches Sunday through Thursday night. Winter Storm Warning at Kirkwood from Sunday to Monday."
+   "text": "A fast cold front brings a Winter Storm Warning to the Tahoe area from Sunday morning through Monday afternoon, with very heavy snow and gusty southwest winds near whiteout conditions Sunday evening. Kirkwood leads at 32\", with 19 inches Sunday. The NWS is calling for more, 38 to 58 inches Sunday through Thursday night.",
+   "basis": "t0bjdl"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 26\". Fernie and RED Mountain follow."
+   "text": "Cold, snowy weather covers the Kootenays through Monday, with snow Sunday and flurries Monday. Whitewater tops the list at 26\", while Fernie posts a 13-inch Monday. Cold air keeps wind chills well below zero Sunday, so dress for it.",
+   "basis": "juokoc"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 19\". Snowbird and Brighton follow."
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 19\". Grand Targhee and Jackson Hole follow. The NWS is calling for more at Whitefish: 16 to 33 inches Sunday through Thursday night. Winter Storm Warning at Whitefish from Saturday to Monday."
+   "text": "A strong cold front pushes into Utah Monday, bringing potentially significant snow to the mountains through Tuesday morning. Alta and Snowbird each total 18\", with 8 inches expected Monday and 8 more Tuesday. Wind chills could fall as low as -30 in the mountains by Wednesday morning.",
+   "basis": "1mi1f3z"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 17\", 9\" of it Sunday. The National Weather Service has heavy snow at Mammoth Sunday night. Winter Storm Warning at Mammoth from Sunday to Monday."
+   "text": "A fast, strong winter storm brings damaging winds Sunday, with gusts over 60 mph in the higher terrain, and snow to the Sierra Sunday afternoon into Monday morning. Mammoth looks best at 18\", with 10 inches Sunday, and a Winter Storm Warning runs Sunday through Monday. Icy roads are likely Monday and Tuesday.",
+   "basis": "1xb43q7"
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "An atmospheric river brings heavy snow to mountains here, with a cold front Sunday night into Monday bringing gusty winds and more heavy snow. Northwest Montana could see close to a foot. Whitefish leads at 18\", and the NWS is calling for more, 16 to 33 inches Sunday through Thursday night. Monday afternoon through midweek turns very cold.",
+   "basis": "ndsqd0"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 13\", 9\" of it Tuesday. Aspen Highlands and Arapahoe Basin follow."
+   "text": "Dry, mild weather holds through the weekend. A deep trough and strong cold front bring widespread snow Monday afternoon through Tuesday morning, with gusty winds and blowing snow making mountain passes hazardous. Telluride gets the most at 13\", and cold air follows through Thursday.",
+   "basis": "9g8sut"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 13\", 9\" of it Tuesday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 11 to 21 inches Monday through Tuesday night."
+   "text": "Strong winds and fire weather risk hit the I-25 corridor Monday. A winter system arrives early Tuesday with light to moderate snow, followed by an arctic front and very cold temperatures Wednesday and Thursday. Wolf Creek leads at 13\", and the NWS is calling for more, 11 to 21 inches Monday through Tuesday night.",
+   "basis": "hbb63i"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 9\". SilverStar and Sun Peaks follow."
+   "text": "Light to periodic snow covers the Okanagan Sunday through Monday, with cold temperatures. Big White has the largest total at 9\", with 3 inches Sunday and 3 more Monday. Sun Peaks sees a 4-inch Thursday.",
+   "basis": "1r5hctm"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Tremblant is forecast for about 9\", 5\" of it Wednesday. Whiteface and Jay Peak follow. The NWS is calling for more at Whiteface: 5 to 11 inches Sunday night through Monday night."
+   "text": "A clipper brings light snow Sunday night into Monday, with snow showers on higher terrain and slick roads for the Monday commute. Whiteface looks best at 7\", and the NWS is calling for more, 5 to 11 inches Sunday night through Monday night. A warm, windy rainstorm arrives Christmas Eve, melting most of the snow and threatening temperature records.",
+   "basis": "i4s5sn"
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 9\", 6\" of it Monday. Norquay and Lake Louise follow. Special Weather Statement at Sunshine Village from Monday to Tuesday."
+   "text": "Snow falls at Canadian Rockies resorts Sunday night into Monday, with a special weather statement for Monday into Tuesday. Sunshine Village is at 9\", with 6 inches Monday, and Norquay at 6\", with 5 inches Monday. Wind chills drop near -16 Sunday evening.",
+   "basis": "83vzn4"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center expects snow for the Cascades and other western mountains around Friday Dec 25. Forecasters describe a renewed chance of snow in the mountains into the holiday weekend, with more systems possible beyond that.",
+  "sources": [
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:46:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-20T04:13:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-19T21:14:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-19T17:20:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-12-19T20:02:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-20T01:19:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS TFX Area Forecast Discussion",
+    "issuedAt": "2026-12-20T02:05:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=TFX&issuedby=TFX&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:27:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS BOU Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:59:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:15:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:23:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-19T23:29:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-19T20:25:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-19T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-20T03:36:57.946Z"
+   "issuedAt": "2026-12-20T04:42:27.561Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-19T21:37:20.020Z"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:46:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-20T04:13:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-19T21:14:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-19T17:20:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-19T20:02:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-19T20:13:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-20T01:19:00+00:00"
+  },
+  {
+   "name": "NWS TFX Area Forecast Discussion",
+   "issuedAt": "2026-12-20T02:05:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:27:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:59:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:15:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:23:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-19T23:29:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-20T03:37:00.793Z"
+   "issuedAt": "2026-12-20T04:42:32.108Z"
   }
  ],
  "api": {
   "day": "2026-12-20",
-  "calls": 2
+  "calls": 3
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
