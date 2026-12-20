@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-20T04:42:32.108Z",
+ "generatedAt": "2026-12-20T05:35:49.678Z",
  "forecastGeneratedAt": "2026-12-19T21:29:35.995Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-20T04:42:27.561Z",
+ "blendGeneratedAt": "2026-12-20T05:35:45.805Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-20T04:42:32.108Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river brings heavy snow to the Cascades Sunday into Monday, with a cold front lowering the snow level below the pass levels. Forecasters expect another system to bring renewed snow to the mountains late in the week. Mt. Bachelor has the largest total here at 55\", with a 20-inch day forecast Thursday, and a Winter Storm Warning runs Sunday through Tuesday.",
-   "basis": "1mnlmme"
+   "text": "Mt. Bachelor is forecast for about 57\". Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Mt. Bachelor Sunday and Sunday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
@@ -36,8 +35,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Cold, snowy weather covers the Kootenays through Monday, with snow Sunday and flurries Monday. Whitewater tops the list at 26\", while Fernie posts a 13-inch Monday. Cold air keeps wind chills well below zero Sunday, so dress for it.",
-   "basis": "juokoc"
+   "text": "Whitewater is forecast for about 27\". Fernie and RED Mountain follow."
   },
   {
    "key": "the Wasatch",
@@ -54,8 +52,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "An atmospheric river brings heavy snow to mountains here, with a cold front Sunday night into Monday bringing gusty winds and more heavy snow. Northwest Montana could see close to a foot. Whitefish leads at 18\", and the NWS is calling for more, 16 to 33 inches Sunday through Thursday night. Monday afternoon through midweek turns very cold.",
-   "basis": "ndsqd0"
+   "text": "Whitefish is forecast for about 17\". Grand Targhee and Big Sky follow. The NWS is calling for more at Whitefish: 16 to 33 inches Sunday through Thursday night. Winter Storm Warning at Whitefish from Saturday to Monday."
   },
   {
    "key": "the central Rockies",
@@ -72,20 +69,18 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light to periodic snow covers the Okanagan Sunday through Monday, with cold temperatures. Big White has the largest total at 9\", with 3 inches Sunday and 3 more Monday. Sun Peaks sees a 4-inch Thursday.",
-   "basis": "1r5hctm"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "A clipper brings light snow Sunday night into Monday, with snow showers on higher terrain and slick roads for the Monday commute. Whiteface looks best at 7\", and the NWS is calling for more, 5 to 11 inches Sunday night through Monday night. A warm, windy rainstorm arrives Christmas Eve, melting most of the snow and threatening temperature records.",
-   "basis": "i4s5sn"
+   "text": "Big White is forecast for about 10\". SilverStar and Sun Peaks follow."
   },
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
    "text": "Snow falls at Canadian Rockies resorts Sunday night into Monday, with a special weather statement for Monday into Tuesday. Sunshine Village is at 9\", with 6 inches Monday, and Norquay at 6\", with 5 inches Monday. Wind chills drop near -16 Sunday evening.",
    "basis": "83vzn4"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Le Massif is forecast for about 6\", 5\" of it Wednesday. Jay Peak and Smugglers' Notch follow. Environment Canada has rain mixed in at Le Massif Wednesday night."
   }
  ],
  "ahead": {
@@ -118,7 +113,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-20T01:19:00+00:00",
+    "issuedAt": "2026-12-20T05:11:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -133,17 +128,17 @@
    },
    {
     "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-19T23:59:00+00:00",
+    "issuedAt": "2026-12-20T05:16:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
     "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-12-19T23:15:00+00:00",
+    "issuedAt": "2026-12-20T05:25:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-19T23:23:00+00:00",
+    "issuedAt": "2026-12-20T05:18:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
@@ -166,7 +161,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-20T04:42:27.561Z"
+   "issuedAt": "2026-12-20T05:35:45.805Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -198,7 +193,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-20T01:19:00+00:00"
+   "issuedAt": "2026-12-20T05:11:00+00:00"
   },
   {
    "name": "NWS TFX Area Forecast Discussion",
@@ -210,15 +205,15 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-19T23:59:00+00:00"
+   "issuedAt": "2026-12-20T05:16:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-19T23:15:00+00:00"
+   "issuedAt": "2026-12-20T05:25:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-19T23:23:00+00:00"
+   "issuedAt": "2026-12-20T05:18:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -226,7 +221,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-20T04:42:32.108Z"
+   "issuedAt": "2026-12-20T05:35:49.678Z"
   }
  ],
  "api": {
