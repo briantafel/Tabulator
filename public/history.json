@@ -680,9 +680,9 @@
    "sierra-at-tahoe": 0,
    "homewood": 0,
    "mammoth": 0,
-   "mt-baker": 7,
-   "crystal": 13,
-   "stevens-pass": 10,
+   "mt-baker": 8,
+   "crystal": 16,
+   "stevens-pass": 11,
    "mt-bachelor": 10,
    "telluride": 0,
    "crested-butte": 0,
@@ -705,7 +705,7 @@
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 1,
-   "whistler": 4,
+   "whistler": 3,
    "lake-louise": 2,
    "kicking-horse": 2,
    "fernie": 0,
@@ -716,8 +716,8 @@
    "big-white": 0,
    "silverstar": 1,
    "sun-peaks": 1,
-   "sunshine": 3,
-   "norquay": 2,
+   "sunshine": 2,
+   "norquay": 1,
    "marmot": 0,
    "cypress": 3,
    "whiteface": 2,
@@ -4844,16 +4844,16 @@
    "mt-baker": {
     "am": 1,
     "pm": 3,
-    "night": 3
+    "night": 4
    },
    "crystal": {
     "am": 7,
-    "pm": 2,
-    "night": 4
+    "pm": 3,
+    "night": 6
    },
    "stevens-pass": {
     "am": 8,
-    "pm": 1,
+    "pm": 2,
     "night": 1
    },
    "mt-bachelor": {
@@ -4969,7 +4969,7 @@
    "whistler": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "lake-louise": {
     "am": 2,
@@ -5023,12 +5023,12 @@
    },
    "sunshine": {
     "am": 2,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "norquay": {
     "am": 1,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "marmot": {
@@ -5123,5 +5123,5 @@
    }
   }
  },
- "updatedAt": "2026-12-19T21:29:35.995Z"
+ "updatedAt": "2026-12-20T06:08:17.329Z"
 }
