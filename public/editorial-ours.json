@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-20T07:34:58.015Z",
+ "generatedAt": "2026-12-20T08:39:07.790Z",
  "forecastGeneratedAt": "2026-12-20T06:08:17.329Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-20T07:34:54.959Z",
+ "blendGeneratedAt": "2026-12-20T08:39:04.579Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-20T06:40:47.437Z",
@@ -18,19 +18,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 56\". Crystal Mountain and Mt. Baker follow. The National Weather Service has heavy snow at Mt. Bachelor Sunday night. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
+   "text": "Stevens Pass is forecast for about 35\". Crystal Mountain and Mt. Bachelor follow. The National Weather Service has heavy snow at Crystal Mountain Sunday and Sunday night. The NWS is calling for more at Crystal Mountain: 43 to 67 inches Sunday through Thursday night. Winter Storm Warning at Stevens Pass from Saturday night to Sunday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A fast storm moves through Tahoe Sunday with heavy mountain snow and strong southwest winds, bringing near whiteout conditions. Forecasters describe very difficult mountain travel Sunday evening. Kirkwood leads with 19 inches on Sunday, and the NWS calls for 38 to 58 inches over Sunday through Thursday night. Winter Storm Warning runs from Sunday morning to Monday afternoon.",
-   "basis": "1rvbwcd"
-  },
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "A fast-moving winter storm arrives Sunday, with strong winds and a short, intense burst of snow for the Sunday afternoon and evening commute. Forecasters warn of whiteout conditions over passes. Mammoth is the top resort, with 10 inches on Sunday and 18 inches in total. Winter Storm Warning runs Sunday to Monday.",
-   "basis": "1xb43q7"
+   "text": "Kirkwood is forecast for about 30\", 17\" of it Sunday. Sugar Bowl and Palisades follow. The National Weather Service has heavy snow at Kirkwood Sunday and Sunday night. The NWS is calling for more at Kirkwood: 38 to 58 inches Sunday through Thursday night. Winter Storm Warning at Kirkwood from Sunday to Monday."
   },
   {
    "key": "the Coast Mountains",
@@ -41,6 +34,11 @@
    "key": "the Kootenays",
    "title": "Kootenays",
    "text": "Whitewater is forecast for about 17\", 10\" of it Sunday. RED Mountain and Kimberley follow."
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Mammoth is forecast for about 14\", 9\" of it Sunday. The National Weather Service has heavy snow at Mammoth Sunday night. The NWS is calling for more at Mammoth: 11 to 21 inches Sunday through Thursday night. Winter Storm Warning at Mammoth from Sunday to Monday."
   },
   {
    "key": "the northern Rockies",
@@ -73,18 +71,18 @@
   "text": "The Weather Prediction Center says another system brings renewed snow chances to the mountains toward the end of the week and into the holiday weekend, around Friday Dec 25 and after.",
   "sources": [
    {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-20T05:41:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
     "name": "NWS SEW Area Forecast Discussion",
     "issuedAt": "2026-12-20T04:13:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-20T05:41:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
     "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-19T21:14:00+00:00",
+    "issuedAt": "2026-12-20T08:16:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
    },
    {
@@ -137,23 +135,23 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-20T07:34:54.959Z"
+   "issuedAt": "2026-12-20T08:39:04.579Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-20T06:16:03.613Z"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-20T05:41:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-20T04:13:00+00:00"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-20T05:41:00+00:00"
+  },
+  {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-19T21:14:00+00:00"
+   "issuedAt": "2026-12-20T08:16:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -189,12 +187,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-20T07:34:58.015Z"
+   "issuedAt": "2026-12-20T08:39:07.790Z"
   }
  ],
  "api": {
   "day": "2026-12-20",
-  "calls": 4
+  "calls": 5
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
