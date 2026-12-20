@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS, TAIL_MARGIN_MS, STEP_LIMIT_MS, PER_ATTEMPT_MS, TRIES, HARD_DEADLINE_MS, USABLE_MS, LATE_RESERVE_MS } from "../scripts/season/phase.js";
 import { keptHistory, withHistory } from "../scripts/season/avalanche.js";
-import { awdbFetch, awdbBudget, TOTAL_BUDGET_MS, AWDB_TIMEOUT_MS, AWDB_WAITS_MS } from "../scripts/season/awdb-fetch.js";
+import { awdbFetch, awdbBudget, TOTAL_BUDGET_MS, AWDB_ATTEMPT_CAP_MS, AWDB_WAITS_MS } from "../scripts/season/awdb-fetch.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const wfOf = (name, job) => parse(read(`../.github/workflows/${name}`)).jobs[job];
@@ -168,20 +168,20 @@ test("static guard: build.js makes no network call or sleep outside a phase budg
   assert.doesNotMatch(src, /\bfetch\(/);
   for (const k of ["avalanche", "cpc", "enso", "onthesnow"]) assert.match(src, new RegExp(`phase\\("${k}", PHASE_BUDGETS_MS\\.${k}, \\{ deadline: dl \\}\\)`), k);
   assert.match(src, /awdbBudget\(\{ totalMs: dl\.capFor\(PHASE_BUDGETS_MS\.awdb\) \}\)/);
-  assert.match(src, /awdbFetch\(`\$\{API\}\/stations\?stationTriplets=\*:\*:SNTL`, \{ budget \}\)/, "the stations call counts in the AWDB budget");
-  assert.match(src, /awdbFetch\(`\$\{API\}\/data\?\$\{q\}`, \{ budget \}\)/);
+  assert.match(src, /awdbFetch\(`\$\{API\}\/stations\?stationTriplets=\*:\*:SNTL`, \{ budget, label: "stations" \}\)/, "the stations call counts in the AWDB budget");
+  assert.match(src, /awdbFetch\(`\$\{API\}\/data\?\$\{q\}`, \{ budget, label: `chunk \$\{i \/ CHUNK\}` \}\)/);
 });
 
-test("AWDB, everything stalled (fake clock): stations call + chunks never pass 300 s; chunk 3 cannot start at 510 s", async () => {
+test("AWDB, everything stalled (fake clock): stations call + chunks never pass the 375 s AWDB budget; chunk 3 cannot start at 510 s", async () => {
   const c = clock(); const seen = [];
   const budget = awdbBudget({ now: c.now });
   const io = { budget, fetchText: stalled(c, seen), sleep: async (ms) => { c.advance(ms); }, log: () => {} };
   let err;
   try {
-    await awdbFetch("https://x/stations", io);          // the stations call: 3 attempts of 45 s + 30 s + 90 s = 255 s alone
+    await awdbFetch("https://x/stations", io);          // the stations call: 150 s + 30 s + 150 s + (90 s pause cut to the 45 s left) = the whole 375 s budget
   } catch (e) { err = e; }
   assert.ok(err && /fetch failed/.test(err.message));
-  assert.ok(c.t <= 255_000, `stations call alone took ${c.t}`);
+  assert.ok(c.t <= TOTAL_BUDGET_MS, `stations call alone took ${c.t}`);
   // old rule: a chunk could start at any time under 9 min. Now: whatever is left is shared, attempt by attempt.
   const t1 = c.t;
   await awdbFetch("https://x/data", io).catch(() => {});
@@ -191,7 +191,7 @@ test("AWDB, everything stalled (fake clock): stations call + chunks never pass 3
   console.log(`  [awdb stalled] stations call ended at ${t1 / 1000} s, 1st chunk call at ${c.t / 1000} s (budget ${TOTAL_BUDGET_MS / 1000} s); attempts: ${seen.map((a) => `${a.at / 1000}+${a.timeoutMs / 1000}`).join(", ")}`);
 });
 
-test("AWDB: a 45 s timeout shrinks to what is left (remaining 10 s -> 10 s attempt); nothing is tried at 0 s left", async () => {
+test("AWDB: a 150 s cap shrinks to what is left (remaining 10 s -> 10 s attempt); nothing is tried at 0 s left", async () => {
   const c = clock(); const seen = [];
   const budget = awdbBudget({ now: c.now, totalMs: 100_000 });
   c.advance(90_000);
@@ -203,11 +203,58 @@ test("AWDB: a 45 s timeout shrinks to what is left (remaining 10 s -> 10 s attem
   assert.equal(seen.length, 0);
 });
 
-test("AWDB without a budget behaves exactly as before (3 tries, 45 s each)", async () => {
+test("AWDB without a budget behaves exactly as before (3 tries, 150 s cap each)", async () => {
   const seen = [];
   await awdbFetch("u", { fetchText: async (u, o) => { seen.push(o); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
-  assert.deepEqual(seen, [{ timeoutMs: AWDB_TIMEOUT_MS, retries: 0 }]);
+  assert.deepEqual(seen, [{ timeoutMs: AWDB_ATTEMPT_CAP_MS, retries: 0 }]);
   assert.deepEqual(AWDB_WAITS_MS, [30_000, 90_000]);
+});
+
+/* 2026-12-20: the 12-08 pattern. A healthy but slow AWDB (chunks >= 61 s each, a 51 s stations call; here 90 s stations and 100 s chunks to be
+   harsh) must succeed on the FIRST attempt of every call: no retry, no pause, and the whole AWDB phase must fit its budget. */
+test("slow healthy day (12-08 pattern): 90 s stations call and 100 s chunks succeed first time, no retry, and fit the AWDB budget", async () => {
+  const c = clock(); const seen = []; const logs = []; let naps = 0;
+  const budget = awdbBudget({ now: c.now, totalMs: 375_000 });
+  const slow = (ms) => async (u, o) => { seen.push(o.timeoutMs); assert.ok(ms < o.timeoutMs, `a ${ms / 1000} s answer must fit the ${o.timeoutMs / 1000} s allowed`); c.advance(ms); return { status: 200, text: "{}" }; };
+  const io = (ms, label) => ({ budget, label, fetchText: slow(ms), sleep: async () => { naps++; }, log: (l) => logs.push(l) });
+  await awdbFetch("https://x/stations", io(90_000, "stations"));
+  for (let k = 0; k < 2; k++) { await awdbFetch("https://x/data", io(100_000, `chunk ${k}`)); budget.record(true); }   // 90 + 2 x 100 = 290 s
+  assert.equal(naps, 0, "no pause, so no retry");
+  assert.equal(logs.filter((l) => l.startsWith("AWDB attempt")).length, 3);
+  assert.equal(logs.filter((l) => l.startsWith("::warning::")).length, 0);
+  assert.ok(budget.attempts().every((a) => a.attempt === 1));
+  assert.ok(c.t <= TOTAL_BUDGET_MS);
+  assert.ok(seen.every((t) => t > 45_000), "the old 45 s cap would have aborted every one of these");
+  // the same days replayed through the OLD 45 s cap fail: one 90 s call = 45 abort + 30 pause + 45 abort + 90 pause + 45 abort = 255 s, then the build fails
+  const old = clock(); let tries = 0;
+  const oldCap = async () => { tries++; old.advance(45_000); throw new Error("fetch failed (timeout)"); };   // a 90 s answer never fits a 45 s cap
+  await awdbFetch("https://x/stations", { fetchText: oldCap, timeoutMs: 45_000, sleep: async (ms) => { old.advance(ms); }, log: () => {} }).catch(() => {});
+  assert.equal(old.t, 255_000); assert.equal(tries, 3);
+});
+
+test("fixture: the slowest real run (AWDB 311.5 s) with a 90 s stations call and the rest in 3 chunks makes only first attempts, no retries", async () => {
+  const worst = FIXTURE.reduce((m, r) => (r.awdb > m.awdb ? r : m));
+  const c = clock(); const dl = deadline({ now: c.now });
+  const budget = awdbBudget({ now: c.now, totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });
+  const slow = (ms) => async () => { c.advance(ms); return { status: 200, text: "{}" }; };
+  const io = (ms, label) => ({ budget, label, fetchText: slow(ms), sleep: async () => { throw new Error("a pause means a retry"); }, log: () => {} });
+  await awdbFetch("https://x/stations", io(90_000, "stations"));
+  const rest = (worst.awdb * 1000 - 90_000) / 3;
+  for (let k = 0; k < 3; k++) { budget.check(); await awdbFetch("https://x/data", io(rest, `chunk ${k}`)); budget.record(true); }
+  assert.equal(Math.round(c.t), Math.round(worst.awdb * 1000));
+  assert.equal(budget.attempts().length, 4);
+  assert.ok(budget.attempts().every((a) => a.attempt === 1));
+  assert.ok(dl.remainingMs() >= LATE_RESERVE_MS, "the later phases keep their reserve");
+});
+
+test("a truly stalled request on a slow day is still aborted within the budget: attempts are cut to what is left, the call ends loud at the budget", async () => {
+  const c = clock(); const seen = [];
+  const budget = awdbBudget({ now: c.now, totalMs: 375_000 });
+  // one healthy 100 s chunk, then AWDB goes silent on every attempt
+  await awdbFetch("https://x/a", { budget, fetchText: async () => { c.advance(100_000); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
+  await assert.rejects(awdbFetch("https://x/c", { budget, fetchText: stalled(c, seen), sleep: async (ms) => { c.advance(ms); }, log: () => {} }), /fetch failed|budget/);
+  assert.deepEqual(seen.map((a) => a.timeoutMs), [150_000, 95_000], "first attempt gets the 150 s cap; after the 30 s pause the retry gets only what the budget has left (375 - 100 - 150 - 30)");
+  assert.equal(c.t, 375_000);
 });
 
 /* Every secondary phase, all requests stalled, loop shaped like the build's (one request then a politeness pause, until done). */

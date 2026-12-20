@@ -18,7 +18,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS } from "./phase.js";
-import { awdbFetch, awdbBudget } from "./awdb-fetch.js";
+import { awdbFetch, awdbBudget, writeAwdbSummary } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
 import { coordsOf } from "../archive/common.js";
 import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
@@ -286,14 +286,17 @@ async function collectEnso() {
   }
 }
 
+const awdbRun = { budget: null, written: false };   // the AWDB attempt summary is written once, on success or on failure
+function writeAwdbOnce() { if (awdbRun.budget && !awdbRun.written) { awdbRun.written = true; try { writeAwdbSummary(awdbRun.budget); } catch (e) { console.log(`::warning::could not write the AWDB step summary (${e.message})`); } } }
+
 async function main() {
   const { resorts } = JSON.parse(await readFile(`${root}src/data/resorts.json`, "utf8"));
   const slr = JSON.parse(await readFile(`${root}public/slr.json`, "utf8"));
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
-  const budget = awdbBudget({ totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });   // ONE budget for the stations call and every data chunk
-  const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`, { budget });
+  const budget = awdbRun.budget = awdbBudget({ totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });   // ONE budget for the stations call and every data chunk
+  const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`, { budget, label: "stations" });
   if (st.status !== 200) throw new Error(`AWDB stations HTTP ${st.status}`);
   const stations = JSON.parse(st.text);
   if (!Array.isArray(stations) || stations.length < 100) throw new Error(`AWDB stations list has ${stations?.length ?? 0} entries — expected hundreds`);
@@ -321,11 +324,12 @@ async function main() {
       elements: ELEMENTS.join(","), beginDate: waterYearStart(now), endDate: today,
       centralTendencyType: "MEDIAN",
     });
-    const res = await awdbFetch(`${API}/data?${q}`, { budget });
+    const res = await awdbFetch(`${API}/data?${q}`, { budget, label: `chunk ${i / CHUNK}` });
     budget.record(res.status === 200);
     if (res.status !== 200) { failures.push(`chunk ${i / CHUNK}: HTTP ${res.status}`); continue; }
     parseDaily(JSON.parse(res.text), series, stats);
   }
+  writeAwdbOnce();
   console.log(`AWDB value shape: ${JSON.stringify(stats.sample)}; medians read: ${stats.medians}`);
   if (failures.length) throw new Error(`AWDB data requests failed: ${failures.join("; ")}`);
   if (stats.medians === 0) throw new Error("AWDB returned no medians — centralTendencyType may have changed; refusing to ship % of normal without them");
@@ -427,5 +431,5 @@ async function main() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((e) => { console.error(e); process.exit(1); });
+  main().catch((e) => { writeAwdbOnce(); console.error(e); process.exit(1); });
 }

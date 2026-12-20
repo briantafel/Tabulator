@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { awdbFetch, awdbBudget, AWDB_WAITS_MS, MAX_REFUSED_IN_A_ROW, TOTAL_BUDGET_MS } from "../scripts/season/awdb-fetch.js";
+import { awdbFetch, awdbGet, awdbBudget, awdbSummaryText, writeAwdbSummary, AWDB_WAITS_MS, MAX_REFUSED_IN_A_ROW, TOTAL_BUDGET_MS } from "../scripts/season/awdb-fetch.js";
 
 const seq = (...st) => { let i = 0; const calls = []; return { calls, fetchText: async (u) => { calls.push(u); return { status: st[Math.min(i++, st.length - 1)], text: "x" }; } }; };
 
@@ -9,7 +9,9 @@ test("403 then 200: waits 30 s, succeeds, and the refusal was logged", async () 
   const r = await awdbFetch("https://x/y?a=1", { ...f, sleep: async (ms) => { naps.push(ms); }, log: (s) => logs.push(s) });
   assert.equal(r.status, 200);
   assert.deepEqual(naps, [AWDB_WAITS_MS[0]]);
-  assert.match(logs[0], /^::warning::AWDB answered HTTP 403/);
+  assert.match(logs[0], /^AWDB attempt 1\/3 y: HTTP 403 in [\d.]+ s, \d+ bytes$/);
+  assert.match(logs[1], /^::warning::AWDB answered HTTP 403/);
+  assert.match(logs[2], /^AWDB attempt 2\/3 y: HTTP 200 /);
 });
 
 test("persistent 403 is returned (so the caller fails loudly) after 3 tries", async () => {
@@ -28,7 +30,8 @@ test("a thrown network fault is retried, then rethrown loudly", async () => {
   let n = 0; const logs = [];
   await assert.rejects(awdbFetch("https://x/y", { fetchText: async () => { n++; throw new Error("fetch failed (UND_ERR_CONNECT_TIMEOUT)"); }, sleep: async () => {}, log: (s) => logs.push(s) }), /CONNECT_TIMEOUT/);
   assert.equal(n, 3);
-  assert.equal(logs.length, 3);
+  assert.equal(logs.filter((l) => l.startsWith("::warning::")).length, 3);
+  assert.equal(logs.filter((l) => /^AWDB attempt \d\/3 y: failed/.test(l)).length, 3, "every attempt gets its own line");
   let m = 0;
   const r = await awdbFetch("u", { fetchText: async () => { if (m++ === 0) throw new Error("boom"); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
   assert.equal(r.status, 200);
@@ -65,13 +68,14 @@ test("simulated build loop: 45 chunks all refused ends in 3 chunks (about 6 min 
 
 /* 2026-12-19 review: slow paths past the 15-minute job limit. Real fetchText against local servers that stall or answer 429. */
 import { createServer } from "node:http";
-import { AWDB_TIMEOUT_MS, AWDB_WORST_CASE_MS } from "../scripts/season/awdb-fetch.js";
+import { AWDB_ATTEMPT_CAP_MS, AWDB_STALL_MS, AWDB_WORST_CASE_MS } from "../scripts/season/awdb-fetch.js";
 const serve = (handler) => new Promise((res) => { const hits = []; const srv = createServer((q, r) => { hits.push(Date.now()); handler(q, r); }); srv.listen(0, "127.0.0.1", () => res({ srv, hits, url: `http://127.0.0.1:${srv.address().port}/x` })); });
 
-test("worst case for ONE request is far under the 9-minute budget and the 15-minute job limit", () => {
-  assert.equal(AWDB_WORST_CASE_MS, 3 * AWDB_TIMEOUT_MS + 120_000);
-  assert.ok(AWDB_WORST_CASE_MS <= 5 * 60_000, `${AWDB_WORST_CASE_MS} ms`);
-  assert.ok(TOTAL_BUDGET_MS + AWDB_WORST_CASE_MS < 15 * 60_000, "budget spent + one last slow chunk still ends before the job limit");
+test("worst case for ONE request: the cap alone would be 570 s, but the shared 375 s budget always cuts it, so it ends under the 9-minute build step and the 15-minute job limit", () => {
+  assert.equal(AWDB_ATTEMPT_CAP_MS, 150_000);
+  assert.equal(AWDB_WORST_CASE_MS, 3 * AWDB_ATTEMPT_CAP_MS + 120_000);
+  assert.ok(AWDB_WORST_CASE_MS > TOTAL_BUDGET_MS, "uncapped it would not fit: the budget is what bounds it (asserted on a fake clock in season-phases.test.js)");
+  assert.ok(TOTAL_BUDGET_MS + 120_000 + 15_000 === 510_000 && 510_000 < 9 * 60_000 && 9 + 2 + 1 + 1 + 1 + 1 === 15);
 });
 
 test("a stalled connection (no answer at all) is cut off per attempt, 3 tries, then throws; no sleep longer than the planned pauses", async () => {
@@ -102,10 +106,10 @@ test("HTTP 429 is paced by awdbFetch's 30 s / 90 s pauses only: fetchText no lon
   assert.ok(Date.now() - t0 < 2000, "no hidden real sleep inside fetchText (it would take minutes)");
 });
 
-test("the real fetchText is asked for an explicit timeout and no inner retries", async () => {
+test("the getter is asked for an explicit timeout and no inner retries", async () => {
   const seen = [];
   await awdbFetch("https://x/y", { fetchText: async (u, o) => { seen.push(o); return { status: 200, text: "" }; }, sleep: async () => {}, log: () => {} });
-  assert.deepEqual(seen, [{ timeoutMs: AWDB_TIMEOUT_MS, retries: 0 }]);
+  assert.deepEqual(seen, [{ timeoutMs: AWDB_ATTEMPT_CAP_MS, retries: 0 }]);
 });
 
 test("season.yml: the issue step runs on failure() || cancelled(); build and commit steps have their own limits under the job limit", async () => {
@@ -119,4 +123,57 @@ test("season.yml: the issue step runs on failure() || cancelled(); build and com
   // failure, so the longest REAL chains are asserted in test/season-phases.test.js instead of the plain sum.)
   assert.equal(wf["timeout-minutes"], 15);
   assert.equal(wf.steps.filter((s) => !s["timeout-minutes"] && s.run).length, 0, "every run step has its own limit");
+});
+
+/* 2026-12-20: stall detection and the slow-but-healthy path, on the REAL getter against local servers (short times). */
+test("awdbGet: a slow steady answer (first byte late, then bytes every 60 ms for ~400 ms) succeeds under a 150 ms stall limit", async () => {
+  const { srv, url } = await serve((q, r) => { setTimeout(() => {
+    r.writeHead(200); let n = 0; const iv = setInterval(() => { r.write("0123456789"); if (++n === 7) { clearInterval(iv); r.end(); } }, 60);
+  }, 300); });   // 300 ms before the first byte is longer than the stall limit: waiting for AWDB to compute is not a stall
+  try {
+    const r = await awdbGet(url, { timeoutMs: 3000, stallMs: 150 });
+    assert.equal(r.status, 200); assert.equal(r.bytes, 70); assert.equal(r.text.length, 70);
+  } finally { srv.closeAllConnections?.(); srv.close(); }
+});
+
+test("awdbGet: bytes that stop mid-body abort after the stall limit, long before the attempt cap", async () => {
+  const { srv, url } = await serve((q, r) => { r.writeHead(200, { "Content-Length": "1000" }); r.write("abc"); });
+  const t0 = Date.now();
+  try { await assert.rejects(awdbGet(url, { timeoutMs: 5000, stallMs: 150 }), /stalled: no bytes/); } finally { srv.closeAllConnections?.(); srv.close(); }
+  assert.ok(Date.now() - t0 < 1500, `took ${Date.now() - t0} ms`);
+});
+
+test("awdbGet: no byte at all is bounded by the attempt cap, not left to undici's 300 s", async () => {
+  const { srv, url } = await serve(() => {});
+  const t0 = Date.now();
+  try { await assert.rejects(awdbGet(url, { timeoutMs: 200, stallMs: 100 }), /timeout: no complete answer/); } finally { srv.closeAllConnections?.(); srv.close(); }
+  assert.ok(Date.now() - t0 < 1500);
+});
+
+test("awdbGet: same answers as fetchText with retries 0: 404 is returned, 429 and 5xx throw", async () => {
+  for (const [code, want] of [[404, null], [429, /429/], [503, /HTTP 503/]]) {
+    const { srv, url } = await serve((q, r) => { r.writeHead(code); r.end("no"); });
+    try { if (!want) assert.equal((await awdbGet(url, { timeoutMs: 2000 })).status, 404); else await assert.rejects(awdbGet(url, { timeoutMs: 2000 }), want); } finally { srv.close(); }
+  }
+  assert.equal(AWDB_STALL_MS, 45_000);
+});
+
+test("every attempt is one log line and the step summary shows the slowest attempt and the retries", async () => {
+  let t = 0; const b = awdbBudget({ now: () => t }); const logs = [];
+  const answers = [{ status: 200, ms: 51_000, text: "a".repeat(10) }, { status: 403, ms: 2_000, text: "no" }, { status: 200, ms: 88_000, text: "b".repeat(20) }];
+  let i = 0;
+  const io = { budget: b, log: (s) => logs.push(s), sleep: async (ms) => { t += ms; }, fetchText: async () => { const a = answers[i++]; t += a.ms; return { status: a.status, text: a.text }; } };
+  await awdbFetch("https://x/stations?q=1", { ...io, label: "stations" });
+  await awdbFetch("https://x/data?q=1", { ...io, label: "chunk 0" });
+  assert.deepEqual(logs.filter((l) => l.startsWith("AWDB attempt")), [
+    "AWDB attempt 1/3 stations: HTTP 200 in 51.0 s, 10 bytes",
+    "AWDB attempt 1/3 chunk 0: HTTP 403 in 2.0 s, 2 bytes",
+    "AWDB attempt 2/3 chunk 0: HTTP 200 in 88.0 s, 20 bytes",
+  ]);
+  const text = awdbSummaryText(b);
+  assert.match(text, /attempts: 3, retries: 1, not-200 or failed attempts: 1/);
+  assert.match(text, /slowest attempt: 88\.0 s \(chunk 0, attempt 2, HTTP 200\)/);
+  const out = []; writeAwdbSummary(b, "/x/summary", (f, tx) => out.push([f, tx]));
+  assert.equal(out.length, 1); assert.equal(out[0][0], "/x/summary");
+  const out2 = []; writeAwdbSummary(b, "", (f) => out2.push(f)); assert.equal(out2.length, 0, "no file, no write");
 });
