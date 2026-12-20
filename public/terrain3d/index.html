@@ -258,7 +258,7 @@ let gMask=null;{const c=document.createElement('canvas');c.width=TX.w;c.height=T
 function pip(x,y,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])ins=!ins;}return ins;}
 // glade runs from the run data become glade areas: a corridor of trees along the line, spaced like the painted glades
 for(const tr of trails){if(tr.k!=='g'||tr.z||tr.d==='l'||tr.p.length<4)continue;const mx=tr.p[tr.p.length>>1&~1],my=tr.p[(tr.p.length>>1&~1)+1];
- if(ZONES.some(z=>pip(mx,my,z.ring)))continue;LZ.push({n:tr.n,line:tr.p});}
+ if(ZONES.some(z=>{if(!pip(mx,my,z.ring))return false;let ar=0;for(let i=0;i<z.ring.length;i++){const p=z.ring[i],q=z.ring[(i+1)%z.ring.length];ar+=p[0]*q[1]-q[0]*p[1];}return Math.abs(ar)/2e4>=1;}))continue;LZ.push({n:tr.n,line:tr.p});}
 const ZP=ZONES.concat(LZ);window.__lineGlades=LZ.length;
 let zMask=null;
 {if(ZP.length){const c=document.createElement('canvas');c.width=TX.w;c.height=TX.h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,TX.w,TX.h);g.fillStyle='#fff';
@@ -290,12 +290,18 @@ function buildGlades(){if(!ZP.length)return;const G=new THREE.Group();let nT=0;c
    const P=[[X,Y,h[0]],[X+10,Y,h[1]],[X+10,Y+10,h[2]],[X,Y+10,h[3]]].map(p=>[p[0]-CX,p[2]-Z0+.8,-(p[1]-CY)]);
    tint.push(...P[0],...P[1],...P[2],...P[0],...P[2],...P[3]);}
   if(zn.trees&&zn.trees.length){   // trees at the positions painted on the resort map
-   for(const [X,Y,hp] of zn.trees){if(!okTree(X,Y,0))continue;const z=hT(X,Y),hgt=Math.max(9,Math.min(18,hp*.55));inst.push(X-CX,z-Z0-0.4,-(Y-CY),hgt);nT++;}}
+   const mine=[];for(const [X,Y,hp] of zn.trees){if(!okTree(X,Y,1))continue;const z=hT(X,Y),hgt=Math.max(9,Math.min(18,hp*.55));inst.push(X-CX,z-Z0-0.4,-(Y-CY),hgt);mine.push([X,Y]);nT++;}
+   // small painted patches can lose most of their trees to the skip rules: top up to about 40 trees a hectare, spaced from the painted ones
+   let ar=0;for(let i=0;i<ring.length;i++){const p=ring[i],q=ring[(i+1)%ring.length];ar+=p[0]*q[1]-q[0]*p[1];}ar=Math.abs(ar)/2e4;
+   const want=Math.max(8,Math.round(ar*40));
+   for(let j=Math.floor(ya/12);j<=yb/12&&mine.length<want;j++)for(let i=Math.floor(xa/12);i<=xb/12&&mine.length<want;i++){
+    const X=(i+hsh(i+101,j+3)*.8+.1)*12,Y=(j+hsh(i+7,j+211)*.8+.1)*12;if(!pip(X,Y,ring)||!okTree(X,Y,1))continue;
+    if(mine.some(m=>Math.hypot(m[0]-X,m[1]-Y)<11))continue;const z=hT(X,Y);inst.push(X-CX,z-Z0-0.4,-(Y-CY),12+6*hsh(i+4,j));mine.push([X,Y]);nT++;}}
   else{const sp=ln?14:12;for(let j=Math.floor(ya/sp);j<=yb/sp;j++)for(let i=Math.floor(xa/sp);i<=xb/sp;i++){
    const X=(i+hsh(i+101,j+3)*.8+.1)*sp,Y=(j+hsh(i+7,j+211)*.8+.1)*sp;if((ln?dl(X,Y,ln)>GW:!pip(X,Y,ring))||!okTree(X,Y,!!ln))continue;const z=hT(X,Y);
    inst.push(X-CX,z-Z0-0.4,-(Y-CY),z>2850?10+5*hsh(i,j+9):12+6*hsh(i+4,j));nT++;}}}
  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(tint),3));
- const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x2fae5f,transparent:true,opacity:.36,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));tm.frustumCulled=false;tm.renderOrder=2;G.add(tm);
+ const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:0x2fae5f,transparent:true,opacity:.14,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide}));tm.frustumCulled=false;tm.renderOrder=2;G.add(tm);
  const geo=new THREE.InstancedBufferGeometry(),b=gladeGeom();geo.attributes.position=b.attributes.position;geo.attributes.normal=b.attributes.normal;
  geo.setAttribute('inst',new THREE.InstancedBufferAttribute(new Float32Array(inst),4));geo.instanceCount=nT;
  const im=new THREE.Mesh(geo,gladeMat);im.frustumCulled=false;G.add(im);treeG.add(G);window.__gladeTrees=nT;}
