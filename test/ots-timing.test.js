@@ -15,7 +15,7 @@ import { alertBody } from "../scripts/archive/alert-text.js";
 import { traceAll, comparable, SEASON_SCENARIOS, runSeasonScenario, runArchiveScenario, skireportPage } from "./harness/ots-equivalence.mjs";
 
 const ROOT = new URL("../", import.meta.url).pathname;
-const LINE = /^ots-try resort=[\w.-]+ page=[\w-]+ try=\d+ outcome=(ok|parse|timeout|network|aborted|http_\d{3}) status=(\d{3}|-) ms=(\d+|-) bytes=\d+$/;
+const LINE = /^ots-try resort=[\w.-]+ page=[\w-]+ try=\d+ outcome=(ok|parse|timeout|network|aborted|skipped_budget|http_\d{3}) status=(\d{3}|-) ms=(\d+|-) bytes=\d+ limit_ms=(\d+|-)$/;
 const mk = () => { const lines = []; return { lines, t: createOtsTimer({ label: "t", log: (s) => lines.push(s) }) }; };
 const err = (msg, extra = {}) => Object.assign(new Error(msg), extra);
 
@@ -33,15 +33,15 @@ test("classifyError: timeout, network, http status, rate limit, source cap; read
 test("one compact line per attempt; the summary counts pages by their final outcome and lists 2nd-try and failed pages", () => {
   const { lines, t } = mk();
   const a = t.hook("alta", "skireport"), b = t.hook("snowbird", "skireport"), c = t.hook("brighton", "skireport"), d = t.hook("solitude", "skireport");
-  a({ try: 1, status: 200, ms: 412.4, bytes: 183204 });
-  b({ try: 1, error: err("x: The operation was aborted due to timeout", { name: "TimeoutError" }), ms: 20003 });
-  b({ try: 2, status: 200, ms: 800, bytes: 1000 });
+  a({ try: 1, status: 200, ms: 412.4, bytes: 183204, limitMs: 20000 });
+  b({ try: 1, error: err("x: The operation was aborted due to timeout", { name: "TimeoutError" }), ms: 20003, limitMs: 20000 });
+  b({ try: 2, status: 200, ms: 800, bytes: 1000, limitMs: 20000 });
   c({ try: 1, error: err("x: The operation was aborted due to timeout"), ms: 20001 });
   c({ try: 2, error: err("x: The operation was aborted due to timeout"), ms: 20002 });
   d({ try: 1, status: 403, ms: 150, bytes: 9 });
-  assert.equal(lines[0], "ots-try resort=alta page=skireport try=1 outcome=ok status=200 ms=412 bytes=183204");
-  assert.equal(lines[1], "ots-try resort=snowbird page=skireport try=1 outcome=timeout status=- ms=20003 bytes=0");
-  assert.equal(lines[5], "ots-try resort=solitude page=skireport try=1 outcome=http_403 status=403 ms=150 bytes=9");
+  assert.equal(lines[0], "ots-try resort=alta page=skireport try=1 outcome=ok status=200 ms=412 bytes=183204 limit_ms=20000");
+  assert.equal(lines[1], "ots-try resort=snowbird page=skireport try=1 outcome=timeout status=- ms=20003 bytes=0 limit_ms=20000");
+  assert.equal(lines[5], "ots-try resort=solitude page=skireport try=1 outcome=http_403 status=403 ms=150 bytes=9 limit_ms=-");
   for (const l of lines) assert.match(l, LINE);
   assert.equal(lines.length, 6, "exactly one line per attempt");
   t.parseFailed("alta", "skireport");
@@ -54,7 +54,7 @@ test("one compact line per attempt; the summary counts pages by their final outc
   assert.deepEqual(s.failed, ["alta/skireport(parse)", "brighton/skireport(timeout)", "solitude/skireport(http_403)"]);
   assert.equal(s.maxMs, 20003); assert.equal(s.p50Ms, 800); assert.equal(s.p90Ms, 20003);   // nearest rank over 6 attempts
   const sum = lines.at(-1);
-  assert.match(sum, /^ots-summary phase=t pages=4 attempts=6 http_403=1 ok=1 parse=1 timeout=1 p50_ms=800 p90_ms=20003 max_ms=20003 second_try=\[snowbird\/skireport\(ok\),brighton\/skireport\(timeout\)\] failed=\[/);
+  assert.match(sum, /^ots-summary phase=t pages=4 attempts=6 not_tried=0 http_403=1 ok=1 parse=1 timeout=1 p50_ms=800 p90_ms=20003 max_ms=20003 second_try=\[snowbird\/skireport\(ok\),brighton\/skireport\(timeout\)\] failed=\[/);
 });
 
 test("table: top 10 slowest attempts, longest first; manifest timing is small and additive", () => {
@@ -63,12 +63,12 @@ test("table: top 10 slowest attempts, longest first; manifest timing is small an
   const md = t.markdown();
   const rows = md.split("\n").filter((l) => /^\| \d+ \|/.test(l));
   assert.equal(rows.length, 10);
-  assert.match(rows[0], /^\| 1 \| r24 \| skireport \| 1 \| ok \| 200 \| 0\.3 \| 5 \|$/);
+  assert.match(rows[0], /^\| 1 \| r24 \| skireport \| 1 \| ok \| 200 \| 0\.3 \| - \| 5 \|$/);
   assert.match(md, /^### OnTheSnow requests \(t\)/);
   const m = t.manifest();
-  assert.deepEqual(Object.keys(m).sort(), ["attempts", "failed", "maxMs", "outcomes", "p50Ms", "p90Ms", "pages", "secondTry", "slowest"]);
+  assert.deepEqual(Object.keys(m).sort(), ["attempts", "failed", "maxMs", "notTried", "outcomes", "p50Ms", "p90Ms", "pages", "secondTry", "slowest"]);
   assert.equal(m.slowest.length, 10);
-  assert.ok(JSON.stringify(m).length < 2500, `timing object is ${JSON.stringify(m).length} bytes`);
+  assert.ok(JSON.stringify(m).length < 4500, `timing object is ${JSON.stringify(m).length} bytes`);
   assert.equal(createOtsTimer({ log: () => {} }).manifest(), undefined, "nothing recorded: no timing key at all");
 });
 
@@ -76,8 +76,7 @@ test("long lists are cut, so a bad day cannot bloat the manifest or the issue", 
   const { t } = mk();
   for (let i = 0; i < 130; i++) { const h = t.hook(`r${i}`, "skireport"); h({ try: 1, error: err("t", { name: "TimeoutError" }), ms: 20000 }); h({ try: 2, error: err("t", { name: "TimeoutError" }), ms: 20000 }); }
   const m = t.manifest();
-  assert.equal(m.failed.length, 41); assert.equal(m.failed.at(-1), "+90 more");
-  assert.ok(JSON.stringify(m).length < 4000);
+  assert.equal(m.failed.length, 21); assert.equal(m.failed.at(-1), "+110 more");
 });
 
 test("never leaks: no URL, query, token, cookie, header or body text in any line, table or manifest", () => {
@@ -128,7 +127,7 @@ test("phase.get: one line per attempt (timeout then ok), requests identical with
   assert.deepEqual(withLog, { ...without, e: null });
   assert.deepEqual(withLog.calls.map((x) => x.o), [{ timeoutMs: 20000, retries: 0, retry429: false }, { timeoutMs: 20000, retries: 0, retry429: false }]);
   assert.deepEqual(withLog.naps, [2000]);
-  assert.deepEqual(lines, ["ots-try resort=alta page=skireport try=1 outcome=timeout status=- ms=20000 bytes=0", "ots-try resort=alta page=skireport try=2 outcome=ok status=200 ms=700 bytes=5"]);
+  assert.deepEqual(lines, ["ots-try resort=alta page=skireport try=1 outcome=timeout status=- ms=20000 bytes=0 limit_ms=20000", "ots-try resort=alta page=skireport try=2 outcome=ok status=200 ms=700 bytes=5 limit_ms=20000"]);
 });
 
 test("phase.get: a hook that throws, or rejects, changes nothing: same result on success, same error after two failed tries, same pauses", async () => {
@@ -153,8 +152,10 @@ test("phase.get: 403 returned, 429 never retried, budget spent: each logged or n
   assert.equal(r429.calls.length, 1); assert.equal(r429.naps.length, 0);
   const spent = await phaseRun([], { hook: t.hook("c", "skireport"), budget: 0 });
   assert.equal(spent.calls.length, 0);
-  assert.deepEqual(lines.map((l) => l.replace(/ ms=.*/, "")), ["ots-try resort=a page=skireport try=1 outcome=http_403 status=403", "ots-try resort=b page=skireport try=1 outcome=http_429 status=429"]);
-  assert.equal(t.summary().outcomes.not_tried, undefined, "a page whose hook never fired is not in the table (it is counted as skipped by the caller)");
+  assert.deepEqual(lines.map((l) => l.replace(/ ms=.*/, "")), ["ots-try resort=a page=skireport try=1 outcome=http_403 status=403", "ots-try resort=b page=skireport try=1 outcome=http_429 status=429", "ots-try resort=c page=skireport try=1 outcome=skipped_budget status=-"]);
+  assert.match(lines[2], /ms=0 bytes=0 limit_ms=0$/);
+  assert.equal(t.summary().notTried, 1, "a page refused because the budget is spent is counted, not invented as a failure of the site");
+  assert.equal(t.summary().attempts, 2, "a skipped try is not a request");
 });
 
 async function withFetch(steps, fn) {
@@ -199,10 +200,10 @@ test("the new lines exist in the season build loop: one per attempt, a summary l
   const tries = r.otsLines.filter((l) => l.startsWith("ots-try"));
   assert.equal(tries.length, 11, "11 attempts in the mixed scenario");
   for (const l of tries) assert.match(l, LINE);
-  assert.ok(tries.includes("ots-try resort=a page=skireport try=1 outcome=timeout status=- ms=20000 bytes=0"));
-  assert.ok(tries.includes("ots-try resort=c page=skireport try=1 outcome=http_403 status=403 ms=200 bytes=9"));
+  assert.ok(tries.includes("ots-try resort=a page=skireport try=1 outcome=timeout status=- ms=20000 bytes=0 limit_ms=20000"));
+  assert.ok(tries.includes("ots-try resort=c page=skireport try=1 outcome=http_403 status=403 ms=200 bytes=9 limit_ms=20000"));
   assert.ok(tries.some((l) => /resort=e .*outcome=network/.test(l)));
-  assert.match(r.otsLines.at(-1), /^ots-summary phase=season build pages=8 attempts=11 http_403=1 network=1 ok=5 timeout=1 p50_ms=300 p90_ms=20000 max_ms=20000 second_try=\[a\/skireport\(timeout\),d\/skireport\(ok\),e\/skireport\(network\)\] failed=\[a\/skireport\(timeout\),c\/skireport\(http_403\),e\/skireport\(network\)\]$/);
+  assert.match(r.otsLines.at(-1), /^ots-summary phase=season build pages=8 attempts=11 not_tried=0 http_403=1 network=1 ok=5 timeout=1 p50_ms=300 p90_ms=20000 max_ms=20000 second_try=\[a\/skireport\(timeout\),d\/skireport\(ok\),e\/skireport\(network\)\] failed=\[a\/skireport\(timeout\),c\/skireport\(http_403\),e\/skireport\(network\)\]$/);
   const md = readFileSync(sum, "utf8");
   assert.match(md, /### OnTheSnow requests \(season build\)/);
   assert.equal(md.split("\n").filter((l) => /^\| \d+ \|/.test(l)).length, 10, "top 10 slowest");
@@ -212,20 +213,21 @@ test("the new lines exist in the season build loop: one per attempt, a summary l
   // deadline expiry: the pages never tried are not invented
   const d = await runSeasonScenario(ROOT, "deadlineExpiry", SEASON_SCENARIOS.deadlineExpiry, {});
   assert.ok(d.counters.skipped > 0);
-  assert.match(d.otsLines.at(-1), new RegExp(`pages=${d.counters.tried} `), "pages in the summary = pages really tried; none invented for the skipped ones");
+  assert.match(d.otsLines.at(-1), new RegExp(`pages=${d.counters.tried + d.counters.skipped} attempts=\\d+ not_tried=${d.counters.skipped} `), "pages = tried + never tried; the never-tried ones are counted apart");
+  assert.doesNotMatch(d.otsLines.at(-1), /failed=\[[^\]]*skipped_budget/, "skipped pages are not listed as failures of the site");
 });
 
 test("the archive pass: per-attempt lines include the retries fetchText makes inside, summary line, manifest timing; result otherwise unchanged", async () => {
   const r = await runArchiveScenario(ROOT, "x", { "a/skireport": [{ k: "timeout" }, { k: "net" }, { k: "status", status: 403 }], "b/skireport": [{ k: "status", status: 503 }, { k: "ok", text: skireportPage(1), ms: 1 }] });
   const tries = r.otsLines.filter((l) => l.startsWith("ots-try"));
   assert.deepEqual(tries.slice(0, 5).map((l) => l.replace(/ ms=\d+/, "")), [
-    "ots-try resort=a page=skireport try=1 outcome=timeout status=- bytes=0",
-    "ots-try resort=a page=skireport try=2 outcome=network status=- bytes=0",
-    "ots-try resort=a page=skireport try=3 outcome=http_403 status=403 bytes=8",
-    "ots-try resort=a page=ski-report-reviews try=1 outcome=ok status=200 bytes=" + tries[3].split("bytes=")[1],
-    "ots-try resort=b page=skireport try=1 outcome=http_503 status=503 bytes=8",
+    "ots-try resort=a page=skireport try=1 outcome=timeout status=- bytes=0 limit_ms=-",
+    "ots-try resort=a page=skireport try=2 outcome=network status=- bytes=0 limit_ms=-",
+    "ots-try resort=a page=skireport try=3 outcome=http_403 status=403 bytes=8 limit_ms=-",
+    "ots-try resort=a page=ski-report-reviews try=1 outcome=ok status=200 bytes=" + tries[3].split("bytes=")[1].split(" ")[0] + " limit_ms=-",
+    "ots-try resort=b page=skireport try=1 outcome=http_503 status=503 bytes=8 limit_ms=-",
   ]);
-  assert.match(r.otsLines.at(-1), /^ots-summary phase=archive pass pages=8 attempts=11 /);
+  assert.match(r.otsLines.at(-1), /^ots-summary phase=archive pass pages=8 attempts=11 not_tried=0 /);
   assert.equal(r.timing.attempts, 11);
   assert.deepEqual(r.timing.outcomes, { http_403: 1, ok: 7 });
   assert.deepEqual(r.timing.failed, ["a/skireport(http_403)"]);
@@ -259,4 +261,55 @@ test("wiring guards: the phase line the budget tests match is untouched; hooks a
   const o = readFileSync(new URL("../scripts/archive/onthesnow.js", import.meta.url), "utf8");
   assert.match(o, /fetchText\(`\$\{BASE\}\/\$\{resort\.otsPath\}\/\$\{kind\}`, \{ delayMs: DELAY_MS, onAttempt \}\)/);
   assert.match(o, /await sleep\(DELAY_MS\);/);
+});
+
+/* ---- verifier fixes (2026-12-21): D1 cap abort, D2 limit_ms and skipped_budget, D3 manifest size ---- */
+test("D1: a request in flight when the source's time cap fires is `aborted`, not `network`; the thrown error is unchanged", async () => {
+  const { sourceContext, fetchText: ft } = await import("../scripts/archive/common.js");
+  const { lines, t } = mk();
+  const ac = new AbortController();
+  const real = globalThis.fetch, realST = globalThis.setTimeout;
+  globalThis.fetch = (u, o) => new Promise((_, rej) => { o.signal.addEventListener("abort", () => rej(o.signal.reason)); setImmediate(() => ac.abort(new Error("onthesnow reached its time cap"))); });
+  let thrown;
+  try { await sourceContext.run({ signal: ac.signal }, () => ft("https://x", { onAttempt: t.hook("alta", "skireport") })); } catch (e) { thrown = e; }
+  finally { globalThis.fetch = real; globalThis.setTimeout = realST; }
+  assert.equal(thrown.sourceAborted, true);
+  assert.match(thrown.message, /^stopped: onthesnow reached its time cap$/);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /^ots-try resort=alta page=skireport try=1 outcome=aborted status=- ms=\d+ bytes=0 limit_ms=-$/);
+});
+
+test("D2: limit_ms is the timeout the try really ran with (budget-shrunk tries are told apart); tries refused for budget are logged as skipped_budget and counted, with no request", async () => {
+  const { lines, t } = mk();
+  // 25 s budget: first try gets 20 s and times out, the pause eats 2 s, the second try is shrunk to what is left (3 s)
+  const r = await phaseRun([{ ms: 20000, throw: err("t", { name: "TimeoutError" }) }, { ms: 1000, res: { status: 200, text: "ok" } }], { hook: t.hook("a", "skireport"), budget: 25_000 });
+  assert.deepEqual(r.calls.map((c) => c.o.timeoutMs), [20000, 3000]);
+  assert.deepEqual(lines.map((l) => /limit_ms=(\d+)/.exec(l)[1]), ["20000", "3000"]);
+  // budget gone after try 1: try 2 is refused; the page keeps its real failure as its outcome
+  const { lines: l2, t: t2 } = mk();
+  const r2 = await phaseRun([{ ms: 20000, throw: err("t", { name: "TimeoutError" }) }], { hook: t2.hook("b", "skireport"), budget: 20_000 });
+  assert.equal(r2.calls.length, 1);
+  assert.deepEqual(l2.map((l) => l.replace(/ ms=.*? bytes/, " ms=_ bytes")), ["ots-try resort=b page=skireport try=1 outcome=timeout status=- ms=_ bytes=0 limit_ms=20000", "ots-try resort=b page=skireport try=2 outcome=skipped_budget status=- ms=_ bytes=0 limit_ms=0"]);
+  assert.deepEqual(t2.summary().outcomes, { timeout: 1 });
+  assert.equal(t2.summary().notTried, 0);
+  // the build loop: resorts the budget never reached get one line each, in the summary line and the table
+  const sum = join(mkdtempSync(join(tmpdir(), "ots-t-")), "s.md");
+  writeFileSync(sum, "");
+  const d = await runSeasonScenario(ROOT, "deadlineExpiry", SEASON_SCENARIOS.deadlineExpiry, { stepSummaryFile: sum });
+  const skippedLines = d.otsLines.filter((l) => /outcome=skipped_budget/.test(l));
+  assert.equal(skippedLines.length, d.counters.skipped + (d.otsLines.filter((l) => /try=2 outcome=skipped_budget/.test(l)).length));
+  assert.ok(d.counters.skipped > 0);
+  assert.match(d.otsLines.at(-1), new RegExp(`not_tried=${d.counters.skipped} `));
+  assert.match(readFileSync(sum, "utf8"), new RegExp(`${d.counters.skipped} never tried`));
+  for (const l of d.otsLines.filter((x) => x.startsWith("ots-try"))) assert.match(l, LINE);
+});
+
+test("D3: the manifest timing object stays under 4.5 KB even in the worst case (long names, every page failed, every list full)", () => {
+  const { t } = mk();
+  const id = "x".repeat(48);
+  for (let i = 0; i < 200; i++) {
+    for (const pg of ["skireport", "ski-report-reviews"]) { const h = t.hook(`${id}${i}`.slice(0, 48), pg); h({ try: 1, status: 403, ms: 123456, bytes: 9999999, limitMs: 20000 }); h({ try: 2, status: 403, ms: 123456, bytes: 9999999, limitMs: 20000 }); }
+  }
+  const n = JSON.stringify(t.manifest()).length;
+  assert.ok(n < 4500, `timing object is ${n} bytes`);
 });

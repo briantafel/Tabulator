@@ -75,7 +75,7 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
       const signals = [...(timeoutMs ? [AbortSignal.timeout(timeoutMs)] : []), ...(cap ? [cap] : [])];
       const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en", ...headers }, ...(signals.length ? { signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0] } : {}) });
       const text = await res.text();
-      if (onAttempt) { noted.v = true; noteAttempt(onAttempt, () => ({ try: attempt + 1, status: res.status, ms: msSince(t0), bytes: textBytes(text) })); }
+      if (onAttempt) { noted.v = true; noteAttempt(onAttempt, () => ({ try: attempt + 1, status: res.status, ms: msSince(t0), bytes: textBytes(text), limitMs: timeoutMs || null })); }
       if (res.status >= 400 && res.status < 500 && res.status !== 429) return { status: res.status, text };
       if (res.status === 429) {
         // retry429: false — the caller stops the whole source instead of
@@ -86,7 +86,7 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return { status: res.status, text };
-    } catch (e) { if (onAttempt && !noted.v) noteAttempt(onAttempt, () => ({ try: attempt + 1, error: e, ms: msSince(t0) })); if (cap?.aborted) throw capError(cap); if (e.rateLimited) throw e; lastErr = e; }
+    } catch (e) { if (onAttempt && !noted.v) noteAttempt(onAttempt, () => ({ try: attempt + 1, error: e, ms: msSince(t0), limitMs: timeoutMs || null, aborted: !!cap?.aborted })); if (cap?.aborted) throw capError(cap); if (e.rateLimited) throw e; lastErr = e; }
   }
   // Node's fetch reports every network fault as "fetch failed"; the real
   // reason (reset, timeout, DNS) is on .cause. Say it.

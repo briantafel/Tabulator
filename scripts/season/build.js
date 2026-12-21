@@ -387,7 +387,7 @@ async function main() {
   const otsHook = (id) => { try { return otsTimer?.hook(id, "skireport"); } catch { return undefined; } };
   for (const r of resorts) {
     if (!out[r.id] || !r.otsPath) continue;
-    if (otsBud.expired()) { otsSkipped++; continue; }
+    if (otsBud.expired()) { otsSkipped++; try { otsTimer?.skipped(r.id, "skireport"); } catch { /* diagnostic only */ } continue; }
     otsTried++;
     try {
       const res = await otsBud.get(`https://www.onthesnow.com/${r.otsPath}/skireport`, { onAttempt: otsHook(r.id) });

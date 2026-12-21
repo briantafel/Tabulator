@@ -100,14 +100,14 @@ export function phase(name, capMs, { now = Date.now, io = {}, deadline: dl } = {
       let lastErr;
       for (let i = 0; i < TRIES; i++) {
         const left = remainingMs();
-        if (left <= 0) { timedOut = true; const e = new Error(`${name} time budget (${Math.round(totalMs / 1000)} s) spent`); e.budgetSpent = true; throw lastErr ?? e; }
-        const t0 = onAttempt ? tick() : 0;
+        if (left <= 0) { if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, skipped: true, ms: 0, limitMs: 0 })); timedOut = true; const e = new Error(`${name} time budget (${Math.round(totalMs / 1000)} s) spent`); e.budgetSpent = true; throw lastErr ?? e; }
+        const limitMs = Math.min(PER_ATTEMPT_MS, left), t0 = onAttempt ? tick() : 0;
         try {
-          const res = await get(url, { ...reqOpts, timeoutMs: Math.min(PER_ATTEMPT_MS, left), retries: 0, retry429: false });
-          if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, status: res?.status, ms: tick() - t0, bytes: textBytes(res?.text) }));
+          const res = await get(url, { ...reqOpts, timeoutMs: limitMs, retries: 0, retry429: false });
+          if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, status: res?.status, ms: tick() - t0, bytes: textBytes(res?.text), limitMs }));
           return res;
         }
-        catch (e) { if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, error: e, ms: tick() - t0 })); lastErr = e; if (remainingMs() <= 0) timedOut = true; if (e.rateLimited || i === TRIES - 1) throw e; }
+        catch (e) { if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, error: e, ms: tick() - t0, limitMs })); lastErr = e; if (remainingMs() <= 0) timedOut = true; if (e.rateLimited || i === TRIES - 1) throw e; }
         await nap(Math.min(PAUSE_MS, remainingMs()));
       }
       throw lastErr;
