@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readSwitch, resolveRoute, makeRelayFetch, RelayError, ROUTE_KEY, SWITCH_FILE } from "../scripts/archive/sf-route.js";
+import { readSwitch, resolveRoute, makeRelayFetch, RelayError, ROUTE_KEY, SWITCH_FILE, routeAnnotations, routeFailure, scrubPaid } from "../scripts/archive/sf-route.js";
 import { routeSummary, refusalTable, routeOutcomes, mcnemarExact, formatTable } from "../scripts/archive/sf-route-report.js";
 import { alertBody } from "../scripts/archive/alert-text.js";
 import { probe } from "../scripts/archive/sf-relay-probe.js";
@@ -23,11 +23,19 @@ test("the committed switch file says direct", async () => {
   assert.deepEqual(r, { requested: "direct", mode: "direct", order: ["direct"] });
 });
 
-test("missing file or key is direct, with no problem", async () => {
-  assert.deepEqual(await readSwitch(join(tmp, "nope.json")), { value: undefined });
-  const r = resolveRoute({ ...(await readSwitch(file("empty.json", "{}"))), env: ENV });
+test("missing file: direct with a ::warning (never silent); missing key: direct, quietly (that is the default)", async () => {
+  const sw = await readSwitch(join(tmp, "nope.json"));
+  assert.equal(sw.value, undefined);
+  assert.match(sw.warning, /switches\.json is missing/);
+  const r = resolveRoute({ ...sw, env: ENV });
   assert.equal(r.mode, "direct");
   assert.equal(r.problem, undefined);
+  assert.equal(routeFailure({ route: r }), null, "a warning does not end the run red");
+  assert.deepEqual(routeAnnotations({ route: r }).map((l) => l.split("::")[1]), ["warning title=archive route switch"]);
+  const k = resolveRoute({ ...(await readSwitch(file("empty.json", "{}"))), env: ENV });
+  assert.equal(k.mode, "direct");
+  assert.equal(k.problem, undefined);
+  assert.equal(k.warning, undefined);
 });
 
 test("a broken file, a non-object, or an unknown value: direct, with a loud problem", async () => {
@@ -208,4 +216,56 @@ test("probe fails loudly if the relay ever accepted an unauthenticated request",
   const out = await probe({ env: ENV, slug: "X", io: { ...p.io, fetch: open } });
   assert.equal(out.ok, false);
   assert.match(out.lines.join("\n"), /FAIL: lock check \(no token\)/);
+});
+
+/* ---- verifier round 1 (2026-12-21) ---- */
+test("D2: relay-mode runs never make pairs and their fallback direct legs are not a direct rate (verifier's demo)", () => {
+  const m = (mode, firstPage) => ({ fetchedAt: "2026-12-25T06:45:00Z", sources: { "snow-forecast": { attempt: { status: "ok", pagesTried: 357, route: { mode, firstPage } } } } });
+  const ms = [];
+  for (let i = 0; i < 6; i++) ms.push(m("relay", { relay: 403, direct: 200 }));
+  for (let i = 0; i < 14; i++) ms.push(m("relay", { relay: 200 }));
+  const t = refusalTable(ms);
+  assert.equal(t.paired.pairs, 0);
+  assert.equal(t.paired.relayOnlyRefused, 0);
+  assert.equal(t.paired.mcnemarP, 1);
+  assert.deepEqual(t.per.relay, { attempts: 20, refused: 6 });
+  assert.equal(t.per.direct, undefined, "a direct leg asked only after the relay failed is not a sample of direct");
+  assert.deepEqual(t.conditional, { direct: 6 });
+  assert.match(formatTable(t), /Fallback legs left out of the rates .*direct 6/);
+  // a direct-mode run whose firstPage somehow carried a relay entry: the relay entry is not counted either
+  assert.deepEqual(refusalTable([m("direct", { direct: 200, relay: 403 })]).per, { direct: { attempts: 1, refused: 0 } });
+});
+
+test("D5: summary, annotations and failure text never name the paid source, whatever the switch value or problem says", () => {
+  const route = { requested: "Snow-Forecast please", mode: "direct", problem: "x is \"Snow_Forecast\"\nnot valid; scraped direct", warning: "snowforecast" };
+  const attempt = { status: "ok", pagesOk: 1, pagesTotal: 1, route: { mode: "relay", firstPage: { relay: "relay-error:unauthorized", direct: 200 }, refusals: [], perRoute: {}, relayProblem: "relay misconfigured (unauthorized) SNOW FORECAST" } };
+  const text = [routeSummary({ route, attempt }), ...routeAnnotations({ route, attempt }), routeFailure({ route, attempt }), routeFailure({ route: {}, attempt })].join("\n");
+  assert.doesNotMatch(text, /snow[\s_-]*forecast/i);
+  for (const line of routeAnnotations({ route, attempt })) assert.ok(!line.includes("\n"), "one line per annotation");
+  assert.equal(scrubPaid("Snow - Forecast"), "Snow - Forecast".replace(/snow[\s_-]*forecast/gi, "paid source"));
+});
+
+test("D1: a relay set aside for its own fault is an ::error and a red run; a refused relay or one stray relay error is not", () => {
+  const route = { requested: "trial", mode: "trial", order: ["relay", "direct"] };
+  const broken = { status: "ok", route: { relayProblem: "3 relay errors in a row (last: upstream-unreachable)", perRoute: { relay: { httpStatuses: { "relay-error": 3 } } } } };
+  assert.match(routeFailure({ route, attempt: broken }), /relay was set aside: 3 relay errors in a row/);
+  assert.ok(routeAnnotations({ route, attempt: broken }).some((l) => l.startsWith("::error title=archive relay::")));
+  const refused = { status: "ok", route: { perRoute: { relay: { httpStatuses: { 403: 1 }, setAside: "refused (HTTP 403) before serving any page" } } } };
+  assert.equal(routeFailure({ route, attempt: refused }), null, "the relay being refused is the measurement, not a fault");
+  assert.deepEqual(routeAnnotations({ route, attempt: refused }), []);
+  const stray = { status: "ok", route: { perRoute: { relay: { httpStatuses: { "relay-error": 1, 200: 356 } } } } };
+  assert.equal(routeFailure({ route, attempt: stray }), null);
+  assert.match(routeAnnotations({ route, attempt: stray })[0], /^::warning title=archive relay::1 relay error/);
+});
+
+test("D1: the alert text names a relay problem and keeps it on one line, scrubbed", () => {
+  const body = alertBody({ runUrl: "u", manifest: { collect: { complete: true }, paidSourceRoute: { problem: "line one\nSnow-Forecast line two" }, sources: { "snow-forecast": { ok: true, attempt: { status: "ok", pagesOk: 357, pagesTotal: 357, route: { relayProblem: "relay misconfigured (unauthorized)\nsnow_forecast" } } } } } });
+  assert.match(body, /network route switch has a problem: line one the paid source line two\./);
+  assert.match(body, /relay was set aside for its own fault \(relay misconfigured \(unauthorized\) the paid source\)/);
+  assert.doesNotMatch(body, /snow[\s_-]*forecast/i);
+});
+
+test("R4: a relay answer that is not HTTP 200 is a relay error even if it carries an upstream status header", async () => {
+  const c = client([() => new Response("x", { status: 502, headers: { "x-relay-upstream-status": "200" } })]);
+  await assert.rejects(c.get(T, { delayMs: 1 }), (e) => e instanceof RelayError && e.relayError === "http-502");
 });

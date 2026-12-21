@@ -64,7 +64,7 @@ jobs:
           [ -n "$CF_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
           [ -n "$CF_ACCOUNT" ] || missing="$missing R2_ACCOUNT_ID"
           [ -n "$RELAY_TOKEN" ] || missing="$missing SF_RELAY_TOKEN"
-          if [ -n "$missing" ]; then echo "::error::Missing repository secret(s):$missing. See claude/plan-snowforecast-relay-trial-2026-12-21.md."; exit 1; fi
+          if [ -n "$missing" ]; then echo "::error::Missing repository secret(s):$missing. See the relay trial plan in claude/."; exit 1; fi
           if [ "${#RELAY_TOKEN}" -lt 32 ]; then echo "::error::SF_RELAY_TOKEN is shorter than 32 characters; the Worker would refuse every request. Make a longer one."; exit 1; fi
 
       # Deploy first, then set the secret: between the two the Worker has no RELAY_TOKEN and refuses every request

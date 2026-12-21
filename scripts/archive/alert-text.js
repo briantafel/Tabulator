@@ -60,7 +60,9 @@ function build({ runUrl, manifest, outcomes }) {
     else if (paid.ok) lines.push(`The paid source: OK (${paid.attempt?.pagesOk ?? "?"}/${paid.attempt?.pagesTotal ?? "?"} pages, status ${paid.attempt?.status ?? "ok"}). Its snapshot is safe in this run.`);
     else lines.push(`The paid source FAILED (status ${paid.attempt?.status ?? "unknown"}, ${paid.attempt?.pagesOk ?? 0}/${paid.attempt?.pagesTotal ?? "?"} pages ok). Its snapshot for this cycle is missing; a retry may have been started (see the run).`);
     // Relay trial (2026-12-21, sf-route.js): a broken route switch ends the run red even when every source is fine.
-    if (manifest.paidSourceRoute?.problem) lines.push("", `The paid source's network route switch has a problem: ${clean(manifest.paidSourceRoute.problem)}. Fix archive/switches.json or the repository secrets (see claude/plan-snowforecast-relay-trial-2026-12-21.md).`);
+    if (manifest.paidSourceRoute?.problem) lines.push("", `The paid source's network route switch has a problem: ${clean(manifest.paidSourceRoute.problem)}. Fix archive/switches.json or the repository secrets (see the relay trial plan in claude/).`);
+    const relayProblem = paid?.attempt?.route?.relayProblem;
+    if (relayProblem) lines.push("", `The relay was set aside for its own fault (${clean(relayProblem)}): this run's pages were taken direct and kept, but the relay trial measured nothing. Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker.`);
     if (failed.length) {
       lines.push("", "Other sources that failed:");
       for (const [n, s] of failed) lines.push(`- ${n}: ${clean(s.error ?? (s.failures?.length ? s.failures.slice(0, 2).join(" | ") : "returned ok=false"))}${REFETCHABLE[n] ? ` (re-read by later runs: ${REFETCHABLE[n]})` : " (a forecast as issued: cannot be refilled)"}`);

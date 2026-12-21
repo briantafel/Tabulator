@@ -50,6 +50,20 @@ test("fails closed: no RELAY_TOKEN, or a short one, refuses everything and never
   }
 });
 
+test("D6: a configured token shorter than 32 characters is refused (fails closed); 32 is accepted", async () => {
+  for (const n of [1, 8, 16, 31]) {
+    const t = "a".repeat(n);
+    const u = upstream();
+    const res = await handle(req({ "X-Relay-Token": t, "X-Relay-Target": GOOD }), { RELAY_TOKEN: t }, { fetch: u.fetch });
+    assert.equal(res.status, 503, `length ${n}`);
+    assert.equal(u.calls.length, 0);
+  }
+  const t32 = "a".repeat(32), u = upstream();
+  const ok = await handle(req({ "X-Relay-Token": t32, "X-Relay-Target": GOOD }), { RELAY_TOKEN: t32 }, { fetch: u.fetch });
+  assert.equal(ok.status, 200);
+  assert.equal(u.calls.length, 1);
+});
+
 test("no token, wrong token, token in the wrong header: 401 and the target is never fetched", async () => {
   const cases = [
     req({ "X-Relay-Target": GOOD }),

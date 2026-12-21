@@ -35,7 +35,8 @@ export const RELAY_CONFIG_ERRORS = new Set(["unauthorized", "not-configured", "b
 export async function readSwitch(path = SWITCH_FILE) {
   let text;
   try { text = await readFile(path, "utf8"); }
-  catch (e) { return e.code === "ENOENT" ? { value: undefined } : { value: undefined, problem: `cannot read archive/switches.json (${e.code ?? "error"})` }; }
+  // Missing: the default (direct), but said (a ::warning), so a deleted file is never a quiet change of route.
+  catch (e) { return e.code === "ENOENT" ? { value: undefined, warning: "archive/switches.json is missing: the paid source was scraped direct (the default)" } : { value: undefined, problem: `cannot read archive/switches.json (${e.code ?? "error"})` }; }
   let data;
   try { data = JSON.parse(text); } catch { return { value: undefined, problem: "archive/switches.json is not valid JSON" }; }
   if (!data || typeof data !== "object" || Array.isArray(data)) return { value: undefined, problem: "archive/switches.json is not a JSON object" };
@@ -46,9 +47,9 @@ const RELAY_URL_RE = /^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/?$/;
 
 /** The route for this run. Never returns a secret: the relay URL and token stay in env and are read by makeRelayFetch.
  *  { requested, mode, order, problem? }  (order: the order the first page is asked in "trial") */
-export function resolveRoute({ value, problem: switchProblem, env = {}, runNumber = 0 }) {
+export function resolveRoute({ value, problem: switchProblem, warning, env = {}, runNumber = 0 }) {
   const requested = value === undefined ? "direct" : value;
-  const direct = (problem) => ({ requested: typeof requested === "string" ? requested.slice(0, 40) : typeof requested, mode: "direct", order: ["direct"], ...(problem ? { problem } : {}) });
+  const direct = (problem) => ({ requested: typeof requested === "string" ? requested.slice(0, 40) : typeof requested, mode: "direct", order: ["direct"], ...(problem ? { problem } : {}), ...(warning && !problem ? { warning } : {}) });
   if (switchProblem) return direct(`${switchProblem}; scraped direct`);
   if (!ROUTE_MODES.includes(requested)) return direct(`${ROUTE_KEY} is ${JSON.stringify(requested).slice(0, 40)}, not one of ${ROUTE_MODES.join(" | ")}; scraped direct`);
   if (requested === "direct") return direct();
@@ -105,4 +106,29 @@ export function makeRelayFetch({ url, token, fetch: doFetch = fetch, sleep: nap 
     }
     throw last;
   };
+}
+
+/* ---- what the run says about the route (collect.js), in one place so it is tested ---- */
+
+/** The paid source is never named in annotations, summaries or issues (public): any case, any separator. */
+export const scrubPaid = (t) => String(t ?? "").replace(/snow[\s_-]*forecast/gi, "paid source");
+const oneLine = (t) => scrubPaid(t).replace(/[\r\n]+/g, " ").slice(0, 400);
+
+/** The workflow-command lines for this run's route: [ "::error title=…::…", "::warning …" ]. */
+export function routeAnnotations({ route, attempt }) {
+  const out = [];
+  if (!route) return out;
+  if (route.problem) out.push(`::error title=archive route switch::${oneLine(route.problem)}`);
+  if (route.warning) out.push(`::warning title=archive route switch::${oneLine(route.warning)}`);
+  const r = attempt?.route;
+  if (r?.relayProblem) out.push(`::error title=archive relay::the relay was set aside for its own fault (${oneLine(r.relayProblem)}); this run's pages were taken direct and kept, but the trial is not measuring. Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker (relay trial plan in claude/).`);
+  else if (r?.perRoute?.relay?.httpStatuses?.["relay-error"]) out.push(`::warning title=archive relay::${r.perRoute.relay.httpStatuses["relay-error"]} relay error(s) this run; those pages were asked direct.`);
+  return out;
+}
+
+/** Why the run must end red because of the route, or null. A route problem or a relay set aside for its own fault. */
+export function routeFailure({ route, attempt }) {
+  if (route?.problem) return oneLine(route.problem);
+  if (attempt?.route?.relayProblem) return oneLine(`the relay was set aside: ${attempt.route.relayProblem}`);
+  return null;
 }

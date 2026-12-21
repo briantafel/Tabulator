@@ -12,6 +12,7 @@
  * ------------------------------------------------------------------ */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { scrubPaid } from "./sf-route.js";
 
 const DENIED = new Set([401, 403]);
 export const PAID = "snow-forecast";
@@ -26,12 +27,17 @@ export function routeOutcomes(manifest) {
     if (!["ok", "partial", "failed", "refused"].includes(a.status) || !a.pagesTried) return { outcomes: [], notMeasured: [] };
     return { outcomes: [{ route: "direct", firstStatus: null, refused: a.status === "refused", source: "inferred" }], notMeasured: [] };
   }
-  const outcomes = [], notMeasured = [];
+  /* Only UNCONDITIONAL legs are measurements: in "relay" mode direct is asked only after the relay failed or was refused,
+     so its first-page status is conditional and would bias both the direct rate and any pairing; it is counted apart. */
+  const mode = a.route.mode;
+  const measured = mode === "trial" ? ["relay", "direct"] : mode === "relay" ? ["relay"] : ["direct"];
+  const outcomes = [], notMeasured = [], conditional = [];
   for (const [route, st] of Object.entries(a.route.firstPage ?? {})) {
-    if (typeof st === "number") outcomes.push({ route, firstStatus: st, refused: DENIED.has(st), source: "route" });
+    if (!measured.includes(route)) conditional.push({ route, firstStatus: st });
+    else if (typeof st === "number") outcomes.push({ route, firstStatus: st, refused: DENIED.has(st), source: "route" });
     else notMeasured.push({ route, firstStatus: st });
   }
-  return { outcomes, notMeasured, mode: a.route.mode };
+  return { outcomes, notMeasured, conditional, mode };
 }
 
 /* Exact two-sided McNemar test on the discordant pairs (b, c): a binomial test with p = 1/2. */
@@ -45,10 +51,11 @@ export function mcnemarExact(b, c) {
 }
 
 export function refusalTable(manifests, { since } = {}) {
-  const per = {}, paired = { bothOk: 0, relayOnlyRefused: 0, directOnlyRefused: 0, bothRefused: 0 }, notMeasured = {};
+  const per = {}, paired = { bothOk: 0, relayOnlyRefused: 0, directOnlyRefused: 0, bothRefused: 0 }, notMeasured = {}, conditional = {};
   for (const m of manifests) {
     if (since && String(m.fetchedAt ?? m.runId ?? "").slice(0, 10) < since) continue;
-    const { outcomes, notMeasured: nm } = routeOutcomes(m);
+    const { outcomes, notMeasured: nm, conditional: cond = [], mode } = routeOutcomes(m);
+    for (const x of cond) conditional[x.route] = (conditional[x.route] ?? 0) + 1;
     for (const o of outcomes) {
       const key = o.source === "inferred" ? "direct (older manifests, inferred)" : o.route;
       per[key] ??= { attempts: 0, refused: 0 };
@@ -56,7 +63,7 @@ export function refusalTable(manifests, { since } = {}) {
     }
     for (const x of nm) notMeasured[x.route] = (notMeasured[x.route] ?? 0) + 1;
     const r = outcomes.find((o) => o.route === "relay" && o.source === "route"), d = outcomes.find((o) => o.route === "direct" && o.source === "route");
-    if (r && d) {
+    if (mode === "trial" && r && d) {   // pairs only from trial runs: both legs asked unconditionally, same page, same minute
       if (!r.refused && !d.refused) paired.bothOk++;
       else if (r.refused && d.refused) paired.bothRefused++;
       else if (r.refused) paired.relayOnlyRefused++;
@@ -64,24 +71,30 @@ export function refusalTable(manifests, { since } = {}) {
     }
   }
   const pairs = paired.bothOk + paired.relayOnlyRefused + paired.directOnlyRefused + paired.bothRefused;
-  return { per, paired: { ...paired, pairs, mcnemarP: mcnemarExact(paired.relayOnlyRefused, paired.directOnlyRefused) }, notMeasured };
+  return { per, paired: { ...paired, pairs, mcnemarP: mcnemarExact(paired.relayOnlyRefused, paired.directOnlyRefused) }, notMeasured, conditional };
 }
 
-export function formatTable({ per, paired, notMeasured }) {
+export function formatTable({ per, paired, notMeasured, conditional = {} }) {
   const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : "n/a");
   const lines = ["| route | attempts measured | first page refused | rate |", "|---|---|---|---|"];
   for (const [k, v] of Object.entries(per)) lines.push(`| ${k} | ${v.attempts} | ${v.refused} | ${pct(v.refused, v.attempts)} |`);
   lines.push("", `Paired (trial runs, same page, same minute): ${paired.pairs} pairs — both ok ${paired.bothOk}, only relay refused ${paired.relayOnlyRefused}, only direct refused ${paired.directOnlyRefused}, both refused ${paired.bothRefused}. Exact McNemar p = ${paired.mcnemarP.toFixed(4)}.`);
   const nm = Object.entries(notMeasured);
   if (nm.length) lines.push(`Not a measurement of the site (relay error or network fault on the first page): ${nm.map(([r, n]) => `${r} ${n}`).join(", ")}.`);
+  const cd = Object.entries(conditional);
+  if (cd.length) lines.push(`Fallback legs left out of the rates (asked only after the other route failed, so not a fair sample): ${cd.map(([r, n]) => `${r} ${n}`).join(", ")}.`);
   return lines.join("\n");
 }
 
 /** The Collect step summary lines for the route. Paid source never named; no secret is available here. */
 export function routeSummary({ route, attempt }) {
   const lines = ["", "### Paid source: network route", "", `- switch: \`${route.requested}\` → route used this run: **${route.mode}**`];
-  if (route.problem) lines.push(`- **PROBLEM:** ${String(route.problem).replace(/snow[\s_-]*forecast/gi, "paid source")}`);
-  if (!attempt) { lines.push("- no attempt recorded (the source did not run or was killed)"); return lines.join("\n") + "\n"; }
+  const one = (t) => String(t).replace(/[\r\n]+/g, " ").slice(0, 400);
+  if (route.problem) lines.push(`- **PROBLEM:** ${one(route.problem)}`);
+  if (route.warning) lines.push(`- warning: ${one(route.warning)}`);
+  // Everything is scrubbed on the way out (the switch value itself is free text): the summary never names the paid source.
+  const done = () => scrubPaid(lines.join("\n") + "\n");
+  if (!attempt) { lines.push("- no attempt recorded (the source did not run or was killed)"); return done(); }
   const r = attempt.route ?? {};
   const fp = Object.entries(r.firstPage ?? {}).map(([k, v]) => `${k} ${v ?? "none"}`).join(", ") || "none";
   lines.push(`- first page: ${fp}`, `- outcome: ${attempt.status}, ${attempt.pagesOk}/${attempt.pagesTotal} pages${attempt.requests != null ? `, ${attempt.requests} requests` : ""}`);
@@ -92,7 +105,8 @@ export function routeSummary({ route, attempt }) {
   }
   const ref = r.refusals ?? [];
   lines.push(`- refusals (HTTP 401/403): ${ref.length ? ref.map((x) => `${x.route} ${x.status} on page ${x.page}`).join("; ") : "none"}`);
-  return lines.join("\n") + "\n";
+  if (r.relayProblem) lines.push(`- **RELAY PROBLEM:** set aside for its own fault (${one(r.relayProblem)}); pages taken direct. The run is red until fixed.`);
+  return done();
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {

@@ -25,7 +25,7 @@ import { readFile, writeFile, mkdir, appendFile } from "node:fs/promises";
 import { createBudget, jobStart, requireDeadline, COLLECT_DEADLINE_S } from "./deadline.js";
 import { createRunner } from "./run-sources.js";
 import * as sf from "./snow-forecast.js";
-import { readSwitch, resolveRoute, makeRelayFetch, ROUTE_KEY } from "./sf-route.js";
+import { readSwitch, resolveRoute, makeRelayFetch, routeAnnotations, routeFailure, ROUTE_KEY } from "./sf-route.js";
 import { routeSummary } from "./sf-route-report.js";
 import * as ens from "./ensembles.js";
 import * as omfc from "./om-forecast.js";
@@ -75,13 +75,17 @@ const sfRoute = wanted("snow-forecast") ? resolveRoute({ ...(await readSwitch())
 if (sfRoute) {
   manifest.paidSourceRoute = { switch: ROUTE_KEY, ...sfRoute };
   log(`paid source route: ${sfRoute.mode}${sfRoute.requested !== sfRoute.mode ? ` (switch says ${sfRoute.requested})` : ""}${sfRoute.mode === "trial" ? `, first page asked ${sfRoute.order.join(" then ")}` : ""}`);
-  if (sfRoute.problem) console.log(`::error title=archive route switch::${sfRoute.problem.replace(/snow[\s_-]*forecast/gi, "paid source").replace(/[\r\n]+/g, " ")}`);
 }
 const sfIo = sfRoute && sfRoute.mode !== "direct" ? { relayFetch: makeRelayFetch({ url: process.env.SF_RELAY_URL, token: process.env.SF_RELAY_TOKEN }) } : undefined;
 const sfResult = await run("snow-forecast", (sink, rawDir, { signal }) =>
   sf.collect({ resorts, sink, rawDir, fetchedAt, runId, log, signal, ...(sfIo ? { io: sfIo, route: sfRoute } : {}) }));
+/* The route's annotations (scrubbed, one line each): a switch problem, a missing switch file, the relay set aside for its own
+   fault (D1: loud and red, never a quiet direct run while the trial measures nothing), stray relay errors. */
+const sfAttempt = manifest.sources["snow-forecast"]?.attempt;
+const sfRouteFailure = sfRoute ? routeFailure({ route: sfRoute, attempt: sfAttempt }) : null;
+if (sfRoute) for (const line of routeAnnotations({ route: sfRoute, attempt: sfAttempt })) console.log(line);
 if (sfRoute && process.env.GITHUB_STEP_SUMMARY) {
-  try { await appendFile(process.env.GITHUB_STEP_SUMMARY, routeSummary({ route: sfRoute, attempt: manifest.sources["snow-forecast"]?.attempt })); }
+  try { await appendFile(process.env.GITHUB_STEP_SUMMARY, routeSummary({ route: sfRoute, attempt: sfAttempt })); }
   catch (e) { log(`could not write the route step summary: ${e.message}`); }
 }
 
@@ -153,7 +157,7 @@ log(`\nrun ${runId}`);
 for (const [name, s] of Object.entries(manifest.sources)) log(`  ${s.ok ? "✓" : "✗"} ${name}: ${s.rows} rows`);
 if (failed.length) {
   log(`\nFAILED: ${failed.map(([n]) => n).join(", ")} — what succeeded is still written and uploaded.`);
-  if (sfRoute?.problem) log(`ROUTE SWITCH PROBLEM too: ${sfRoute.problem}`);
+  if (sfRouteFailure) log(`ROUTE PROBLEM too: ${sfRouteFailure}`);
   // One annotation per failed source: annotations show on the run page and
   // through the public API, so the cause can be read without the job log.
   // Messages are error text from our own code (no data values, no secrets).
@@ -170,9 +174,10 @@ if (failed.length) {
   }
   process.exit(1);
 }
-/* A route-switch problem with every source fine: the data is in (scraped direct), but the run is red so it is seen. */
-if (sfRoute?.problem) {
-  log(`\nROUTE SWITCH PROBLEM: ${sfRoute.problem}`);
+/* A route problem with every source fine (a broken switch, or the relay set aside for its own fault): the data is in
+   (scraped direct), but the run is red so it is seen. The retry step does not start a paid re-scrape: the paid source is ok. */
+if (sfRouteFailure) {
+  log(`\nROUTE PROBLEM: ${sfRouteFailure}`);
   process.exit(1);
 }
 /* Leave at once: a source stopped at its cap may still have a request in flight (bc-asws and snodas fetch without the shared

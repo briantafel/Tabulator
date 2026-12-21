@@ -121,17 +121,55 @@ test(`relay transient errors: set aside after ${RELAY_BROKEN_AFTER} in a row and
   const h = harness({ relay: (url, n) => (n <= 2 ? { status: 200, text: PAGE } : new RelayError("upstream-unreachable")) });
   const r = await collect({ ...h.base, io: h.io, route: relayRoute });
   assert.equal(h.calls.relay.length, 2 + RELAY_BROKEN_AFTER);
-  assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(2));
+  assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(2));   // each failed page asked direct at once, then the rest
+  assert.match(r.attempt.route.relayProblem, /3 relay errors in a row/);
   assert.equal(r.pages, TOTAL);
   assert.equal(r.attempt.status, "ok");
 });
 
-test("an isolated relay error is one failed page, not a route change", async () => {
+test("D3: an isolated relay error: that page is asked direct at once (paced), nothing lost, the relay stays the route", async () => {
   const h = harness({ relay: (url, n) => (n === 4 ? new RelayError("upstream-unreachable") : { status: 200, text: PAGE }) });
   const r = await collect({ ...h.base, io: h.io, route: relayRoute });
-  assert.equal(h.calls.direct.length, 0);
-  assert.equal(r.pages, TOTAL - 1);
-  assert.equal(r.attempt.status, "partial");
+  assert.deepEqual(h.calls.direct.map((c) => c.url), [URLS[3]]);
+  assert.equal(h.calls.relay.length, TOTAL);
+  assert.equal(r.pages, TOTAL);
+  assert.equal(r.attempt.status, "ok");
+  assert.equal(r.attempt.route.relayProblem, undefined);
+  assert.ok(noAdjacentRequests(h.events));
+});
+
+test("D3: trial, relay 2 errors then ok: both pages asked direct right away, every page kept, no relay problem", async () => {
+  const h = harness({ relay: (url, n) => (n === 2 || n === 3 ? new RelayError("http-502") : { status: 200, text: PAGE }) });
+  const r = await collect({ ...h.base, io: h.io, route: trial(["relay", "direct"]) });
+  // direct: page 1 (the trial pair), then pages 2 and 3 straight after their relay errors
+  assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(0, 3));
+  assert.equal(h.calls.relay.length, TOTAL);
+  assert.equal(r.pages, TOTAL);
+  assert.equal(r.failureCount, 0);
+  assert.equal(r.attempt.status, "ok");
+  assert.equal(r.attempt.route.relayProblem, undefined);
+  assert.equal(r.attempt.route.perRoute.relay.httpStatuses["relay-error"], 2);
+  assert.ok(noAdjacentRequests(h.events));
+});
+
+test("D1: a relay set aside for its own fault records relayProblem (config error at once, or 3 transient in a row); a refused relay does not", async () => {
+  for (const [relay, want] of [
+    [() => new RelayError("unauthorized"), /relay misconfigured \(unauthorized\)/],
+    [() => new RelayError("not-configured"), /relay misconfigured \(not-configured\)/],
+    [() => new RelayError("upstream-unreachable"), /3 relay errors in a row/],
+  ]) {
+    for (const route of [relayRoute, trial(["relay", "direct"])]) {
+      const h = harness({ relay });
+      const r = await collect({ ...h.base, io: h.io, route });
+      assert.match(r.attempt.route.relayProblem ?? "", want, route.mode);
+      assert.equal(r.pages, TOTAL, "the paid snapshot is still kept, direct");
+      assert.equal(r.attempt.status, "ok");
+      assert.equal(r.ok, true);
+    }
+  }
+  const h = harness({ relay: () => ({ status: 403, text: "" }) });
+  const r = await collect({ ...h.base, io: h.io, route: trial(["relay", "direct"]) });
+  assert.equal(r.attempt.route.relayProblem, undefined);
 });
 
 test("relay blocked mid-run: after 5 denials in a row, direct asks those 5 pages again and finishes", async () => {
@@ -198,6 +236,9 @@ test("trial, both refused, whichever asked first: the relay is set aside and dir
     const r = await collect({ ...h.base, io: h.io, route: trial(order) });
     assert.equal(h.calls.relay.length, 1, order.join());
     assert.equal(h.calls.direct.length, BLOCK_ABORT_AFTER, order.join());
+    // D4: five DISTINCT pages, page 1 asked once on each route (never a third time), as today's direct stop
+    assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(0, BLOCK_ABORT_AFTER), order.join());
+    assert.equal(r.attempt.pagesTried, BLOCK_ABORT_AFTER);
     assert.equal(r.attempt.status, "refused");
     assert.deepEqual(r.attempt.route.firstPage, { relay: 403, direct: 403 });
     assert.equal(h.sink.rows.length, 0);

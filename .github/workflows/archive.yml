@@ -401,7 +401,8 @@ jobs:
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
           jq -r 'select(.collect.complete == false) | "Collect did NOT finish: it was stopped while running " + (.collect.running // "?") + " (only the sources below completed)"' out/manifest.json || true
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
-          jq -r '.paidSourceRoute.problem // empty | "::error::Route switch problem (archive/switches.json or the relay secrets): " + .' out/manifest.json || true
+          # Scrubbed: annotations are public and never name the paid source (test/sf-relay-workflows.test.js runs this jq).
+          jq -r '[.paidSourceRoute.problem, .sources["snow-forecast"].attempt.route.relayProblem] | map(select(. != null))[] | "::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): " + (gsub("[\r\n]+"; " ") | gsub("snow[\\s_-]*forecast"; "paid source"; "i"))' out/manifest.json || true
           echo "::error::One or more archive sources failed, or the route switch has a problem — see the Collect step. What succeeded was still uploaded."
           exit 1
 

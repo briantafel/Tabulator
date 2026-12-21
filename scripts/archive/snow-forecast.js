@@ -260,9 +260,11 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io
  *     the denied pages of that streak are asked again on the other route;
  *   - the last usable route keeps today's rule: BLOCK_ABORT_AFTER consecutive denials stop the source, status
  *     "refused", and the workflow's retry runs later as today.
- *   - the relay failing (bad token, unreachable, a Cloudflare error) is NOT a refusal: it is counted as "relay-error";
- *     a config error (401 from the relay, not configured) sets the relay aside at once, RELAY_BROKEN_AFTER transient
- *     ones in a row do too, and the pages of that streak are asked again direct.
+ *   - the relay failing (bad token, unreachable, a Cloudflare error) is NOT a refusal: it is counted as "relay-error"
+ *     and that page is asked direct at once (paced), so no page is lost to a relay fault. A config error (401 from
+ *     the relay, not configured) sets the relay aside at once, RELAY_BROKEN_AFTER transient ones in a row do too:
+ *     that is attempt.route.relayProblem, and collect.js prints ::error and ends the run red (the paid snapshot,
+ *     taken direct, is kept; the workflow retry does not run because the paid source itself is ok).
  * "trial" also asks the first page on BOTH routes (order from route.order), one DELAY_MS apart, and records both
  * statuses: the paired measurement. The body kept is the relay's when it answered 200, else the direct one.
  * Pacing is unchanged: one request, then DELAY_MS, then the next, whichever route.
@@ -282,7 +284,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
   const failures = new Map();   // page n → message (a page asked again on the other route loses its old failure)
   const tried = new Set();
   const elevations = {};
-  let ok = 0, refusedMsg = null, stoppedMsg = null, firstDone = false, requests = 0;
+  let ok = 0, refusedMsg = null, stoppedMsg = null, firstDone = false, requests = 0, relayProblem = null;
   const usable = (r) => !R[r].setAside;
   let active = usable("relay") ? "relay" : "direct";
   const queue = [...pages];
@@ -335,9 +337,12 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
       if (usable(other) && (neverServed || R[r].consecutiveDenied >= BLOCK_ABORT_AFTER)) setAside(r, neverServed ? `refused (HTTP ${a.status}) before serving any page` : `${R[r].consecutiveDenied} consecutive access-denied answers`);
       else if (R[r].consecutiveDenied >= BLOCK_ABORT_AFTER) R[r].setAside = `${R[r].consecutiveDenied} consecutive access-denied answers`;
     } else if (a.kind === "relay-error") {
-      R[r].relayErrorsInRow++; R[r].consecutiveDenied = 0; R[r].streak.push(page);
+      /* The relay failing is not the site answering: the page is asked direct at once by the caller (never left in a
+         streak), and a relay set aside for its OWN failure is a relay problem: loud, run ends red (collect.js). */
+      R[r].relayErrorsInRow++; R[r].consecutiveDenied = 0; R[r].streak = [];
       if (RELAY_CONFIG_ERRORS.has(a.code) || R[r].relayErrorsInRow >= RELAY_BROKEN_AFTER) {
         const why = RELAY_CONFIG_ERRORS.has(a.code) ? `relay misconfigured (${a.code})` : `${R[r].relayErrorsInRow} relay errors in a row (last: ${a.code})`;
+        relayProblem = why;
         if (usable(other)) setAside(r, why); else R[r].setAside = why;
       }
     } else {
@@ -376,7 +381,10 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
       a = via ? got[via] : got.direct;
       if (via) { R[via].ok++; failures.delete(page.n); }
       // The page itself is done if either route served it; drop it from any streak that would ask it again.
-      if (via) for (const r of ROUTES) { R[r].streak = R[r].streak.filter((p) => p !== page); const i = queue.indexOf(page); if (i >= 0) queue.splice(i, 1); }
+      if (via) for (const r of ROUTES) R[r].streak = R[r].streak.filter((p) => p !== page);
+      /* BOTH routes have answered this page, so it is never asked a third time (a set-aside may have queued it again):
+         when both were refused, direct goes on to page 2 and keeps today's 5 distinct pages before it stops. */
+      const qi = queue.indexOf(page); if (qi >= 0) queue.splice(qi, 1);
       active = usable("relay") ? "relay" : usable("direct") ? "direct" : null;
       firstDone = true;
     } else {
@@ -389,6 +397,15 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
       firstDone = true;
       judge(via, page, a);
       if (a.kind === "ok") R[via].ok++;
+      // The relay itself failed on this page (bad token, unreachable, a Cloudflare error): ask the page direct now, paced.
+      if (a.kind === "relay-error" && usable("direct")) {
+        await nap(DELAY_MS);
+        via = "direct";
+        a = await ask("direct", page);
+        if (!("direct" in firstPage)) firstPage.direct = a.status;
+        judge("direct", page, a);
+        if (a.kind === "ok") R.direct.ok++;
+      }
       if (!usable(via)) active = ROUTES.find(usable) ?? null;
     }
     if (a.kind === "ok") {
@@ -417,7 +434,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
   const attempt = {
     status, httpStatuses, pagesOk: ok, pagesTried: tried.size, pagesTotal: total, requests,
     ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}),
-    route: { mode: route.mode, order: route.order, used: ROUTES.filter((r) => R[r].ok > 0), firstPage, refusals, perRoute },
+    route: { mode: route.mode, order: route.order, used: ROUTES.filter((r) => R[r].ok > 0), firstPage, refusals, perRoute, ...(relayProblem ? { relayProblem } : {}) },
   };
   return {
     ok: !refusedMsg && !stoppedMsg && tried.size > 0 && ok / tried.size >= MIN_OK_RATIO,
