@@ -51,6 +51,10 @@ jobs:
           mode=$(python3 -c "import json; f=json.load(open('public/flags.json')); print(f.get('radar.regionalMap', f.get('regionalMap', 'off')))")
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "radar.regionalMap is $mode"
+          # radar.regionalPreview (site-wide, "preview" or "on"): the gated ranges are previewed on some phone, so they are
+          # built on every run and stay as fresh as the Wasatch. Off: gated ranges cost nothing, as before.
+          pv=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('radar.regionalPreview', 'off'))")
+          if [ "$pv" = "preview" ] || [ "$pv" = "on" ] || [ "${{ inputs.include_pending }}" = "true" ]; then echo "REGIONAL_INCLUDE_PENDING=1" >> "$GITHUB_ENV"; echo "gated ranges included (radar.regionalPreview is $pv)"; fi
           [ "$mode" = "preview" ] || [ "$mode" = "on" ] || echo "::notice::radar.regionalMap is off: nothing built, nothing published"
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.mode == 'preview' || steps.gate.outputs.mode == 'on'
