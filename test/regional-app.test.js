@@ -191,12 +191,16 @@ test("window: the map's snow line equals the sheet's, or the scene is hidden wit
   assert.match(sceneWindow(Lw, sheetsWithLines(L, { edit: (s) => { s[L.resorts[0].id].days[0].nbmLine = null; } }), NOW).problem, /none|1800/);
 });
 
-test("window: a chip on the 2 C fallback is flagged (the sheet is on that rule too, so the line agrees); a chip with no line fields (Wasatch) is not checked", () => {
-  const w = sceneWindow(withLines(L, { src: "2c-fallback" }), sheetsWithLines(L, { src: "2c-fallback" }), NOW);
-  assert.ok(!w.problem, w.problem);
-  assert.equal(w.fallback.length, L.resorts.length * w.dates.length, "every chip-day listed");
-  assert.match(w.fallback[0], new RegExp(L.resorts[0].id));
+test("window: a chip-day on the 2 C fallback hides the scene; an nbm day with no line hides it; a 2c day (any numeric line) compares equal; no line fields = not checked", () => {
+  assert.match(sceneWindow(withLines(L, { src: "2c-fallback" }), sheetsWithLines(L, { src: "2c-fallback" }), NOW).problem, /no snow line for this day.*hidden/);
+  const nbmNull = withLines(L); nbmNull.resorts[0].prof.snow_line_m[L.dates[0]] = null;
+  assert.match(sceneWindow(nbmNull, sheetsWithLines(L, { edit: (s) => { s[L.resorts[0].id].days[0].nbmLine = null; } }), NOW).problem, /none|2 C rule/);
+  // a "2c" day (lead 0, 4+) with a numeric line on both sides: shown; the sheet has a different number: hidden
+  const two = { ...L, resorts: L.resorts.map((r) => ({ ...r, prof: { ...r.prof, snow_line_m: Object.fromEntries(L.dates.map((d) => [d, 826])), line_src: Object.fromEntries(L.dates.map((d) => [d, "2c"])) } })) };
+  const sh2 = (line) => sheetsWithLines(L, { src: "2c", edit: (s) => { for (const r of L.resorts) s[r.id].days.forEach((d) => { d.nbmLine = line; }); } });
+  assert.ok(!sceneWindow(two, sh2(826), NOW).problem, "2c day with a numeric line compares equal");
+  assert.match(sceneWindow(two, sh2(900), NOW).problem, /826 m, the sheet's 900 m/);
   const plain = sceneWindow(L, sheetsFrom(L), NOW);
-  assert.ok(!plain.problem && plain.fallback === undefined, "no line fields on the chips: the result has no new key");
+  assert.ok(!plain.problem, "no line fields on the chips: not checked");
   assert.ok(!sceneWindow(withLines(L, { only: 0 }), sheetsWithLines(L), NOW).problem, "one chip with a line, others without");
 });

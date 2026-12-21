@@ -252,9 +252,7 @@ export function sceneWindow(L, sheets, now = Date.now()) {
   for (const row of cm) for (const v of row) if (v?.bad) return { problem: v.bad };
   /* The rain/snow line the map drew must be the line the sheet used (NBM's, or the 2 °C fallback). A chip that carries a line
      (prof.snow_line_m: the resorts NBM's line covers) is checked day by day against the sheet's own nbmLine / snowSrc; a difference
-     drops the scene, loudly, never draws it. A chip-day on the 2 °C fallback is returned in `fallback` (the sheet is on that rule too,
-     so the line agrees, but it is not NBM's: the hook logs it). Chips without prof.snow_line_m (the Wasatch) are not checked. */
-  const fallback = [];
+     drops the scene, loudly, never draws it. A chip-day on the 2 °C fallback also hides the scene. Chips without prof.snow_line_m (the Wasatch) are not checked. */
   for (const r of L.resorts) {
     const ln = r.prof?.snow_line_m, src = r.prof?.line_src;
     if (!ln) continue;
@@ -263,13 +261,14 @@ export function sceneWindow(L, sheets, now = Date.now()) {
       const sd = byDate.get(d), ml = ln[d], ms = src?.[d];
       if (ms === undefined || !(d in ln)) return { problem: `${r.id} ${d}: the map has no snow line for this day` };
       if (sd.snowSrc !== ms) return { problem: `${r.id} ${d}: the map's snow line is from "${ms}", the sheet's from "${sd.snowSrc ?? "nothing"}"` };
-      const sl = sd.nbmLine ?? null;
+      const sl = typeof sd.nbmLine === "number" ? sd.nbmLine : null;   // a "2c" day may carry a numeric line: it is recorded and compared, not drawn
       if ((ml === null) !== (sl === null) || (ml !== null && Math.abs(ml - sl) > LINE_MATCH_M))
         return { problem: `${r.id} ${d}: the map's snow line is ${ml ?? "none"} m, the sheet's ${sl ?? "none"} m` };
-      if (ms === "2c-fallback") fallback.push(`${r.id} ${d}`);
+      if (ms === "nbm" && ml === null) return { problem: `${r.id} ${d}: the sheet says NBM's snow line but there is none; not drawing the 2 C rule in its place` };
+      if (ms === "2c-fallback") return { problem: `${r.id} ${d}: NBM has no snow line for this day (the sheet is on the 2 C rule); the map is hidden, not drawn on a different line` };
     }
   }
   /* running totals per day, inches, from the SHEET's numbers */
   const totals = dates.map((_, q) => cm.map((row) => row.slice(0, q + 1).reduce((s, v) => s + v, 0) / CM_PER_IN));
-  return { j, dates, totals, ...(fallback.length ? { fallback } : {}) };
+  return { j, dates, totals };
 }

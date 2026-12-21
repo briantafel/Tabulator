@@ -640,8 +640,8 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         # the sheet's NBM snow line per day (resorts the line covers only; the Wasatch gets {} and its json is unchanged)
         meta_l = AN.height_profile_meta(bl, rid, dates, z_m)
         hs_m = AN.profile_heights(float(H_m.min()), float(H_m.max()), z_m,
-                                  extra_m=[m_["snow_line_m"] for m_ in meta_l.values() if m_["snow_line_m"] is not None])
-        prof = AN.height_profile(bl, rid, dates, slr, z_m, hs_m)
+                                  extra_m=[m_["snow_line_m"] for m_ in meta_l.values() if m_["line_src"] == "nbm"])
+        prof = AN.height_profile(bl, rid, dates, slr, z_m, hs_m, nbm_ramp=True)
         for d_, m_ in meta_l.items():
             if m_["line_src"] == "2c-fallback":
                 log(f"::warning title=regional map: {rid} {d_} on the 2 C rule::NBM had no snow line for this resort-day; the sheet uses the 2 C rule, so the map does too (flagged in the scene json)")

@@ -176,14 +176,14 @@ _bl = json.loads((_pub / "blend-forecast.json").read_text())
 _slr = json.loads((_pub / "slr.json").read_text())
 _mid = json.loads((Path(R.ROOT) / "src" / "data" / "sf-elevations.json").read_text())
 _scenes = json.loads((_pub / "regional" / "scenes.json").read_text())
-_checked = _fallback = _nbm = 0
+_checked = _fallback = _nbm = _two_c_numeric = 0
 for _sc in _scenes["scenes"]:
     for _c in _sc["chips"]:
         _rid, _z = _c["id"], float(_mid[_c["id"]])
         _days = [d["date"] for d in _bl["resorts"][_rid]["days"]]
         _meta = AN.height_profile_meta(_bl, _rid, _days, _z)
-        _hs = AN.profile_heights(_z - 900, _z + 900, _z, extra_m=[m["snow_line_m"] for m in _meta.values() if m["snow_line_m"] is not None])
-        _prof = AN.height_profile(_bl, _rid, _days, _slr, _z, _hs)
+        _hs = AN.profile_heights(_z - 900, _z + 900, _z, extra_m=[m["snow_line_m"] for m in _meta.values() if m["line_src"] == "nbm"])
+        _prof = AN.height_profile(_bl, _rid, _days, _slr, _z, _hs, nbm_ramp=True)
         for _d in _bl["resorts"][_rid]["days"]:
             _at = float(np.interp(_z, _hs, _prof[_d["date"]]))
             assert abs(_at - _d["snow"]) <= 0.02, (_rid, _d["date"], _at, _d["snow"])         # the chip equals the sheet
@@ -192,9 +192,12 @@ for _sc in _scenes["scenes"]:
                 assert "snowSrc" not in _d, _rid                                             # no line fields for a resort the line does not cover
                 continue
             _m = _meta[_d["date"]]
-            assert _m["line_src"] == (_d["snowSrc"]) and (_m["snow_line_m"] == _d["nbmLine"] if _m["line_src"] == "nbm" else _m["snow_line_m"] is None), (_rid, _d["date"], _m, _d)
+            # what the app compares: the same source, and the same recorded line (a "2c" day keeps the numeric line it carries)
+            assert _m["line_src"] == _d["snowSrc"] and _m["snow_line_m"] == (None if _d["nbmLine"] is None else round(_d["nbmLine"])), (_rid, _d["date"], _m, _d)
+            _two_c_numeric += _d["snowSrc"] == "2c" and isinstance(_d["nbmLine"], (int, float))
             _nbm += _m["line_src"] == "nbm"
             _fallback += _m["line_src"] == "2c-fallback"
-            if _m["snow_line_m"] is not None:
+            if _m["line_src"] == "nbm":
                 assert all(v == 0.0 for h_, v in zip(_hs, _prof[_d["date"]]) if h_ <= _m["snow_line_m"] and h_ < _z), (_rid, _d["date"])
-print(f"regional_app parity on the repo's blend file: {_checked} chip-days equal the sheet, {_nbm} on NBM's line, {_fallback} on the 2 C fallback (flagged)")
+assert _two_c_numeric > 0, "the real blend must contain 2c days WITH a numeric line, or this test proves nothing about them"
+print(f"regional_app parity on the repo's blend file: {_two_c_numeric} 2c days carry a numeric line, compared equal; {_checked} chip-days equal the sheet, {_nbm} on NBM's line, {_fallback} on the 2 C fallback (flagged)")
