@@ -42,7 +42,7 @@ export const TESTS_TITLE = "Gate tests failing";
 
 export function gateFailBody(report, runUrl, again) {
   const why = report.reasons.filter((r) => r.verdict === "hold" || r.verdict === "warn").map((r) => `- ${r.verdict}: ${r.check}: ${r.detail ?? ""}`).join("\n") || "- (no reason recorded)";
-  const what = report.alert === "hold" ? "HELD the new file and kept the live one" : report.alert === "stale" ? "published a file that failed a check, because the live file was too old to keep holding" : "published a file but flagged a problem with it";
+  const what = report.alert === "hold" ? "HELD the new file and kept the live one" : report.alert === "stale" ? "published a file that failed a check, because the live file was too old to keep holding" : report.alert === "broken" ? `could not run (it ${report.decision === "hold" ? "held the file, which fails closed" : "published the file unchecked, which fails open"})` : "published a file but flagged a problem with it";
   return `Run: ${runUrl}\nCommit: ${report.sha ?? "(unknown)"}\n\nThe publish gate ${what} for **${report.artifact}** (mode ${report.mode}, gate ${report.gateVersion}).\n\n${why}\n\nLive file age: ${report.liveAgeH ?? "unknown"} h. The full report is the gate-report artifact of that run.${again ? "\n\nThis is a reminder (at most every 6 hours while it continues) or a new failure after a recovery." : ""}\n\n${failMark(report.artifact)}`;
 }
 export const gateOkBody = (artifact, runUrl) => `Run: ${runUrl}\n\nRecovered: the gate let ${artifact} through on this run. Close this issue if the cause is understood; a new problem will be commented here again.\n\n${okMark(artifact)}`;
