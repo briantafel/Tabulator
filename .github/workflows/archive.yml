@@ -164,6 +164,8 @@ jobs:
             git pull --rebase -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
             sleep 10
           done
+          # Loud when it never went through (2026-12-21): the loop used to end quietly and the step stayed green.
+          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries: src/data/sf-elevations.json was NOT pushed to main"; exit 1; }
 
       - name: Redeploy the site
         if: steps.projcommit.outputs.pushed == 'true'
@@ -334,8 +336,9 @@ jobs:
             || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
 
       - name: Fail the run if any source or one-time job fell short
-        if: always() && (steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure' || steps.manifest.outcome == 'failure')
+        if: always() && (steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure' || steps.manifest.outcome == 'failure' || steps.projcommit.outcome == 'failure')
         run: |
+          [ "${{ steps.projcommit.outcome }}" = "failure" ] && echo "::error::The push of src/data/sf-elevations.json to main failed — see the Commit projections step. No archive data is lost; the next run pushes it."
           [ "${{ steps.manifest.outcome }}" = "failure" ] && echo "::error::The run manifest could not be uploaded to R2 — the attempt is NOT recorded in runs/. See the Upload the run manifest step."
           [ "${{ steps.hindcast.outcome }}" = "failure" ] && echo "::error::The hindcast import failed — see its step. The files stay in imports/ to retry."
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
