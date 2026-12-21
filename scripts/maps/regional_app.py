@@ -116,9 +116,12 @@ def solve_exact(A, b):
     return x
 
 
-def field_window(H, A, G, L, j, k, totals_in):
+def field_window(H, A, G, L, j, k, totals_in, cap=None):
     """The anchored field for the window of days j..k (inclusive). totals_in: each resort's blend total over the window,
-    inches (the app passes its sheet's numbers). Returns dict(F, N, a, res) or dict(hidden=reason)."""
+    inches (the app passes its sheet's numbers). Returns dict(F, N, a, res) or dict(hidden=reason).
+    cap (default None = today's behaviour): after the solve F = min(F, cap * max(totals_in)), cap >= 1 so it can never bind at a
+    chip pixel (a chip's field value is its own total <= max); it only lowers crest and between-chip values. L["cap"] is the
+    scene's own default when the argument is None; absent = no cap."""
     from scipy.ndimage import gaussian_filter
     n_days = len(L["dates"])
     if not (0 <= j <= k < n_days):
@@ -192,6 +195,11 @@ def field_window(H, A, G, L, j, k, totals_in):
             return {"hidden": f"{R[i]['id']}: the blend has 0 in but the map {F[at[i]]:.2f} in"}
     if not np.isfinite(F).all():
         return {"hidden": "the field has missing values"}
+    cap = L.get("cap") if cap is None else cap
+    if cap is not None:
+        if not (isinstance(cap, (int, float)) and math.isfinite(cap) and cap >= 1.0):
+            return {"hidden": f"cap {cap!r} is not a number >= 1"}
+        F = np.minimum(F, cap * float(t.max()))
     return {"F": F, "N": N, "a": a, "res": res}
 
 
@@ -629,8 +637,14 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         jx = int(c["dot_css"][0] * cfg["dpr"] // CELL)
         if not (0 <= i < gh and 0 <= jx < gw):
             raise Refused(f"{rid}: chip outside the frame")
-        hs_m = AN.profile_heights(float(H_m.min()), float(H_m.max()), z_m)
+        # the sheet's NBM snow line per day (resorts the line covers only; the Wasatch gets {} and its json is unchanged)
+        meta_l = AN.height_profile_meta(bl, rid, dates, z_m)
+        hs_m = AN.profile_heights(float(H_m.min()), float(H_m.max()), z_m,
+                                  extra_m=[m_["snow_line_m"] for m_ in meta_l.values() if m_["snow_line_m"] is not None])
         prof = AN.height_profile(bl, rid, dates, slr, z_m, hs_m)
+        for d_, m_ in meta_l.items():
+            if m_["line_src"] == "2c-fallback":
+                log(f"::warning title=regional map: {rid} {d_} on the 2 C rule::NBM had no snow line for this resort-day; the sheet uses the 2 C rule, so the map does too (flagged in the scene json)")
         hs_kft = [round(h * FT / 1000.0, 6) for h in hs_m]
         day_cm = []
         bdays = {d["date"]: d.get("snow") for d in (bl.get("resorts", {}).get(rid) or {}).get("days", [])}
@@ -646,7 +660,9 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         resorts.append({"id": rid, "name": c["name"], "chip": [i, jx], "z_kft": round(z_m * FT / 1000.0, 6),
                         "chip_z_kft": round(float(H_kft[i, jx]), 4),
                         "ref_a": [round(float(f(pt)[0]), 6) for f in parts["A"]], "ref_g": [round(float(f(pt)[0]), 6) for f in parts["G"]],
-                        "prof": {"z_kft": hs_kft, "cm": {d: [round(float(v), 4) for v in prof[d]] for d in dates}}, "day_cm": day_cm})
+                        "prof": {"z_kft": hs_kft, "cm": {d: [round(float(v), 4) for v in prof[d]] for d in dates},
+                                 **({"snow_line_m": {d: meta_l[d]["snow_line_m"] for d in dates}, "line_src": {d: meta_l[d]["line_src"] for d in dates},
+                                     "t2c_line_m": {d: meta_l[d]["t2c_line_m"] for d in dates}} if meta_l else {})}, "day_cm": day_cm})
     extra = {"tz": tz, "nbm_cycle": run.isoformat(), "nbm_age_h_at_build": round(age_h, 2), "flat_days": info.get("flat_days", []),
              "caption": info.get("caption"), "blend": {"generatedAt": bl.get("generatedAt"), "fetchedAt": bl.get("fetchedAt")},
              "built_at": now.isoformat(timespec="seconds"), "bbox_lonlat": scene["bbox_lonlat"], "relief": scene["relief"],
@@ -796,6 +812,15 @@ def selftest(out):
         exp["single"]["windows"].append({"j": j, "k": k, "totals_in": tot, "F": [round(float(v), 10) for v in f["F"].ravel()], "a": [float(v) for v in f["a"]],
                                          "levels": d["levels"], "placed": d["placed"], "layout_ok": d["layout_ok"]})
         print(f"  one-chip window {j}-{k}: scale {np.round(f['a'], 3).tolist()}, levels {d['levels']}, layout ok {d['layout_ok']}")
+    # the optional field cap: the twin's output with cap=1.0 (binding on the fixture: its field exceeds the largest chip total) and cap=1.5
+    exp["cap"] = []
+    for cp in (1.0, 1.5):
+        for j, k in windows(len(L["dates"])):
+            tot = [sum(r["day_cm"][j:k + 1]) / CM_PER_IN for r in L["resorts"]]
+            f = field_window(H, A, G, L, j, k, tot, cap=cp)
+            if "hidden" in f:
+                raise SystemExit(f"selftest: cap {cp} window {j}-{k} hidden: {f['hidden']}")
+            exp["cap"].append({"cap": cp, "j": j, "k": k, "totals_in": tot, "F": [round(float(v), 10) for v in f["F"].ravel()]})
     (out / "expected.json").write_text(json.dumps(exp))
     print("regional_app selftest ok")
 

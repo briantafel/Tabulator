@@ -71,6 +71,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       if (!d || d.error) return { cfg: s, problem: d?.error ?? "no data" };
       const w = sceneWindow(d.L, sheets, now);
       if (w.problem) return { cfg: s, problem: w.problem };
+      if (w.fallback) loud(`${s.id}: the sheet is on the 2 C rain/snow rule (no NBM snow line) for ${w.fallback.join(", ")}; the map draws that same line`);
       return { cfg: s, L: d.L, grids: d.grids, win: w };
     });
     // `now` moves every render; the window only changes with the data or the sheets (and the 30 h rule is re-read on reload)

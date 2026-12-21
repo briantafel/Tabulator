@@ -112,6 +112,9 @@ def merge(fragment, scenes_json, defs_=None):
 
 
 # ---------------------------------------------------------------- the pilot-driven part (Actions only)
+SF_MID = json.loads((ROOT / "src" / "data" / "sf-elevations.json").read_text())
+
+
 def resort_rows(sid, d):
     import anchor as AN
     rl = json.loads((ROOT / "src" / "data" / "resorts.json").read_text())
@@ -122,7 +125,17 @@ def resort_rows(sid, d):
     for rid in d["resorts"]:
         m = meta[rid]
         lat, lon = m.get("nws") or m.get("latlon")
-        rows.append({"id": rid, "name": m["name"], "lat": lat, "lon": lon, "z_m": AN.mid_elevation_m(fc, rid), "totalIn": LABEL_TOTAL_IN,
+        try:
+            z_m = AN.mid_elevation_m(fc, rid)
+        except SystemExit:
+            # a resort the Snow-Forecast scrape has no row for yet (Mt. Hood, added 2026-12-21): its mid height is the same number
+            # (src/data/sf-elevations.json is what the blend fetches at). Said loudly; a resort in neither file still fails.
+            z_m = SF_MID.get(rid)
+            if not isinstance(z_m, (int, float)) or z_m <= 0:
+                raise
+            print(f"NOTE {rid}: not in forecast.json, mid height {z_m} m from src/data/sf-elevations.json")
+            z_m = float(z_m)
+        rows.append({"id": rid, "name": m["name"], "lat": lat, "lon": lon, "z_m": z_m, "totalIn": LABEL_TOTAL_IN,
                      "region": m.get("region")})
     return rows
 

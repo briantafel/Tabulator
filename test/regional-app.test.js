@@ -149,3 +149,54 @@ test("scene shape: frames up to 100 km on the long side, resort dots at least 24
   assert.equal(cfg.rangeRule.maxFrameKm * 1000, MAX_FRAME_M);
   assert.equal(cfg.rangeRule.minDotGapCss, MIN_DOT_GAP_CSS);
 });
+
+test("field cap: JS equals the Python twin to 1e-6 in; default (no cap) is unchanged; a cap under 1 is refused", () => {
+  assert.ok(exp.cap.length >= 10);
+  let bound = 0;
+  for (const w of exp.cap) {
+    const r = computeRegionalWindow(L, g, w.j, w.k, w.totals_in, w.cap);
+    assert.ok(!r.hidden, r.hidden);
+    assert.ok(maxDiff(r.F, w.F) < TOL, `cap ${w.cap} window ${w.j}-${w.k}`);
+    L.resorts.forEach((c, i) => assert.ok(Math.abs(r.F[c.chip[0] * L.gw + c.chip[1]] - w.totals_in[i]) < 1e-9, "a cap never moves a chip"));
+    const plain = computeRegionalWindow(L, g, w.j, w.k, w.totals_in);
+    if (r.F.some((v, p) => v < plain.F[p] - 1e-9)) bound++;
+  }
+  assert.ok(bound > 0, "the cap binds somewhere on the fixture, or this test proves nothing");
+  const w = exp.windows.at(-1);
+  assert.deepEqual([...computeRegionalWindow(L, g, w.j, w.k, w.totals_in, null).F], [...computeRegionalWindow(L, g, w.j, w.k, w.totals_in).F]);
+  assert.match(computeRegionalWindow(L, g, w.j, w.k, w.totals_in, 0.5).hidden, /cap/);
+  assert.deepEqual([...computeRegionalWindow({ ...L, cap: 1 }, g, w.j, w.k, w.totals_in).F], [...computeRegionalWindow(L, g, w.j, w.k, w.totals_in, 1).F], "L.cap is the scene default");
+});
+
+/* ---- the rain/snow line: the map must have drawn the line the sheet used */
+const withLines = (L, { src = "nbm", line = 1800, only = null } = {}) => ({
+  ...L, resorts: L.resorts.map((r, i) => (only !== null && i !== only ? r : { ...r, prof: { ...r.prof,
+    snow_line_m: Object.fromEntries(L.dates.map((d) => [d, src === "nbm" ? line : null])), line_src: Object.fromEntries(L.dates.map((d) => [d, src])) } })),
+});
+const sheetsWithLines = (L, { src = "nbm", line = 1800, edit = null } = {}) => {
+  const s = sheetsFrom(L);
+  for (const r of L.resorts) s[r.id].days = s[r.id].days.map((d) => ({ ...d, snowSrc: src, nbmLine: src === "nbm" ? line : null }));
+  if (edit) edit(s);
+  return s;
+};
+
+test("window: the map's snow line equals the sheet's, or the scene is hidden with the reason", () => {
+  const Lw = withLines(L);
+  assert.ok(!sceneWindow(Lw, sheetsWithLines(L), NOW).problem, "same line, same source: shown");
+  assert.match(sceneWindow(Lw, sheetsWithLines(L, { line: 1700 }), NOW).problem, /snow line is 1800 m, the sheet's 1700 m/);
+  assert.match(sceneWindow(Lw, sheetsWithLines(L, { edit: (s) => { s[L.resorts[1].id].days[1].snowSrc = "2c-fallback"; } }), NOW).problem, /from "nbm", the sheet's from "2c-fallback"/);
+  assert.match(sceneWindow(Lw, sheetsFrom(L), NOW).problem, /sheet's from "nothing"/, "a sheet with no line information cannot confirm the map's line");
+  const lost = withLines(L); delete lost.resorts[0].prof.snow_line_m[L.dates[1]];
+  assert.match(sceneWindow(lost, sheetsWithLines(L), NOW).problem, /no snow line for this day/);
+  assert.match(sceneWindow(Lw, sheetsWithLines(L, { edit: (s) => { s[L.resorts[0].id].days[0].nbmLine = null; } }), NOW).problem, /none|1800/);
+});
+
+test("window: a chip on the 2 C fallback is flagged (the sheet is on that rule too, so the line agrees); a chip with no line fields (Wasatch) is not checked", () => {
+  const w = sceneWindow(withLines(L, { src: "2c-fallback" }), sheetsWithLines(L, { src: "2c-fallback" }), NOW);
+  assert.ok(!w.problem, w.problem);
+  assert.equal(w.fallback.length, L.resorts.length * w.dates.length, "every chip-day listed");
+  assert.match(w.fallback[0], new RegExp(L.resorts[0].id));
+  const plain = sceneWindow(L, sheetsFrom(L), NOW);
+  assert.ok(!plain.problem && plain.fallback === undefined, "no line fields on the chips: the result has no new key");
+  assert.ok(!sceneWindow(withLines(L, { only: 0 }), sheetsWithLines(L), NOW).problem, "one chip with a line, others without");
+});

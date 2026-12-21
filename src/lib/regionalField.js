@@ -56,8 +56,9 @@ function interp(zs, S, h) {
 }
 
 /** L = the scene's live json, g = readGrids(L, ...), window days j..k, totalsIn[i] = resort i's blend total over the window (in).
- *  Returns { F, N, a, res } or { hidden }. */
-export function computeRegionalWindow(L, g, j, k, totalsIn) {
+ *  cap (default null = L.cap, else none): after the solve F = min(F, cap * max(totalsIn)), cap >= 1 so it never binds at a chip
+ *  (regional_app.field_window). Returns { F, N, a, res } or { hidden }. */
+export function computeRegionalWindow(L, g, j, k, totalsIn, cap = null) {
   const { gw, gh, cw, ch, cell, ccell } = L;
   if (!(Number.isInteger(j) && Number.isInteger(k) && j >= 0 && j <= k && k < L.dates.length)) return { hidden: `no window ${j}-${k} in the map` };
   const R = L.resorts, m = R.length, n = gw * gh, H = g.H;
@@ -131,5 +132,11 @@ export function computeRegionalWindow(L, g, j, k, totalsIn) {
     if (!live[i] && F[at[i]] > ZERO_CHIP_MAX_IN) return { hidden: `${R[i].id}: the blend has 0 in but the map ${F[at[i]].toFixed(2)} in` };
   }
   for (let p = 0; p < n; p++) if (!Number.isFinite(F[p])) return { hidden: "the field has missing values" };
+  const cp = cap ?? L.cap ?? null;
+  if (cp !== null) {
+    if (typeof cp !== "number" || !Number.isFinite(cp) || cp < 1) return { hidden: `cap ${cp} is not a number >= 1` };
+    const lim = cp * Math.max(...totalsIn);
+    for (let p = 0; p < n; p++) if (F[p] > lim) F[p] = lim;
+  }
   return { F, N, a, res };
 }

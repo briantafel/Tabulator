@@ -154,6 +154,8 @@ export const MAX_NBM_AGE_H = 30;               // = the terrain map's rule (Terr
    the grids are from a different forecast and the scene is held back (and re-fetched, see useRegionalMap). Was 0.05 cm, which
    dropped a scene whenever the sheet was an hour newer than the grids (2026-12-02/06). */
 export const MATCH_ABS_CM = 3, MATCH_REL = 0.3;
+/* The snow line is an integer in the blend and in the map; one metre of slack covers nothing but float noise. */
+export const LINE_MATCH_M = 1;
 export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) && Math.abs(s - m) <= Math.max(MATCH_ABS_CM, MATCH_REL * Math.max(s, m));
 /* Which ranges get a map (claude/regional-map-range-rule-2026-12-06.md): a range is shown only when its snowiest resort gets at least
    this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
@@ -248,7 +250,26 @@ export function sceneWindow(L, sheets, now = Date.now()) {
     });
   });
   for (const row of cm) for (const v of row) if (v?.bad) return { problem: v.bad };
+  /* The rain/snow line the map drew must be the line the sheet used (NBM's, or the 2 °C fallback). A chip that carries a line
+     (prof.snow_line_m: the resorts NBM's line covers) is checked day by day against the sheet's own nbmLine / snowSrc; a difference
+     drops the scene, loudly, never draws it. A chip-day on the 2 °C fallback is returned in `fallback` (the sheet is on that rule too,
+     so the line agrees, but it is not NBM's: the hook logs it). Chips without prof.snow_line_m (the Wasatch) are not checked. */
+  const fallback = [];
+  for (const r of L.resorts) {
+    const ln = r.prof?.snow_line_m, src = r.prof?.line_src;
+    if (!ln) continue;
+    const byDate = new Map((sheets[r.id].days ?? []).map((d) => [d.date, d]));
+    for (const d of dates) {
+      const sd = byDate.get(d), ml = ln[d], ms = src?.[d];
+      if (ms === undefined || !(d in ln)) return { problem: `${r.id} ${d}: the map has no snow line for this day` };
+      if (sd.snowSrc !== ms) return { problem: `${r.id} ${d}: the map's snow line is from "${ms}", the sheet's from "${sd.snowSrc ?? "nothing"}"` };
+      const sl = sd.nbmLine ?? null;
+      if ((ml === null) !== (sl === null) || (ml !== null && Math.abs(ml - sl) > LINE_MATCH_M))
+        return { problem: `${r.id} ${d}: the map's snow line is ${ml ?? "none"} m, the sheet's ${sl ?? "none"} m` };
+      if (ms === "2c-fallback") fallback.push(`${r.id} ${d}`);
+    }
+  }
   /* running totals per day, inches, from the SHEET's numbers */
   const totals = dates.map((_, q) => cm.map((row) => row.slice(0, q + 1).reduce((s, v) => s + v, 0) / CM_PER_IN));
-  return { j, dates, totals };
+  return { j, dates, totals, ...(fallback.length ? { fallback } : {}) };
 }

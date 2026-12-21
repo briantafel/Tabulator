@@ -148,3 +148,53 @@ assert R.region_is_open(gcfg, {"id": "c1"}) and not R.region_is_open(gcfg, {"id"
 real = R.load_scenes()
 assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed")) for sc in real["scenes"])
 print("regional_app tests passed")
+
+# cap (optional, default None = today's field): F = min(F, cap * max chip total); it never binds at a chip; L["cap"] is the scene default
+f0 = R.field_window(H, A, G, L, 0, 2, tot)
+assert np.array_equal(f0["F"], R.field_window(H, A, G, L, 0, 2, tot, cap=None)["F"]), "default behaviour unchanged"
+cap = 1.0
+fc = R.field_window(H, A, G, L, 0, 2, tot, cap=cap)
+assert fc["F"].max() <= cap * max(tot) + 1e-12 and (fc["F"] <= f0["F"] + 1e-12).all()
+assert f0["F"].max() > cap * max(tot) + 1e-6, "the fixture's field must exceed the cap, or this test proves nothing"
+for i, r_ in enumerate(L["resorts"]):
+    assert abs(fc["F"][tuple(r_["chip"])] - tot[i]) < 1e-9, "a cap >= 1 never moves a chip"
+Lc = {**L, "cap": 1.0}
+assert np.array_equal(R.field_window(H, A, G, Lc, 0, 2, tot)["F"], fc["F"]) and np.array_equal(R.field_window(H, A, G, Lc, 0, 2, tot, cap=3.0)["F"], np.minimum(f0["F"], 3.0 * max(tot)))
+assert "hidden" in R.field_window(H, A, G, L, 0, 2, tot, cap=0.5) and "hidden" in R.field_window(H, A, G, L, 0, 2, tot, cap=math.nan)
+
+# the snow line fields are optional per chip: a chip without them (the Wasatch) packs, verifies and draws exactly as before
+assert all("snow_line_m" not in r_["prof"] for r_ in L["resorts"])
+print("regional_app line/cap tests passed")
+
+# PARITY on the real blend file in the repo: for every chip of every scene, the map's profile at the chip's blend height is the sheet's
+# number on every day (the check build_scene makes), and for a chip the NBM line covers the line the map draws (snow_line_m, line_src) is
+# the sheet's own nbmLine / snowSrc, zero at every profile node below it. Wasatch chips carry no line fields.
+import json  # noqa: E402
+import anchor as AN  # noqa: E402
+_pub = Path(R.ROOT) / "public"
+_bl = json.loads((_pub / "blend-forecast.json").read_text())
+_slr = json.loads((_pub / "slr.json").read_text())
+_mid = json.loads((Path(R.ROOT) / "src" / "data" / "sf-elevations.json").read_text())
+_scenes = json.loads((_pub / "regional" / "scenes.json").read_text())
+_checked = _fallback = _nbm = 0
+for _sc in _scenes["scenes"]:
+    for _c in _sc["chips"]:
+        _rid, _z = _c["id"], float(_mid[_c["id"]])
+        _days = [d["date"] for d in _bl["resorts"][_rid]["days"]]
+        _meta = AN.height_profile_meta(_bl, _rid, _days, _z)
+        _hs = AN.profile_heights(_z - 900, _z + 900, _z, extra_m=[m["snow_line_m"] for m in _meta.values() if m["snow_line_m"] is not None])
+        _prof = AN.height_profile(_bl, _rid, _days, _slr, _z, _hs)
+        for _d in _bl["resorts"][_rid]["days"]:
+            _at = float(np.interp(_z, _hs, _prof[_d["date"]]))
+            assert abs(_at - _d["snow"]) <= 0.02, (_rid, _d["date"], _at, _d["snow"])         # the chip equals the sheet
+            _checked += 1
+            if not _meta:
+                assert "snowSrc" not in _d, _rid                                             # no line fields for a resort the line does not cover
+                continue
+            _m = _meta[_d["date"]]
+            assert _m["line_src"] == (_d["snowSrc"]) and (_m["snow_line_m"] == _d["nbmLine"] if _m["line_src"] == "nbm" else _m["snow_line_m"] is None), (_rid, _d["date"], _m, _d)
+            _nbm += _m["line_src"] == "nbm"
+            _fallback += _m["line_src"] == "2c-fallback"
+            if _m["snow_line_m"] is not None:
+                assert all(v == 0.0 for h_, v in zip(_hs, _prof[_d["date"]]) if h_ <= _m["snow_line_m"] and h_ < _z), (_rid, _d["date"])
+print(f"regional_app parity on the repo's blend file: {_checked} chip-days equal the sheet, {_nbm} on NBM's line, {_fallback} on the 2 C fallback (flagged)")
