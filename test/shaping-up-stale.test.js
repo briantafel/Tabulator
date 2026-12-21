@@ -120,9 +120,11 @@ test("RENDER (real ShapingUp): flag OFF shows dashes for carried resorts; flag O
   console.log("  [render OFF]", off.split("|").filter(Boolean).slice(0, 80).join(" | "));
   console.log("  [render ON ]", on.split("|").filter(Boolean).slice(0, 80).join(" | "));
   assert.doesNotMatch(off, /older/);
-  assert.doesNotMatch(off, /90 cm|70 cm/, "carried values are not shown with the switch off");
+  assert.doesNotMatch(off, /90\s?cm|70\s?cm/, "carried values (90cm, 70cm) are not shown with the switch off");
+  assert.match(off, /30cm/, "the pattern can match: the fresh 30cm report is shown in the same render");
   assert.match(on, /Snowbird\|100%\|90cm \(older, 20 h old\)\|—\|/, "table row: value + older marker + date");
-  assert.doesNotMatch(on, /70 cm/, "60 h old: hidden even when on");
+  assert.doesNotMatch(on, /70\s?cm/, "60 h old (70cm): hidden even when on");
+  assert.match(on, /90cm/, "the pattern can match: the 20 h old 90cm is shown when on");
   assert.match(on, /Resorts here reported about \|25cm\| of new snow[^|]*2 of 3 fresh, 1 older left out/);
   assert.match(on, /&quot;Older&quot; is a resort report we could not refresh/);
   // the card of the carried resort (top three by station): marked, with a dash for "since a big day"

@@ -130,13 +130,14 @@ test("item 3: the text is accurate: counts, oldest age, the 48 h / 72 h rules; i
   const out = { alta: {}, bird: {}, newbie: {} };
   const cf = carryForwardReports(out, resorts, run1(), { nowMs: T0 + 30 * H });
   const d = describeCarry(out, resorts, cf, { nowMs: T0 + 30 * H });
-  assert.match(d.text, /2 carried forward from the previous run \(stale, hidden in the app after 48 h; oldest 30 h\) \(alta, bird\)/);
-  assert.match(d.text, /0 dropped because older than 72 h/); assert.match(d.text, /1 with no report at all \(newbie\)/);
+  assert.match(d.text, /2 carried forward from the previous run \(stale: a visitor sees a dash for these unless they turned on the older-reports setting, which shows them marked "older" for up to 48 h; oldest 30 h\) \(alta, bird\)/);
+  assert.match(d.text, /0 dropped because older than 72 h/); assert.match(d.text, /1 with no previous report to carry \(newbie\)/);
   assert.equal(d.oldestMs, 30 * H);
   const wf = parse(readFileSync(new URL("../.github/workflows/season.yml", import.meta.url), "utf8")).jobs.season;
   const issue = wf.steps.find((x) => /Open an issue/.test(x.name));
   assert.doesNotMatch(issue.with.script, /The app shows no data for them \(never zero\)\. Avalanche/, "the old, wrong sentence is gone for resort reports");
-  assert.match(issue.with.script, /previous values were carried forward \(stale, hidden in the app after 48 h/);
+  assert.match(issue.with.script, /previous values were carried forward \(stale, never zero\)\. A visitor sees a dash for them unless they turned on the older-reports setting \(the default is off\), which shows them marked "older" for up to 48 h/);
+  assert.doesNotMatch(issue.with.script + d.text, /hidden (in the app )?after 48 h/, "the old wording (hidden after 48 h, true only with the switch on) is gone");
   assert.equal(issue.env.DETAIL, "${{ steps.build.outputs.degraded_detail }}");
 });
 
@@ -152,6 +153,17 @@ test("item 3: writeDegraded writes the one-line detail beside the names (the iss
   let captured; const github = { rest: { issues: { listForRepo: async () => ({ data: [] }), create: async (x) => { captured = x; }, createComment: async () => {} } } };
   await new Function("github", "context", "process", `return (async () => { ${issue.with.script} })();`)(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1, eventName: "push", sha: "abc" },
     { env: { DEGRADED: "onthesnow-carried", DETAIL: lines[1].slice("degraded_detail=".length), BUILD: "success", COMMIT: "success", REDEPLOY: "success" } });
-  assert.match(captured.body, /onthesnow-carried/); assert.match(captured.body, /1 carried forward from the previous run \(stale, hidden in the app after 48 h; oldest 2 h\)/);
+  assert.match(captured.body, /onthesnow-carried/); assert.match(captured.body, /1 carried forward from the previous run \(stale: a visitor sees a dash for these unless they turned on the older-reports setting, which shows them marked "older" for up to 48 h; oldest 2 h\)/);
   assert.match(captured.body, /previous values were carried forward/); assert.deepEqual(captured.labels, ["season-failure"]);
+});
+
+test("item 3: a resort that was dropped (too old) is named once, not also as 'no report at all'", () => {
+  const out = { alta: {}, bird: {}, newbie: {} };
+  const cf = carryForwardReports(out, resorts, run1(), { nowMs: T0 + 80 * H });
+  const d = describeCarry(out, resorts, cf, { nowMs: T0 + 80 * H });
+  assert.deepEqual(cf.dropped.sort(), ["alta", "bird"]);
+  assert.match(d.text, /2 dropped because older than 72 h \(a dash for everyone\) \(alta, bird\)/);
+  assert.match(d.text, /1 with no previous report to carry \(newbie\)/, "only the resort that never had a value");
+  assert.doesNotMatch(d.text, /with no (previous )?report[^;]*alta/, "alta is not counted a second time");
+  assert.deepEqual(d.missing.sort(), ["alta", "bird", "newbie"], "the returned list is unchanged (every resort without a report)");
 });

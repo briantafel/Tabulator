@@ -36,15 +36,15 @@ test("shared deadline: the budgets, the Build step limit and the job chain are c
   console.log(`  [chain] hung build: ${checkout}+${setup}+${build}+${issue} = ${hang} min; slowest success path: ${checkout}+${setup}+${HARD_DEADLINE_MS / 60_000}+${commit}+${redeploy}+${issue} = ${late} min; job limit ${job} min`);
   assert.equal(job, 15);
   assert.ok(hang < job && late < job);
-  // the slowest healthy runs (58 successful runs) fit the usable time with room to spare
+  // the slowest healthy runs (59 successful runs) fit the usable time with room to spare
   const worstTotal = Math.max(...FIXTURE.map((r) => r.total));
   assert.ok(worstTotal * 1000 < USABLE_MS * 0.9, `slowest healthy run ${worstTotal} s vs usable ${USABLE_MS / 1000} s`);
 });
 
 /* The real per-phase durations of every successful run (2026-12-19), replayed through the real phase/deadline objects on a fake clock:
    no healthy run may be cut short, refused or failed. (The earlier "normal run" test compared invented numbers with the budgets.) */
-test("REPLAY: all 58 real successful runs fit their budgets; none would be cut short, flagged or failed", () => {
-  assert.equal(FIXTURE.length, 58);
+test("REPLAY: all 59 real successful runs fit their budgets; none would be cut short, flagged or failed", () => {
+  assert.equal(FIXTURE.length, 59);
   const rows = [];
   for (const run of FIXTURE) {
     const c = clock(); const dl = deadline({ now: c.now });
@@ -337,8 +337,12 @@ test("sharing: floors fit the AWDB reserve; maxima are not below the caps; order
   assert.ok(floorSum <= LATE_RESERVE_MS, `floors ${floorSum} must fit the ${LATE_RESERVE_MS} s AWDB leaves for the later phases`);
   for (const k of LATE_ORDER) assert.ok(PHASE_MAX_MS[k] >= PHASE_BUDGETS_MS[k], `${k}: max below its cap`);
   assert.deepEqual(LATE_ORDER, ["onthesnow", "avalanche", "cpc", "enso"]);
-  // the floors sit above what the 53 healthy runs needed (p90) so a normal day never starves a later phase
-  assert.ok(PHASE_FLOORS_MS.avalanche >= 37_600 && PHASE_FLOORS_MS.enso >= 600);
+  // the floors sit above the slowest the 59 healthy runs needed for avalanche and ENSO (ENSO 8x); CPC's covers all but the two outlier runs (62.5 s, 101.9 s)
+  const maxOf = (k) => Math.max(...FIXTURE.map((r) => r[k] ?? 0));
+  assert.ok(PHASE_FLOORS_MS.avalanche >= maxOf("avalanche") * 1000, "avalanche floor above its slowest real run");
+  assert.ok(PHASE_FLOORS_MS.enso >= 2 * maxOf("enso") * 1000, "ENSO floor at least 2x its slowest real run");
+  const cpcs = FIXTURE.map((r) => r.cpc).filter((x) => x != null).sort((a, b) => a - b);
+  assert.ok(PHASE_FLOORS_MS.cpc > cpcs.at(-3) * 1000 && PHASE_FLOORS_MS.cpc <= cpcs.at(-2) * 1000, "CPC floor covers every real run but the two outliers (62.5 s and 101.9 s)");
   // Worst case, in numbers: AWDB 375 + OnTheSnow/avalanche/CPC/ENSO share what is left of the 495 s usable; nothing can add up to more.
   const worst = PHASE_BUDGETS_MS.awdb + LATE_RESERVE_MS;
   assert.equal(worst, USABLE_MS);
@@ -359,7 +363,7 @@ test("sharing: a phase never gets more than its max or what is left, never less 
   }
 });
 
-test("floors protected: whatever AWDB (0-375 s) and however greedy each earlier phase is, avalanche gets >= 40 s, CPC >= 60 s and ENSO its 15 s; ENSO is never 0 while time exists; nothing ends past 495 s", () => {
+test("floors protected: whatever AWDB (0-375 s) and however greedy each earlier phase is, avalanche gets >= 40 s, CPC >= 60 s and ENSO at least its 5 s floor (up to 15 s when time is spare); ENSO is never 0 while time exists; nothing ends past 495 s", () => {
   const rnd = (() => { let x = 12345; return () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; })();
   let cases = 0;
   for (let awdb = 0; awdb <= PHASE_BUDGETS_MS.awdb; awdb += 2500) {
@@ -373,13 +377,14 @@ test("floors protected: whatever AWDB (0-375 s) and however greedy each earlier 
       }
       assert.ok(got.avalanche >= PHASE_FLOORS_MS.avalanche, `AWDB ${awdb / 1000} s trial ${trial}: avalanche ${got.avalanche}`);
       assert.ok(got.cpc >= PHASE_FLOORS_MS.cpc, `AWDB ${awdb / 1000} s trial ${trial}: cpc ${got.cpc}`);
-      assert.equal(got.enso, PHASE_FLOORS_MS.enso, `AWDB ${awdb / 1000} s trial ${trial}: enso ${got.enso}`);
+      assert.ok(got.enso >= PHASE_FLOORS_MS.enso && got.enso <= PHASE_MAX_MS.enso, `AWDB ${awdb / 1000} s trial ${trial}: enso ${got.enso}`);
+      if (awdb === PHASE_BUDGETS_MS.awdb && trial === 0) assert.equal(got.enso, PHASE_FLOORS_MS.enso, "AWDB at its cap and everything greedy: ENSO gets exactly its floor");
       assert.ok(c.t <= USABLE_MS, `ended at ${c.t}`);
       assert.ok(c.t + TAIL_MARGIN_MS <= HARD_DEADLINE_MS);
       cases++;
     }
   }
-  console.log(`  [floors] ${cases} AWDB x phase-duration combinations: avalanche >= 40 s, CPC >= 60 s, ENSO = 15 s every time; latest finish ${USABLE_MS / 1000} s of ${HARD_DEADLINE_MS / 1000} s`);
+  console.log(`  [floors] ${cases} AWDB x phase-duration combinations: avalanche >= 40 s, CPC >= 60 s, ENSO >= 5 s every time; latest finish ${USABLE_MS / 1000} s of ${HARD_DEADLINE_MS / 1000} s`);
 });
 
 test("floors protected, the verifier's two cases: CPC's 150 s cap cannot take ENSO's time; avalanche's 60 s cannot eat CPC's 60 s", () => {
@@ -389,7 +394,7 @@ test("floors protected, the verifier's two cases: CPC's 150 s cap cannot take EN
   const av = phase("avalanche", PHASE_BUDGETS_MS.avalanche, { now: c.now, deadline: dl }); c.advance(av.totalMs);
   const cpc = phase("cpc", PHASE_BUDGETS_MS.cpc, { now: c.now, deadline: dl }); c.advance(cpc.totalMs);
   const enso = phase("enso", PHASE_BUDGETS_MS.enso, { now: c.now, deadline: dl });
-  assert.ok(cpc.totalMs >= 60_000 && enso.totalMs === 15_000, `cpc ${cpc.totalMs}, enso ${enso.totalMs}`);
+  assert.ok(cpc.totalMs >= 60_000 && enso.totalMs >= PHASE_FLOORS_MS.enso, `cpc ${cpc.totalMs}, enso ${enso.totalMs}`);
   assert.ok(av.totalMs >= 40_000);
 });
 
@@ -418,9 +423,9 @@ test("REPLAY: 2026-12-20 slow-OnTheSnow day (~10 s per resort => 330 s for 33) w
   assert.equal((await otsLoop(c2, old, 33)).read, 18, "this is what shipped on 2026-12-20 (18 of 33)");
 });
 
-test("REPLAY: all 58 real runs, plus the slow-OnTheSnow day, run through the shared phases: nothing is cut short", () => {
+test("REPLAY: all 59 real runs, plus the slow-OnTheSnow day, run through the shared phases: nothing is cut short", () => {
   const runs = [...FIXTURE, { id: "synthetic-slow-ots", awdb: 41, onthesnow: 330, avalanche: 30, cpc: 28, enso: 0.6, total: 400 }];
-  assert.equal(runs.length, 59);
+  assert.equal(runs.length, 60);
   for (const run of runs) {
     const c = clock(); const dl = deadline({ now: c.now }); c.advance(run.awdb * 1000);
     for (const k of LATE) {
@@ -461,4 +466,58 @@ test("sharing: stalled everything, at any AWDB duration from 0 to its 375 s cap,
     }
     assert.ok(c.t <= USABLE_MS, `AWDB ${awdbUsed / 1000} s: ended at ${c.t} > ${USABLE_MS}`);
   }
+});
+
+/* OnTheSnow runs FIRST and every second of the later phases' floors is a second off its allowance, so the floors are a trade, measured here
+   on the real runs: every real AWDB duration x the real OnTheSnow (and later-phase) times of 2026-12-18 on (63-180 s, rising). */
+const REAL_AWDB = FIXTURE.map((r) => r.awdb);
+const RECENT = FIXTURE.filter((r) => r.onthesnow != null && r.id >= "50311806223");      // 2026-12-18 14:07 and later
+function replayOts(floors, otsScale = 1) {
+  let n = 0, cutOts = 0, cutOther = 0;
+  for (const aw of REAL_AWDB) for (const run of RECENT) {
+    n++; let t = aw * 1000;
+    for (const k of LATE_ORDER) {
+      const left = Math.max(0, USABLE_MS - t);
+      const after = LATE_ORDER.slice(LATE_ORDER.indexOf(k) + 1).reduce((a, x) => a + floors[x], 0);
+      const allow = Math.max(0, Math.min(left, Math.max(floors[k] ?? 0, Math.min(PHASE_MAX_MS[k], left - after))));
+      const need = run[k] * 1000 * (k === "onthesnow" ? otsScale : 1);
+      if (need > allow) { if (k === "onthesnow") cutOts++; else cutOther++; }
+      t += Math.min(need, allow);
+    }
+  }
+  return { n, cutOts, cutOther, pct: Math.round(1000 * cutOts / n) / 10 };
+}
+
+test("REPLAY: OnTheSnow's allowance at a slow AWDB and its cut rate on the real runs, current floors vs the old ENSO floor vs 'twice the slowest'", () => {
+  const ots = (floors, awdbS) => { const left = USABLE_MS - awdbS * 1000; return Math.max(0, Math.min(left, Math.max(0, Math.min(PHASE_MAX_MS.onthesnow, left - floors.avalanche - floors.cpc - floors.enso)))); };
+  const was = { avalanche: 40_000, cpc: 60_000, enso: 15_000 };
+  assert.equal(ots(PHASE_FLOORS_MS, 311.5), 78_500, "AWDB's slowest real run: OnTheSnow 78.5 s (was 68.5 s)");
+  assert.equal(ots(was, 311.5), 68_500);
+  assert.equal(ots(PHASE_FLOORS_MS, 220.6), 169_400);
+  // the real shared-deadline object agrees with the formula
+  const c = clock(); const dl = deadline({ now: c.now }); c.advance(311_500);
+  assert.equal(dl.shareFor("onthesnow", PHASE_BUDGETS_MS.onthesnow), 78_500);
+  const cur = replayOts(PHASE_FLOORS_MS), old = replayOts(was);
+  assert.equal(cur.n, 59 * RECENT.length);
+  assert.ok(cur.cutOts < old.cutOts, `fewer OnTheSnow cuts than with the 15 s ENSO floor (${cur.cutOts} vs ${old.cutOts})`);
+  assert.equal(cur.cutOther, 0, "no later phase is ever cut on the real runs");
+  // the only AWDB days that cut OnTheSnow at its real recent times are the two slow ones (220.6 s and 311.5 s)
+  const twice = replayOts({ avalanche: 75_200, cpc: 203_800, enso: 5_000 });
+  assert.ok(twice.cutOts > 5 * cur.cutOts, `a floor of twice the slowest real avalanche and CPC time would cut OnTheSnow ${twice.pct}% of the time (now ${cur.pct}%)`);
+  // and with OnTheSnow 1.5x / 2x slower than the recent runs (it is rising) the cut rate, honestly:
+  console.log(`  [ots cut rate] real AWDB x real recent OnTheSnow (${cur.n} cases): old ENSO floor ${old.pct}%, now ${cur.pct}%, twice-slowest floors ${twice.pct}%; OnTheSnow 1.5x slower: ${replayOts(PHASE_FLOORS_MS, 1.5).pct}%, 2x slower: ${replayOts(PHASE_FLOORS_MS, 2).pct}%`);
+});
+
+test("REPLAY: 'twice the slowest real time' as floors is not possible: 75 + 204 + 5 s of floors cut resort reports on 4 of the real healthy runs", () => {
+  const lit = { avalanche: 75_200, cpc: 203_800, enso: 5_000 };
+  assert.ok(Object.values(lit).reduce((a, b) => a + b, 0) > LATE_RESERVE_MS, "more than the 120 s AWDB leaves, so it cannot be had without cutting AWDB's 375 s");
+  const cutRuns = FIXTURE.filter((r) => {
+    if (r.onthesnow == null) return false;
+    const left = USABLE_MS - r.awdb * 1000;
+    const allow = Math.max(0, Math.min(left, Math.max(0, Math.min(PHASE_MAX_MS.onthesnow, left - lit.avalanche - lit.cpc - lit.enso))));
+    return r.onthesnow * 1000 > allow;
+  });
+  assert.deepEqual(cutRuns.map((r) => r.id).sort(), ["48077732827", "48564040553", "50643152643", "50724899705"]);
+  const mine = FIXTURE.filter((r) => r.onthesnow != null && r.onthesnow * 1000 > Math.max(0, Math.min(USABLE_MS - r.awdb * 1000, Math.max(0, Math.min(PHASE_MAX_MS.onthesnow, USABLE_MS - r.awdb * 1000 - 105_000)))));
+  assert.deepEqual(mine.map((r) => r.id), [], "the chosen floors cut none of the real runs when each is replayed with its own times");
 });

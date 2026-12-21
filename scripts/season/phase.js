@@ -4,13 +4,15 @@
  * (9 min, season.yml) so our own loud error comes first, and the chain build + commit + redeploy + issue stays under the
  * 15-minute job limit (arithmetic in test/season-phases.test.js).
  *
- * Who gets what (a fixed per-phase slice would have failed healthy runs: 53 successful runs, test/fixtures/season-run-durations.json,
- * AWDB up to 311.5 s, CPC up to 101.9 s, OnTheSnow up to 118.8 s):
+ * Who gets what (a fixed per-phase slice would have failed healthy runs: 59 successful runs, test/fixtures/season-run-durations.json,
+ * AWDB up to 311.5 s, CPC up to 101.9 s, OnTheSnow up to 118.8 s, then 166.7 s and a 180 s cut-off on 2026-12-20/21):
  *  - AWDB is the primary data (a failure loses the whole file, so days-1-3 freshness is never traded away): it gets everything
- *    the later phases do not need, i.e. the usable time minus LATE_RESERVE_MS = 375 s (1.2 x its slowest healthy run).
+ *    the later phases are not reserved. LATE_RESERVE_MS is 120 s, so AWDB's share is USABLE_MS - LATE_RESERVE_MS = 375 s
+ *    (1.2 x its slowest healthy run, 311.5 s).
  *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets min(its maximum, what is left on the shared deadline minus
  *    the SUM OF THE FLOORS of the phases after it), never less than its own floor while time exists, never more than what is left.
- *    A cap can no longer override the floors behind it (2026-12-21: CPC's 150 s cap could starve ENSO to 0 s). 2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
+ *    A cap can no longer override the floors behind it (2026-12-21: CPC's 150 s cap could starve ENSO to 0 s).
+ *    2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
  *    while AWDB had used 41 of its 375 s, i.e. ~5 min of the shared deadline sat unused. Now a fast AWDB hands that time on.
  *    A phase that still runs out stops early and says so loudly (and the workflow raises an issue); the file still ships with
  *    what it got (resort reports: the previous run's values, marked stale).
@@ -27,10 +29,14 @@ export const USABLE_MS = HARD_DEADLINE_MS - TAIL_MARGIN_MS;
 export const PHASE_BUDGETS_MS = { awdb: USABLE_MS - LATE_RESERVE_MS, onthesnow: 180_000, avalanche: 60_000, cpc: 150_000, enso: 15_000 };
 /* The most a later phase may take when time is spare. */
 export const PHASE_MAX_MS = { onthesnow: 360_000, avalanche: 120_000, cpc: 200_000, enso: 15_000 };
-/* What the phases AFTER a given one keep, so a slow phase cannot take the time they need on a normal day. Sized from the 53 real
- * runs (avalanche p90 30.9 s / max 37.6; CPC p90 28 s / max 101.9, which only a quick OnTheSnow leaves room for; ENSO max 0.6 s);
- * their sum must stay within LATE_RESERVE_MS (asserted in test/season-phases.test.js). */
-export const PHASE_FLOORS_MS = { avalanche: 40_000, cpc: 60_000, enso: 15_000 };
+/* What the phases AFTER a given one keep, so a slow phase cannot take the time they need on a normal day. A floor is a reserve taken
+ * from OnTheSnow's allowance (it runs first), so every second of floor costs OnTheSnow a second when AWDB is slow. Sized from the 59
+ * real runs: avalanche p90 30.9 s / max 37.6 -> 40 s; CPC p90 28 s / max 101.9 (two outliers, 101.9 and 62.5; the third slowest is 35.0) -> 60 s;
+ * ENSO max 0.6 s -> 5 s (8x; was 15 s, 25x, which cost OnTheSnow 10 s for nothing: ENSO still gets up to its 15 s when time is spare).
+ * Why not 2x the slowest for avalanche and CPC: that is 75 + 204 s of reserve; at AWDB 221 s OnTheSnow would get 0 s, and 4 of the
+ * 57 real runs would have had their resort reports cut (the two slow-AWDB days and the 166.7 s / 180 s OnTheSnow days; replayed in
+ * test/season-phases.test.js). Their sum must stay within LATE_RESERVE_MS (asserted there too). */
+export const PHASE_FLOORS_MS = { avalanche: 40_000, cpc: 60_000, enso: 5_000 };
 export const LATE_ORDER = ["onthesnow", "avalanche", "cpc", "enso"];
 export const PER_ATTEMPT_MS = 20_000;              // one request, connect through body (secondary phases)
 export const TRIES = 2;                            // at most two attempts per URL (a 429 is never retried)
