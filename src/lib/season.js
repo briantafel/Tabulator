@@ -29,13 +29,17 @@ const median = (xs) => {
  *  more is not reporting yet (closed, or between seasons): that is missing,
  *  never zero. Null when there is no report at all. */
 export const STALE_HIDE_MS = 48 * 3600e3;
-export function reported(s, now = Date.now()) {
+/** opts.stale (switch season.staleReports, default OFF): whether a report the build carried forward (stale: true, scripts/season/carry.js)
+ *  may be returned. OFF: a stale report is null, exactly as before carrying existed (the old dash). ON: a stale report under 48 h old is
+ *  returned as { stale: true, asOf, last7Cm } ONLY, with no big-day fields, for display with a marker. Callers that rank, take
+ *  medians/counts or count days since a big day must call without opts.stale: a stale number is never mixed into those. Over 48 h, or a
+ *  stale flag without a readable date: null (missing, never zero). */
+export function reported(s, now = Date.now(), { stale = false } = {}) {
   const r = s?.reported;
   if (!r || typeof r.last7Cm !== "number") return null;
-  /* A report the build could not refresh is carried forward marked stale (scripts/season/carry.js): shown while under 48 h old,
-     hidden after (missing, never zero). A stale flag without a readable date is treated as too old. */
-  if (r.stale && !(now - Date.parse(r.asOf) <= STALE_HIDE_MS)) return null;
+  if (r.stale && (!stale || !(now - Date.parse(r.asOf) <= STALE_HIDE_MS))) return null;
   if (r.last7Cm === 0 && (s.new7Cm ?? 0) >= 10) return { notReporting: true, last7Cm: null };
+  if (r.stale) return { notReporting: false, stale: true, asOf: r.asOf, ageH: Math.round((now - Date.parse(r.asOf)) / 3600e3), last7Cm: Math.round(r.last7Cm), lastBigDay: null, daysSinceBig: null, lastDay: null, lastDayCm: null, through: null };
   const days = (r.days ?? []).filter(([, v]) => typeof v === "number");
   const big = days.filter(([, v]) => v >= 15).pop() ?? null;
   const any = days.filter(([, v]) => v > 0).pop() ?? null;
@@ -57,9 +61,10 @@ export function reported(s, now = Date.now()) {
 /** Rank resorts within a region: recent snow first (what a powder chaser
  *  is buying), snowpack against normal as the tie-break. Missing values sort
  *  last, never as zero. */
-export function rankResorts(rows) {
+export function rankResorts(rows, now = Date.now()) {
   const k = (x) => (typeof x === "number" ? x : -Infinity);
-  const r7 = (x) => reported(x.s)?.last7Cm;
+  /* Fresh reports only: a carried (stale) number never decides a rank; it sorts with the missing ones. */
+  const r7 = (x) => reported(x.s, now)?.last7Cm;
   return [...rows].sort((a, b) =>
     k(r7(b)) - k(r7(a)) || k(b.s.swePctMedian) - k(a.s.swePctMedian));
 }
@@ -67,7 +72,7 @@ export function rankResorts(rows) {
 /** Every region with season data, best first, each with its resorts.
  *  A region needs two resorts with data to be ranked on its own: one
  *  station is a point, not a region. */
-export function regionTable(resorts, season, { minResorts = 2 } = {}) {
+export function regionTable(resorts, season, { minResorts = 2, stale = false, now = Date.now() } = {}) {
   const by = new Map();
   for (const r of resorts) {
     const s = season?.resorts?.[r.id];
@@ -79,16 +84,20 @@ export function regionTable(resorts, season, { minResorts = 2 } = {}) {
   const out = [];
   for (const [name, rows] of by) {
     if (rows.length < minResorts) continue;
-    const ranked = rankResorts(rows);
+    const ranked = rankResorts(rows, now);
+    /* Resorts whose only report is a carried (stale) one, still under 48 h: counted only to say so (switch season.staleReports);
+       every figure below uses fresh reports only. */
+    const repStale = stale ? rows.filter((x) => reported(x.s, now, { stale: true })?.stale).length : 0;
     out.push({
       name, rows: ranked,
       new14Cm: median(rows.map((x) => x.s.new14Cm)),
       new7Cm: median(rows.map((x) => x.s.new7Cm)),
       /* What the resorts reported: median over those reporting. */
-      rep7Cm: median(rows.map((x) => reported(x.s)?.last7Cm)),
-      repCount: rows.filter((x) => typeof reported(x.s)?.last7Cm === "number").length,
-      repBigDay: rows.map((x) => reported(x.s)?.lastBigDay).filter(Boolean).sort().pop() ?? null,
-      repThrough: rows.map((x) => reported(x.s)?.through).filter(Boolean).sort().pop() ?? null,
+      rep7Cm: median(rows.map((x) => reported(x.s, now)?.last7Cm)),
+      repCount: rows.filter((x) => typeof reported(x.s, now)?.last7Cm === "number").length,
+      repStale,
+      repBigDay: rows.map((x) => reported(x.s, now)?.lastBigDay).filter(Boolean).sort().pop() ?? null,
+      repThrough: rows.map((x) => reported(x.s, now)?.through).filter(Boolean).sort().pop() ?? null,
       swePctMedian: median(rows.filter((x) => x.s.pctReliable).map((x) => x.s.swePctMedian)),
       depthCm: median(rows.map((x) => x.s.depthCm)),
       daysSinceDump: median(rows.map((x) => x.s.daysSinceDump)),
@@ -117,9 +126,9 @@ export function regionTable(resorts, season, { minResorts = 2 } = {}) {
  *  those resorts. Pinning never replaces the leader: adding a Utah resort to
  *  a trip the Sierra leads used to swap the Sierra out (Brian found it).
  *  A pinned region that is also the leader appears once, as both. */
-export function tripRegions(trip, resorts, season) {
-  const ranked = regionTable(resorts, season);
-  const all = regionTable(resorts, season, { minResorts: 1 });
+export function tripRegions(trip, resorts, season, opts = {}) {
+  const ranked = regionTable(resorts, season, opts);
+  const all = regionTable(resorts, season, { ...opts, minResorts: 1 });
   const leader = ranked[0] ?? null;
   const inTrip = new Set((trip.resorts ?? []).map((e) => e.name));
   const pinnedNames = [...new Set((trip.resorts ?? [])
@@ -167,16 +176,22 @@ export function regionParagraph(g, metric) {
   if (typeof g.depthPctMedian === "number") {
     segs.push({ t: ` Snow on the ground is ${g.depthPctMedian}% of its normal depth for the date.` });
   }
-  /* Recent snow: the resorts' own reports, never the station estimate. */
+  /* Recent snow: the resorts' own reports, never the station estimate. repStale (only with switch season.staleReports) = reports the
+     build carried forward: left out of every figure here and said so. With none stale, the sentences are exactly as before. */
+  const total = g.repCount + (g.repStale ?? 0);
+  const stale = (g.repStale ?? 0) > 0;
+  const left = stale ? `${g.repCount} of ${total} fresh, ${g.repStale} older left out` : "";
   if (typeof g.rep7Cm === "number") {
-    segs.push({ t: g.repCount > 1 ? " Resorts here reported about " : " The resort reported " }, { t: snowWithUnit(g.rep7Cm, metric), hot: true },
-      { t: ` of new snow over the last seven days${g.repCount > 1 ? " (the middle of " + g.repCount + " reports)" : ""}.` });
+    segs.push({ t: g.repCount > 1 ? " Resorts here reported about " : stale ? " One resort here reported " : " The resort reported " }, { t: snowWithUnit(g.rep7Cm, metric), hot: true },
+      { t: ` of new snow over the last seven days${g.repCount > 1 ? " (the middle of " + g.repCount + " reports" + (stale ? "; " + left : "") + ")" : stale ? " (" + left + ")" : ""}.` });
     if (g.repBigDay) {
       const d = g.repThrough ? Math.round((Date.parse(g.repThrough) - Date.parse(g.repBigDay)) / 86400000) : null;
       segs.push({ t: ` The last big day reported (${metric ? "15 cm" : '6"'} or more) was ` }, { t: shortDate(g.repBigDay), hot: d != null && d <= 3 }, { t: "." });
     } else {
-      segs.push({ t: ` No resort here reported a ${metric ? "15 cm" : '6"'} day this week.` });
+      segs.push({ t: stale ? ` No fresh report here shows a ${metric ? "15 cm" : '6"'} day this week.` : ` No resort here reported a ${metric ? "15 cm" : '6"'} day this week.` });
     }
+  } else if (stale) {
+    segs.push({ t: ` The resort reports here (${g.repStale}) are older than the last update, so none is counted.` });
   }
   /* The surface since the last big snowfall at the stations: measured
      temperatures, not snow amounts. */

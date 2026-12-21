@@ -82,6 +82,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     applied in App.jsx. Retiring (step 7).
  *   season.shapingUp (2026-11-17) Shaping up on trips past the forecast, from public/season.json. Still a
  *     Settings row in step 1; file-only from step 7.
+ *   season.staleReports (2026-12-21) Shaping up shows a resort report the build could not refresh (carried from the previous run, at most
+ *     48 h old) with an "older" marker. Never ranked, never in a regional figure or a big-day count. A Settings row; "preview" (the
+ *     default) is off on every phone until that phone turns it on. Off gives the pre-carry behaviour exactly (a dash).
  *   radar.peakResort (2026-11-19) the radar headline names the resort the "up to" amount belongs to. From 2026-12-18 it
  *     also puts the headline in regional-to-local order (ranges, best bet, then the state or resort and its amount);
  *     off restores the original sentence.
@@ -118,6 +121,7 @@ export const FLAGS = Object.freeze([
   F("forecast.temps", "row", "temps", { storage: "temps" }),
   F("weatherSource", "legacy", null, { storage: "wxSource", retiring: true }),
   F("season.shapingUp", "row", "season", { storage: "season" }),
+  F("season.staleReports", "row", null, { storage: "staleReports", parent: "season.shapingUp" }),
   F("radar.peakResort", "file", "peakResort"),
   F("terrain.map", "file", "terrainMap"),
   F("terrain.zoom", "file", "terrainZoom", { parent: "terrain.map" }),

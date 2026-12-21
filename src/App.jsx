@@ -92,6 +92,8 @@ export default function Tabulator() {
   /* And for Shaping up (lib/season.js). */
   const [seasonOverride, setSeasonOverride] = useState(() => loadSaved("season", null));
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
+  /* And for older resort reports in Shaping up (season.staleReports, 2026-12-21). */
+  const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
   /* And for the regional snowfall map (radar.regionalMap, 2026-12-02). */
   const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
   /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
@@ -151,6 +153,7 @@ export default function Tabulator() {
     "forecast.projections": projOverride,
     "forecast.temps": tempsOverride,
     "season.shapingUp": seasonOverride,
+    "season.staleReports": staleOverride,
     "forecast.snowfall": snowOverride,
     "radar.regionalMap": regionalOverride,
     "terrain.onMountain": view3dOverride,
@@ -170,6 +173,9 @@ export default function Tabulator() {
   const seasonMode = modes["season.shapingUp"];
   const seasonOn = flags["season.shapingUp"] && !!feedRaw?.season;
   const chooseSeason = (on) => setSeasonOverride(nextOverride(on, seasonMode));
+  const staleMode = modes["season.staleReports"];
+  const staleOn = flags["season.staleReports"] && seasonOn;
+  const chooseStale = (on) => setStaleOverride(nextOverride(on, staleMode));
   /* Snowfall: our number or Snow-Forecast's on the six forecast days
      (lib/ours.js applySnowfall). Needs the blend file loaded. */
   const snowMode = modes["forecast.snowfall"];
@@ -274,6 +280,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("projections", projOverride); }, [projOverride]);
   useEffect(() => { saveLocal("temps", tempsOverride); }, [tempsOverride]);
   useEffect(() => { saveLocal("season", seasonOverride); }, [seasonOverride]);
+  useEffect(() => { saveLocal("staleReports", staleOverride); }, [staleOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
@@ -504,6 +511,13 @@ export default function Tabulator() {
               <span className="pill sm">
                 <button className={!seasonOn ? "on" : ""} onClick={() => chooseSeason(false)}>Off</button>
                 <button className={seasonOn ? "on" : ""} onClick={() => chooseSeason(true)}>On</button>
+              </span>
+            </div>}
+            {canChoose(staleMode) && seasonOn && <div className="set">
+              <span className="set-label">Older resort reports</span>
+              <span className="pill sm">
+                <button className={!staleOn ? "on" : ""} onClick={() => chooseStale(false)}>Off</button>
+                <button className={staleOn ? "on" : ""} onClick={() => chooseStale(true)}>On</button>
               </span>
             </div>}
             {/* Brian, 2026-11-11: at the bottom, a grey pill, red text. */}
@@ -754,6 +768,7 @@ export default function Tabulator() {
                   data={tripData}
                   win={win}
                   season={seasonOn ? feedRaw.season : null}
+                  staleReports={staleOn}
                   projections={feedRaw?.projections ?? null}
                   countdown={tripCountdown(t, dates, localToday())}
                   dates={dates}

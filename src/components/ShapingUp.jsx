@@ -11,8 +11,10 @@ import { shortDate } from "../lib/dates.js";
  *  The regional paragraph, Looking ahead, the top mountains, every resort's
  *  numbers. Avalanche ratings live on the resort sheets; here only a
  *  persistent weak layer is named (it lasts; a rating does not). */
-export default function ShapingUp({ trip, season, projections = null, resorts, metric, onOpenResort }) {
-  const { regions } = tripRegions(trip, resorts, season);
+export default function ShapingUp({ trip, season, projections = null, resorts, metric, onOpenResort, staleReports = false, now = Date.now() }) {
+  /* staleReports (switch season.staleReports, default off): show a resort report the build carried forward, plainly marked "older",
+     never in a ranking, a regional figure or a big-day count (lib/season.js). Off: such a report is a dash, as before carrying existed. */
+  const { regions } = tripRegions(trip, resorts, season, { stale: staleReports, now });
   if (!regions.length) {
     return (
       <div className="su">
@@ -80,7 +82,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
             </div>
             {top.map(({ r, s }, i) => {
               const sf = snowpack(byId(r.id));
-              const rep = reported(s);
+              const rep = reported(s, now, { stale: staleReports });
               /* Snow-Forecast prints 0 / 0 before a resort reports; that is
                  "not reported", not a bare mountain. */
               const sfKnown = (sf.base ?? 0) > 0 || (sf.top ?? 0) > 0;
@@ -95,8 +97,8 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
                     <div><i>Base / top</i><b>{sfKnown ? `${sf.base ? sw(sf.base) : "—"} / ${sf.top ? sw(sf.top) : "—"}` : "—"}</b></div>
                     {/* Recent snow as the resort reported it, the same number
                         everywhere (2026-11-18). A dash: not reporting yet. */}
-                    <div><i>Last 7 d, reported{rep?.stale ? " (older)" : ""}</i><b>{rep?.last7Cm != null ? sw(rep.last7Cm) : "—"}</b></div>
-                    <div><i>Since a big day</i><b>{rep?.last7Cm == null ? "—" : rep.lastBigDay ? (rep.daysSinceBig === 0 ? shortDate(rep.lastBigDay) : `${rep.daysSinceBig} ${rep.daysSinceBig === 1 ? "day" : "days"}`) : "Over a week"}</b></div>
+                    <div><i>Last 7 d, reported{rep?.stale ? ` (older, ${rep.ageH} h old)` : ""}</i><b>{rep?.last7Cm != null ? sw(rep.last7Cm) : "—"}</b></div>
+                    <div><i>Since a big day</i><b>{rep?.last7Cm == null || rep.stale ? "—" : rep.lastBigDay ? (rep.daysSinceBig === 0 ? shortDate(rep.lastBigDay) : `${rep.daysSinceBig} ${rep.daysSinceBig === 1 ? "day" : "days"}`) : "Over a week"}</b></div>
                     <div><i>Station depth</i><b>{s.depthCm != null ? sw(s.depthCm) : "—"}</b></div>
                   </div>
                   {chips.length > 0 && <div className="su-chips">{chips.map((c) => <span key={c}>{c}</span>)}</div>}
@@ -113,16 +115,20 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
             <div className="su-h su-h2"><h3>Every resort</h3></div>
               <div className="su-table">
                 <div className="su-tr su-th"><span>Resort</span><span>vs normal</span><span>7 days, reported</span><span>Last big day</span></div>
-                {g.rows.map(({ r, s }, i) => (
-                  <div key={r.id} className={`su-tr${i === 0 ? " hot" : ""}`}>
-                    <span>{r.name}</span>
-                    <span>{vsNormal(s, { short: true })}</span>
-                    <span>{reported(s)?.last7Cm != null ? sw(reported(s).last7Cm) : "—"}</span>
-                    <span>{reported(s)?.last7Cm == null ? "—" : reported(s).lastBigDay ? shortDate(reported(s).lastBigDay) : "Over a week"}</span>
-                  </div>
-                ))}
+                {g.rows.map(({ r, s }, i) => {
+                  const rp = reported(s, now, { stale: staleReports });
+                  return (
+                    <div key={r.id} className={`su-tr${i === 0 ? " hot" : ""}`}>
+                      <span>{r.name}</span>
+                      <span>{vsNormal(s, { short: true })}</span>
+                      <span>{rp?.last7Cm != null ? `${sw(rp.last7Cm)}${rp.stale ? ` (older, ${rp.ageH} h old)` : ""}` : "—"}</span>
+                      <span>{rp?.last7Cm == null || rp.stale ? "—" : rp.lastBigDay ? shortDate(rp.lastBigDay) : "Over a week"}</span>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="su-small">A dash means no reading or too early to compare, never zero.</p>
+              <p className="su-small">A dash means no reading or too early to compare, never zero.
+                {g.repStale > 0 && ` "Older" is a resort report we could not refresh; it is shown with its age and left out of the ranking and the regional figures (${g.repCount} of ${g.repCount + g.repStale} reports fresh).`}</p>
             </>)}
           </section>
         );

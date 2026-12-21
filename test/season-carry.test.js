@@ -79,18 +79,22 @@ test("build.js wires it: previous file read before the build, carry runs after t
   assert.doesNotMatch(src, /reported\s*=\s*\{[^}]*last7Cm:\s*0/, "never a zero fill");
 });
 
-test("app: a stale report shows (marked) under 48 h and is hidden after; fresh ones are unchanged; no crash on odd input", () => {
+test("app: a stale report is a dash with the switch OFF (pre-carry behaviour); ON it shows marked under 48 h and is hidden after; fresh ones unchanged; no crash on odd input", () => {
   const asOf = new Date(T0).toISOString();
   const s = (extra) => ({ new7Cm: 3, reported: { last7Cm: 22, days: [["2026-12-19", 22]], ...extra } });
   const fresh = reported(s({}), T0);
   assert.equal(fresh.last7Cm, 22); assert.equal(fresh.stale, false); assert.equal(fresh.asOf, null);
-  const st = reported(s({ stale: true, asOf }), T0 + 47 * H);
+  assert.deepEqual(reported(s({}), T0, { stale: true }), fresh, "a fresh report is identical with the switch on or off");
+  assert.equal(reported(s({ stale: true, asOf }), T0 + H), null, "switch OFF: stale = null, the old dash");
+  assert.equal(reported(s({ stale: true, asOf }), T0 + H, { stale: false }), null);
+  const st = reported(s({ stale: true, asOf }), T0 + 47 * H, { stale: true });
   assert.equal(st.last7Cm, 22); assert.equal(st.stale, true); assert.equal(st.asOf, asOf);
-  assert.equal(reported(s({ stale: true, asOf }), T0 + 49 * H), null, "older than 48 h: missing, not shown");
-  assert.equal(reported(s({ stale: true }), T0), null, "stale without a date: treated as too old");
-  assert.equal(reported(s({ stale: true, asOf: "junk" }), T0), null);
+  assert.deepEqual([st.lastBigDay, st.daysSinceBig, st.lastDay, st.through], [null, null, null, null], "a stale report carries no big-day figures");
+  assert.equal(reported(s({ stale: true, asOf }), T0 + 49 * H, { stale: true }), null, "older than 48 h: missing, not shown");
+  assert.equal(reported(s({ stale: true }), T0, { stale: true }), null, "stale without a date: treated as too old");
+  assert.equal(reported(s({ stale: true, asOf: "junk" }), T0, { stale: true }), null);
   assert.equal(STALE_HIDE_MS, 48 * H);
-  for (const bad of [undefined, null, {}, { reported: null }, { reported: { stale: true } }]) assert.doesNotThrow(() => reported(bad, T0));
+  for (const bad of [undefined, null, {}, { reported: null }, { reported: { stale: true } }]) for (const o of [{}, { stale: true }]) assert.doesNotThrow(() => reported(bad, T0, o));
 });
 
 test("item 5: a previous report that says stale but has no asOf is dropped, never re-stamped with the file's generatedAt as if fresh", () => {

@@ -19,7 +19,7 @@ import ShapingUp from "./ShapingUp.jsx";
  *  worse than showing one fewer. */
 export default function TripDetail({
   trip, data, win = {}, countdown = null, dates = [], season = null, projections = null, favs, metric, onOpen, onClose,
-  catalog = [], onAddResort, onRemoveResort, onOpenResort,
+  catalog = [], onAddResort, onRemoveResort, onOpenResort, staleReports = false,
 }) {
   /* Adding from inside the trip. Brian, 2026-10-31: "there needs to be a way
      to add a resort to a trip from within the trip" — the radar's search,
@@ -167,7 +167,7 @@ export default function TripDetail({
         <Table data={rows} metric={metric} onOpen={onOpen} favs={favs} />
       )}
       {shaping && (
-        <ShapingUp trip={trip} season={season} projections={projections} resorts={catalog} metric={metric} onOpenResort={onOpenResort} />
+        <ShapingUp trip={trip} season={season} projections={projections} resorts={catalog} metric={metric} onOpenResort={onOpenResort} staleReports={staleReports} />
       )}
       </>
       )}
