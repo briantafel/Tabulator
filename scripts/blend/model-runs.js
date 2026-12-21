@@ -7,8 +7,8 @@
  * meta.json: last_run_initialisation_time) is compared with the ones stored in the last blend-forecast.json.
  * Signal: last_run_initialisation_time (the run's own cycle time). Open-Meteo's meta.json also has last_run_availability_time
  * (when it finished ingesting that run, e.g. HRRR 20Z cycle ingested 21:28Z); the init time changes exactly when a run lands, so
- * it is the honest trigger and needs no extra field. Fails open, never quiet: a model whose meta can't be read counts as NEW (a redundant blend costs minutes; a skipped
- * one shows a stale forecast), and the reason is printed. */
+ * it is the honest trigger and needs no extra field. Fails open, never quiet: a model whose meta can't be read (2 tries) counts as NEW (a redundant blend costs minutes; a skipped
+ * one shows a stale forecast), and the reason is printed. When NO model can be read the process exits 1 (after writing new=true). */
 import { readFile, writeFile, appendFile } from "node:fs/promises";
 
 // hrrr (2026-11-22, plan-near-term-models): gfs_seamless takes in each hourly HRRR run over the US, so a new HRRR run is a
@@ -33,13 +33,30 @@ export function stale(cur, now = Date.now(), days = STALE_DAYS) {
   return Object.entries(cur ?? {}).filter(([, t]) => t && now - Date.parse(t) > days * 864e5).map(([m, t]) => `${m}: newest run ${t} is over ${days} days old (dead meta id or stalled feed?)`);
 }
 
-async function latest(id) {
-  const r = await fetch(`https://api.open-meteo.com/data/${id}/static/meta.json`, { signal: AbortSignal.timeout(20000) });
+export async function latest(id, fetchImpl = fetch) {
+  const r = await fetchImpl(`https://api.open-meteo.com/data/${id}/static/meta.json`, { signal: AbortSignal.timeout(20000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const j = await r.json();
   const t = j.last_run_initialisation_time;   // unix seconds
   if (!Number.isFinite(t)) throw new Error("no last_run_initialisation_time");
   return new Date(t * 1000).toISOString();
+}
+
+/** One model's newest run, with `tries` attempts and a short pause between them (2026-12-21: a single blip used to count as "unreadable").
+ *  Returns {run, error}: run is null only after every attempt failed. */
+export async function latestWithRetry(id, { fetchImpl = fetch, tries = 2, backoffMs = 3000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let error = null;
+  for (let a = 1; a <= tries; a++) {
+    try { return { run: await latest(id, fetchImpl), error: null }; } catch (e) { error = e.message; }
+    if (a < tries) await sleep(backoffMs * a);
+  }
+  return { run: null, error };
+}
+
+/** True when NO model's run could be read: Open-Meteo's metadata endpoint is down or unreachable, not one model's id. */
+export function allUnreadable(cur) {
+  const v = Object.values(cur ?? {});
+  return v.length > 0 && v.every((t) => !t);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -48,7 +65,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   try { prev = JSON.parse(await readFile(prevPath, "utf8")).modelRuns ?? {}; } catch { /* first run: everything is new */ }
   const cur = {};
   for (const [m, id] of Object.entries(META_MODELS)) {
-    try { cur[m] = await latest(id); } catch (e) { cur[m] = null; console.error(`::warning::${m} (${id}): ${e.message}`); }
+    const { run, error } = await latestWithRetry(id);
+    cur[m] = run;
+    if (!run) console.error(`::warning::${m} (${id}): ${error} (after 2 tries)`);
   }
   for (const w of stale(cur)) console.error(`::warning::${w}`);
   const { changed, reasons } = compare(prev, cur);
@@ -57,4 +76,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const line = `new=${changed.length > 0}\n`;
   process.stdout.write(line);
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, line);
+  // 2026-12-21: every model unreadable = the metadata endpoint is down. new=true is already written (the blend still builds: a
+  // redundant blend costs minutes, a skipped one shows a stale forecast), but the check job goes RED so the outage is seen
+  // and the alert job opens an issue; it used to be one warning per model in a green run.
+  if (allUnreadable(cur)) {
+    console.error("::error title=blend: Open-Meteo run metadata unreadable::none of the models' latest run could be read after 2 tries each (api.open-meteo.com/data/<model>/static/meta.json). The blend is built anyway this wake; the 'is there a new run?' gate is blind until this clears.");
+    process.exitCode = 1;
+  }
 }

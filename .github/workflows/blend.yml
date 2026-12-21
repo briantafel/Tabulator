@@ -34,6 +34,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10   # normally ~15 s; the retries in model-runs.js add at most ~3 min when the metadata endpoint is down
     outputs:
       new: ${{ steps.c.outputs.new }}
     steps:
@@ -46,16 +47,23 @@ jobs:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force == 'true' }}
         run: |
           mkdir -p out
-          node scripts/blend/model-runs.js public/blend-forecast.json out/model-runs.json
-          [ "$FORCE" = "true" ] && echo "new=true" >> "$GITHUB_OUTPUT" && echo "force=true: building regardless" || true
+          # 2026-12-21: model-runs.js exits 1 when NO model's run metadata could be read (it has already written new=true then).
+          # The step still has to finish its force line and the artifact must still be uploaded, so the exit code is kept for last.
+          rc=0
+          node scripts/blend/model-runs.js public/blend-forecast.json out/model-runs.json || rc=$?
+          if [ "$FORCE" = "true" ]; then echo "new=true" >> "$GITHUB_OUTPUT"; echo "force=true: building regardless"; fi
+          exit $rc
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: model-runs
           path: out/model-runs.json
 
+  # A failed check (every model's run metadata unreadable, model-runs.js) does NOT stop the blend: it still builds, because a skipped
+  # blend means a stale forecast. The check job is red and alert-check below raises the issue.
   blend:
     needs: check
-    if: needs.check.outputs.new == 'true'
+    if: ${{ !cancelled() && (needs.check.outputs.new == 'true' || needs.check.result == 'failure' || needs.check.result == 'cancelled') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -243,7 +251,7 @@ jobs:
           exit 1
 
       - name: Open an issue on failure
-        if: failure()
+        if: failure() || cancelled()   # cancelled(): the 40-min job limit ends grey, which failure() alone ignores
         uses: actions/github-script@v7
         with:
           script: |
@@ -252,5 +260,28 @@ jobs:
             const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 50 });
             const existing = open.data.find((i) => i.title === title);
             const body = `Run: ${runUrl}\n\nThe gray mark on days 1–6 comes from this pass. Without it the app shows Snow-Forecast alone.`;
+            if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body });
+
+  # The check job's own failure (Open-Meteo's run metadata unreadable for every model, or the job timed out) used to skip the
+  # job that holds the issue step above. This job covers it, with the same title so the issue is shared.
+  alert-check:
+    needs: check
+    if: always() && (needs.check.result == 'failure' || needs.check.result == 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          CHECK_RESULT: ${{ needs.check.result }}
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "Our forecast (live blend) fell short";
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 50 });
+            const existing = open.data.find((i) => i.title === title);
+            const body = `Run: ${runUrl}\n\nThe check job (is there a new model run?) ended ${process.env.CHECK_RESULT}. Most likely every model's run metadata at api.open-meteo.com/data/<model>/static/meta.json was unreadable after 2 tries each; see the check job's ::error. The blend job still runs after a failed check (a skipped blend would mean a stale forecast), but the new-run gate is blind until that endpoint answers.`;
             if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ ...context.repo, title, body });
