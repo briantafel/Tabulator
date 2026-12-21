@@ -65,8 +65,17 @@ jobs:
           EVENT: ${{ github.event_name }}
           SELF: ${{ github.run_id }}
           RETRY: ${{ inputs.retry_attempt || '0' }}
+          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
+          # This workflow scrapes and writes to the PRODUCTION R2 bucket and pushes to main, so only main's code may run it. A
+          # dispatch on another branch stops here, before any wait, scrape or upload, and says why (2026-12-21).
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::warning::Archive run SKIPPED: it was started on $REF. It writes to the production R2 bucket, so it only runs from refs/heads/main. Nothing was scraped or uploaded."
+            echo "Skipped: started on $REF, not main. Nothing was scraped or uploaded." >> "$GITHUB_STEP_SUMMARY"
+            echo "go=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # A Snow-Forecast retry (started by a refused pass below) waits first, so it lands on a different runner at
           # a later time. It collects Snow-Forecast only; the other sources already ran in the original pass.
           if [ "$RETRY" -ge 1 ]; then
@@ -89,7 +98,8 @@ jobs:
 
   archive:
     needs: gate
-    if: needs.gate.outputs.go == 'true'
+    # github.ref: the gate already stops a branch dispatch; this keeps the job itself from ever running branch code against R2.
+    if: needs.gate.outputs.go == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60   # a normal run takes ~25 min; Collect's own deadline is 50 min (scripts/archive/deadline.js)
     steps:
