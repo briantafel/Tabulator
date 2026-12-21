@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  issues: write    # "Open an issue on failure" (2026-12-21: run 49529876111 failed at 'Fetch latest pairs' and was red only)
 
 concurrency:
   group: refit-blend
@@ -73,3 +74,23 @@ jobs:
         run: |
           echo "::error title=refit::the refit script failed or auto-reverted (exit 3); see the Refit and judge step"
           exit 1
+
+      # Deduped like the other workflows' alerts. cancelled() too: a job-limit timeout ends grey, which failure() alone ignores.
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              "Run: " + runUrl,
+              "",
+              "The weekly refit of the blend failed, was auto-reverted, or timed out (a grey run is a timeout or a manual cancel).",
+              "The app keeps the blend it already has; public/blend-refit.json and public/refit-report.json are the last committed ones.",
+              "See the red step: 'Fetch latest pairs' = verify/latest/pairs.parquet is missing, older than 48 h or stops short of last Sunday;",
+              "'Refit and judge' = the script failed or the official record showed the refit losing CSI at leads 1-3 (status reverted).",
+            ].join("\n");
+            const title = "Weekly blend refit failed";
+            const { data: existing } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "refit-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ["refit-failure"] });
