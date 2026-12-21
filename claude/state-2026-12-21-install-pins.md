@@ -71,13 +71,13 @@ nohrsc:
     numpy==2.5.5
     duckdb==2.0.0
 
-Suggested shape: one constraints file per family (`scripts/ci/constraints-ecodes.txt`, `constraints-dynamical.txt`, `constraints-nohrsc.txt`) used as
+Suggested shape: one constraints file per family (`scripts/ci/constraints-eccodes.txt`, `constraints-dynamical.txt`, `constraints-nohrsc.txt`) used as
 `pip install -c <file> <the same names as today>`. Constraints pin the whole tree without changing which packages are requested, and a plain
 `pip install` of an old line still works. Pinning only the top-level names (eccodes==, numpy==) is the minimum if the three files feel like too much.
 
 ## Proposed 3-try retry helper
 
-`scripts/ci/pip-install-retry.sh` (new file; the workflows would call `bash scripts/ci/pip-install-retry.sh -c scripts/ci/constraints-ecodes.txt eccodes eccodeslib numpy duckdb==2.0.0`):
+`scripts/ci/pip-install-retry.sh` (new file; the workflows would call `bash scripts/ci/pip-install-retry.sh -c scripts/ci/constraints-eccodes.txt eccodes eccodeslib numpy duckdb==2.0.0`):
 
     #!/usr/bin/env bash
     # Three tries, pause 15 s then 30 s, loud at every step. A collector whose cycle cannot be refetched must not die on one PyPI blip.
