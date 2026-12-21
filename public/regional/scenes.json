@@ -55,7 +55,8 @@
     "cascades-stevens",
     "cascades-crystal",
     "cascades-baker",
-    "cascades-bachelor"
+    "cascades-bachelor",
+    "cascades-hood"
    ],
    "still": "cascades-stevens"
   }
@@ -416,6 +417,49 @@
      "dot_css": [
       205.0,
       382.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cascades-hood",
+   "region": "cascades",
+   "title": "Mt. Hood",
+   "tab": "Hood",
+   "relief": "cascades-hood-relief.webp",
+   "bbox_lonlat": [
+    -121.762303,
+    45.238602,
+    -121.669697,
+    45.380197
+   ],
+   "frame_m": [
+    7250.0,
+    15762.4
+   ],
+   "chips": [
+    {
+     "id": "mt-hood-meadows",
+     "name": "Mt. Hood Meadows",
+     "dot_css": [
+      381.7,
+      283.7
+     ]
+    },
+    {
+     "id": "timberline",
+     "name": "Timberline",
+     "dot_css": [
+      225.7,
+      273.0
+     ]
+    },
+    {
+     "id": "mt-hood-skibowl",
+     "name": "Mt. Hood Skibowl",
+     "dot_css": [
+      35.7,
+      527.7
      ]
     }
    ]
