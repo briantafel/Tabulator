@@ -30,3 +30,4 @@ Don't repeat work we already hold
 
 Memory
 - Your MEMORY.md loads automatically. When you finish, update it: what was tested and the result, thresholds and gates settled, sample sizes still needed, decisions Brian made, and what is still open. Keep it short and current: edit or delete stale lines rather than appending forever. Never store credentials.
+- Commit your MEMORY.md in the same commit or PR as your work, so the notes reach main with it. A session's checkout is lost when the session ends, so notes that are not committed and merged are lost. If only the notes changed, push them on a branch and say so. Keep the file short so merges stay simple.
