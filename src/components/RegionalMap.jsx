@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -99,8 +99,9 @@ export function RegionalStill({ rm, onOpen }) {
         </span>
       </button>
       <figcaption className="rm-still-cap">
-        {/* radar.regionalPreview: a range shown before its snow-level check passed says so, on the picture and under it */}
-        {stillCaption(sc.cfg)}
+        {/* a range launched before its pattern was checked (snowLevel "unscored") says so, in plain words, as the caption's first line */}
+        {isUnscoredRegion(rm.region) && <span className="rm-unscored-cap">{UNSCORED_NOTE}</span>}
+        {stillCaption(sc.cfg, isUnscoredRegion(rm.region))}
       </figcaption>
     </figure>
   );
@@ -282,7 +283,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
             <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
             <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
-            {legendNote(sc.cfg) && <div className="rmf-lg-n">{legendNote(sc.cfg)}</div>}
+            {isUnscoredRegion(rm.region) && <div className="rmf-lg-n rmf-unscored">{UNSCORED_NOTE}</div>}
+            {legendNote(sc.cfg, isUnscoredRegion(rm.region)) && <div className="rmf-lg-n">{legendNote(sc.cfg, isUnscoredRegion(rm.region))}</div>}
           </div>
         </div>
       </div>

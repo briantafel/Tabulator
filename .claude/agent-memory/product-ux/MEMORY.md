@@ -6,3 +6,5 @@
 - 8 smoke checks were failing on clean main on 2026-12-11 (weather strip 380 inside a 402 sheet looks like a real clip; others stale). Check the current smoke state before trusting it.
 - Terrain/3D: see claude/state-2026-12-18-3d-terrain-viewer.md and the 2026-12-19/20 glade-zone state docs. Maps with window total under 1 in say "Under 1 in" and draw flat when NBM has no pattern.
 - Radar read-out: validation rules in claude/radar-readout-spec.md (every number must occur in the fact sheet; no off-limits places).
+- Regional gate (2026-12-21): scenes.json snowLevel has 5 values. "n/a"/"passed" open; "unscored" opens for EVERYONE and every map of it says "Pattern not yet checked against stations" (still, sheet slot = same RegionalStill, fullscreen legend); "pending" = preview-only (radar.regionalPreview); "failed"/missing = off. Revert a region to "pending" to restore. scripts/maps/regional_app.py SNOW_LEVEL_OPEN is the Python twin: change both or the hourly build skips the scenes. Launch commit is a separate last commit (flip tahoe, coast, cascades), droppable.
+

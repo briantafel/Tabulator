@@ -8,7 +8,7 @@ import { regionGate, openScenes, sceneShapeProblem, SNOW_LEVEL_OPEN, isPreviewRe
 const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
 
 test("regionGate: passed and n/a are open; pending, failed, missing and nonsense are off with a one-line note", () => {
-  assert.deepEqual(SNOW_LEVEL_OPEN, ["passed", "n/a"]);
+  assert.deepEqual(SNOW_LEVEL_OPEN, ["passed", "n/a", "unscored"]);
   assert.equal(regionGate({ title: "X", snowLevel: "passed" }), null);
   assert.equal(regionGate({ title: "X", snowLevel: "n/a" }), null);
   for (const v of ["pending", "failed", undefined, null, "", "PASSED", true]) {

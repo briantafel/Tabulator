@@ -142,11 +142,11 @@ assert "hidden" not in tz and tz["F"][tuple(r0["chip"])] <= 1e-9, tz.get("hidden
 
 # gated regions: a scene of a region whose snowLevel is not passed / n/a is not built (the app never fetches it); include_pending builds it
 gcfg = {"regions": {"a": {"snowLevel": "n/a", "scenes": ["a1"]}, "b": {"snowLevel": "pending", "scenes": ["b1"]},
-                    "c": {"snowLevel": "passed", "scenes": ["c1"]}, "d": {"snowLevel": "failed", "scenes": ["d1"]}, "e": {"scenes": ["e1"]}}}
-assert [R.region_is_open(gcfg, {"id": i, "region": g}) for i, g in [("a1", "a"), ("b1", "b"), ("c1", "c"), ("d1", "d"), ("e1", "e")]] == [True, False, True, False, False]
+                    "c": {"snowLevel": "passed", "scenes": ["c1"]}, "d": {"snowLevel": "failed", "scenes": ["d1"]}, "e": {"scenes": ["e1"]}, "f": {"snowLevel": "unscored", "scenes": ["f1"]}}}
+assert [R.region_is_open(gcfg, {"id": i, "region": g}) for i, g in [("a1", "a"), ("b1", "b"), ("c1", "c"), ("d1", "d"), ("e1", "e"), ("f1", "f")]] == [True, False, True, False, False, True]
 assert R.region_is_open(gcfg, {"id": "c1"}) and not R.region_is_open(gcfg, {"id": "b1"})     # region found through its scene list
 real = R.load_scenes()
-assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed")) for sc in real["scenes"])
+assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed", "unscored")) for sc in real["scenes"])
 print("regional_app tests passed")
 
 # cap (optional, default None = today's field): F = min(F, cap * max chip total); it never binds at a chip; L["cap"] is the scene default

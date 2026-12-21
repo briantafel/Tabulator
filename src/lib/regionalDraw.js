@@ -23,11 +23,16 @@ export const LEGEND_SOURCE = "NOAA NBM • Tabulator terrain-adjusted";
    number at that resort. The pattern around it is NBM's, shaped by the terrain, and nothing checks it (no second resort, no station in
    the frame), so the caption says so. Two or more chips keep the standard wording (the Wasatch text is unchanged). */
 export const isSingleAnchor = (cfg) => (cfg?.chips ?? []).length === 1;
-export const stillCaption = (cfg) => (isSingleAnchor(cfg)
-  ? `Snowfall pattern around ${cfg.chips[0].name} · NOAA NBM, Tabulator terrain-adjusted · anchored to one forecast, pattern not scored`
+/* `unscored` (snowLevel "unscored", see regionGate): the region's own plain-words line (UNSCORED_NOTE) says the pattern is unchecked, so the
+   one-resort wording drops its own "not scored" tail instead of saying it twice. A region that is not unscored gets today's words, byte for byte. */
+export const stillCaption = (cfg, unscored = false) => (isSingleAnchor(cfg)
+  ? `Snowfall pattern around ${cfg.chips[0].name} · NOAA NBM, Tabulator terrain-adjusted · anchored to one forecast${unscored ? "" : ", pattern not scored"}`
   : STILL_CAPTION);
 /** The extra line under the fullscreen legend for a single-anchor scene, else null. */
-export const legendNote = (cfg) => (isSingleAnchor(cfg) ? `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast, not scored` : null);
+export const legendNote = (cfg, unscored = false) => (isSingleAnchor(cfg)
+  ? `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast${unscored ? "" : ", not scored"}` : null);
+/** Plain words for a region launched before its pattern was checked (snowLevel "unscored"); shown on the still, in the sheet slot and in fullscreen. */
+export const UNSCORED_NOTE = "Pattern not yet checked against stations";
 
 export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
 export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;
@@ -181,9 +186,13 @@ export function sceneShapeProblem(cfg) {
 }
 /* The snow-level gate (Brian, 2026-12-07). A rain-mixed range (Tahoe, Cascades, Coast Mountains) gets a map only after its snow-level
    check has passed; until then it is OFF everywhere (read-out and range sheet), with no "estimated" note. scenes.json carries it per
-   region as `snowLevel`: "n/a" (cold range, no check needed), "passed" (the check passed), "pending" or "failed" (off). Anything else,
+   region as `snowLevel`: "n/a" (cold range, no check needed), "passed" (the check passed), "unscored" (open to everyone, labelled not yet checked), "pending" (preview only) or "failed" (off). Anything else,
    or a missing field, is off too: a range never gets a map by accident. Turning a range on is one line in scenes.json. */
-export const SNOW_LEVEL_OPEN = ["passed", "n/a"];
+/* "unscored" (2026-12-21): open for EVERYONE under every other rule (shape, sheet match, NBM line parity, 4 in peak, 30 h), and every map of it
+   carries UNSCORED_NOTE. Reverting the region to "pending" in scenes.json restores the preview-only behaviour exactly. */
+export const SNOW_LEVEL_OPEN = ["passed", "n/a", "unscored"];
+/** True for a region that is open but carries the "not yet checked" words. */
+export const isUnscoredRegion = (rg) => rg?.snowLevel === "unscored";
 /* The preview switch (radar.regionalPreview, 2026-12-21): on ONE phone, a "pending" range is treated as open so Brian can see it before
    its check passes. Only "pending": a "failed" range, or a missing or nonsense setting, stays off even in preview. Every other rule
    (shape, sheet match, 30 h, the 4 in range rule) applies unchanged; the previewed map carries PREVIEW_CAPTION. */
