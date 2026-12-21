@@ -17,6 +17,7 @@
  * ------------------------------------------------------------------ */
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
+import { carryForwardReports, MAX_CARRY_MS } from "./carry.js";
 import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS } from "./phase.js";
 import { awdbFetch, awdbBudget, writeAwdbSummary } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
@@ -295,6 +296,10 @@ async function main() {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
 
+  /* The previous file, read once up front: the source of carried-forward resort reports (carry.js). Missing/unreadable = first run. */
+  let prevDoc = null;
+  try { prevDoc = JSON.parse(await readFile(`${outDir}/season.json`, "utf8")); } catch { console.log("no previous season.json to carry resort reports forward from"); }
+
   const budget = awdbRun.budget = awdbBudget({ totalMs: dl.capFor(PHASE_BUDGETS_MS.awdb) });   // ONE budget for the stations call and every data chunk
   const st = await awdbFetch(`${API}/stations?stationTriplets=*:*:SNTL`, { budget, label: "stations" });
   if (st.status !== 200) throw new Error(`AWDB stations HTTP ${st.status}`);
@@ -385,6 +390,13 @@ async function main() {
     await otsBud.sleep(1500);
   }
   console.log(`onthesnow: ${otsOk}/${otsTried} resort reports read`);
+  /* A resort whose report was not read today keeps the previous run's report, marked stale with its real timestamp (carry.js);
+     older than 72 h it is dropped. Never zero. Loud: the count and the oldest age are logged, and the issue step still fires. */
+  const cf = carryForwardReports(out, resorts, prevDoc, { nowMs: now.getTime() });
+  if (cf.carried.length || cf.dropped.length) {
+    const oldest = Math.max(0, ...cf.carried.map((id) => now.getTime() - Date.parse(out[id].reported.asOf)));
+    console.log(`::warning title=Season resort reports carried forward::${cf.carried.length} resort report(s) not read today were kept from the previous run, marked stale (oldest ${Math.round(oldest / 3600e3)} h): ${cf.carried.join(", ") || "none"}; ${cf.dropped.length} older than ${MAX_CARRY_MS / 3600e3} h were dropped: ${cf.dropped.join(", ") || "none"}`);
+  }
   if (otsSkipped || otsBud.timedOut) {
     degraded.push("onthesnow");
     console.log(`::error title=Season resort-report phase out of time::onthesnow used its ${Math.round(otsBud.totalMs / 1000)} s budget; ${otsSkipped} resort(s) have no resort report today (the file still ships)`);

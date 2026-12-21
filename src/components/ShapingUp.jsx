@@ -95,7 +95,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
                     <div><i>Base / top</i><b>{sfKnown ? `${sf.base ? sw(sf.base) : "—"} / ${sf.top ? sw(sf.top) : "—"}` : "—"}</b></div>
                     {/* Recent snow as the resort reported it, the same number
                         everywhere (2026-11-18). A dash: not reporting yet. */}
-                    <div><i>Last 7 d, reported</i><b>{rep?.last7Cm != null ? sw(rep.last7Cm) : "—"}</b></div>
+                    <div><i>Last 7 d, reported{rep?.stale ? " (older)" : ""}</i><b>{rep?.last7Cm != null ? sw(rep.last7Cm) : "—"}</b></div>
                     <div><i>Since a big day</i><b>{rep?.last7Cm == null ? "—" : rep.lastBigDay ? (rep.daysSinceBig === 0 ? shortDate(rep.lastBigDay) : `${rep.daysSinceBig} ${rep.daysSinceBig === 1 ? "day" : "days"}`) : "Over a week"}</b></div>
                     <div><i>Station depth</i><b>{s.depthCm != null ? sw(s.depthCm) : "—"}</b></div>
                   </div>

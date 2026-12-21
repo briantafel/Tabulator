@@ -28,9 +28,13 @@ const median = (xs) => {
  *  A resort that reports zero all week while its station measured 10 cm or
  *  more is not reporting yet (closed, or between seasons): that is missing,
  *  never zero. Null when there is no report at all. */
-export function reported(s) {
+export const STALE_HIDE_MS = 48 * 3600e3;
+export function reported(s, now = Date.now()) {
   const r = s?.reported;
   if (!r || typeof r.last7Cm !== "number") return null;
+  /* A report the build could not refresh is carried forward marked stale (scripts/season/carry.js): shown while under 48 h old,
+     hidden after (missing, never zero). A stale flag without a readable date is treated as too old. */
+  if (r.stale && !(now - Date.parse(r.asOf) <= STALE_HIDE_MS)) return null;
   if (r.last7Cm === 0 && (s.new7Cm ?? 0) >= 10) return { notReporting: true, last7Cm: null };
   const days = (r.days ?? []).filter(([, v]) => typeof v === "number");
   const big = days.filter(([, v]) => v >= 15).pop() ?? null;
@@ -39,6 +43,8 @@ export function reported(s) {
   const since = (d) => (d && end ? Math.round((Date.parse(end) - Date.parse(d)) / 86400000) : null);
   return {
     notReporting: false,
+    stale: !!r.stale,
+    asOf: r.asOf ?? null,
     last7Cm: Math.round(r.last7Cm),
     lastBigDay: big ? big[0] : null,
     daysSinceBig: big ? since(big[0]) : null,
