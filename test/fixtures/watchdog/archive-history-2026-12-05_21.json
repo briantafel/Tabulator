@@ -1,0 +1,2481 @@
+{
+ "recordedAt": "2026-12-21T04:18:32.122Z",
+ "note": "real archive.yml run list (REST) and, for every non-success run, the jobs/steps shape. Used by test/ops-watchdog-replay.test.js",
+ "runs": [
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-05T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47490624110,
+   "run_started_at": "2026-12-05T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-05T07:08:43Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-05T20:07:37Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47563544915,
+   "run_started_at": "2026-12-05T20:07:37Z",
+   "status": "completed",
+   "updated_at": "2026-12-05T20:36:25Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-05T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47573026234,
+   "run_started_at": "2026-12-05T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-05T22:15:28Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-06T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47619546831,
+   "run_started_at": "2026-12-06T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-06T07:09:00Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-06T20:07:48Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47695673560,
+   "run_started_at": "2026-12-06T20:07:48Z",
+   "status": "completed",
+   "updated_at": "2026-12-06T21:01:00Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-06T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47705905368,
+   "run_started_at": "2026-12-06T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-06T22:11:59Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-07T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47766375010,
+   "run_started_at": "2026-12-07T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-07T07:18:49Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-07T20:07:40Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47907700088,
+   "run_started_at": "2026-12-07T20:07:40Z",
+   "status": "completed",
+   "updated_at": "2026-12-07T20:33:28Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-07T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 47926571370,
+   "run_started_at": "2026-12-07T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-07T22:14:33Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-08T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48004924029,
+   "run_started_at": "2026-12-08T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-08T07:11:11Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-08T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48150117589,
+   "run_started_at": "2026-12-08T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-08T20:33:34Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-08T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48168873914,
+   "run_started_at": "2026-12-08T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-08T22:29:43Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-09T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48246344945,
+   "run_started_at": "2026-12-09T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-09T07:14:15Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-09T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48393989439,
+   "run_started_at": "2026-12-09T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-09T20:28:06Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-09T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48412813003,
+   "run_started_at": "2026-12-09T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-09T22:11:21Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-10T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48490013678,
+   "run_started_at": "2026-12-10T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-10T07:06:18Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-10T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48636246682,
+   "run_started_at": "2026-12-10T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-10T20:33:04Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-10T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48655018054,
+   "run_started_at": "2026-12-10T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-10T22:07:45Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-11T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48730884046,
+   "run_started_at": "2026-12-11T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T07:13:21Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-11T20:07:39Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48865491578,
+   "run_started_at": "2026-12-11T20:07:39Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T20:35:13Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-11T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48882475430,
+   "run_started_at": "2026-12-11T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T22:11:23Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-12T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 48943312196,
+   "run_started_at": "2026-12-12T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-12T07:11:14Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-12T20:07:40Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49020314698,
+   "run_started_at": "2026-12-12T20:07:40Z",
+   "status": "completed",
+   "updated_at": "2026-12-12T20:27:49Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-12T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49030261403,
+   "run_started_at": "2026-12-12T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-12T22:10:32Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-13T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49078302267,
+   "run_started_at": "2026-12-13T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-13T07:12:27Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-13T20:07:40Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49157571063,
+   "run_started_at": "2026-12-13T20:07:40Z",
+   "status": "completed",
+   "updated_at": "2026-12-13T20:33:00Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-13T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49168105732,
+   "run_started_at": "2026-12-13T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-13T22:10:17Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-14T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49229631970,
+   "run_started_at": "2026-12-14T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-14T07:10:07Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-14T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49380924455,
+   "run_started_at": "2026-12-14T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-14T20:31:12Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-14T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49400760999,
+   "run_started_at": "2026-12-14T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-14T22:10:27Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-15T06:46:00Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49482025912,
+   "run_started_at": "2026-12-15T06:46:00Z",
+   "status": "completed",
+   "updated_at": "2026-12-15T07:10:53Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-15T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49635622502,
+   "run_started_at": "2026-12-15T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-15T20:30:12Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-15T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49655270197,
+   "run_started_at": "2026-12-15T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-15T22:11:59Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-16T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49737716018,
+   "run_started_at": "2026-12-16T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-16T07:09:27Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-16T20:07:38Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49892951643,
+   "run_started_at": "2026-12-16T20:07:38Z",
+   "status": "completed",
+   "updated_at": "2026-12-16T20:38:25Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-16T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49912757990,
+   "run_started_at": "2026-12-16T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-16T22:15:21Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-17T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 49994779111,
+   "run_started_at": "2026-12-17T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-17T07:08:49Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-17T20:07:37Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50146229404,
+   "run_started_at": "2026-12-17T20:07:37Z",
+   "status": "completed",
+   "updated_at": "2026-12-17T20:30:07Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-17T21:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50165239532,
+   "run_started_at": "2026-12-17T21:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-17T22:11:27Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-18T06:45:59Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50242614174,
+   "run_started_at": "2026-12-18T06:45:59Z",
+   "status": "completed",
+   "updated_at": "2026-12-18T07:10:55Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-18T20:07:42Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50378480155,
+   "run_started_at": "2026-12-18T20:07:42Z",
+   "status": "completed",
+   "updated_at": "2026-12-18T20:08:27Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-18T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50394944290,
+   "run_started_at": "2026-12-18T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-18T22:12:06Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-19T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50456107400,
+   "run_started_at": "2026-12-19T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T07:11:57Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-19T13:43:08Z",
+   "display_title": "season: bounded backoff on AWDB 403/429/5xx, logged loudly",
+   "event": "push",
+   "id": 50494528268,
+   "run_started_at": "2026-12-19T13:43:08Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T13:43:08Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-19T13:45:05Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50494707335,
+   "run_started_at": "2026-12-19T13:45:05Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T13:55:10Z"
+  },
+  {
+   "conclusion": "cancelled",
+   "created_at": "2026-12-19T13:55:05Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50495651634,
+   "run_started_at": "2026-12-19T13:55:05Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T14:03:15Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-19T14:17:05Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50497835831,
+   "run_started_at": "2026-12-19T14:17:05Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T14:48:41Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-19T15:06:51Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50502781040,
+   "run_started_at": "2026-12-19T15:06:51Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T15:33:01Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-19T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50543700160,
+   "run_started_at": "2026-12-19T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-19T22:24:10Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-20T06:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50592833511,
+   "run_started_at": "2026-12-20T06:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-20T06:54:58Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-20T06:54:53Z",
+   "display_title": "Archive forecasts (Snow-Forecast retry 1)",
+   "event": "workflow_dispatch",
+   "id": 50593581415,
+   "run_started_at": "2026-12-20T06:54:53Z",
+   "status": "completed",
+   "updated_at": "2026-12-20T07:11:14Z"
+  },
+  {
+   "conclusion": "success",
+   "created_at": "2026-12-20T07:11:09Z",
+   "display_title": "Archive forecasts (Snow-Forecast retry 2)",
+   "event": "workflow_dispatch",
+   "id": 50595011674,
+   "run_started_at": "2026-12-20T07:11:09Z",
+   "status": "completed",
+   "updated_at": "2026-12-20T07:56:32Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-20T20:07:45Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50673774157,
+   "run_started_at": "2026-12-20T20:07:45Z",
+   "status": "completed",
+   "updated_at": "2026-12-20T20:46:11Z"
+  },
+  {
+   "conclusion": "failure",
+   "created_at": "2026-12-20T21:45:58Z",
+   "display_title": "Archive forecasts",
+   "event": "workflow_dispatch",
+   "id": 50684163912,
+   "run_started_at": "2026-12-20T21:45:58Z",
+   "status": "completed",
+   "updated_at": "2026-12-20T22:41:10Z"
+  }
+ ],
+ "jobs": {
+  "47563544915": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "47926571370": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "48393989439": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "48490013678": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "48655018054": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "48730884046": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "49020314698": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "49635622502": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "49737716018": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "49994779111": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "50146229404": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "50378480155": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "50494528268": {
+   "total_count": 0,
+   "jobs": []
+  },
+  "50494707335": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Start a later Snow-Forecast retry",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    }
+   ]
+  },
+  "50495651634": {
+   "total_count": 2,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "cancelled",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "cancelled"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "skipped",
+     "steps": []
+    }
+   ]
+  },
+  "50592833511": {
+   "total_count": 3,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload the run manifest (even with 0 rows)",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Start a later Snow-Forecast retry",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "alert-gate",
+     "conclusion": "skipped",
+     "steps": []
+    }
+   ]
+  },
+  "50593581415": {
+   "total_count": 3,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload the run manifest (even with 0 rows)",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Start a later Snow-Forecast retry",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "alert-gate",
+     "conclusion": "skipped",
+     "steps": []
+    }
+   ]
+  },
+  "50673774157": {
+   "total_count": 3,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload the run manifest (even with 0 rows)",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Start a later Snow-Forecast retry",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "alert-gate",
+     "conclusion": "skipped",
+     "steps": []
+    }
+   ]
+  },
+  "50684163912": {
+   "total_count": 3,
+   "jobs": [
+    {
+     "name": "gate",
+     "conclusion": "success",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run set -euo pipefail",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "archive",
+     "conclusion": "failure",
+     "steps": [
+      {
+       "name": "Set up job",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-node@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run npm ci",
+       "conclusion": "success"
+      },
+      {
+       "name": "Run actions/setup-python@v5",
+       "conclusion": "success"
+      },
+      {
+       "name": "Install DuckDB",
+       "conclusion": "success"
+      },
+      {
+       "name": "Check the bucket secrets are set",
+       "conclusion": "success"
+      },
+      {
+       "name": "Collect",
+       "conclusion": "success"
+      },
+      {
+       "name": "Commit projections",
+       "conclusion": "success"
+      },
+      {
+       "name": "Redeploy the site",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Backfill from git history",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Fetch and parse hindcast imports",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload the run manifest (even with 0 rows)",
+       "conclusion": "success"
+      },
+      {
+       "name": "Package raw files and Parquet",
+       "conclusion": "success"
+      },
+      {
+       "name": "Upload to R2",
+       "conclusion": "success"
+      },
+      {
+       "name": "Start a later Snow-Forecast retry",
+       "conclusion": "success"
+      },
+      {
+       "name": "Fail the run if any source or one-time job fell short",
+       "conclusion": "failure"
+      },
+      {
+       "name": "Open an issue on failure",
+       "conclusion": "success"
+      },
+      {
+       "name": "Post Run actions/setup-python@v5",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/setup-node@v4",
+       "conclusion": "skipped"
+      },
+      {
+       "name": "Post Run actions/checkout@v4",
+       "conclusion": "success"
+      },
+      {
+       "name": "Complete job",
+       "conclusion": "success"
+      }
+     ]
+    },
+    {
+     "name": "alert-gate",
+     "conclusion": "skipped",
+     "steps": []
+    }
+   ]
+  }
+ }
+}

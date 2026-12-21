@@ -70,7 +70,7 @@ function watchdog(runs, jobs = {}) {
   const jobCase = Object.entries(jobs).map(([id, n]) => { const o = typeof n === "object" ? n : { out: n, code: 0 }; return `*/actions/runs/${id}/jobs*) printf '%s\\n' '${o.out}'; exit ${o.code};;`; }).join("\n");
   writeFileSync(join(dir, "bin/gh"), `#!/bin/bash\necho "gh $*" >> "${dir}/calls.log"\nif [ "$1" = api ]; then case "$2" in\n${jobCase}\n*/actions/runs/*/jobs*) echo 0;;\n*) cat <<'EOF2'\n${JSON.stringify({ workflow_runs: runs })}\nEOF2\n;;\nesac; fi\n`);
   chmodSync(join(dir, "bin/gh"), 0o755);
-  const r = spawnSync("bash", ["-eo", "pipefail", "-c", wd.run], { cwd: dir, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, REPO: "o/r", MAX_AGE_HOURS: "13", GITHUB_STEP_SUMMARY: join(dir, "sum.md") }, encoding: "utf8" });
+  const r = spawnSync("bash", ["-eo", "pipefail", "-c", wd.run], { cwd: dir, env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, REPO: "o/r", MAX_AGE_HOURS: "13", SETUP_RETRY: wd.env.SETUP_RETRY, SETUP_CAP: wd.env.SETUP_CAP, SLOT_WAIT_MIN: wd.env.SLOT_WAIT_MIN, NOW_OVERRIDE: "2026-01-01T10:00:00Z", GITHUB_STEP_SUMMARY: join(dir, "sum.md") }, encoding: "utf8" });
   let calls = ""; try { calls = readFileSync(join(dir, "calls.log"), "utf8"); } catch { /* none */ }
   return { ...r, started: /gh workflow run archive\.yml/.test(calls), calls, jobCalls: (calls.match(/\/jobs/g) ?? []).length };
 }
