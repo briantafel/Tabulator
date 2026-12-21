@@ -117,7 +117,6 @@ test("RENDER (real ShapingUp): flag OFF shows dashes for carried resorts; flag O
   const props = { trip: { resorts: [] }, season, resorts: catalog, metric: true, now: NOW };
   const off = flat(render({ ...props, staleReports: false }));
   const on = flat(render({ ...props, staleReports: true }));
-  const rowOf = (s, name) => (s.split("|").join(" ").match(new RegExp(`${name} [^A-Z]*`)) ?? [""])[0];
   console.log("  [render OFF]", off.split("|").filter(Boolean).slice(0, 80).join(" | "));
   console.log("  [render ON ]", on.split("|").filter(Boolean).slice(0, 80).join(" | "));
   assert.doesNotMatch(off, /older/);

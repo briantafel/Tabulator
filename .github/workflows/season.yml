@@ -45,11 +45,13 @@ jobs:
       - name: Build public/season.json
         id: build
         timeout-minutes: 9
+        shell: bash
         run: node scripts/season/build.js public
 
       - name: Commit season.json
         id: commit
         timeout-minutes: 2
+        shell: bash
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"
