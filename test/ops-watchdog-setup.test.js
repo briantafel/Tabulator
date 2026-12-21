@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import { runStep, newStepScript } from "./ops-watchdog-harness.mjs";
 
 /* Item A (2026-12-21): a failed archive run that never reached its Collect step must not count as "archive on time".
@@ -127,4 +128,24 @@ test("A: slot guard: a replacement is NOT started when the Worker starts an arch
 
 test("A: a replacement is never held back by the guard when there is NO setup failure (the ordinary overdue start is unchanged)", () => {
   assert.ok(go([wr(14)], {}, { NOW_OVERRIDE: "2026-12-18T21:07:00Z" }).started);
+});
+
+test("A: the watchdog-failing issue says WHY when the cap was hit (OVERDUE_REASON=setup-cap) and keeps its old text otherwise", async () => {
+  const { main: wdIssue } = await import("../scripts/ops/watchdog-issue.js");
+  const posts = [];
+  const gh = ([p]) => (/issues\?state=open/.test(p) ? [] : []);
+  await wdIssue({ repo: "o/r", outcome: "failure", runUrl: "https://x/r", reason: "setup-cap", gh, post: (p, f) => posts.push(f.body), log: () => {} });
+  await wdIssue({ repo: "o/r", outcome: "failure", runUrl: "https://x/r", reason: "", gh, post: (p, f) => posts.push(f.body), log: () => {} });
+  assert.match(posts[0], /ended RED before the Collect step/);
+  assert.doesNotMatch(posts[1], /before the Collect step/);
+  assert.match(posts[1], /could not complete its overdue check/);
+});
+
+test("A: the workflow passes the step's reason output to the issue script", () => {
+  const job = parse(readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8")).jobs.check;
+  const st = job.steps.find((s) => /watchdog-failing issue/.test(s.name));
+  assert.equal(st.env.OVERDUE_REASON, "${{ steps.overdue.outputs.reason }}");
+  for (const s of job.steps.filter((x) => x.run)) assert.equal(s.shell, "bash", s.name);
+  const raw = readFileSync(new URL("../.github/workflows/watchdog.yml", import.meta.url), "utf8");
+  for (const m of raw.matchAll(/\$\{\{([^}]*)\}\}/g)) assert.doesNotMatch(m[1], /\s[-+*/%]\s|\w[-+*/%]\w/, `arithmetic inside \${{ }}: ${m[0]}`);
 });

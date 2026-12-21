@@ -33,13 +33,13 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
         timeout-minutes: 1
 
       # Every step has its own limit so a hang ends RED ("failure"), not grey "cancelled" (which would skip the issue step).
-      # Limits 1 + 2 + 2 + 2 = 7 min, under the 8-minute job limit (a normal tick takes ~10 s).
+      # Limits 1 + 2 + 2 + 3 + 3 = 11 min, under the 14-minute job limit (a normal tick takes ~10-20 s).
       - name: Start the archive if it is overdue
         id: overdue
         timeout-minutes: 2
@@ -166,6 +166,7 @@ jobs:
       - name: Raise or update the watchdog-failing issue
         if: ${{ always() }}
         timeout-minutes: 2
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -174,11 +175,28 @@ jobs:
           OVERDUE_REASON: ${{ steps.overdue.outputs.reason }}
         run: node scripts/ops/watchdog-issue.js
 
-      # Runs that ended grey "cancelled" (displaced from the one-pending-run queue, or ended by a job timeout) raise no
-      # alert of their own. Reported once per run. It runs AFTER the archive start (and even if that failed) so it can never block the start; a failure here is red, never quiet.
-      - name: Report cancelled archive/forecast runs
+      # The Cloudflare Worker is the only real clock and nothing reported when it stopped (the GitHub cron above fired 41 times in
+      # 15 days, max gap 21 h). Whenever this watchdog runs it checks that the hourly Worker-started workflows were started within 3 h,
+      # that public/forecast.json is not older than 30 h and that the previous watchdog run was not more than 3 h ago, prints those
+      # ages in the step summary, and raises ONE deduped issue (label scheduler-stalled; scripts/ops/scheduler-stall.js). A stalled
+      # check goes red.
+      - name: Check the scheduler is alive
         if: always()
-        timeout-minutes: 2
+        timeout-minutes: 3
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/ops/scheduler-stall.js
+
+      # Runs of EVERY scheduled workflow (list: scripts/ops/cancelled-runs.js) that ended grey "cancelled" (displaced from the
+      # one-pending-run queue, or ended by a job timeout) raise no alert of their own. Reported once per run. It runs AFTER the archive start (and even if that failed) so it can never block the start; a failure here is red, never quiet.
+      - name: Report cancelled scheduled runs
+        if: always()
+        timeout-minutes: 3
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
