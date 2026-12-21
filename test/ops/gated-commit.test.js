@@ -14,7 +14,7 @@ const iso = (hAgo) => new Date(Date.now() - hAgo * H).toISOString();
 const IDS = Array.from({ length: 57 }, (_, i) => `r${i}`);
 const temps = (n, gen) => JSON.stringify({ generatedAt: gen, version: "t", resorts: Object.fromEntries(IDS.slice(0, n).map((i) => [i, { days: [] }])) });
 const GENV = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t", GIT_CONFIG_NOSYSTEM: "1" };
-const clean = () => { const e = { ...process.env, ...GENV }; for (const k of Object.keys(e)) if (k.startsWith("GIT_") && !(k in GENV)) delete e[k]; return e; };
+const clean = () => { const e = { ...process.env, ...GENV }; for (const k of Object.keys(e)) if ((k.startsWith("GIT_") && !(k in GENV)) || k.startsWith("GITHUB_")) delete e[k]; return e; };
 const sh = (cmd, args, cwd, env = {}) => spawnSync(cmd, args, { cwd, encoding: "utf8", env: { ...clean(), ...env } });
 const git = (cwd, ...args) => { const r = sh("git", args, cwd); assert.equal(r.status, 0, `git ${args.join(" ")}: ${r.stderr}`); return r.stdout; };
 
@@ -86,7 +86,7 @@ test("held and nothing else changed: nothing is committed or pushed", () => {
   writeFileSync(join(w.work, "public/temps.json"), temps(40, iso(1)));
   const before = w.originLog().length;
   const r = w.run(["-m", "temps: partial", "temps=public/temps.json"]);
-  assert.equal(r.status, 0);
+  assert.equal(r.status, 4, "gate-3 contract: held, nothing pushed");
   assert.match(r.stdout, /nothing to commit/);
   assert.equal(w.originLog().length, before);
 });
@@ -127,7 +127,7 @@ test("OLDER OVERWRITES NEWER: another run pushes a newer temps.json while we pus
   writeFileSync(join(w.work, "public/temps.json"), temps(57, iso(1))); // ours: valid vs live (6 h old), but older than what lands next
   newerPushHook(w, newer);
   const r = w.run(["-m", "temps: ours", "temps=public/temps.json"]);
-  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.status, 3, r.stdout + r.stderr); // gate-3 contract: nothing pushed
   assert.match(r.stdout, /push rejected or failed \(try 1 of 3\)/);
   assert.match(r.stdout, /public\/temps\.json on origin\/main \([0-9a-f]{8}\) is newer than the build in this run; keeping the newer file/);
   assert.equal(JSON.parse(readFileSync(join(w.reports, "temps.json"), "utf8")).events.map((e) => e.kind).join(), "keep-newer", "the event is in the report");
@@ -136,14 +136,15 @@ test("OLDER OVERWRITES NEWER: another run pushes a newer temps.json while we pus
   assert.match(r.stdout, /nothing to push/);
 });
 
-test("the same race WITHOUT the gate (switch off) lets the older build win: the defect being fixed", () => {
+test("the same race with the switch OFF: keep-newer still runs for a named file (gate-3, D6; gate-2 let the older build win)", () => {
   const w = world({ flags: {} });
   const newer = iso(0.2), ours = iso(1);
   writeFileSync(join(w.work, "public/temps.json"), temps(57, ours));
   newerPushHook(w, newer);
   const r = w.run(["-m", "temps: ours", "temps=public/temps.json"]);
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(JSON.parse(w.originFile("public/temps.json")).generatedAt, ours, "the older file overwrote the newer one");
+  assert.equal(r.status, 3, r.stdout + r.stderr);
+  assert.equal(JSON.parse(w.originFile("public/temps.json")).generatedAt, newer, "origin keeps the newer file");
+  assert.equal(existsSync(join(w.reports, "temps.json")), false, "still no gate report with the switch off");
 });
 
 test("a race on a different file just rebases and pushes; our newer gated file goes through", () => {
@@ -185,7 +186,7 @@ test("the gate itself crashing: a fail-open artifact publishes with ::error and 
   const openLog = open.stdout + open.stderr;
   assert.match(openLog, /::error::publish gate failed to run/);
   assert.match(openLog, /::error::publish gate failed \(no report\).*fails open/);
-  assert.match(openLog, /this run is red/);
+  assert.match(openLog, /this run must end red/);
   assert.equal(JSON.parse(w.originFile("public/temps.json")).generatedAt > iso(2), true, "published");
   const rep = JSON.parse(readFileSync(join(w.reports, "temps.json"), "utf8"));
   assert.equal(rep.gateFailed, true, "the verdict step leaves a report saying the gate failed");

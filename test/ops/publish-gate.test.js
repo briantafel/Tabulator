@@ -404,16 +404,16 @@ test("CLI compare: a broken gate exits 3 and writes no report (an unknown artifa
 
 test("CLI: plan, flag, fresh, beside, verdict, annotate, summary", () => {
   const plan = (flags, items, cfg) => cli(["plan", "--flags", flags, "--items", items, ...(cfg ? ["--config", cfg] : [])]);
-  assert.equal(plan(flagsOn, "temps=public/temps.json").stdout.trim(), "temps\tpublic/temps.json\tdry\topen\tok\t-");
-  assert.equal(plan(flagsOn, "temps=t.json", cfgEnforce).stdout.trim(), "temps\tt.json\tenforce\topen\tok\t-");
-  assert.equal(plan(flagsPreview, "params-temps=p.json", cfgEnforce).stdout.trim(), "params-temps\tp.json\tdry\tclosed\tok\t-");
-  assert.equal(plan(join(dir, "absent.json"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-");
-  assert.equal(plan(put("junk.json", "{"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-");
+  assert.equal(plan(flagsOn, "temps=public/temps.json").stdout.trim(), "temps\tpublic/temps.json\tdry\topen\tok\t-\t-");
+  assert.equal(plan(flagsOn, "temps=t.json", cfgEnforce).stdout.trim(), "temps\tt.json\tenforce\topen\tok\t-\t-");
+  assert.equal(plan(flagsPreview, "params-temps=p.json", cfgEnforce).stdout.trim(), "params-temps\tp.json\tdry\tclosed\tok\t-\t-");
+  assert.equal(plan(join(dir, "absent.json"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-\t-");
+  assert.equal(plan(put("junk.json", "{"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-\t-");
   // gate order: what is described first, whatever the order on the command line; an unknown name takes the failMode of its file
   const order = plan(flagsOn, "editorial-ours=e.json,typo=public/blend-refit.json,blend-forecast=b.json,forecast=f.json", cfgEnforce).stdout.trim().split("\n").map((l) => l.split("\t"));
   assert.deepEqual(order.map((l) => l[0]), ["blend-forecast", "forecast", "editorial-ours", "typo"]);
-  assert.deepEqual(order[2].slice(4), ["ok", "forecast,blend-forecast"]);
-  assert.deepEqual(order[3].slice(2), ["enforce", "closed", "unknown", "-"]);
+  assert.deepEqual(order[2].slice(4), ["ok", "forecast,blend-forecast", "beside"]);
+  assert.deepEqual(order[3].slice(2), ["enforce", "closed", "unknown", "-", "-"]);
   assert.deepEqual(plan(flagsOn, "verify-latest=v.json").stdout.trim().split("\t").slice(2, 5), ["enforce", "closed", "disabled"]);
   const broken = plan(flagsOn, "temps=t.json", put("broken-cfg.json", "{x"));
   assert.equal(broken.status, 4);

@@ -7,19 +7,24 @@
  *     northstar), 51-56 of 56-57. All warnings (published, with an issue), none held. gate-1 saw only 11: its baseline was the
  *     live file, so a partial file after a partial file (55 after 54) looked like an increase. Other temps files that look short
  *     (56 without park-city on 11-17/18, 57 of 65 on 12-05/06) were complete: resorts.json had not gained those resorts yet.
- *   - weather: 2 dev-era holds as before (a demo file older than live, 2026-08-28; an empty file, 2026-10-29T02:29), plus 4 files
- *     of 2026-10-29 without the 4 Canadian resorts (19 of 23, 23 of 27): the weather source was US-only then, so they were shown
- *     as intended at the time. Today the producer covers all 65 and the same gap would be held (lifted after 18 h).
- *     The 23 of 27 one is partly a replay artefact: its build started from a checkout with 23 resorts.
- *   - projections: 2 holds on 2026-11-11, the day the carry-forward fix landed (10 of 56, then 21 of 56; gate-1 missed the second).
+ *   - weather: 2 dev-era holds (a demo file older than live, 2026-08-28; an empty file, 2026-10-29T02:29). The 4 files of
+ *     2026-10-29 without the 4 Canadian resorts (19 of 23, 23 of 27) are WARNINGS since gate-3 (verifier D1): each had at least as
+ *     many resorts as the live file (the weather source was US-only then), and a candidate that is not worse than live is never
+ *     held; the app's list (23, 27) only warns. gate-2 held all 4.
+ *   - projections: 1 hold on 2026-11-11 (10 of 56, below the producer's own minimum: fatal). The next file (21) is a warning
+ *     in this pairwise replay because the 10-resort file really was live then; in the chained replay below, where enforce would
+ *     have kept the 56, it is held too.
  *   - blend-forecast: 9 files before modelRuns existed (2026-11-18..21): 4 held, 5 published by the bounded-hold rule (the live
  *     file was over 12 h old by then); 9 warnings for null model-run stamps (2026-11-26..12-03). Nothing since 12-03.
- * Every other transition on every artifact publishes. The replay is pairwise: after a hold it compares the next file with the
- * held one, not with what would have stayed live. Fixture sampling is described in test/ops/fixtures/README.md. */
+ *   - blend-forecast also warns once on 2026-11-25T02:23 (56 resorts; 57 were published in the previous 48 h).
+ * Every other transition on every artifact publishes. The pairwise replay compares each file with the one before it, whatever the
+ * gate said; replayChained keeps live = the last file enforce would have published (holds stack up, live ages). Both get the
+ * versions published in the last history.windowH hours, as gated-commit.sh does from git (the coverage baseline, D1).
+ * Fixture sampling is described in test/ops/fixtures/README.md. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { loadConfig, artifactConfig, replay, expectedAt } from "../../scripts/ops/publish-gate.mjs";
+import { loadConfig, artifactConfig, replay, replayChained, expectedAt } from "../../scripts/ops/publish-gate.mjs";
 
 const FIX = new URL("./fixtures/", import.meta.url).pathname;
 const ARTIFACTS = ["forecast", "weather", "reports", "temps", "blend-forecast", "projections", "projections-dyn", "longrange", "calibration", "editorial", "editorial-ours"];
@@ -33,11 +38,11 @@ const CA = ["palisades", "heavenly", "kirkwood", "sugar-bowl", "northstar"];
 const TEMPS_PARTIAL = ["de37a112", "13bd7caa", "9540634a", "c70fb9a6", "3ce2f166", "533f8b46", "2b301613", "8c432063", "60d03836", "77f59cbe", "1df6034b", "5c1d48bf", "08f8f675", "8f30dc39", "b6c5c313"];
 const PINNED = {
   forecast: {}, reports: {}, "projections-dyn": {}, longrange: {}, calibration: {}, editorial: {}, "editorial-ours": {},
-  weather: { c8b5f452: "hold", "18f55c99": "hold", "2ee5e0db": "hold", b686b0a4: "hold", "24b8ba6f": "hold", b6752647: "hold" },
-  projections: { f3296287: "hold", "86ec2f71": "hold" },
+  weather: { c8b5f452: "hold", "18f55c99": "hold", "2ee5e0db": "warn", b686b0a4: "warn", "24b8ba6f": "warn", b6752647: "warn" },
+  projections: { f3296287: "hold", "86ec2f71": "warn" },
   temps: Object.fromEntries(TEMPS_PARTIAL.map((s) => [s, "warn"])),
   "blend-forecast": {
-    "08ecdb8e": "warn", fa987485: "hold", e02a79d7: "warn", ae0319ac: "hold", "9d8f7a5b": "warn", dc83a591: "warn", bedcf962: "hold", a0cb7e00: "hold", "51d4a162": "warn",
+    "08ecdb8e": "warn", fa987485: "hold", e02a79d7: "warn", ae0319ac: "hold", "9d8f7a5b": "warn", dc83a591: "warn", bedcf962: "hold", a0cb7e00: "hold", "51d4a162": "warn", "835689b9": "warn",
     "1fe1ad6b": "warn", f62c6f3b: "warn", "941845aa": "warn", a3b7d0ec: "warn", "7e0b940c": "warn", "8d710e37": "warn", f0b5c13e: "warn", f6c3aeac: "warn", "6e389907": "warn",
   },
 };
@@ -85,10 +90,46 @@ test("temps: exactly the 15 partial files, all missing California-cluster resort
   assert.match(t.find((x) => x.at.startsWith("2026-12-03T05:11")).reasons[0].detail, /54 of 57/);
 });
 
-test("MEDIUM5 on real data: 4 partial temps files that followed another partial file were invisible to a live-file baseline", () => {
-  const liveOnly = replay(artifactConfig(ALL, "temps"), lines("temps")).filter((x) => x.decision !== "publish").map((x) => x.sha.slice(0, 8));
-  const hidden = TEMPS_PARTIAL.filter((s) => !liveOnly.includes(s));
-  assert.deepEqual(hidden, ["8c432063", "77f59cbe", "1df6034b", "b6c5c313"]);
+test("MEDIUM5/D1 on real data: 4 partial temps files that followed another partial file were invisible to a live-file baseline; the recent-history baseline catches all 15 WITHOUT the app's list", () => {
+  const cfg = artifactConfig(ALL, "temps");
+  const flagged = (o) => replay(cfg, lines("temps"), o).filter((x) => x.decision !== "publish").map((x) => x.sha.slice(0, 8));
+  const liveOnly = flagged({ history: { windowH: 0, versions: 0 } });
+  assert.deepEqual(TEMPS_PARTIAL.filter((s) => !liveOnly.includes(s)), ["8c432063", "77f59cbe", "1df6034b", "b6c5c313"]);
+  assert.deepEqual(flagged({}), TEMPS_PARTIAL, "no expected list: the 48 h history alone");
+});
+
+/* ---------------------------------------------------------------- chained replay (what ENFORCE would have done) */
+const CHAINED = { // held / stale-lifted per artifact. gate-2 (verifier's sim): weather 9 held; the rest as here.
+  forecast: [0, 0], weather: [6, 0], reports: [0, 0], temps: [0, 0], "blend-forecast": [4, 5], projections: [2, 0],
+  "projections-dyn": [0, 0], longrange: [0, 0], calibration: [0, 0], editorial: [0, 0], "editorial-ours": [0, 0],
+};
+for (const a of ARTIFACTS) {
+  test(`chained replay ${a}: held ${CHAINED[a][0]}, stale-lifted ${CHAINED[a][1]}, nothing held at the end of the history`, () => {
+    const c = replayChained(artifactConfig(ALL, a), lines(a), { expectedFor: EXPECTED });
+    assert.deepEqual([c.held, c.lifted], CHAINED[a]);
+    assert.equal(c.heldAtEnd, false);
+  });
+}
+
+test("D1 chained: no candidate with at least as many resorts as the live file is ever held for coverage, on any artifact", () => {
+  let seen = 0;
+  for (const a of ARTIFACTS) {
+    const c = replayChained(artifactConfig(ALL, a), lines(a), { expectedFor: EXPECTED });
+    for (const r of c.rows) for (const x of r.reasons.filter((y) => y.check === "resort coverage")) {
+      seen++;
+      assert.ok(x.candidate < x.live, `${a} ${r.at}: ${x.detail}`);
+    }
+  }
+  assert.ok(seen >= 3, `${seen} coverage holds checked`);
+});
+
+test("D1 chained weather: the 2026-10-29 US-only files (19 and 23 resorts while live had 19) publish; gate-2 held them 12 h", () => {
+  const c = replayChained(artifactConfig(ALL, "weather"), lines("weather"), { expectedFor: EXPECTED });
+  const day = c.rows.filter((r) => r.at.startsWith("2026-10-29") && r.at > "2026-10-29T03");
+  assert.ok(day.length >= 4);
+  for (const r of day) assert.notEqual(r.decision, "hold", r.at);
+  const holds = c.rows.filter((r) => r.decision === "hold").map((r) => r.reasons.map((x) => x.class).join("/"));
+  assert.deepEqual(holds, ["order", "order", "order", "order", "order", "schema/schema/fatal"], "the 5 dev-era demo files older than live, and the empty file");
 });
 
 test("resort additions publish (forecast 23->27->40->56->57->65, temps 57->65, projections-dyn 56->57->65, ...): never flagged as a coverage problem once they reach the app's list", () => {

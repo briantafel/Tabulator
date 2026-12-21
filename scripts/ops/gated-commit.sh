@@ -20,6 +20,10 @@
 #     blend was dropped is dropped with it. These push-time events are written into the reports.
 #  5. move this checkout to the pushed commit (git reset --keep), so later steps of the job see what is live.
 #
+#  Keep-newer (step 4) runs for EVERY named file in EVERY mode, switch off included (gate-3, verifier D6): two producers write
+#  projections.json and calibration.json, and last-writer-wins on whole files let an older build replace a newer one. Any file
+#  this run replaces on origin that changed there since this run's checkout gets a loud ::warning (and the `overwrote` output).
+#
 # Failures are loud, and a failed step never falls through to a publish (no `set -e`: every step that matters is checked).
 #  - The gate breaking (crash, timeout 100 s, no report) for a fail-open artifact: published, ::error, run RED (exit 2).
 #    For a fail-closed artifact (model parameters, verify): held, ::error, run RED.
@@ -27,12 +31,37 @@
 #    with the switch "on" the safest default is used: the model-parameter and verify files (FALLBACK_CLOSED below, kept equal
 #    to the fail-closed entries of publish-gate.json by a test) are HELD and every other file is published without a gate;
 #    the run is RED. With "preview" nothing is held (a dry run never holds) but the run is still RED. With "off": as before.
-# Exit: 0 done (published, or nothing to publish; holds are ::error lines and issues, not a red run) | 1 nothing was published
-# (fetch/push failed, usage) | 2 what was safe was published, but the gate could not do its job for at least one file.
+#  - A checkout with local commits that are not on origin (the workflow ran `git commit` before calling this): ERROR, exit 1,
+#    nothing published. This script publishes working-tree files; it never pushes commits made before it.
+#
+# CONTRACT (gate-3, verifier D2). Exit codes:
+#   0 pushed          at least one file was published (some may still have been held: see `held`)
+#   3 nothing         nothing to publish: no file changed, or origin already had the same or a newer copy (`kept_newer`)
+#   4 held            nothing was published because at least one changed file was HELD (`held`)
+#   2 gate-error      the gate could not do its job for at least one file; what was safe was handled (see `pushed`)
+#   1 failed          nothing was published: usage, fetch, commit-building or push failure, or a mis-wired checkout
+#   With --defer-exit (what a workflow step uses): 0, 2, 3 and 4 all exit 0 and the verdict is left in the outputs, so a hold or
+#   a gate error can never skip the steps after this one (GitHub skips every later step without a status function in its `if:`
+#   when a step fails). Only 1 still fails the step, exactly like today's commit loops when a push fails 3 times.
+# Outputs (appended to $GITHUB_OUTPUT when it is set, on every exit path):
+#   status=pushed|nothing|held|gate-error|failed|gate-only   exit_code=<the code above, before --defer-exit>
+#   pushed=true|false   commit=<sha or empty>   red=true|false (the gate could not do its job: the RUN must end red)
+#   held=<artifact,...> (held: the live file stays)   would_hold=<artifact,...> (dry run: would have held)
+#   kept_newer=<artifact,...> (origin had a newer copy, ours was dropped)   overwrote=<path,...> (replaced an origin copy that
+#   changed since this run's checkout)
+# How a workflow consumes them (see claude/plan-gate-rollout-2026-12-21.md; proven by test/ops/workflow-steps.test.js):
+#   - id: commit
+#     run: |                                           # a block: a message with ": " breaks a plain YAML scalar
+#       bash scripts/ops/gated-commit.sh --defer-exit -m "..." forecast=public/forecast.json ...
+#   - if: steps.commit.outputs.pushed == 'true'          # later steps keep their `if:` exactly as today
+#   - name: Publish gate verdict                         # LAST step of the job: the run goes red, after everything else ran
+#     if: ${{ !cancelled() && steps.commit.outputs.red == 'true' }}
+#     run: exit 1
 #
 # Environment (all optional): GATE_REMOTE (origin) GATE_BRANCH (main) GATE_REPORT_DIR GATE_CONFIG GATE_ALLOW GATE_RESORTS
 #   GATE_NODE (node) GATE_PUSH_SLEEP (seconds per try, default 3; tests use 0).
-# --gate-only: run the gate and write reports, change nothing (a dry_run dispatch).
+# --gate-only: run the gate and write reports, change nothing (a dry_run dispatch, or the shadow step of the rollout).
+# --defer-exit: see CONTRACT above.
 # --provenance <file>: {event, conclusion} of the run that produced model parameters (requireProvenance artifacts need it).
 set -uo pipefail
 
@@ -42,19 +71,18 @@ GATE_JS="$HERE/publish-gate.mjs"
 REMOTE="${GATE_REMOTE:-origin}"; BRANCH="${GATE_BRANCH:-main}"; REF="$REMOTE/$BRANCH"
 REPORTS="${GATE_REPORT_DIR:-${RUNNER_TEMP:-/tmp}/gate-reports}"
 FALLBACK_CLOSED=("public/temp-model.json" "public/blend-refit.json" "public/longrange-calib.json")  # plus anything under verify/
-MSG=""; GATE_ONLY=0; PROVENANCE=""
+MSG=""; GATE_ONLY=0; PROVENANCE=""; DEFER=0; BADOPT=""
 ITEMS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     -m) MSG="${2:-}"; shift 2 ;;
     --gate-only) GATE_ONLY=1; shift ;;
+    --defer-exit) DEFER=1; shift ;;
     --provenance) PROVENANCE="${2:-}"; shift 2 ;;
-    -*) echo "::error::gated-commit.sh: unknown option $1"; exit 1 ;;
+    -*) BADOPT="$1"; shift ;;
     *) ITEMS+=("$1"); shift ;;
   esac
 done
-if [ -z "$MSG" ] && [ "$GATE_ONLY" = 0 ]; then echo "::error::gated-commit.sh needs -m <message>"; exit 1; fi
-if [ "${#ITEMS[@]}" = 0 ]; then echo "::error::gated-commit.sh needs at least one file"; exit 1; fi
 
 CFG=(); [ -n "${GATE_CONFIG:-}" ] && CFG=(--config "$GATE_CONFIG")
 CMP=(); [ -n "${GATE_ALLOW:-}" ] && CMP+=(--allow "$GATE_ALLOW"); [ -n "${GATE_RESORTS:-}" ] && CMP+=(--resorts "$GATE_RESORTS")
@@ -62,56 +90,82 @@ mkdir -p "$REPORTS" || { echo "::error::cannot create $REPORTS"; exit 1; }
 TMPD="$(mktemp -d)" || { echo "::error::mktemp failed"; exit 1; }
 ERR="$TMPD/err"; : > "$ERR"
 trap 'rm -rf "$TMPD"' EXIT
-RED=0
+RED=0; PUSHED=false; COMMIT=""
+HELD_L=(); WOULD_L=(); KEPT_L=(); OVER_L=()
 CALL_REPORTS=()   # this call's reports only, so two calls in one job do not repeat each other's rows in the summary
 NODE_OK=1; command -v "$NODE" >/dev/null 2>&1 || NODE_OK=0
 errtail() { tr '\n' ' ' < "$ERR" | tail -c 400; }
 
-finish() {  # the step summary table, then exit with $1 (0 becomes 2 when the gate failed for something)
-  local code="$1"
+uniq_csv() { local -A seen=(); local out=() x; for x in "$@"; do [ -n "$x" ] && [ -z "${seen[$x]:-}" ] && { seen[$x]=1; out+=("$x"); }; done; (IFS=,; echo "${out[*]}"); }
+finish() {  # $1: failed | done. Works out the status and exit code (CONTRACT above), writes the outputs and the summary, exits.
+  local how="$1" status code
+  if [ "$how" = failed ]; then status=failed; code=1
+  elif [ "$GATE_ONLY" = 1 ]; then status=gate-only; code=0
+  elif [ "$PUSHED" = true ]; then status=pushed; code=0
+  elif [ "${#HELD_L[@]}" -gt 0 ]; then status=held; code=4
+  else status=nothing; code=3; fi
+  if [ "$how" != failed ] && [ "$RED" = 1 ]; then
+    echo "::error::the publish gate could not do its job for at least one file (see the ::error lines above). What was safe to publish was $([ "$PUSHED" = true ] && echo published || echo handled); this run must end red."
+    status=gate-error; code=2
+  fi
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ "${#CALL_REPORTS[@]}" -gt 0 ] && [ "$NODE_OK" = 1 ]; then
     local files; files="$(IFS=,; echo "${CALL_REPORTS[*]}")"
     { echo "### Publish gate"; "$NODE" "$GATE_JS" summary --files "$files" 2>/dev/null || echo "(summary failed)"; echo; } >> "$GITHUB_STEP_SUMMARY"
   fi
-  if [ "$code" = 0 ] && [ "$RED" = 1 ]; then
-    echo "::error::the publish gate could not do its job for at least one file (see the ::error lines above). What was safe to publish was published; this run is red."
-    code=2
+  if [ "${#OVER_L[@]}" -gt 0 ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    echo "**Replaced on origin although they changed there since this run's checkout:** $(uniq_csv "${OVER_L[@]}")" >> "$GITHUB_STEP_SUMMARY"
   fi
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    { echo "status=$status"; echo "exit_code=$code"; echo "pushed=$PUSHED"; echo "commit=$COMMIT"
+      echo "red=$([ "$RED" = 1 ] && [ "$how" != failed ] && echo true || echo false)"
+      echo "held=$(uniq_csv ${HELD_L[@]+"${HELD_L[@]}"})"; echo "would_hold=$(uniq_csv ${WOULD_L[@]+"${WOULD_L[@]}"})"
+      echo "kept_newer=$(uniq_csv ${KEPT_L[@]+"${KEPT_L[@]}"})"; echo "overwrote=$(uniq_csv ${OVER_L[@]+"${OVER_L[@]}"})"
+    } >> "$GITHUB_OUTPUT" || echo "::error::could not write the step outputs to \$GITHUB_OUTPUT"
+  fi
+  echo "publish gate: status=$status exit=$code pushed=$PUSHED red=$([ "$RED" = 1 ] && echo true || echo false)"
+  [ "$DEFER" = 1 ] && [ "$code" != 1 ] && code=0
   exit "$code"
 }
-die() { echo "::error::$*"; finish 1; }
+die() { echo "::error::$*"; finish failed; }
 red() { RED=1; echo "::error::$*"; }
+[ -n "$BADOPT" ] && die "gated-commit.sh: unknown option $BADOPT"
+[ -z "$MSG" ] && [ "$GATE_ONLY" = 0 ] && die "gated-commit.sh needs -m <message>"
+[ "${#ITEMS[@]}" = 0 ] && die "gated-commit.sh needs at least one file"
 is_fallback_closed() { local p; case "$1" in verify/*) return 0 ;; esac; for p in "${FALLBACK_CLOSED[@]}"; do [ "$1" = "$p" ] && return 0; done; return 1; }
 blob_at() { git rev-parse --verify --quiet "$1:$2" 2>/dev/null || echo none; }
 
 git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR" || die "could not fetch $REF ($(errtail)); nothing was committed"
 BASE="$(git rev-parse --verify --quiet "$REF^{commit}")" || die "$REF is not a commit after fetch; nothing was committed"
 HEAD0="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || HEAD0=""   # the checkout this run built from
+if [ -n "$HEAD0" ] && ! git merge-base --is-ancestor "$HEAD0" "$BASE" 2>/dev/null; then
+  die "MIS-WIRED: this checkout (${HEAD0:0:8}) has commits that are not on $REF. gated-commit.sh publishes the working-tree files it is given and never pushes commits made before it, so NOTHING would be published. Remove the workflow's own git commit before this step."
+fi
 FLAGS_FILE="$TMPD/flags.json"
 git show "$BASE:public/flags.json" > "$FLAGS_FILE" 2>/dev/null || echo '{}' > "$FLAGS_FILE"
 
 # ---------------------------------------------------------------- plan
 PATHS=(); NAMED=()
-declare -A MODE=() FAILM=() DEPS=() STATE=() PATH_OF=()
+declare -A MODE=() FAILM=() DEPS=() STATE=() PATH_OF=() BES=() NAME_OF=()
 for item in "${ITEMS[@]}"; do
   case "$item" in
     *=*) name="${item%%=*}"; path="${item#*=}"
          [ -n "$name" ] && [ -n "$path" ] || die "bad item '$item' (want <artifact>=<path>)"
          [ -z "${PATH_OF[$name]:-}" ] || die "artifact '$name' is named twice"
-         NAMED+=("$item"); PATH_OF["$name"]="$path" ;;
+         NAMED+=("$item"); PATH_OF["$name"]="$path"; NAME_OF["$path"]="$name" ;;
     *) path="$item" ;;
   esac
   PATHS+=("$path")
 done
 
 ORDER=()          # gated artifacts (mode dry|enforce, settings ok), in gate order
+KEEP=()           # EVERY named artifact, in gate order: keep-newer runs for all of them in every mode (D6)
 fallback() {      # $1 name, $2 mode the switch implies, $3 failMode if known ("?" if not); the safest default for a file the gate cannot judge
   local n="$1" m="$2" f="$3" p="${PATH_OF[$1]}"
   [ "$m" = off ] && return 0
   if [ "$f" = "?" ]; then if is_fallback_closed "$p"; then f=closed; else f=open; fi; fi
   if [ "$f" = closed ] && [ "$m" = enforce ]; then
     red "publish gate cannot judge '$n' ($p) and it fails closed: HELD, the live file stays"
-    STATE["$p"]=hold
+    STATE["$p"]=hold; HELD_L+=("$n")
   else
     red "publish gate cannot judge '$n' ($p): published WITHOUT a gate ($([ "$m" = dry ] && echo "the switch is preview, which never holds" || echo "it fails open"))"
   fi
@@ -130,11 +184,13 @@ if [ "${#NAMED[@]}" -gt 0 ]; then
       m=enforce; [ "$sw" = preview ] && m=dry
       for item in "${NAMED[@]}"; do fallback "${item%%=*}" "$m" "?"; done
     fi
+    for item in "${NAMED[@]}"; do KEEP+=("${item%%=*}"); done
   else
-    while IFS=$'\t' read -r n p m f s d; do
+    while IFS=$'\t' read -r n p m f s d b; do
       [ -n "$n" ] || continue
+      KEEP+=("$n")
       case "$s" in
-        ok) MODE["$n"]="$m"; FAILM["$n"]="$f"; DEPS["$n"]="$d"; [ "$m" != off ] && ORDER+=("$n") ;;
+        ok) MODE["$n"]="$m"; FAILM["$n"]="$f"; DEPS["$n"]="$d"; BES["$n"]="${b:--}"; [ "$m" != off ] && ORDER+=("$n") ;;
         disabled) fallback "$n" "$m" "$f" ;;
         *) fallback "$n" "$m" "$f" ;;
       esac
@@ -159,14 +215,18 @@ ours_items() {  # name=path of the gated artifacts whose working file is what wi
   (IFS=,; echo "${out[*]}")
 }
 gate_one() {  # $1 name, $2 candidate file, $3 ref to compare with, $4 report file -> sets ACTION (publish|hold); RED on gate failure
-  local n="$1" cand="$2" ref="$3" rep="$4" path="${PATH_OF[$1]}" bes="" live_at code v
-  if [ -n "${DEPS[$n]:-}" ] && [ "${DEPS[$n]}" != "-" ]; then
-    bes="$(timeout 30 "$NODE" "$GATE_JS" beside --ref "$ref" --items "$(ours_items)" ${CFG[@]+"${CFG[@]}"} 2>"$ERR")" || { bes=""; red "could not work out which forecast/blend '$n' must describe ($(errtail))"; }
+  local n="$1" cand="$2" ref="$3" rep="$4" path="${PATH_OF[$1]}" bes="" code v
+  # D4: an artifact that describes another file (editorial) is ALWAYS checked against the copy that will be live: this run's
+  # when it is in this call, otherwise origin's at $ref. Never skipped because the forecast was not named here.
+  if [ "${BES[$n]:-"-"}" != "-" ]; then
+    bes="$(timeout 30 "$NODE" "$GATE_JS" beside --artifact "$n" --ref "$ref" --items "$(ours_items)" ${CFG[@]+"${CFG[@]}"} 2>"$ERR")" || { bes=""; red "could not work out which forecast/blend '$n' must describe ($(errtail))"; }
   fi
-  live_at="$(git log -1 --format=%cI "$ref" -- "$path" 2>/dev/null)" || live_at=""
   rm -f "$rep"
+  # D3: the live file's commit time and recent versions come from git history on $ref, which the gate deepens itself in a
+  # shallow checkout (actions/checkout depth 1), for the history window only.
   timeout 100 "$NODE" "$GATE_JS" compare --artifact "$n" --candidate "$cand" --live "git:$ref:$path" --mode "${MODE[$n]}" --report "$rep" \
-    ${live_at:+--live-committed-at "$live_at"} ${bes:+--beside "$bes"} ${PROVENANCE:+--provenance "$PROVENANCE"} ${CFG[@]+"${CFG[@]}"} ${CMP[@]+"${CMP[@]}"}
+    --history-ref "$ref" --history-path "$path" --fetch-remote "$REMOTE" --fetch-branch "$BRANCH" \
+    ${bes:+--beside "$bes"} ${PROVENANCE:+--provenance "$PROVENANCE"} ${CFG[@]+"${CFG[@]}"} ${CMP[@]+"${CMP[@]}"}
   code=$?
   v="$(timeout 20 "$NODE" "$GATE_JS" verdict --artifact "$n" --report "$rep" --exit "$code" --fail-mode "${FAILM[$n]}" --mode "${MODE[$n]}")" || v=""
   if [ -z "$v" ]; then
@@ -174,7 +234,9 @@ gate_one() {  # $1 name, $2 candidate file, $3 ref to compare with, $4 report fi
     if [ "${FAILM[$n]}" = closed ] && [ "${MODE[$n]}" = enforce ]; then ACTION=hold; else ACTION=publish; fi
     return 0
   fi
-  ACTION="${v%% *}"; [ "${v#* }" = red ] && RED=1
+  ACTION="${v%% *}"
+  case " $v " in *" red "*) RED=1 ;; esac
+  case " $v " in *" would-hold "*) WOULD_L+=("$n") ;; esac
   return 0
 }
 
@@ -188,7 +250,7 @@ for n in ${ORDER[@]+"${ORDER[@]}"}; do
     ACTION=hold; echo "::error::publish gate HELD $n: $path is missing or unreadable; the live file stays (a deletion is never published)"
   fi
   if [ "$ACTION" = hold ]; then
-    STATE["$path"]=hold
+    STATE["$path"]=hold; HELD_L+=("$n")
     if [ "$GATE_ONLY" = 0 ]; then
       echo "::error::publish gate HELD $n: the live $path stays as it is"
       hold_file "$path" || die "could not put the live $path back in the working tree; NOTHING was committed (the held file must not publish)"
@@ -199,10 +261,10 @@ for n in ${ORDER[@]+"${ORDER[@]}"}; do
 done
 for item in ${NAMED[@]+"${NAMED[@]}"}; do  # every named file, gated or not (switch off, fallback): a deletion never publishes
   p="${item#*=}"
-  if [ ! -e "$p" ] && [ "${STATE[$p]:-}" != hold ]; then echo "::error::$p (${item%%=*}) is missing; it is NOT deleted on $BRANCH (the live file stays)"; STATE["$p"]=hold; fi
+  if [ ! -e "$p" ] && [ "${STATE[$p]:-}" != hold ]; then echo "::error::$p (${item%%=*}) is missing; it is NOT deleted on $BRANCH (the live file stays)"; STATE["$p"]=hold; HELD_L+=("${item%%=*}"); fi
 done
 
-[ "$GATE_ONLY" = 1 ] && finish 0
+[ "$GATE_ONLY" = 1 ] && finish done
 
 # ---------------------------------------------------------------- what this run publishes: one whole file per changed path
 declare -A OURS=()
@@ -221,47 +283,66 @@ for p in "${PATHS[@]}"; do
     echo "::warning::$p does not exist and is not tracked; skipped"
   fi
 done
-if [ "${#OURS[@]}" = 0 ]; then echo "::notice::nothing to commit (every file is as live, unchanged, or was held)"; finish 0; fi
+if [ "${#OURS[@]}" = 0 ]; then echo "::notice::nothing to commit (every file is as live, unchanged, or was held)"; finish done; fi
 git config user.name >/dev/null 2>&1 || git config user.name "github-actions[bot]"
 git config user.email >/dev/null 2>&1 || git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-declare -A AGAINST=() AGAINST_REF=() FRESHED=()   # the origin blob / commit each gated file was last judged against; blob last freshness-checked
-for n in ${ORDER[@]+"${ORDER[@]}"}; do AGAINST["${PATH_OF[$n]}"]="$(blob_at "$BASE" "${PATH_OF[$n]}")"; AGAINST_REF["$n"]="$BASE"; done
+declare -A AGAINST=() AGAINST_REF=() FRESHED=() FRESH_OF=()   # the origin blob / commit each gated file was last judged against; blob last freshness-checked
+for n in ${ORDER[@]+"${ORDER[@]}"}; do [ "${STATE[${PATH_OF[$n]}]:-}" = ours ] || continue; AGAINST["${PATH_OF[$n]}"]="$(blob_at "$BASE" "${PATH_OF[$n]}")"; AGAINST_REF["$n"]="$BASE"; done
 
 note() {  # $1 name, $2 kind, $3 detail [, $4 re-gate report]: a push-time event in the artifact's report
   "$NODE" "$GATE_JS" annotate --report "$REPORTS/$1.json" --artifact "$1" --kind "$2" --detail "$3" ${4:+--replace-with "$4"} 2>/dev/null || echo "::warning::could not record '$2' in the $1 report"
 }
-recheck() {  # before every push, origin at $1: judge each gated file again, dependencies first. Runs in every gated mode
+recheck() {  # before every push, origin at $1: judge each named file again, dependencies first
   local r="$1" n p rb d fr dep_gone ours_f
-  for n in ${ORDER[@]+"${ORDER[@]}"}; do
-    p="${PATH_OF[$n]}"; [ "${STATE[$p]:-}" = ours ] && [ -n "${OURS[$p]:-}" ] || continue
+  for n in ${KEEP[@]+"${KEEP[@]}"}; do
+    p="${PATH_OF[$n]}"
+    [ -n "${OURS[$p]:-}" ] && [ "${OURS[$p]}" != DELETE ] || continue
+    case "${STATE[$p]:-}" in hold|skip|theirs) continue ;; esac
     rb="$(blob_at "$r" "$p")"
     dep_gone=""
-    for d in ${DEPS[$n]//,/ }; do [ "$d" = "-" ] || [ -z "${PATH_OF[$d]:-}" ] && continue; [ "${STATE[${PATH_OF[$d]}]:-}" = theirs ] && dep_gone="$d"; done
+    for d in ${DEPS[$n]:+${DEPS[$n]//,/ }}; do [ "$d" = "-" ] || [ -z "${PATH_OF[$d]:-}" ] && continue; [ "${STATE[${PATH_OF[$d]}]:-}" = theirs ] && dep_gone="$d"; done
     if [ -n "$dep_gone" ]; then
-      STATE["$p"]=theirs
+      STATE["$p"]=theirs; KEPT_L+=("$n")
       echo "::warning::$p describes this run's $dep_gone, which was dropped for origin's newer copy; keeping origin's $p too"
       note "$n" dependency-kept-newer "$dep_gone on origin is newer than this run's, so origin's $p stays"; continue
     fi
     ours_f="$TMPD/$n.ours"
     git cat-file blob "${OURS[$p]}" > "$ours_f" || die "could not read back this run's $p from git; nothing was published"
-    # Keep-newer: never put an older file over a newer one. Every gated mode (dry too): it cannot hold fresh data.
+    # Keep-newer: never put an older file over a newer one. EVERY mode, switch off included (D6): it cannot hold fresh data.
     if [ "$rb" != none ] && [ "$rb" != "${FRESHED[$p]:-}" ]; then
-      fr="$(timeout 30 "$NODE" "$GATE_JS" fresh --artifact "$n" --ours "$ours_f" --theirs "git:$r:$p" ${CFG[@]+"${CFG[@]}"} 2>/dev/null)" || fr=unknown
-      FRESHED["$p"]="$rb"
+      fr=unknown; [ "$NODE_OK" = 1 ] && { fr="$(timeout 30 "$NODE" "$GATE_JS" fresh --artifact "$n" --path "$p" --ours "$ours_f" --theirs "git:$r:$p" ${CFG[@]+"${CFG[@]}"} 2>/dev/null)" || fr=unknown; }
+      FRESHED["$p"]="$rb"; FRESH_OF["$p"]="$fr"
       if [ "$fr" = theirs-newer ]; then
-        STATE["$p"]=theirs
+        STATE["$p"]=theirs; KEPT_L+=("$n")
         echo "::warning::$p on $REF (${r:0:8}) is newer than the build in this run; keeping the newer file and dropping ours"
-        note "$n" keep-newer "origin at ${r:0:8} has a newer $p; this run's copy was dropped"; continue
+        [ -n "${MODE[$n]:-}" ] && [ "${MODE[$n]}" != off ] && note "$n" keep-newer "origin at ${r:0:8} has a newer $p; this run's copy was dropped"
+        continue
       fi
     fi
-    # Re-gate when origin's copy changed since we judged it, or (editorials) when origin moved at all.
-    if [ "$rb" != "${AGAINST[$p]}" ] || { [ "${DEPS[$n]:-"-"}" != "-" ] && [ "$r" != "${AGAINST_REF[$n]}" ]; }; then
+    # Re-gate (gated artifacts only) when origin's copy changed since we judged it, or, for a file that describes another
+    # (editorial), when origin moved at all: the forecast it must match may have changed.
+    [ -n "${MODE[$n]:-}" ] && [ "${MODE[$n]}" != off ] && [ -n "${AGAINST[$p]:-}" ] || continue
+    if [ "$rb" != "${AGAINST[$p]}" ] || { [ "${BES[$n]:-"-"}" != "-" ] && [ "$r" != "${AGAINST_REF[$n]}" ]; }; then
       gate_one "$n" "$ours_f" "$r" "$TMPD/$n.regate.json"
       note "$n" regate "origin moved to ${r:0:8}; re-gated against its copy: $ACTION" "$TMPD/$n.regate.json"
       AGAINST["$p"]="$rb"; AGAINST_REF["$n"]="$r"
-      if [ "$ACTION" = hold ]; then STATE["$p"]=theirs; echo "::error::publish gate HELD $n on re-check against ${r:0:8}: origin's $p stays"; fi
+      if [ "$ACTION" = hold ]; then STATE["$p"]=theirs; HELD_L+=("$n"); echo "::error::publish gate HELD $n on re-check against ${r:0:8}: origin's $p stays"; fi
     fi
+  done
+}
+overwrite_check() {  # $1 origin commit we are about to replace files on: warn loudly for each file that changed there since our checkout
+  local r="$1" p rb was
+  OVER_NOW=()
+  for p in "${!OURS[@]}"; do
+    [ "${STATE[$p]:-}" = theirs ] && continue
+    rb="$(blob_at "$r" "$p")"; was="$(blob_at "${HEAD0:-$BASE}" "$p")"
+    [ "$rb" = "$was" ] && continue
+    [ "${OURS[$p]}" = "$rb" ] && continue
+    local why="not a named artifact: the gate cannot tell which copy is newer"
+    [ -n "${NAME_OF[$p]:-}" ] && why="ours is ${FRESH_OF[$p]:-unknown} by its own stamp (${NAME_OF[$p]})"
+    OVER_NOW+=("$p")
+    echo "::warning::OVERWRITING $p on $BRANCH: it changed there since this run's checkout (${was:0:8} -> ${rb:0:8}, someone else wrote it) and this run replaces it with its own whole file; $why"
   done
 }
 sync_local() {  # move this checkout to $1 so later steps see what is live; never fatal (the push is done)
@@ -283,6 +364,7 @@ for try in 1 2 3; do
   if ! git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then last_err="fetch: $(errtail)"; echo "::warning::fetch failed (try $try of 3): $last_err"; sleep $((try * SLEEP)); continue; fi
   R="$(git rev-parse --verify --quiet "$REF^{commit}")" || { last_err="no $REF"; sleep $((try * SLEEP)); continue; }
   recheck "$R"
+  overwrite_check "$R"
   IDX="$TMPD/index"; rm -f "$IDX"
   if ! GIT_INDEX_FILE="$IDX" git read-tree "$R" 2>"$ERR"; then last_err="read-tree: $(errtail)"; echo "::warning::$last_err (try $try of 3)"; continue; fi
   ok=1
@@ -298,12 +380,13 @@ for try in 1 2 3; do
   [ -n "$tree" ] || die "could not build the commit ($(errtail)); nothing was published"
   if [ "$tree" = "$(git rev-parse "$R^{tree}")" ]; then
     echo "::notice::origin already has everything this run built, or something newer; nothing to push"
-    sync_local "$R"; finish 0
+    sync_local "$R"; finish done
   fi
   commit="$(git commit-tree "$tree" -p "$R" -m "$MSG" 2>"$ERR")" || die "git commit-tree failed ($(errtail)); nothing was published"
   if git push --quiet "$REMOTE" "$commit:refs/heads/$BRANCH" 2>"$ERR"; then
     echo "::notice::pushed (try $try) ${commit:0:8}"
-    sync_local "$commit"; finish 0
+    PUSHED=true; COMMIT="$commit"; OVER_L+=(${OVER_NOW[@]+"${OVER_NOW[@]}"})
+    sync_local "$commit"; finish done
   fi
   last_err="$(errtail)"
   echo "::warning::push rejected or failed (try $try of 3): $last_err"; sleep $((try * SLEEP))

@@ -111,13 +111,13 @@ test("HIGH1 (control): a NEWER build lands on origin during our push; origin kee
   const theirs = fcText(T2, { set: { r3: 777 } });
   w.raceOther({ "public/forecast.json": theirs });
   const r = w.run(["-m", "ours", "forecast=public/forecast.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 3, r.log); // gate-3 contract: nothing pushed (origin had newer)
   assert.equal(w.file("public/forecast.json"), theirs);
 });
 
 test("HIGH1: the script never rebases or line-merges (no `-X theirs`, no `git rebase`, no `git merge`)", () => {
   const code = readFileSync(SCRIPT, "utf8").split("\n").filter((l) => !l.trim().startsWith("#")).join("\n");
-  assert.doesNotMatch(code, /-X theirs|git rebase|git merge|git pull/);
+  assert.doesNotMatch(code, /-X theirs|git rebase|git merge(?!-base)|git pull/); // merge-base only reads (the mis-wiring check)
 });
 
 test("HIGH1: origin moved during our push with an older but much bigger file: ours is re-gated against it (size) and HELD", () => {
@@ -126,7 +126,7 @@ test("HIGH1: origin moved during our push with an older but much bigger file: ou
   const big = fcText(T1, { n: 10 }).replace(/"d": (\d)/g, (m, d) => `"d": ${d}, "pad": "${"x".repeat(400)}"`);
   w.raceOther({ "public/forecast.json": big });
   const r = w.run(["-m", "ours", "forecast=public/forecast.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 4, r.log); // gate-3 contract: held, nothing pushed
   assert.equal(w.file("public/forecast.json"), big, "origin's copy stays");
   assert.match(r.log, /HELD forecast on re-check/);
   const rep = report(w, "forecast");
@@ -260,11 +260,12 @@ test("HIGH4c (control): model parameters and unusable files are never lifted, ho
 
 /* ================================================================ MEDIUM5: the coverage baseline cannot ratchet down */
 
-test("MEDIUM5: a run of slightly smaller forecasts 65 -> 59 -> 54 -> 49 cannot publish: the baseline is max(live, the app's list)", () => {
+test("MEDIUM5 (gate-3: D1): a run of slightly smaller forecasts 65 -> 59 -> 54 -> 49 cannot publish: the baseline is max(live, the most published recently)", () => {
   const seq = [65, 59, 54, 49].map((n, i) => fcDoc({ n, gen: at(30 - i * 9) }));
+  const cfg = cfgOf("forecast");
   const out = [];
-  for (let i = 1; i < seq.length; i++) out.push(cmp("forecast", seq[i - 1], seq[i], { now: Date.parse(seq[i].generatedAt) }).decision);
-  assert.deepEqual(out, ["publish", "hold", "hold"]);
+  for (let i = 1; i < seq.length; i++) out.push(cmp("forecast", seq[i - 1], seq[i], { now: Date.parse(seq[i].generatedAt), recent: seq.slice(0, i).map((d) => X(cfg, d)) }).decision);
+  assert.deepEqual(out, ["publish", "hold", "hold"], "59 of 65 is within 0.9 of live and publishes; then the recent 65 stops the ratchet");
 });
 
 test("MEDIUM5 (control): without an expected list the baseline is the live file, as before", () => {
@@ -279,7 +280,7 @@ test("MEDIUM6 / verifier S2: editorial named FIRST, its forecast is partial and 
   const w = world({ seed: { "public/forecast.json": fcText(T0), "public/editorial.json": ED(T0, T0) } });
   w.write({ "public/forecast.json": fcText(T1, { n: 5 }), "public/editorial.json": ED(T1, T1) });
   const r = w.run(["-m", "ours", "editorial=public/editorial.json", "forecast=public/forecast.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 4, r.log); // gate-3 contract: held
   assert.equal(w.file("public/forecast.json"), fcText(T0));
   assert.equal(w.file("public/editorial.json"), ED(T0, T0), "gate-1 published an editorial describing the held forecast");
 });
@@ -289,7 +290,7 @@ test("MEDIUM6: at push time origin has a newer forecast: our forecast AND the ed
   w.write({ "public/forecast.json": fcText(T1), "public/editorial.json": ED(T1, T1) });
   w.raceOther({ "public/forecast.json": fcText(T2) });
   const r = w.run(["-m", "ours", "forecast=public/forecast.json", "editorial=public/editorial.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 3, r.log); // gate-3 contract: nothing pushed (both kept origin's)
   assert.equal(w.file("public/forecast.json"), fcText(T2));
   assert.equal(w.file("public/editorial.json"), ED(T0, T0), "our editorial describes a forecast that is not live");
 });
@@ -321,7 +322,7 @@ for (const [label, flags, mode] of [["dry artifact under on", { "ops.publishGate
     w.pushOther({ "public/forecast.json": fcText(T2) }, "newer");
     w.write({ "public/forecast.json": fcText(T1) });
     const r = w.run(["-m", "ours older", "forecast=public/forecast.json"]);
-    assert.equal(r.status, 0, r.log);
+    assert.equal(r.status, 3, r.log); // gate-3 contract: nothing pushed
     assert.equal(w.file("public/forecast.json"), fcText(T2), "gate-1 pushed the older file in a dry run");
     assert.ok((report(w, "forecast").events ?? []).some((e) => e.kind === "keep-newer"));
   });
@@ -332,7 +333,7 @@ test("verifier S4c: enforce, origin gets a newer forecast after our gate ran and
   w.write({ "public/forecast.json": fcText(T1) });
   w.raceOther({ "public/forecast.json": fcText(T2) }, "newer");
   const r = w.run(["-m", "ours older", "forecast=public/forecast.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 3, r.log); // gate-3 contract: nothing pushed
   assert.equal(w.file("public/forecast.json"), fcText(T2));
   assert.ok(!w.log().includes("ours older"));
 });
@@ -379,7 +380,7 @@ test("MEDIUM10: without --provenance it is held AND the run is red (it cannot si
   assert.equal(report(w, "params-blend-refit").alert, "hold", "and an issue is raised");
   writeFileSync(join(w.root, "prov.json"), JSON.stringify({ event: "push", conclusion: "success" }));
   const r2 = w.run(["-m", "refit", "--provenance", join(w.root, "prov.json"), "params-blend-refit=public/blend-refit.json"]);
-  assert.equal(r2.status, 0, r2.log);
+  assert.equal(r2.status, 3, r2.log); // the first run put the live copy back, so this run changed nothing: gate-3 "nothing"
   assert.equal(w.file("public/blend-refit.json"), GOOD_PARAMS);
 });
 
@@ -418,7 +419,7 @@ test("LOW: the switch is read as the app reads it: `true` means on (gate-1 read 
   const w = world({ flags: { "ops.publishGate": true }, seed: { "public/temps.json": JSON.stringify(mapDoc({ n: 10, gen: ago(6) })) } });
   w.write({ "public/temps.json": JSON.stringify(mapDoc({ n: 4, gen: ago(1) })) });
   const r = w.run(["-m", "partial", "temps=public/temps.json"]);
-  assert.equal(r.status, 0, r.log);
+  assert.equal(r.status, 4, r.log); // gate-3 contract: held
   assert.equal(Object.keys(JSON.parse(w.file("public/temps.json")).resorts).length, 10, "held");
 });
 

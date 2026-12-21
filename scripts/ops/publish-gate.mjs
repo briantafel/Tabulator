@@ -29,7 +29,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-export const GATE_VERSION = "gate-2";
+export const GATE_VERSION = "gate-3";
 export const KINDS = Object.freeze(["resortsArray", "resortsMap", "blend", "editorial", "document", "params", "verifyStats", "terrainIndex"]);
 /* Top-level timestamps worth keeping. Anything else in a file is content and is not looked at. */
 const STAMP_KEYS = ["generatedAt", "updatedAt", "init", "sfGeneratedAt", "forecastGeneratedAt", "blendGeneratedAt", "writtenAt"];
@@ -42,6 +42,10 @@ export const BESIDE_SOURCE = Object.freeze({ forecastGeneratedAt: "forecast", bl
    met). dependency: it describes a file that is not the one being published (resolves itself when that file publishes). config:
    the gate was not given an input it needs (red, for the workflow author to fix). */
 const NEVER_LIFTED = new Set(["fatal", "dependency", "config"]);
+/* How far back the gate looks at a file's commit history: the live file's last commit time (for the staleness override) and the
+   versions published in that window (for the coverage baseline). Must exceed every staleAfterH (36 h). publish-gate.json
+   "history" overrides it. */
+export const HISTORY_DEFAULTS = Object.freeze({ windowH: 48, versions: 8 });
 
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isNum = (x) => typeof x === "number" && Number.isFinite(x);
@@ -182,7 +186,9 @@ export function liveAgeOf(cfg, liveStamps, now, liveCommittedAt) {
   return ts.length ? hours(now, Math.min(...ts)) : null;
 }
 
-export function compare(cfg, live, cand, { allow = [], expectedIds = null, now = Date.now(), beside = null, provenance = null, liveCommittedAt = null } = {}) {
+/* recent: metrics of the versions of this file published in the last history.windowH hours (newest first, live included or
+   not), for the coverage baseline. historyWindowH is only used in report text. */
+export function compare(cfg, live, cand, { allow = [], expectedIds = null, now = Date.now(), beside = null, provenance = null, liveCommittedAt = null, recent = [], historyWindowH = HISTORY_DEFAULTS.windowH } = {}) {
   const reasons = [];
   const add = (check, verdict, l, c, threshold, detail, cls = "regression") => reasons.push({ check, live: l ?? null, candidate: c ?? null, threshold: threshold ?? null, verdict, detail, class: cls });
   const { active, warnings } = activeAllow(allow, cfg.artifact, now);
@@ -240,15 +246,24 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
   /* 4. Beside-files (editorial must describe the forecast/blend that is live after this commit). Exact strings, like the app. */
   for (const name of cfg.beside ?? []) {
     const want = beside?.[name], c = cand.rawStamps?.[name] ?? cand.stamps?.[name] ?? null;
-    if (want === undefined || want === null) add(`${name} matches published`, "skip", null, c, null, "no published value supplied", "info");
+    /* beside === null: the caller did not look (replay, unit use). gated-commit.sh ALWAYS looks (D4), so an object without the
+       key means there is no published file to describe: loud, not a silent skip. */
+    if (beside === null) add(`${name} matches published`, "skip", null, c, null, "not checked: no published values were looked up", "info");
+    else if (want === undefined || want === null) add(`${name} matches published`, "warn", null, c, null, `no published ${BESIDE_SOURCE[name] ?? name} found to compare with (none on origin, or it has no generatedAt)`, "info");
     else if (c === null) add(`${name} matches published`, "hold", want, null, null, "candidate lacks it", "dependency");
     else if (c !== want) add(`${name} matches published`, "hold", want, c, null, "the text describes a different file than the one that will be live", "dependency");
     else add(`${name} matches published`, "ok", want, c);
   }
 
-  /* 5. Coverage: resorts present among those the app expects. The baseline is max(live, expected): a run of slightly smaller
-        files (57 -> 52 -> 47 -> 43) cannot ratchet it down. A resort removed from resorts.json is an expected decrease. A resort
-        the candidate lacks may be allow-listed (change "missing") and then leaves the baseline. */
+  /* 5. Coverage (gate-3, verifier D1). Counted among the resorts the app expects (extra ids do not make up for missing ones).
+        - A candidate with at least as many resorts as live is NEVER held for coverage: it cannot make the app worse. Same count
+          and fresher, 45 of 65 after a live 40 of 65, 65 after adding 20 resorts Snow-Forecast does not cover: all publish.
+        - Below live: the producer's own minimum (producerMinRatio x LIVE) is fatal; below holdBelowRatio x baseline is a hold
+          (lifted by the staleness override), where baseline = max(live, the most resorts in any version published in the last
+          history.windowH hours), so a run of slightly smaller files (65 -> 59 -> 54 -> 49) cannot ratchet it down.
+        - The app's expected list (resorts.json) drives WARNINGS only (and issues, for issueOnWarn artifacts): it never holds,
+          or a resort added to resorts.json that a source does not cover would freeze that file for ever.
+        A resort the candidate lacks may be allow-listed (change "missing") and then leaves every count. */
   let candCount = null, baseCount = null;
   if (cfg.holdBelowRatio !== undefined) {
     const inExp = (id) => !expectedIds || expectedIds.includes(id);
@@ -257,22 +272,28 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
     if (candCount === null) add("resort coverage", "hold", live?.resorts ?? null, null, null, "the candidate has no resorts block", "fatal");
     else {
       const have = new Set(cand.ids ?? []);
-      const pool = new Set([...(haveLive && live.ids ? live.ids.filter(inExp) : []), ...(expectedIds ?? [])]);
+      const pool = new Set([...(haveLive && live.ids ? live.ids.filter(inExp) : []), ...(expectedIds ?? []), ...recent.flatMap((m) => (m?.ids ? m.ids.filter(inExp) : []))]);
       const gone = cand.ids ? [...pool].filter((id) => !have.has(id) && allowed(id, "missing")) : [];
-      const liveBase = haveLive && live.resorts !== null && live.resorts !== undefined ? countOf(live) - gone.filter((id) => live.ids?.includes(id)).length : null;
-      const expBase = expectedIds ? expectedIds.length - gone.filter((id) => expectedIds.includes(id)).length : null;
-      const bases = [liveBase, expBase].filter(isNum);
-      if (bases.length) {
-        baseCount = Math.max(...bases);
-        const src = `baseline max(live ${liveBase ?? "-"}, expected ${expBase ?? "-"})`;
-        const hold = cfg.holdBelowRatio * baseCount, warn = cfg.warnBelowRatio !== undefined ? cfg.warnBelowRatio * baseCount : null;
-        const carried = cand.carried ? `; ${cand.carried} of them carried forward from an earlier run` : "";
-        const floor = cfg.producerMinRatio !== undefined ? cfg.producerMinRatio * baseCount : null;
-        if (floor !== null && candCount < floor) add("resort coverage", "hold", baseCount, candCount, `${cfg.producerMinRatio} x baseline (producer minimum)`, `${candCount} of ${baseCount} resorts, below the producer's own minimum ${+floor.toFixed(2)} (${src})${carried}`, "fatal");
-        else if (candCount < hold) add("resort coverage", "hold", baseCount, candCount, `${cfg.holdBelowRatio} x baseline`, `${candCount} of ${baseCount} resorts (below ${+hold.toFixed(2)}; ${src})${carried}`);
-        else if (warn !== null && candCount < warn) add("resort coverage", "warn", baseCount, candCount, `${cfg.warnBelowRatio} x baseline`, `${candCount} of ${baseCount} resorts (a partial file; ${src})${carried}`);
-        else add("resort coverage", "ok", baseCount, candCount, `${cfg.holdBelowRatio} x baseline`, `${candCount} of ${baseCount} resorts${carried}`);
-      }
+      const adj = (m) => (m && m.resorts !== null && m.resorts !== undefined ? countOf(m) - gone.filter((id) => m.ids?.includes(id)).length : null);
+      const liveCount = haveLive ? adj(live) : null;
+      const recentCounts = recent.map(adj).filter(isNum);
+      const recentMax = recentCounts.length ? Math.max(...recentCounts) : null;
+      const expCount = expectedIds ? expectedIds.length - gone.filter((id) => expectedIds.includes(id)).length : null;
+      const carried = cand.carried ? `; ${cand.carried} of them carried forward from an earlier run` : "";
+      const hold = cfg.holdBelowRatio, warnR = cfg.warnBelowRatio ?? hold;
+      baseCount = Math.max(...[liveCount, recentMax].filter(isNum), -Infinity);
+      if (!Number.isFinite(baseCount)) baseCount = null;
+      const src = `live ${liveCount ?? "-"}, most in the last ${historyWindowH} h ${recentMax ?? "-"}${recentCounts.length ? ` (${recentCounts.length} versions)` : " (no history given)"}`;
+      if (liveCount !== null && candCount < liveCount) {
+        const floor = cfg.producerMinRatio !== undefined ? cfg.producerMinRatio * liveCount : null;
+        if (floor !== null && candCount < floor) add("resort coverage", "hold", liveCount, candCount, `${cfg.producerMinRatio} x live (producer minimum)`, `${candCount} resorts against ${liveCount} live, below the producer's own minimum ${+floor.toFixed(2)}${carried}`, "fatal");
+        else if (candCount < hold * baseCount) add("resort coverage", "hold", baseCount, candCount, `${hold} x baseline`, `${candCount} of ${baseCount} resorts (below ${+(hold * baseCount).toFixed(2)}; baseline = max(${src}))${carried}`);
+        else if (candCount < warnR * baseCount) add("resort coverage", "warn", baseCount, candCount, `${warnR} x baseline`, `${candCount} of ${baseCount} resorts (fewer than live, within the hold limit; ${src})${carried}`);
+        else add("resort coverage", "ok", baseCount, candCount, `${hold} x baseline`, `${candCount} of ${baseCount} resorts${carried}`);
+      } else add("resort coverage", "ok", liveCount, candCount, ">= live", `${candCount} resorts${liveCount === null ? " (no live file)" : `, live has ${liveCount}`}: never held for coverage${carried}`);
+      /* Warnings only: short of the app's list, or still short of what was published recently (a partial file after a partial file). */
+      if (expCount !== null && candCount < warnR * expCount) add("expected resorts", "warn", expCount, candCount, `${warnR} x the app's list (warning only)`, `${candCount} of the ${expCount} resorts the app lists${carried}`);
+      if (recentMax !== null && candCount < recentMax && !(liveCount !== null && candCount < liveCount)) add("recently published resorts", "warn", recentMax, candCount, "warning only", `${candCount} resorts; a version published in the last ${historyWindowH} h had ${recentMax}`);
     }
   }
 
@@ -358,7 +379,8 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
   if (decision === "hold" && cfg.failMode === "open" && cfg.staleAfterH && liveAgeH !== null && liveAgeH >= cfg.staleAfterH) {
     const holds = reasons.filter((r) => r.verdict === "hold");
     const cs = fresh ? cand.stamps?.[fresh] : null;
-    const candFresh = !!cs && (now - ms(cs)) / 3.6e6 < cfg.staleAfterH;
+    const candAgeH = cs ? (now - ms(cs)) / 3.6e6 : null;
+    const candFresh = candAgeH !== null && candAgeH >= 0 && candAgeH < cfg.staleAfterH; // >= 0: a time in the future is not fresh (D5)
     const liftable = (r) => !NEVER_LIFTED.has(r.class) && (r.class === "regression" || candFresh);
     if (holds.every(liftable)) {
       staleOverride = true;
@@ -391,8 +413,9 @@ export function verdict({ report, exitCode, failMode, mode }) {
   const ok = isObj(report) && typeof report.decision === "string" && ["publish", "warn", "hold"].includes(report.decision);
   if (mode === "off") return { action: "publish", loud: null, red: false };
   if (ok && exitCode !== 3) {
-    const red = report.configProblem === true;
-    const loud = red ? `::error::publish gate [${report.artifact}]: the gate was not given an input it needs (see the report); this run is red until the workflow is fixed` : null;
+    const red = report.configProblem === true || typeof report.historyProblem === "string";
+    const loud = report.configProblem === true ? `::error::publish gate [${report.artifact}]: the gate was not given an input it needs (see the report); this run is red until the workflow is fixed`
+      : red ? `::error::publish gate [${report.artifact}]: ${report.historyProblem}` : null;
     if (report.decision === "hold" && mode === "enforce") return { action: "hold", loud, red };
     return { action: "publish", loud, red };
   }
@@ -403,24 +426,46 @@ export function verdict({ report, exitCode, failMode, mode }) {
 
 /* ------------------------------------------------------------------ replay */
 
-/* lines: [{ sha, at, metrics }] oldest first. Ids may be left out of a line when they match the line before. Every consecutive
-   pair is run through compare with now = the candidate's commit time and the live file's commit time = the previous line's.
+/* lines: [{ sha, at, metrics }] oldest first. Ids may be left out of a line when they match the line before.
+   Pairwise: every consecutive pair is run through compare with now = the candidate's commit time, the live file's commit time =
+   the previous line's, and recent = the lines committed in the history window before it (what was published, since every line
+   is a real commit). After a hold the next file is compared with the held one: see replayChained for what enforce would do.
    expectedFor(line): the app's resort ids at that time (test/ops/fixtures/expected.jsonl), or null. */
-export function replay(cfg, lines, { expectedFor = null, allow = [] } = {}) {
-  const out = [];
-  let prevIds = null, prev = null, prevAt = null;
-  for (const line of lines) {
+function withIds(lines) {
+  let prevIds = null;
+  return lines.map((line) => {
     const metrics = { ...line.metrics };
     if (metrics.ids === undefined && metrics.resorts !== null && prevIds) metrics.ids = prevIds;
     if (metrics.ids) prevIds = metrics.ids;
-    if (prev) {
-      const expectedIds = expectedFor ? expectedFor(line) : null;
-      const r = compare(cfg, prev, metrics, { now: Date.parse(line.at), allow, expectedIds, liveCommittedAt: Date.parse(prevAt) });
-      out.push({ sha: line.sha, at: line.at, decision: r.decision, staleOverride: r.staleOverride, liveAgeH: r.liveAgeH, reasons: r.reasons.filter((x) => x.verdict !== "ok" && x.verdict !== "skip") });
-    }
-    prev = metrics; prevAt = line.at;
+    return { ...line, metrics };
+  });
+}
+const inWindow = (published, t, { windowH, versions }) => published.filter((p) => Date.parse(p.at) <= t && t - Date.parse(p.at) <= windowH * 3.6e6).slice(-versions).reverse().map((p) => p.metrics);
+export function replay(cfg, lines, { expectedFor = null, allow = [], history = HISTORY_DEFAULTS } = {}) {
+  const out = [], ls = withIds(lines);
+  for (let i = 1; i < ls.length; i++) {
+    const line = ls[i], prev = ls[i - 1], t = Date.parse(line.at);
+    const r = compare(cfg, prev.metrics, line.metrics, { now: t, allow, expectedIds: expectedFor ? expectedFor(line) : null, liveCommittedAt: Date.parse(prev.at), recent: inWindow(ls.slice(0, i), t, history), historyWindowH: history.windowH });
+    out.push({ sha: line.sha, at: line.at, decision: r.decision, staleOverride: r.staleOverride, liveAgeH: r.liveAgeH, reasons: r.reasons.filter((x) => x.verdict !== "ok" && x.verdict !== "skip") });
   }
   return out;
+}
+/* Chained: what ENFORCE would have done. Live stays the last file actually published while holds stack up (its age grows, so
+   the staleness override gets its chance), and recent = only the versions that were published. Returns one row per candidate
+   plus { held, lifted, longestHeldH, heldAtEnd }. */
+export function replayChained(cfg, lines, { expectedFor = null, allow = [], history = HISTORY_DEFAULTS } = {}) {
+  const ls = withIds(lines), rows = [], published = [ls[0]];
+  let held = 0, lifted = 0, longest = 0, holdStart = null;
+  for (const line of ls.slice(1)) {
+    const live = published.at(-1), t = Date.parse(line.at);
+    const r = compare(cfg, live.metrics, line.metrics, { now: t, allow, expectedIds: expectedFor ? expectedFor(line) : null, liveCommittedAt: Date.parse(live.at), recent: inWindow(published, t, history), historyWindowH: history.windowH });
+    rows.push({ sha: line.sha, at: line.at, decision: r.decision, staleOverride: r.staleOverride, liveAgeH: r.liveAgeH, reasons: r.reasons.filter((x) => x.verdict === "hold") });
+    if (r.decision === "hold") { held++; holdStart ??= t; continue; }
+    if (r.staleOverride) lifted++;
+    if (holdStart !== null) { longest = Math.max(longest, (t - holdStart) / 3.6e6); holdStart = null; }
+    published.push(line);
+  }
+  return { rows, held, lifted, longestHeldH: +longest.toFixed(1), heldAtEnd: holdStart !== null };
 }
 
 /* expected.jsonl lines [{ at, ids }] oldest first -> (line) => the ids in force at line.at (the newest entry not after it). */
@@ -464,6 +509,52 @@ function readSpec(spec) {
   return readFileSync(spec, "utf8");
 }
 
+const gitRun = (args) => { try { return { status: 0, stdout: execFileSync("git", args, { encoding: "utf8", maxBuffer: 200e6, stdio: ["ignore", "pipe", "pipe"] }) }; } catch (e) { return { status: e.status ?? 1, stdout: e.stdout?.toString() ?? "", stderr: e.stderr?.toString() ?? "" }; } };
+
+/* The file's history on `ref` (verifier D3). lastCommitAt: when `path` was last committed, from git. In a SHALLOW checkout
+   (actions/checkout's default depth 1) `git log -1 -- path` returns the shallow boundary, which looks like "committed just now":
+   a held file would never reach its staleness limit. So when the answer touches a boundary inside the window, the history is
+   deepened for the window only (git fetch --shallow-since, then --deepen as a fallback): a few hundred commits, never the
+   800 MB full history. A boundary OLDER than the window is a safe upper bound (the file is at least that old): exact=false.
+   If it still cannot be told, problem says so (the run goes red) and the live age falls back to the file's own stamp.
+   versions: the texts of the versions committed inside the window, newest first (the coverage baseline, D1). */
+export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFAULTS.windowH, versions = HISTORY_DEFAULTS.versions, remote = null, branch = null, git = gitRun }) {
+  const cutoff = now - windowH * 3.6e6;
+  const shallow = () => git(["rev-parse", "--is-shallow-repository"]).stdout.trim() === "true";
+  const boundaries = () => {
+    const f = git(["rev-parse", "--git-path", "shallow"]).stdout.trim();
+    try { return new Set(readFileSync(f, "utf8").split("\n").filter(Boolean)); } catch { return new Set(); }
+  };
+  const look = () => {
+    const r = git(["log", `-n${versions + 1}`, "--format=%H %cI", ref, "--", path]);
+    const entries = r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => { const [sha, at] = l.split(" "); return { sha, at, t: ms(at) }; }) : [];
+    const b = boundaries();
+    return { entries, blind: entries.some((e) => b.has(e.sha) && e.t >= cutoff), isBoundary: (e) => b.has(e.sha) };
+  };
+  let h = look();
+  const deepened = [];
+  if (h.blind && shallow()) {
+    const tries = [["--shallow-since=" + iso(cutoff - 6 * 3.6e6)], ["--deepen=200"], ["--deepen=800"]];
+    for (const t of tries) {
+      if (!remote || !branch) break;
+      const r = git(["fetch", "--quiet", ...t, remote, branch]);
+      deepened.push(`${t[0]}${r.status === 0 ? "" : " (failed)"}`);
+      h = look();
+      if (!h.blind) break;
+    }
+  }
+  const out = { shallow: shallow(), deepened, lastCommitAt: null, exact: false, versions: [], problem: null };
+  if (!h.entries.length) return out; // not on this ref: no live file, nothing to date
+  const first = h.entries[0];
+  if (h.isBoundary(first) && first.t >= cutoff) out.problem = `shallow checkout: could not find when ${path} was last committed (history ends at ${first.at}${deepened.length ? ` after ${deepened.join(", ")}` : remote ? "" : ", no remote to deepen from"}); the live age falls back to the file's own stamp. Check out with more history (fetch-depth: 0) or let the gate fetch.`;
+  else { out.lastCommitAt = first.at; out.exact = !h.isBoundary(first); }
+  for (const e of h.entries.filter((x) => x.t >= cutoff).slice(0, versions)) {
+    const r = git(["show", `${e.sha}:${path}`]);
+    if (r.status === 0) out.versions.push({ sha: e.sha, at: e.at, text: r.stdout });
+  }
+  return out;
+}
+
 function parseArgs(argv) {
   const o = {};
   for (let i = 0; i < argv.length; i++) {
@@ -504,15 +595,26 @@ export async function runCompare(args, env = process.env) {
   const allow = args.allow ? JSON.parse(readFileSync(args.allow, "utf8")).entries : (() => { try { return JSON.parse(readFileSync(join(HERE, "publish-gate-allow.json"), "utf8")).entries; } catch { return []; } })();
   const beside = args.beside ? JSON.parse(args.beside) : null;
   const provenance = args.provenance ? JSON.parse(readFileSync(args.provenance, "utf8")) : null;
-  const liveCommittedAt = args["live-committed-at"] && ms(args["live-committed-at"]) !== null ? ms(args["live-committed-at"]) : null;
-  const result = compare(cfg, live.parsed ? live.metrics : null, cand.metrics, { allow, expectedIds, now, beside, provenance, liveCommittedAt });
+  let liveCommittedAt = args["live-committed-at"] && ms(args["live-committed-at"]) !== null ? ms(args["live-committed-at"]) : null;
+  /* --history-ref <ref> --history-path <path>: read the live file's commit time and its recent versions from git (gated-commit.sh
+     always passes them). --fetch-remote/--fetch-branch: where to deepen a shallow checkout from. */
+  const histCfg = { ...HISTORY_DEFAULTS, ...(isObj(all.history) ? all.history : {}) };
+  let history = null, recent = [];
+  if (args["history-ref"]) {
+    history = gitHistory({ ref: args["history-ref"], path: args["history-path"] ?? cfg.file, now, windowH: histCfg.windowH, versions: histCfg.versions, remote: args["fetch-remote"] ?? null, branch: args["fetch-branch"] ?? null });
+    if (liveCommittedAt === null && history.lastCommitAt) liveCommittedAt = ms(history.lastCommitAt);
+    recent = history.versions.map((v) => extractFor(cfg, v.text, { bytes: Buffer.byteLength(v.text), now })).filter((x) => x.parsed).map((x) => x.metrics);
+  }
+  const result = compare(cfg, live.parsed ? live.metrics : null, cand.metrics, { allow, expectedIds, now, beside, provenance, liveCommittedAt, recent, historyWindowH: histCfg.windowH });
+  if (history?.problem) { result.reasons.push({ check: "live commit time", verdict: "warn", live: null, candidate: null, threshold: null, detail: history.problem, class: "config" }); result.historyProblem = history.problem; }
   if (liveText !== null && !live.parsed) result.reasons.push({ check: "live file", verdict: "warn", live: null, candidate: null, threshold: null, detail: "the live file is not valid JSON; compared on schema only", class: "info" });
   if (result.decision === "publish" && result.reasons.some((r) => r.verdict === "warn")) result.decision = "warn";
   const applied = applyMode(result, mode);
   const noIds = (m) => (m ? { ...m, ids: undefined, idsCount: m.ids ? m.ids.length : null } : m); // the report is counts and times only
   /* alert: what deserves a tracked issue (see gate-issue.mjs). A dry run only warns in the log. */
   const alert = applied.decision === "hold" ? "hold" : applied.staleOverride && mode === "enforce" ? "stale" : applied.decision === "warn" && cfg.issueOnWarn && mode === "enforce" ? "warn" : null;
-  return { ...base, ...applied, alert, liveCommittedAt: liveCommittedAt === null ? null : iso(liveCommittedAt), metrics: { live: noIds(live.parsed ? live.metrics : null), candidate: noIds(cand.metrics) } };
+  const hist = history ? { shallow: history.shallow, deepened: history.deepened, exact: history.exact, versions: history.versions.length, problem: history.problem } : null;
+  return { ...base, ...applied, alert, liveCommittedAt: liveCommittedAt === null ? null : iso(liveCommittedAt), history: hist, metrics: { live: noIds(live.parsed ? live.metrics : null), candidate: noIds(cand.metrics) } };
 }
 
 /* Which of two copies of a file is newer, by the artifact's own freshness stamp. A stamp more than 1 h in the future is not a
@@ -538,7 +640,8 @@ export function gateOrder(all, names) {
 /* The artifacts each artifact describes (its dependencies), among those named. */
 export const dependsOn = (all, name) => (all.artifacts?.[name]?.beside ?? []).map((k) => BESIDE_SOURCE[k]).filter(Boolean);
 
-/* plan: one line per named item, in gate order: name<TAB>path<TAB>mode<TAB>failMode<TAB>status<TAB>deps.
+/* plan: one line per named item, in gate order: name<TAB>path<TAB>mode<TAB>failMode<TAB>status<TAB>deps<TAB>beside.
+   beside: "beside" when the artifact describes another file (editorial), whether or not that file is named in this call (D4).
    status ok | unknown | disabled. An unknown name takes the failMode of the artifact whose file it names, if any ("?" if none);
    gated-commit.sh then applies its safest default (see there). */
 export async function planLines({ config, flags, items }) {
@@ -551,11 +654,11 @@ export async function planLines({ config, flags, items }) {
   for (const n of order) {
     const p = parsed.find((x) => x.name === n), a = all.artifacts[n];
     /* A disabled artifact is judged like an unknown one: under "on" it is assumed to enforce, so a fail-closed one is held. */
-    rows.push([n, p.path, effectiveMode(flag, a.disabled ? "enforce" : a.mode), a.failMode, a.disabled ? "disabled" : "ok", dependsOn(all, n).filter((d) => ok.includes(d)).join(",") || "-"]);
+    rows.push([n, p.path, effectiveMode(flag, a.disabled ? "enforce" : a.mode), a.failMode, a.disabled ? "disabled" : "ok", dependsOn(all, n).filter((d) => ok.includes(d)).join(",") || "-", (a.beside ?? []).length ? "beside" : "-"]);
   }
   for (const p of parsed.filter((x) => !all.artifacts[x.name])) {
     const byPath = Object.values(all.artifacts).find((a) => a.file === p.path);
-    rows.push([p.name, p.path, effectiveMode(flag, "enforce"), byPath ? byPath.failMode : "?", "unknown", "-"]);
+    rows.push([p.name, p.path, effectiveMode(flag, "enforce"), byPath ? byPath.failMode : "?", "unknown", "-", "-"]);
   }
   return rows.map((r) => r.join("\t"));
 }
@@ -613,7 +716,14 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     const cfg = artifactConfig(loadConfig(args.config), args.artifact);
     const lines = readFileSync(args.history, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
     const exp = args.expected ? expectedAt(readFileSync(args.expected, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l))) : null;
-    const res = replay(cfg, lines, { expectedFor: exp });
+    const all = loadConfig(args.config), history = { ...HISTORY_DEFAULTS, ...(isObj(all.history) ? all.history : {}) };
+    if (args.chained === "true") {
+      const c = replayChained(cfg, lines, { expectedFor: exp, history });
+      console.log(`${args.artifact}: ${c.rows.length} candidates, ${c.held} held, ${c.lifted} stale-lifted, longest held stretch ${c.longestHeldH} h${c.heldAtEnd ? " (STILL HELD at the end)" : ""}`);
+      for (const r of c.rows.filter((x) => x.decision === "hold" || x.staleOverride)) console.log(`  ${r.decision === "hold" ? "HOLD" : "LIFT"} ${r.at} liveAge=${r.liveAgeH}h ${r.reasons.map((x) => `${x.check}[${x.class}] ${x.detail}`).join(" | ").slice(0, 200)}`);
+      return 0;
+    }
+    const res = replay(cfg, lines, { expectedFor: exp, history });
     const bad = res.filter((r) => r.decision !== "publish");
     console.log(`${args.artifact}: ${res.length} transitions, ${bad.length} not plain publish`);
     for (const r of bad) console.log(`  ${r.at} ${r.sha.slice(0, 8)} ${r.decision}: ${r.reasons.map((x) => `${x.check} (${x.detail})`).join("; ")}`);
@@ -627,7 +737,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       writeFileSync(args.report, JSON.stringify({ artifact: args.artifact, gateVersion: GATE_VERSION, mode: args.mode, decision: v.action, gateFailed: true, alert: "broken",
         reasons: [{ check: "gate ran", verdict: v.action === "hold" ? "hold" : "warn", detail: v.loud ?? "the gate failed", class: "config" }] }, null, 2));
     }
-    console.log(`${v.action} ${v.red ? "red" : "ok"}`);
+    console.log(`${v.action} ${v.red ? "red" : "ok"}${isObj(report) && report.wouldHold === true && v.action !== "hold" ? " would-hold" : ""}`);
     return 0;
   }
   if (cmd === "plan") { // see planLines; exit 4 (and nothing on stdout) when the settings cannot be read
@@ -636,14 +746,20 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 0;
   }
   if (cmd === "flag") { console.log(await readSwitch(args.flags)); return 0; } // the switch alone (needs no gate settings)
-  if (cmd === "fresh") {
-    const cfg = artifactConfig(loadConfig(args.config), args.artifact);
-    const theirs = readSpec(args.theirs);
-    console.log(theirs === null ? "unknown" : newerOf(cfg, readFileSync(args.ours, "utf8"), theirs));
+  if (cmd === "fresh") { // ours-newer | theirs-newer | equal | unknown. --path: find the settings by file when the name is unknown
+    let cfg = null;
+    try {
+      const all = loadConfig(args.config);
+      cfg = all.artifacts[args.artifact] ? artifactConfig(all, args.artifact) : Object.values(all.artifacts).find((a) => args.path && a.file === args.path) ?? null;
+    } catch { cfg = null; }
+    const theirs = cfg ? readSpec(args.theirs) : null;
+    console.log(cfg === null || theirs === null ? "unknown" : newerOf(cfg, readFileSync(args.ours, "utf8"), theirs));
     return 0;
   }
-  if (cmd === "beside") {
-    console.log(JSON.stringify(besideFor({ all: loadConfig(args.config), ref: args.ref, items: (args.items ?? "").split(",").filter(Boolean) })));
+  if (cmd === "beside") { // --artifact: only the keys that artifact's "beside" setting names
+    const all = loadConfig(args.config), b = besideFor({ all, ref: args.ref, items: (args.items ?? "").split(",").filter(Boolean) });
+    const keys = args.artifact ? (all.artifacts?.[args.artifact]?.beside ?? []) : Object.keys(b);
+    console.log(JSON.stringify(Object.fromEntries(Object.entries(b).filter(([k]) => keys.includes(k)))));
     return 0;
   }
   if (cmd === "annotate") { // add one push-time event to a report; --replace-with: a re-gate report that becomes the report (events kept)
