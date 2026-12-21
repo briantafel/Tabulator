@@ -129,7 +129,8 @@ test("OLDER OVERWRITES NEWER: another run pushes a newer temps.json while we pus
   const r = w.run(["-m", "temps: ours", "temps=public/temps.json"]);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /push rejected or failed \(try 1 of 3\)/);
-  assert.match(r.stdout, /public\/temps\.json on origin\/main is newer than the build in this run; keeping the newer file/);
+  assert.match(r.stdout, /public\/temps\.json on origin\/main \([0-9a-f]{8}\) is newer than the build in this run; keeping the newer file/);
+  assert.equal(JSON.parse(readFileSync(join(w.reports, "temps.json"), "utf8")).events.map((e) => e.kind).join(), "keep-newer", "the event is in the report");
   assert.equal(JSON.parse(w.originFile("public/temps.json")).generatedAt, newer, "origin keeps the newer file");
   assert.ok(!w.originLog().includes("temps: ours"), "our older commit never reached main");
   assert.match(r.stdout, /nothing to push/);
@@ -175,35 +176,42 @@ test("a push that can never succeed: exit 1, ::error, three tries, nothing reach
   assert.match(readFileSync(w.summary, "utf8"), /Publish gate/, "the summary is still written on a failure");
 });
 
-test("the gate itself crashing: a fail-open artifact publishes with ::error; a fail-closed one is held", () => {
+test("the gate itself crashing: a fail-open artifact publishes with ::error and a RED run (exit 2); a fail-closed one is held, red", () => {
   const w = world();
   writeFileSync(join(w.work, "public/temps.json"), temps(57, iso(1)));
-  // compare cannot read its resort list (plan can): exit 3, no report
+  // compare cannot read its resort list (plan can): exit 3, no report from compare
   const open = w.run(["-m", "temps: ours", "temps=public/temps.json"], { GATE_RESORTS: join(w.root, "no-such-file.json") });
-  assert.equal(open.status, 0, open.stdout + open.stderr);
+  assert.equal(open.status, 2, open.stdout + open.stderr);
   const openLog = open.stdout + open.stderr;
   assert.match(openLog, /::error::publish gate failed to run/);
   assert.match(openLog, /::error::publish gate failed \(no report\).*fails open/);
+  assert.match(openLog, /this run is red/);
   assert.equal(JSON.parse(w.originFile("public/temps.json")).generatedAt > iso(2), true, "published");
-  assert.equal(existsSync(join(w.reports, "temps.json")), false, "and no report was left");
+  const rep = JSON.parse(readFileSync(join(w.reports, "temps.json"), "utf8"));
+  assert.equal(rep.gateFailed, true, "the verdict step leaves a report saying the gate failed");
+  assert.equal(rep.alert, "broken");
 
   const c = world();
   writeFileSync(join(c.work, "public/temps.json"), temps(57, iso(1)));
   const live = c.originFile("public/temps.json");
   const closed = c.run(["-m", "temps: ours", "temps-closed=public/temps.json"], { GATE_RESORTS: join(c.root, "no-such-file.json") });
-  assert.equal(closed.status, 0, closed.stdout + closed.stderr);
+  assert.equal(closed.status, 2, closed.stdout + closed.stderr);
   assert.match(closed.stdout + closed.stderr, /::error::publish gate failed \(no report\).*held/);
   assert.equal(c.originFile("public/temps.json"), live, "held");
 });
 
-test("a broken gate config is skipped loudly and the file is published as before", () => {
+test("a broken gate config: the safest default. Fail-open files publish without a gate, model parameters are held, the run is red", () => {
   const w = world();
   writeFileSync(join(w.work, "public/temps.json"), temps(40, iso(1)));
+  writeFileSync(join(w.work, "public/temp-model.json"), JSON.stringify({ version: "x", weights: { 1: { a: null } } }));
   writeFileSync(join(w.root, "broken.json"), "{nope");
-  const r = w.run(["-m", "temps: ours", "temps=public/temps.json"], { GATE_CONFIG: join(w.root, "broken.json") });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /::error::publish gate could not read its settings for 'temps'/);
+  const r = w.run(["-m", "temps: ours", "temps=public/temps.json", "params-temps=public/temp-model.json"], { GATE_CONFIG: join(w.root, "broken.json") });
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stdout, /::error::publish gate settings could not be read/);
+  assert.match(r.stdout, /cannot judge 'params-temps' \(public\/temp-model\.json\) and it fails closed: HELD/);
+  assert.match(r.stdout, /cannot judge 'temps' \(public\/temps\.json\): published WITHOUT a gate/);
   assert.equal(Object.keys(JSON.parse(w.originFile("public/temps.json")).resorts).length, 40);
+  assert.throws(() => w.originFile("public/temp-model.json"), "the parameter file did not reach origin");
 });
 
 test("--gate-only: reports are written, nothing is restored, committed or pushed (a dry_run dispatch)", () => {

@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
-import { extract, compare, effectiveMode, applyMode, verdict, activeAllow, median, loadConfig, artifactConfig, newerOf, summaryMarkdown, runCompare, GATE_VERSION } from "../../scripts/ops/publish-gate.mjs";
+import { extract, compare, effectiveMode, applyMode, verdict, activeAllow, median, loadConfig, artifactConfig, newerOf, summaryMarkdown, runCompare, GATE_VERSION, KINDS } from "../../scripts/ops/publish-gate.mjs";
 
 const NOW = Date.parse("2026-12-20T12:00:00Z");
 const at = (hAgo) => new Date(NOW - hAgo * 3600_000).toISOString();
@@ -30,11 +30,11 @@ const checks = (r, verdictName) => r.reasons.filter((x) => x.verdict === verdict
 
 test("config: every artifact has a kind the extractor knows, and fail-open files are the fresh ones", () => {
   for (const [name, c] of Object.entries(ALL.artifacts)) {
-    assert.ok(["resortsArray", "resortsMap", "blend", "editorial", "params", "verifyStats", "terrainIndex"].includes(c.kind), name);
+    assert.ok(KINDS.includes(c.kind), name);
     assert.ok(["open", "closed"].includes(c.failMode), name);
     assert.ok(["dry", "enforce"].includes(c.mode), `${name} ships dry`);
   }
-  for (const n of ["forecast", "weather", "reports", "temps", "blend-forecast", "editorial", "editorial-ours", "projections", "longrange", "terrain"]) assert.equal(ALL.artifacts[n].failMode, "open", n);
+  for (const n of ["forecast", "history", "weather", "reports", "temps", "blend-forecast", "editorial", "editorial-ours", "projections", "longrange", "terrain"]) assert.equal(ALL.artifacts[n].failMode, "open", n);
   for (const n of ["params-temps", "params-blend-refit", "params-longrange", "verify-latest"]) assert.equal(ALL.artifacts[n].failMode, "closed", n);
   assert.equal(ALL.gateVersion, GATE_VERSION);
 });
@@ -60,12 +60,14 @@ test("an older generatedAt is held; the same time is not (a rebuild of the same 
   assert.equal(run("forecast", fc({ gen: at(3) }), fc({ gen: at(3) })).decision, "publish");
 });
 
-test("one older blend model run is held, even when the others are newer", () => {
+test("one older blend model run is a WARNING while the file itself is newer; a hold when the file is older too", () => {
   const live = blend({ gen: at(3) });
   const cand = blend({ gen: at(0), runs: { ecmwf_ifs025: at(0), gfs: at(12), gem: at(6), hrrr: at(0) } }); // gfs went back 6 h
   const r = run("blend-forecast", live, cand);
-  assert.equal(r.decision, "hold");
-  assert.deepEqual(checks(r, "hold"), ["modelRuns.gfs not older"]);
+  assert.equal(r.decision, "warn");
+  assert.deepEqual(checks(r, "warn"), ["modelRuns.gfs not older"]);
+  const older = run("blend-forecast", live, blend({ gen: at(4), runs: { ecmwf_ifs025: at(0), gfs: at(12), gem: at(6), hrrr: at(0) } }));
+  assert.deepEqual(checks(older, "hold"), ["generatedAt not older", "modelRuns.gfs not older"]);
 });
 
 test("a null model run is unknown: a warning, never a hold and never zero", () => {
@@ -199,7 +201,7 @@ test("editorial must describe the forecast and blend published beside it", () =>
   const r = run("editorial-ours", liveEd, ed(at(2), at(5)), { beside });
   assert.equal(r.decision, "hold");
   assert.deepEqual(checks(r, "hold"), ["blendGeneratedAt matches published"]);
-  assert.ok(r.reasons.find((x) => x.verdict === "hold").class === "schema");
+  assert.equal(r.reasons.find((x) => x.verdict === "hold").class, "dependency", "never lifted by the staleness override");
   const nobeside = run("editorial-ours", liveEd, ed(at(2), at(5)));
   assert.equal(nobeside.decision, "publish");
   assert.ok(nobeside.reasons.some((x) => x.verdict === "skip"));
@@ -283,13 +285,14 @@ test("modes: off is today's behaviour, preview is all dry, on is each artifact's
 
 test("gate failure: fail-open publishes (loudly), fail-closed holds, a missing or unreadable report is a failure", () => {
   const good = { artifact: "x", decision: "publish" };
-  assert.deepEqual(verdict({ report: good, exitCode: 0, failMode: "open", mode: "enforce" }), { action: "publish", loud: null });
+  assert.deepEqual(verdict({ report: good, exitCode: 0, failMode: "open", mode: "enforce" }), { action: "publish", loud: null, red: false });
   assert.equal(verdict({ report: { ...good, decision: "hold" }, exitCode: 10, failMode: "open", mode: "enforce" }).action, "hold");
   assert.equal(verdict({ report: { ...good, decision: "hold" }, exitCode: 10, failMode: "closed", mode: "enforce" }).action, "hold");
   for (const report of [null, undefined, {}, { decision: "maybe" }, "text"]) {
     const o = verdict({ report, exitCode: 3, failMode: "open", mode: "enforce" });
     assert.equal(o.action, "publish");
     assert.match(o.loud, /^::error::/);
+    assert.equal(o.red, true, "a broken gate makes the run red");
     const c = verdict({ report, exitCode: 3, failMode: "closed", mode: "enforce" });
     assert.equal(c.action, "hold");
     assert.match(c.loud, /^::error::/);
@@ -369,10 +372,24 @@ test("CLI compare: exit 0 publish, exit 10 hold (enforce), report is written and
   assert.equal(JSON.parse(readFileSync(join(dir, "r4.json"), "utf8")).mode, "off");
 });
 
-test("CLI compare: a broken gate exits 3 and writes no report (a missing candidate, an unknown artifact, a broken config)", () => {
+test("CLI compare: a missing candidate is a HOLD with a report (exit 10), never a gate failure", () => {
+  const live = put("live3.json", fc());
+  const rep = join(dir, "missing-rep.json");
+  const r = cli(["compare", "--artifact", "forecast", "--candidate", join(dir, "missing.json"), "--live", live, "--mode", "enforce", "--resorts", resortsFile, "--report", rep]);
+  assert.equal(r.status, 10, r.stdout + r.stderr);
+  const j = JSON.parse(readFileSync(rep, "utf8"));
+  assert.equal(j.decision, "hold");
+  assert.equal(j.reasons[0].check, "candidate file");
+  assert.equal(j.reasons[0].class, "fatal");
+  const d = cli(["compare", "--artifact", "forecast", "--candidate", dir, "--live", live, "--mode", "dry", "--resorts", resortsFile, "--report", rep]);
+  assert.equal(d.status, 0, "a directory is unreadable as a file: dry run says would hold");
+  assert.equal(JSON.parse(readFileSync(rep, "utf8")).wouldHold, true);
+});
+
+test("CLI compare: a broken gate exits 3 and writes no report (an unknown artifact, a broken config, a disabled artifact)", () => {
   const live = put("live2.json", fc());
   for (const args of [
-    ["--artifact", "forecast", "--candidate", join(dir, "missing.json"), "--live", live, "--mode", "enforce"],
+    ["--artifact", "verify-latest", "--candidate", live, "--live", live, "--mode", "enforce"],
     ["--artifact", "nonesuch", "--candidate", live, "--live", live, "--mode", "enforce"],
     ["--artifact", "forecast", "--candidate", live, "--live", live, "--mode", "enforce", "--config", put("broken.json", "{not json")],
   ]) {
@@ -385,30 +402,55 @@ test("CLI compare: a broken gate exits 3 and writes no report (a missing candida
   assert.equal(cli(["bogus"]).status, 3);
 });
 
-test("CLI: plan, fresh, beside, verdict", () => {
-  assert.equal(cli(["plan", "--artifact", "temps", "--flags", flagsOn]).stdout.trim(), "dry open");
-  assert.equal(cli(["plan", "--artifact", "temps", "--flags", flagsOn, "--config", cfgEnforce]).stdout.trim(), "enforce open");
-  assert.equal(cli(["plan", "--artifact", "params-temps", "--flags", flagsPreview, "--config", cfgEnforce]).stdout.trim(), "dry closed");
-  assert.equal(cli(["plan", "--artifact", "temps", "--flags", join(dir, "absent.json")]).stdout.trim(), "off open");
-  assert.equal(cli(["plan", "--artifact", "temps", "--flags", put("junk.json", "{")]).stdout.trim(), "off open");
+test("CLI: plan, flag, fresh, beside, verdict, annotate, summary", () => {
+  const plan = (flags, items, cfg) => cli(["plan", "--flags", flags, "--items", items, ...(cfg ? ["--config", cfg] : [])]);
+  assert.equal(plan(flagsOn, "temps=public/temps.json").stdout.trim(), "temps\tpublic/temps.json\tdry\topen\tok\t-");
+  assert.equal(plan(flagsOn, "temps=t.json", cfgEnforce).stdout.trim(), "temps\tt.json\tenforce\topen\tok\t-");
+  assert.equal(plan(flagsPreview, "params-temps=p.json", cfgEnforce).stdout.trim(), "params-temps\tp.json\tdry\tclosed\tok\t-");
+  assert.equal(plan(join(dir, "absent.json"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-");
+  assert.equal(plan(put("junk.json", "{"), "temps=t.json").stdout.trim(), "temps\tt.json\toff\topen\tok\t-");
+  // gate order: what is described first, whatever the order on the command line; an unknown name takes the failMode of its file
+  const order = plan(flagsOn, "editorial-ours=e.json,typo=public/blend-refit.json,blend-forecast=b.json,forecast=f.json", cfgEnforce).stdout.trim().split("\n").map((l) => l.split("\t"));
+  assert.deepEqual(order.map((l) => l[0]), ["blend-forecast", "forecast", "editorial-ours", "typo"]);
+  assert.deepEqual(order[2].slice(4), ["ok", "forecast,blend-forecast"]);
+  assert.deepEqual(order[3].slice(2), ["enforce", "closed", "unknown", "-"]);
+  assert.deepEqual(plan(flagsOn, "verify-latest=v.json").stdout.trim().split("\t").slice(2, 5), ["enforce", "closed", "disabled"]);
+  const broken = plan(flagsOn, "temps=t.json", put("broken-cfg.json", "{x"));
+  assert.equal(broken.status, 4);
+  assert.equal(broken.stdout, "");
+  assert.equal(cli(["flag", "--flags", put("flag-true.json", { "ops.publishGate": true })]).stdout.trim(), "on", "read as the app reads it");
   const a = put("a.json", map({ gen: at(1) })), b = put("b.json", map({ gen: at(9) }));
   assert.equal(cli(["fresh", "--artifact", "temps", "--ours", a, "--theirs", b]).stdout.trim(), "ours-newer");
   assert.equal(cli(["fresh", "--artifact", "temps", "--ours", b, "--theirs", a]).stdout.trim(), "theirs-newer");
   assert.equal(cli(["fresh", "--artifact", "temps", "--ours", a, "--theirs", "none"]).stdout.trim(), "unknown");
-  assert.deepEqual(JSON.parse(cli(["beside", "--forecast", a, "--blend", join(dir, "absent.json")]).stdout), { forecastGeneratedAt: at(1) });
+  const fut = put("fut.json", map({ gen: new Date(Date.now() + 5 * 86400e3).toISOString() }));
+  assert.equal(cli(["fresh", "--artifact", "temps", "--ours", a, "--theirs", fut]).stdout.trim(), "unknown", "a future stamp is not a time");
+  const fcFile = put("fc-raw.json", { generatedAt: "2026-12-20T21:00:00Z", resorts: [] });
+  assert.deepEqual(JSON.parse(cli(["beside", "--ref", "HEAD", "--items", `forecast=${fcFile},blend-forecast=${join(dir, "absent.json")}`]).stdout), { forecastGeneratedAt: "2026-12-20T21:00:00Z" }, "the string exactly as written");
   const rep = put("rep.json", { artifact: "x", decision: "hold" });
-  assert.equal(cli(["verdict", "--report", rep, "--exit", "10", "--fail-mode", "open", "--mode", "enforce"]).stdout.trim(), "hold");
-  const none = cli(["verdict", "--report", join(dir, "gone.json"), "--exit", "3", "--fail-mode", "closed", "--mode", "enforce"]);
-  assert.equal(none.stdout.trim(), "hold");
+  assert.equal(cli(["verdict", "--report", rep, "--exit", "10", "--fail-mode", "open", "--mode", "enforce"]).stdout.trim(), "hold ok");
+  const gone = join(dir, "gone.json");
+  const none = cli(["verdict", "--artifact", "x", "--report", gone, "--exit", "3", "--fail-mode", "closed", "--mode", "enforce"]);
+  assert.equal(none.stdout.trim(), "hold red");
   assert.match(none.stderr, /::error::/);
+  assert.equal(JSON.parse(readFileSync(gone, "utf8")).gateFailed, true, "a minimal report is left saying the gate failed");
+  const cfgRep = put("cfgrep.json", { artifact: "p", decision: "hold", configProblem: true });
+  assert.equal(cli(["verdict", "--report", cfgRep, "--exit", "10", "--fail-mode", "closed", "--mode", "enforce"]).stdout.trim(), "hold red", "a missing input is red");
+  cli(["annotate", "--report", rep, "--kind", "keep-newer", "--detail", "origin newer"]);
+  const ann = JSON.parse(readFileSync(rep, "utf8"));
+  assert.equal(ann.events[0].kind, "keep-newer");
+  assert.equal(ann.firstDecision, "hold");
+  const s = cli(["summary", "--files", `${rep},${join(dir, "absent.json")}`]).stdout;
+  assert.equal((s.match(/^\| x \|/gm) ?? []).length, 1);
+  assert.match(s, /push: keep-newer: origin newer/);
 });
 
-test("runCompare: an unreadable live file is a warning, not a crash; a live file missing from git is no baseline", () => {
+test("runCompare: an unreadable live file is a warning, not a crash; a live file missing from git is no baseline", async () => {
   const cand = put("c.json", fc());
-  const r = runCompare({ artifact: "forecast", candidate: cand, live: put("junk-live.json", "{"), mode: "enforce", resorts: resortsFile }, {});
+  const r = await runCompare({ artifact: "forecast", candidate: cand, live: put("junk-live.json", "{"), mode: "enforce", resorts: resortsFile }, {});
   assert.equal(r.decision, "warn");
   assert.ok(r.reasons.some((x) => x.check === "live file"));
-  const g = runCompare({ artifact: "forecast", candidate: cand, live: "git:origin/definitely-not-a-ref:public/forecast.json", mode: "enforce", resorts: resortsFile }, {});
+  const g = await runCompare({ artifact: "forecast", candidate: cand, live: "git:origin/definitely-not-a-ref:public/forecast.json", mode: "enforce", resorts: resortsFile }, {});
   assert.equal(g.decision, "publish");
   assert.ok(g.reasons.some((x) => x.check === "live baseline"));
 });
@@ -416,7 +458,7 @@ test("runCompare: an unreadable live file is a warning, not a crash; a live file
 test("the real repo files pass their own gate against themselves (the config matches the shapes on main)", () => {
   const ROOT = new URL("../../", import.meta.url).pathname;
   const expected = JSON.parse(readFileSync(join(ROOT, "src/data/resorts.json"), "utf8")).resorts.filter((r) => !r.archiveOnly).map((r) => r.id);
-  for (const name of ["forecast", "weather", "reports", "temps", "blend-forecast", "projections", "projections-dyn", "longrange", "calibration", "editorial", "editorial-ours"]) {
+  for (const name of ["forecast", "history", "weather", "reports", "temps", "blend-forecast", "projections", "projections-dyn", "longrange", "calibration", "editorial", "editorial-ours"]) {
     const cfg = cfgOf(name);
     const p = join(ROOT, cfg.file);
     if (!existsSync(p)) continue;

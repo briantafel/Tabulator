@@ -1,7 +1,6 @@
 {
-  "builtAt": "2026-12-21T04:22:18.314Z",
+  "builtAt": "2026-12-21T05:23:32.033Z",
   "repo": "briantafel/tabulator",
-  "max": 150,
   "artifacts": [
     {
       "name": "forecast",
@@ -32,16 +31,6 @@
       "interesting": 0,
       "first": "2026-08-25T23:21:27Z",
       "last": "2026-12-20T22:42:54Z"
-    },
-    {
-      "name": "temps",
-      "file": "public/temps.json",
-      "commits": 174,
-      "unreadableAtCommit": 0,
-      "kept": 155,
-      "interesting": 5,
-      "first": "2026-11-11T22:11:19Z",
-      "last": "2026-12-20T23:08:03Z"
     },
     {
       "name": "blend-forecast",
@@ -112,6 +101,18 @@
       "interesting": 0,
       "first": "2026-11-18T17:22:32Z",
       "last": "2026-12-21T03:41:14Z"
+    },
+    {
+      "name": "temps",
+      "file": "public/temps.json",
+      "commits": 175,
+      "unreadableAtCommit": 0,
+      "kept": 175,
+      "interesting": 0,
+      "first": "2026-11-11T22:11:19Z",
+      "last": "2026-12-21T05:08:05Z",
+      "builtAt": "2026-12-21T05:23:32.033Z",
+      "max": 400
     }
   ]
 }

@@ -1,42 +1,54 @@
 /* Replays the REAL commit history (test/ops/fixtures/*.jsonl, built by scripts/ops/build-gate-fixtures.mjs from the GitHub
- * REST commit list) through the gate, oldest first, one transition per pair of consecutive commits.
+ * REST commit list) through the gate, oldest first, one transition per pair of consecutive commits, with the app's resort list
+ * AS IT WAS at each commit (fixtures/expected.jsonl, from the history of src/data/resorts.json) and the live file's commit time.
  *
- * The design expected "every historical transition publishes except temps 2026-12-03T05 (54/57 -> warn)". The full history
- * says otherwise, and these tests pin what is TRUE, so any change to the gate's behaviour on real data shows up here:
- *   - temps: 11 partial files (51-55 of 56-57 resorts), all warnings, none held. 12-03T05 is one of them.
- *   - blend-forecast: 9 holds are the file BEFORE modelRuns existed (2026-11-18..21); 9 warnings are files whose model-run
- *     stamps were null (unknown), 2026-11-26..12-03. Nothing since 12-03.
- *   - weather: 2 holds in the development era (a synthetic demo file older than the live one, 2026-08-28; an empty file with
- *     0 resorts and no generatedAt that really shipped, 2026-10-29T02:29).
- *   - projections: 1 hold, a real 10-of-56 file that shipped 2026-11-11 (the carry-forward fix landed that day).
- * Every other transition on every artifact publishes. Fixture sampling is described in test/ops/fixtures/README.md. */
+ * What is TRUE (gate-2), so any change to the gate's behaviour on real data shows up here:
+ *   - temps: 15 partial files, every one missing resorts of the California cluster (palisades, heavenly, kirkwood, sugar-bowl,
+ *     northstar), 51-56 of 56-57. All warnings (published, with an issue), none held. gate-1 saw only 11: its baseline was the
+ *     live file, so a partial file after a partial file (55 after 54) looked like an increase. Other temps files that look short
+ *     (56 without park-city on 11-17/18, 57 of 65 on 12-05/06) were complete: resorts.json had not gained those resorts yet.
+ *   - weather: 2 dev-era holds as before (a demo file older than live, 2026-08-28; an empty file, 2026-10-29T02:29), plus 4 files
+ *     of 2026-10-29 without the 4 Canadian resorts (19 of 23, 23 of 27): the weather source was US-only then, so they were shown
+ *     as intended at the time. Today the producer covers all 65 and the same gap would be held (lifted after 18 h).
+ *     The 23 of 27 one is partly a replay artefact: its build started from a checkout with 23 resorts.
+ *   - projections: 2 holds on 2026-11-11, the day the carry-forward fix landed (10 of 56, then 21 of 56; gate-1 missed the second).
+ *   - blend-forecast: 9 files before modelRuns existed (2026-11-18..21): 4 held, 5 published by the bounded-hold rule (the live
+ *     file was over 12 h old by then); 9 warnings for null model-run stamps (2026-11-26..12-03). Nothing since 12-03.
+ * Every other transition on every artifact publishes. The replay is pairwise: after a hold it compares the next file with the
+ * held one, not with what would have stayed live. Fixture sampling is described in test/ops/fixtures/README.md. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { loadConfig, artifactConfig, replay } from "../../scripts/ops/publish-gate.mjs";
+import { loadConfig, artifactConfig, replay, expectedAt } from "../../scripts/ops/publish-gate.mjs";
 
 const FIX = new URL("./fixtures/", import.meta.url).pathname;
 const ARTIFACTS = ["forecast", "weather", "reports", "temps", "blend-forecast", "projections", "projections-dyn", "longrange", "calibration", "editorial", "editorial-ours"];
 const ALL = loadConfig();
 const lines = (a) => readFileSync(FIX + a + ".jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l));
-const run = (a) => replay(artifactConfig(ALL, a), lines(a));
+const EXPECTED = expectedAt(lines("expected"));
+const run = (a, cfg = artifactConfig(ALL, a)) => replay(cfg, lines(a), { expectedFor: EXPECTED });
 const notPublish = (a) => Object.fromEntries(run(a).filter((r) => r.decision !== "publish").map((r) => [r.sha.slice(0, 8), r.decision]));
 
+const CA = ["palisades", "heavenly", "kirkwood", "sugar-bowl", "northstar"];
+const TEMPS_PARTIAL = ["de37a112", "13bd7caa", "9540634a", "c70fb9a6", "3ce2f166", "533f8b46", "2b301613", "8c432063", "60d03836", "77f59cbe", "1df6034b", "5c1d48bf", "08f8f675", "8f30dc39", "b6c5c313"];
 const PINNED = {
   forecast: {}, reports: {}, "projections-dyn": {}, longrange: {}, calibration: {}, editorial: {}, "editorial-ours": {},
-  weather: { c8b5f452: "hold", "18f55c99": "hold" },
-  projections: { f3296287: "hold" },
-  temps: { de37a112: "warn", "13bd7caa": "warn", "9540634a": "warn", c70fb9a6: "warn", "3ce2f166": "warn", "533f8b46": "warn", "2b301613": "warn", "60d03836": "warn", "5c1d48bf": "warn", "08f8f675": "warn", "8f30dc39": "warn" },
+  weather: { c8b5f452: "hold", "18f55c99": "hold", "2ee5e0db": "hold", b686b0a4: "hold", "24b8ba6f": "hold", b6752647: "hold" },
+  projections: { f3296287: "hold", "86ec2f71": "hold" },
+  temps: Object.fromEntries(TEMPS_PARTIAL.map((s) => [s, "warn"])),
   "blend-forecast": {
-    "08ecdb8e": "hold", fa987485: "hold", e02a79d7: "hold", ae0319ac: "hold", "9d8f7a5b": "hold", dc83a591: "hold", bedcf962: "hold", a0cb7e00: "hold", "51d4a162": "hold",
+    "08ecdb8e": "warn", fa987485: "hold", e02a79d7: "warn", ae0319ac: "hold", "9d8f7a5b": "warn", dc83a591: "warn", bedcf962: "hold", a0cb7e00: "hold", "51d4a162": "warn",
     "1fe1ad6b": "warn", f62c6f3b: "warn", "941845aa": "warn", a3b7d0ec: "warn", "7e0b940c": "warn", "8d710e37": "warn", f0b5c13e: "warn", f6c3aeac: "warn", "6e389907": "warn",
   },
 };
 
 test("fixtures: every replayed artifact has a fixture, newest commit is recent, and no line carries content", () => {
   const files = readdirSync(FIX).filter((f) => f.endsWith(".jsonl")).map((f) => f.replace(".jsonl", "")).sort();
-  assert.deepEqual(files, [...ARTIFACTS].sort());
-  const ALLOWED = new Set(["kind", "bytes", "topKeys", "stamps", "badStamps", "unknownStamps", "resorts", "ids", "carried", "innerMedian", "nbmOn", "nbmCoverage", "unparsed"]);
+  assert.deepEqual(files, [...ARTIFACTS, "expected"].sort());
+  const ALLOWED = new Set(["kind", "bytes", "topKeys", "stamps", "badStamps", "unknownStamps", "rawStamps", "resorts", "ids", "carried", "innerMedian", "nbmOn", "nbmCoverage", "unparsed"]);
+  const exp = lines("expected");
+  assert.ok(exp.length >= 10 && exp.every((e) => Array.isArray(e.ids) && Object.keys(e).sort().join() === "at,ids,sha"), "expected.jsonl: ids only");
+  assert.deepEqual(exp.map((e) => e.ids.length).slice(-3), [57, 57, 65], "resorts.json: 57 on 11-18 and 11-23, 65 on 12-06");
   for (const a of ARTIFACTS) {
     const ls = lines(a);
     assert.ok(ls.length >= 29, `${a}: ${ls.length} lines`);
@@ -58,21 +70,36 @@ for (const a of ARTIFACTS) {
   });
 }
 
-test("temps 2026-12-03T05 (54 of 57) is a warning, not a hold; no temps file in the history is held", () => {
+test("temps: exactly the 15 partial files, all missing California-cluster resorts, all warnings, none held", () => {
   const t = run("temps");
-  const r = t.find((x) => x.at.startsWith("2026-12-03T05:11"));
-  assert.equal(r.decision, "warn");
-  assert.match(r.reasons[0].detail, /54 of 57/);
+  const bad = t.filter((x) => x.decision !== "publish");
+  assert.deepEqual(bad.map((x) => x.sha.slice(0, 8)), TEMPS_PARTIAL);
   assert.equal(t.filter((x) => x.decision === "hold").length, 0);
+  // each one lacks only California-cluster resorts that the app expected at the time
+  const ls = lines("temps"); let ids = null; const byShaIds = {};
+  for (const l of ls) { if (l.metrics.ids) ids = l.metrics.ids; byShaIds[l.sha.slice(0, 8)] = ids; }
+  for (const s of TEMPS_PARTIAL) {
+    const at = ls.find((l) => l.sha.startsWith(s)).at, missing = EXPECTED({ at }).filter((i) => !byShaIds[s].includes(i));
+    assert.ok(missing.length >= 1 && missing.every((i) => CA.includes(i)), `${s}: ${missing}`);
+  }
+  assert.match(t.find((x) => x.at.startsWith("2026-12-03T05:11")).reasons[0].detail, /54 of 57/);
 });
 
-test("resort additions publish (forecast 23->27->40->56->57->65, temps 57->65, projections-dyn 56->57->65, ...): never flagged as a coverage problem", () => {
+test("MEDIUM5 on real data: 4 partial temps files that followed another partial file were invisible to a live-file baseline", () => {
+  const liveOnly = replay(artifactConfig(ALL, "temps"), lines("temps")).filter((x) => x.decision !== "publish").map((x) => x.sha.slice(0, 8));
+  const hidden = TEMPS_PARTIAL.filter((s) => !liveOnly.includes(s));
+  assert.deepEqual(hidden, ["8c432063", "77f59cbe", "1df6034b", "b6c5c313"]);
+});
+
+test("resort additions publish (forecast 23->27->40->56->57->65, temps 57->65, projections-dyn 56->57->65, ...): never flagged as a coverage problem once they reach the app's list", () => {
   let seen = 0;
   for (const a of ARTIFACTS) {
     const ls = lines(a), out = run(a);
     for (let i = 1; i < ls.length; i++) {
       const before = ls[i - 1].metrics.resorts, after = ls[i].metrics.resorts;
-      if (typeof before === "number" && typeof after === "number" && after > before) {
+      const exp = EXPECTED(ls[i])?.length ?? 0;
+      // an increase that still leaves the file short of the app's list (weather 0 -> 19 of 23 on 10-29, temps 55 -> 56 of 57) is a partial file, not an addition
+      if (typeof before === "number" && typeof after === "number" && after > before && after >= exp) {
         seen++;
         const r = out.find((x) => x.sha === ls[i].sha);
         assert.ok(!r.reasons.some((x) => x.check === "resort coverage"), `${a} ${ls[i].at}: ${before} -> ${after} is no coverage problem`);
@@ -107,12 +134,27 @@ test("since 2026-12-04 nothing in the history is held or warned except temps par
 });
 
 test("replay with a live age: a held coverage drop in the history would be lifted by the staleness override only when live is old", () => {
-  // projections 2026-11-11T12:42, 10 of 56: the live file was ~2 h old, so the gate holds it; at 40 h old it would publish loudly
+  // projections 2026-11-11T12:42, 10 of 56: below the producer's own minimum, so no live age lifts it
   const cfg = artifactConfig(ALL, "projections");
   const ls = lines("projections"), i = ls.findIndex((l) => l.sha.startsWith("f3296287"));
-  const stale = (h) => [{ ...ls[i - 1] }, { ...ls[i], at: new Date(Date.parse(ls[i - 1].metrics.stamps.generatedAt) + h * 3600_000).toISOString() }];
+  const stale = (h) => [{ ...ls[i - 1], at: ls[i - 1].metrics.stamps.generatedAt }, { ...ls[i], at: new Date(Date.parse(ls[i - 1].metrics.stamps.generatedAt) + h * 3600_000).toISOString() }];
   assert.equal(replay(cfg, stale(2))[0].decision, "hold");
   const late = replay(cfg, stale(40))[0];
   assert.equal(late.decision, "hold", "10 of 56 is below the producer's own minimum (0.5), so even a stale live file is not replaced by it");
   assert.equal(late.staleOverride, false);
+});
+
+test("MEDIUM7: a shorter staleAfterH only ever turns a hold into a loud publish, never a publish into a hold (every artifact)", () => {
+  for (const a of ARTIFACTS) {
+    const cfg = artifactConfig(ALL, a);
+    const never = run(a, { ...cfg, staleAfterH: 1e9 });
+    const now = run(a);
+    for (let i = 0; i < now.length; i++) {
+      if (never[i].decision !== "hold") assert.equal(now[i].decision, never[i].decision, `${a} ${now[i].at}`);
+      else assert.ok(now[i].decision === "hold" || now[i].staleOverride, `${a} ${now[i].at}`);
+    }
+  }
+  // forecast: 18 h, and the real gaps (p90 16.6 h, up to 33 h in Snow-Forecast blocks) hold nothing
+  assert.equal(ALL.artifacts.forecast.staleAfterH, 18);
+  assert.ok(run("forecast").every((r) => r.decision === "publish"));
 });

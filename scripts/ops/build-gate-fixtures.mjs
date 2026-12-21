@@ -1,6 +1,7 @@
 /* Builds the replay fixtures for the publish gate from the repo's REAL commit history (REST only, read-only).
  *
  *   node scripts/ops/build-gate-fixtures.mjs --out test/ops/fixtures [--artifacts forecast,temps] [--max 150] [--cache /tmp/gate-raw]
+ *   node scripts/ops/build-gate-fixtures.mjs --out test/ops/fixtures --expected-only    (just expected.jsonl)
  *
  * For each artifact: list every commit that touched its file (GET /commits?path=), download the file as it was at that
  * commit, reduce it to METRICS with the gate's own extract() (counts, timestamps, size; no resort content, no paid values),
@@ -58,6 +59,7 @@ async function pool(items, n, fn) {
    unkept commits (so "every historical transition" means between kept lines, and the sampled-out commits are not replayed). */
 export function sample(lines, max, watched = null) {
   if (lines.length <= max) return { kept: lines, interesting: 0 };
+  const idKey = (m) => (m.ids ? m.ids.join(",") : null);
   const keep = new Set();
   for (let k = 0; k < max; k++) keep.add(Math.round((k * (lines.length - 1)) / (max - 1)));
   let interesting = 0;
@@ -65,12 +67,32 @@ export function sample(lines, max, watched = null) {
     const a = lines[i - 1].metrics, b = lines[i].metrics;
     const back = Object.entries(b.stamps ?? {}).some(([k, v]) => (!watched || watched.includes(k)) && a.stamps?.[k] && Date.parse(v) < Date.parse(a.stamps[k]));
     const sizeMove = b.resorts != null && a.bytes && b.bytes && Math.abs(b.bytes - a.bytes) / a.bytes > 0.2;
-    if (a.resorts !== b.resorts || sizeMove || back || b.unparsed || b.badStamps?.length) { if (!keep.has(i)) interesting++; keep.add(i); keep.add(i - 1); }
+    /* the resort SET, not just the count: 54 -> 54 with different resorts missing is still a partial file worth replaying */
+    if (a.resorts !== b.resorts || idKey(a) !== idKey(b) || sizeMove || back || b.unparsed || b.badStamps?.length) { if (!keep.has(i)) interesting++; keep.add(i); keep.add(i - 1); }
   }
   return { kept: [...keep].sort((x, y) => x - y).map((i) => lines[i]), interesting };
 }
 
+/* expected.jsonl: the app's resort ids (src/data/resorts.json without archiveOnly) after every commit that changed that file,
+   so the replay knows which resorts the app expected at each moment. Ids only. */
+async function buildExpected() {
+  const path = "src/data/resorts.json", cacheDir = join(CACHE, "resorts"); mkdirSync(cacheDir, { recursive: true });
+  const commits = await commitsFor(path);
+  const lines = [];
+  for (const c of commits) {
+    const text = await rawAt(path, c.sha, cacheDir);
+    if (text === null) continue;
+    const doc = JSON.parse(text), list = Array.isArray(doc) ? doc : doc.resorts;
+    lines.push(JSON.stringify({ sha: c.sha, at: c.at, ids: list.filter((r) => !r.archiveOnly).map((r) => r.id).sort() }));
+  }
+  writeFileSync(join(OUT, "expected.jsonl"), lines.join("\n") + "\n");
+  console.log(`expected: ${lines.length} versions of ${path}`);
+}
+
 async function main() {
+  mkdirSync(OUT, { recursive: true });
+  await buildExpected();
+  if ("expected-only" in args) return;
   const cfgAll = loadConfig();
   const notes = [];
   mkdirSync(OUT, { recursive: true });
@@ -100,7 +122,12 @@ async function main() {
     notes.push({ name, file: cfg.file, commits: commits.length, unreadableAtCommit: missing, kept: kept.length, interesting, first: commits[0]?.at, last: commits.at(-1)?.at });
     console.log(`${name}: ${commits.length} commits, ${kept.length} kept (${interesting} added as events), ${missing} not readable`);
   }
-  writeFileSync(join(OUT, "builds.json"), JSON.stringify({ builtAt: new Date().toISOString(), repo: REPO, max: MAX, artifacts: notes }, null, 2) + "\n");
+  /* merge: a run for some artifacts keeps the record of the others (each entry says when it was built and with which --max) */
+  let prevNotes = [];
+  try { prevNotes = JSON.parse(readFileSync(join(OUT, "builds.json"), "utf8")).artifacts ?? []; } catch { /* first build */ }
+  const builtAt = new Date().toISOString();
+  const merged = [...prevNotes.filter((p) => !notes.some((n) => n.name === p.name)), ...notes.map((n) => ({ ...n, builtAt, max: MAX }))];
+  writeFileSync(join(OUT, "builds.json"), JSON.stringify({ builtAt, repo: REPO, artifacts: merged }, null, 2) + "\n");
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => { console.error(e); process.exit(1); });
