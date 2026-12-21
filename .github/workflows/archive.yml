@@ -357,11 +357,30 @@ jobs:
           echo "::error::One or more archive sources failed — see the Collect step. What succeeded was still uploaded."
           exit 1
 
+      # The alert text says WHICH sources failed and whether the paid source was fine (scripts/archive/alert-text.js, from the
+      # manifest). If it cannot be built, the issue step below falls back to the generic text, so an issue is always raised.
+      - name: Write the alert text
+        id: alerttext
+        if: failure() || cancelled()
+        continue-on-error: true
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COLLECT_OUTCOME: ${{ steps.collect.outcome }}
+          HINDCAST_OUTCOME: ${{ steps.hindcast.outcome }}
+          MANIFEST_OUTCOME: ${{ steps.manifest.outcome }}
+          PROJCOMMIT_OUTCOME: ${{ steps.projcommit.outcome }}
+          PACKAGE_OUTCOME: ${{ steps.package.outcome }}
+          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+        shell: bash
+        run: node scripts/archive/alert-text.js out/manifest.json > "$RUNNER_TEMP/archive-alert.md"
+
       # cancelled() as well: when the 60-minute job limit ends the job it goes grey "cancelled", not red, and
       # failure() alone would raise no issue. (A hand cancel also lands here: the issue says so.)
       - name: Open an issue on failure
         if: failure() || cancelled()
         uses: actions/github-script@v7
+        env:
+          ALERT_FILE: ${{ runner.temp }}/archive-alert.md
         with:
           script: |
             const runUrl = [
@@ -371,7 +390,7 @@ jobs:
               "actions/runs",
               context.runId,
             ].join("/");
-            const body = [
+            let body = [
               "Run: " + runUrl,
               "",
               "A gap in the archive cannot be refilled later, so this is worth a look.",
@@ -380,6 +399,7 @@ jobs:
               "under runs/ has the details. A failed upload means the secrets or the",
               "bucket, not the sources.",
             ].join("\n");
+            try { body = require("fs").readFileSync(process.env.ALERT_FILE, "utf8").trim() || body; } catch { /* generic text above */ }
             const { data: existing } = await github.rest.issues.listForRepo({
               owner: context.repo.owner,
               repo: context.repo.repo,
