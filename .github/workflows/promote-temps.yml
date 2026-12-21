@@ -52,13 +52,16 @@ jobs:
           aws s3 cp "s3://$R2_BUCKET/verify/latest/temps_report.md" /tmp/temps_report.md --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 cp "s3://$R2_BUCKET/verify/latest/slr_report.md" /tmp/slr_report.md --endpoint-url "$ENDPOINT" --only-show-errors
       - name: Show the public-data judgement (no paid rows)
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: |
           # temps_report.md is public models vs SNOTEL only. slr_report.md is cut BEFORE its Snow-Forecast section.
           cat /tmp/temps_report.md | tee -a "$GITHUB_STEP_SUMMARY"
           python3 -c "import sys;t=open('/tmp/slr_report.md').read();print(t.split('## Ours (ECMWF water')[0].replace('PRIVATE (contains paid-source comparison).',''));print('## Phase'+t.split('## Phase',1)[1] if '## Phase' in t else '')" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Keep promoted parts only
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: python3 scripts/model/promote_temps.py /tmp/temp-model.json public/temp-model.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: SLR — ship only if promoted at every judged lead
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: |
           python3 - <<'PY' 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           import json
@@ -79,6 +82,7 @@ jobs:
       # Bands v1 (2026-11-18): ship only if every lead group's coverage passed.
       # Revert: flags.json "bands": "off" (the app goes back to the ensemble-spread band).
       - name: Bands — ship only if calibrated
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: |
           python3 - <<'PY' 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           import json, os
@@ -96,6 +100,7 @@ jobs:
           PY
 
       - name: Blend — ship the judged water blend (public models only)
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: |
           python3 - <<'PY' 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           import json
@@ -119,7 +124,13 @@ jobs:
           if [ -f public/bands.json ]; then git add public/bands.json; fi
           if git diff --staged --quiet; then echo "no change"; exit 0; fi
           git commit -m "models: promote judged temperature / SLR from verify/latest"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 10; done
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          # 2026-12-21: after three lost pushes this step used to end green with the promotion not live.
+          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries — the judged models are NOT live and temps.yml / blend.yml were not started"; exit 1; }
       - name: Rebuild temperatures with the promoted model
         env:
           GH_TOKEN: ${{ github.token }}

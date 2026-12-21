@@ -34,8 +34,10 @@ jobs:
           ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
           aws s3 cp "s3://$R2_BUCKET/verify/latest/ens_calib_lowo.json" /tmp/ens_calib_lowo.json --endpoint-url "$ENDPOINT" --only-show-errors
       - name: Keep the leads that earned it
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: python3 scripts/model/promote_longrange.py /tmp/ens_calib_lowo.json public/longrange-calib.json 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Show what shipped
+        shell: bash   # -eo pipefail: a Python failure must not hide behind tee (2026-12-21)
         run: python3 -c "import json;d=json.load(open('public/longrange-calib.json'));print('| lead | form | held-out skill vs climatology | raw |');print('|---|---|---|---|');[print(f'| {k} | {v[\"form\"]} | {v[\"bss_cal\"]} | {v[\"bss_raw\"]} |') for k,v in d['leads'].items()]" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Commit
         run: |
@@ -44,7 +46,13 @@ jobs:
           git add public/longrange-calib.json
           if git diff --staged --quiet; then echo "no change"; exit 0; fi
           git commit -m "models: promote judged long-range calibration from verify/latest"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push && break; sleep 10; done
+          for i in 1 2 3; do
+            git pull --rebase -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          # 2026-12-21: after three lost pushes this step used to end green with the promotion not live.
+          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries — the calibration is NOT live and longrange.yml was not started"; exit 1; }
       - name: Build the odds now
         env:
           GH_TOKEN: ${{ github.token }}

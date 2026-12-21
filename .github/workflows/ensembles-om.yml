@@ -91,8 +91,12 @@ jobs:
           git commit -m "projections: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do
             git pull --rebase -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
+            git rebase --abort 2>/dev/null || true
             sleep 10
           done
+          # 2026-12-21: after three lost pushes this step used to end green (it is continue-on-error so the upload below still
+          # runs); now it exits 1, and "Fail the run" below turns the run red and raises the issue.
+          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::projections push failed after 3 tries: today's projections are NOT live"; exit 1; }
 
       - name: Redeploy the site
         if: steps.projcommit.outputs.pushed == 'true'
@@ -134,14 +138,15 @@ jobs:
           aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
 
       - name: Fail the run if the pass or the projections fell short
-        if: steps.collect.outcome == 'failure' || steps.projections.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.projections.outcome == 'failure' || steps.projcommit.outcome == 'failure'
         run: |
+          [ "${{ steps.projcommit.outcome }}" = "failure" ] && echo "::error::Projections built but not saved: the commit/push failed, so the app still shows the previous projections."
           [ "${{ steps.collect.outcome }}" = "failure" ] && echo "::error::Open-Meteo pass fell short — see the Collect step. What succeeded was still uploaded."
           [ "${{ steps.projections.outcome }}" = "failure" ] && echo "::error::Projections coverage is short — see the Build projections step."
           exit 1
 
       - name: Open an issue on failure
-        if: failure()
+        if: failure() || cancelled()   # cancelled(): the 150-min job limit ends grey, which failure() alone ignores
         uses: actions/github-script@v7
         with:
           script: |
@@ -149,6 +154,6 @@ jobs:
             const title = "Open-Meteo ensemble pass or projections fell short";
             const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 50 });
             const existing = open.data.find((i) => i.title === title);
-            const body = `Run: ${runUrl}\n\nThe app's days 7–10 come from this pass. Resorts it missed keep their last projections for up to 36 h, then show 6 days with a note.`;
+            const body = `Run: ${runUrl}\n\nThe app's days 7–10 come from this pass. Resorts it missed keep their last projections for up to 36 h, then show 6 days with a note. (A projections commit that could not be pushed is in this run's log as '::error::projections push failed'.)`;
             if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ ...context.repo, title, body });
