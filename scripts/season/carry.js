@@ -50,6 +50,8 @@ export function describeCarry(out, resorts, cf, { nowMs = Date.now(), maxAgeMs =
   const oldestMs = Math.max(0, ...cf.carried.map((id) => nowMs - Date.parse(out[id].reported.asOf)));
   const h = (ms) => `${Math.round(ms / 3600e3)} h`;
   const list = (a) => (a.length ? ` (${a.join(", ")})` : "");
-  const text = `OnTheSnow resort reports not read fresh this run: ${cf.carried.length} carried forward from the previous run (stale, hidden in the app after 48 h${cf.carried.length ? `; oldest ${h(oldestMs)}` : ""})${list(cf.carried)}; ${cf.dropped.length} dropped because older than ${h(maxAgeMs)}${list(cf.dropped)}; ${missing.length} with no report at all${list(missing)}.`;
+  /* `missing` includes the dropped ones (they have no report either); say each resort once: dropped, or never had a previous value. */
+  const neverHad = missing.filter((id) => !cf.dropped.includes(id));
+  const text = `OnTheSnow resort reports not read fresh this run: ${cf.carried.length} carried forward from the previous run (stale: a visitor sees a dash for these unless they turned on the older-reports setting, which shows them marked "older" for up to 48 h${cf.carried.length ? `; oldest ${h(oldestMs)}` : ""})${list(cf.carried)}; ${cf.dropped.length} dropped because older than ${h(maxAgeMs)} (a dash for everyone)${list(cf.dropped)}; ${neverHad.length} with no previous report to carry${list(neverHad)}.`;
   return { names: [CARRY_PHASE], text, oldestMs, missing };
 }
