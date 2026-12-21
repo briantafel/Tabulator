@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-21T06:16:05.747Z",
+ "generatedAt": "2026-12-21T06:39:10.816Z",
  "forecastGeneratedAt": "2026-12-21T06:08:04.997Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T05:37:46.655Z",
+ "blendGeneratedAt": "2026-12-21T06:39:07.632Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-21T04:35:50.305Z",
+ "writtenAt": "2026-12-21T06:39:10.816Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-21",
@@ -13,148 +13,80 @@
   "days": 5,
   "toLabel": "Friday Dec 25"
  },
- "overview": "A run of storms moves through the western mountains this week. Systems from the Pacific keep arriving, so the Cascades, Sierra and Rockies each get a few distinct pulses of snow, with a cold snap in the middle of the week.",
+ "overview": "Two systems dominate this week. A strong atmospheric river and cold front hit the Pacific Northwest and Northern Rockies through Monday, then a second, smaller system brings renewed mountain snow around Thursday.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow is due Wednesday through Friday as a series of Pacific systems arrives. Thursday looks like the big day. Cypress Mountain is the top pick, with 48\" expected for the week, but its lower slopes are rain on Thursday, so expect heavy wet snow up high. Whistler has a similar setup with 35\" in total.",
-   "basis": "1xdog1o"
+   "text": "Rain is falling on Cypress at the moment, and the forecast shows rain through Thursday, which is why the snow totals look as they do. Whistler is the snowier of the two. Its best snow arrives Wednesday night into Thursday, and Friday brings a mix of showers and flurries. Cypress's big day is Thursday.",
+   "basis": "y7m105"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "An atmospheric river and a strong cold front bring heavy mountain snow through Monday, with strong winds in the foothills. Another system brings a renewed round of mountain snow Thursday. Mt. Bachelor gets 41\" in total and has a Winter Storm Warning from Sunday night through Tuesday. Mt. Baker, with 30\" in total, has heavy snow Wednesday night through Thursday.",
-   "basis": "1ruwya8"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "A winter storm moves in this afternoon and runs through Monday, with heavy mountain snow, strong southerly wind and rain at lower elevations. Tuesday and Wednesday are dry and cold. Christmas brings another system with rain, snow and breezy winds. Kirkwood is the top pick, with 27\" for the week and 16\" expected on Friday.",
-   "basis": "eph89z"
+   "text": "A strong atmospheric river and cold front bring heavy snow to the Cascades through Monday. Mt. Bachelor is the standout, with 22 inches on Monday and a Winter Storm Warning from Sunday night to Tuesday. Mt. Baker and Crystal Mountain get a second round of snow Thursday, from another system, with Mt. Baker's heavy snow Wednesday night and Thursday.",
+   "basis": "pwn2dk"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A strong cold front brings moderate snow Monday, with locally heavy bursts. Lake-enhanced snow follows from Tuesday, favoring the Cottonwoods. Snowbird and Alta each see about 8\" on Tuesday, and the coldest air of several years arrives Wednesday morning, with wind chills to -30 in the northern mountains. Snowbird is the top pick at 24\" for the week.",
-   "basis": "14dplbx"
+   "text": "A strong cold front crosses northern Utah early Monday, bringing moderate snow with heavy bursts. Snowbird and Alta get light snow on Monday and Tuesday, with lake-enhanced snow favoring the Cottonwoods on Tuesday. Wednesday turns very cold, with wind chills near -30 in the northern mountains. Snowbird and Alta both see a Winter Weather Advisory from Monday.",
+   "basis": "1mvoz11"
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Fernie is forecast for about 22\", 16\" of it Monday. Whitewater and Revelstoke follow. Snowfall Warning at Fernie from Monday to Monday night."
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "A winter storm hits the Sierra today and Monday, with heavy snow and gusty southerly winds. Kirkwood and Sugar Bowl are under a Winter Storm Warning from Sunday to Monday. Tuesday and Wednesday are dry and cold, and a Christmas storm brings rain, snow and breezy winds Thursday and Friday. Kirkwood's big day is Friday.",
+   "basis": "1pp7nfv"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Strong winds and a cold front move through Monday, with blowing snow making Teton and Togwotee passes difficult. Snow shower bands are possible along I-80 late Monday morning. Snow returns to western Wyoming Thursday and Friday. Grand Targhee leads at 23\" for the week, with 12\" on Friday.",
-   "basis": "15ec3oe"
+   "text": "A cold front brings snow and gusty winds to western Wyoming and Montana, with blowing snow likely on Teton and Togwotee passes Monday. Grand Targhee and Jackson Hole see the most, with Grand Targhee at 12 inches on Friday and a Winter Weather Advisory from Monday. Snow showers return Thursday and Friday, with a White Christmas considered nearly certain in western Montana.",
+   "basis": "wo9dg4"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater and RED Mountain get snow through Monday, with a Snowfall Warning Monday into Monday night. Tuesday is mostly sunny and cold. A second system brings snow Wednesday night through Thursday. Whitewater's best day is Monday, and its heavier snow returns Thursday.",
+   "basis": "1knmaf8"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A strong cold front brings damaging wind today and snow into Monday, with rain and snow in western Nevada. Two winter storms arrive from Christmas Eve through December 27, and holiday travel could be hard. Mammoth is the top pick at 18\" for the week, with 12\" expected on Friday.",
-   "basis": "cjwwtk"
+   "text": "Mammoth sees strong winds and snow through Monday, under a Winter Storm Warning from Sunday to Monday. Two winter storms are expected from Christmas Eve through December 28, bringing snow likely Thursday night through Christmas Day with gusts up to 60 mph. Mammoth's best day is Friday.",
+   "basis": "nd1y4w"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A deep trough and strong cold front bring snow and strong winds Monday evening through Tuesday, with blowing snow reducing visibility. Winter Weather Advisories cover the central and southern Colorado mountains. Telluride gets 8\" on Tuesday, and Aspen Highlands 6\". The coldest air of the season follows Wednesday night and Thursday morning.",
-   "basis": "1rf3q4f"
+   "text": "Strong winds hit the mountains Monday, followed by a cold front that brings snow Monday night into Tuesday. Aspen Highlands and Arapahoe Basin both see snow on Tuesday, with Arapahoe Basin facing a Winter Weather Advisory from Monday to Tuesday and wind chills as low as -28. Telluride's best day is Tuesday.",
+   "basis": "124aa3i"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A storm crosses late Monday into Wednesday, with the heaviest snow on Tuesday. Taos gets 10\" on Tuesday, and the National Weather Service expects 10 to 19 inches Monday night through Tuesday night. Frigid air follows Tuesday and Wednesday, with damaging winds Monday. Ski Santa Fe sees 10\" on Tuesday.",
-   "basis": "1ix4p9q"
+   "text": "Strong crosswinds and a cold front bring snow to northern New Mexico and southern Colorado Monday night into Wednesday. Taos is expected to rise from 10 to 19 inches over Monday night through Tuesday night, per the NWS. Ski Santa Fe and Taos both peak Tuesday, and Wolf Creek's best day is also Tuesday.",
+   "basis": "q8bywd"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow shows up Monday morning and again Wednesday night through Thursday. Conditions turn very cold Monday. SilverStar leads with 9\" for the week, most of it on Monday and Thursday.",
-   "basis": "zwvjs4"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snow falls Monday, with a Snowfall Warning through Tuesday. Sunshine Village, the top pick at 9\" for the week, gets 7\" on Monday and then mostly sun. Wind chills drop to -15 Monday.",
-   "basis": "1wduc0"
+   "text": "SilverStar and Sun Peaks get light snow Monday, with the best of it on Monday morning. Snow returns Wednesday night into Thursday. SilverStar's biggest day is Monday, and Sun Peaks's is Thursday.",
+   "basis": "45hpm2"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 8\", 6\" of it Thursday. Stowe and Whiteface follow. The National Weather Service has rain mixed in at Jay Peak Thursday night. The NWS is calling for more at Stowe: 4 to 9 inches Monday through Monday night."
+   "text": "Light snow falls Monday, with the heaviest snow in the morning. Stowe may see up to 9 inches Monday through Monday night, per the NWS. A warm, windy rainstorm arrives Wednesday through Thursday, melting much of the remaining snow before a return to snow late Thursday. Jay Peak's best day is Thursday.",
+   "basis": "1xm7tt7"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says more mountain snow is possible around Sunday Dec 27 across parts of the West.",
-  "sources": [
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-21T05:50:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-21T04:03:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-20T20:36:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-21T04:58:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-21T04:47:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-12-20T20:02:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-21T05:55:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
-    "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-21T05:31:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
-   },
-   {
-    "name": "NWS PUB Area Forecast Discussion",
-    "issuedAt": "2026-12-21T05:29:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
-   },
-   {
-    "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-20T23:46:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-20T20:19:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-20T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T05:37:46.655Z"
+   "issuedAt": "2026-12-21T06:39:07.632Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -169,12 +101,12 @@
    "issuedAt": "2026-12-21T04:03:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-20T20:36:00+00:00"
-  },
-  {
    "name": "NWS SLC Area Forecast Discussion",
    "issuedAt": "2026-12-21T04:58:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:36:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -193,6 +125,10 @@
    "issuedAt": "2026-12-21T05:55:00+00:00"
   },
   {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-21T06:35:00+00:00"
+  },
+  {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-21T05:31:00+00:00"
   },
@@ -206,7 +142,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T06:16:05.747Z"
+   "issuedAt": "2026-12-21T06:39:10.816Z"
   }
  ],
  "api": {
