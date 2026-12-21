@@ -38,6 +38,7 @@ export const WATCHED = [
   W("longrange.yml", "longrange-failure", "Long-range odds run cancelled", "long-range odds build"),
   W("projections-dyn.yml", "projections-dyn-failure", "Shadow projections (dynamical.org) run cancelled", "shadow projections build"),
   W("season.yml", "season-failure", "Season-to-date build failed", "season-to-date build"),
+  W("terrain3d-weather.yml", "terrain3d-weather-failure", "3D viewer weather build failed", "3D viewer weather build"),
   W("regional-eps.yml", "regional-eps-failure", "Regional ensemble collection run cancelled", "regional ensemble collection (DWD / MeteoSwiss keep files about 24 h)"),
   W("refit-blend.yml", "refit-failure", "Scheduled blend refit run cancelled", "weekly refit review"),
   W("hrrr-backfill.yml", "hrrr-backfill-failure", "HRRR backfill run cancelled", "HRRR precipitation backfill (disabled since 2026-11-19; listed so a re-enable is watched)"),

@@ -1,0 +1,78 @@
+name: Build 3D viewer weather
+
+# Hourly weather for the On Mountain tab's 3D viewer (public/terrain3d/weather_today.json): temperature, cloud, wind and
+# snowfall by hour for Big Sky at the mid elevation, from Open-Meteo (public), with the day's snow total from our blend.
+# Brian, 2026-12-21: the time slider changed nothing because this file was a hand-made copy from 2026-12-18 and nothing
+# refreshed it. Failures are loud: the old file is kept (the viewer labels it stale) and an issue is opened.
+
+on:
+  # scheduled by workers/scheduler (Cloudflare)
+  push:
+    branches: [main]
+    paths: ["scripts/terrain3d/**", ".github/workflows/terrain3d-weather.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write  # commits public/terrain3d/weather_today.json (only)
+  issues: write    # alert issue on failure
+  actions: write   # to redeploy the site after that commit
+
+concurrency:
+  group: terrain3d-weather
+  cancel-in-progress: false
+
+jobs:
+  weather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 1
+      - uses: actions/setup-node@v4
+        timeout-minutes: 1
+        with:
+          node-version: 22
+
+      - name: Build public/terrain3d/weather_today.json
+        id: build
+        timeout-minutes: 3
+        shell: bash
+        run: node scripts/terrain3d/build-weather.js public
+
+      - name: Commit weather_today.json
+        id: commit
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          git config user.name  "tabulator-bot"
+          git config user.email "actions@github.com"
+          git add public/terrain3d/weather_today.json
+          if git diff --staged --quiet; then echo "no change"; exit 0; fi
+          git commit -m "terrain3d weather: $(date -u +%Y-%m-%dT%H:%MZ)"
+          pushed=false
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs -q origin main && git push; then pushed=true; echo "pushed=true" >> "$GITHUB_OUTPUT"; break; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          if [ "$pushed" != true ]; then echo "::error::weather_today.json was built but never pushed"; exit 1; fi
+
+      - name: Redeploy the site
+        if: steps.commit.outputs.pushed == 'true'
+        timeout-minutes: 1
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+      - name: Open an issue on failure
+        timeout-minutes: 1
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\npublic/terrain3d/weather_today.json was not refreshed. The 3D viewer keeps the last file and shows "Today's weather could not be loaded" once it is a day old.`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", labels: "terrain3d-weather-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title: "3D viewer weather build failed", body, labels: ["terrain3d-weather-failure"] });

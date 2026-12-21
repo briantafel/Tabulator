@@ -55,6 +55,8 @@ export const SCHEDULE = [
   // archive: 30 min after the app's own scrape (forecast.yml, 06:07 / 21:07), so minute 45 (2nd cron trigger).
   { file: "archive.yml", every: 24, offset: 6, minute: 45 },
   { file: "archive.yml", every: 24, offset: 21, minute: 45 },
+  // 2026-12-21 (Brian): the 3D viewer weather was a hand-made file two days old. Every 3 h, an hour after the hourly blend wake.
+  { file: "terrain3d-weather.yml", every: 3, offset: 1 },
   { file: "season.yml", every: 24, offset: 14 },    // SNOTEL's daily values are in by mid-morning Mountain
   { file: "nohrsc.yml", every: 24, offset: 15 },    // after the 12 UTC analysis
   // longrange was 10:27, "after projections-dyn.yml (10:07)". 11:07 keeps that order without a third cron trigger.

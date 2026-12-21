@@ -31,7 +31,7 @@ const CACHE = `tabulator-${VERSION}`;
 const TERRAIN3D = "tabulator-terrain3d";
 /* The viewer page and its small feature list change with every glade/trail edit and are only ~0.2 MB, so they go network-first like
    the rest of the app (a stale copy meant a new build needed two relaunches to show). Only the heavy data files stay stale-while-revalidate. */
-const isTerrain3d = (path) => path.includes("/terrain3d/") && !path.endsWith("/weather_today.json")
+const isTerrain3d = (path) => path.includes("/terrain3d/") && !path.endsWith("/weather_today.json") && !path.endsWith("/switches.json")
   && !path.endsWith("/index.html") && !path.endsWith("/features.json") && !path.endsWith("/terrain3d/");
 
 /* Anything with a content hash in its name is safe to serve from cache
