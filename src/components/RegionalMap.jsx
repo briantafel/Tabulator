@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, PREVIEW_CAPTION, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -97,8 +97,14 @@ export function RegionalStill({ rm, onOpen }) {
         <span className="rm-still-btn" aria-hidden="true">
           <svg viewBox="0 0 28 28"><path d={STILL_PLAY} transform="translate(9 7)" fill="#fff" fillOpacity="0.85" /></svg>
         </span>
+        {rm.preview && <span className="rm-preview-tag" aria-hidden="true">Preview, not scored</span>}
       </button>
-      <figcaption className="rm-still-cap">{stillCaption(sc.cfg)}</figcaption>
+      <figcaption className="rm-still-cap">
+        {/* radar.regionalPreview: a range shown before its snow-level check passed says so, on the picture and under it */}
+        {rm.preview && <b className="rm-preview-cap">{PREVIEW_CAPTION}</b>}
+        {rm.preview && " "}
+        {stillCaption(sc.cfg)}
+      </figcaption>
     </figure>
   );
 }
@@ -257,6 +263,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             {rm.scenes.map((s) => <i key={s.cfg.id} className={s.cfg.id === sc.cfg.id ? "on" : ""} />)}
           </div>
         )}
+        {rm.preview && <div className="rm-preview-tag rmf-preview-tag">{PREVIEW_CAPTION}</div>}
         <div className="rmf-bottom">
           {rm.scenes.length > 1 && (
             <div className="rmf-tabs" role="tablist">
@@ -280,6 +287,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
             <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
             {legendNote(sc.cfg) && <div className="rmf-lg-n">{legendNote(sc.cfg)}</div>}
+            {rm.preview && <div className="rmf-lg-n rmf-preview">{PREVIEW_CAPTION}</div>}
           </div>
         </div>
       </div>

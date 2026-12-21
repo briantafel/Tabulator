@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -22,7 +22,9 @@ function loud(msg, err) {
   console.error(`regional map: ${msg}`, err ?? "");
 }
 
-export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets }) {
+/* preview (radar.regionalPreview, this phone only): "pending" ranges are fetched and drawn like open ones, under every other rule, and
+   each such range is marked `preview: true` (the components add the "Preview, not scored" caption). false: exactly as before. */
+export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets, preview = false }) {
   const B = import.meta.env.BASE_URL;
   const [cfg, setCfg] = useState(null);
   const [live, setLive] = useState(null);         // { [sceneId]: { L, grids } | { error } }
@@ -42,7 +44,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         setCfg(c);
         const base = `${B}terrain/regional/`;
         const got = {};
-        await Promise.all(openScenes(c).map(async (s) => {
+        await Promise.all(openScenes(c, { preview }).map(async (s) => {
           try {
             const r = await fetch(`${base}${s.id}.json`, { cache: "no-cache" });
             if (!r.ok) throw new Error(`${s.id}.json: HTTP ${r.status}`);
@@ -57,12 +59,12 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       })
       .catch((e) => { loud("could not load the scene list", e); if (alive) setFailed(String(e.message || e)); });
     return () => { alive = false; };
-  }, [enabled, B, reloadN]);
+  }, [enabled, B, reloadN, preview]);
 
   /* Per scene: the window the phone shows, or why not. */
   const scenes = useMemo(() => {
     if (!cfg || !live) return null;
-    return openScenes(cfg).map((s) => {
+    return openScenes(cfg, { preview }).map((s) => {
       const shape = sceneShapeProblem(s);
       if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
@@ -73,7 +75,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     });
     // `now` moves every render; the window only changes with the data or the sheets (and the 30 h rule is re-read on reload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg, live, sheets]);
+  }, [cfg, live, sheets, preview]);
 
   /* The sheet the phone holds and the map's grids are published a minute or so apart, and a phone keeps the app open for hours, so
      one can be a run behind the other. The strict match then drops a scene (it never shows a number that disagrees with the sheet).
@@ -161,7 +163,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const regions = {};
     for (const [rid, rg] of Object.entries(cfg.regions)) {
       /* The snow-level gate: a range that has not passed it is off, quietly (no status line, no retry, no fetch). */
-      const gate = regionGate(rg);
+      const gate = regionGate(rg, { preview });
       if (gate) { regions[rid] = { state: gate.state, region: rg, status: null, note: gate.note }; continue; }
       const mine = scenes.filter((s) => (s.cfg.region ?? rid) === rid && rg.scenes.includes(s.cfg.id));
       const good = mine.filter((s) => s.win && !bad[s.cfg.id]);
@@ -179,6 +181,10 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         relief: (s) => `${B}regional/${s.cfg.relief}`,
       };
     }
+    /* previewed: the ranges this phone sees only through the preview switch (whatever their state), each marked preview: true for the
+       caption; the field is absent when the preview is off, so the result is exactly as before. */
+    const previewed = Object.keys(regions).filter((rid) => isPreviewRegion(cfg.regions[rid], preview));
+    for (const rid of previewed) regions[rid] = { ...regions[rid], preview: true };
     const all = Object.values(regions);
     const statuses = all.map((r) => r.status).filter(Boolean);
     const status = statuses.length ? `Regional map: ${statuses.join(" · ")}` : null;
@@ -186,15 +192,16 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const state = has("ready") ? "ready" : has("loading") ? "loading" : has("hidden") ? "hidden" : all.length && all.every((r) => r.state === "off-pending") ? "off-pending" : "quiet";
     /* The ready map for a read-out section or a range sheet: keyed by the read-out's region key ("the Wasatch"), or null. */
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
-    return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms) };
+    return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms), ...(previewed.length ? { previewed } : {}) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, failed, scenes, bad, cfg, day, tick, B]);
+  }, [enabled, failed, scenes, bad, cfg, day, tick, B, preview]);
   /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
   useEffect(() => {
     if (typeof window === "undefined") return;
     window.tabulatorRegional = {
       state: out.state, status: out.status ?? null, dayMs: out.times ?? [],
-      regions: Object.fromEntries(Object.entries(out.regions ?? {}).map(([k, r]) => [k, { state: r.state, status: r.status ?? null, ...(r.note ? { note: r.note } : {}) }])),
+      regions: Object.fromEntries(Object.entries(out.regions ?? {}).map(([k, r]) => [k, { state: r.state, status: r.status ?? null, ...(r.note ? { note: r.note } : {}), ...(r.preview ? { preview: true } : {}) }])),
+      ...(out.previewed ? { previewed: out.previewed } : {}),
     };
   }, [out]);
   return out;

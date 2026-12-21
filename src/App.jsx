@@ -96,6 +96,8 @@ export default function Tabulator() {
   const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
   /* And for the regional snowfall map (radar.regionalMap, 2026-12-02). */
   const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
+  /* And for the pending-range preview of that map (radar.regionalPreview, 2026-12-21). */
+  const [rPreviewOverride, setRPreviewOverride] = useState(() => loadSaved("regionalPreview", null));
   /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
   const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
   /* The regional map's fullscreen player: { scene } while open. */
@@ -156,6 +158,7 @@ export default function Tabulator() {
     "season.staleReports": staleOverride,
     "forecast.snowfall": snowOverride,
     "radar.regionalMap": regionalOverride,
+    "radar.regionalPreview": rPreviewOverride,
     "terrain.onMountain": view3dOverride,
   });
   const projMode = modes["forecast.projections"];
@@ -206,6 +209,11 @@ export default function Tabulator() {
   const view3dMode = modes["terrain.onMountain"];
   const chooseView3d = (on) => setView3dOverride(nextOverride(on, view3dMode));
   const chooseRegional = (on) => setRegionalOverride(nextOverride(on, regionalMode));
+  /* Preview all range maps (radar.regionalPreview): on this phone only, ranges whose snow-level check is pending get their map too,
+     with every other rule and a "Preview, not scored" caption. Off (the default): the map exactly as before. */
+  const rPreviewMode = modes["radar.regionalPreview"];
+  const rPreviewOn = flags["radar.regionalPreview"];
+  const chooseRPreview = (on) => setRPreviewOverride(nextOverride(on, rPreviewMode));
   const snowStale = snowOn && !blendFresh(feedRaw.blend);
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
      screen, the written read-out included, comes from one set of numbers. */
@@ -235,7 +243,7 @@ export default function Tabulator() {
   }, [tempsOn, snowOn, bandsOn, feedRaw]);
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
-  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly });
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
@@ -283,6 +291,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("staleReports", staleOverride); }, [staleOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
+  useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
@@ -498,6 +507,15 @@ export default function Tabulator() {
               {/* Loud when it is on but not shown (Brian: failures must be loud); the console has the same line. */}
               {flags["radar.regionalMap"] && !snowOn && <span className="stamp warn">Regional map needs the Tabulator snowfall.</span>}
               {regionalOn && regional.status && <span className="stamp warn">{regional.status}</span>}
+            </div>}
+            {canChoose(rPreviewMode) && flags["radar.regionalMap"] && <div className="set">
+              <span className="set-label">Preview all range maps (not scored)</span>
+              <span className="pill sm">
+                <button className={!rPreviewOn ? "on" : ""} onClick={() => chooseRPreview(false)}>Off</button>
+                <button className={rPreviewOn ? "on" : ""} onClick={() => chooseRPreview(true)}>On</button>
+              </span>
+              {regionalOn && rPreviewOn && regional.previewed && <span className="stamp">{`Previewing (rain/snow line unverified): ${regional.previewed
+                .map((rid) => `${regional.regions[rid].region.title} ${({ ready: "shown", quiet: "too little snow", loading: "loading" })[regional.regions[rid].state] ?? "not shown, see above"}`).join(" · ")}`}</span>}
             </div>}
             {canChoose(view3dMode) && flags["terrain.map"] && <div className="set">
               <span className="set-label">3D terrain </span>

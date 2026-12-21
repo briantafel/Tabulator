@@ -107,6 +107,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
  *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
+ *   radar.regionalPreview (2026-12-21) on THIS phone only, the ranges whose snow-level check is still "pending" (Tahoe, the Coast
+ *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
+ *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
+ *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
  *   terrain.onMountain (2026-12-18) the On Mountain tab: a 3D terrain view of Big Sky (public/terrain3d/) in a fourth tab. A Settings row;
  *     "preview" (the default) is off on every phone until that phone turns it on.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
@@ -133,6 +137,7 @@ export const FLAGS = Object.freeze([
   F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
+  F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a
