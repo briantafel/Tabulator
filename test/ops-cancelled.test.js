@@ -25,7 +25,7 @@ function fakeGh({ cancelled = {}, issues = {}, jobs = {}, comments = {}, reopenF
   const gh = ([path]) => {
     let m;
     queries.push(path);
-    if ((m = path.match(/workflows\/([\w.]+)\/runs\?status=cancelled/))) return { workflow_runs: cancelled[m[1]] ?? [] };
+    if ((m = path.match(/workflows\/([\w.-]+)\/runs\?status=cancelled/))) return { workflow_runs: cancelled[m[1]] ?? [] };
     if ((m = path.match(/issues\?state=(open|closed)&labels=([\w-]+)/))) return page((issues[m[2]] ?? []).filter((i) => (m[1] === "closed") === (i.state === "closed")), path);
     if ((m = path.match(/issues\/(\d+)\/comments\?/))) return page(comments[m[1]] ?? [], path);
     if ((m = path.match(/actions\/runs\/(\d+)\/jobs/))) return { total_count: jobs[m[1]] ?? 0 };
