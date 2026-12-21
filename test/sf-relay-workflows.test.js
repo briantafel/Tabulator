@@ -178,5 +178,5 @@ test("archive.yml declares prev_relay_failed (default 0) and hands it to Collect
   const c = y.jobs.archive.steps.find((s) => s.name === "Collect");
   assert.equal(c.env.ARCHIVE_PREV_RELAY_FAILED, "${{ inputs.prev_relay_failed || '0' }}");
   const src = readFileSync(new URL("../scripts/archive/collect.js", import.meta.url), "utf8");
-  assert.match(src, /prevRelayFailed: process\.env\.ARCHIVE_PREV_RELAY_FAILED === "1"/);
+  assert.match(src, /prevRelayFailed: prevRelayFailedFlag\(process\.env\.ARCHIVE_PREV_RELAY_FAILED\)/);
 });

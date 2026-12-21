@@ -142,8 +142,11 @@ export function makeRelayFetch({ url, token, fetch: doFetch = fetch, timeoutMs =
 /** The paid source is never named in annotations, summaries or issues (public): any case, any separator. */
 /* Any case; any run of spaces (incl. no-break), underscores, dots, hyphens, the unicode hyphens/dashes/minus/soft hyphen,
    zero-width space U+200B, word joiner U+2060, and the escaped hyphens %2D, &#8209; / &#x2011; and &#45; / &#x2d;.
+   Round 4 (L3, trivial): also "/" and "+", %20, &nbsp; / &#160; / &#xa0;, and the numeric entities of every unicode
+   hyphen and dash (&#8208;-&#8213;, &#x2010;-&#x2015;). Known gaps, not caught: look-alike letters (a Cyrillic "о"),
+   letters escaped one by one (%73now, &#115;now), double escapes (%252D), and spaced-out letters ("s n o w").
    The ONE copy of this pattern: archive.yml's fail step prints through sf-route-cli.js, never a jq copy (round 3, D7). */
-export const PAID_NAME_RE = /snow(?:[\s_.\-\u00ad\u200b\u2060\u2010-\u2015\u2212\ufe58\ufe63\uff0d]|%2d|&#(?:8209|x2011|45|x2d);)*forecast/gi;
+export const PAID_NAME_RE = /snow(?:[\s_.\-/+\u00ad\u200b\u2060\u2010-\u2015\u2212\ufe58\ufe63\uff0d]|%2d|%20|&nbsp;|&#(?:820[89]|821[0-3]|x201[0-5]|45|x2d|160|xa0);)*forecast/gi;
 export const scrubPaid = (t) => String(t ?? "").replace(PAID_NAME_RE, "paid source");
 const oneLine = (t) => scrubPaid(t).replace(/[\r\n]+/g, " ").slice(0, 400);
 
@@ -158,15 +161,47 @@ export function routeAnnotations({ route, attempt }) {
   else if (r?.perRoute?.relay?.setAside) out.push(`::warning title=archive relay::the relay was set aside for the site's answers (${oneLine(r.perRoute.relay.setAside)}); pages were taken direct. This is the trial's measurement, not a fault.`);
   else if (r?.perRoute?.relay?.faults || r?.perRoute?.relay?.denials) out.push(`::warning title=archive relay::${r.perRoute.relay.faults ?? 0} relay fault(s) and ${r.perRoute.relay.denials ?? 0} refusal(s) through the relay this run; those pages were asked direct.`);
   if (route.note) out.push(`::notice title=archive relay::${oneLine(route.note)}`);
-  if (attempt?.stopped && /budget/.test(attempt.stopped)) out.push(`::error title=archive paid budget::${oneLine(attempt.stopped)}`);
+  const bp = budgetProblem(attempt);
+  if (bp) out.push(`::error title=archive paid budget::${bp}`);
   return out;
 }
 
-/** Why the run must end red because of the route, or null. A route problem or a relay set aside for its own fault. */
+/** Round 4 (M2): the paid request budget's own failure, one scrubbed line, or null. An extra request refused because its
+ *  pool ran out (route.poolExhausted, written by collectRouted; extrasRefusedByBudget on older records) means pages may be
+ *  lost that the attempt would otherwise have kept: always loud and red. Also the hard stop (attempt.stopped naming the
+ *  budget), which the pools make unreachable today (they add up to the slack) but which stays wired. */
+export function budgetProblem(attempt) {
+  const r = attempt?.route;
+  const px = r?.poolExhausted;
+  const parts = [];
+  if (px) {
+    if (px.routeExtras) parts.push(`the route-extras pool (${px.routeExtras.size}) ran out: ${px.routeExtras.refused} extra request(s) refused`);
+    if (px.directRetries) parts.push(`the direct-retry pool (${px.directRetries.size}) ran out: ${px.directRetries.refused} extra request(s) refused`);
+    if (!parts.length) parts.push(`${r.extrasRefusedByBudget ?? "some"} extra request(s) refused by the paid request budget`);
+    parts.push(`${px.pagesLost ?? "?"} page(s) lost (not asked again, no rows written)`);
+  } else if (r?.extrasRefusedByBudget) parts.push(`${r.extrasRefusedByBudget} extra request(s) refused by the paid request budget`);
+  if (attempt?.stopped && /budget/.test(attempt.stopped)) parts.push(attempt.stopped);
+  if (!parts.length) return null;
+  const used = attempt?.requests != null && attempt?.requestBudget != null ? ` (${attempt.requests} paid requests of a ${attempt.requestBudget} budget)` : "";
+  return oneLine(`${parts.join("; ")}${used}. Pool sizes are in snow-forecast.js (ROUTE_SLACK, DIRECT_RETRY_MAX); see the relay trial plan in claude/.`);
+}
+
+/** Why the run must end red because of the route, or null. A route problem, a relay set aside for its own fault, or an
+ *  exhausted extra-request pool (round 4, M2). */
 export function routeFailure({ route, attempt }) {
   if (route?.problem) return oneLine(route.problem);
   if (attempt?.route?.relayProblem) return oneLine(`the relay was set aside: ${attempt.route.relayProblem}`);
+  const bp = budgetProblem(attempt);
+  if (bp) return `paid request budget: ${bp}`;
   return null;
+}
+
+/** Round 4 (L4): ARCHIVE_PREV_RELAY_FAILED / the workflow input prev_relay_failed. Not set only when unset, empty or "0"
+ *  (spaces ignored); ANY other value ("1", "true", "TRUE", "yes", "1 ", …) is set. On doubt, the retry does not go relay-first. */
+export function prevRelayFailedFlag(v) {
+  if (v == null) return false;
+  const t = String(v).trim();
+  return !(t === "" || t === "0");
 }
 
 /* ---- the workflow's reading of a manifest (scripts/archive/sf-route-cli.js), one place, tested ---- */
@@ -174,7 +209,10 @@ export function routeFailure({ route, attempt }) {
 /** The scrubbed ::error lines for archive.yml's fail step: a route switch problem and a relay set aside for its own fault. */
 export function routeProblemLines(manifest) {
   const probs = [manifest?.paidSourceRoute?.problem, manifest?.sources?.["snow-forecast"]?.attempt?.route?.relayProblem].filter((x) => x != null);
-  return probs.map((p) => `::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): ${oneLine(p)}`);
+  const out = probs.map((p) => `::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): ${oneLine(p)}`);
+  const bp = budgetProblem(manifest?.sources?.["snow-forecast"]?.attempt);
+  if (bp) out.push(`::error::Paid request budget: ${bp}`);
+  return out;
 }
 
 /** Round 3 (D1, D5): whether a workflow retry must skip the relay. True whenever this attempt's relay was refused or

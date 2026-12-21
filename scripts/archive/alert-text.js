@@ -12,7 +12,7 @@
  * run annotations in collect.js).
  * ------------------------------------------------------------------ */
 import { readFileSync } from "node:fs";
-import { PAID_NAME_RE } from "./sf-route.js";
+import { PAID_NAME_RE, budgetProblem } from "./sf-route.js";
 
 export const PAID = "snow-forecast";
 export const PAID_LABEL = "the paid source";
@@ -64,6 +64,8 @@ function build({ runUrl, manifest, outcomes }) {
     if (manifest.paidSourceRoute?.problem) lines.push("", `The paid source's network route switch has a problem: ${clean(manifest.paidSourceRoute.problem)}. Fix archive/switches.json or the repository secrets (see the relay trial plan in claude/).`);
     const relayProblem = paid?.attempt?.route?.relayProblem;
     if (relayProblem) lines.push("", `The relay was set aside for its own fault (${clean(relayProblem)}): this run's pages were taken direct and kept, but the relay trial measured nothing. Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker.`);
+    const budget = budgetProblem(paid?.attempt);
+    if (budget) lines.push("", `The paid source's extra-request budget ran out: ${clean(budget)}`);
     if (failed.length) {
       lines.push("", "Other sources that failed:");
       for (const [n, s] of failed) lines.push(`- ${n}: ${clean(s.error ?? (s.failures?.length ? s.failures.slice(0, 2).join(" | ") : "returned ok=false"))}${REFETCHABLE[n] ? ` (re-read by later runs: ${REFETCHABLE[n]})` : " (a forecast as issued: cannot be refilled)"}`);

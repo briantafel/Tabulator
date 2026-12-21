@@ -325,6 +325,11 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
   const relayTimes = [];             // the last RELAY_LATENCY_WINDOW relay request times, ms (D5)
   let ok = 0, refusedMsg = null, stoppedMsg = null, firstDone = false, requests = 0, relayProblem = null;
   let routeExtras = 0, directRetries = 0, extrasRefused = 0, pauseNext = null;
+  /* Round 4 (M2): an extra request refused because its pool ran out is counted per pool, with its page, so the pages lost to
+     an exhausted pool are stated in the manifest (route.poolExhausted) and the run says so loudly (sf-route.js budgetProblem). */
+  const refusedByPool = { route: 0, retry: 0 };
+  const lostToPool = new Set();
+  const refuse = (kind, page) => { extrasRefused++; refusedByPool[kind]++; if (page) lostToPool.add(page.n); };
   const usable = (r) => !R[r].setAside;
   const queue = [...pages];
   /* An extra request: only while its pool has room and the budget still covers one ask for every page queued. Reserved
@@ -402,7 +407,10 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
     const again = [];
     // The streak's pages NOT yet asked on the other route, in page order, each only while the route pool and the budget
     // can spare an extra request for it (round 3, D8: a page both routes answered is never "asked again").
-    if (requeue) for (const p of R[r].streak) if (!p.asked.has(other) && !queue.includes(p) && !again.includes(p) && reserve("route")) again.push(p);
+    if (requeue) for (const p of R[r].streak) {
+      if (p.asked.has(other) || queue.includes(p) || again.includes(p)) continue;
+      if (reserve("route")) again.push(p); else refuse("route", p);
+    }
     for (const p of again) { failures.delete(p.n); p.pendingKind = "route"; }
     queue.unshift(...again);
     R[r].streak = [];
@@ -477,7 +485,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
       firstDone = true;
       const got = {};
       for (const r of route.order) {
-        if (got[route.order[0]] && !reserve("route")) { extrasRefused++; break; }   // the second leg is an extra request
+        if (got[route.order[0]] && !reserve("route")) { refuse("route", page); break; }   // the second leg is an extra request
         got[r] = await ask(r, page);
         if (got[r].kind === "budget" || got[r].kind === "aborted") { result = got[r]; break; }
         firstPage[r] = got[r].status;
@@ -506,7 +514,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
             d = await ask("direct", page);
             if (d.kind === "budget" || d.kind === "aborted") { stoppedMsg = stopFor(d); failures.set(page.n, `${page.slug}/${page.tier}: ${result.message}`); judgeRelay(page, result, null); break; }
             if (!("direct" in firstPage)) firstPage.direct = d.status;
-          } else extrasRefused++;
+          } else refuse("route", page);
         }
         judgeRelay(page, result, d);
         if (d) { judge("direct", page, d); result = d; if (d.kind === "ok") servedBy = "direct"; }
@@ -526,7 +534,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
       if (result.kind === "failed" && TRANSIENT(result.status) && page.retries < DIRECT_RETRIES_PER_PAGE && usable("direct") && reserve("retry")) {
         page.retries++; page.pendingKind = "retry"; queue.push(page);
       } else {
-        if (result.kind === "failed" && TRANSIENT(result.status) && page.retries < DIRECT_RETRIES_PER_PAGE && usable("direct")) extrasRefused++;
+        if (result.kind === "failed" && TRANSIENT(result.status) && page.retries < DIRECT_RETRIES_PER_PAGE && usable("direct")) refuse("retry", page);
         failures.set(page.n, `${page.slug}/${page.tier}: ${result.message}`);
         log(`  ✗ snow-forecast ${page.slug}/${page.tier} — ${result.message}`);
       }
@@ -543,6 +551,13 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
 
   log(`snow-forecast: ${ok}/${tried.size} pages${tried.size < total ? ` (${total - tried.size} not attempted)` : ""} [route ${route.mode}: ${ROUTES.map((r) => `${r} ${R[r].ok}/${R[r].requests}${R[r].setAside ? " set aside" : ""}`).join(", ")}; ${requests} paid requests of a ${budget} budget]`);
   const failureList = [...failures.values()];
+  const pagesLost = [...lostToPool].filter((n) => failures.has(n)).length;
+  const poolExhausted = extrasRefused ? {
+    ...(refusedByPool.route ? { routeExtras: { size: ROUTE_SLACK, used: routeExtras, refused: refusedByPool.route } } : {}),
+    ...(refusedByPool.retry ? { directRetries: { size: DIRECT_RETRY_MAX, used: directRetries, refused: refusedByPool.retry } } : {}),
+    pagesLost,
+  } : null;
+  if (poolExhausted) log(`  ✗ snow-forecast — extra-request pool exhausted: ${refusedByPool.route ? `route extras ${refusedByPool.route} refused; ` : ""}${refusedByPool.retry ? `direct retries ${refusedByPool.retry} refused; ` : ""}${pagesLost} page(s) lost`);
   const status = refusedMsg ? "refused" : (failureList.length || stoppedMsg) ? (ok ? "partial" : "failed") : "ok";
   const httpStatuses = {};
   for (const r of ROUTES) for (const [k, v] of Object.entries(R[r].httpStatuses)) httpStatuses[k] = (httpStatuses[k] ?? 0) + v;
@@ -551,7 +566,7 @@ async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io,
   const attempt = {
     status, httpStatuses, pagesOk: ok, pagesTried: tried.size, pagesTotal: total, requests, requestBudget: budget,
     ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}),
-    route: { mode: route.mode, order: route.order, used: ROUTES.filter((r) => R[r].ok > 0), firstPage, refusals, perRoute, ...(routeExtras ? { routeExtras } : {}), ...(directRetries ? { directRetries } : {}), ...(extrasRefused ? { extrasRefusedByBudget: extrasRefused } : {}), ...(relayProblem ? { relayProblem } : {}) },
+    route: { mode: route.mode, order: route.order, used: ROUTES.filter((r) => R[r].ok > 0), firstPage, refusals, perRoute, ...(routeExtras ? { routeExtras } : {}), ...(directRetries ? { directRetries } : {}), ...(extrasRefused ? { extrasRefusedByBudget: extrasRefused } : {}), ...(poolExhausted ? { poolExhausted } : {}), ...(relayProblem ? { relayProblem } : {}) },
   };
   return {
     ok: !refusedMsg && !stoppedMsg && tried.size > 0 && ok / tried.size >= MIN_OK_RATIO,

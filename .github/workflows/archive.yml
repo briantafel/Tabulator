@@ -400,7 +400,10 @@ jobs:
           # relay-first on doubt). The rule lives in scripts/archive/sf-route.js prevRelayFailed (tested), not here.
           relay_failed=$(node scripts/archive/sf-route-cli.js prev-relay-failed out/manifest.json 2>/dev/null || echo 1)
           [ "$relay_failed" = "0" ] || relay_failed=1
-          [ "${PREV_RELAY_FAILED:-0}" = "1" ] && relay_failed=1
+          # An earlier attempt's flag: only unset, empty or 0 is "not set" (any other value, e.g. true or "1 ", is set). One rule,
+          # sf-route.js prevRelayFailedFlag, the same one collect.js reads; an error there is 1.
+          prev=$(node scripts/archive/sf-route-cli.js flag "${PREV_RELAY_FAILED:-}" 2>/dev/null || echo 1)
+          [ "$prev" = "0" ] || relay_failed=1
           gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" -f prev_relay_failed="$relay_failed" \
             && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
             || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
