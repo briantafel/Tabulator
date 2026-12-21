@@ -3,6 +3,9 @@ name: Probe HRDPS mirrors (one-off, dispatch only, uploads nothing)
 # bytes are identical to dd.weather.gc.ca's. See scripts/archive/hrdps_mirror_probe.py.
 on: { workflow_dispatch: {} }
 permissions: { contents: read }
+defaults:
+  run:
+    shell: bash
 jobs:
   probe:
     runs-on: ubuntu-latest
