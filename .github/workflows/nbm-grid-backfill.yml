@@ -1,0 +1,62 @@
+name: NBM grid backfill (Tahoe)
+
+# Added 2026-12-21 (claude/plan-tahoe-map-gate-2026-12-11.md; Brian approved exactly this: ~3 GB read from NOAA, ~51 MB written to
+# R2 under nbm-grid/v1/region=tahoe/ only). Started by hand only. scripts/maps/nbm_grid_backfill.py: never overwrites, never
+# deletes, aborts on any key outside the prefix or past the 200 MB budget, gaps are recorded (never zeros). Safe to re-dispatch (done markers).
+#   mode=dry   reads NOAA's .idx files and prints the key list, message count and sizes. Writes nothing.
+#   mode=real  writes the grids. max_cycles caps one run (a batch); the log says how many cycles are left.
+# Not dispatchable until it is on the default branch: until then this body is run from a throwaway branch under a registered workflow's file name.
+on:
+  workflow_dispatch:
+    inputs:
+      range:
+        description: "Days, YYYYMMDD-YYYYMMDD[,…] (12z cycles)"
+        type: string
+        required: true
+      mode:
+        description: "dry | real"
+        type: string
+        default: dry
+      max_cycles:
+        description: "Most cycles this run (batch size); empty = all that fit the time limit"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nbm-grid-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q eccodes eccodeslib "numpy>=2,<3" pytest
+      - name: Tests
+        run: python3 -m pytest -q scripts/maps/test_nbm_grid_backfill.py scripts/archive/test_nbm.py
+      - name: Backfill
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          RANGE: ${{ inputs.range }}
+          MODE: ${{ inputs.mode }}
+          MAXC: ${{ inputs.max_cycles }}
+        run: |
+          set -o pipefail
+          args=(--region tahoe --range "$RANGE" --time-limit-min 45)
+          [ "$MODE" = "real" ] || args+=(--dry-run)
+          [ -z "$MAXC" ] || args+=(--max-cycles "$MAXC")
+          mkdir -p work
+          python3 scripts/maps/nbm_grid_backfill.py work "${args[@]}" 2>&1 | tee log.txt
