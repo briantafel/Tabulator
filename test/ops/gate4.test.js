@@ -43,6 +43,12 @@ test("1: a CANDIDATE padded with duplicates (65 entries, 40 resorts) is held lik
   assert.ok(r.reasons.some((x) => x.check === "duplicated resorts" && x.candidate === 25));
 });
 
+test("1 (mutation M22a): metrics that still carry repeated ids (built by an older extract, like the replay fixtures) are counted once", () => {
+  const cfg = cfgOf("forecast");
+  const live = { ...X(cfg, fcDoc({ gen: at(9) })), ids: [...ids(65), ...ids(65)], resorts: 130 };
+  assert.notEqual(G.compare(cfg, live, X(cfg, fcDoc()), { now: NOW, expectedIds: ids(65) }).decision, "hold");
+});
+
 test("1: weather counts only resorts that carry data: 65 keys with 25 empty is 40 resorts, held; a live file with empties does not inflate", () => {
   const r = cmp("weather", wxDoc({ gen: at(9) }), wxDoc({ empty: 25 }));
   assert.equal(r.decision, "hold", JSON.stringify(r.reasons));
