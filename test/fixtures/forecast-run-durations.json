@@ -1,0 +1,4416 @@
+{
+"_about":"Real durations (seconds) of every forecast.yml run created 2026-12-06 .. 2026-12-20, from the REST API (actions/workflows/forecast.yml/runs and runs/<id>/jobs), pulled 2026-12-21. Used by test/forecast-timeouts.test.js to replay the job and step timeouts. 'steps' lists [name, conclusion, seconds] for the fetch job only.",
+"runs":[
+{
+"id":47616340728,
+"created":"2026-12-06T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":439
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+137
+],
+[
+"Scrape skier reports",
+"success",
+92
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+173
+],
+[
+"Write the radar read-out",
+"success",
+9
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+10
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":47701903827,
+"created":"2026-12-06T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":522
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+156
+],
+[
+"Scrape skier reports",
+"success",
+119
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+215
+],
+[
+"Write the radar read-out",
+"success",
+7
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":47761342793,
+"created":"2026-12-07T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":495
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+156
+],
+[
+"Scrape skier reports",
+"success",
+106
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+197
+],
+[
+"Write the radar read-out",
+"success",
+11
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+7
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":47919260701,
+"created":"2026-12-07T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":635
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+3
+],
+[
+"Run actions/checkout@v4",
+"success",
+6
+],
+[
+"Run actions/setup-node@v4",
+"success",
+8
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"failure",
+611
+],
+[
+"Scrape skier reports",
+"skipped",
+0
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"skipped",
+0
+],
+[
+"Write the radar read-out",
+"skipped",
+0
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"skipped",
+0
+],
+[
+"Keep what the read-out was given and wrote",
+"skipped",
+0
+],
+[
+"Commit if changed",
+"skipped",
+0
+],
+[
+"Build the regional map grids",
+"skipped",
+0
+],
+[
+"Redeploy the site",
+"skipped",
+0
+],
+[
+"Refresh the anchored terrain maps",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":47999628618,
+"created":"2026-12-08T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":499
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+157
+],
+[
+"Scrape skier reports",
+"success",
+108
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+198
+],
+[
+"Write the radar read-out",
+"success",
+8
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+7
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48161591708,
+"created":"2026-12-08T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":506
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+166
+],
+[
+"Scrape skier reports",
+"success",
+109
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+197
+],
+[
+"Write the radar read-out",
+"success",
+7
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+3
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48241247889,
+"created":"2026-12-09T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":483
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+151
+],
+[
+"Scrape skier reports",
+"success",
+104
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+195
+],
+[
+"Write the radar read-out",
+"success",
+8
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48405489249,
+"created":"2026-12-09T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":634
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+6
+],
+[
+"Run actions/setup-node@v4",
+"success",
+6
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"failure",
+614
+],
+[
+"Scrape skier reports",
+"skipped",
+0
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"skipped",
+0
+],
+[
+"Write the radar read-out",
+"skipped",
+0
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"skipped",
+0
+],
+[
+"Keep what the read-out was given and wrote",
+"skipped",
+0
+],
+[
+"Commit if changed",
+"skipped",
+0
+],
+[
+"Build the regional map grids",
+"skipped",
+0
+],
+[
+"Redeploy the site",
+"skipped",
+0
+],
+[
+"Refresh the anchored terrain maps",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48484816793,
+"created":"2026-12-10T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":528
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+7
+],
+[
+"Run actions/setup-node@v4",
+"success",
+7
+],
+[
+"Run npm ci",
+"success",
+4
+],
+[
+"Scrape forecast",
+"success",
+166
+],
+[
+"Scrape skier reports",
+"success",
+108
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+203
+],
+[
+"Write the radar read-out",
+"success",
+9
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+3
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48647768395,
+"created":"2026-12-10T21:07:32Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":537
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+169
+],
+[
+"Scrape skier reports",
+"success",
+110
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+220
+],
+[
+"Write the radar read-out",
+"success",
+9
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+3
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48725834764,
+"created":"2026-12-11T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":509
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+158
+],
+[
+"Scrape skier reports",
+"success",
+104
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+215
+],
+[
+"Write the radar read-out",
+"success",
+9
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+6
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48875927483,
+"created":"2026-12-11T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":547
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+165
+],
+[
+"Scrape skier reports",
+"success",
+110
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+232
+],
+[
+"Write the radar read-out",
+"success",
+10
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":48939868835,
+"created":"2026-12-12T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":492
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+149
+],
+[
+"Scrape skier reports",
+"success",
+102
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+205
+],
+[
+"Write the radar read-out",
+"success",
+12
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+7
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+0
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49026391613,
+"created":"2026-12-12T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":509
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+146
+],
+[
+"Scrape skier reports",
+"success",
+104
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+212
+],
+[
+"Write the radar read-out",
+"success",
+23
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+0
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49075047544,
+"created":"2026-12-13T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":490
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+155
+],
+[
+"Scrape skier reports",
+"success",
+105
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+200
+],
+[
+"Write the radar read-out",
+"success",
+5
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49163971785,
+"created":"2026-12-13T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":495
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+141
+],
+[
+"Scrape skier reports",
+"success",
+104
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+212
+],
+[
+"Write the radar read-out",
+"success",
+10
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+13
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49224565902,
+"created":"2026-12-14T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":479
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+147
+],
+[
+"Scrape skier reports",
+"success",
+105
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+194
+],
+[
+"Write the radar read-out",
+"success",
+8
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49393032469,
+"created":"2026-12-14T21:07:32Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":498
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+4
+],
+[
+"Scrape forecast",
+"success",
+141
+],
+[
+"Scrape skier reports",
+"success",
+106
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+201
+],
+[
+"Write the radar read-out",
+"success",
+20
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+3
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49476584161,
+"created":"2026-12-15T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":501
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+4
+],
+[
+"Run actions/setup-node@v4",
+"success",
+4
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+147
+],
+[
+"Scrape skier reports",
+"success",
+105
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+210
+],
+[
+"Write the radar read-out",
+"success",
+8
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49647631629,
+"created":"2026-12-15T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":1042
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+149
+],
+[
+"Scrape skier reports",
+"success",
+120
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+721
+],
+[
+"Write the radar read-out",
+"success",
+20
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+13
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49732090349,
+"created":"2026-12-16T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":588
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+158
+],
+[
+"Scrape skier reports",
+"success",
+108
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+277
+],
+[
+"Write the radar read-out",
+"success",
+14
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+10
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49905099239,
+"created":"2026-12-16T21:07:32Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":998
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+151
+],
+[
+"Scrape skier reports",
+"success",
+109
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+561
+],
+[
+"Write the radar read-out",
+"success",
+67
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+94
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":49989250236,
+"created":"2026-12-17T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":621
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+3
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"failure",
+607
+],
+[
+"Scrape skier reports",
+"skipped",
+0
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"skipped",
+0
+],
+[
+"Write the radar read-out",
+"skipped",
+0
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"skipped",
+0
+],
+[
+"Keep what the read-out was given and wrote",
+"skipped",
+0
+],
+[
+"Commit if changed",
+"skipped",
+0
+],
+[
+"Build the regional map grids",
+"skipped",
+0
+],
+[
+"Redeploy the site",
+"skipped",
+0
+],
+[
+"Refresh the anchored terrain maps",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50157873595,
+"created":"2026-12-17T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":512
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+4
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+150
+],
+[
+"Scrape skier reports",
+"success",
+106
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+212
+],
+[
+"Write the radar read-out",
+"success",
+13
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+10
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+4
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50237445612,
+"created":"2026-12-18T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":631
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+3
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+7
+],
+[
+"Run npm ci",
+"success",
+4
+],
+[
+"Scrape forecast",
+"failure",
+610
+],
+[
+"Scrape skier reports",
+"skipped",
+0
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"skipped",
+0
+],
+[
+"Write the radar read-out",
+"skipped",
+0
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"skipped",
+0
+],
+[
+"Keep what the read-out was given and wrote",
+"skipped",
+0
+],
+[
+"Commit if changed",
+"skipped",
+0
+],
+[
+"Build the regional map grids",
+"skipped",
+0
+],
+[
+"Redeploy the site",
+"skipped",
+0
+],
+[
+"Refresh the anchored terrain maps",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50293318882,
+"created":"2026-12-18T12:16:00Z",
+"branch":"fix/fetch-403",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":552
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+6
+],
+[
+"Scrape forecast",
+"success",
+151
+],
+[
+"Scrape skier reports",
+"success",
+128
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+200
+],
+[
+"Write the radar read-out",
+"success",
+11
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"failure",
+36
+],
+[
+"Build the regional map grids",
+"skipped",
+0
+],
+[
+"Redeploy the site",
+"skipped",
+0
+],
+[
+"Refresh the anchored terrain maps",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50388592237,
+"created":"2026-12-18T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"fetch":{
+"conclusion":"failure",
+"sec":382
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+8
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+7
+],
+[
+"Scrape skier reports",
+"success",
+117
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+207
+],
+[
+"Write the radar read-out",
+"success",
+11
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+10
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+3
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"failure",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50452531700,
+"created":"2026-12-19T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"fetch":{
+"conclusion":"success",
+"sec":517
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+4
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+159
+],
+[
+"Scrape skier reports",
+"success",
+110
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+198
+],
+[
+"Write the radar read-out",
+"success",
+10
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+18
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+1
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50494529157,
+"created":"2026-12-19T13:43:09Z",
+"branch":"main",
+"event":"push",
+"title":"season: bounded backoff on AWDB 403/429/5xx, logged loudly",
+"conclusion":"failure",
+"jobs":{},
+"steps":[]
+},
+{
+"id":50494705224,
+"created":"2026-12-19T13:45:04Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":4
+},
+"fetch":{
+"conclusion":"failure",
+"sec":367
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+7
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+7
+],
+[
+"Scrape skier reports",
+"success",
+121
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+192
+],
+[
+"Write the radar read-out",
+"success",
+11
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+7
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Start a later retry of the scrape",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"failure",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50495334606,
+"created":"2026-12-19T13:51:39Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":904
+},
+"fetch":{
+"conclusion":"success",
+"sec":518
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+0
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+4
+],
+[
+"Scrape forecast",
+"success",
+142
+],
+[
+"Scrape skier reports",
+"success",
+116
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+204
+],
+[
+"Write the radar read-out",
+"success",
+12
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+24
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+3
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Start a later retry of the scrape",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50505505627,
+"created":"2026-12-19T15:33:28Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":7
+},
+"fetch":{
+"conclusion":"success",
+"sec":514
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":-1
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+147
+],
+[
+"Scrape skier reports",
+"success",
+144
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+196
+],
+[
+"Write the radar read-out",
+"success",
+9
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+2
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Start a later retry of the scrape",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50539838818,
+"created":"2026-12-19T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":5
+},
+"fetch":{
+"conclusion":"failure",
+"sec":365
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+3
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+7
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+6
+],
+[
+"Scrape skier reports",
+"success",
+113
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+195
+],
+[
+"Write the radar read-out",
+"success",
+10
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+9
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+2
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+4
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Start a later retry of the scrape",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"failure",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50540496364,
+"created":"2026-12-19T21:14:00Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast (retry attempt 2)",
+"conclusion":"success",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":906
+},
+"fetch":{
+"conclusion":"success",
+"sec":506
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+155
+],
+[
+"Scrape skier reports",
+"success",
+115
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+195
+],
+[
+"Write the radar read-out",
+"success",
+18
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+3
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Start a later retry of the scrape",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50589411292,
+"created":"2026-12-20T06:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"success",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":8
+},
+"fetch":{
+"conclusion":"success",
+"sec":518
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+3
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+156
+],
+[
+"Scrape skier reports",
+"success",
+110
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+200
+],
+[
+"Write the radar read-out",
+"success",
+21
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+11
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+2
+],
+[
+"Build the regional map grids",
+"success",
+1
+],
+[
+"Redeploy the site",
+"success",
+2
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Start a later retry of the scrape",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50680074377,
+"created":"2026-12-20T21:07:31Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast",
+"conclusion":"failure",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":5
+},
+"fetch":{
+"conclusion":"failure",
+"sec":1137
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+2
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+4
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+6
+],
+[
+"Scrape skier reports",
+"success",
+113
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+975
+],
+[
+"Write the radar read-out",
+"success",
+12
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+8
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+3
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+2
+],
+[
+"Start a later retry of the scrape",
+"success",
+1
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"failure",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50682148244,
+"created":"2026-12-20T21:26:56Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast (retry attempt 2)",
+"conclusion":"failure",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":908
+},
+"fetch":{
+"conclusion":"failure",
+"sec":949
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+3
+],
+[
+"Run npm ci",
+"success",
+3
+],
+[
+"Scrape forecast",
+"success",
+6
+],
+[
+"Scrape skier reports",
+"success",
+123
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+789
+],
+[
+"Write the radar read-out",
+"success",
+10
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+1
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Start a later retry of the scrape",
+"success",
+2
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"failure",
+0
+],
+[
+"Open an issue on failure",
+"success",
+1
+],
+[
+"Post Run actions/setup-node@v4",
+"skipped",
+0
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+},
+{
+"id":50685537451,
+"created":"2026-12-20T21:59:33Z",
+"branch":"main",
+"event":"workflow_dispatch",
+"title":"Fetch forecast (retry attempt 3)",
+"conclusion":"success",
+"jobs":{
+"gate":{
+"conclusion":"success",
+"sec":1505
+},
+"fetch":{
+"conclusion":"success",
+"sec":1088
+},
+"alert-gate":{
+"conclusion":"skipped",
+"sec":0
+}
+},
+"steps":[
+[
+"Set up job",
+"success",
+1
+],
+[
+"Run actions/checkout@v4",
+"success",
+2
+],
+[
+"Run actions/setup-node@v4",
+"success",
+2
+],
+[
+"Run npm ci",
+"success",
+2
+],
+[
+"Scrape forecast",
+"success",
+149
+],
+[
+"Scrape skier reports",
+"success",
+119
+],
+[
+"Keep the previous reports if that scrape failed",
+"skipped",
+0
+],
+[
+"Fetch NWS weather",
+"success",
+780
+],
+[
+"Write the radar read-out",
+"success",
+13
+],
+[
+"Write the radar read-out (Tabulator snowfall)",
+"success",
+11
+],
+[
+"Keep what the read-out was given and wrote",
+"success",
+1
+],
+[
+"Commit if changed",
+"success",
+1
+],
+[
+"Build the regional map grids",
+"success",
+2
+],
+[
+"Redeploy the site",
+"success",
+1
+],
+[
+"Refresh the anchored terrain maps",
+"success",
+1
+],
+[
+"Start a later retry of the scrape",
+"skipped",
+0
+],
+[
+"Fail the run if the reports, weather or read-out failed",
+"skipped",
+0
+],
+[
+"Open an issue on failure",
+"skipped",
+0
+],
+[
+"Post Run actions/setup-node@v4",
+"success",
+1
+],
+[
+"Post Run actions/checkout@v4",
+"success",
+0
+],
+[
+"Complete job",
+"success",
+0
+]
+]
+}
+]
+}

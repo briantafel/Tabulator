@@ -29,7 +29,10 @@ jobs:
   # Retry runs (attempt 2 and 3, started by a failed scrape below) wait first, so they land on a different runner at
   # a different time, and step aside if the sheet has been refreshed in the meantime. A normal run (attempt 1) goes
   # straight through. A retry is a polite later request, not a workaround: nothing is spoofed or rotated.
+  # 2026-12-21: scraping and publishing only ever run from main. A dispatch on another branch (fix/fetch-403 on 12-18) used to
+  # scrape Snow-Forecast and commit to main from that branch's copy of this file; now both jobs are skipped there.
   gate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
@@ -58,8 +61,13 @@ jobs:
 
   fetch:
     needs: gate
-    if: needs.gate.outputs.go == 'true'
+    if: github.ref == 'refs/heads/main' && needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
+    # 2026-12-21: this job had NO limit (6 h default). Real runs 12-06..12-20 (test/fixtures/forecast-run-durations.json): the
+    # longest healthy job took 19 min (1137 s), so 45 min is 2.4x that. The scrape, its retry and the forecast commit now come
+    # first, so a slow or hung later step can no longer hold the fresh sheet back. A job that hits this limit ends grey
+    # ("cancelled"), which the issue step below handles.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -79,7 +87,38 @@ jobs:
       - name: Scrape forecast
         id: scrape
         continue-on-error: true
+        timeout-minutes: 15   # healthy 137-169 s, a refused run ends itself at ~610 s (12-06..12-20); scripts/scrape.js sets no fetch timeout
         run: npm run scrape
+
+      # Snow-Forecast refused or failed: ask again later from a fresh runner (bounded: 3 attempts in all, ~15 and ~25
+      # min after the failure). This run still goes red below, and every attempt that fails is red and opens/extends
+      # the alert issue, so the failure is never hidden by a later success. The sheet's own banner shows the file's
+      # age (src/lib/forecast.js isStale) in the meantime.
+      # 2026-12-21: asked for right after the scrape, not after the weather and read-out (13-16 min on 12-20), so a slow or
+      # hung later step cannot lose it. It waits for this run's concurrency slot either way.
+      - name: Start a later retry of the scrape
+        if: steps.scrape.outcome == 'failure' && fromJSON(inputs.attempt || '1') < 3
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUR: ${{ inputs.attempt || '1' }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.run_id }}
+        run: |
+          set -o pipefail
+          NEXT=$(( CUR + 1 ))
+          # One pending run per concurrency group (forecast): a retry started while a scheduled run waits would cancel
+          # it (grey, no issue). Do not start it then; the waiting run scrapes Snow-Forecast itself. Stays red.
+          waiting=$(gh api "repos/$REPO/actions/workflows/forecast.yml/runs?per_page=30" \
+            | jq --arg self "$SELF" '[.workflow_runs[] | select((.id|tostring) != $self) | select(.status=="queued" or .status=="pending" or .status=="waiting")] | length') \
+            || { echo "::error::could not list waiting runs: scrape retry NOT started (it could displace a waiting run)."; exit 0; }
+          if [ "$waiting" -gt 0 ]; then
+            echo "::error::Snow-Forecast scrape retry NOT started: $waiting other forecast run(s) are waiting for the slot and a retry would cancel them. That run scrapes Snow-Forecast itself; this run stays red."
+            exit 0
+          fi
+          gh workflow run forecast.yml --ref main -f attempt="$NEXT" \
+            && echo "::warning::Snow-Forecast scrape failed: retry attempt $NEXT started (it waits first)." \
+            || echo "::error::Snow-Forecast scrape failed AND the retry could not be started."
 
       # Skier reports are secondary: a failure here must not cost the forecast
       # its commit. continue-on-error lets the job reach the commit, the reports
@@ -88,64 +127,23 @@ jobs:
       - name: Scrape skier reports
         id: reports
         continue-on-error: true
+        timeout-minutes: 10   # 92-144 s in every run 12-06..12-20
         run: npm run scrape:reports
 
       - name: Keep the previous reports if that scrape failed
         if: steps.reports.outcome == 'failure'
         run: git checkout -- public/reports.json
 
-      # The NWS row in the resort sheet. The forecast still commits if this
-      # fails, and the run goes red at the end. The script itself decides
-      # whether to write: it keeps the last good file when NWS is down, and
-      # writes the rest when only a point or two failed.
-      - name: Fetch NWS weather
-        id: weather
-        continue-on-error: true
-        run: npm run weather
-
-      # The radar read-out (claude/radar-readout-spec.md). Written from this
-      # run's forecast and weather so it commits alongside them. Uses the
-      # Claude API when the ANTHROPIC_API_KEY secret exists, the template
-      # otherwise; the script caps API calls per run and per day itself.
-      # Failure here never costs the forecast its commit — the app hides a
-      # read-out whose forecast stamp does not match the radar's.
-      - name: Write the radar read-out
-        id: readout
-        continue-on-error: true
-        timeout-minutes: 5
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # A Sonnet version of each read-out, saved to the artifact only,
-          # for Brian to compare with Haiku. Delete this line to stop it.
-          READOUT_COMPARE_UNTIL: "2026-11-08"
-        run: npm run readout
-
-      # The same read-out from our blend's numbers, for phones with
-      # Settings → Snowfall on "Tabulator model" (public/editorial-ours.json).
-      - name: Write the radar read-out (Tabulator snowfall)
-        id: readout_ours
-        continue-on-error: true
-        timeout-minutes: 5
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: npm run readout:ours
-
-      - name: Keep what the read-out was given and wrote
-        if: always() && steps.readout.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
-        with:
-          name: readout-debug
-          path: readout-debug/
-          retention-days: 14
-          if-no-files-found: ignore
-
-      - name: Commit if changed
+      # 2026-12-21: the fresh forecast is committed and deployed BEFORE the weather and read-out run (the NWS fetch took 13-16
+      # min on 12-20 and the 21:07 sheet went live at 22:43). The weather row and the read-out follow in their own commit
+      # below. In between, the app hides the read-out (its forecast stamp no longer matches, src/lib/readout.js) and keeps
+      # the previous weather row; both come back with the second commit.
+      - name: Commit the forecast
         id: commit
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"
-          git add public/forecast.json public/history.json public/reports.json public/weather.json public/editorial.json
-          [ -f public/editorial-ours.json ] && git add public/editorial-ours.json
+          git add public/forecast.json public/history.json public/reports.json
           if git diff --staged --quiet; then
             echo "no change"
           else
@@ -186,33 +184,78 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run terrain-refresh.yml --ref main
 
-      # Snow-Forecast refused or failed: ask again later from a fresh runner (bounded: 3 attempts in all, ~15 and ~25
-      # min after the failure). This run still goes red below, and every attempt that fails is red and opens/extends
-      # the alert issue, so the failure is never hidden by a later success. The sheet's own banner shows the file's
-      # age (src/lib/forecast.js isStale) in the meantime.
-      - name: Start a later retry of the scrape
-        if: steps.scrape.outcome == 'failure' && fromJSON(inputs.attempt || '1') < 3
+      # The NWS row in the resort sheet. The forecast still commits if this
+      # fails, and the run goes red at the end. The script itself decides
+      # whether to write: it keeps the last good file when NWS is down, and
+      # writes the rest when only a point or two failed.
+      - name: Fetch NWS weather
+        id: weather
         continue-on-error: true
+        # Healthy 173-280 s; 561-975 s on slow NWS days, all of which finished and wrote the file (12-06..12-20, 38 runs;
+        # slowest 975 s in run 50680074377). 25 min is 1.5x the slowest. scripts/fetch-weather.js sets no fetch timeout.
+        timeout-minutes: 25
+        run: npm run weather
+
+      # The radar read-out (claude/radar-readout-spec.md). Written from this
+      # run's forecast and weather so it commits alongside them. Uses the
+      # Claude API when the ANTHROPIC_API_KEY secret exists, the template
+      # otherwise; the script caps API calls per run and per day itself.
+      # Failure here never costs the forecast its commit — the app hides a
+      # read-out whose forecast stamp does not match the radar's.
+      - name: Write the radar read-out
+        id: readout
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # A Sonnet version of each read-out, saved to the artifact only,
+          # for Brian to compare with Haiku. Delete this line to stop it.
+          READOUT_COMPARE_UNTIL: "2026-11-08"
+        run: npm run readout
+
+      # The same read-out from our blend's numbers, for phones with
+      # Settings → Snowfall on "Tabulator model" (public/editorial-ours.json).
+      - name: Write the radar read-out (Tabulator snowfall)
+        id: readout_ours
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run readout:ours
+
+      - name: Keep what the read-out was given and wrote
+        if: always() && steps.readout.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: readout-debug
+          path: readout-debug/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Commit the weather row and read-out
+        id: commit_late
+        run: |
+          git config user.name  "tabulator-bot"
+          git config user.email "actions@github.com"
+          git add public/weather.json public/editorial.json
+          [ -f public/editorial-ours.json ] && git add public/editorial-ours.json
+          if git diff --staged --quiet; then
+            echo "no change"
+          else
+            git commit -m "forecast weather and read-out: $(date -u +%Y-%m-%dT%H:%MZ)"
+            for i in 1 2 3; do
+              git pull --rebase -X theirs -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
+              git rebase --abort 2>/dev/null || true
+              sleep 10
+            done
+            grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries (weather row and read-out are NOT live; the forecast itself already is)"; exit 1; }
+          fi
+
+      - name: Redeploy the site (weather row and read-out)
+        if: steps.commit_late.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          CUR: ${{ inputs.attempt || '1' }}
-          REPO: ${{ github.repository }}
-          SELF: ${{ github.run_id }}
-        run: |
-          set -o pipefail
-          NEXT=$(( CUR + 1 ))
-          # One pending run per concurrency group (forecast): a retry started while a scheduled run waits would cancel
-          # it (grey, no issue). Do not start it then; the waiting run scrapes Snow-Forecast itself. Stays red.
-          waiting=$(gh api "repos/$REPO/actions/workflows/forecast.yml/runs?per_page=30" \
-            | jq --arg self "$SELF" '[.workflow_runs[] | select((.id|tostring) != $self) | select(.status=="queued" or .status=="pending" or .status=="waiting")] | length') \
-            || { echo "::error::could not list waiting runs: scrape retry NOT started (it could displace a waiting run)."; exit 0; }
-          if [ "$waiting" -gt 0 ]; then
-            echo "::error::Snow-Forecast scrape retry NOT started: $waiting other forecast run(s) are waiting for the slot and a retry would cancel them. That run scrapes Snow-Forecast itself; this run stays red."
-            exit 0
-          fi
-          gh workflow run forecast.yml --ref main -f attempt="$NEXT" \
-            && echo "::warning::Snow-Forecast scrape failed: retry attempt $NEXT started (it waits first)." \
-            || echo "::error::Snow-Forecast scrape failed AND the retry could not be started."
+        run: gh workflow run pages.yml --ref main
 
       - name: Fail the run if the reports, weather or read-out failed
         if: steps.scrape.outcome == 'failure' || steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure'

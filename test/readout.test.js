@@ -335,11 +335,14 @@ test("the workflow runs the read-out after the weather, with its key and a timeo
   const at = (n) => steps.findIndex((s) => s.name === n);
   const ro = steps[at("Write the radar read-out")];
   assert.ok(ro, "read-out step missing");
-  assert.ok(at("Fetch NWS weather") < at("Write the radar read-out") && at("Write the radar read-out") < at("Commit if changed"));
+  assert.ok(at("Fetch NWS weather") < at("Write the radar read-out") && at("Write the radar read-out") < at("Commit the weather row and read-out"));
+  // 2026-12-21: the forecast itself is committed before the slow weather fetch, the read-out with the weather after it.
+  assert.ok(at("Commit the forecast") >= 0 && at("Commit the forecast") < at("Fetch NWS weather"));
   assert.equal(ro["continue-on-error"], true, "a read-out failure must not cost the forecast its commit");
   assert.ok(ro["timeout-minutes"] <= 10);
   assert.equal(ro.env.ANTHROPIC_API_KEY, "${{ secrets.ANTHROPIC_API_KEY }}");
-  assert.match(steps[at("Commit if changed")].run, /public\/editorial\.json/);
+  assert.match(steps[at("Commit the weather row and read-out")].run, /public\/editorial\.json/);
+  assert.doesNotMatch(steps[at("Commit the forecast")].run, /editorial|weather\.json/);
 });
 
 test("drafts that fail only on the look-ahead ship without it, not as the template", async () => {
