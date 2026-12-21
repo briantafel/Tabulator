@@ -1,0 +1,118 @@
+{
+  "builtAt": "2026-12-21T05:23:32.033Z",
+  "repo": "briantafel/tabulator",
+  "artifacts": [
+    {
+      "name": "forecast",
+      "file": "public/forecast.json",
+      "commits": 138,
+      "unreadableAtCommit": 0,
+      "kept": 138,
+      "interesting": 0,
+      "first": "2026-08-21T14:15:00Z",
+      "last": "2026-12-20T22:42:54Z"
+    },
+    {
+      "name": "weather",
+      "file": "public/weather.json",
+      "commits": 130,
+      "unreadableAtCommit": 0,
+      "kept": 130,
+      "interesting": 0,
+      "first": "2026-08-27T20:32:04Z",
+      "last": "2026-12-20T22:42:54Z"
+    },
+    {
+      "name": "reports",
+      "file": "public/reports.json",
+      "commits": 126,
+      "unreadableAtCommit": 0,
+      "kept": 126,
+      "interesting": 0,
+      "first": "2026-08-25T23:21:27Z",
+      "last": "2026-12-20T22:42:54Z"
+    },
+    {
+      "name": "blend-forecast",
+      "file": "public/blend-forecast.json",
+      "commits": 648,
+      "unreadableAtCommit": 0,
+      "kept": 162,
+      "interesting": 9,
+      "first": "2026-11-17T01:45:27Z",
+      "last": "2026-12-21T03:41:14Z"
+    },
+    {
+      "name": "projections",
+      "file": "public/projections.json",
+      "commits": 68,
+      "unreadableAtCommit": 0,
+      "kept": 68,
+      "interesting": 0,
+      "first": "2026-11-03T20:31:12Z",
+      "last": "2026-12-20T10:02:33Z"
+    },
+    {
+      "name": "projections-dyn",
+      "file": "public/projections-dyn.json",
+      "commits": 52,
+      "unreadableAtCommit": 0,
+      "kept": 52,
+      "interesting": 0,
+      "first": "2026-11-11T23:05:54Z",
+      "last": "2026-12-20T10:08:10Z"
+    },
+    {
+      "name": "longrange",
+      "file": "public/longrange.json",
+      "commits": 29,
+      "unreadableAtCommit": 0,
+      "kept": 29,
+      "interesting": 0,
+      "first": "2026-11-22T21:09:36Z",
+      "last": "2026-12-20T11:08:02Z"
+    },
+    {
+      "name": "calibration",
+      "file": "public/calibration.json",
+      "commits": 68,
+      "unreadableAtCommit": 0,
+      "kept": 68,
+      "interesting": 0,
+      "first": "2026-11-03T20:31:12Z",
+      "last": "2026-12-20T10:02:33Z"
+    },
+    {
+      "name": "editorial",
+      "file": "public/editorial.json",
+      "commits": 115,
+      "unreadableAtCommit": 0,
+      "kept": 115,
+      "interesting": 0,
+      "first": "2026-10-31T02:54:28Z",
+      "last": "2026-12-20T22:42:54Z"
+    },
+    {
+      "name": "editorial-ours",
+      "file": "public/editorial-ours.json",
+      "commits": 720,
+      "unreadableAtCommit": 0,
+      "kept": 150,
+      "interesting": 0,
+      "first": "2026-11-18T17:22:32Z",
+      "last": "2026-12-21T03:41:14Z"
+    },
+    {
+      "name": "temps",
+      "file": "public/temps.json",
+      "commits": 175,
+      "unreadableAtCommit": 0,
+      "kept": 175,
+      "interesting": 0,
+      "first": "2026-11-11T22:11:19Z",
+      "last": "2026-12-21T05:08:05Z",
+      "builtAt": "2026-12-21T05:23:32.033Z",
+      "max": 400
+    }
+  ]
+}

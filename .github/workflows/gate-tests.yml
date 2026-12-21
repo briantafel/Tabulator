@@ -1,0 +1,71 @@
+name: Gate tests
+
+# Added 2026-12-21 (publish gate, build-plan step 5). Runs the publish-gate tests in test/ops/: the rules, the replay of the real
+# commit history, gated-commit.sh against a local git repo, and the issue dedupe. They live in test/ops/ and NOT in test/*.test.js
+# on purpose: `npm test` runs inside pages.yml, and a failing gate test must never be able to block a deploy of fresh data.
+#
+# Nothing here touches any live file. A red run opens (or comments on) ONE issue labelled gate-tests-failing, at most every 6 h,
+# and posts one "recovered" comment when it passes again (scripts/ops/gate-issue.mjs, the watchdog-issue.js pattern).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ops/**"
+      - "test/ops/**"
+      - ".github/workflows/gate-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-tests
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Each step has its own limit so a hang ends RED (failure), not grey "cancelled", which would skip the alert job's issue.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 1
+      - uses: actions/setup-node@v4
+        timeout-minutes: 2
+        with:
+          node-version: "20"
+      - name: Run the gate tests
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          node --version
+          git --version
+          node --test test/ops/*.test.js
+
+  alert:
+    needs: test
+    if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 1
+      - uses: actions/setup-node@v4
+        timeout-minutes: 2
+        with:
+          node-version: "20"
+      - name: Open, remind or close out the gate-tests issue
+        shell: bash
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TEST_RESULT: ${{ needs.test.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node scripts/ops/gate-issue.mjs tests --outcome "$TEST_RESULT" --repo "$REPO" --run-url "$RUN_URL"

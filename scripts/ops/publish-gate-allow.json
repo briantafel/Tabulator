@@ -1,0 +1,1 @@
+{ "_note": "Allow-list for the publish gate. An entry lets one named, expected change through; it MUST expire (expires, ISO date) and is ignored with a warning afterwards. Fields: artifact, entity (a resort id or a source name), change (missing | days-drop), reason, by, expires.", "entries": [] }
