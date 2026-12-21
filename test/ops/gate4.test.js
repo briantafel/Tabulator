@@ -96,11 +96,11 @@ test("2 (script): the baseline reads EVERY version committed in 48 h: 54 after t
   assert.match(rep.reasons.find((x) => x.check === "resort coverage").detail, /most in the last 48 h 65/);
 });
 
-test("2: above maxVersions the window is sampled evenly, newest and oldest kept, and that is reported", () => {
+test("2: the window has no version-count cap; maxVersions (400) is only a hard guard (gate-5: above it the run goes red, see gate5)", () => {
   const xs = Array.from({ length: 200 }, (_, i) => i);
   const s = G.sampleEven(xs, 96);
   assert.equal(s.length, 96); assert.equal(s[0], 0); assert.equal(s.at(-1), 199);
-  assert.equal(CONFIG.history.maxVersions, 96);
+  assert.equal(CONFIG.history.maxVersions, 400);
   assert.equal(CONFIG.history.versions, undefined, "no version-count cap any more");
 });
 
@@ -183,18 +183,42 @@ test("4: a fetch that never works: exit 1 after 3 tries, loudly, nothing publish
 
 /* ---------------------------------------------------------------- item 5: a name for another file */
 
-test("5: weather=public/temps.json is REFUSED (not gated with weather's rules): ::error names it, run red, report-free", () => {
-  const w = world({ seed: { "public/temps.json": mapText(ago(6)) } }); w.checkout();
-  const cand = mapText(ago(0.2));
-  w.write({ "public/temps.json": cand });
+test("5 (gate-5 decision): weather=public/temps.json is gated with TEMPS' own rules, never weather's; ::error names it, run red", () => {
+  const live = mapText(ago(6));
+  const w = world({ seed: { "public/temps.json": live } }); w.checkout();
+  w.write({ "public/temps.json": mapText(ago(0.2), 4) });
   const r = w.run(["-m", "t", "weather=public/temps.json"]);
-  assert.match(r.stdout, /::error::artifact 'weather' is configured for a different file than public\/temps\.json/);
+  assert.match(r.stdout, /::error::'weather=public\/temps\.json' names the wrong artifact: public\/temps\.json is artifact 'temps'/);
   assert.equal(r.status, 2, r.log);
-  assert.equal(existsSync(join(w.reports, "weather.json")), false, "no report judged by the wrong rules");
-  assert.equal(w.file("public/temps.json"), cand, "temps fails open: published without a gate, the run red");
+  assert.equal(existsSync(join(w.reports, "weather.json")), false, "no report judged by weather's rules");
+  assert.equal(report(w, "temps").decision, "hold", "temps' rules: 4 of 10 is held");
+  assert.equal(w.file("public/temps.json"), live);
 });
 
-test("5: a mismatched name on a FAIL-CLOSED file (temps=public/blend-refit.json) holds it", () => {
+test("5: a path no artifact owns, with a known name, is refused (safest default, red); with the switch OFF it is only a warning", () => {
+  const w = world({ seed: { "public/other.json": "{}" } }); w.checkout();
+  w.write({ "public/other.json": '{"n":2}' });
+  const r = w.run(["-m", "t", "weather=public/other.json"]);
+  assert.match(r.stdout, /::error::artifact 'weather' is configured for a different file than public\/other\.json in publish-gate\.json, and no artifact owns/);
+  assert.equal(r.status, 2, r.log);
+  const off = world({ flags: {}, seed: { "public/other.json": "{}" } }); off.checkout();
+  off.write({ "public/other.json": '{"n":2}' });
+  const r2 = off.run(["-m", "t", "weather=public/other.json"]);
+  assert.equal(r2.status, 0, r2.log);
+  assert.match(r2.stdout, /::warning::artifact 'weather' is configured for a different file/);
+  assert.equal(off.outputs().red, "false");
+});
+
+test("5: with the switch OFF, a known path under the wrong name is a warning, not a red run", () => {
+  const w = world({ flags: {}, seed: { "public/temps.json": mapText(ago(6)) } }); w.checkout();
+  w.write({ "public/temps.json": mapText(ago(0.2)) });
+  const r = w.run(["-m", "t", "weather=public/temps.json"]);
+  assert.equal(r.status, 0, r.log);
+  assert.match(r.stdout, /::warning::'weather=public\/temps\.json' names the wrong artifact/);
+  assert.equal(w.outputs().red, "false");
+});
+
+test("5: a mismatched name on a FAIL-CLOSED file (temps=public/blend-refit.json) is gated as the parameter file it is: NaN weights held", () => {
   const good = JSON.stringify({ version: "v1", weights: { 1: { a: 0.5, b: 0.5 } }, factors: { x: 1 }, cutoff: "2026-12-01" });
   const w = world({ seed: { "public/blend-refit.json": good } }); w.checkout();
   w.write({ "public/blend-refit.json": JSON.stringify({ version: "v2", weights: { 1: { a: null, b: 0.9 } }, factors: {}, cutoff: "2026-11-01" }) });

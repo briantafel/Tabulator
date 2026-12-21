@@ -13,7 +13,7 @@ GitHub's `if:` rules; the shallow-checkout fix by a real depth-1 clone in `test/
 | Defect | Fix |
 |---|---|
 | D2 no outputs, exit 2 skipped later steps | Outputs `status, exit_code, pushed, commit, red, held, would_hold, kept_newer, overwrote` on every exit path. Exit codes 0 pushed, 3 nothing, 4 held, 2 gate-error, 1 failed. `--defer-exit` turns 0/2/3/4 into 0 so a hold or gate error never skips later steps; the run goes red in one added last step. |
-| D3 shallow checkout made live age wrong | The gate reads the live file's commit time from git and, when the answer hits the shallow boundary inside the 48 h window, deepens for that window only (`--shallow-since`, then `--deepen`). Still unknown: report says so, run red. No `fetch-depth: 0` needed (the full history is ~800 MB). |
+| D3 shallow checkout made live age wrong | The gate reads the live file's commit time from git and, when the answer hits the shallow boundary inside the 48 h window, deepens for that window only (`--shallow-since`, then `--deepen`). Still unknown: report says so, run red. No `fetch-depth: 0` needed (the full history is ~565 MB packed; the verifier measured a depth-1 clone of github.com deepened for temps in 2.0 s, .git 50 -> 52 MB). |
 | D6 silent overwrite with the switch off | Keep-newer runs for every named file in every mode, switch off included. Any file replaced on origin that changed there since the run's checkout gets a `::warning::OVERWRITING`, a summary line and the `overwrote` output. |
 | D1 unbounded coverage holds | A candidate with at least as many resorts as live is never held. Below live: the gate's unusable-file floor (producerMinRatio) vs LIVE (fatal), hold vs max(live, most published in the last 48 h). The app's resort list only warns. |
 | D4 editorial check skipped | Always computed for an artifact with a `beside` setting, against origin's forecast when the forecast is not in the call; re-checked if origin moves before the push. |
@@ -24,12 +24,33 @@ GitHub's `if:` rules; the shallow-checkout fix by a real depth-1 clone in `test/
 | Item | Fix |
 |---|---|
 | 1 duplicated ids | Resorts are counted by UNIQUE id: a live file listing each resort twice no longer freezes the next file (it was a fatal hold), and a candidate padded with duplicates is judged by its real count (with a warning). Weather counts only entries that carry data (`dataOnly`): a key with `{}` is not a covered resort. |
-| 2 baseline not a time window | The baseline is now the most resorts in EVERY version committed in the last 48 h (`history.maxVersions: 96` is only a cost bound: above it the window is sampled evenly, oldest and newest kept, and reported). The old 8-version cap let hourly blend-forecast ratchet down in about 9 h. |
+| 2 baseline not a time window | The baseline is now the most resorts in EVERY version committed in the last 48 h (gate-5: read in one `git cat-file --batch`, no sampling; `history.maxVersions: 400` is a hard guard: above it the newest 400 are read and the run goes red). The old 8-version cap let hourly blend-forecast ratchet down in about 9 h. |
 | 4 first fetch | 3 tries with backoff, then exit 1 loudly. |
-| 5 name/path mismatch | `weather=public/temps.json` is refused (::error, run red) and handled like an unknown name: never gated with another file's rules. |
+| 5 name/path mismatch | Never gated with another file's rules. gate-5 decision: see below. |
 | 6 silent red in shadow | The verdict step sits BEFORE the failure-issue step and also covers the shadow step (below). |
 | 7 | Boundary test (equal to live is never a coverage hold); producerMinRatio wording corrected (below); `--gate-only` no longer says "published". |
 | 8 push landed, client error | If a commit this run tried is on origin at the next look, it WAS published: `pushed=true`, the redeploy runs. |
+
+### gate-5 (fourth verifier round)
+| Item | Fix |
+|---|---|
+| 1 size vs a doubled live file | `minBytesRatio` is now against the MEDIAN size of live and every version of the last 48 h, each scaled to its unique resorts. A live forecast listing every resort twice (441,848 B) no longer holds the correct 219,679 B file for a staleness period. |
+| 2 fallback holds left the bad file in the tree | Every hold (gate, fallback for unreadable/unknown/disabled/mismatched settings, missing candidate) puts the live copy back in the working tree, so later steps of the job read what is live. |
+| 3 test gaps | Tests for the fatal floor vs live (M16), dataOnly through the CLI (M11), and the landed-push check after the retry loop (M12). |
+| 4 paths and names | `./public/x.json` is normalised to `public/x.json`. Decision on a wrong name: if the PATH belongs to an artifact, the file is gated with THAT artifact's rules (`::error`, run red; with the switch off only a `::warning`); if no artifact owns the path, the safest default (fail-closed paths held, others published ungated), red unless the switch is off. Replay sampling (only used in replays now) always keeps the version with the most resorts. |
+| 4 holds that never lift | Deliberate, see "Releasing a hold by hand" below; the log and the step summary now say how. |
+| 5 | Every network git call in gated-commit.sh runs under `timeout 120`, and the gate's own history fetch has a 120 s limit. Doc facts corrected (temps/build.js, history size, busiest file). |
+
+## Releasing a hold by hand (deliberate)
+Some holds never lift by themselves: an unusable file (no resorts block, not JSON, below the producer floor measured against
+live), an editorial that describes a forecast that is not live, a missing input (provenance), and a candidate stamped in the
+future that cannot otherwise be fresh. That is on purpose: an automatic timer would eventually publish a broken file over a
+usable one. The gate says so in the log (`::error::... This hold does not lift by itself ... To release it ...`) and in the step
+summary ("how to release"), and the hold opens an issue once stage 3 wires `gate-issue.mjs`. To release, after looking at the file:
+1. set `"mode": "dry"` for that artifact in scripts/ops/publish-gate.json (or `ops.publishGate` to `"preview"`) and re-run the
+   producer; a dry gate never holds;
+2. for resorts that are gone on purpose, add an allow-list entry with an expiry in scripts/ops/publish-gate-allow.json instead;
+3. put the setting back afterwards.
 
 ## The step contract (how a workflow uses gated-commit.sh)
 
@@ -108,9 +129,22 @@ The change to temps.yml (to be made in a later, separate PR; NOT in this branch)
           echo "::error::the publish gate could not do its job (see the shadow or gated commit step)"
           exit 1
 
-      - name: Open an issue on failure                 # today's last step, unchanged
+      - name: Open an issue on failure                 # today's last step; its TEXT must change (below)
 ```
 (`id: shadow` goes on the shadow step.)
+
+The failure issue's text today says "public/temps.json ... was not refreshed". With the gate wired, a run can be red because the
+GATE failed while temps.json WAS published, so the issue must say which. Wiring for the issue step's script:
+
+```yaml
+        env:
+          PUSHED: ${{ steps.commit.outputs.pushed == 'true' || steps.commit_gated.outputs.pushed == 'true' }}
+          GATE_RED: ${{ steps.commit_gated.outputs.red == 'true' || steps.shadow.outputs.red == 'true' || steps.shadow.outcome == 'failure' }}
+        # in the script:
+        #   const what = process.env.PUSHED === "true"
+        #     ? "public/temps.json WAS published. The publish gate could not do its job (see the gate step and its report)."
+        #     : "public/temps.json (the app's temperature numbers) was not refreshed; the app keeps showing the last good file.";
+```
 
 - Switch `off`: today's path, because this wiring runs today's own commit step and never calls gated-commit.sh (tested). That is
   what makes off safe. Called directly with the switch off, the script is NOT today's loop: it commits whole files (never a
@@ -121,7 +155,8 @@ The change to temps.yml (to be made in a later, separate PR; NOT in this branch)
   failure issue (tested), so a broken gate is never silent; a would-hold is a report only.
 - What shadow can prove: the PLUMBING (the step runs, reads the live file and its git history correctly in a real shallow
   checkout, writes reports, stays under its time limit, never changes what is pushed). What it CANNOT prove: the hold rules.
-  temps/build.js refuses to write below 90 % of the app's resorts, and the gate's hold line is 0.9 x baseline, so in shadow a
+  temps/build.js exits 1 below 90 % of the app's resorts (it writes the file first, but the failed step skips the commit), and
+  the gate's hold line is 0.9 x baseline, so in shadow a
   temps coverage problem shows up as a warning, essentially never as a would-hold. Evidence for the hold rules has to come from:
   the replay of the real commit history (pairwise and chained, test/ops/replay.test.js), synthetic chained replays (e.g. the
   hourly ratchet in gate4.test.js), and a second producer in shadow whose own guard is looser than the gate (weather.json:
@@ -149,8 +184,9 @@ Holds are real. Wire `scripts/ops/gate-issue.mjs reports` so a hold opens one tr
 ## What the tests cannot show (only a real Actions run can)
 - GitHub's own expression engine. `workflow-steps.test.js` models the documented `if:` rules (implicit `success()`,
   continue-on-error, missing outputs = empty string); real GitHub could differ in an edge we did not model.
-- actions/checkout's shallow clone against github.com: the deepen is tested against a local `file://` origin. Fetching with
-  `--shallow-since` from GitHub, its speed, and how much it downloads (expect tens of MB for 48 h) are unmeasured.
+- actions/checkout's shallow clone against github.com: the deepen is tested against a local `file://` origin in CI. The verifier
+  measured one manual case against github.com (temps: 2.0 s, .git 50 -> 52 MB); on a real runner, and for the busiest file
+  (editorial-ours, ~54 versions per 48 h, all read), it is still unmeasured.
 - Pushes made with GITHUB_TOKEN do not start other workflows: pages.yml must still be started explicitly by the redeploy step,
   as today. Nothing in the gate changes that, but it is the reason the `pushed` output must be right.
 - The shared concurrency group `temps` (temps.yml + promote-temps.yml): queued runs are serialised by GitHub, which a local test

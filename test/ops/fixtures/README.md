@@ -52,8 +52,9 @@ files, verify/latest (R2, and disabled). Those are covered by synthetic cases in
   kirkwood, sugar-bowl, northstar), 51 to 56 of 56 or 57. All warnings (published, with an issue). Files that look short but were
   complete when made: 56 without park-city (11-17/18, park-city joined resorts.json 11-18T15:02) and 57 of 65 (12-05/06, the 8 new
   resorts joined 12-06T19:41).
-- weather: a synthetic demo file older than live (2026-08-28) and an empty file (2026-10-29T02:29) are held, as before; 4 files of
-  2026-10-29 without the 4 Canadian resorts (the weather source was US-only then) are now held too (baseline = the app's list).
+- weather: a synthetic demo file older than live (2026-08-28) and an empty file (2026-10-29T02:29) are held; the 4 files of
+  2026-10-29 without the 4 Canadian resorts (the weather source was US-only then) are WARNINGS since gate-3: each had at least as
+  many resorts as the live file, and the app's list only warns (gate-2 held them).
 - projections: a 10-of-56 file (2026-11-11T12:42) and a 21-of-56 file 2.5 h later, both below the producer's minimum: held.
 - blend-forecast: 9 files before modelRuns existed (2026-11-18 to 21): 4 held, 5 published by the bounded-hold rule; 9 files with
   null model-run stamps (2026-11-26 to 12-03) are warnings. None since.

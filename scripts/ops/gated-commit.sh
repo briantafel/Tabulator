@@ -58,6 +58,7 @@
 #     if: ${{ !cancelled() && steps.commit.outputs.red == 'true' }}
 #     run: exit 1
 #
+# Every network git call (fetch, push) has `timeout 120`: a hung connection is a failed try, never a hung job.
 # Environment (all optional): GATE_REMOTE (origin) GATE_BRANCH (main) GATE_REPORT_DIR GATE_CONFIG GATE_ALLOW GATE_RESORTS
 #   GATE_NODE (node) GATE_PUSH_SLEEP (seconds per try, default 3; tests use 0).
 # --gate-only: run the gate and write reports, change nothing (a dry_run dispatch, or the shadow step of the rollout).
@@ -136,7 +137,7 @@ blob_at() { git rev-parse --verify --quiet "$1:$2" 2>/dev/null || echo none; }
 
 FETCH_SLEEP="${GATE_FETCH_SLEEP:-${GATE_PUSH_SLEEP:-5}}"; fetched=0
 for try in 1 2 3; do   # a network blip must not lose the run's build: 3 tries with backoff, then a loud failure
-  if git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then fetched=1; break; fi
+  if timeout 120 git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then fetched=1; break; fi
   echo "::warning::could not fetch $REF (try $try of 3): $(errtail)"
   [ "$try" -lt 3 ] && sleep $((try * FETCH_SLEEP))
 done
@@ -152,7 +153,12 @@ git show "$BASE:public/flags.json" > "$FLAGS_FILE" 2>/dev/null || echo '{}' > "$
 # ---------------------------------------------------------------- plan
 PATHS=(); NAMED=()
 declare -A MODE=() FAILM=() DEPS=() STATE=() PATH_OF=() BES=() NAME_OF=()
+normpath() {  # ./public//x.json -> public/x.json, so a path is compared with publish-gate.json's "file" as written there
+  local q="$1"; while [ "${q#./}" != "$q" ]; do q="${q#./}"; done
+  printf '%s' "$q" | sed -e 's#//*#/#g' -e 's#/\./#/#g'
+}
 for item in "${ITEMS[@]}"; do
+  case "$item" in *=*) item="${item%%=*}=$(normpath "${item#*=}")" ;; *) item="$(normpath "$item")" ;; esac
   case "$item" in
     *=*) name="${item%%=*}"; path="${item#*=}"
          [ -n "$name" ] && [ -n "$path" ] || die "bad item '$item' (want <artifact>=<path>)"
@@ -198,8 +204,15 @@ if [ "${#NAMED[@]}" -gt 0 ]; then
       case "$s" in
         ok) MODE["$n"]="$m"; FAILM["$n"]="$f"; DEPS["$n"]="$d"; BES["$n"]="${b:--}"; [ "$m" != off ] && ORDER+=("$n") ;;
         disabled) fallback "$n" "$m" "$f" ;;
-        mismatch) red "artifact '$n' is configured for a different file than $p in publish-gate.json: refused, NOT gated with the wrong rules (fix the name or the path in the workflow)"
+        mismatch) if [ "$m" = off ]; then echo "::warning::artifact '$n' is configured for a different file than $p in publish-gate.json (fix the workflow); the switch is off"
+                  else red "artifact '$n' is configured for a different file than $p in publish-gate.json, and no artifact owns $p: refused, NOT gated with the wrong rules (fix the name or the path in the workflow)"; fi
                   fallback "$n" "$m" "$f" ;;
+        renamed=*) orig="${s#renamed=}"   # the path IS artifact $n's file: gated with $n's own rules, never with $orig's
+                  if [ -n "${PATH_OF[$n]:-}" ] && [ "${PATH_OF[$n]}" != "$p" ]; then die "artifact '$n' is named twice ($orig=$p)"; fi
+                  PATH_OF["$n"]="$p"; NAME_OF["$p"]="$n"
+                  if [ "$m" = off ]; then echo "::warning::'$orig=$p' names the wrong artifact: $p is artifact '$n' (fix the workflow); the switch is off"
+                  else red "'$orig=$p' names the wrong artifact: $p is artifact '$n' in publish-gate.json, so it is gated with '$n''s rules, never '$orig''s (fix the workflow)"; fi
+                  MODE["$n"]="$m"; FAILM["$n"]="$f"; DEPS["$n"]="$d"; BES["$n"]="${b:--}"; [ "$m" != off ] && ORDER+=("$n") ;;
         *) fallback "$n" "$m" "$f" ;;
       esac
     done <<< "$plan_out"
@@ -272,6 +285,14 @@ for item in ${NAMED[@]+"${NAMED[@]}"}; do  # every named file, gated or not (swi
   if [ ! -e "$p" ] && [ "${STATE[$p]:-}" != hold ]; then echo "::error::$p (${item%%=*}) is missing; it is NOT deleted on $BRANCH (the live file stays)"; STATE["$p"]=hold; HELD_L+=("${item%%=*}"); fi
 done
 
+# Every held file, whatever held it (the gate, a fallback for a file the gate cannot judge, a missing candidate), gets the live copy
+# back in the working tree, so later steps of the job see what is live (gate-5). Idempotent for the ones the gate loop restored.
+if [ "$GATE_ONLY" = 0 ]; then
+  for p in "${!STATE[@]}"; do
+    [ "${STATE[$p]}" = hold ] || continue
+    hold_file "$p" || die "could not put the live $p back in the working tree; NOTHING was committed (the held file must not publish)"
+  done
+fi
 [ "$GATE_ONLY" = 1 ] && finish done
 
 # ---------------------------------------------------------------- what this run publishes: one whole file per changed path
@@ -369,7 +390,7 @@ sync_local() {  # move this checkout to $1 so later steps see what is live; neve
 
 SLEEP="${GATE_PUSH_SLEEP:-3}"; last_err=""; TRIED=()
 for try in 1 2 3; do
-  if ! git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then last_err="fetch: $(errtail)"; echo "::warning::fetch failed (try $try of 3): $last_err"; sleep $((try * SLEEP)); continue; fi
+  if ! timeout 120 git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then last_err="fetch: $(errtail)"; echo "::warning::fetch failed (try $try of 3): $last_err"; sleep $((try * SLEEP)); continue; fi
   R="$(git rev-parse --verify --quiet "$REF^{commit}")" || { last_err="no $REF"; sleep $((try * SLEEP)); continue; }
   # A push can reach the server while the client reports an error (a dropped connection after the ref moved). If a commit we
   # tried is now on origin, it WAS published: report pushed=true, so the redeploy is not skipped.
@@ -401,7 +422,7 @@ for try in 1 2 3; do
   fi
   commit="$(git commit-tree "$tree" -p "$R" -m "$MSG" 2>"$ERR")" || die "git commit-tree failed ($(errtail)); nothing was published"
   TRIED+=("$commit")
-  if git push --quiet "$REMOTE" "$commit:refs/heads/$BRANCH" 2>"$ERR"; then
+  if timeout 120 git push --quiet "$REMOTE" "$commit:refs/heads/$BRANCH" 2>"$ERR"; then
     echo "::notice::pushed (try $try) ${commit:0:8}"
     PUSHED=true; COMMIT="$commit"; OVER_L+=(${OVER_NOW[@]+"${OVER_NOW[@]}"})
     sync_local "$commit"; finish done
@@ -409,7 +430,7 @@ for try in 1 2 3; do
   last_err="$(errtail)"
   echo "::warning::push rejected or failed (try $try of 3): $last_err"; sleep $((try * SLEEP))
 done
-if git fetch --quiet "$REMOTE" "$BRANCH" 2>/dev/null && R="$(git rev-parse --verify --quiet "$REF^{commit}")"; then
+if timeout 120 git fetch --quiet "$REMOTE" "$BRANCH" 2>/dev/null && R="$(git rev-parse --verify --quiet "$REF^{commit}")"; then
   for c in ${TRIED[@]+"${TRIED[@]}"}; do
     if git merge-base --is-ancestor "$c" "$R" 2>/dev/null; then
       echo "::warning::the push of ${c:0:8} reported an error but the commit is on $REF: it was published"

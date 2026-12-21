@@ -409,9 +409,10 @@ test("CLI: plan, flag, fresh, beside, verdict, annotate, summary", () => {
   assert.equal(plan(flagsPreview, "params-temps=public/temp-model.json", cfgEnforce).stdout.trim(), "params-temps\tpublic/temp-model.json\tdry\tclosed\tok\t-\t-");
   assert.equal(plan(join(dir, "absent.json"), "temps=public/temps.json").stdout.trim(), "temps\tpublic/temps.json\toff\topen\tok\t-\t-");
   assert.equal(plan(put("junk.json", "{"), "temps=public/temps.json").stdout.trim(), "temps\tpublic/temps.json\toff\topen\tok\t-\t-");
-  // gate-4: a name configured for another file is refused (mismatch) and takes the failMode of the file it names
-  assert.equal(plan(flagsOn, "weather=public/temps.json", cfgEnforce).stdout.trim(), "weather\tpublic/temps.json\tenforce\topen\tmismatch\t-\t-");
-  assert.equal(plan(flagsOn, "temps=public/blend-refit.json", cfgEnforce).stdout.trim().split("\t")[3], "closed");
+  // gate-5: a name for another artifact's file is gated with THAT file's own rules (renamed); a path no artifact owns is a mismatch
+  assert.equal(plan(flagsOn, "weather=public/temps.json", cfgEnforce).stdout.trim(), "temps\tpublic/temps.json\tenforce\topen\trenamed=weather\t-\t-");
+  assert.deepEqual(plan(flagsOn, "temps=public/blend-refit.json", cfgEnforce).stdout.trim().split("\t").slice(0, 5), ["params-blend-refit", "public/blend-refit.json", "enforce", "closed", "renamed=temps"]);
+  assert.equal(plan(flagsOn, "weather=public/nobody.json", cfgEnforce).stdout.trim(), "weather\tpublic/nobody.json\tenforce\t?\tmismatch\t-\t-");
   // gate order: what is described first, whatever the order on the command line; an unknown name takes the failMode of its file
   const order = plan(flagsOn, "editorial-ours=public/editorial-ours.json,typo=public/blend-refit.json,blend-forecast=public/blend-forecast.json,forecast=public/forecast.json", cfgEnforce).stdout.trim().split("\n").map((l) => l.split("\t"));
   assert.deepEqual(order.map((l) => l[0]), ["blend-forecast", "forecast", "editorial-ours", "typo"]);

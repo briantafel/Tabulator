@@ -45,13 +45,22 @@ const NEVER_LIFTED = new Set(["fatal", "dependency", "config"]);
 /* How far back the gate looks at a file's commit history: the live file's last commit time (for the staleness override) and ALL
    versions published in that window (for the coverage baseline). Must exceed every staleAfterH (36 h). publish-gate.json
    "history" overrides it. */
-export const HISTORY_DEFAULTS = Object.freeze({ windowH: 48, maxVersions: 96 });
-/* EVERY version committed in the window counts (gate-4: an 8-version cap let an hourly file ratchet down in ~9 h). Cost bound:
-   above maxVersions the window is sampled evenly, newest and oldest always kept, and the report says so. */
-export function sampleEven(list, max) {
+export const HISTORY_DEFAULTS = Object.freeze({ windowH: 48, maxVersions: 400 });
+/* EVERY version committed in the window counts (gate-4: an 8-version cap let an hourly file ratchet down in ~9 h). maxVersions
+   is a hard cost guard far above any producer (the busiest, editorial-ours, has ~54 commits per 48 h): above it the gate reads
+   the newest maxVersions and the run goes RED (it cannot vouch for the baseline), it never samples silently.
+   sampleEven (replay only, where the counts are known): evenly spread, newest and oldest kept, and the item with the most
+   resorts ALWAYS kept, so a sample can never lower the baseline. */
+export function sampleEven(list, max, weight = null) {
   if (list.length <= max) return list;
   if (max <= 1) return list.slice(0, max);
-  return Array.from({ length: max }, (_, i) => list[Math.round((i * (list.length - 1)) / (max - 1))]);
+  const idx = new Set(Array.from({ length: max }, (_, i) => Math.round((i * (list.length - 1)) / (max - 1))));
+  if (weight) {
+    let best = 0;
+    list.forEach((x, i) => { if ((weight(x) ?? -Infinity) > (weight(list[best]) ?? -Infinity)) best = i; });
+    if (!idx.has(best)) { const drop = [...idx].filter((i) => i !== 0 && i !== list.length - 1)[0]; idx.delete(drop); idx.add(best); }
+  }
+  return [...idx].sort((a, b) => a - b).map((i) => list[i]);
 }
 
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
@@ -314,10 +323,14 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
     }
   }
 
-  /* 6. Size. */
+  /* 6. Size (gate-5, verifier round 4). Compared with the MEDIAN size of the live file and the versions published in the history
+        window, each scaled to its unique resorts: a live file listing every resort twice is twice the bytes, and must not hold a
+        correct file for a whole staleness period. */
   if (cfg.minBytesRatio !== undefined && haveLive && isNum(live.bytes) && isNum(cand.bytes)) {
-    const floor = cfg.minBytesRatio * live.bytes;
-    add("file size", cand.bytes < floor ? "hold" : "ok", live.bytes, cand.bytes, `${cfg.minBytesRatio} x live`, `${cand.bytes} bytes vs ${live.bytes}`);
+    const eff = (m) => (isNum(m?.bytes) ? (m.duplicates > 0 && m.ids?.length ? m.bytes * m.ids.length / (m.ids.length + m.duplicates) : m.bytes) : null);
+    const sizes = [eff(live), ...recent.map(eff)].filter(isNum);
+    const base = median(sizes), floor = cfg.minBytesRatio * base;
+    add("file size", cand.bytes < floor ? "hold" : "ok", Math.round(base), cand.bytes, `${cfg.minBytesRatio} x median(live, last ${historyWindowH} h)`, `${cand.bytes} bytes vs a typical ${Math.round(base)} (${sizes.length} version${sizes.length === 1 ? "" : "s"}, duplicates discounted)`);
   }
 
   /* 7. Inner depth (forecast: median days per resort). Below cfg.inner.min is a hold; shorter than live is a warning. */
@@ -457,7 +470,7 @@ function withIds(lines) {
     return { ...line, metrics };
   });
 }
-const inWindow = (published, t, { windowH, maxVersions = HISTORY_DEFAULTS.maxVersions }) => sampleEven(published.filter((p) => Date.parse(p.at) <= t && t - Date.parse(p.at) <= windowH * 3.6e6).reverse(), maxVersions).map((p) => p.metrics);
+const inWindow = (published, t, { windowH, maxVersions = HISTORY_DEFAULTS.maxVersions }) => sampleEven(published.filter((p) => Date.parse(p.at) <= t && t - Date.parse(p.at) <= windowH * 3.6e6).reverse(), maxVersions, (p) => (p.metrics.ids ? new Set(p.metrics.ids).size : p.metrics.resorts)).map((p) => p.metrics);
 export function replay(cfg, lines, { expectedFor = null, allow = [], history = HISTORY_DEFAULTS } = {}) {
   const out = [], ls = withIds(lines);
   for (let i = 1; i < ls.length; i++) {
@@ -526,16 +539,21 @@ function readSpec(spec) {
   return readFileSync(spec, "utf8");
 }
 
-const gitRun = (args) => { try { return { status: 0, stdout: execFileSync("git", args, { encoding: "utf8", maxBuffer: 200e6, stdio: ["ignore", "pipe", "pipe"] }) }; } catch (e) { return { status: e.status ?? 1, stdout: e.stdout?.toString() ?? "", stderr: e.stderr?.toString() ?? "" }; } };
+/* Every git call has a time limit: 120 s for a network fetch, 60 s for anything local. A hung call is a failure, never a hang. */
+const gitRun = (args, input = null, raw = false) => {
+  const timeout = args[0] === "fetch" ? 120_000 : 60_000;
+  try { return { status: 0, stdout: execFileSync("git", args, { ...(raw ? {} : { encoding: "utf8" }), maxBuffer: 500e6, timeout, input: input ?? undefined, stdio: [input === null ? "ignore" : "pipe", "pipe", "pipe"] }) }; }
+  catch (e) { return { status: e.status ?? 1, stdout: e.stdout?.toString() ?? "", stderr: e.stderr?.toString() ?? "" }; }
+};
 
 /* The file's history on `ref` (verifier D3). lastCommitAt: when `path` was last committed, from git. In a SHALLOW checkout
    (actions/checkout's default depth 1) `git log -1 -- path` returns the shallow boundary, which looks like "committed just now":
    a held file would never reach its staleness limit. So when the answer touches a boundary inside the window, the history is
    deepened for the window only (git fetch --shallow-since, then --deepen as a fallback): a few hundred commits, never the
-   800 MB full history. A boundary OLDER than the window is a safe upper bound (the file is at least that old): exact=false.
+   ~565 MB packed full history. A boundary OLDER than the window is a safe upper bound (the file is at least that old): exact=false.
    If it still cannot be told, problem says so (the run goes red) and the live age falls back to the file's own stamp.
-   versions: the texts of EVERY version committed inside the window, newest first (sampled evenly above maxVersions: sampled=true).
-   This is the coverage baseline (D1). */
+   versions: the texts of EVERY version committed inside the window, newest first, read in one `git cat-file --batch`. Above
+   maxVersions only the newest maxVersions are read and `problem` says so (the run goes red). This is the coverage baseline (D1). */
 export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFAULTS.windowH, maxVersions = HISTORY_DEFAULTS.maxVersions, remote = null, branch = null, git = gitRun }) {
   const cutoff = now - windowH * 3.6e6;
   const shallow = () => git(["rev-parse", "--is-shallow-repository"]).stdout.trim() === "true";
@@ -570,9 +588,23 @@ export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFA
   else { out.lastCommitAt = first.at; out.exact = !h.isBoundary(first); }
   const inWin = h.entries.filter((x) => x.t >= cutoff);
   out.inWindow = inWin.length; out.sampled = inWin.length > maxVersions;
-  for (const e of sampleEven(inWin, maxVersions)) {
-    const r = git(["show", `${e.sha}:${path}`]);
-    if (r.status === 0) out.versions.push({ sha: e.sha, at: e.at, text: r.stdout });
+  if (out.sampled) out.problem = `${inWin.length} versions of ${path} in the last ${windowH} h, more than the gate's limit of ${maxVersions}: only the newest ${maxVersions} were read, so the coverage baseline may be too low. Raise history.maxVersions or find out why this file is committed so often.`;
+  const want = inWin.slice(0, maxVersions);
+  if (want.length) {
+    const r = git(["cat-file", "--batch"], want.map((e) => `${e.sha}:${path}`).join("\n") + "\n", true);
+    if (r.status === 0) {
+      const o = Buffer.isBuffer(r.stdout) ? r.stdout : Buffer.from(String(r.stdout));
+      let i = 0, k = 0;
+      while (i < o.length && k < want.length) {
+        const nl = o.indexOf(10, i);
+        if (nl < 0) break;
+        const head = o.subarray(i, nl).toString("utf8").split(" ");
+        if (head[1] !== "blob") { i = nl + 1; k++; continue; } // "<name> missing"
+        const size = Number(head[2]);
+        out.versions.push({ sha: want[k].sha, at: want[k].at, text: o.subarray(nl + 1, nl + 1 + size).toString("utf8") });
+        i = nl + 1 + size + 1; k++;
+      }
+    }
   }
   return out;
 }
@@ -628,7 +660,6 @@ export async function runCompare(args, env = process.env) {
     recent = history.versions.map((v) => extractFor(cfg, v.text, { bytes: Buffer.byteLength(v.text), now })).filter((x) => x.parsed).map((x) => x.metrics);
   }
   const result = compare(cfg, live.parsed ? live.metrics : null, cand.metrics, { allow, expectedIds, now, beside, provenance, liveCommittedAt, recent, historyWindowH: histCfg.windowH });
-  if (history?.sampled) result.reasons.push({ check: "history sampled", verdict: "warn", live: history.inWindow, candidate: history.versions.length, threshold: histCfg.maxVersions, detail: `${history.inWindow} versions in the last ${histCfg.windowH} h; ${history.versions.length} read, spread evenly (cost bound)`, class: "info" });
   if (history?.problem) { result.reasons.push({ check: "live commit time", verdict: "warn", live: null, candidate: null, threshold: null, detail: history.problem, class: "config" }); result.historyProblem = history.problem; }
   if (liveText !== null && !live.parsed) result.reasons.push({ check: "live file", verdict: "warn", live: null, candidate: null, threshold: null, detail: "the live file is not valid JSON; compared on schema only", class: "info" });
   if (result.decision === "publish" && result.reasons.some((r) => r.verdict === "warn")) result.decision = "warn";
@@ -680,8 +711,13 @@ export async function planLines({ config, flags, items }) {
     /* A name whose settings are for ANOTHER file (weather=public/temps.json) would be judged by the wrong rules: refused, and
        handled like an unknown name (the safest default for the file it names), loudly. */
     if (a.file && p.path !== a.file) {
-      const byPath = Object.values(all.artifacts).find((x) => x.file === p.path);
-      rows.push([n, p.path, effectiveMode(flag, "enforce"), byPath ? byPath.failMode : "?", "mismatch", "-", "-"]);
+      /* gate-5: a path that IS another artifact's file is gated with THAT artifact's rules ("renamed=<given name>"; loud in
+         gated-commit.sh). A path no artifact owns is a "mismatch": the safest default for that file. */
+      const real = Object.entries(all.artifacts).find(([, x]) => x.file === p.path);
+      if (real && !parsed.some((x) => x.name === real[0])) {
+        const [rn, ra] = real;
+        rows.push([rn, p.path, effectiveMode(flag, ra.disabled ? "enforce" : ra.mode), ra.failMode, ra.disabled ? "disabled" : `renamed=${n}`, "-", (ra.beside ?? []).length ? "beside" : "-"]);
+      } else rows.push([n, p.path, effectiveMode(flag, "enforce"), real ? real[1].failMode : "?", "mismatch", "-", "-"]);
       continue;
     }
     /* A disabled artifact is judged like an unknown one: under "on" it is assumed to enforce, so a fail-closed one is held. */
@@ -717,15 +753,25 @@ export function summaryMarkdown(reports) {
     const seen = (r.reasons ?? []).filter((x) => x.verdict === "hold" || x.verdict === "warn").map((x) => `${x.verdict}: ${x.check} (${x.detail})`).join("; ") || "all checks ok";
     const ev = (r.events ?? []).map((e) => `${e.kind}: ${e.detail}`).join("; ");
     rows.push(`| ${r.artifact} | ${r.mode ?? "?"} | ${r.decision ?? "?"}${r.wouldHold ? " (would hold)" : ""}${r.staleOverride ? " (stale override)" : ""}${r.gateFailed ? " (GATE FAILED)" : ""} | ${`${seen}${ev ? `; push: ${ev}` : ""}`.replace(/\|/g, "/")} |`);
+    const hint = releaseHint(r);
+    if (hint) rows.push(`| ${r.artifact} | | **how to release** | ${hint.replace(/\|/g, "/")} |`);
   }
   return rows.join("\n");
 }
 
+/* Holds no staleness override lifts (fatal, dependency, config; and a future stamp on a candidate that cannot otherwise be fresh)
+   are deliberate: an unusable file must not replace a usable one automatically. A person releases them. */
+export function releaseHint(report) {
+  const holds = (report.reasons ?? []).filter((r) => r.verdict === "hold");
+  const stuck = holds.some((r) => NEVER_LIFTED.has(r.class) || r.check === "times not in the future");
+  if (report.decision !== "hold" || !stuck) return null;
+  return `This hold does not lift by itself (deliberate: ${holds.map((r) => r.check).join("; ")}). To release it after checking the file: set "mode": "dry" for "${report.artifact}" in scripts/ops/publish-gate.json (or ops.publishGate to "preview" in public/flags.json) and re-run the workflow; for a resort that is gone on purpose, add an allow-list entry with an expiry in scripts/ops/publish-gate-allow.json. Put it back afterwards.`;
+}
 export function printSummary(report, log = console.log) {
   log(`publish gate [${report.artifact}] mode=${report.mode} decision=${report.decision}${report.wouldHold ? " (would hold)" : ""}${report.staleOverride ? " (stale override)" : ""}`);
   for (const r of report.reasons) log(`  ${r.verdict.toUpperCase().padEnd(4)} ${r.check}: ${r.detail ?? ""}`);
   if (report.staleOverride) log(`::${report.mode === "dry" ? "warning" : "error"}::publish gate [${report.artifact}]: the live file is ${report.liveAgeH} h old, so the candidate is published although it failed a check. Look at the report.`);
-  else if (report.decision === "hold") log(`::error::publish gate [${report.artifact}] is HOLDING the candidate: ${report.reasons.filter((r) => r.verdict === "hold").map((r) => r.check).join("; ")}`);
+  else if (report.decision === "hold") { log(`::error::publish gate [${report.artifact}] is HOLDING the candidate: ${report.reasons.filter((r) => r.verdict === "hold").map((r) => r.check).join("; ")}`); const h = releaseHint(report); if (h) log(`::error::publish gate [${report.artifact}]: ${h}`); }
   else if (report.wouldHold) log(`::warning::publish gate [${report.artifact}] dry run: would have held (${report.reasons.filter((r) => r.verdict === "hold").map((r) => r.check).join("; ")})`);
   else if (report.decision === "warn") log(`::warning::publish gate [${report.artifact}]: ${report.reasons.filter((r) => r.verdict === "warn").map((r) => r.check).join("; ")}`);
 }
