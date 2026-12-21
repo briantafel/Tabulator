@@ -117,7 +117,7 @@ test("season.yml: the issue step runs on failure() || cancelled(); build and com
   const { parse } = await import("yaml");
   const wf = parse(readFileSync(new URL("../.github/workflows/season.yml", import.meta.url), "utf8")).jobs.season;
   const byName = (re) => wf.steps.find((s) => re.test(s.name ?? ""));
-  assert.match(byName(/Open an issue/).if, /^\(failure\(\) \|\| cancelled\(\) \|\| steps\.build\.outputs\.degraded != ''\)/);
+  assert.match(byName(/Open an issue/).if, /^failure\(\) \|\| cancelled\(\) \|\| steps\.build\.outputs\.degraded != ''/);
   assert.ok(byName(/Build public/)["timeout-minutes"] && byName(/Commit season/)["timeout-minutes"]);
   // (the step limits now sum to 15 = the job limit on purpose: build 9 (was 11) + commit 2 + redeploy 1 + issue 1. Steps are skipped after a
   // failure, so the longest REAL chains are asserted in test/season-phases.test.js instead of the plain sum.)

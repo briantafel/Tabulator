@@ -112,6 +112,9 @@ test("season.yml: a degraded run raises the deduped season-failure issue (not ju
   const issue = wf.steps.find((s) => /Open an issue/.test(s.name));
   assert.match(issue.if, /steps\.build\.outputs\.degraded != ''/);
   assert.match(issue.if, /failure\(\) \|\| cancelled\(\)/);
+  // 2026-12-20: push runs used to skip the issue step (a push build shipped 18/33 resort reports and raised nothing)
+  assert.doesNotMatch(issue.if, /github\.event_name/, "no trigger is excluded: push runs raise the issue too");
+  assert.match(issue.with.script, /context\.sha/, "the head commit sha is in the issue text");
   assert.equal(wf.steps.find((s) => /Build public/.test(s.name)).id, "build");
   assert.match(issue.with.script, /labels: "season-failure"/);
   assert.match(issue.with.script, /redeploy step failed/);
@@ -123,13 +126,14 @@ test("season.yml: a degraded run raises the deduped season-failure issue (not ju
     const src = issue.with.script;
     let captured; const github = { rest: { issues: { listForRepo: async () => ({ data: [] }), create: async (x) => { captured = x; }, createComment: async () => {} } } };
     const fn = new Function("github", "context", "process", `return (async () => { ${src} })();`);
-    return fn(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1 }, { env }).then(() => captured);
+    return fn(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1, eventName: "push", sha: "abc123def" }, { env }).then(() => captured);
   };
   return Promise.all([
     decide({ DEGRADED: "cpc", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /WAS built and saved.*cpc/); }),
     decide({ DEGRADED: "", BUILD: "success", COMMIT: "success", REDEPLOY: "failure" }).then((x) => { assert.match(x.body, /WAS refreshed and pushed.*redeploy step failed/); assert.doesNotMatch(x.body, /was not refreshed/); }),
     decide({ DEGRADED: "", BUILD: "failure", COMMIT: "skipped", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed/); assert.match(x.title, /build failed/); }),
     decide({ DEGRADED: "enso", BUILD: "success", COMMIT: "failure", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed.*enso/); }),
+    decide({ DEGRADED: "onthesnow", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.body, /Triggered by: push, commit abc123def/); assert.deepEqual(x.labels, ["season-failure"]); }),
   ]);
 });
 
