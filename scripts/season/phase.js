@@ -9,8 +9,13 @@
  *  - AWDB is the primary data (a failure loses the whole file, so days-1-3 freshness is never traded away): it gets everything
  *    the later phases are not reserved. LATE_RESERVE_MS is 120 s, so AWDB's share is USABLE_MS - LATE_RESERVE_MS = 375 s
  *    (1.2 x its slowest healthy run, 311.5 s).
- *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets min(its maximum, what is left on the shared deadline minus
- *    the SUM OF THE FLOORS of the phases after it), never less than its own floor while time exists, never more than what is left.
+ *  - The later phases run in LATE_ORDER: avalanche, CPC outlooks, ENSO, then OnTheSnow resort reports LAST (2026-12-21). The first
+ *    three are quick and steady (healthy sum 30-70 s typical); OnTheSnow is the slow, growing one (55 s -> 180 s+) and the only one
+ *    with a fallback (the previous run's report, carried forward and marked stale, carry.js). Last, it gets whatever the quick ones
+ *    did not use instead of a guess made before they ran. Replayed on the real runs (59 AWDB x 13 recent later-phase times = 767 cases,
+ *    test/season-phases.test.js): OnTheSnow cut 1.2% -> 0.26%, no other phase cut.
+ *  - Each later phase gets min(its maximum, what is left on the shared deadline minus the SUM OF THE FLOORS of the phases after it),
+ *    never less than its own floor while time exists, never more than what is left.
  *    A cap can no longer override the floors behind it (2026-12-21: CPC's 150 s cap could starve ENSO to 0 s).
  *    2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
  *    while AWDB had used 41 of its 375 s, i.e. ~5 min of the shared deadline sat unused. Now a fast AWDB hands that time on.
@@ -26,18 +31,20 @@ export const TAIL_MARGIN_MS = 15_000;              // start-up, parsing, writing
 export const LATE_RESERVE_MS = 120_000;            // what AWDB leaves for the four later phases (their healthy sum: 108 s typical, 187 s worst seen)
 export const USABLE_MS = HARD_DEADLINE_MS - TAIL_MARGIN_MS;
 /* awdb = its cap on the shared deadline; the others are caps, each also limited to what is left. */
-export const PHASE_BUDGETS_MS = { awdb: USABLE_MS - LATE_RESERVE_MS, onthesnow: 180_000, avalanche: 60_000, cpc: 150_000, enso: 15_000 };
+export const PHASE_BUDGETS_MS = { awdb: USABLE_MS - LATE_RESERVE_MS, avalanche: 60_000, cpc: 150_000, enso: 15_000, onthesnow: 180_000 };
 /* The most a later phase may take when time is spare. */
-export const PHASE_MAX_MS = { onthesnow: 360_000, avalanche: 120_000, cpc: 200_000, enso: 15_000 };
-/* What the phases AFTER a given one keep, so a slow phase cannot take the time they need on a normal day. A floor is a reserve taken
- * from OnTheSnow's allowance (it runs first), so every second of floor costs OnTheSnow a second when AWDB is slow. Sized from the 59
- * real runs: avalanche p90 30.9 s / max 37.6 -> 40 s; CPC p90 28 s / max 101.9 (two outliers, 101.9 and 62.5; the third slowest is 35.0) -> 60 s;
- * ENSO max 0.6 s -> 5 s (8x; was 15 s, 25x, which cost OnTheSnow 10 s for nothing: ENSO still gets up to its 15 s when time is spare).
- * Why not 2x the slowest for avalanche and CPC: that is 75 + 204 s of reserve; at AWDB 221 s OnTheSnow would get 0 s, and 4 of the
- * 57 real runs would have had their resort reports cut (the two slow-AWDB days and the 166.7 s / 180 s OnTheSnow days; replayed in
- * test/season-phases.test.js). Their sum must stay within LATE_RESERVE_MS (asserted there too). */
-export const PHASE_FLOORS_MS = { avalanche: 40_000, cpc: 60_000, enso: 5_000 };
-export const LATE_ORDER = ["onthesnow", "avalanche", "cpc", "enso"];
+export const PHASE_MAX_MS = { avalanche: 120_000, cpc: 200_000, enso: 15_000, onthesnow: 360_000 };
+/* What the phases AFTER a given one keep, so a slow or stalled phase cannot take the time they need. A floor is a reserve taken from the
+ * allowance of the phases before it, so every second of floor costs them a second when AWDB is slow. Sized from the 59 real runs:
+ * avalanche p90 30.9 s / max 37.6 -> 40 s; CPC p90 28 s / max 101.9 (two outliers, 101.9 and 62.5; the third slowest is 35.0) -> 60 s;
+ * ENSO max 0.6 s -> 5 s (8x; was 15 s, 25x: ENSO still gets up to its 15 s when time is spare); OnTheSnow 15 s, so a stalled avalanche
+ * or CPC can never leave the resort reports 0 s (15 s reads a handful of resorts; the rest are carried, loudly). The four floors sum to
+ * exactly LATE_RESERVE_MS, so at AWDB's 375 s cap every floor is still honoured (asserted). OnTheSnow floors of 15 to 45 s give the
+ * same cut rates on the real runs; 60 s starts to cut CPC (replayed in test/season-phases.test.js).
+ * Why not 2x the slowest for avalanche and CPC: that is 75 + 204 s of reserve, more than the 120 s AWDB leaves; with OnTheSnow first
+ * it cut resort reports on 4 of the real runs (replayed in test/season-phases.test.js). */
+export const PHASE_FLOORS_MS = { avalanche: 40_000, cpc: 60_000, enso: 5_000, onthesnow: 15_000 };
+export const LATE_ORDER = ["avalanche", "cpc", "enso", "onthesnow"];
 export const PER_ATTEMPT_MS = 20_000;              // one request, connect through body (secondary phases)
 export const TRIES = 2;                            // at most two attempts per URL (a 429 is never retried)
 export const PAUSE_MS = 2_000;

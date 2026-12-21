@@ -365,7 +365,12 @@ async function main() {
       neighbours: cands.filter((c) => c.summary).map((c) => ({ id: c.id, elevationM: c.elevationM, swePctMedian: c.summary.swePctMedian })),
     };
   }
-  /* Resort reports (OnTheSnow /skireport, public pages the archive already
+
+  const { out: avalanche, kept: avalancheHistoryKept } = await collectAvalanche(resorts, today);
+  const outlook = await collectOutlook(resorts);
+  const enso = await collectEnso();
+  /* Resort reports, run LAST of the later phases (phase.js LATE_ORDER, 2026-12-21): the slow phase, and the only one with a fallback,
+     gets whatever the quick ones left. (OnTheSnow /skireport, public pages the archive already
      reads twice a day): the resort's own daily snowfall for the last eight
      days and its base/summit depth. Two jobs: a check on our SNOTEL-based
      new-snow estimate, and the public depth source that is meant to replace
@@ -410,10 +415,6 @@ async function main() {
   console.log(`new-snow check (ours = SNOTEL SWE gain x SLR, theirs = resort-reported, 7 days):`);
   for (const c of check) console.log(`  ${c.id.padEnd(18)} ours ${String(c.ours).padStart(4)} cm   reported ${String(c.theirs).padStart(4)} cm`);
   console.log(`  summary: ${JSON.stringify(cmp)}`);
-
-  const { out: avalanche, kept: avalancheHistoryKept } = await collectAvalanche(resorts, today);
-  const outlook = await collectOutlook(resorts);
-  const enso = await collectEnso();
   /* What past ENSO winters did per region (scripts/season/enso-history.js,
      monthly). Optional: without it the backdrop row says only NOAA's status. */
   let ensoHistory = null;
