@@ -231,6 +231,7 @@ async function eastRuns(){
   try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),12000);
    const r=await fetch(ep,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(tm);
    if(r.ok){js=await r.json();break;}}catch(e){}}
+ if(!js){try{const r=await fetch('osm_bigsky.json');if(r.ok)js=await r.json();}catch(e){}}   // Overpass down or blocked: use the saved copy (2026-12-19)
  if(!js)return -1;
  const DIF={novice:'e',easy:'e',intermediate:'i',advanced:'a',expert:'x',freeride:'t'};let n=0;
  for(const w of js.elements||[]){if(!w.geometry||w.geometry.length<2)continue;const tg=w.tags||{};

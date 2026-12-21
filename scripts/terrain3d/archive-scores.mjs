@@ -4,7 +4,7 @@
  * Everything here is public data (paid:false). Failures are loud: stale weather, too few runs or a viewer that never
  * started all exit 1 instead of writing a plausible-looking file.
  *   node scripts/terrain3d/archive-scores.mjs public out.json
- * Needs `playwright` (npm i --no-save playwright && npx playwright install --with-deps chromium). */
+ * Run data: public/terrain3d/osm_bigsky.json. Needs `playwright` (npm i --no-save playwright && npx playwright install --with-deps chromium). */
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -28,6 +28,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const html = await readFile(join(pub, "terrain3d/index.html"));
 const features = await readFile(join(pub, "terrain3d/features.json"));
+const osm = await readFile(join(pub, "terrain3d/osm_bigsky.json"));
 const weatherRaw = await readFile(join(pub, "terrain3d/weather_today.json"), "utf8");
 const weather = JSON.parse(weatherRaw);
 
@@ -37,7 +38,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 430, height: 860 } });
   const errs = []; page.on("pageerror", (e) => errs.push(e.message));
   if (process.env.T3_THREE_PATH) await page.route("**/three.min.js", (r) => r.fulfill({ path: process.env.T3_THREE_PATH, contentType: "application/javascript" }));
-  if (process.env.T3_OSM_PATH) await page.route("**/api/interpreter", (r) => r.fulfill({ path: process.env.T3_OSM_PATH, contentType: "application/json" }));
+  // Run data comes from the saved Overpass copy, not the live service: reproducible, and fingerprinted below.
+  await page.route("**/api/interpreter", (r) => r.fulfill({ path: join(pub, "terrain3d/osm_bigsky.json"), contentType: "application/json" }));
   await page.goto(`${base}/terrain3d/index.html`);
   await page.waitForFunction(() => window.__cam, null, { timeout: 90000 });
   await page.waitForTimeout(4000);
@@ -58,7 +60,7 @@ try {
   record = {
     schema: "terrain3d-scores-1", paid: false, archivedAt: new Date().toISOString(),
     forecastIssuedAt: weather.generatedAt, weatherDate: weather.date, blendGeneratedAt: weather.blendGeneratedAt ?? null,
-    viewerSha256: sha(html), featuresSha256: sha(features), runCount: hours[0].runs.length,
+    viewerSha256: sha(html), featuresSha256: sha(features), osmSha256: sha(osm), runCount: hours[0].runs.length,
     note: "Scores are a physically reasoned heuristic, not validated against observations. Weather inputs follow as issued in `weather`.",
     weather, hours,
   };

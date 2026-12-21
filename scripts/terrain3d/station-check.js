@@ -5,7 +5,7 @@
  *   node scripts/terrain3d/station-check.js [outFile] [days=21]   Needs git history (fetch-depth: 0). Exits 1 on any failed fetch. */
 import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
-import { dataToRows, pickStations } from "../archive/snotel.js";
+import { dataToRows } from "../archive/snotel.js";
 import { buildReport } from "./verify-lib.js";
 
 const out = process.argv[2] ?? "terrain3d-station-check.json";
@@ -37,9 +37,11 @@ if (!issued.length) throw new Error(`${shas.length} commits found but none has h
 
 const stations = await getJson(`${API}/stations?stationTriplets=*:*:SNTL`);
 if (!Array.isArray(stations) || stations.length < 100) throw new Error("SNOTEL station list looks wrong");
-const near = pickStations(stations, [{ id: BIG_SKY.id, lat: BIG_SKY.lat, lon: BIG_SKY.lon }])
-  .find((p) => /lone mountain/i.test(p.station.name ?? ""));
-if (!near) throw new Error("Lone Mountain SNOTEL not found within 30 km of Big Sky");
+const km = ([a, b], [c, d]) => { const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2), y = Math.sin(((d - b) * r) / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); };
+const cands = stations.filter((s) => Number.isFinite(s.latitude) && Number.isFinite(s.longitude) && (!s.endDate || Date.parse(s.endDate) > Date.now()))
+  .map((s) => ({ station: s, km: Number(km([BIG_SKY.lat, BIG_SKY.lon], [s.latitude, s.longitude]).toFixed(2)) })).filter((x) => x.km <= 30).sort((a, b) => a.km - b.km);
+const near = cands.find((p) => /lone\s*mtn|lone\s*mountain/i.test(p.station.name ?? ""));
+if (!near) throw new Error(`Lone Mountain SNOTEL not found within 30 km of Big Sky. Candidates: ${cands.slice(0, 8).map((c) => `${c.station.name} ${c.station.stationTriplet} ${c.km} km`).join("; ") || "none"}`);
 const st = near.station; const byId = new Map([[st.stationTriplet, st]]);
 
 const now = new Date(), begin = new Date(now - (DAYS + 2) * 86400e3).toISOString().slice(0, 10), end = now.toISOString().slice(0, 10);
