@@ -147,4 +147,33 @@ assert [R.region_is_open(gcfg, {"id": i, "region": g}) for i, g in [("a1", "a"),
 assert R.region_is_open(gcfg, {"id": "c1"}) and not R.region_is_open(gcfg, {"id": "b1"})     # region found through its scene list
 real = R.load_scenes()
 assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed")) for sc in real["scenes"])
+
+# field cap (plan section 4): default = today's output; F = min(F, cap x the largest chip total); never binds at a chip; Python == fixture the JS reads
+f0 = R.field_window(H, A, G, L, 0, 2, tot)
+assert np.array_equal(R.field_window(H, A, G, L, 0, 2, tot, cap=None)["F"], f0["F"]), "cap=None is today's field, bit for bit"
+tmax = max(tot)
+for cap in (1.1, 1.5, 2.0):
+    fc = R.field_window(H, A, G, L, 0, 2, tot, cap=cap)
+    assert "hidden" not in fc and fc["F"].max() <= cap * tmax + 1e-12
+    assert np.array_equal(fc["F"], np.minimum(f0["F"], cap * tmax)), cap
+    for i, r in enumerate(L["resorts"]):
+        assert abs(fc["F"][tuple(r["chip"])] - tot[i]) < 1e-9, "the cap never binds at a chip"
+assert (R.field_window(H, A, G, L, 0, 2, tot, cap=1.1)["F"] < f0["F"] - 1e-9).any(), "the fixture's lowest cap binds somewhere"
+assert np.array_equal(R.field_window(H, A, G, dict(L, cap=1.1), 0, 2, tot)["F"], R.field_window(H, A, G, L, 0, 2, tot, cap=1.1)["F"]), "L['cap'] = the argument"
+assert np.array_equal(R.field_window(H, A, G, dict(L, cap=1.1), 0, 2, tot, cap=2.0)["F"], R.field_window(H, A, G, L, 0, 2, tot, cap=2.0)["F"]), "the argument wins"
+for badcap in (0, -1, math.nan, "1.5"):
+    assert "hidden" in R.field_window(H, A, G, L, 0, 2, tot, cap=badcap), badcap
+
+# the NBM line is the map's line: a chip-day not on it hides the window (loud), a scene without line_src is untouched
+ln = copy.deepcopy(L)
+for r in ln["resorts"]:
+    r["prof"]["line_src"] = {d: "nbm" for d in ln["dates"]}
+assert np.array_equal(R.field_window(H, A, G, ln, 0, 2, tot)["F"], f0["F"]), "all on the NBM line: same field"
+ln["resorts"][1]["prof"]["line_src"][ln["dates"][1]] = "2c-fallback"
+h = R.field_window(H, A, G, ln, 0, 2, tot)
+assert h["hidden"].startswith("NBM snow line missing for r1 on 2026-12-02"), h
+assert "hidden" not in R.field_window(H, A, G, ln, 2, 2, [t / 3 for t in tot]), "a window that does not touch the day is drawn"
+
+# build_scene's opt-in is off unless the region says so
+assert not any((c.get("nbmFullLine") for c in R.load_scenes()["regions"].values())), "no region has the full NBM line on"
 print("regional_app tests passed")

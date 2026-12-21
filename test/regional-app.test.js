@@ -149,3 +149,27 @@ test("scene shape: frames up to 100 km on the long side, resort dots at least 24
   assert.equal(cfg.rangeRule.maxFrameKm * 1000, MAX_FRAME_M);
   assert.equal(cfg.rangeRule.minDotGapCss, MIN_DOT_GAP_CSS);
 });
+
+test("cap: every window equals the Python twin to 1e-6 in; default and null are today's field; line_src hides loudly (plan section 4/7)", () => {
+  const cx = JSON.parse(readFileSync(FX + "expected-cap.json", "utf8"));
+  assert.ok(cx.caps.length >= 9);
+  let bound = 0;
+  for (const w of cx.caps) {
+    const r = computeRegionalWindow(L, g, w.j, w.k, w.totals_in, w.cap);
+    assert.ok(!r.hidden, r.hidden);
+    assert.ok(maxDiff(r.F, w.F) < TOL, `cap ${w.cap} window ${w.j}-${w.k}`);
+    const free = computeRegionalWindow(L, g, w.j, w.k, w.totals_in);
+    for (let p = 0; p < r.F.length; p++) if (r.F[p] < free.F[p] - 1e-9) { bound++; break; }
+    L.resorts.forEach((c, i) => assert.ok(Math.abs(r.F[c.chip[0] * L.gw + c.chip[1]] - w.totals_in[i]) < 1e-9, "the cap never binds at a chip"));
+    assert.deepEqual(computeRegionalWindow({ ...L, cap: w.cap }, g, w.j, w.k, w.totals_in).F, r.F, "L.cap = the argument");
+  }
+  assert.ok(bound > 0, "the lowest cap binds somewhere");
+  const w0 = exp.windows[0];
+  assert.deepEqual(computeRegionalWindow(L, g, w0.j, w0.k, w0.totals_in, null).F, computeRegionalWindow(L, g, w0.j, w0.k, w0.totals_in).F);
+  for (const bad of [0, -1, NaN, "1.5"]) assert.ok(computeRegionalWindow(L, g, w0.j, w0.k, w0.totals_in, bad).hidden, `bad cap ${bad}`);
+  const withSrc = structuredClone(L);
+  withSrc.resorts.forEach((r) => { r.prof.line_src = Object.fromEntries(L.dates.map((d) => [d, "nbm"])); });
+  assert.deepEqual(computeRegionalWindow(withSrc, g, w0.j, w0.k, w0.totals_in).F, computeRegionalWindow(L, g, w0.j, w0.k, w0.totals_in).F);
+  withSrc.resorts[1].prof.line_src[L.dates[1]] = "2c-fallback";
+  assert.match(computeRegionalWindow(withSrc, g, 0, 2, exp.windows.find((w) => w.j === 0 && w.k === 2).totals_in).hidden, /^NBM snow line missing for r1 on 2026-12-02/);
+});

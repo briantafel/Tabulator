@@ -154,8 +154,23 @@ def ratio(t: float, line: dict, lead: int) -> float:
     return r
 
 
-def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: float, heights_m) -> dict:
-    """{date: [snow cm at each height]} — at mid exactly the blend's (sheet's) number for the day."""
+def day_line(day: dict) -> tuple:
+    """NBM's rain/snow line for one blend day: (metres, "nbm") when the sheet used it (snowSrc == "nbm" and a number),
+    else (None, the day's snowSrc or "2c")."""
+    nl = day.get("nbmLine")
+    if day.get("snowSrc") == "nbm" and isinstance(nl, (int, float)) and not isinstance(nl, bool):
+        return float(nl), "nbm"
+    return None, day.get("snowSrc") or "2c"
+
+
+def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: float, heights_m, full_line: bool = False) -> dict:
+    """{date: [snow cm at each height]} — at mid exactly the blend's (sheet's) number for the day.
+
+    full_line (default False = today's output, byte for byte): the NBM line is the map's ONE rain/snow line. A day with an NBM line
+    nl draws 0 at every height below nl whatever mid is (plan claude/plan-tahoe-map-gate-2026-12-11.md section 3); at and above nl the
+    rule is unchanged (the sheet's number x ratio(T(H)) / ratio(t) where mid has snow, else water x ratio(T(H)) / 10, with the 2 C cut
+    at T(H) kept as the second guard). Off, a day whose mid is at or above nl still gets snow below nl wherever the 2 C lapse rule
+    says so: a second, different line on the same map."""
     if any(((slr.get("hourly") or {}).get("promote") or {}).values()):
         raise AnchorError("anchor: slr.json promotes the sub-daily split; height_profile still uses the daily rule — update it first")
     days = {d["date"]: d for d in (blend.get("resorts", {}).get(rid) or {}).get("days", [])}
@@ -171,6 +186,9 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
         # NBM snow line veto (forecast.nbmSnowLine): the sheet shows 0 at mid because mid is below NBM's line, although t <= 2 C.
         # Snow only where the height is at or above the line: the blend's water x the ratio at that height; 0 below.
         nl = d.get("nbmLine") if d.get("snowSrc") == "nbm" else None
+        if full_line and isinstance(nl, (int, float)) and mid_m >= nl:
+            out[ds] = [0.0 if h < nl else (round(snow * r / r0, 3) if r0 > 0 else round(water * r / 10, 3)) for h, r in zip(heights_m, rs)]
+            continue
         if isinstance(nl, (int, float)) and mid_m < nl:
             out[ds] = [round(water * r / 10, 3) if h >= nl else 0.0 for h, r in zip(heights_m, rs)]
             continue
@@ -178,6 +196,49 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
         # up (the sheet shows 0 there): the blend's water x the ratio at that height.
         out[ds] = [round(snow * r / r0, 3) if r0 > 0 else round(water * r / 10, 3) for r in rs]
     return out
+
+
+def height_profile_meta(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: float) -> dict:
+    """{date: {"snow_line_m": float | None, "line_src": "nbm" | "2c-fallback" | "2c", "t2c_line_m": float}} for the report and the app's
+    hide rule. "2c-fallback" = the blend had no NBM line that day although the line is in scope (snowSrc present and not "nbm");
+    "2c" = the blend carries no line source at all (a region the NBM line does not cover). t2c_line_m = the 2 C height."""
+    days = {d["date"]: d for d in (blend.get("resorts", {}).get(rid) or {}).get("days", [])}
+    out = {}
+    for ds in dates:
+        d = days.get(ds) or {}
+        t = d.get("t")
+        if not isinstance(t, (int, float)):
+            raise AnchorError(f"anchor: blend day {rid} {ds} has no temperature; no snow-line meta (missing is not zero)")
+        nl, src = day_line(d)
+        out[ds] = {"snow_line_m": nl, "line_src": "nbm" if nl is not None else ("2c-fallback" if d.get("snowSrc") else "2c"),
+                   "t2c_line_m": round(mid_m + (t - RAIN_ABOVE_C) / LAPSE_C_PER_M, 1)}
+    return out
+
+
+def check_veto_parity(blend: dict, rid: str, dates: list[str], prof: dict, heights_m, mid_m: float) -> list[str]:
+    """Where the map's profile and the sheet disagree. [] = they agree. For every day: the profile at mid equals the sheet's number
+    (0.02 cm); and on a day with an NBM line nl, a sheet that is vetoed (mid < nl) shows 0 and the map draws 0 at EVERY height below nl,
+    mid included. The caller hides the map on any entry (loud), never draws a number the sheet would not show."""
+    days = {d["date"]: d for d in (blend.get("resorts", {}).get(rid) or {}).get("days", [])}
+    bad = []
+    for ds in dates:
+        d = days.get(ds) or {}
+        sheet = d.get("snow")
+        row = prof.get(ds)
+        if not isinstance(sheet, (int, float)) or row is None or len(row) != len(heights_m):
+            bad.append(f"{rid} {ds}: no sheet number or profile to compare")
+            continue
+        at_mid = float(interp_profile(heights_m, row, mid_m))
+        if abs(at_mid - sheet) > 0.02:
+            bad.append(f"{rid} {ds}: map {at_mid:.3f} cm at mid, sheet {sheet} cm")
+        nl, _ = day_line(d)
+        if nl is not None:
+            if mid_m < nl and sheet > 0.02:
+                bad.append(f"{rid} {ds}: mid {mid_m:.0f} m is below NBM's line {nl:.0f} m but the sheet shows {sheet} cm")
+            above = [round(v, 3) for h, v in zip(heights_m, row) if h < nl and v > 0]
+            if above:
+                bad.append(f"{rid} {ds}: the map draws snow below NBM's line {nl:.0f} m ({above[0]} cm), the sheet's line")
+    return bad
 
 
 def profile_heights(lo_m: float, hi_m: float, mid_m: float, n: int = 64) -> list[float]:

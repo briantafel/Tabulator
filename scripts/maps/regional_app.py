@@ -116,9 +116,15 @@ def solve_exact(A, b):
     return x
 
 
-def field_window(H, A, G, L, j, k, totals_in):
+def field_window(H, A, G, L, j, k, totals_in, cap=None):
     """The anchored field for the window of days j..k (inclusive). totals_in: each resort's blend total over the window,
-    inches (the app passes its sheet's numbers). Returns dict(F, N, a, res) or dict(hidden=reason)."""
+    inches (the app passes its sheet's numbers). Returns dict(F, N, a, res) or dict(hidden=reason).
+
+    cap (default None = no cap, today's output; L["cap"] is used when the argument is None and the scene carries one): after the
+    solve, F = min(F, cap x max(totals_in)), plan claude/plan-tahoe-map-gate-2026-12-11.md section 4. For cap >= 1 it cannot bind at
+    a chip pixel (a chip's value is its own total <= the largest), so it only lowers crest and between-chip values.
+    A scene whose chips carry prof.line_src (the NBM snow line is the map's line) is hidden for a window in which any chip-day's
+    line_src is not "nbm": the map is optional, the sheet is not."""
     from scipy.ndimage import gaussian_filter
     n_days = len(L["dates"])
     if not (0 <= j <= k < n_days):
@@ -135,6 +141,11 @@ def field_window(H, A, G, L, j, k, totals_in):
         cms = [r["prof"]["cm"].get(d) for d in days]
         if any(not isinstance(c, list) or len(c) != len(r["prof"]["z_kft"]) for c in cms):
             return {"hidden": f"the height profile of {r['id']} lacks a day"}
+        srcs = r["prof"].get("line_src")
+        if srcs is not None:
+            off = [d for d in days if srcs.get(d) != "nbm"]
+            if off:
+                return {"hidden": f"NBM snow line missing for {r['id']} on {off[0]}"}
         S = np.zeros(len(r["prof"]["z_kft"]))
         for c in cms:
             S = S + np.asarray(c, float)
@@ -182,6 +193,11 @@ def field_window(H, A, G, L, j, k, totals_in):
         Fa = Fa + (W[q] / S) * a[q] * Fs[q]
     c = RA.cap_weight(D.min(0), L["near_m"], L["fade_m"])
     F = c * Fa + (1 - c) * N
+    cap = L.get("cap") if cap is None else cap
+    if cap is not None:
+        if not (isinstance(cap, (int, float)) and math.isfinite(cap) and cap > 0):
+            return {"hidden": f"bad cap {cap!r}"}
+        F = np.minimum(F, cap * float(t.max()))
     res = np.array([F[at[i]] - t[i] for i in range(m)])
     for i in range(m):
         if not np.isfinite(F[at[i]]):
@@ -630,7 +646,15 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         if not (0 <= i < gh and 0 <= jx < gw):
             raise Refused(f"{rid}: chip outside the frame")
         hs_m = AN.profile_heights(float(H_m.min()), float(H_m.max()), z_m)
-        prof = AN.height_profile(bl, rid, dates, slr, z_m, hs_m)
+        # Opt-in (region key "nbmFullLine", absent = off = the profile and json of main, byte for byte): the NBM line is the map's one
+        # rain/snow line (anchor.height_profile full_line) and the map must agree with the sheet on every day, else it is not built.
+        full_line = bool((cfg.get("regions", {}).get(scene.get("region")) or {}).get("nbmFullLine"))
+        prof = AN.height_profile(bl, rid, dates, slr, z_m, hs_m, full_line=full_line)
+        if full_line:
+            mism = AN.check_veto_parity(bl, rid, dates, prof, hs_m, z_m)
+            if mism:
+                raise Refused("map and sheet disagree: " + "; ".join(mism[:3]))
+            line_meta = AN.height_profile_meta(bl, rid, dates, slr, z_m)
         hs_kft = [round(h * FT / 1000.0, 6) for h in hs_m]
         day_cm = []
         bdays = {d["date"]: d.get("snow") for d in (bl.get("resorts", {}).get(rid) or {}).get("days", [])}
@@ -646,7 +670,9 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
         resorts.append({"id": rid, "name": c["name"], "chip": [i, jx], "z_kft": round(z_m * FT / 1000.0, 6),
                         "chip_z_kft": round(float(H_kft[i, jx]), 4),
                         "ref_a": [round(float(f(pt)[0]), 6) for f in parts["A"]], "ref_g": [round(float(f(pt)[0]), 6) for f in parts["G"]],
-                        "prof": {"z_kft": hs_kft, "cm": {d: [round(float(v), 4) for v in prof[d]] for d in dates}}, "day_cm": day_cm})
+                        "prof": {"z_kft": hs_kft, "cm": {d: [round(float(v), 4) for v in prof[d]] for d in dates},
+                                 **({"snow_line_m": {d: line_meta[d]["snow_line_m"] for d in dates},
+                                     "line_src": {d: line_meta[d]["line_src"] for d in dates}} if full_line else {})}, "day_cm": day_cm})
     extra = {"tz": tz, "nbm_cycle": run.isoformat(), "nbm_age_h_at_build": round(age_h, 2), "flat_days": info.get("flat_days", []),
              "caption": info.get("caption"), "blend": {"generatedAt": bl.get("generatedAt"), "fetchedAt": bl.get("fetchedAt")},
              "built_at": now.isoformat(timespec="seconds"), "bbox_lonlat": scene["bbox_lonlat"], "relief": scene["relief"],
@@ -762,6 +788,9 @@ def synthetic(gw=60, gh=130, ndays=3, n_chips=3):
     return gp, dp, L, cfg
 
 
+CAP_FIXTURE = (1.1, 1.5, 2.0)
+
+
 def selftest(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -797,6 +826,16 @@ def selftest(out):
                                          "levels": d["levels"], "placed": d["placed"], "layout_ok": d["layout_ok"]})
         print(f"  one-chip window {j}-{k}: scale {np.round(f['a'], 3).tolist()}, levels {d['levels']}, layout ok {d['layout_ok']}")
     (out / "expected.json").write_text(json.dumps(exp))
+    # the field cap (separate file: expected.json stays what main writes). Caps chosen so the lowest binds somewhere.
+    capx = {"caps": []}
+    for cap in CAP_FIXTURE:
+        for j, k in windows(len(L["dates"])):
+            tot = [sum(r["day_cm"][j:k + 1]) / CM_PER_IN for r in L["resorts"]]
+            f = field_window(H, A, G, L, j, k, tot, cap=cap)
+            if "hidden" in f:
+                raise SystemExit(f"selftest: cap {cap} window {j}-{k} hidden: {f['hidden']}")
+            capx["caps"].append({"cap": cap, "j": j, "k": k, "totals_in": tot, "F": [round(float(v), 10) for v in f["F"].ravel()]})
+    (out / "expected-cap.json").write_text(json.dumps(capx))
     print("regional_app selftest ok")
 
 

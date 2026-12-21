@@ -82,5 +82,51 @@ def test():
     print("anchor: ok")
 
 
+def test_full_line():
+    """Phase 2 (plan-tahoe-map-gate section 3/7): the NBM line is the map's one line; off by default."""
+    slr = {"a": 11.5, "b": -0.36, "clamp": [5, 25], "region_of": {}, "regions": {},
+           "warm": {"t": [-0.5, 0.5, 1.5], "r": [11.0, 7.0, 4.0], "promote": {"1-3": True, "4-7": False}}}
+    hs = [1050.0, 1150.0, 1199.0, 1200.0, 1480.0, 1800.0, 2260.0]
+    D = "2026-11-24"
+    nbm = {"date": D, "lead": 1, "water": 20.0, "t": -1.0, "snow": 9.0, "nbmLine": 1200, "snowSrc": "nbm"}   # mid 1480 above the line
+    bl = lambda d: {"resorts": {"w": {"days": [d]}}}                                                        # noqa: E731
+    default = A.height_profile(bl(nbm), "w", [D], slr, 1480.0, hs)[D]
+    assert default == A.height_profile(bl(nbm), "w", [D], slr, 1480.0, hs, full_line=False)[D]               # default unchanged
+    assert default[0] > 0 and default[1] > 0, default            # today: snow below the line (the second line on the map)
+    full = A.height_profile(bl(nbm), "w", [D], slr, 1480.0, hs, full_line=True)[D]
+    assert full[0] == full[1] == full[2] == 0.0, full             # 0 at every height below NBM's line, mid is above it
+    assert full[3:] == default[3:], (full, default)               # at and above the line: unchanged
+    assert abs(full[4] - 9.0) < 1e-9                              # mid still equals the sheet
+    # a vetoed day (mid below the line): 0 at every height below, the sheet's 0 at mid, snow above; same with the flag off
+    vd = {**nbm, "nbmLine": 1800, "snow": 0.0}
+    v_on = A.height_profile(bl(vd), "w", [D], slr, 1480.0, hs, full_line=True)[D]
+    v_off = A.height_profile(bl(vd), "w", [D], slr, 1480.0, hs)[D]
+    assert v_on == v_off and v_on[:5] == [0.0] * 5 and v_on[5] > 0 and v_on[6] > 0, v_on
+    # fallback / no line fields: full_line changes nothing
+    for d in ({**nbm, "snowSrc": "2c-fallback"}, {k: v for k, v in nbm.items() if k != "nbmLine"}):
+        assert A.height_profile(bl(d), "w", [D], slr, 1480.0, hs, full_line=True)[D] == A.height_profile(bl(d), "w", [D], slr, 1480.0, hs)[D]
+    assert A.day_line(nbm) == (1200.0, "nbm") and A.day_line({**nbm, "snowSrc": "2c-fallback"}) == (None, "2c-fallback")
+    assert A.day_line({"snowSrc": "nbm"}) == (None, "nbm") and A.day_line({}) == (None, "2c")
+    assert A.day_line({**nbm, "nbmLine": "1200"})[0] is None
+    meta = A.height_profile_meta(bl(nbm), "w", [D], slr, 1480.0)[D]
+    assert meta == {"snow_line_m": 1200.0, "line_src": "nbm", "t2c_line_m": round(1480.0 + (-1.0 - 2.0) / 0.0065, 1)}, meta
+    assert A.height_profile_meta(bl({**nbm, "snowSrc": "2c-fallback"}), "w", [D], slr, 1480.0)[D]["line_src"] == "2c-fallback"
+    assert A.height_profile_meta(bl({k: v for k, v in nbm.items() if k not in ("snowSrc", "nbmLine")}), "w", [D], slr, 1480.0)[D]["line_src"] == "2c"
+    assert raises(lambda: A.height_profile_meta(bl({"date": D}), "w", [D], slr, 1480.0))
+    # PARITY: map and sheet agree on every day, veto days included; any mismatch is reported (the caller hides the map, loudly)
+    for d, on in ((nbm, True), (vd, True), ({**nbm, "snowSrc": "2c-fallback"}, True)):
+        prof = A.height_profile(bl(d), "w", [D], slr, 1480.0, hs, full_line=on)
+        assert A.check_veto_parity(bl(d), "w", [D], prof, hs, 1480.0) == [], d
+    stale = {D: default}                                          # a profile built WITHOUT the full line, checked against the sheet's line
+    assert any("below NBM's line" in m for m in A.check_veto_parity(bl(nbm), "w", [D], stale, hs, 1480.0))
+    wrong = {D: [0.0] * 4 + [8.0] + [1.0, 1.0]}                   # not the sheet's number at mid
+    assert any("at mid" in m for m in A.check_veto_parity(bl(nbm), "w", [D], wrong, hs, 1480.0))
+    lied = {**vd, "snow": 3.0}                                    # a sheet that shows snow below NBM's line is a sheet/line mismatch
+    assert any("below NBM's line" in m for m in A.check_veto_parity(bl(lied), "w", [D], {D: [0.0] * 4 + [3.0, 1.0, 1.0]}, hs, 1480.0))
+    assert A.check_veto_parity(bl(nbm), "w", [D, "2026-11-25"], {D: full}, hs, 1480.0)         # a missing day is a mismatch, not zero
+    print("anchor full line: ok")
+
+
 if __name__ == "__main__":
     test()
+    test_full_line()

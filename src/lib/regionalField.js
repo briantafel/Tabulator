@@ -56,8 +56,10 @@ function interp(zs, S, h) {
 }
 
 /** L = the scene's live json, g = readGrids(L, ...), window days j..k, totalsIn[i] = resort i's blend total over the window (in).
+ *  cap (optional, default none = today's output; L.cap is used when the argument is null): F = min(F, cap x max(totalsIn)) after the solve,
+ *  twin of regional_app.field_window. A resort whose prof.line_src is present and not "nbm" on any day of the window hides the window.
  *  Returns { F, N, a, res } or { hidden }. */
-export function computeRegionalWindow(L, g, j, k, totalsIn) {
+export function computeRegionalWindow(L, g, j, k, totalsIn, cap = null) {
   const { gw, gh, cw, ch, cell, ccell } = L;
   if (!(Number.isInteger(j) && Number.isInteger(k) && j >= 0 && j <= k && k < L.dates.length)) return { hidden: `no window ${j}-${k} in the map` };
   const R = L.resorts, m = R.length, n = gw * gh, H = g.H;
@@ -73,6 +75,8 @@ export function computeRegionalWindow(L, g, j, k, totalsIn) {
     const zs = r.prof?.z_kft;
     const cms = days.map((d) => r.prof?.cm?.[d]);
     if (!Array.isArray(zs) || cms.some((c) => !Array.isArray(c) || c.length !== zs.length)) return { hidden: `the height profile of ${r.id} lacks a day` };
+    const srcs = r.prof?.line_src;
+    if (srcs != null) { const off = days.find((d) => srcs[d] !== "nbm"); if (off !== undefined) return { hidden: `NBM snow line missing for ${r.id} on ${off}` }; }
     let S = new Float64Array(zs.length);
     for (const c of cms) { const T = new Float64Array(zs.length); for (let i = 0; i < zs.length; i++) T[i] = S[i] + c[i]; S = T; }
     for (let i = 0; i < zs.length; i++) S[i] = S[i] / CM_PER_IN;
@@ -123,6 +127,12 @@ export function computeRegionalWindow(L, g, j, k, totalsIn) {
       const c = capWeight(dmin, L.near_m, L.fade_m);
       F[p] = c * fa + (1 - c) * N[p];
     }
+  }
+  const capV = cap ?? L.cap ?? null;
+  if (capV !== null) {
+    if (!(typeof capV === "number" && Number.isFinite(capV) && capV > 0)) return { hidden: `bad cap ${capV}` };
+    const ceil = capV * Math.max(...totalsIn);
+    for (let p = 0; p < n; p++) if (F[p] > ceil) F[p] = ceil;
   }
   const res = at.map((p, i) => F[p] - totalsIn[i]);
   for (let i = 0; i < m; i++) {
