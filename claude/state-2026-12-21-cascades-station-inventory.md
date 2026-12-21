@@ -96,11 +96,11 @@ Held-out = >= 3 km from every chip. "Events" = station-days >= 4 in, WY2022-26.
 Per scene vs the Tahoe minimums (E4 >= 3 held-out stations per scene; E2 60 station-dates):
 | scene | frame rule: stations (held-out) / events | short on E4 | within 25 km, any frame: stations (held-out) / events | short on E4 |
 |---|---|---|---|---|
-| stevens | 1 (0) / 102 | 3 | 3 (2; 1 with events) / 177 | 1-2 |
+| stevens | 1 (0) / 102 | 3 | 3 (2; 1 with events) / 175 | 1-2 |
 | crystal | 3 (3) / 468 | none | 5 (5) / 567 | none |
 | baker | 1 (1) / 142 | 2 | 4 (4) / 624 | none |
 | bachelor | 0 / 0 | 3 | 1 (1) / 52 | 2 (events 52: 8 short of 60) |
-| hood | 2 (1) / 223 | 2 | 7 (6) / 672 | none |
-Pooled, five scenes (stations de-duplicated): frame rule 7 stations, 5 held-out, 951 events: E1 short 3 stations (needs 8); E2 and E3 clear. Within 25 km any frame: 20 stations, 18 held-out, 17 with events, about 1,990 events: E1, E2, E3 clear (storms counted region-wide: 83 to 120, a loose count that pools WA and OR; per-scene storm counts of 41 to 132 use one to seven stations and are not comparable to Tahoe's).
+| hood | 2 (1) / 239 | 2 | 7 (6) / 672 | none |
+Pooled, five scenes (stations de-duplicated): frame rule 7 stations, 5 held-out, 951 events: E1 short 3 stations (needs 8); E2 and E3 clear. Within 25 km any frame: 20 stations, 18 held-out, 17 with events, 2,090 events: E1, E2, E3 clear (storms counted region-wide: 83 to 120, a loose count that pools WA and OR; per-scene storm counts of 41 to 132 use one to seven stations and are not comparable to Tahoe's).
 **Reading:** pooled, the Cascades clears every minimum only if stations outside the 13 x 28 km frames count. Under the Tahoe frame rule only Crystal passes per scene and the pool is 3 held-out stations short. The data is not the limit; the frame width is. Hood has seven stations within 25 km, but the 7 x 16 km frame holds two.
 **Other open sources, probed from the runner (reachability only, no station data pulled or verified):** NWAC data portal page 200 (api.nwac.us did not resolve), WSDOT pass page 200 (HTML), NCEI daily-summaries API 200 (one Washington COOP returned PRCP only; snow elements not checked), TripCheck SSL error, NRCS www host 403, MesoWest 401. None added stations to the table.
