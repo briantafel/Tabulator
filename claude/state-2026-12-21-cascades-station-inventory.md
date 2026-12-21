@@ -1,6 +1,6 @@
-# Cascades ground-truth station inventory (2026-12-21, data-engineer, read-only) — INCOMPLETE: sources blocked
+# Cascades ground-truth station inventory (2026-12-21, data-engineer, read-only) — CENSUS DONE (section 'Census' at the end)
 
-**Status: the per-station inventory could NOT be built from the data source in this sandbox.** Nothing below about stations
+**Status: the sandbox could not reach AWDB; the census was then run on an Actions runner (see 'Census' at the end; this earlier text is kept for the repo facts).** Nothing below about stations
 (ids, names, elevations, distances, snow-day counts) is from memory; where a number needs the source it is left blank on purpose.
 What is here is what the repo itself proves, the arithmetic the Tahoe gate implies, and the exact job to run from an Actions runner.
 
@@ -62,3 +62,45 @@ Extend `tahoe_map_gate.py census` (branch `tahoe-map-gate`, not on main) to the 
 ## Memory notes for the main session (none saved here)
 - Cascades frames are 13 x 28 km; the Tahoe station minimums are structurally unreachable per scene.
 - The archive keeps 3 SNOTEL stations per resort; a station census for Cascades must query AWDB directly.
+
+---
+# Census (run 50916616512, 2026-12-21)
+Workflow `regional-checks.yml` (id 444272809, registered), dispatched on throwaway ref `tmp-cascades-census` (script `scripts/verify/cascades_census.py`, AWDB only, no R2, no writes; the ref is deleted-on-request). (An earlier dispatch, run 50913999296, ran the unmodified regional-checks body by mistake and was cancelled.)
+**Source:** AWDB `/stations` WA+OR (161 stations: id, name, lat, lon, elevation, dates from the source) and daily SNWD/WTEQ 2021-10-01 to 2026-12-21. New snow day = SNWD gain >= 4 in vs the previous day (both present; gain >= 30 in dropped as a fault; missing is missing). Count excludes the partial 2026-27 winter (WY2027 shown separately in the log). Storm = run of consecutive dates with a >= 1 in gain at any station, containing a >= 4 in station-day.
+**Not applied:** the strict-pair (<= 300 m of the resort mid) and |H - z| <= 150 m terrain checks (no DEM for these scenes yet), and the proxy-sheet / NBM-line pairing. So these are upper bounds. A station outside the frame cannot be read from the map.
+Held-out = >= 3 km from every chip. "Events" = station-days >= 4 in, WY2022-26.
+
+| scene | station | name | lat, lon | elev | km to chip | in frame | held-out | events |
+|---|---|---|---|---|---|---|---|---|
+| stevens | 791:WA:SNTL | Stevens Pass | 47.746, -121.093 | 1201 m | 1.2 | Y | N | 102 |
+| stevens | 478:WA:SNTL | Fish Lake | 47.536, -121.086 | 1049 m | 22.4 | N | Y | 73 |
+| stevens | 1338:WA:SNTL | Icicle Creek | 47.594, -120.883 | 1387 m | 21.9 | N | Y | 0 (114 days of record) |
+| crystal | 642:WA:SNTL | Morse Lake | 46.906, -121.483 | 1646 m | 3.1 | Y | Y | 166 |
+| crystal | 1085:WA:SNTL | Cayuse Pass | 46.870, -121.534 | 1603 m | 7.8 | Y | Y | 174 |
+| crystal | 418:WA:SNTL | Corral Pass | 47.019, -121.465 | 1771 m | 9.7 | Y | Y | 128 |
+| crystal | 928:WA:SNTL | Huckleberry Creek | 47.066, -121.588 | 686 m | 16.5 | N | Y | 12 |
+| crystal | 375:WA:SNTL | Bumping Ridge | 46.810, -121.331 | 1402 m | 18.3 | N | Y | 87 |
+| baker | 999:WA:SNTL | Marten Ridge | 48.763, -121.698 | 1073 m | 10.9 | Y | Y | 142 |
+| baker | 909:WA:SNTL | Wells Creek | 48.866, -121.790 | 1231 m | 8.7 | N | Y | 120 |
+| baker | 998:WA:SNTL | Easy Pass | 48.859, -121.439 | 1609 m | 17.0 | N | Y | 219 |
+| baker | 1011:WA:SNTL | MF Nooksack | 48.824, -121.929 | 1506 m | 19.3 | N | Y | 143 |
+| bachelor | 815:OR:SNTL | Three Creeks Meadow | 44.144, -121.641 | 1731 m | 17.8 | N | Y | 52 |
+| hood | 651:OR:SNTL | Mt Hood Test Site | 45.321, -121.716 | 1640 m | 1.2 (timberline) | Y | N | 166 |
+| hood | 655:OR:SNTL | Mud Ridge | 45.254, -121.737 | 1241 m | 6.1 (skibowl) | Y | Y | 73 |
+| hood | 1314:OR:SNTL | Fifteenmile | 45.353, -121.530 | 1820 m | 10.7 | N | Y | 98 |
+| hood | 401:OR:SNTL | Clear Lake | 45.188, -121.692 | 1161 m | 14.2 | N | Y | 54 |
+| hood | 712:OR:SNTL | Red Hill | 45.464, -121.704 | 1344 m | 14.8 | N | Y | 128 |
+| hood | 351:OR:SNTL | Blazed Alder | 45.429, -121.856 | 1116 m | 15.5 | N | Y | 107 |
+| hood | 398:OR:SNTL | Clackamas Lake | 45.097, -121.754 | 1036 m | 23.1 | N | Y | 46 |
+
+Per scene vs the Tahoe minimums (E4 >= 3 held-out stations per scene; E2 60 station-dates):
+| scene | frame rule: stations (held-out) / events | short on E4 | within 25 km, any frame: stations (held-out) / events | short on E4 |
+|---|---|---|---|---|
+| stevens | 1 (0) / 102 | 3 | 3 (2; 1 with events) / 177 | 1-2 |
+| crystal | 3 (3) / 468 | none | 5 (5) / 567 | none |
+| baker | 1 (1) / 142 | 2 | 4 (4) / 624 | none |
+| bachelor | 0 / 0 | 3 | 1 (1) / 52 | 2 (events 52: 8 short of 60) |
+| hood | 2 (1) / 223 | 2 | 7 (6) / 672 | none |
+Pooled, five scenes (stations de-duplicated): frame rule 7 stations, 5 held-out, 951 events: E1 short 3 stations (needs 8); E2 and E3 clear. Within 25 km any frame: 20 stations, 18 held-out, 17 with events, about 1,990 events: E1, E2, E3 clear (storms counted region-wide: 83 to 120, a loose count that pools WA and OR; per-scene storm counts of 41 to 132 use one to seven stations and are not comparable to Tahoe's).
+**Reading:** pooled, the Cascades clears every minimum only if stations outside the 13 x 28 km frames count. Under the Tahoe frame rule only Crystal passes per scene and the pool is 3 held-out stations short. The data is not the limit; the frame width is. Hood has seven stations within 25 km, but the 7 x 16 km frame holds two.
+**Other open sources, probed from the runner (reachability only, no station data pulled or verified):** NWAC data portal page 200 (api.nwac.us did not resolve), WSDOT pass page 200 (HTML), NCEI daily-summaries API 200 (one Washington COOP returned PRCP only; snow elements not checked), TripCheck SSL error, NRCS www host 403, MesoWest 401. None added stations to the table.
