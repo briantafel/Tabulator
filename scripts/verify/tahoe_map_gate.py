@@ -392,6 +392,10 @@ def census(mode, args, out):
         for L in LEADS:
             cyc |= {d - timedelta(days=L) for d in paired[s["id"]][L]}
     cyc = sorted(cyc)
+    (out / "backfill_cycles.txt").write_text("".join(f"{c:%Y%m%d}12\n" for c in cyc))
+    print("BACKFILL CYCLES BEGIN " + str(len(cyc)))
+    print("".join(f"CYC {c:%Y%m%d}12\n" for c in cyc), end="")
+    print("BACKFILL CYCLES END", flush=True)
     result["backfill"] = {"cycles_needed": len(cyc), "first": cyc[0].isoformat() if cyc else None, "last": cyc[-1].isoformat() if cyc else None,
                           "blocks_per_cycle": len(CORE_BLOCKS_LEADS)}
     if cyc:
