@@ -1,0 +1,2249 @@
+{
+ "_about": "Per-source wall-clock seconds inside the Collect step of every archive.yml workflow_dispatch run that reached the end of Collect, 2026-12-06 to 2026-12-20 (48 runs of 50 listed; the other two never started Collect). Source: each run's job log (gh api repos/briantafel/Tabulator/actions/runs/<id>/logs), timestamps of the lines the sources print when they finish; a source's seconds = its summary line minus the previous source's summary line (sources run one after another; collect start = the 'Run node scripts/archive/collect.js out' line). ok = the run's own summary line for that source ('✓' true, '✗' false); seconds null = unknown: the source ended without its usual summary line (it failed early), or the source before it did (so its start is unknown). 'Healthy' for a source = ok true. collectSeconds = Collect start to the last summary line. conclusion is the whole run's conclusion (a run can be red because of another source). Replayed against the real deadline code in test/archive-deadline.test.js.",
+ "runs": [
+  {
+   "id": "50684163912",
+   "startedAt": "2026-12-20T21:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 3248,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 953,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 241,
+     "ok": false
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 1641,
+     "ok": false
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 104,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 248,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50673774157",
+   "startedAt": "2026-12-20T20:07:45Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 2261,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 958,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 628,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": null,
+     "ok": false
+    },
+    "slf": {
+     "seconds": null,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 112,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 298,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50595011674",
+   "startedAt": "2026-12-20T07:11:09Z",
+   "conclusion": "success",
+   "retry": true,
+   "collectSeconds": 1042,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1042,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50593581415",
+   "startedAt": "2026-12-20T06:54:53Z",
+   "conclusion": "failure",
+   "retry": true,
+   "collectSeconds": 8,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 8,
+     "ok": false
+    }
+   }
+  },
+  {
+   "id": "50592833511",
+   "startedAt": "2026-12-20T06:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 456,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 8,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 40,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 23,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 8,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 104,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 230,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50543700160",
+   "startedAt": "2026-12-19T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 2250,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 940,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 874,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 16,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 106,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 258,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50502781040",
+   "startedAt": "2026-12-19T15:06:51Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1524,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1034,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 31,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 18,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 106,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 287,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50497835831",
+   "startedAt": "2026-12-19T14:17:05Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 947,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 947,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50494707335",
+   "startedAt": "2026-12-19T13:45:05Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 544,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 8,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 48,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 19,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 8,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 110,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 311,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50456107400",
+   "startedAt": "2026-12-19T06:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1438,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1000,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 42,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 12,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 19,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 99,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 225,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50394944290",
+   "startedAt": "2026-12-18T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1435,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 983,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 42,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 12,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 20,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 103,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 235,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50242614174",
+   "startedAt": "2026-12-18T06:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1455,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 990,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 53,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 12,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 18,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 111,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 233,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50165239532",
+   "startedAt": "2026-12-17T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1445,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 985,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 38,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 16,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 109,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 247,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "50146229404",
+   "startedAt": "2026-12-17T20:07:37Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1278,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 728,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 43,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": null,
+     "ok": false
+    },
+    "slf": {
+     "seconds": null,
+     "ok": false
+    },
+    "amedas": {
+     "seconds": null,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 110,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 240,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49994779111",
+   "startedAt": "2026-12-17T06:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1277,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 726,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": null,
+     "ok": false
+    },
+    "bc-asws": {
+     "seconds": null,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": null,
+     "ok": false
+    },
+    "slf": {
+     "seconds": null,
+     "ok": false
+    },
+    "amedas": {
+     "seconds": null,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 128,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 225,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49912757990",
+   "startedAt": "2026-12-16T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1706,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 982,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 50,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 367,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 237,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49892951643",
+   "startedAt": "2026-12-16T20:07:38Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1805,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 990,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 40,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 19,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 18,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 462,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 238,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49737716018",
+   "startedAt": "2026-12-16T06:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1353,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 726,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 47,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 14,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 26,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 272,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 231,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49655270197",
+   "startedAt": "2026-12-15T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1468,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 942,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 43,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 15,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 16,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 8,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 178,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 230,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49635622502",
+   "startedAt": "2026-12-15T20:07:38Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1309,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 723,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 34,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": null,
+     "ok": false
+    },
+    "slf": {
+     "seconds": null,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 267,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 228,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49482025912",
+   "startedAt": "2026-12-15T06:46:00Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1456,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1026,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 28,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 108,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 223,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49400760999",
+   "startedAt": "2026-12-14T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1425,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 994,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 29,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 14,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 102,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 235,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49380924455",
+   "startedAt": "2026-12-14T20:07:38Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1388,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 943,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 34,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 15,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 113,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 227,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49229631970",
+   "startedAt": "2026-12-14T06:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1413,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 985,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 21,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 18,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 115,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 223,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49168105732",
+   "startedAt": "2026-12-13T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1411,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 950,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 50,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 14,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 15,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 8,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 115,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 225,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49157571063",
+   "startedAt": "2026-12-13T20:07:40Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1489,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1033,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 40,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 9,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 111,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 236,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49078302267",
+   "startedAt": "2026-12-13T06:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1481,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1035,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 56,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 20,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 104,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 218,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49030261403",
+   "startedAt": "2026-12-12T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1435,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 991,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 48,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 5,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 102,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 223,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "49020314698",
+   "startedAt": "2026-12-12T20:07:40Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1170,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 723,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 33,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 9,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 16,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 126,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 220,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48943312196",
+   "startedAt": "2026-12-12T06:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1488,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1003,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 55,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 144,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 216,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48882475430",
+   "startedAt": "2026-12-11T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1482,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1035,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 19,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 23,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 17,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 109,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 231,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48865491578",
+   "startedAt": "2026-12-11T20:07:39Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1627,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1057,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 34,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 17,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 28,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 211,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 232,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48730884046",
+   "startedAt": "2026-12-11T06:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1596,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1071,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": null,
+     "ok": false
+    },
+    "bc-asws": {
+     "seconds": null,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 12,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 22,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 108,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 225,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48655018054",
+   "startedAt": "2026-12-10T21:45:58Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1192,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 726,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 38,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 21,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 24,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 110,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 232,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48636246682",
+   "startedAt": "2026-12-10T20:07:38Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1497,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1043,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 49,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 19,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 102,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 231,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48490013678",
+   "startedAt": "2026-12-10T06:45:59Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1167,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 726,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 21,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 22,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 120,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 221,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48412813003",
+   "startedAt": "2026-12-09T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1469,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1022,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 44,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 19,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 14,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 105,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 226,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48393989439",
+   "startedAt": "2026-12-09T20:07:38Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1185,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 747,
+     "ok": false
+    },
+    "snotel": {
+     "seconds": 39,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 15,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 23,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 108,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 221,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48246344945",
+   "startedAt": "2026-12-09T06:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1647,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1062,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 183,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 107,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 221,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48168873914",
+   "startedAt": "2026-12-08T21:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 2592,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 2160,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 29,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 3,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 102,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 228,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48150117589",
+   "startedAt": "2026-12-08T20:07:38Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1516,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1070,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 26,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 20,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 112,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 235,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "48004924029",
+   "startedAt": "2026-12-08T06:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1470,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1028,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 44,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 19,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 106,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 220,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47926571370",
+   "startedAt": "2026-12-07T21:45:59Z",
+   "conclusion": "failure",
+   "retry": false,
+   "collectSeconds": 1584,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 998,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 53,
+     "ok": false
+    },
+    "bc-asws": {
+     "seconds": 4,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 10,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 31,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 0,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 23,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 8,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 234,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 224,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47907700088",
+   "startedAt": "2026-12-07T20:07:40Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1512,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1055,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 44,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 1,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 22,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 7,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 107,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 234,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47766375010",
+   "startedAt": "2026-12-07T06:45:59Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1927,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1058,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 475,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 13,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 20,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 10,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 101,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 223,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47705905368",
+   "startedAt": "2026-12-06T21:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1529,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1047,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 65,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 14,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 21,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 11,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 19,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 116,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 227,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47695673560",
+   "startedAt": "2026-12-06T20:07:48Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1451,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 1027,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 20,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 18,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 13,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 6,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 108,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 226,
+     "ok": true
+    }
+   }
+  },
+  {
+   "id": "47619546831",
+   "startedAt": "2026-12-06T06:45:58Z",
+   "conclusion": "success",
+   "retry": false,
+   "collectSeconds": 1346,
+   "sources": {
+    "snow-forecast": {
+     "seconds": 954,
+     "ok": true
+    },
+    "snotel": {
+     "seconds": 45,
+     "ok": true
+    },
+    "bc-asws": {
+     "seconds": 2,
+     "ok": true
+    },
+    "eccc-daily": {
+     "seconds": 11,
+     "ok": true
+    },
+    "slf": {
+     "seconds": 18,
+     "ok": true
+    },
+    "amedas": {
+     "seconds": 12,
+     "ok": true
+    },
+    "cocorahs": {
+     "seconds": 21,
+     "ok": true
+    },
+    "snodas": {
+     "seconds": 5,
+     "ok": true
+    },
+    "nws": {
+     "seconds": 88,
+     "ok": true
+    },
+    "onthesnow": {
+     "seconds": 190,
+     "ok": true
+    }
+   }
+  }
+ ]
+}

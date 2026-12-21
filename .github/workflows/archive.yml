@@ -91,7 +91,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # a normal run takes ~15 min
+    timeout-minutes: 60   # a normal run takes ~25 min; Collect's own deadline is 50 min (scripts/archive/deadline.js)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -134,9 +134,14 @@ jobs:
       # The Open-Meteo ensembles have their own paced daily job since
       # 2026-11-11 (ensembles-om.yml): in this run's burst they hit the
       # free-tier rate limit every time.
+      # Time: collect.js keeps its own 50-minute deadline and a cap per source (scripts/archive/deadline.js), so it ends itself
+      # with a manifest of what completed. timeout-minutes is only the backstop if it is stuck: the step then FAILS (it does
+      # not cancel the job), the steps below still run and upload what completed. Job limit 60 = set-up (<1 min) + 52 +
+      # Package/upload/alert (under 1 min, 8 min allowed). Test: test/archive-deadline.test.js.
       - name: Collect
         id: collect
         continue-on-error: true
+        timeout-minutes: 52
         env:
           SKIP_SOURCES: open-meteo-ensemble,open-meteo-forecast
           ONLY_SOURCES: ${{ (inputs.retry_attempt || '0') != '0' && 'snow-forecast' || '' }}
@@ -215,9 +220,24 @@ jobs:
           aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
           echo "run manifest runs/$RUN_ID.json uploaded"
 
+      # always(): when Collect was cut, what it completed is still packaged and uploaded (2026-12-21). The condition is "Collect
+      # produced a manifest" (collect.js writes one in its first second and after every source). The manifest upload step above is
+      # the existing attempt record; this does not repeat it (same key, same file).
       - name: Package raw files and Parquet
+        id: package
+        if: always() && steps.collect.outcome != 'skipped' && hashFiles('out/manifest.json') != ''
         run: |
           test -f out/manifest.json || { echo "::error::collect.js wrote no manifest"; exit 1; }
+          # A Collect that was KILLED (not stopped by its own deadline) leaves the source it was in the middle of with a
+          # half-written rows file. Only sources listed in the manifest finished: the rest is dropped here, loudly.
+          if [ "$(jq -r 'if .collect.complete == false then "incomplete" else "complete" end' out/manifest.json)" = "incomplete" ]; then
+            echo "::warning::Collect did not finish (manifest collect.complete is false): uploading only the sources it recorded as finished."
+            for f in out/rows/*.ndjson.gz; do
+              [ -e "$f" ] || continue
+              name=$(basename "$f" .ndjson.gz)
+              jq -e --arg s "$name" '.sources[$s]' out/manifest.json >/dev/null || { echo "::warning::dropping the unfinished source $name (it has no entry in the manifest)"; rm -rf "$f" "out/raw/$name"; }
+            done
+          fi
           RUN_ID=$(jq -r .runId out/manifest.json)
           DATE=${RUN_ID:0:10}
           MONTH=${RUN_ID:0:7}
@@ -246,6 +266,8 @@ jobs:
           du -sh up/*
 
       - name: Upload to R2
+        id: upload
+        if: always() && steps.package.outcome == 'success'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -317,6 +339,7 @@ jobs:
           [ "${{ steps.manifest.outcome }}" = "failure" ] && echo "::error::The run manifest could not be uploaded to R2 — the attempt is NOT recorded in runs/. See the Upload the run manifest step."
           [ "${{ steps.hindcast.outcome }}" = "failure" ] && echo "::error::The hindcast import failed — see its step. The files stay in imports/ to retry."
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
+          jq -r 'select(.collect.complete == false) | "Collect did NOT finish: it was stopped while running " + (.collect.running // "?") + " (only the sources below completed)"' out/manifest.json || true
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
           echo "::error::One or more archive sources failed — see the Collect step. What succeeded was still uploaded."
           exit 1

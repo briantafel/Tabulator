@@ -175,19 +175,26 @@ export function pageToRows(html, { resort, slug, tier, fetchedAt, runId }) {
 export const BLOCK_ABORT_AFTER = 5;
 const DENIED = new Set([401, 403]);
 
-export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io = {} }) {
+export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io = {}, signal }) {
   const get = io.fetchText || fetchText;
   const nap = io.sleep || sleep;
   let ok = 0, tried = 0, consecutiveDenied = 0, total = 0;
   const failures = [];
   const httpStatuses = {};
   const elevations = {}; // resort id → mid elevation, for the ensembles
-  let refusedMsg = null;
+  let refusedMsg = null, stoppedMsg = null;
   for (const resort of resorts) total += resort.slugs.length * TIERS.length;
 
   outer: for (const resort of resorts) {
     for (const slug of resort.slugs) {
       for (const tier of TIERS) {
+        /* The collect deadline (deadline.js) was reached: stop here, say so, and keep every page already read. Not counted
+           as tried; the run's manifest says how many pages were never attempted. */
+        if (signal?.aborted) {
+          stoppedMsg = `stopped at the collect deadline after ${tried} of ${total} pages; ${total - tried} not attempted`;
+          log(`  ✗ snow-forecast — ${stoppedMsg}`);
+          break outer;
+        }
         tried++;
         const url = `${BASE}/${slug}/6day/${tier}`;
         try {
@@ -219,12 +226,12 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io
     }
   }
   log(`snow-forecast: ${ok}/${tried} pages${tried < total ? ` (${total - tried} not attempted)` : ""}`);
-  const status = refusedMsg ? "refused" : failures.length ? (ok ? "partial" : "failed") : "ok";
+  const status = refusedMsg ? "refused" : (failures.length || stoppedMsg) ? (ok ? "partial" : "failed") : "ok";
   /* A first-class record of the attempt, so a missing snapshot is a stated gap in runs/<id>.json and never a silent
      one. Rows are not written for it: the archive schema and every reader of it stay as they were. */
-  const attempt = { status, httpStatuses, pagesOk: ok, pagesTried: tried, pagesTotal: total, ...(refusedMsg ? { refused: refusedMsg } : {}) };
+  const attempt = { status, httpStatuses, pagesOk: ok, pagesTried: tried, pagesTotal: total, ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}) };
   return {
-    ok: !refusedMsg && tried > 0 && ok / tried >= MIN_OK_RATIO,
+    ok: !refusedMsg && !stoppedMsg && tried > 0 && ok / tried >= MIN_OK_RATIO,
     pages: ok, tried, total, attempt,
     failureCount: failures.length, failures: failures.slice(0, 30), elevations,
   };

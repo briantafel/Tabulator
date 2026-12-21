@@ -13,10 +13,15 @@
  * FAIL LOUDLY. Every source runs even when another fails, everything that
  * succeeded is written, and the exit code is non-zero if any source fell
  * short — a gap in an archive can never be refilled, so it must be seen.
+ *
+ * TIME (2026-12-21, deadline.js): one shared deadline for the whole process and a cap per source, Snow-Forecast first and
+ * never cut before the deadline. A source past its cap is aborted and recorded as failed with the reason; manifest.json
+ * is rewritten (atomically) after every source, so a killed run still leaves a valid record of what completed.
  * ------------------------------------------------------------------ */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { rowSink } from "./common.js";
+import { createBudget, COLLECT_DEADLINE_S } from "./deadline.js";
+import { createRunner } from "./run-sources.js";
 import * as sf from "./snow-forecast.js";
 import * as ens from "./ensembles.js";
 import * as omfc from "./om-forecast.js";
@@ -40,7 +45,8 @@ const fetchedAt = new Date().toISOString();
 const runId = `${fetchedAt.slice(0, 16).replace(/:/g, "")}Z-${process.env.GITHUB_RUN_ID ?? "local"}`;
 await mkdir(outDir, { recursive: true });
 
-const manifest = { runId, fetchedAt, resorts: resorts.length, sources: {} };
+const budget = createBudget();
+const manifest = { runId, fetchedAt, resorts: resorts.length, sources: {}, collect: { deadlineSeconds: COLLECT_DEADLINE_S, complete: false, running: null } };
 
 /* ONLY_SOURCES / SKIP_SOURCES (comma-separated source names) let one source
    run on its own schedule: the Open-Meteo ensembles run once a day, paced,
@@ -50,26 +56,23 @@ const only = (process.env.ONLY_SOURCES ?? "").split(",").map((x) => x.trim()).fi
 const skip = (process.env.SKIP_SOURCES ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const wanted = (name) => (!only.length || only.includes(name)) && !skip.includes(name);
 
-async function run(name, fn) {
-  if (!wanted(name)) { log(`  · ${name}: not in this run`); return null; }
-  const sink = await rowSink(`${outDir}/rows/${name}.ndjson.gz`);
-  const started = Date.now();
-  try {
-    const result = await fn(sink, `${outDir}/raw/${name}`);
-    manifest.sources[name] = { ...result, rows: sink.count };
-    return result;
-  } catch (e) {
-    log(`  ✗ ${name} — ${e.message}`);
-    manifest.sources[name] = { ok: false, error: e.message, rows: sink.count };
-    return null;
-  } finally {
-    await sink.close();
-    manifest.sources[name].seconds = Math.round((Date.now() - started) / 1000);
-  }
-}
+const { run, writeManifest } = createRunner({ outDir, manifest, budget, wanted, log });
+await writeManifest();   // from the first second there is a valid manifest (complete: false)
 
-const sfResult = await run("snow-forecast", (sink, rawDir) =>
-  sf.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
+const sfResult = await run("snow-forecast", (sink, rawDir, { signal }) =>
+  sf.collect({ resorts, sink, rawDir, fetchedAt, runId, log, signal }));
+
+/* Snow-Forecast's mid elevation per resort, kept in the repo so the
+   Previous Runs backfill can ask Open-Meteo for the right height for
+   resorts the app's forecast.json does not carry (archiveOnly). Merged, so
+   a resort missing from one run keeps its last value. Committed by archive.yml.
+   Written right after Snow-Forecast (2026-12-21), so a Collect that is cut later still keeps it. */
+if (sfResult?.elevations && Object.keys(sfResult.elevations).length) {
+  const p = `${root}src/data/sf-elevations.json`;
+  let prev = {};
+  try { prev = JSON.parse(await readFile(p, "utf8")); } catch { /* first run */ }
+  await writeFile(p, JSON.stringify({ ...prev, ...sfResult.elevations }, null, 1) + "\n");
+}
 
 /* Without a Snow-Forecast pass in this run (the paced ensemble job), use the
    mid elevations earlier runs saved, so Open-Meteo still downscales to the
@@ -115,18 +118,9 @@ await run("nws", (sink, rawDir) =>
 await run("onthesnow", (sink, rawDir) =>
   ots.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
 
-/* Snow-Forecast's mid elevation per resort, kept in the repo so the
-   Previous Runs backfill can ask Open-Meteo for the right height for
-   resorts the app's forecast.json does not carry (archiveOnly). Merged, so
-   a resort missing from one run keeps its last value. Committed by archive.yml. */
-if (sfResult?.elevations && Object.keys(sfResult.elevations).length) {
-  const p = `${root}src/data/sf-elevations.json`;
-  let prev = {};
-  try { prev = JSON.parse(await readFile(p, "utf8")); } catch { /* first run */ }
-  await writeFile(p, JSON.stringify({ ...prev, ...sfResult.elevations }, null, 1) + "\n");
-}
-for (const s of Object.values(manifest.sources)) delete s.elevations;
-await writeFile(`${outDir}/manifest.json`, JSON.stringify(manifest, null, 1));
+manifest.collect.complete = true;
+manifest.collect.endedAt = new Date().toISOString();
+await writeManifest();
 
 const failed = Object.entries(manifest.sources).filter(([, s]) => !s.ok);
 log(`\nrun ${runId}`);
@@ -149,3 +143,6 @@ if (failed.length) {
   }
   process.exit(1);
 }
+/* Leave at once: a source stopped at its cap may still have a request in flight (bc-asws and snodas fetch without the shared
+   context), and it must not hold the step open. */
+process.exit(0);
