@@ -8,9 +8,12 @@
  * AWDB up to 311.5 s, CPC up to 101.9 s, OnTheSnow up to 118.8 s):
  *  - AWDB is the primary data (a failure loses the whole file, so days-1-3 freshness is never traded away): it gets everything
  *    the later phases do not need, i.e. the usable time minus LATE_RESERVE_MS = 375 s (1.2 x its slowest healthy run).
- *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets min(its cap, what is left on the shared deadline).
- *    The caps are ~1.5 x each phase's slowest healthy run. They stop early and say so loudly (and the workflow raises an
- *    issue); the file still ships with what they got.
+ *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets its cap (~1.5 x its slowest healthy run), or MORE when
+ *    time is spare: min(its maximum, what is left on the shared deadline minus the FLOORS of the phases after it), but never
+ *    less than its cap and never more than what is left. 2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
+ *    while AWDB had used 41 of its 375 s, i.e. ~5 min of the shared deadline sat unused. Now a fast AWDB hands that time on.
+ *    A phase that still runs out stops early and says so loudly (and the workflow raises an issue); the file still ships with
+ *    what it got (resort reports: the previous run's values, marked stale).
  * Inside a phase EVERY attempt is checked against what is left, its timeout is shrunk to it, and pauses are cut to it. */
 import { appendFileSync } from "node:fs";
 import { fetchText, sleep } from "../archive/common.js";
@@ -22,6 +25,13 @@ export const LATE_RESERVE_MS = 120_000;            // what AWDB leaves for the f
 export const USABLE_MS = HARD_DEADLINE_MS - TAIL_MARGIN_MS;
 /* awdb = its cap on the shared deadline; the others are caps, each also limited to what is left. */
 export const PHASE_BUDGETS_MS = { awdb: USABLE_MS - LATE_RESERVE_MS, onthesnow: 180_000, avalanche: 60_000, cpc: 150_000, enso: 15_000 };
+/* The most a later phase may take when time is spare. */
+export const PHASE_MAX_MS = { onthesnow: 360_000, avalanche: 120_000, cpc: 200_000, enso: 15_000 };
+/* What the phases AFTER a given one keep, so a slow phase cannot take the time they need on a normal day. Sized from the 53 real
+ * runs (avalanche p90 30.9 s / max 37.6; CPC p90 28 s / max 101.9, which only a quick OnTheSnow leaves room for; ENSO max 0.6 s);
+ * their sum must stay within LATE_RESERVE_MS (asserted in test/season-phases.test.js). */
+export const PHASE_FLOORS_MS = { avalanche: 40_000, cpc: 60_000, enso: 15_000 };
+export const LATE_ORDER = ["onthesnow", "avalanche", "cpc", "enso"];
 export const PER_ATTEMPT_MS = 20_000;              // one request, connect through body (secondary phases)
 export const TRIES = 2;                            // at most two attempts per URL (a 429 is never retried)
 export const PAUSE_MS = 2_000;
@@ -30,7 +40,15 @@ export const PAUSE_MS = 2_000;
 export function deadline({ totalMs = USABLE_MS, now = Date.now } = {}) {
   const start = now();
   const remainingMs = () => Math.max(0, totalMs - (now() - start));
-  return { remainingMs, capFor: (capMs) => Math.min(capMs, remainingMs()) };
+  /* A later phase's share: its cap at least (as before), more when time is spare; never more than what is left. */
+  const shareFor = (name, capMs) => {
+    const i = LATE_ORDER.indexOf(name);
+    if (i < 0) return Math.min(capMs, remainingMs());
+    const left = remainingMs();
+    const after = LATE_ORDER.slice(i + 1).reduce((s, k) => s + (PHASE_FLOORS_MS[k] ?? 0), 0);
+    return Math.max(0, Math.min(left, Math.max(capMs, Math.min(PHASE_MAX_MS[name], left - after))));
+  };
+  return { remainingMs, capFor: (capMs) => Math.min(capMs, remainingMs()), shareFor };
 }
 
 /* The workflow's "loud" channel for a secondary phase that ran out of time: a step output the issue step reads. */
@@ -41,7 +59,7 @@ export function writeDegraded(names, file = process.env.GITHUB_OUTPUT, append = 
 }
 
 export function phase(name, capMs, { now = Date.now, io = {}, deadline: dl } = {}) {
-  const totalMs = dl ? dl.capFor(capMs) : capMs;
+  const totalMs = dl ? (dl.shareFor ? dl.shareFor(name, capMs) : dl.capFor(capMs)) : capMs;
   const start = now();
   let timedOut = totalMs <= 0;
   const get = io.fetchText || fetchText;

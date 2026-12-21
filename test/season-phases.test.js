@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS, TAIL_MARGIN_MS, STEP_LIMIT_MS, PER_ATTEMPT_MS, TRIES, HARD_DEADLINE_MS, USABLE_MS, LATE_RESERVE_MS } from "../scripts/season/phase.js";
+import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS, TAIL_MARGIN_MS, STEP_LIMIT_MS, PER_ATTEMPT_MS, TRIES, HARD_DEADLINE_MS, USABLE_MS, LATE_RESERVE_MS, PHASE_MAX_MS, PHASE_FLOORS_MS, LATE_ORDER } from "../scripts/season/phase.js";
 import { keptHistory, withHistory } from "../scripts/season/avalanche.js";
 import { awdbFetch, awdbBudget, TOTAL_BUDGET_MS, AWDB_ATTEMPT_CAP_MS, AWDB_WAITS_MS } from "../scripts/season/awdb-fetch.js";
 
@@ -319,4 +319,113 @@ test("phase pauses are cut to the time left", async () => {
   const c = clock(); const naps = [];
   const bud = phase("t", 1000, { now: c.now, io: { sleep: async (ms) => { naps.push(ms); c.advance(ms); } } });
   c.advance(800); await bud.sleep(1500); assert.deepEqual(naps, [200]); assert.ok(bud.expired());
+});
+
+/* ---- 2026-12-20: later phases share unused time (phase.js shareFor) ---- */
+/* A fake server taking `ms` per answer; like a real one, it is cut off at the attempt's timeout (the phase shrinks that to what is left). */
+const okFetch = (c, ms) => async (u, o) => { if (ms > o.timeoutMs) { c.advance(o.timeoutMs); throw new Error("fetch failed (timeout)"); } c.advance(ms); return { status: 200, text: "x" }; };
+/* The resort-report loop shaped like build.js: one request, then a 1.5 s pause, until done or the budget is spent. */
+async function otsLoop(c, bud, n) {
+  let read = 0, skipped = 0;
+  for (let i = 0; i < n; i++) { if (bud.expired()) { skipped++; continue; } try { await bud.get("https://x/" + i); read++; } catch { /* loud in build.js */ } await bud.sleep(1500); }
+  return { read, skipped };
+}
+const phaseAt = (c, dl, k, perReqMs) => phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl, io: { fetchText: okFetch(c, perReqMs), sleep: async (ms) => { c.advance(ms); } } });
+
+test("sharing: floors fit the AWDB reserve; maxima are above the caps; order is the build's; arithmetic printed", () => {
+  const floorSum = Object.values(PHASE_FLOORS_MS).reduce((a, b) => a + b, 0);
+  assert.ok(floorSum <= LATE_RESERVE_MS, `floors ${floorSum} must fit the ${LATE_RESERVE_MS} s AWDB leaves for the later phases`);
+  for (const k of LATE_ORDER) assert.ok(PHASE_MAX_MS[k] >= PHASE_BUDGETS_MS[k], `${k}: max below its cap`);
+  assert.deepEqual(LATE_ORDER, ["onthesnow", "avalanche", "cpc", "enso"]);
+  // the floors sit above what the 53 healthy runs needed (p90) so a normal day never starves a later phase
+  assert.ok(PHASE_FLOORS_MS.avalanche >= 37_600 && PHASE_FLOORS_MS.enso >= 600);
+  // Worst case, in numbers: AWDB 375 + OnTheSnow/avalanche/CPC/ENSO share what is left of the 495 s usable; nothing can add up to more.
+  const worst = PHASE_BUDGETS_MS.awdb + LATE_RESERVE_MS;
+  assert.equal(worst, USABLE_MS);
+  assert.ok(USABLE_MS + TAIL_MARGIN_MS === HARD_DEADLINE_MS && HARD_DEADLINE_MS < STEP_LIMIT_MS);
+  console.log(`  [sharing] AWDB cap ${PHASE_BUDGETS_MS.awdb / 1000} s + later phases (shared) <= ${LATE_RESERVE_MS / 1000} s at AWDB's worst = ${worst / 1000} s usable; + ${TAIL_MARGIN_MS / 1000} s tail = ${HARD_DEADLINE_MS / 1000} s deadline < ${STEP_LIMIT_MS / 1000} s Build step < 15 min job (chain asserted above)`);
+});
+
+test("sharing: a phase never gets less than its cap, never more than its max, never more than what is left, and leaves the later floors when it can", () => {
+  for (let used = 0; used <= USABLE_MS; used += 5000) {
+    const c = clock(); const dl = deadline({ now: c.now }); c.advance(used);
+    for (const k of LATE_ORDER) {
+      const left = dl.remainingMs(); const t = dl.shareFor(k, PHASE_BUDGETS_MS[k]);
+      assert.ok(t <= left && t <= Math.max(PHASE_MAX_MS[k], PHASE_BUDGETS_MS[k]), `${k} at ${used}`);
+      assert.ok(t >= Math.min(PHASE_BUDGETS_MS[k], left), `${k} at ${used}: below the old cap`);
+      const after = LATE_ORDER.slice(LATE_ORDER.indexOf(k) + 1).reduce((a, x) => a + PHASE_FLOORS_MS[x], 0);
+      if (t > PHASE_BUDGETS_MS[k]) assert.ok(left - t >= after, `${k} at ${used}: took the later floors`);
+    }
+  }
+});
+
+test("sharing: AWDB fast (41 s) hands its unused time to OnTheSnow: 250+ s, and the later floors are still there", () => {
+  const c = clock(); const dl = deadline({ now: c.now }); c.advance(41_000);
+  const ots = dl.shareFor("onthesnow", PHASE_BUDGETS_MS.onthesnow);
+  assert.ok(ots >= 250_000, `OnTheSnow got ${ots / 1000} s`);
+  assert.ok(dl.remainingMs() - ots >= Object.values(PHASE_FLOORS_MS).reduce((a, b) => a + b, 0));
+  console.log(`  [sharing] AWDB 41 s -> OnTheSnow may use ${ots / 1000} s (was fixed 180 s); ${(dl.remainingMs() - ots) / 1000} s stay for avalanche, CPC, ENSO`);
+});
+
+test("REPLAY: 2026-12-20 slow-OnTheSnow day (~10 s per resort => 330 s for 33) with a fast AWDB (41 s): all 33 read, nothing flagged; the OLD fixed 180 s cap read 18", async () => {
+  const c = clock(); const dl = deadline({ now: c.now }); c.advance(41_000);
+  const bud = phaseAt(c, dl, "onthesnow", 8_500);                 // 8.5 s request + 1.5 s pause = 10 s per resort
+  const got = await otsLoop(c, bud, 33);
+  assert.deepEqual(got, { read: 33, skipped: 0 });
+  assert.equal(bud.timedOut, false);
+  // later phases at their healthy typical durations still fit
+  for (const [k, ms] of [["avalanche", 30_000], ["cpc", 28_000], ["enso", 600]]) {
+    const b = phaseAt(c, dl, k, ms); c.advance(ms); assert.ok(!b.expired() && !b.timedOut, `${k} flagged`);
+  }
+  assert.ok(dl.remainingMs() > 0);
+  console.log(`  [replay slow OTS] fast AWDB 41 s + 33 x 10 s OnTheSnow; ended at ${c.t / 1000} s of ${USABLE_MS / 1000} s usable; 33/33 read`);
+  // the same day under the old fixed cap (no sharing)
+  const c2 = clock(); const old = phase("onthesnow", 180_000, { now: c2.now, io: { fetchText: okFetch(c2, 8_500), sleep: async (ms) => { c2.advance(ms); } } });
+  assert.equal((await otsLoop(c2, old, 33)).read, 18, "this is what shipped on 2026-12-20 (18 of 33)");
+});
+
+test("REPLAY: all 53 real runs, plus the slow-OnTheSnow day, run through the shared phases: every phase gets at least its old budget and nothing is cut short", () => {
+  const runs = [...FIXTURE, { id: "synthetic-slow-ots", awdb: 41, onthesnow: 330, avalanche: 30, cpc: 28, enso: 0.6, total: 400 }];
+  assert.equal(runs.length, 54);
+  for (const run of runs) {
+    const c = clock(); const dl = deadline({ now: c.now }); c.advance(run.awdb * 1000);
+    for (const k of LATE) {
+      if (run[k] == null) continue;
+      const bud = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl });
+      assert.ok(bud.totalMs >= Math.min(PHASE_BUDGETS_MS[k], dl.remainingMs()), `${run.id}: ${k} got less than before`);
+      assert.ok(bud.totalMs > run[k] * 1000, `${run.id}: ${k} took ${run[k]} s, budget ${bud.totalMs / 1000} s (cut short)`);
+      c.advance(run[k] * 1000);
+      assert.ok(!bud.expired() && !bud.timedOut, `${run.id}: ${k} flagged`);
+    }
+    assert.ok(dl.remainingMs() > 0, `${run.id}: overran the shared deadline`);
+  }
+});
+
+test("slow AWDB (311 s) + slow later phases: degrades LOUDLY (every starved phase flagged), never passes the deadline, and the build carries on to write the file", async () => {
+  const c = clock(); const dl = deadline({ now: c.now }); c.advance(311_000);
+  const flagged = [];
+  const slow = (k, per, n, pause) => async () => {
+    const b = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl, io: { fetchText: okFetch(c, per), sleep: async (ms) => { c.advance(ms); } } });
+    for (let i = 0; i < n; i++) { if (b.expired()) continue; await b.get("https://x/" + i).catch(() => {}); await b.sleep(pause); }
+    if (b.timedOut || b.expired()) flagged.push(k);
+  };
+  await slow("onthesnow", 8_500, 33, 1500)();      // 10 s per resort: cannot finish in 184 s
+  await slow("avalanche", 5_000, 74, 500)();       // slow too
+  await slow("cpc", 3_000, 180, 0)();
+  await slow("enso", 400, 1, 0)();
+  assert.ok(c.t <= USABLE_MS, `${c.t} > usable ${USABLE_MS}`);
+  assert.ok(flagged.includes("onthesnow"), "the resort-report phase is flagged (loud, and the report carry-forward fills the gap)");
+  assert.ok(flagged.length >= 3, `flagged: ${flagged}`);
+  console.log(`  [slow AWDB 311 s + slow later phases] ended at ${c.t / 1000} s of ${USABLE_MS / 1000} s; flagged out of time: ${flagged.join(", ")}`);
+});
+
+test("sharing: stalled everything, at any AWDB duration from 0 to its 375 s cap, never passes the usable deadline", async () => {
+  for (const awdbUsed of [0, 41_000, 150_000, 311_000, 375_000]) {
+    const c = clock(); const dl = deadline({ now: c.now }); c.advance(awdbUsed);
+    for (const [k, items, pause] of [["onthesnow", 65, 1500], ["avalanche", 74, 500], ["cpc", 180, 0], ["enso", 1, 0]]) {
+      const bud = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl, io: { fetchText: stalled(c), sleep: async (ms) => { c.advance(ms); } } });
+      for (let i = 0; i < items; i++) { if (bud.expired()) continue; await bud.get("https://x/" + i).catch(() => {}); await bud.sleep(pause); }
+    }
+    assert.ok(c.t <= USABLE_MS, `AWDB ${awdbUsed / 1000} s: ended at ${c.t} > ${USABLE_MS}`);
+  }
 });
