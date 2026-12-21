@@ -1,6 +1,51 @@
 {
-"_about": "Per-phase wall-clock seconds of the 53 successful season.yml runs (2026-12-19), from each run's log timestamps: awdb = start of 'node scripts/season/build.js' to the 'AWDB value shape' line (stations call + all data chunks); onthesnow = that line to 'onthesnow: n/m'; avalanche = 'summary:' line to 'avalanche:'; cpc = to 'CPC outlooks:'; enso = to 'ENSO:'. null = that phase did not exist in the code of that run. Fetch with: gh api repos/briantafel/tabulator/actions/runs/<id>/logs. A real run is replayed against the budgets in test/season-phases.test.js.",
+"_about": "Per-phase wall-clock seconds of the 53 successful season.yml runs (2026-12-19), from each run's log timestamps: awdb = start of 'node scripts/season/build.js' to the 'AWDB value shape' line (stations call + all data chunks); onthesnow = that line to 'onthesnow: n/m'; avalanche = 'summary:' line to 'avalanche:'; cpc = to 'CPC outlooks:'; enso = to 'ENSO:'. null = that phase did not exist in the code of that run. Fetch with: gh api repos/briantafel/tabulator/actions/runs/<id>/logs. A real run is replayed against the budgets in test/season-phases.test.js. 2026-12-21: five newer runs added by hand from the owner's figures (50530161906, 50635291008, 50643152643, 50645616848, 50724899705); their ENSO duration was not supplied (null) and 'total' is the sum of the four given phases. 50643152643's OnTheSnow 180.1 s is the old fixed 180 s cap that cut it short.",
 "runs": [
+{
+"id": "50724899705",
+"awdb": 51.2,
+"onthesnow": 166.7,
+"avalanche": 30.9,
+"cpc": 25.3,
+"enso": null,
+"total": 274.1
+},
+{
+"id": "50645616848",
+"awdb": 13.7,
+"onthesnow": 83.2,
+"avalanche": 26.5,
+"cpc": 15.7,
+"enso": null,
+"total": 139.1
+},
+{
+"id": "50643152643",
+"awdb": 41.4,
+"onthesnow": 180.1,
+"avalanche": 34.9,
+"cpc": 24.8,
+"enso": null,
+"total": 281.2
+},
+{
+"id": "50635291008",
+"awdb": 45.4,
+"onthesnow": 99.4,
+"avalanche": 26.6,
+"cpc": 33.5,
+"enso": null,
+"total": 204.9
+},
+{
+"id": "50530161906",
+"awdb": 35.5,
+"onthesnow": 70.8,
+"avalanche": 26.9,
+"cpc": 11.5,
+"enso": null,
+"total": 144.7
+},
 {
 "id": "50520469079",
 "awdb": 26.4,

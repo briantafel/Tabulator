@@ -8,9 +8,9 @@
  * AWDB up to 311.5 s, CPC up to 101.9 s, OnTheSnow up to 118.8 s):
  *  - AWDB is the primary data (a failure loses the whole file, so days-1-3 freshness is never traded away): it gets everything
  *    the later phases do not need, i.e. the usable time minus LATE_RESERVE_MS = 375 s (1.2 x its slowest healthy run).
- *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets its cap (~1.5 x its slowest healthy run), or MORE when
- *    time is spare: min(its maximum, what is left on the shared deadline minus the FLOORS of the phases after it), but never
- *    less than its cap and never more than what is left. 2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
+ *  - Each later phase (resort reports, avalanche, outlooks, ENSO) gets min(its maximum, what is left on the shared deadline minus
+ *    the SUM OF THE FLOORS of the phases after it), never less than its own floor while time exists, never more than what is left.
+ *    A cap can no longer override the floors behind it (2026-12-21: CPC's 150 s cap could starve ENSO to 0 s). 2026-12-20: a fixed 180 s OnTheSnow cap ran out (18 of 33 resorts read)
  *    while AWDB had used 41 of its 375 s, i.e. ~5 min of the shared deadline sat unused. Now a fast AWDB hands that time on.
  *    A phase that still runs out stops early and says so loudly (and the workflow raises an issue); the file still ships with
  *    what it got (resort reports: the previous run's values, marked stale).
@@ -40,13 +40,15 @@ export const PAUSE_MS = 2_000;
 export function deadline({ totalMs = USABLE_MS, now = Date.now } = {}) {
   const start = now();
   const remainingMs = () => Math.max(0, totalMs - (now() - start));
-  /* A later phase's share: its cap at least (as before), more when time is spare; never more than what is left. */
+  /* A later phase's allowance: the most it may have without taking what the phases AFTER it are guaranteed (their FLOORS), and never
+     more than its own maximum or what is left. Its own floor is its minimum while time exists. The cap passed in is no longer a
+     minimum: a cap above "what is left minus the later floors" used to let one phase starve the next (CPC's 150 s could leave ENSO 0 s). */
   const shareFor = (name, capMs) => {
     const i = LATE_ORDER.indexOf(name);
     if (i < 0) return Math.min(capMs, remainingMs());
     const left = remainingMs();
     const after = LATE_ORDER.slice(i + 1).reduce((s, k) => s + (PHASE_FLOORS_MS[k] ?? 0), 0);
-    return Math.max(0, Math.min(left, Math.max(capMs, Math.min(PHASE_MAX_MS[name], left - after))));
+    return Math.max(0, Math.min(left, Math.max(PHASE_FLOORS_MS[name] ?? 0, Math.min(PHASE_MAX_MS[name], left - after))));
   };
   return { remainingMs, capFor: (capMs) => Math.min(capMs, remainingMs()), shareFor };
 }

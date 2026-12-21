@@ -36,15 +36,15 @@ test("shared deadline: the budgets, the Build step limit and the job chain are c
   console.log(`  [chain] hung build: ${checkout}+${setup}+${build}+${issue} = ${hang} min; slowest success path: ${checkout}+${setup}+${HARD_DEADLINE_MS / 60_000}+${commit}+${redeploy}+${issue} = ${late} min; job limit ${job} min`);
   assert.equal(job, 15);
   assert.ok(hang < job && late < job);
-  // the slowest healthy runs (53 successful runs) fit the usable time with room to spare
+  // the slowest healthy runs (58 successful runs) fit the usable time with room to spare
   const worstTotal = Math.max(...FIXTURE.map((r) => r.total));
   assert.ok(worstTotal * 1000 < USABLE_MS * 0.9, `slowest healthy run ${worstTotal} s vs usable ${USABLE_MS / 1000} s`);
 });
 
 /* The real per-phase durations of every successful run (2026-12-19), replayed through the real phase/deadline objects on a fake clock:
    no healthy run may be cut short, refused or failed. (The earlier "normal run" test compared invented numbers with the budgets.) */
-test("REPLAY: all 53 real successful runs fit their budgets; none would be cut short, flagged or failed", () => {
-  assert.equal(FIXTURE.length, 53);
+test("REPLAY: all 58 real successful runs fit their budgets; none would be cut short, flagged or failed", () => {
+  assert.equal(FIXTURE.length, 58);
   const rows = [];
   for (const run of FIXTURE) {
     const c = clock(); const dl = deadline({ now: c.now });
@@ -65,7 +65,7 @@ test("REPLAY: all 53 real successful runs fit their budgets; none would be cut s
   const tightest = rows.sort((a, b) => a.headroom - b.headroom)[0];
   const slowestAwdb = Math.max(...FIXTURE.map((r) => r.awdb));
   const maxOf = (k) => Math.max(...FIXTURE.map((r) => r[k] ?? 0));
-  console.log(`  [replay] 53/53 fit. slowest AWDB ${slowestAwdb} s of ${PHASE_BUDGETS_MS.awdb / 1000}; ots ${maxOf("onthesnow")}/${PHASE_BUDGETS_MS.onthesnow / 1000}, avalanche ${maxOf("avalanche")}/${PHASE_BUDGETS_MS.avalanche / 1000}, cpc ${maxOf("cpc")}/${PHASE_BUDGETS_MS.cpc / 1000}, enso ${maxOf("enso")}/${PHASE_BUDGETS_MS.enso / 1000}; tightest run ${tightest.id} had ${tightest.headroom} s of the shared deadline left`);
+  console.log(`  [replay] ${FIXTURE.length}/${FIXTURE.length} fit. slowest AWDB ${slowestAwdb} s of ${PHASE_BUDGETS_MS.awdb / 1000}; ots ${maxOf("onthesnow")}/${PHASE_BUDGETS_MS.onthesnow / 1000}, avalanche ${maxOf("avalanche")}/${PHASE_BUDGETS_MS.avalanche / 1000}, cpc ${maxOf("cpc")}/${PHASE_BUDGETS_MS.cpc / 1000}, enso ${maxOf("enso")}/${PHASE_BUDGETS_MS.enso / 1000}; tightest run ${tightest.id} had ${tightest.headroom} s of the shared deadline left`);
   // the replay is only meaningful if the fixture really holds the slow runs the review found
   assert.ok(slowestAwdb >= 311 && maxOf("cpc") >= 101 && maxOf("onthesnow") >= 118);
 });
@@ -332,7 +332,7 @@ async function otsLoop(c, bud, n) {
 }
 const phaseAt = (c, dl, k, perReqMs) => phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl, io: { fetchText: okFetch(c, perReqMs), sleep: async (ms) => { c.advance(ms); } } });
 
-test("sharing: floors fit the AWDB reserve; maxima are above the caps; order is the build's; arithmetic printed", () => {
+test("sharing: floors fit the AWDB reserve; maxima are not below the caps; order is the build's; arithmetic printed", () => {
   const floorSum = Object.values(PHASE_FLOORS_MS).reduce((a, b) => a + b, 0);
   assert.ok(floorSum <= LATE_RESERVE_MS, `floors ${floorSum} must fit the ${LATE_RESERVE_MS} s AWDB leaves for the later phases`);
   for (const k of LATE_ORDER) assert.ok(PHASE_MAX_MS[k] >= PHASE_BUDGETS_MS[k], `${k}: max below its cap`);
@@ -346,17 +346,51 @@ test("sharing: floors fit the AWDB reserve; maxima are above the caps; order is 
   console.log(`  [sharing] AWDB cap ${PHASE_BUDGETS_MS.awdb / 1000} s + later phases (shared) <= ${LATE_RESERVE_MS / 1000} s at AWDB's worst = ${worst / 1000} s usable; + ${TAIL_MARGIN_MS / 1000} s tail = ${HARD_DEADLINE_MS / 1000} s deadline < ${STEP_LIMIT_MS / 1000} s Build step < 15 min job (chain asserted above)`);
 });
 
-test("sharing: a phase never gets less than its cap, never more than its max, never more than what is left, and leaves the later floors when it can", () => {
-  for (let used = 0; used <= USABLE_MS; used += 5000) {
+test("sharing: a phase never gets more than its max or what is left, never less than its floor while time exists, and ALWAYS leaves the later floors (the cap no longer overrides them)", () => {
+  for (let used = 0; used <= USABLE_MS; used += 1000) {
     const c = clock(); const dl = deadline({ now: c.now }); c.advance(used);
     for (const k of LATE_ORDER) {
       const left = dl.remainingMs(); const t = dl.shareFor(k, PHASE_BUDGETS_MS[k]);
-      assert.ok(t <= left && t <= Math.max(PHASE_MAX_MS[k], PHASE_BUDGETS_MS[k]), `${k} at ${used}`);
-      assert.ok(t >= Math.min(PHASE_BUDGETS_MS[k], left), `${k} at ${used}: below the old cap`);
+      assert.ok(t <= left && t <= PHASE_MAX_MS[k], `${k} at ${used}`);
+      assert.ok(t >= Math.min(PHASE_FLOORS_MS[k] ?? 0, left), `${k} at ${used}: below its floor`);
       const after = LATE_ORDER.slice(LATE_ORDER.indexOf(k) + 1).reduce((a, x) => a + PHASE_FLOORS_MS[x], 0);
-      if (t > PHASE_BUDGETS_MS[k]) assert.ok(left - t >= after, `${k} at ${used}: took the later floors`);
+      if (left >= after + (PHASE_FLOORS_MS[k] ?? 0)) assert.ok(left - t >= after, `${k} at ${used}: took the later floors (left ${left}, got ${t}, later floors ${after})`);
     }
   }
+});
+
+test("floors protected: whatever AWDB (0-375 s) and however greedy each earlier phase is, avalanche gets >= 40 s, CPC >= 60 s and ENSO its 15 s; ENSO is never 0 while time exists; nothing ends past 495 s", () => {
+  const rnd = (() => { let x = 12345; return () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648; })();
+  let cases = 0;
+  for (let awdb = 0; awdb <= PHASE_BUDGETS_MS.awdb; awdb += 2500) {
+    for (let trial = 0; trial < 40; trial++) {
+      // trial 0: every phase takes everything it is allowed (worst case); the rest: a random share of its allowance
+      const c = clock(); const dl = deadline({ now: c.now }); c.advance(awdb);
+      const got = {};
+      for (const k of LATE_ORDER) {
+        const b = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl });
+        got[k] = b.totalMs; c.advance(trial === 0 ? b.totalMs : Math.floor(b.totalMs * rnd()));
+      }
+      assert.ok(got.avalanche >= PHASE_FLOORS_MS.avalanche, `AWDB ${awdb / 1000} s trial ${trial}: avalanche ${got.avalanche}`);
+      assert.ok(got.cpc >= PHASE_FLOORS_MS.cpc, `AWDB ${awdb / 1000} s trial ${trial}: cpc ${got.cpc}`);
+      assert.equal(got.enso, PHASE_FLOORS_MS.enso, `AWDB ${awdb / 1000} s trial ${trial}: enso ${got.enso}`);
+      assert.ok(c.t <= USABLE_MS, `ended at ${c.t}`);
+      assert.ok(c.t + TAIL_MARGIN_MS <= HARD_DEADLINE_MS);
+      cases++;
+    }
+  }
+  console.log(`  [floors] ${cases} AWDB x phase-duration combinations: avalanche >= 40 s, CPC >= 60 s, ENSO = 15 s every time; latest finish ${USABLE_MS / 1000} s of ${HARD_DEADLINE_MS / 1000} s`);
+});
+
+test("floors protected, the verifier's two cases: CPC's 150 s cap cannot take ENSO's time; avalanche's 60 s cannot eat CPC's 60 s", () => {
+  // 130 s left for the late phases (AWDB 365 s), OnTheSnow and avalanche greedy: old code gave CPC min(150, left) and ENSO 0
+  const c = clock(); const dl = deadline({ now: c.now }); c.advance(365_000);
+  const ots = phase("onthesnow", PHASE_BUDGETS_MS.onthesnow, { now: c.now, deadline: dl }); c.advance(ots.totalMs);
+  const av = phase("avalanche", PHASE_BUDGETS_MS.avalanche, { now: c.now, deadline: dl }); c.advance(av.totalMs);
+  const cpc = phase("cpc", PHASE_BUDGETS_MS.cpc, { now: c.now, deadline: dl }); c.advance(cpc.totalMs);
+  const enso = phase("enso", PHASE_BUDGETS_MS.enso, { now: c.now, deadline: dl });
+  assert.ok(cpc.totalMs >= 60_000 && enso.totalMs === 15_000, `cpc ${cpc.totalMs}, enso ${enso.totalMs}`);
+  assert.ok(av.totalMs >= 40_000);
 });
 
 test("sharing: AWDB fast (41 s) hands its unused time to OnTheSnow: 250+ s, and the later floors are still there", () => {
@@ -384,15 +418,14 @@ test("REPLAY: 2026-12-20 slow-OnTheSnow day (~10 s per resort => 330 s for 33) w
   assert.equal((await otsLoop(c2, old, 33)).read, 18, "this is what shipped on 2026-12-20 (18 of 33)");
 });
 
-test("REPLAY: all 53 real runs, plus the slow-OnTheSnow day, run through the shared phases: every phase gets at least its old budget and nothing is cut short", () => {
+test("REPLAY: all 58 real runs, plus the slow-OnTheSnow day, run through the shared phases: nothing is cut short", () => {
   const runs = [...FIXTURE, { id: "synthetic-slow-ots", awdb: 41, onthesnow: 330, avalanche: 30, cpc: 28, enso: 0.6, total: 400 }];
-  assert.equal(runs.length, 54);
+  assert.equal(runs.length, 59);
   for (const run of runs) {
     const c = clock(); const dl = deadline({ now: c.now }); c.advance(run.awdb * 1000);
     for (const k of LATE) {
       if (run[k] == null) continue;
       const bud = phase(k, PHASE_BUDGETS_MS[k], { now: c.now, deadline: dl });
-      assert.ok(bud.totalMs >= Math.min(PHASE_BUDGETS_MS[k], dl.remainingMs()), `${run.id}: ${k} got less than before`);
       assert.ok(bud.totalMs > run[k] * 1000, `${run.id}: ${k} took ${run[k]} s, budget ${bud.totalMs / 1000} s (cut short)`);
       c.advance(run[k] * 1000);
       assert.ok(!bud.expired() && !bud.timedOut, `${run.id}: ${k} flagged`);
