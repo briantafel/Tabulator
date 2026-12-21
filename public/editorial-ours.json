@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-21T16:19:22.055Z",
+ "generatedAt": "2026-12-21T17:37:17.021Z",
  "forecastGeneratedAt": "2026-12-21T06:08:04.997Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T16:19:18.922Z",
+ "blendGeneratedAt": "2026-12-21T17:37:14.215Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-21T06:39:10.816Z",
@@ -91,12 +91,12 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-21T10:34:00+00:00",
+    "issuedAt": "2026-12-21T17:15:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-21T11:48:00+00:00",
+    "issuedAt": "2026-12-21T16:46:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
@@ -121,7 +121,7 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-21T11:54:00+00:00",
+    "issuedAt": "2026-12-21T17:30:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
@@ -139,7 +139,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T16:19:18.922Z"
+   "issuedAt": "2026-12-21T17:37:14.215Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -155,7 +155,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-21T10:34:00+00:00"
+   "issuedAt": "2026-12-21T17:15:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -163,7 +163,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-21T11:48:00+00:00"
+   "issuedAt": "2026-12-21T16:46:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -183,11 +183,11 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T11:54:00+00:00"
+   "issuedAt": "2026-12-21T17:30:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T16:19:22.055Z"
+   "issuedAt": "2026-12-21T17:37:17.021Z"
   }
  ],
  "api": {
