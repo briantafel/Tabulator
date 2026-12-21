@@ -13,7 +13,7 @@ const root = new URL("..", import.meta.url).pathname;
 const resortsJson = JSON.parse(await readFile(`${root}src/data/resorts.json`, "utf8")).resorts.filter((r) => !r.archiveOnly);
 const mid = JSON.parse(await readFile(`${root}src/data/sf-elevations.json`, "utf8"));
 const IN_SCOPE = ["crystal", "heavenly", "homewood", "kirkwood", "mt-bachelor", "mt-baker", "mt-rose", "northstar", "palisades",
-  "cypress", "sierra-at-tahoe", "stevens-pass", "sugar-bowl", "whistler"].sort();
+  "cypress", "sierra-at-tahoe", "stevens-pass", "sugar-bowl", "whistler", "mt-hood-meadows", "timberline", "mt-hood-skibowl"].sort();
 
 test("scope: the Cascades, the Coast Mountains and Tahoe, from RANGES, nothing else", () => {
   assert.deepEqual(nbmLineResorts(), IN_SCOPE);
@@ -197,8 +197,8 @@ test("flag on: only the three ranges change; their shadow equals today's number;
   assert.ok(changed > 0 && vetoed === 3);
   const m = on.doc.nbmSnowLine;
   assert.equal(m.fallback, 0);
-  assert.equal(m.applied, 14 * 3);
-  assert.equal(m.resorts, 14);
+  assert.equal(m.applied, 17 * 3);
+  assert.equal(m.resorts, 17);
   assert.ok(m.vetoed >= 1 && m.vetoed <= changed);
   assert.deepEqual(m.cyclesUsed, ["2026-12-07T00:00:00Z", "2026-12-07T12:00:00Z"]);
   assert.equal(on.stderr.includes("FALLBACK"), false);
@@ -216,9 +216,9 @@ test("flag on, NBM file missing: every in-scope day falls back to 2 C, loudly (s
   }
   const m = on.doc.nbmSnowLine;
   assert.equal(m.applied, 0);
-  assert.equal(m.fallback, 14 * 3);
+  assert.equal(m.fallback, 17 * 3);
   assert.match(Object.keys(m.fallbackReasons)[0], /not written or not readable/);
-  assert.match(on.stderr, /NBM SNOW LINE FALLBACK: 42 of 42/);
+  assert.match(on.stderr, /NBM SNOW LINE FALLBACK: 51 of 51/);
   assert.match(on.stderr, /::warning title=blend: NBM snow line fell back/);
   assert.equal(on.doc.resorts.palisades.days.find((d) => d.lead === 1).snowSrc, "2c-fallback");
 });
@@ -233,7 +233,7 @@ test("flag on, one resort's NBM cycles too old or one resort absent: only those 
   assert.deepEqual(src("crystal"), ["2c-fallback", "2c-fallback", "2c-fallback"]);
   assert.deepEqual(src("mt-baker"), ["nbm", "nbm", "nbm"]);
   assert.equal(on.doc.nbmSnowLine.fallback, 6);
-  assert.equal(on.doc.nbmSnowLine.applied, 36);
+  assert.equal(on.doc.nbmSnowLine.applied, 45);
   assert.deepEqual(on.doc.nbmSnowLine.cyclesTooOld, ["2026-12-05T12:00:00Z"]);
   assert.match(on.stderr, /3 × this resort is not in the NBM file/);
   assert.match(on.stderr, /newest cycle 2026-12-05T12:00:00Z is older than 30 h/);

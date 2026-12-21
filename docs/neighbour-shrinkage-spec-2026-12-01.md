@@ -42,7 +42,7 @@ inside blend-v1 regions so the hierarchy is resort -> group -> region (blend-v1)
 | CAN-E | Canada, east (no truth) | tremblant, mont-sainte-anne, le-massif, blue-mountain |
 | VT-G | Vermont, Green Mountains (no truth) | jay-peak, stowe, killington, stratton, sugarbush, smugglers-notch, mount-snow, pico |
 
-Single-resort regions (sun-valley, big-sky, mt-rose, taos, mt-bachelor, whiteface, gore, whitefish, ski-santa-fe): no group. Their relative factor
+Single-resort regions (sun-valley, big-sky, mt-rose, taos, mt-bachelor, whiteface, gore, whitefish, ski-santa-fe, mt-hood-meadows, timberline, mt-hood-skibowl): no group. Their relative factor
 against their own region is exactly 1 by construction (resort = region), so they carry no information and are excluded
 from scoring and from every group estimate. Washington (mt-baker, crystal, stevens-pass) stays excluded as in all prior
 work. That is all 65 non-archive resorts in resorts.json; the 51 archive-only resorts outside North America have no truth

@@ -136,6 +136,6 @@ test("namePeak: the ranges, state and resort are all still tappable", () => {
   const segs = outlook(feed({ "mt-bachelor": [0, 25, 30, 0, 0, 0], "mt-baker": [0, 20, 20, 0, 0, 0] }), { now: NOW, namePeak: true });
   const links = segs.filter((x) => x.link).map((x) => x.t);
   assert.deepEqual(links, ["Cascades", "Cascades", "Oregon", "Mt. Bachelor"]);
-  assert.deepEqual(membersOf(segs.find((x) => x.t === "Oregon").link).sort(), ["mt-bachelor"]);
+  assert.deepEqual(membersOf(segs.find((x) => x.t === "Oregon").link).sort(), ["mt-bachelor", "mt-hood-meadows", "mt-hood-skibowl", "timberline"]);
   assert.deepEqual(membersOf(segs.find((x) => x.t === "Mt. Bachelor").link), ["mt-bachelor"]);
 });

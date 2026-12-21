@@ -62,5 +62,5 @@ assert f4 == ["new-nbm"] and "old-nbm" not in d4 and "old-ifs" in d4, (f4, d4)
 sk = rp.load_skips()
 assert all(e["reason"] and e["since"] for e in sk.values()), sk   # the list may be empty; an entry always says why and since when
 real = rp.app_resorts()
-assert "jackson-hole" in real and "chamonix" not in real and len(real) == 65, len(real)
+assert "jackson-hole" in real and "chamonix" not in real and len(real) == 68, len(real)
 print("refresh plan tests passed")
