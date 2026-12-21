@@ -38,13 +38,14 @@ jobs:
             echo "::warning::pip install failed (try $i of 3)"; sleep $((i * 20))
           done
           echo "::error::pip install failed 3 times"; exit 1
+      # test_terrain_pilot.py itself is NOT run here: it needs rasterio, scipy and Blender (bpy), which these pinned packages do not include.
       # Two of the four are plain scripts (module-level asserts, no pytest functions): pytest would collect 0 tests from
       # them and exit 5, so they are run directly. Any failure stops the step (bash -e), red and loud.
       - name: Run the tests
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m pytest -q scripts/archive/test_regional_status.py
+          python3 -m pytest -q scripts/archive/test_regional_status.py scripts/maps/test_pilot_workdir.py
           for t in scripts/maps/test_fetch_osm.py scripts/maps/test_refresh_workflow.py scripts/maps/test_refresh_plan.py; do
             echo "== $t"
             python3 "$t"

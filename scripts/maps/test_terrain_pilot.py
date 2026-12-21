@@ -2,9 +2,11 @@
 """Synthetic end-to-end test for terrain_pilot.py: made-up terrain, snow, OSM files; real Blender (bpy).
 Checks the plumbing (frame, heightmap, displacement check, levels, SVG/PNG sizes, .blend packing, previews).
 It does not test real data sources. Needs `pip install bpy` (or a Blender binary on BLENDER).
-    python3 scripts/maps/test_terrain_pilot.py [workdir]
+    python3 scripts/maps/test_terrain_pilot.py            (files go to a fresh temp folder)
+    TERRAIN_PILOT_WORKDIR=/some/folder python3 scripts/maps/test_terrain_pilot.py
+(command-line words are never read as a folder; see pilot_workdir.py)
 """
-import json, math, os, stat, sys, tempfile
+import json, math, os, stat, sys
 from pathlib import Path
 
 import numpy as np
@@ -13,16 +15,14 @@ from scipy.ndimage import gaussian_filter
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import terrain_pilot as tp  # noqa: E402
+from pilot_workdir import pick_workdir  # noqa: E402
 
 # NBM 'empty' is judged on the box, not the resort (Panorama 2026-11-23: dry at the resort in NBM, snowy crest nearby)
 assert not tp.nbm_looks_empty(2.5, 4.3)   # real forecast, rain shadow
 assert tp.nbm_looks_empty(0.0, 4.3)       # fill: nothing anywhere while IFS has snow
 assert not tp.nbm_looks_empty(0.0, 1.0)   # IFS light: no basis to call NBM empty
 
-# A flag such as pytest's -q is not a directory (2026-12-20: `pytest -q` made this script write a folder literally named "-q" into the repo root).
-_dirs = [a for a in sys.argv[1:] if not a.startswith("-")]
-work = Path(_dirs[0] if _dirs else tempfile.mkdtemp(prefix="pilot-test-"))
-work.mkdir(parents=True, exist_ok=True)
+work = pick_workdir()   # never from sys.argv (pilot_workdir.py)
 RID = "alta"
 elev = json.loads((tp.ROOT / "src/data/resort-elevations.json").read_text())["resorts"][RID]
 LAT, LON = 40.58, -111.63
