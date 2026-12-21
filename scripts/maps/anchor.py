@@ -42,6 +42,7 @@ RAIN_ABOVE_C = 2.0      # scripts/blend/lib.js RAIN_ABOVE_C
 RHO_MAX = 1.5           # NBM's local pattern may raise the blend's amount at a height by at most half (or take it to 0)
 RHO_C_IN = 0.5          # softening: rho = (N + c) / (n + c), so a near-zero NBM line at the blend point can't blow it up
 FT_PER_M = 3.28084
+LINE_RAMP_M = 100.0     # the NBM snow line is drawn as a smooth ramp this tall, 0 at the line to full 100 m above it (never a cliff)
 
 
 class AnchorError(SystemExit):
@@ -154,8 +155,58 @@ def ratio(t: float, line: dict, lead: int) -> float:
     return r
 
 
-def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: float, heights_m) -> dict:
-    """{date: [snow cm at each height]} — at mid exactly the blend's (sheet's) number for the day."""
+def day_line(day: dict) -> tuple:
+    """(NBM day snow line in m, "nbm") when the sheet used NBM's line for this day, else (None, snowSrc or "2c"): "2c" = a lead the
+    veto does not cover, "2c-fallback" = NBM had no line and the sheet used the 2 C rule (loud: the map says so too)."""
+    nl = day.get("nbmLine")
+    if day.get("snowSrc") == "nbm" and isinstance(nl, (int, float)) and not isinstance(nl, bool):
+        return float(nl), "nbm"
+    return None, day.get("snowSrc") or "2c"
+
+
+def line_weight(h: float, nl: float, mid_m: float) -> float:
+    """0 at and below the line, smoothstep up to 1 over LINE_RAMP_M above it. When mid sits inside the ramp the ramp ends AT mid, so
+    the profile at mid is exactly the sheet's number (the sheet's veto is a cliff at mid; a ramp must not change what it shows)."""
+    if mid_m >= nl and h >= mid_m:
+        return 1.0              # at and above mid the sheet is not vetoed (mid exactly on the line included)
+    if h <= nl:
+        return 0.0
+    end = nl + LINE_RAMP_M
+    if mid_m >= nl:
+        end = min(end, mid_m)
+    if h >= end:
+        return 1.0
+    t = (h - nl) / (end - nl)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def height_profile_meta(blend: dict, rid: str, dates: list[str], mid_m: float) -> dict:
+    """{date: {"snow_line_m": m | None, "line_src": "nbm" | "2c" | "2c-fallback", "t2c_line_m": m}} for a resort the NBM line covers
+    (its days carry snowSrc), else {} (the Wasatch and every other resort: nothing to say, nothing recorded). A date the blend lacks raises."""
+    days = {d["date"]: d for d in (blend.get("resorts", {}).get(rid) or {}).get("days", [])}
+    if not any("snowSrc" in d for d in days.values()):
+        return {}
+    out = {}
+    for ds in dates:
+        d = days.get(ds)
+        if d is None or "snowSrc" not in d:
+            raise AnchorError(f"anchor: blend day {rid} {ds} has no snow-line source while its resort has the NBM line (missing is not zero)")
+        nl, src = day_line(d)
+        if src == "nbm" and nl is None:
+            raise AnchorError(f"anchor: blend day {rid} {ds} says snowSrc nbm but has no nbmLine; refusing (the map must not draw the 2 C rule in its place)")
+        raw = d.get("nbmLine")
+        # the line the blend RECORDED, whatever its source: a "2c" day (lead 0, 4+) keeps the numeric line it carries (it is not drawn), so
+        # map and sheet compare equal; only an "nbm" day draws it
+        t = d.get("t")
+        out[ds] = {"snow_line_m": round(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else None, "line_src": src,
+                   "t2c_line_m": round(mid_m + (t - RAIN_ABOVE_C) / LAPSE_C_PER_M, 1) if isinstance(t, (int, float)) else None}
+    return out
+
+
+def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: float, heights_m, nbm_ramp: bool = False) -> dict:
+    """{date: [snow cm at each height]} — at mid exactly the blend's (sheet's) number for the day.
+    nbm_ramp (default False = the one-resort terrain maps, byte for byte as before): True is the REGIONAL map's rule, snow 0 at every
+    height at or below the day's NBM line with a smooth ramp above it (the sheet's line, drawn on the map)."""
     if any(((slr.get("hourly") or {}).get("promote") or {}).values()):
         raise AnchorError("anchor: slr.json promotes the sub-daily split; height_profile still uses the daily rule — update it first")
     days = {d["date"]: d for d in (blend.get("resorts", {}).get(rid) or {}).get("days", [])}
@@ -168,10 +219,19 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
             raise AnchorError(f"anchor: blend day {rid} {ds} lacks snow/water/t/lead; no height profile (missing is not zero)")
         r0 = ratio(t, line, lead)
         rs = [ratio(t - LAPSE_C_PER_M * (h - mid_m), line, lead) for h in heights_m]
-        # NBM snow line veto (forecast.nbmSnowLine): the sheet shows 0 at mid because mid is below NBM's line, although t <= 2 C.
-        # Snow only where the height is at or above the line: the blend's water x the ratio at that height; 0 below.
-        nl = d.get("nbmLine") if d.get("snowSrc") == "nbm" else None
-        if isinstance(nl, (int, float)) and mid_m < nl:
+        nl, _src = day_line(d)
+        if nbm_ramp:
+            # regional map (parity with the sheet, 2026-12-21): snow only at or above NBM's line, 0 below it at EVERY height, smooth ramp
+            # (line_weight) instead of a cliff; at mid the profile stays the sheet's number.
+            if nl is not None and mid_m < nl:
+                out[ds] = [round(water * r / 10 * line_weight(h, nl, mid_m), 3) if h >= nl else 0.0 for h, r in zip(heights_m, rs)]
+                continue
+            base = [round(snow * r / r0, 3) if r0 > 0 else round(water * r / 10, 3) for r in rs]
+            out[ds] = base if nl is None else [round(v * line_weight(h, nl, mid_m), 3) for h, v in zip(heights_m, base)]
+            continue
+        # NBM snow line veto (forecast.nbmSnowLine) as the one-resort terrain maps have always drawn it: the sheet shows 0 at mid because
+        # mid is below NBM's line, although t <= 2 C. Snow only where the height is at or above the line: water x the ratio there; 0 below.
+        if nl is not None and mid_m < nl:
             out[ds] = [round(water * r / 10, 3) if h >= nl else 0.0 for h, r in zip(heights_m, rs)]
             continue
         # the sheet's number x (ratio here / ratio at mid): exact at mid, 0 where it rains. Rain at mid but snow higher
@@ -180,10 +240,12 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
     return out
 
 
-def profile_heights(lo_m: float, hi_m: float, mid_m: float, n: int = 64) -> list[float]:
-    """n heights spanning the map's terrain (with margin), plus the blend's own height exactly."""
+def profile_heights(lo_m: float, hi_m: float, mid_m: float, n: int = 64, extra_m=()) -> list[float]:
+    """n heights spanning the map's terrain (with margin), plus the blend's own height exactly. extra_m: more heights to carry as
+    nodes (the days' NBM snow lines, so a profile is exactly 0 AT the line, not interpolated across it); none = today's list."""
     lo, hi = min(lo_m, mid_m) - 50.0, max(hi_m, mid_m) + 50.0
-    hs = sorted(set([round(lo + (hi - lo) * i / (n - 1), 1) for i in range(n)] + [round(mid_m, 1)]))
+    ex = [round(float(e), 1) for e in extra_m if lo <= e <= hi]
+    hs = sorted(set([round(lo + (hi - lo) * i / (n - 1), 1) for i in range(n)] + [round(mid_m, 1)] + ex))
     return hs
 
 

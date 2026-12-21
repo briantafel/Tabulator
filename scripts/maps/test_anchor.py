@@ -66,8 +66,10 @@ def test():
     hs2 = [675.0, 1480.0, 1800.0, 2260.0]
     pv = A.height_profile({"resorts": {"w": {"days": [vd]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"]
     assert pv[0] == 0.0 and pv[1] == 0.0, pv                    # at and below mid: 0, the sheet's number
-    assert pv[2] > 0 and pv[3] > 0, pv                          # at and above the line: water x ratio there
+    assert pv[2] > 0 and pv[3] > 0, pv                          # default path: at and above the line, water x ratio there (a cliff, as always)
     assert pv[2] == round(20.0 * A.ratio(-1.0 - 0.0065 * 320, A.line_for(slr, "w"), 1) / 10, 3), pv
+    pr_ = A.height_profile({"resorts": {"w": {"days": [vd]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2, nbm_ramp=True)["2026-11-24"]
+    assert pr_[2] == 0.0 and pr_[3] == round(20.0 * A.ratio(-1.0 - 0.0065 * 780, A.line_for(slr, "w"), 1) / 10, 3), pr_   # regional: 0 AT the line, full 460 m above
     for k in ("nbmLine", "snowSrc"):                            # no NBM fields (flag off) or a fallback day: today's output
         plain = {kk: v for kk, v in vd.items() if kk != k}
         plain["snow"] = 9.0
@@ -77,7 +79,43 @@ def test():
     assert A.height_profile({"resorts": {"w": {"days": [fb]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"][1] == 9.0
     nb_above = {**vd, "nbmLine": 1200, "snow": 9.0}             # mid above the line: not a veto, today's rule
     assert A.height_profile({"resorts": {"w": {"days": [nb_above]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"][1] == 9.0
+    # parity with the sheet (2026-12-21): mid ABOVE the line still gets the line, 0 at every height below it, the sheet's number at mid,
+    # and a smooth ramp (not a cliff) over LINE_RAMP_M above the line.
+    nbm_hs = [675.0, 1000.0, 1200.0, 1250.0, 1300.0, 1480.0, 2260.0]
+    pa = A.height_profile({"resorts": {"w": {"days": [nb_above]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs, nbm_ramp=True)["2026-11-24"]
+    assert pa[0] == pa[1] == pa[2] == 0.0 and pa[5] == 9.0, pa   # 0 at and below 1200 m; mid = the sheet's 9.0
+    assert 0.0 < pa[3] < pa[4] < pa[5], pa                        # 1250 m and 1300 m sit on the ramp (1200-1300 m): rising, no cliff
+    assert abs(A.line_weight(1250.0, 1200.0, 1480.0) - 0.5) < 1e-12 and A.line_weight(1300.0, 1200.0, 1480.0) == 1.0
+    assert A.line_weight(1200.0, 1200.0, 1480.0) == 0.0 and A.line_weight(1100.0, 1200.0, 1480.0) == 0.0
+    near = {**nb_above, "nbmLine": 1450, "snow": 9.0}             # mid 30 m above the line: the ramp ends AT mid, so mid is still exactly the sheet's number
+    pn = A.height_profile({"resorts": {"w": {"days": [near]}}}, "w", ["2026-11-24"], slr, 1480.0, [1000.0, 1450.0, 1480.0, 2260.0], nbm_ramp=True)["2026-11-24"]
+    assert pn[0] == pn[1] == 0.0 and pn[2] == 9.0, pn
+    assert A.line_weight(1480.0, 1480.0, 1480.0) == 1.0 and A.line_weight(1479.0, 1480.0, 1480.0) == 0.0   # mid exactly ON the line: the sheet does not veto it, so mid is the sheet's number
+    # fallback / out-of-lead days draw no NBM line, and say so
+    assert A.day_line({"snowSrc": "2c-fallback", "nbmLine": None}) == (None, "2c-fallback")
+    assert A.day_line({"snowSrc": "2c", "nbmLine": 1800}) == (None, "2c") and A.day_line({}) == (None, "2c")
+    assert A.day_line({"snowSrc": "nbm", "nbmLine": 1800}) == (1800.0, "nbm")
+    fbp = A.height_profile({"resorts": {"w": {"days": [{**nb_above, "snowSrc": "2c-fallback"}]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs, nbm_ramp=True)["2026-11-24"]
+    assert fbp[2] > 0 and fbp[5] == 9.0                           # the 2 C rule: today's profile, no NBM zeroing
+    # meta: only resorts the NBM line covers carry it (the Wasatch gets {}); a covered resort with a day lacking the key refuses
+    m = A.height_profile_meta({"resorts": {"w": {"days": [nb_above, {**vd, "date": "2026-11-25", "snowSrc": "2c-fallback", "nbmLine": None}]}}},
+                              "w", ["2026-11-24", "2026-11-25"], 1480.0)
+    assert m["2026-11-24"]["snow_line_m"] == 1200 and m["2026-11-24"]["line_src"] == "nbm", m
+    assert m["2026-11-25"]["snow_line_m"] is None and m["2026-11-25"]["line_src"] == "2c-fallback", m
+    assert abs(m["2026-11-24"]["t2c_line_m"] - (1480.0 + (-1.0 - 2.0) / 0.0065)) < 0.06, m
+    assert A.height_profile_meta({"resorts": {"w": {"days": [{"date": "2026-11-24", "lead": 1, "water": 1, "t": 0, "snow": 1}]}}}, "w", ["2026-11-24"], 1480.0) == {}
+    assert raises(lambda: A.height_profile_meta({"resorts": {"w": {"days": [nb_above]}}}, "w", ["2026-11-24", "2026-11-25"], 1480.0))
+    # default (one-resort terrain maps): NO ramp and no line for mid above it, exactly as before this change
+    pd = A.height_profile({"resorts": {"w": {"days": [nb_above]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs)["2026-11-24"]
+    assert pd == A.height_profile({"resorts": {"w": {"days": [{k: v for k, v in nb_above.items() if k not in ("nbmLine", "snowSrc")}]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs)["2026-11-24"], pd
+    assert pd[2] > 0, pd
+    # a "2c" day (lead 0, 4+) keeps the numeric line it carries: recorded, compared, never drawn; nbm with no line refuses
+    m2 = A.height_profile_meta({"resorts": {"w": {"days": [{**nb_above, "snowSrc": "2c", "nbmLine": 826.4}]}}}, "w", ["2026-11-24"], 1480.0)
+    assert m2["2026-11-24"]["snow_line_m"] == 826 and m2["2026-11-24"]["line_src"] == "2c", m2
+    assert A.height_profile({"resorts": {"w": {"days": [{**nb_above, "snowSrc": "2c"}]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs, nbm_ramp=True)["2026-11-24"] == pd
+    assert raises(lambda: A.height_profile_meta({"resorts": {"w": {"days": [{**nb_above, "nbmLine": None}]}}}, "w", ["2026-11-24"], 1480.0))
     hh = A.profile_heights(700, 2200, 1480.3)
+    assert A.profile_heights(700, 2200, 1480.3, extra_m=[]) == hh and 1812.0 in A.profile_heights(700, 2200, 1480.3, extra_m=[1812]) and 3000.0 not in A.profile_heights(700, 2200, 1480.3, extra_m=[3000])
     assert 1480.3 in hh and hh[0] < 700 and hh[-1] > 2200 and hh == sorted(hh)
     print("anchor: ok")
 

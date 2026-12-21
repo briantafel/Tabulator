@@ -102,6 +102,18 @@ test("applySnowfall: our number replaces Snow-Forecast's, whole resorts only", (
   assert.equal(applySnowfall(feed, null, now), feed);
 });
 
+test("applySnowfall keeps the snow line the blend used (nbmLine, snowSrc) for the resorts NBM's line covers, and adds nothing for the rest", () => {
+  const now = Date.parse("2026-11-18T12:00:00Z");
+  const feed = { resorts: [{ id: "crystal", days: [{ date: "2026-11-18", snow: 1 }, { date: "2026-11-19", snow: 2 }] },
+    { id: "alta", days: [{ date: "2026-11-18", snow: 1 }, { date: "2026-11-19", snow: 2 }] }] };
+  const blend = { fetchedAt: "2026-11-18T07:20:00Z", resorts: {
+    crystal: { days: [{ date: "2026-11-18", snow: 5, snowSrc: "nbm", nbmLine: 1200 }, { date: "2026-11-19", snow: 6, snowSrc: "2c-fallback", nbmLine: null }] },
+    alta: { days: [{ date: "2026-11-18", snow: 5 }, { date: "2026-11-19", snow: 6 }] } } };
+  const [c, a] = applySnowfall(feed, blend, now).resorts;
+  assert.deepEqual(c.days.map((d) => [d.snowSrc, d.nbmLine]), [["nbm", 1200], ["2c-fallback", null]]);
+  assert.equal("snowSrc" in a.days[0] || "nbmLine" in a.days[0], false);
+});
+
 test("applySnowfall after dropPast: a file that still begins yesterday keeps every resort on ours", () => {
   const now = new Date(2026, 10, 22, 9, 0);   // local 11-22
   const feed = { dates: ["2026-11-21", "2026-11-22", "2026-11-23"], resorts: [

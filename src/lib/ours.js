@@ -54,6 +54,7 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
       const days = blend.resorts[r.id]?.days;
       if (!days?.length) return r;
       const byDate = new Map(days.filter((d) => d.snow != null).map((d) => [d.date, d.snow]));
+      const byLine = new Map(days.filter((d) => typeof d.snowSrc === "string").map((d) => [d.date, d]));
       const bandBy = new Map(days.filter((d) => d.band).map((d) => [d.date, d.band]));
       if (!r.days.every((d) => d.projected || byDate.has(d.date))) return r;
       return {
@@ -72,7 +73,10 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
              otherwise the ensemble spread re-centred on our number. */
           const cal = bands ? bandBy.get(d.date) : null;
           const range = cal ? { ...cal } : d.spread ? bandAround(snow, d.spread) : undefined;
-          return { ...rest, snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }) };
+          /* The snow line the blend used for this day (NBM's, or the 2 °C fallback), kept so the regional map can check it draws the
+             same line (sceneWindow). Only for resorts the NBM line covers: other resorts' days are exactly as before. */
+          const bd = byLine.get(d.date);
+          return { ...rest, snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }), ...(bd ? { nbmLine: bd.nbmLine ?? null, snowSrc: bd.snowSrc } : {}) };
         }),
       };
     }),
