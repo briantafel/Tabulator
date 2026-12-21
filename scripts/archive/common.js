@@ -15,9 +15,24 @@ import { createWriteStream } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { createGzip, gzipSync } from "node:zlib";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 export const UA = "Tabulator/1.0 (personal ski-trip planner; forecast archive; low volume; github.com/briantafel/Tabulator)";
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** collect.js runs each source inside sourceContext.run({ signal }, ...): the source's time cap (run-sources.js, deadline.js).
+ *  fetchText and sleep read it, so EVERY request and pause a source makes stops when its cap is reached, without each source
+ *  having to pass a signal around. Outside collect.js there is no context and nothing changes. */
+export const sourceContext = new AsyncLocalStorage();
+const capSignal = () => sourceContext.getStore()?.signal;
+const capError = (signal) => Object.assign(new Error(`stopped: ${signal.reason?.message ?? "source time cap reached"}`), { sourceAborted: true });
+
+/** A pause. Ends early (does not throw) when the source's time cap is reached, so loops reach their next check at once. */
+export const sleep = (ms) => new Promise((resolve) => {
+  const signal = capSignal();
+  if (signal?.aborted) return resolve();
+  const t = setTimeout(done, ms);
+  function done() { clearTimeout(t); signal?.removeEventListener("abort", done); resolve(); }
+  signal?.addEventListener("abort", done, { once: true });
+});
 
 /** The archive's columns, in order. to_parquet.py declares the same list
  *  with types; keep the two in step. */
@@ -33,13 +48,17 @@ export const COLUMNS = [
  *  limit) waits at least a minute before trying again. */
 export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}, retry429 = true, timeoutMs = 0 } = {}) {
   let lastErr, wait = 0;
+  const cap = capSignal();
   for (let attempt = 0; attempt <= retries; attempt++) {
+    if (cap?.aborted) throw capError(cap);
     if (attempt) await sleep(Math.max(wait, delayMs * (attempt + 1)));
+    if (cap?.aborted) throw capError(cap);
     wait = 0;
     try {
       // timeoutMs (2026-11-23): optional cap on ONE attempt, connect through body. Without it a stalled connection waits
       // for undici's own timeouts and the attempt costs ~10 s or more; the live Previous Runs pieces ask for 25 s.
-      const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en", ...headers }, ...(timeoutMs ? { signal: AbortSignal.timeout(timeoutMs) } : {}) });
+      const signals = [...(timeoutMs ? [AbortSignal.timeout(timeoutMs)] : []), ...(cap ? [cap] : [])];
+      const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en", ...headers }, ...(signals.length ? { signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0] } : {}) });
       const text = await res.text();
       if (res.status >= 400 && res.status < 500 && res.status !== 429) return { status: res.status, text };
       if (res.status === 429) {
@@ -51,7 +70,7 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return { status: res.status, text };
-    } catch (e) { if (e.rateLimited) throw e; lastErr = e; }
+    } catch (e) { if (cap?.aborted) throw capError(cap); if (e.rateLimited) throw e; lastErr = e; }
   }
   // Node's fetch reports every network fault as "fetch failed"; the real
   // reason (reset, timeout, DNS) is on .cause. Say it.
@@ -66,9 +85,10 @@ export async function rowSink(path) {
   const gz = createGzip();
   const file = createWriteStream(path);
   gz.pipe(file);
-  let count = 0;
+  let count = 0, closed = false;
   return {
     write(row) {
+      if (closed) return;   // a source stopped at its time cap may still try to write; its rows so far are the file
       const full = {};
       for (const c of COLUMNS) full[c] = row[c] ?? null;
       if (full.value != null && !Number.isFinite(full.value)) full.value = null;
@@ -78,6 +98,7 @@ export async function rowSink(path) {
     },
     get count() { return count; },
     close: () => new Promise((resolve, reject) => {
+      closed = true;
       file.on("finish", resolve);
       file.on("error", reject);
       gz.end();

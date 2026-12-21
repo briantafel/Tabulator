@@ -142,8 +142,13 @@ export function checkUnits(rows) {
   if (t !== null && t > 45) throw new Error(`daily max temperature p99 is ${t} — units may have changed (expected °C)`);
 }
 
+/* One attempt's limit, connect through body (2026-12-21). 2026-12-20: with no limit a stalled connection cost ~50 s per station
+   (4 attempts) and ECCC alone took 27 of the job's 60 minutes. Healthy: the whole source took 21 s at most in 48 real runs
+   (test/fixtures/archive-collect-durations.json), so no healthy request comes near 30 s. */
+export const ECCC_REQUEST_TIMEOUT_MS = 30_000;
+
 async function getJson(url) {
-  const { status, text } = await fetchText(url, { retries: 3, headers: { Accept: "application/json" } });
+  const { status, text } = await fetchText(url, { retries: 3, headers: { Accept: "application/json" }, timeoutMs: ECCC_REQUEST_TIMEOUT_MS });
   if (status !== 200) throw new Error(`HTTP ${status}: ${text.slice(0, 200)}`);
   return { json: JSON.parse(text), text };
 }
