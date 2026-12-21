@@ -12,7 +12,7 @@ const fullJobs = JSON.parse(readFileSync(new URL("./fixtures/watchdog/jobs-50378
 const step = newStepScript();
 const H = 3600_000;
 let id = 9000;
-const wr = (hAgo, over = {}) => ({ id: id++, status: "completed", conclusion: "success", event: "workflow_dispatch", display_title: "Archive forecasts", created_at: new Date(Date.now() - hAgo * H).toISOString(), run_started_at: new Date(Date.now() - hAgo * H).toISOString(), ...over });
+const wr = (hAgo, over = {}) => ({ id: id++, head_branch: "main", status: "completed", conclusion: "success", event: "workflow_dispatch", display_title: "Archive forecasts", created_at: new Date(Date.now() - hAgo * H).toISOString(), run_started_at: new Date(Date.now() - hAgo * H).toISOString(), ...over });
 const collected = (n = 1) => ({ total_count: 2, jobs: [{ name: "gate", conclusion: "success", steps: [] }, { name: "archive", conclusion: "failure", steps: [{ name: "Set up job", conclusion: "success" }, { name: "Collect", conclusion: n ? "success" : "skipped" }] }] });
 const setupDied = () => ({ total_count: 2, jobs: [{ name: "gate", conclusion: "success", steps: [] }, { name: "archive", conclusion: "failure", steps: [{ name: "Run actions/checkout@v4", conclusion: "failure" }, { name: "Collect", conclusion: "skipped" }] }] });
 const go = (runs, jobs = {}, env = {}) => runStep({ run: step.run, runs, jobs, env });

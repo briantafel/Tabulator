@@ -60,7 +60,15 @@ jobs:
           SLOT_WAIT_MIN: "120"
         run: |
           set -euo pipefail
-          runs=$(gh api "repos/$REPO/actions/workflows/archive.yml/runs?per_page=10")
+          # Only runs on main can be an archive start. A dispatch on a branch now ends green WITHOUT scraping (archive.yml's ref guard),
+          # so it must never count as "the archive ran". The query asks for main only AND the answer is filtered again here; an answer
+          # without head_branch (GitHub changed its shape) is an error, never "no runs on main" (that would start a paid scrape).
+          if ! raw=$(gh api "repos/$REPO/actions/workflows/archive.yml/runs?per_page=10&branch=main" 2>&1) \
+             || ! runs=$(echo "$raw" | jq -c 'if (.workflow_runs | type) == "array" and all(.workflow_runs[]; has("head_branch")) then .workflow_runs |= map(select(.head_branch == "main")) else error("no head_branch in the runs answer") end' 2>/dev/null); then
+            echo "::error title=Watchdog cannot read the archive runs::answer unusable (no workflow_runs with head_branch): ${raw:0:200}. Not starting an archive run this tick."
+            echo "**Watchdog could not decide** whether the archive is overdue (runs lookup failed); no archive run was started this tick." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           active=$(echo "$runs" | jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending")] | length')
           if [ "$active" -gt 0 ]; then
             echo "An archive run is queued or running: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -107,10 +115,17 @@ jobs:
               else
                 # a failed run: did its Collect step ever start? (steps after the first red step are "skipped"; no steps at all = never ran)
                 reached=""
+                # "NO-COLLECT-STEP" = the archive job has steps but none is named exactly Collect (someone renamed the step). Classifying
+                # that as "died in setup" would silently start paid runs, so it is an error instead (archive.yml's step name is pinned by a test).
                 if ! jobs_json=$(gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" 2>&1) \
-                   || ! reached=$(echo "$jobs_json" | jq -e '.jobs | if type=="array" then ([.[].steps[]? | select(.name=="Collect" and .conclusion!="skipped")] | length) else error("no jobs array") end' 2>/dev/null); then
+                   || ! reached=$(echo "$jobs_json" | jq -er '.jobs | if type=="array" then (([.[] | select(.name=="archive") | .steps[]?] | length) as $arch | ([.[].steps[]? | select(.name=="Collect")] | length) as $named | if $arch > 0 and $named == 0 then "NO-COLLECT-STEP" else ([.[].steps[]? | select(.name=="Collect" and .conclusion!="skipped")] | length) end) else error("no jobs array") end' 2>/dev/null); then
                   echo "::error title=Watchdog cannot read the steps of failed run $id::jobs API answer unusable: ${jobs_json:0:200}. Not starting an archive run this tick."
                   echo "**Watchdog could not decide** whether failed run $id reached Collect (jobs lookup failed); no archive run was started this tick." >> "$GITHUB_STEP_SUMMARY"
+                  exit 1
+                fi
+                if [ "$reached" = "NO-COLLECT-STEP" ]; then
+                  echo "::error title=Archive run $id has no step named Collect::the archive job has steps but none is named exactly 'Collect', so the watchdog cannot tell whether it collected anything. Was the step renamed in archive.yml? The watchdog matches that name. Not starting an archive run this tick."
+                  echo "**Watchdog could not decide** whether failed run $id reached Collect: no step is named exactly Collect (renamed?). No archive run was started this tick." >> "$GITHUB_STEP_SUMMARY"
                   exit 1
                 fi
                 if [ "$reached" -eq 0 ]; then
@@ -179,7 +194,9 @@ jobs:
       # 15 days, max gap 21 h). Whenever this watchdog runs it checks that the hourly Worker-started workflows were started within 3 h,
       # that public/forecast.json is not older than 30 h and that the previous watchdog run was not more than 3 h ago, prints those
       # ages in the step summary, and raises ONE deduped issue (label scheduler-stalled; scripts/ops/scheduler-stall.js). A stalled
-      # check goes red.
+      # check goes red. A stale forecast.json ALONE (2026-12-21) is its own condition: issue label forecast-stale (the scrape is the
+      # likely cause), same open-once / remind-every-6-h / one-recovered rules, and the step stays GREEN. A workflow the owner disabled
+      # by hand is skipped.
       - name: Check the scheduler is alive
         if: always()
         timeout-minutes: 3

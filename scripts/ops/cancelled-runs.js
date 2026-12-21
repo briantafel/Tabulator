@@ -19,9 +19,9 @@ import { execFileSync } from "node:child_process";
  * differs from this list, so a new scheduled workflow cannot be added without being watched (or exempted below, with a reason).
  * `label` reuses the label the workflow's own failure issue already carries where one exists (so a cancel lands on the issue
  * Brian already watches); the others get "<name>-failure", which GitHub creates on first use. `what` says what was lost. */
-const W = (workflow, label, title, what) => ({ workflow, label, title, what });
+const W = (workflow, label, title, what, mainOnly = false) => ({ workflow, label, title, what, mainOnly });
 export const WATCHED = [
-  W("archive.yml", "archive-failure", "Forecast archive run failed", "archive pass (Snow-Forecast, SNOTEL, NWS, ... — cannot be refilled later)"),
+  W("archive.yml", "archive-failure", "Forecast archive run failed", "archive pass (Snow-Forecast, SNOTEL, NWS, ... — cannot be refilled later)", true),
   W("forecast.yml", "scrape-failure", "Forecast scrape failed", "forecast scrape (the sheet's numbers)"),
   W("backfill.yml", "archive-failure", "Forecast archive backfill failed", "history backfill pass"),
   W("blend.yml", "blend-failure", "Our forecast (live blend) run cancelled", "blend check/build (our forecast; a new model run may not be on the sheet yet)"),
@@ -121,7 +121,10 @@ export async function main({ repo, now = Date.now(), gh = defaultGh, post = defa
 }
 
 async function passFor(w, { repo, now, gh, post, reopen, log }) {
-  const { workflow_runs: runs } = gh([`repos/${repo}/actions/workflows/${w.workflow}/runs?status=cancelled&per_page=30`]);
+  const { workflow_runs: all } = gh([`repos/${repo}/actions/workflows/${w.workflow}/runs?status=cancelled&per_page=30`]);
+  // archive.yml: a dispatch on a BRANCH never scrapes (ref guard), so a cancelled one lost nothing. A run whose head_branch is
+  // missing from the answer is kept (reporting too much is the loud side).
+  const runs = w.mainOnly ? all.filter((r) => r.head_branch === undefined || r.head_branch === "main") : all;
   const cut = now - LOOKBACK_HOURS * 3600_000;
   // Nothing cancelled inside the window: nothing to read (the issue lists and comment pages are only fetched when they can matter).
   if (!unreported(runs, { now, reportedText: "" }).length) return 0;

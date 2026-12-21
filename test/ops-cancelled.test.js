@@ -10,7 +10,7 @@ import { main as wdIssue, decide as wdDecide, LABEL as WD_LABEL, REMIND_MS, FAIL
 
 const NOW = Date.parse("2026-12-19T20:00:00Z");
 const iso = (hAgo) => new Date(NOW - hAgo * 3600_000).toISOString();
-const run = (id, hAgo, conclusion = "cancelled") => ({ id, conclusion, created_at: iso(hAgo), event: "workflow_dispatch", html_url: `https://x/runs/${id}` });
+const run = (id, hAgo, conclusion = "cancelled") => ({ id, head_branch: "main", conclusion, created_at: iso(hAgo), event: "workflow_dispatch", html_url: `https://x/runs/${id}` });
 
 test("only cancelled runs inside the look-back window and not yet reported are returned", () => {
   const runs = [run(1, 2), run(2, 30), run(3, 3, "success"), run(4, 5), run(5, 1, "failure")];
@@ -75,7 +75,7 @@ function watchdog(runs, jobs = {}) {
   return { ...r, started: /gh workflow run archive\.yml/.test(calls), calls, jobCalls: (calls.match(/\/jobs/g) ?? []).length };
 }
 let nextId = 1000;
-const wr = (hAgo, over) => ({ id: nextId++, status: "completed", conclusion: "success", display_title: "Archive forecasts", run_started_at: new Date(Date.now() - hAgo * 3600_000).toISOString(), ...over });
+const wr = (hAgo, over) => ({ id: nextId++, head_branch: "main", status: "completed", conclusion: "success", display_title: "Archive forecasts", run_started_at: new Date(Date.now() - hAgo * 3600_000).toISOString(), ...over });
 
 test("watchdog: a displaced (cancelled) scheduled run plus a recent Snow-Forecast retry is NOT 'on time': it starts a full run", () => {
   const r = watchdog([wr(10, { display_title: "Archive forecasts (Snow-Forecast retry 1)" }), wr(14, { conclusion: "cancelled" }), wr(26)]);
@@ -107,7 +107,7 @@ test("watchdog simulation: hourly ticks over 72 h (trace printed)", () => {
     const runs = seed.map((r) => ({ ...r })); // r = {id, at (sim hour of start), title, conclusion, jobs}
     const starts = [];
     for (let t = 0; t < hours; t++) {
-      const asOf = (r) => ({ id: r.id, status: t - r.at < (r.lasts ?? 1) ? "in_progress" : "completed", conclusion: t - r.at < (r.lasts ?? 1) ? null : r.conclusion, display_title: r.title ?? "Archive forecasts", run_started_at: new Date(Date.now() - (t - r.at) * H).toISOString() });
+      const asOf = (r) => ({ id: r.id, head_branch: "main", status: t - r.at < (r.lasts ?? 1) ? "in_progress" : "completed", conclusion: t - r.at < (r.lasts ?? 1) ? null : r.conclusion, display_title: r.title ?? "Archive forecasts", run_started_at: new Date(Date.now() - (t - r.at) * H).toISOString() });
       const visible = runs.filter((r) => r.at <= t).map(asOf).reverse();
       const jobs = Object.fromEntries(runs.map((r) => [r.id, r.jobs ?? 1]));
       const res = watchdog(visible, jobs);
@@ -330,4 +330,15 @@ test("watchdog (a): decide(): a legacy open issue with no markers counts as fail
   assert.equal(wdDecide({ failed: true, issue: { ...issue, created_at: new Date(now - 5 * 3600_000).toISOString() }, comments: [], now }), "none");
   assert.equal(wdDecide({ failed: false, issue, comments: [], now }), "recovered");
   assert.equal(wdDecide({ failed: true, issue, comments: [{ body: FAIL_MARK, created_at: new Date(now - REMIND_MS).toISOString() }], now }), "comment");
+});
+
+test("2026-12-21 (a): a cancelled archive.yml run on a BRANCH is not reported (it never scraped); the same run on main is; other workflows are unchanged", async () => {
+  const br = { ...run(31, 3), head_branch: "ops/some-branch" }, mn = { ...run(32, 3), head_branch: "main" }, noField = run(33, 3); delete noField.head_branch;
+  const f = fakeGh({ cancelled: { "archive.yml": [br], "forecast.yml": [{ ...run(41, 3), head_branch: "ops/x" }] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: f.gh, post: f.post, log: () => {} }), 1, "only forecast.yml's run (not filtered)");
+  assert.ok(!f.posts.some(([, b]) => b.body.includes(marker(31))));
+  const g = fakeGh({ cancelled: { "archive.yml": [br, mn, noField] } });
+  assert.equal(await main({ repo: "o/r", now: NOW, gh: g.gh, post: g.post, log: () => {} }), 2, "main run and a run with no head_branch field");
+  const text = g.posts.map(([, b]) => b.body).join("\n");
+  assert.ok(text.includes(marker(32)) && text.includes(marker(33)) && !text.includes(marker(31)));
 });

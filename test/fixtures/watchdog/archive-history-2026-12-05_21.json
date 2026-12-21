@@ -1,6 +1,6 @@
 {
  "recordedAt": "2026-12-21T04:18:32.122Z",
- "note": "real archive.yml run list (REST) and, for every non-success run, the jobs/steps shape. Used by test/ops-watchdog-replay.test.js",
+ "note": "real archive.yml run list (REST) and, for every non-success run, the jobs/steps shape. Used by test/ops-watchdog-replay.test.js. head_branch \"main\" was added to every run on 2026-12-21 (the REST API returned head_branch=main for all 100 recent archive.yml runs that day).",
  "runs": [
   {
    "conclusion": "success",
@@ -10,7 +10,8 @@
    "id": 47490624110,
    "run_started_at": "2026-12-05T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-05T07:08:43Z"
+   "updated_at": "2026-12-05T07:08:43Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -20,7 +21,8 @@
    "id": 47563544915,
    "run_started_at": "2026-12-05T20:07:37Z",
    "status": "completed",
-   "updated_at": "2026-12-05T20:36:25Z"
+   "updated_at": "2026-12-05T20:36:25Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -30,7 +32,8 @@
    "id": 47573026234,
    "run_started_at": "2026-12-05T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-05T22:15:28Z"
+   "updated_at": "2026-12-05T22:15:28Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -40,7 +43,8 @@
    "id": 47619546831,
    "run_started_at": "2026-12-06T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-06T07:09:00Z"
+   "updated_at": "2026-12-06T07:09:00Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -50,7 +54,8 @@
    "id": 47695673560,
    "run_started_at": "2026-12-06T20:07:48Z",
    "status": "completed",
-   "updated_at": "2026-12-06T21:01:00Z"
+   "updated_at": "2026-12-06T21:01:00Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -60,7 +65,8 @@
    "id": 47705905368,
    "run_started_at": "2026-12-06T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-06T22:11:59Z"
+   "updated_at": "2026-12-06T22:11:59Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -70,7 +76,8 @@
    "id": 47766375010,
    "run_started_at": "2026-12-07T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-07T07:18:49Z"
+   "updated_at": "2026-12-07T07:18:49Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -80,7 +87,8 @@
    "id": 47907700088,
    "run_started_at": "2026-12-07T20:07:40Z",
    "status": "completed",
-   "updated_at": "2026-12-07T20:33:28Z"
+   "updated_at": "2026-12-07T20:33:28Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -90,7 +98,8 @@
    "id": 47926571370,
    "run_started_at": "2026-12-07T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-07T22:14:33Z"
+   "updated_at": "2026-12-07T22:14:33Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -100,7 +109,8 @@
    "id": 48004924029,
    "run_started_at": "2026-12-08T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-08T07:11:11Z"
+   "updated_at": "2026-12-08T07:11:11Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -110,7 +120,8 @@
    "id": 48150117589,
    "run_started_at": "2026-12-08T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-08T20:33:34Z"
+   "updated_at": "2026-12-08T20:33:34Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -120,7 +131,8 @@
    "id": 48168873914,
    "run_started_at": "2026-12-08T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-08T22:29:43Z"
+   "updated_at": "2026-12-08T22:29:43Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -130,7 +142,8 @@
    "id": 48246344945,
    "run_started_at": "2026-12-09T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-09T07:14:15Z"
+   "updated_at": "2026-12-09T07:14:15Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -140,7 +153,8 @@
    "id": 48393989439,
    "run_started_at": "2026-12-09T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-09T20:28:06Z"
+   "updated_at": "2026-12-09T20:28:06Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -150,7 +164,8 @@
    "id": 48412813003,
    "run_started_at": "2026-12-09T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-09T22:11:21Z"
+   "updated_at": "2026-12-09T22:11:21Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -160,7 +175,8 @@
    "id": 48490013678,
    "run_started_at": "2026-12-10T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-10T07:06:18Z"
+   "updated_at": "2026-12-10T07:06:18Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -170,7 +186,8 @@
    "id": 48636246682,
    "run_started_at": "2026-12-10T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-10T20:33:04Z"
+   "updated_at": "2026-12-10T20:33:04Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -180,7 +197,8 @@
    "id": 48655018054,
    "run_started_at": "2026-12-10T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-10T22:07:45Z"
+   "updated_at": "2026-12-10T22:07:45Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -190,7 +208,8 @@
    "id": 48730884046,
    "run_started_at": "2026-12-11T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-11T07:13:21Z"
+   "updated_at": "2026-12-11T07:13:21Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -200,7 +219,8 @@
    "id": 48865491578,
    "run_started_at": "2026-12-11T20:07:39Z",
    "status": "completed",
-   "updated_at": "2026-12-11T20:35:13Z"
+   "updated_at": "2026-12-11T20:35:13Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -210,7 +230,8 @@
    "id": 48882475430,
    "run_started_at": "2026-12-11T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-11T22:11:23Z"
+   "updated_at": "2026-12-11T22:11:23Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -220,7 +241,8 @@
    "id": 48943312196,
    "run_started_at": "2026-12-12T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-12T07:11:14Z"
+   "updated_at": "2026-12-12T07:11:14Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -230,7 +252,8 @@
    "id": 49020314698,
    "run_started_at": "2026-12-12T20:07:40Z",
    "status": "completed",
-   "updated_at": "2026-12-12T20:27:49Z"
+   "updated_at": "2026-12-12T20:27:49Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -240,7 +263,8 @@
    "id": 49030261403,
    "run_started_at": "2026-12-12T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-12T22:10:32Z"
+   "updated_at": "2026-12-12T22:10:32Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -250,7 +274,8 @@
    "id": 49078302267,
    "run_started_at": "2026-12-13T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-13T07:12:27Z"
+   "updated_at": "2026-12-13T07:12:27Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -260,7 +285,8 @@
    "id": 49157571063,
    "run_started_at": "2026-12-13T20:07:40Z",
    "status": "completed",
-   "updated_at": "2026-12-13T20:33:00Z"
+   "updated_at": "2026-12-13T20:33:00Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -270,7 +296,8 @@
    "id": 49168105732,
    "run_started_at": "2026-12-13T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-13T22:10:17Z"
+   "updated_at": "2026-12-13T22:10:17Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -280,7 +307,8 @@
    "id": 49229631970,
    "run_started_at": "2026-12-14T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-14T07:10:07Z"
+   "updated_at": "2026-12-14T07:10:07Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -290,7 +318,8 @@
    "id": 49380924455,
    "run_started_at": "2026-12-14T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-14T20:31:12Z"
+   "updated_at": "2026-12-14T20:31:12Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -300,7 +329,8 @@
    "id": 49400760999,
    "run_started_at": "2026-12-14T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-14T22:10:27Z"
+   "updated_at": "2026-12-14T22:10:27Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -310,7 +340,8 @@
    "id": 49482025912,
    "run_started_at": "2026-12-15T06:46:00Z",
    "status": "completed",
-   "updated_at": "2026-12-15T07:10:53Z"
+   "updated_at": "2026-12-15T07:10:53Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -320,7 +351,8 @@
    "id": 49635622502,
    "run_started_at": "2026-12-15T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-15T20:30:12Z"
+   "updated_at": "2026-12-15T20:30:12Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -330,7 +362,8 @@
    "id": 49655270197,
    "run_started_at": "2026-12-15T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-15T22:11:59Z"
+   "updated_at": "2026-12-15T22:11:59Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -340,7 +373,8 @@
    "id": 49737716018,
    "run_started_at": "2026-12-16T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-16T07:09:27Z"
+   "updated_at": "2026-12-16T07:09:27Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -350,7 +384,8 @@
    "id": 49892951643,
    "run_started_at": "2026-12-16T20:07:38Z",
    "status": "completed",
-   "updated_at": "2026-12-16T20:38:25Z"
+   "updated_at": "2026-12-16T20:38:25Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -360,7 +395,8 @@
    "id": 49912757990,
    "run_started_at": "2026-12-16T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-16T22:15:21Z"
+   "updated_at": "2026-12-16T22:15:21Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -370,7 +406,8 @@
    "id": 49994779111,
    "run_started_at": "2026-12-17T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-17T07:08:49Z"
+   "updated_at": "2026-12-17T07:08:49Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -380,7 +417,8 @@
    "id": 50146229404,
    "run_started_at": "2026-12-17T20:07:37Z",
    "status": "completed",
-   "updated_at": "2026-12-17T20:30:07Z"
+   "updated_at": "2026-12-17T20:30:07Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -390,7 +428,8 @@
    "id": 50165239532,
    "run_started_at": "2026-12-17T21:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-17T22:11:27Z"
+   "updated_at": "2026-12-17T22:11:27Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -400,7 +439,8 @@
    "id": 50242614174,
    "run_started_at": "2026-12-18T06:45:59Z",
    "status": "completed",
-   "updated_at": "2026-12-18T07:10:55Z"
+   "updated_at": "2026-12-18T07:10:55Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -410,7 +450,8 @@
    "id": 50378480155,
    "run_started_at": "2026-12-18T20:07:42Z",
    "status": "completed",
-   "updated_at": "2026-12-18T20:08:27Z"
+   "updated_at": "2026-12-18T20:08:27Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -420,7 +461,8 @@
    "id": 50394944290,
    "run_started_at": "2026-12-18T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-18T22:12:06Z"
+   "updated_at": "2026-12-18T22:12:06Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -430,7 +472,8 @@
    "id": 50456107400,
    "run_started_at": "2026-12-19T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-19T07:11:57Z"
+   "updated_at": "2026-12-19T07:11:57Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -440,7 +483,8 @@
    "id": 50494528268,
    "run_started_at": "2026-12-19T13:43:08Z",
    "status": "completed",
-   "updated_at": "2026-12-19T13:43:08Z"
+   "updated_at": "2026-12-19T13:43:08Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -450,7 +494,8 @@
    "id": 50494707335,
    "run_started_at": "2026-12-19T13:45:05Z",
    "status": "completed",
-   "updated_at": "2026-12-19T13:55:10Z"
+   "updated_at": "2026-12-19T13:55:10Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "cancelled",
@@ -460,7 +505,8 @@
    "id": 50495651634,
    "run_started_at": "2026-12-19T13:55:05Z",
    "status": "completed",
-   "updated_at": "2026-12-19T14:03:15Z"
+   "updated_at": "2026-12-19T14:03:15Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -470,7 +516,8 @@
    "id": 50497835831,
    "run_started_at": "2026-12-19T14:17:05Z",
    "status": "completed",
-   "updated_at": "2026-12-19T14:48:41Z"
+   "updated_at": "2026-12-19T14:48:41Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -480,7 +527,8 @@
    "id": 50502781040,
    "run_started_at": "2026-12-19T15:06:51Z",
    "status": "completed",
-   "updated_at": "2026-12-19T15:33:01Z"
+   "updated_at": "2026-12-19T15:33:01Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -490,7 +538,8 @@
    "id": 50543700160,
    "run_started_at": "2026-12-19T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-19T22:24:10Z"
+   "updated_at": "2026-12-19T22:24:10Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -500,7 +549,8 @@
    "id": 50592833511,
    "run_started_at": "2026-12-20T06:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-20T06:54:58Z"
+   "updated_at": "2026-12-20T06:54:58Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -510,7 +560,8 @@
    "id": 50593581415,
    "run_started_at": "2026-12-20T06:54:53Z",
    "status": "completed",
-   "updated_at": "2026-12-20T07:11:14Z"
+   "updated_at": "2026-12-20T07:11:14Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "success",
@@ -520,7 +571,8 @@
    "id": 50595011674,
    "run_started_at": "2026-12-20T07:11:09Z",
    "status": "completed",
-   "updated_at": "2026-12-20T07:56:32Z"
+   "updated_at": "2026-12-20T07:56:32Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -530,7 +582,8 @@
    "id": 50673774157,
    "run_started_at": "2026-12-20T20:07:45Z",
    "status": "completed",
-   "updated_at": "2026-12-20T20:46:11Z"
+   "updated_at": "2026-12-20T20:46:11Z",
+   "head_branch": "main"
   },
   {
    "conclusion": "failure",
@@ -540,7 +593,8 @@
    "id": 50684163912,
    "run_started_at": "2026-12-20T21:45:58Z",
    "status": "completed",
-   "updated_at": "2026-12-20T22:41:10Z"
+   "updated_at": "2026-12-20T22:41:10Z",
+   "head_branch": "main"
   }
  ],
  "jobs": {
