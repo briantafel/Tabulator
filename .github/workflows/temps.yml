@@ -46,8 +46,11 @@ jobs:
           git commit -m "temps: $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do
             git pull --rebase -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
+            git rebase --abort 2>/dev/null || true
             sleep 10
           done
+          # 2026-12-21: after three lost pushes this step used to end green: no redeploy, temps.json not updated, no alert.
+          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::temps.json push failed after 3 tries: the app keeps the previous temperatures"; exit 1; }
 
       - name: Redeploy the site
         if: steps.commit.outputs.pushed == 'true'
@@ -56,7 +59,7 @@ jobs:
         run: gh workflow run pages.yml --ref main
 
       - name: Open an issue on failure
-        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts this via workflow_dispatch
+        if: (failure() || cancelled()) && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')   # the Worker starts this via workflow_dispatch; cancelled(): the 15-min limit ends grey
         uses: actions/github-script@v7
         with:
           script: |
