@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-21T01:37:35.595Z",
+ "generatedAt": "2026-12-21T02:38:55.990Z",
  "forecastGeneratedAt": "2026-12-20T22:25:01.983Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T01:37:31.720Z",
+ "blendGeneratedAt": "2026-12-21T02:38:52.936Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-21T01:37:35.595Z",
@@ -23,26 +23,22 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong storm and cold front bring heavy snow to the Cascades Monday, with forecasters less sure of snow levels and timing. Mt. Bachelor leads at 42\", with 23\" falling Monday. A winter storm warning runs from Sunday to Tuesday. The National Weather Service is calling for more at Mt. Baker, 30 to 49 inches Wednesday through Christmas Day, with the biggest snow Wednesday night and Thursday.",
-   "basis": "48fixc"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A strong cold front crosses Utah Monday morning with a burst of moderate to heavy snow, then light snow redevelops Tuesday. Forecasters expect the coldest air in a couple of years, with wind chills near minus 30 in the mountains by Wednesday morning. Alta and Snowbird each have 27\", with 10\" on Tuesday. A winter weather advisory is in effect from Monday.",
-   "basis": "l0pjk4"
+   "text": "Mt. Bachelor is forecast for about 41\", 21\" of it Monday. Mt. Baker and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Bachelor Thursday and Thursday night. The NWS is calling for more at Mt. Baker: 30 to 49 inches Wednesday through Christmas Day. Winter Storm Warning at Mt. Bachelor from Sunday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A winter storm hits Monday with heavy mountain snow, gusty southerly winds and isolated thunderstorms, and a winter storm warning covers the higher elevations. Dry, cold weather follows Tuesday and Wednesday. Snow returns Thursday and Friday with a Christmas storm. Kirkwood and Palisades each show 26 to 27\" for the window, and Sierra-at-Tahoe 24\".",
-   "basis": "1axzqdv"
+   "text": "Kirkwood is forecast for about 27\", 16\" of it Friday. Palisades and Sugar Bowl follow. Winter Storm Warning at Kirkwood from Sunday to Monday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Snowbird is forecast for about 24\". Alta and Brighton follow. Winter Weather Advisory at Snowbird from Monday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A strong Pacific front brings snow to western Montana and Wyoming Monday, with gusty winds that drift snow over Teton and Togwotee passes. Forecasters say a Christmas storm is likely, with a white Christmas nearly certain in western Montana. Grand Targhee leads at 25\", with 12\" on Christmas Day. A winter weather advisory is in effect from Monday.",
-   "basis": "164q14p"
+   "text": "Grand Targhee is forecast for about 23\", 12\" of it Friday. Jackson Hole and Whitefish follow. Winter Weather Advisory at Grand Targhee from Monday."
   },
   {
    "key": "the Kootenays",
@@ -56,19 +52,19 @@
    "basis": "cjwwtk"
   },
   {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 14\". Telluride and Aspen Highlands follow."
-  },
-  {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 14\", 8\" of it Friday. Stowe and Smugglers' Notch follow."
+   "text": "Jay Peak is forecast for about 15\", 8\" of it Friday. Stowe and Smugglers' Notch follow."
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Aspen Highlands is forecast for about 14\". Steamboat and Telluride follow. Winter Weather Advisory at Aspen Highlands from Monday to Tuesday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Taos is forecast for about 13\", 11\" of it Tuesday. Wolf Creek and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 10 to 17 inches Monday through Tuesday night."
+   "text": "Ski Santa Fe is forecast for about 13\", 10\" of it Tuesday. Taos and Wolf Creek follow."
   },
   {
    "key": "the Okanagan",
@@ -78,7 +74,7 @@
   {
    "key": "the Canadian Rockies",
    "title": "Canadian Rockies",
-   "text": "Sunshine Village is forecast for about 9\", 7\" of it Monday. Lake Louise and Norquay follow. Snowfall Warning at Sunshine Village from Monday to Tuesday."
+   "text": "Sunshine Village is forecast for about 10\", 8\" of it Monday. Lake Louise and Norquay follow. Snowfall Warning at Sunshine Village from Monday to Tuesday."
   }
  ],
  "ahead": {
@@ -95,14 +91,14 @@
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-21T00:25:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
     "name": "NWS STO Area Forecast Discussion",
     "issuedAt": "2026-12-20T20:36:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-21T00:25:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
@@ -115,14 +111,14 @@
     "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
    },
    {
-    "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-20T23:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
-   },
-   {
     "name": "NWS BTV Area Forecast Discussion",
     "issuedAt": "2026-12-20T23:46:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-20T23:53:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
@@ -149,7 +145,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T01:37:31.720Z"
+   "issuedAt": "2026-12-21T02:38:52.936Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -164,12 +160,12 @@
    "issuedAt": "2026-12-21T00:04:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-21T00:25:00+00:00"
-  },
-  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-20T20:36:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-21T00:25:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -184,12 +180,12 @@
    "issuedAt": "2026-12-20T20:02:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-20T23:53:00+00:00"
-  },
-  {
    "name": "NWS BTV Area Forecast Discussion",
    "issuedAt": "2026-12-20T23:46:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-20T23:53:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
@@ -201,7 +197,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T01:37:35.595Z"
+   "issuedAt": "2026-12-21T02:38:55.990Z"
   }
  ],
  "api": {
