@@ -149,8 +149,8 @@ jobs:
           # file, fast-forward push, 3 tries; prints "no change" when nothing changed). `git pull --rebase -X theirs`
           # merged two builds of the Tabulator read-out hunk by hunk into a file neither job wrote (8b8ed497, 79103ea7, f16b3885).
           node scripts/ops/publish-whole-file.js --message "forecast: $(date -u +%Y-%m-%dT%H:%MZ)" \
-            public/forecast.json public/history.json public/reports.json \
-            || { echo "::error::push failed after 3 tries"; exit 1; }
+            public/forecast.json public/history.json public/reports.json
+          # the script prints the ::error:: itself ("push failed after 3 tries" or "fetch of origin/main failed ...") and exits 1
 
       # The regional map's grids must follow the sheet within minutes (the app hides the map while they differ). Own
       # workflow and concurrency group (regional-map.yml); started only when the switch is not "off", so off costs nothing.
@@ -236,8 +236,8 @@ jobs:
           # one written from the sheet and blend that main will serve (else the newer blendGeneratedAt); never a mix.
           # A path that does not exist (read-out not written) is skipped, as `[ -f ] && git add` did.
           node scripts/ops/publish-whole-file.js --message "forecast weather and read-out: $(date -u +%Y-%m-%dT%H:%MZ)" \
-            public/weather.json public/editorial.json public/editorial-ours.json \
-            || { echo "::error::push failed after 3 tries (weather row and read-out are NOT live; the forecast itself already is)"; exit 1; }
+            --what " (weather row and read-out are NOT live; the forecast itself already is)" \
+            public/weather.json public/editorial.json public/editorial-ours.json
 
       - name: Redeploy the site (weather row and read-out)
         if: steps.commit_late.outputs.pushed == 'true'

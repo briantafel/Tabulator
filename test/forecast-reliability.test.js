@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync, existsSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync, existsSync, copyFileSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -107,9 +107,9 @@ test("order: scrape, then the retry dispatch, then the forecast commit and its r
 test("the forecast commit carries only the scraped files; the weather and read-out commit carries only its own", () => {
   const early = byName(/^Commit the forecast$/).run, late = byName(/^Commit the weather row and read-out$/).run;
   // 2026-12-21: published as whole files by scripts/ops/publish-whole-file.js (test/ops-publish-whole-file.test.js)
-  assert.match(early, /publish-whole-file\.js --message "forecast: [^\n]*\n\s*public\/forecast\.json public\/history\.json public\/reports\.json \\\n/);
+  assert.match(early, /publish-whole-file\.js --message "forecast: [^\n]*\n\s*public\/forecast\.json public\/history\.json public\/reports\.json\n/);
   assert.doesNotMatch(early, /weather\.json|editorial/);
-  assert.match(late, /publish-whole-file\.js --message "forecast weather and read-out: [^\n]*\n\s*public\/weather\.json public\/editorial\.json public\/editorial-ours\.json \\\n/);
+  assert.match(late, /publish-whole-file\.js --message "forecast weather and read-out: [^\n]*\n\s*--what [^\n]*\n\s*public\/weather\.json public\/editorial\.json public\/editorial-ours\.json\n/);
   assert.match(late, /editorial-ours\.json/);
   assert.doesNotMatch(late, /forecast\.json|history\.json|reports\.json/);
 });
@@ -146,12 +146,14 @@ function repo({ refusePush = false } = {}) {
   g(root, "git clone -q origin.git other");
   // the commit steps run scripts/ops/publish-whole-file.js from the checkout (untracked here; it only publishes the paths it is given)
   mkdirSync(join(work, "scripts/ops"), { recursive: true });
-  copyFileSync(new URL("../scripts/ops/publish-whole-file.js", import.meta.url), join(work, "scripts/ops/publish-whole-file.js"));
+  for (const f of ["publish-whole-file.js", "publish-whole-file-lib.js"]) copyFileSync(new URL(`../scripts/ops/${f}`, import.meta.url), join(work, "scripts/ops", f));
+  // the library imports the app's own check (src/lib/readout.js and what it imports)
+  cpSync(new URL("../src/lib", import.meta.url), join(work, "src/lib"), { recursive: true });
   if (refusePush) { writeFileSync(join(origin, "hooks/pre-receive"), "#!/bin/bash\necho refused >&2\nexit 1\n"); chmodSync(join(origin, "hooks/pre-receive"), 0o755); }
   const out = join(root, "gh_out"); writeFileSync(out, "");
   return { root, origin, work, other, bin, out };
 }
-const runStep = (s, r) => spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", s.run], { cwd: r.work, env: { ...process.env, PATH: `${r.bin}:${process.env.PATH}`, GITHUB_OUTPUT: r.out }, encoding: "utf8" });
+const runStep = (s, r) => spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", s.run], { cwd: r.work, env: { ...process.env, PATH: `${r.bin}:${process.env.PATH}`, GITHUB_OUTPUT: r.out, GITHUB_STEP_SUMMARY: join(r.root, "gh_sum") }, encoding: "utf8" });
 const filesOfHead = (r, ref = "HEAD") => spawnSync("git", ["show", "--name-only", "--format=%s", ref], { cwd: r.work, encoding: "utf8" }).stdout.trim().split("\n");
 
 test("forecast commit: pushes forecast, history and reports only, leaves weather and the read-out for the second commit", () => {

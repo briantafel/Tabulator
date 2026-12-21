@@ -1,177 +1,30 @@
-/* Publish data files to main as WHOLE files. Never merges a data file.
+/* CLI for scripts/ops/publish-whole-file-lib.js (read that header). Used by forecast.yml and blend.yml.
  *
- * Why (2026-12-21): forecast.yml and blend.yml both write public/editorial-ours.json, on different concurrency groups,
- * and both published with `git pull --rebase -X theirs`. When the other job had pushed in between, the rebase merged the
- * two JSON builds hunk by hunk: production commits 8b8ed497 (12-19 15:42), 79103ea7 (12-20 21:26) and f16b3885
- * (12-20 22:42) carried the forecast run's read-out text under the blend's newer blendGeneratedAt, so the app's exact
- * stamp check (src/lib/readout.js oursReadoutMatches) showed an out-of-date read-out as current. Reproduced byte for
- * byte in test/ops-publish-whole-file.test.js.
+ * This file does nothing but run the CLI, unconditionally: there is no "am I the entry point?" check, so no way to load
+ * it and exit 0 having done nothing (2026-12-21: such a check was skipped when run via a symlink or a path with spaces).
+ * Every run ends in exactly one of: "no change" (exit 0), a publish (exit 0, pushed=true), or ::error:: (exit 1/2).
  *
- * What it does, for the paths given (a path that does not exist here is skipped, a path this run did not change is
- * skipped, so a stale copy never overwrites a newer one):
- *   1. Save this run's copy of each changed path as a blob (later working-tree changes cannot leak in).
- *   2. Fetch main. For each path: origin unchanged since our checkout (or identical to ours) -> ours. Otherwise pick ONE
- *      whole copy by the file's own stamps (chooseCopy below). editorial-ours.json is decided last, against the
- *      forecast.json and blend-forecast.json that the new commit will publish.
- *   3. Build the commit on top of the fetched tip with a private index (the run's index and working tree are not used
- *      to build it), and push it as a fast-forward. No rebase, no merge, no force.
- *   4. Push rejected (someone pushed in between): fetch again and redo step 2. At most --tries times (default 3),
- *      PUBLISH_RETRY_SLEEP_S apart (default 10). Then ::error:: and exit 1.
- * `pushed=true` goes to $GITHUB_OUTPUT only after a push that git reports as done. Origin already holding exactly the
- * chosen files = nothing to push: exit 0 without pushed=true (whoever pushed them redeploys).
- *
- * Usage: node scripts/ops/publish-whole-file.js --message "forecast: ..." public/a.json public/b.json
+ *   node scripts/ops/publish-whole-file.js --message MSG [--what SUFFIX] [--tries N] PATH...
+ *   --what: appended to the ::error:: text, e.g. " — today's blend is NOT live".
+ *   PUBLISH_RETRY_SLEEP_S: seconds between tries (default 10).
  */
-import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdtempSync, rmSync, unlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, basename } from "node:path";
+import { publish } from "./publish-whole-file-lib.js";
 
-/* ------------------------------------------------------------ choice rules (pure) */
-
-const parse = (text) => { try { return JSON.parse(text); } catch { return undefined; } };
-const ms = (s) => (typeof s === "string" && Number.isFinite(Date.parse(s)) ? Date.parse(s) : null);
-/** Same expression as scripts/write-readout.js blendStamp and src/lib/readout.js oursReadoutMatches. */
-export const blendStamp = (blend) => blend?.generatedAt ?? blend?.fetchedAt ?? null;
-/** The stamp a data file carries for "when was this built" (history.json has updatedAt only). */
-export const fileStamp = (doc) => doc?.generatedAt ?? doc?.updatedAt ?? doc?.fetchedAt ?? null;
-
-/** Compare two stamps; >0 when a is newer. null when either cannot be read. */
-function newer(a, b) {
-  const x = ms(a), y = ms(b);
-  return x === null || y === null ? null : x - y;
+const args = process.argv.slice(2);
+let message = null, what = "", tries = 3;
+const paths = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--message") message = args[++i];
+  else if (args[i] === "--what") what = args[++i] ?? "";
+  else if (args[i] === "--tries") tries = Number(args[++i]);
+  else paths.push(args[i]);
 }
-
-/**
- * Pick ONE whole copy. Returns { pick: "ours" | "origin", why }.
- * `published(path)` returns the text of a file as the new commit will publish it (used by editorial-ours.json).
- */
-export function chooseCopy(path, oursText, originText, published = () => null) {
-  const ours = parse(oursText), origin = parse(originText);
-  if (ours === undefined && origin === undefined) return { pick: "ours", why: "neither copy parses as JSON: kept this run's (warning)", warn: true };
-  if (ours === undefined) return { pick: "origin", why: "this run's copy does not parse as JSON: kept main's (warning)", warn: true };
-  if (origin === undefined) return { pick: "ours", why: "main's copy does not parse as JSON: kept this run's (warning)", warn: true };
-
-  if (basename(path) === "editorial-ours.json") {
-    // The app shows this read-out only when blendGeneratedAt equals the loaded blend's stamp; it was written from one
-    // forecast.json + blend-forecast.json pair. Keep the copy written from the pair that will be live.
-    const F = parse(published("public/forecast.json") ?? "");
-    const B = parse(published("public/blend-forecast.json") ?? "");
-    const fs = F?.generatedAt ?? null, bs = B ? blendStamp(B) : null;
-    const fits = (e) => fs !== null && bs !== null && e.forecastGeneratedAt === fs && e.blendGeneratedAt === bs;
-    const o = fits(ours), g = fits(origin);
-    if (o && !g) return { pick: "ours", why: `this run's copy matches the published forecast ${fs} + blend ${bs}` };
-    if (g && !o) return { pick: "origin", why: `main's copy matches the published forecast ${fs} + blend ${bs}` };
-    const tag = o && g ? "both copies match the published pair" : `neither copy matches the published forecast ${fs} + blend ${bs}`;
-    for (const k of (o && g ? ["generatedAt"] : ["blendGeneratedAt", "forecastGeneratedAt", "generatedAt"])) {
-      const d = newer(ours[k], origin[k]);
-      if (d === null) return { pick: "ours", why: `${tag}; ${k} unreadable: kept this run's (warning)`, warn: true };
-      if (d > 0) return { pick: "ours", why: `${tag}; this run's ${k} is newer (${ours[k]} > ${origin[k]})` };
-      if (d < 0) return { pick: "origin", why: `${tag}; main's ${k} is newer (${origin[k]} > ${ours[k]}); the next blend rewrites it` };
-    }
-    return { pick: "ours", why: `${tag}; all stamps equal: kept this run's` };
-  }
-
-  const d = newer(fileStamp(ours), fileStamp(origin));
-  if (d === null) return { pick: "ours", why: "no readable build stamp (generatedAt/updatedAt) on one copy: kept this run's (warning)", warn: true };
-  if (d >= 0) return { pick: "ours", why: `this run's copy is ${d ? "newer" : "equally new"} (${fileStamp(ours)} vs ${fileStamp(origin)})` };
-  return { pick: "origin", why: `main's copy is newer (${fileStamp(origin)} > ${fileStamp(ours)})` };
+if (!message || !paths.length || !(tries >= 1)) {
+  console.log("::error::usage: publish-whole-file.js --message MSG [--what SUFFIX] [--tries N] PATH...");
+  process.exit(2);
 }
-
-/* ------------------------------------------------------------ git plumbing */
-
-export function publish({ paths, message, remote = "origin", branch = "main", tries = 3, sleepS = 10, cwd = process.cwd(), log = console.log, output = process.env.GITHUB_OUTPUT, summary = process.env.GITHUB_STEP_SUMMARY }) {
-  const git = (args, opts = {}) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], ...opts }).replace(/\n$/, "");
-  const tryGit = (args, opts) => { try { return git(args, opts); } catch { return null; } };
-  const blobAt = (rev, p) => tryGit(["rev-parse", "-q", "--verify", `${rev}:${p}`]);
-  const show = (blob) => git(["cat-file", "blob", blob]);
-  const note = (s) => { if (summary) appendFileSync(summary, s + "\n"); };
-
-  const base = git(["rev-parse", "HEAD"]);
-  const ours = new Map(); // path -> blob of this run's copy
-  for (const p of paths) {
-    if (!existsSync(join(cwd, p))) { log(`${p}: not written by this run, skipped`); continue; }
-    const blob = git(["hash-object", "-w", "--", p]);
-    if (blob === blobAt(base, p)) continue;
-    ours.set(p, blob);
-  }
-  if (!ours.size) { log("no change"); return { pushed: false, reason: "no change" }; }
-  // editorial-ours.json last: it is judged against the forecast/blend the commit publishes.
-  const order = [...ours.keys()].sort((a, b) => (basename(a) === "editorial-ours.json") - (basename(b) === "editorial-ours.json"));
-
-  const tmp = mkdtempSync(join(tmpdir(), "publish-"));
-  try {
-    for (let attempt = 1; attempt <= tries; attempt++) {
-      if (attempt > 1 && sleepS > 0) execFileSync("sleep", [String(sleepS)]);
-      if (tryGit(["fetch", "-q", remote, branch]) === null) { log(`::warning::attempt ${attempt}/${tries}: could not fetch ${remote}/${branch}`); continue; }
-      const tip = git(["rev-parse", "FETCH_HEAD^{commit}"]);
-      const chosen = new Map(); // path -> blob
-      const lines = [];
-      const published = (p) => { const b = chosen.get(p) ?? blobAt(tip, p); return b ? show(b) : null; };
-      for (const p of order) {
-        const mine = ours.get(p), theirs = blobAt(tip, p), was = blobAt(base, p);
-        let pick, why, warn = false;
-        if (!theirs) [pick, why] = ["ours", "not on main yet"];
-        else if (theirs === mine) [pick, why] = ["ours", "main already has this exact copy"];
-        else if (theirs === was) [pick, why] = ["ours", "main's copy unchanged since this run's checkout"];
-        else ({ pick, why, warn = false } = chooseCopy(p, show(mine), show(theirs), published));
-        chosen.set(p, pick === "ours" ? mine : theirs);
-        lines.push(`${p}: kept ${pick === "ours" ? "this run's copy" : "main's copy"} (${why})`);
-        log(`${warn ? "::warning::" : ""}attempt ${attempt}: ${lines.at(-1)}`);
-      }
-      const env = { ...process.env, GIT_INDEX_FILE: join(tmp, `index-${attempt}`) };
-      git(["read-tree", tip], { env });
-      for (const [p, b] of chosen) git(["update-index", "--add", "--cacheinfo", `100644,${b},${p}`], { env });
-      const tree = git(["write-tree"], { env });
-      if (tree === git(["rev-parse", `${tip}^{tree}`])) {
-        log("main already holds exactly these files: nothing to push");
-        note(["### Publish (whole files)", ...lines.map((l) => `- ${l}`), "- nothing to push: main already holds exactly these files"].join("\n"));
-        syncLocal(git, tryGit, cwd, base, tip, ours);
-        return { pushed: false, reason: "already on main", commit: tip, lines };
-      }
-      const commit = git(["commit-tree", tree, "-p", tip, "-m", message]);
-      if (tryGit(["push", "-q", remote, `${commit}:refs/heads/${branch}`]) === null) {
-        log(`::warning::attempt ${attempt}/${tries}: push of ${commit.slice(0, 8)} was rejected (main moved?); fetching again and choosing again`);
-        continue;
-      }
-      if (output) appendFileSync(output, "pushed=true\n");
-      log(`pushed ${commit.slice(0, 8)} to ${branch} (attempt ${attempt})`);
-      note(["### Publish (whole files)", ...lines.map((l) => `- ${l}`), `- pushed ${commit.slice(0, 8)} on attempt ${attempt}`].join("\n"));
-      syncLocal(git, tryGit, cwd, base, commit, ours);
-      return { pushed: true, commit, attempt, lines };
-    }
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
-  log(`::error::publish-whole-file: ${[...ours.keys()].join(", ")} NOT published: push failed after ${tries} tries`);
-  return { pushed: false, reason: "push failed", failed: true };
-}
-
-/** Move the checkout to what main now holds, as `git pull --rebase` used to: later steps read the published files. Files
- *  this run changed and did not publish are left as they are. */
-function syncLocal(git, tryGit, cwd, oldHead, newHead, ours) {
-  const changed = git(["diff", "--name-only", oldHead, newHead]).split("\n").filter(Boolean);
-  const clean = changed.filter((p) => ours.has(p) || !existsSync(join(cwd, p)) || git(["hash-object", "--", p]) === tryGit(["rev-parse", "-q", "--verify", `${oldHead}:${p}`]));
-  git(["reset", "-q", newHead]);
-  for (const p of clean) {
-    if (tryGit(["rev-parse", "-q", "--verify", `${newHead}:${p}`])) git(["checkout", newHead, "--", p]);
-    else if (existsSync(join(cwd, p))) unlinkSync(join(cwd, p));
-  }
-}
-
-/* ------------------------------------------------------------ CLI */
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const args = process.argv.slice(2);
-  let message = null, tries = 3;
-  const paths = [];
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === "--message") message = args[++i];
-    else if (args[i] === "--tries") tries = Number(args[++i]);
-    else paths.push(args[i]);
-  }
-  if (!message || !paths.length || !(tries >= 1)) { console.error("::error::usage: publish-whole-file.js --message MSG [--tries N] PATH..."); process.exit(2); }
-  const sleepS = process.env.PUBLISH_RETRY_SLEEP_S === undefined ? 10 : Number(process.env.PUBLISH_RETRY_SLEEP_S);
-  let r;
-  try { r = publish({ paths, message, tries, sleepS }); }
-  catch (e) { console.log(`::error::publish-whole-file: ${e.message.split("\n")[0]}`); process.exit(1); }
-  process.exit(r.failed ? 1 : 0);
-}
+const sleepS = process.env.PUBLISH_RETRY_SLEEP_S === undefined ? 10 : Number(process.env.PUBLISH_RETRY_SLEEP_S);
+let r;
+try { r = publish({ paths, message, what, tries, sleepS }); }
+catch (e) { console.log(`::error::publish-whole-file crashed, nothing published${what}: ${String(e.message).split("\n")[0]}`); process.exit(1); }
+process.exit(r.failed ? 1 : 0);

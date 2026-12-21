@@ -178,8 +178,8 @@ jobs:
           # Loud (2026-11-19): the 21:07Z run built 57/57, lost its push to a
           # conflict with forecast.yml over editorial-ours.json, and stayed green.
           node scripts/ops/publish-whole-file.js --message "blend-forecast: $(date -u +%Y-%m-%dT%H:%MZ)" \
-            public/blend-forecast.json public/editorial-ours.json \
-            || { echo "::error::push failed after 3 tries — today's blend is NOT live"; exit 1; }
+            --what " — today's blend is NOT live" \
+            public/blend-forecast.json public/editorial-ours.json
 
       # The regional map's grids must follow the sheet within minutes (the app hides the map while they differ). Own
       # workflow and concurrency group (regional-map.yml); started only when the switch is not "off", so off costs nothing.

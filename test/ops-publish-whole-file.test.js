@@ -11,11 +11,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync, symlinkSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { publish, chooseCopy } from "../scripts/ops/publish-whole-file.js";
+import { publish, chooseCopy } from "../scripts/ops/publish-whole-file-lib.js";
 import { oursReadoutMatches } from "../src/lib/readout.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -41,8 +41,11 @@ const CASES = [
 
 /* ------------------------------------------------------------ local repos */
 
-const ENV = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid", GIT_CONFIG_NOSYSTEM: "1" };
-const git = (cwd, ...args) => execFileSync("git", args, { cwd, env: ENV, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }).trim();
+/* Never the runner's own files: a test that inherited GITHUB_OUTPUT / GITHUB_STEP_SUMMARY wrote "pushed=true" and
+   publish summaries into the CI job's real outputs (verifier, 2026-12-21). */
+const SINK = mkdtempSync(join(tmpdir(), "pwf-sink-"));
+const ENV = { ...process.env, GITHUB_OUTPUT: join(SINK, "out"), GITHUB_STEP_SUMMARY: join(SINK, "sum"), GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.invalid", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.invalid", GIT_CONFIG_NOSYSTEM: "1" };
+const git = (cwd, ...args) => execFileSync("git", args, { cwd, env: ENV, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 64 << 20 }).trim();
 const put = (dir, files) => { for (const [p, t] of Object.entries(files)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), t); } };
 const commitAll = (dir, msg) => { git(dir, "add", "-A"); git(dir, "commit", "-q", "-m", msg); };
 const stamp = (generatedAt, extra = {}) => JSON.stringify({ generatedAt, ...extra, resorts: [] }, null, 1);
@@ -63,7 +66,14 @@ function setup(start) {
 /** The other job pushes (as blend.yml did). */
 function otherPushes(r, files, msg = "blend-forecast") { git(r.other, "pull", "-q", "--ff-only"); put(r.other, files); commitAll(r.other, msg); git(r.other, "push", "-q", "origin", "main"); }
 const onMain = (r, p) => git(r.remote, "show", `main:${p}`) + "\n";
-const onMainRaw = (r, p) => execFileSync("git", ["show", `main:${p}`], { cwd: r.remote, encoding: "utf8" });
+const onMainRaw = (r, p) => execFileSync("git", ["show", `main:${p}`], { cwd: r.remote, encoding: "utf8", maxBuffer: 64 << 20 });
+
+/** Put the CLI, its library and the app check it imports into a runner checkout (untracked, as in the real one). */
+function installScript(dir, scriptsDir = join(dir, "scripts/ops")) {
+  mkdirSync(scriptsDir, { recursive: true });
+  for (const f of ["publish-whole-file.js", "publish-whole-file-lib.js"]) writeFileSync(join(scriptsDir, f), readFileSync(join(ROOT, "scripts/ops", f)));
+  cpSync(join(ROOT, "src/lib"), join(scriptsDir, "../../src/lib"), { recursive: true });
+}
 
 /** The publish step as it was until 2026-12-21 (blend.yml / forecast.yml). */
 function oldPublish(r, paths, msg) {
@@ -156,7 +166,7 @@ test("neither copy fits the published pair: the newer blendGeneratedAt is kept, 
   const e = (g, b, o) => JSON.stringify({ generatedAt: g, forecastGeneratedAt: "2026-12-21T01:00:00Z", snowfall: "tabulator", blendGeneratedAt: b, overview: o });
   const pub = { "public/forecast.json": stamp("2026-12-21T09:00:00Z"), "public/blend-forecast.json": blend(["2026-12-21T09:30:00Z", "x"]) };
   const r1 = chooseCopy(ED, e("2026-12-21T08:00:00Z", "2026-12-21T07:00:00Z", "a"), e("2026-12-21T07:30:00Z", "2026-12-21T07:10:00Z", "b"), (p) => pub[p]);
-  assert.equal(r1.pick, "origin"); assert.match(r1.why, /neither copy matches/);
+  assert.equal(r1.pick, "origin"); assert.match(r1.why, /neither copy is shown by the app/);
   const r2 = chooseCopy(ED, e("2026-12-21T08:00:00Z", "2026-12-21T07:20:00Z", "a"), e("2026-12-21T07:30:00Z", "2026-12-21T07:10:00Z", "b"), (p) => pub[p]);
   assert.equal(r2.pick, "ours");
 });
@@ -212,8 +222,9 @@ test("race: main moves between the choice and the push -> push rejected, fetch a
   // the published blend; it is kept whole (nothing of ours to add: main already holds exactly the chosen files).
   assert.ok(logs.some((l) => /attempt 1\/3: push of .* was rejected/.test(l)), logs.join("\n"));
   assert.match(onMainRaw(r, ED), /"overview":"race 1"/);
-  assert.equal(res.pushed, false); assert.equal(res.reason, "already on main");
-  assert.equal(readFileSync(r.out, "utf8"), "", "pushed=true only after a push of ours");
+  // As the old step ("Everything up-to-date" -> pushed=true): main holds exactly the chosen files, so the redeploys run.
+  assert.equal(res.pushed, true); assert.equal(res.alreadyOnMain, true); assert.equal(res.reason, "already on main");
+  assert.equal(readFileSync(r.out, "utf8"), "pushed=true\n");
 });
 
 test("race where ours still wins after the re-fetch: pushed on attempt 2, pushed=true once", () => {
@@ -238,7 +249,7 @@ test("main moves on every try: CLI fails loudly after 3 tries (::error::, exit 1
   writeFileSync(r.out, "");
   const p = spawnSync("node", [SCRIPT, "--message", "blend-forecast", BL, ED], { cwd: r.run, env: { ...ENV, GITHUB_OUTPUT: r.out, PUBLISH_RETRY_SLEEP_S: "0" }, encoding: "utf8" });
   assert.equal(p.status, 1);
-  assert.match(p.stdout, /::error::publish-whole-file: .*NOT published: push failed after 3 tries/);
+  assert.match(p.stdout, /::error::push failed after 3 tries \[/);
   assert.equal(readFileSync(r.out, "utf8"), "");
   assert.doesNotMatch(onMainRaw(r, ED), /"overview":"mine"/);
   assert.equal(readFileSync(join(r.root, "races"), "utf8").trim(), "3");
@@ -276,16 +287,18 @@ test("blend.yml and forecast.yml: no -X theirs, no pull/rebase/merge/force on th
     assert.doesNotMatch(t, /git pull --rebase|git rebase|git merge|push (-f|--force)/, `${f}: no rebase, merge or force push`);
   }
   const steps = [
-    ["forecast.yml", "Commit the forecast", ["public/forecast.json", "public/history.json", "public/reports.json"], "push failed after 3 tries"],
-    ["forecast.yml", "Commit the weather row and read-out", ["public/weather.json", "public/editorial.json", "public/editorial-ours.json"], "weather row and read-out are NOT live"],
-    ["blend.yml", "Commit our forecast", ["public/blend-forecast.json", "public/editorial-ours.json"], "today's blend is NOT live"],
+    ["forecast.yml", "Commit the forecast", ["public/forecast.json", "public/history.json", "public/reports.json"], null],
+    ["forecast.yml", "Commit the weather row and read-out", ["public/weather.json", "public/editorial.json", "public/editorial-ours.json"], '--what " (weather row and read-out are NOT live; the forecast itself already is)"'],
+    ["blend.yml", "Commit our forecast", ["public/blend-forecast.json", "public/editorial-ours.json"], '--what " — today\'s blend is NOT live"'],
   ];
   for (const [f, name, paths, err] of steps) {
     const s = stepRun(wf(f), name);
     assert.match(s, /shell: bash/, `${f} ${name}: shell: bash`);
     assert.match(s, /node scripts\/ops\/publish-whole-file\.js --message /, `${f} ${name}: uses the script`);
     for (const p of paths) assert.ok(s.includes(p), `${f} ${name}: publishes ${p}`);
-    assert.ok(s.includes(err) && /exit 1/.test(s), `${f} ${name}: keeps its loud error`);
+    // the script prints the ::error:: (fetch or push, with this suffix) and exits 1; the step (bash -eo pipefail) goes red
+    if (err) assert.ok(s.includes(err), `${f} ${name}: keeps its error text`);
+    assert.doesNotMatch(s, /\|\|/, `${f} ${name}: no wrapper that could print "push failed" for a fetch failure`);
     assert.doesNotMatch(s, /git (add|commit|push)/, `${f} ${name}: the script does the commit and push`);
   }
 });
@@ -308,8 +321,7 @@ test("blend.yml 'Commit our forecast' step, run in bash: publishes blend + read-
   const step = parse(readFileSync(join(ROOT, ".github/workflows/blend.yml"), "utf8")).jobs.blend.steps.find((s) => s.id === "projcommit");
   assert.equal(step.shell, "bash"); assert.equal(step["continue-on-error"], true);
   const run = (r, extraEnv = {}) => {
-    mkdirSync(join(r.run, "scripts/ops"), { recursive: true });
-    writeFileSync(join(r.run, "scripts/ops/publish-whole-file.js"), readFileSync(SCRIPT));
+    installScript(r.run);
     writeFileSync(r.out, "");
     return spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", step.run], { cwd: r.run, env: { ...ENV, GITHUB_OUTPUT: r.out, PUBLISH_RETRY_SLEEP_S: "0", ...extraEnv }, encoding: "utf8" });
   };
@@ -331,4 +343,91 @@ test("blend.yml 'Commit our forecast' step, run in bash: publishes blend + read-
   assert.notEqual(bad.status, 0);
   assert.match(bad.stdout, /::error::push failed after 3 tries — today's blend is NOT live/);
   assert.equal(readFileSync(refused.out, "utf8"), "");
+});
+
+/* ------------------------------------------------------------ verifier round, 2026-12-21 */
+
+test("CLI run via a symlink and from a path with spaces: it publishes (never a silent exit 0 that did nothing)", () => {
+  for (const how of ["symlink", "spaces"]) {
+    const r = setup({ "public/weather.json": stamp("2026-12-21T01:00:00Z") });
+    const home = join(r.root, how === "spaces" ? "dir with spaces/and %20 too" : "real");
+    installScript(home, join(home, "scripts/ops"));
+    let entry = join(home, "scripts/ops/publish-whole-file.js");
+    if (how === "symlink") { symlinkSync(entry, join(r.root, "linked.js")); entry = join(r.root, "linked.js"); }
+    put(r.run, { "public/weather.json": stamp("2026-12-21T02:00:00Z") });
+    writeFileSync(r.out, "");
+    const p = spawnSync("node", [entry, "--message", "w", "public/weather.json"], { cwd: r.run, env: { ...ENV, GITHUB_OUTPUT: r.out, PUBLISH_RETRY_SLEEP_S: "0" }, encoding: "utf8" });
+    assert.equal(p.status, 0, `${how}: ${p.stdout}${p.stderr}`);
+    assert.match(p.stdout, /pushed [0-9a-f]{8} to main/, `${how}: it ran`);
+    assert.equal(readFileSync(r.out, "utf8"), "pushed=true\n", how);
+    assert.equal(onMainRaw(r, "public/weather.json"), stamp("2026-12-21T02:00:00Z"), how);
+  }
+});
+
+test("CLI: every run ends in 'no change', a publish, or ::error:: (no silent outcome)", () => {
+  const r = setup({ "public/weather.json": stamp("2026-12-21T01:00:00Z") });
+  const p = spawnSync("node", [SCRIPT, "--message", "w", "public/weather.json"], { cwd: r.run, env: { ...ENV, PUBLISH_RETRY_SLEEP_S: "0" }, encoding: "utf8" });
+  assert.equal(p.status, 0); assert.match(p.stdout, /^no change$/m);
+  const outside = mkdtempSync(join(tmpdir(), "pwf-nogit-"));
+  const q = spawnSync("node", [SCRIPT, "--message", "w", "x.json"], { cwd: outside, env: ENV, encoding: "utf8" });
+  assert.equal(q.status, 1); assert.match(q.stdout, /::error::publish-whole-file crashed, nothing published/);
+});
+
+test("already on main (this run's chosen files are exactly what main holds): pushed=true, as the old step, so the redeploys still run", () => {
+  const r = setup({ "public/weather.json": stamp("2026-12-21T01:00:00Z") });
+  otherPushes(r, { "public/weather.json": stamp("2026-12-21T02:00:00Z") }); // the same bytes this run built
+  put(r.run, { "public/weather.json": stamp("2026-12-21T02:00:00Z") });
+  writeFileSync(r.out, "");
+  const before = git(r.remote, "rev-parse", "main");
+  const p = spawnSync("node", [SCRIPT, "--message", "w", "public/weather.json"], { cwd: r.run, env: { ...ENV, GITHUB_OUTPUT: r.out, PUBLISH_RETRY_SLEEP_S: "0" }, encoding: "utf8" });
+  assert.equal(p.status, 0, p.stdout);
+  assert.equal(git(r.remote, "rev-parse", "main"), before, "no empty commit");
+  assert.equal(readFileSync(r.out, "utf8"), "pushed=true\n");
+  // and the old step did the same: the rebase drops the already-applied commit, `git push` says up-to-date, pushed=true
+  const o = setup({ "public/weather.json": stamp("2026-12-21T01:00:00Z") });
+  otherPushes(o, { "public/weather.json": stamp("2026-12-21T02:00:00Z") });
+  put(o.run, { "public/weather.json": stamp("2026-12-21T02:00:00Z") });
+  assert.equal(oldPublish(o, ["public/weather.json"], "w"), true, "old loop reached `echo pushed=true`");
+});
+
+test("editorial-ours, neither copy fits the pair: the copy the app SHOWS (blend stamp = published blend) beats a newer blendGeneratedAt the app would hide", () => {
+  const F1 = "2026-12-21T06:08:04.997Z", F0 = "2026-12-20T22:25:01.983Z";
+  const pub = { [FC]: stamp(F1), [BL]: blend(["2026-12-21T07:41:00.000Z", "2026-12-21T07:08:00.000Z"]) };
+  const e = (fc, bl, o, extra = {}) => JSON.stringify({ generatedAt: "2026-12-21T08:00:00Z", forecastGeneratedAt: fc, snowfall: "tabulator", blendGeneratedAt: bl, overview: o, ...extra });
+  const shown = e(F0, "2026-12-21T07:41:00.000Z", "shown");         // older forecast, but the live blend: the app shows it
+  const hidden = e(F1, "2026-12-21T08:36:00.000Z", "hidden");       // a blend main does not serve: the app hides it
+  const B = JSON.parse(pub[BL]);
+  assert.equal(oursReadoutMatches(JSON.parse(shown), B), true); assert.equal(oursReadoutMatches(JSON.parse(hidden), B), false);
+  for (const [o, g, want] of [[shown, hidden, "ours"], [hidden, shown, "origin"]]) {
+    const c = chooseCopy(ED, o, g, (p) => pub[p]);
+    assert.equal(c.pick, want, c.why); assert.match(c.why, /the app shows/);
+  }
+  // mirrors oursReadoutMatches exactly: stamps equal but no snowfall: "tabulator" = hidden by the app, so it does not count
+  const noTag = e(F1, "2026-12-21T07:41:00.000Z", "untagged", { snowfall: undefined });
+  assert.equal(chooseCopy(ED, noTag, shown, (p) => pub[p]).pick, "origin");
+  // a blend that carries only fetchedAt (blendStamp falls back to it, as the app does)
+  const pubF = { [FC]: stamp(F1), [BL]: JSON.stringify({ fetchedAt: "2026-12-21T07:08:00.000Z" }) };
+  assert.equal(chooseCopy(ED, e(F0, "2026-12-21T07:08:00.000Z", "a"), e(F0, "2026-12-21T09:00:00.000Z", "b"), (p) => pubF[p]).pick, "ours");
+});
+
+test("files over 1 MiB (execFileSync's default buffer) are compared and published", () => {
+  const big = (t) => JSON.stringify({ generatedAt: t, pad: "x".repeat(3 * 1024 * 1024) });
+  const r = setup({ "public/weather.json": big("2026-12-21T01:00:00Z") });
+  otherPushes(r, { "public/weather.json": big("2026-12-21T02:00:00Z") });
+  put(r.run, { "public/weather.json": big("2026-12-21T03:00:00Z") });
+  const res = publish({ paths: ["public/weather.json"], message: "w", cwd: r.run, sleepS: 0, log: () => {}, output: null, summary: null });
+  assert.equal(res.pushed, true);
+  assert.equal(JSON.parse(onMainRaw(r, "public/weather.json")).generatedAt, "2026-12-21T03:00:00Z");
+});
+
+test("fetch failing on every try says FETCH failed (not 'push failed'), exit 1, no pushed=true", () => {
+  const r = setup({ "public/weather.json": stamp("2026-12-21T01:00:00Z") });
+  put(r.run, { "public/weather.json": stamp("2026-12-21T02:00:00Z") });
+  git(r.run, "remote", "set-url", "origin", join(r.root, "gone.git"));
+  writeFileSync(r.out, "");
+  const p = spawnSync("node", [SCRIPT, "--message", "w", "--what", " — today's blend is NOT live", "public/weather.json"], { cwd: r.run, env: { ...ENV, GITHUB_OUTPUT: r.out, PUBLISH_RETRY_SLEEP_S: "0" }, encoding: "utf8" });
+  assert.equal(p.status, 1);
+  assert.match(p.stdout, /::error::fetch of origin\/main failed on all 3 tries, nothing was pushed — today's blend is NOT live/);
+  assert.doesNotMatch(p.stdout, /push failed/);
+  assert.equal(readFileSync(r.out, "utf8"), "");
 });

@@ -156,7 +156,8 @@ async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null } = {}
     if (mutateNbm) mutateNbm(doc);
     await writeFile(`${out}/nbm-snowlevel.json`, JSON.stringify(doc));
   }
-  const run = spawnSync("node", [`${root}scripts/blend/build.js`, out, pub], { encoding: "utf8" });
+  // GITHUB_STEP_SUMMARY / GITHUB_OUTPUT point into this test's own dir, never at a CI job's real files
+  const run = spawnSync("node", [`${root}scripts/blend/build.js`, out, pub], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: `${out}/gh_sum`, GITHUB_OUTPUT: `${out}/gh_out` } });
   assert.equal(run.status, 0, run.stderr);
   return { doc: JSON.parse(await readFile(`${pub}/blend-forecast.json`, "utf8")), stderr: run.stderr, raw: await readFile(`${pub}/blend-forecast.json`, "utf8") };
 }
