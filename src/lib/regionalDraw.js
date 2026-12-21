@@ -182,19 +182,25 @@ export function sceneShapeProblem(cfg) {
    region as `snowLevel`: "n/a" (cold range, no check needed), "passed" (the check passed), "pending" or "failed" (off). Anything else,
    or a missing field, is off too: a range never gets a map by accident. Turning a range on is one line in scenes.json. */
 export const SNOW_LEVEL_OPEN = ["passed", "n/a"];
-export function regionGate(rg) {
+/* The preview switch (radar.regionalPreview, 2026-12-21): on ONE phone, a "pending" range is treated as open so Brian can see it before
+   its check passes. Only "pending": a "failed" range, or a missing or nonsense setting, stays off even in preview. Every other rule
+   (shape, sheet match, 30 h, the 4 in range rule) applies unchanged; the previewed map carries PREVIEW_CAPTION. */
+export const PREVIEW_CAPTION = "Preview, not scored: rain/snow line unverified";
+/** True when this range is shown only because this phone has the preview on. */
+export const isPreviewRegion = (rg, preview = false) => !!preview && rg?.snowLevel === "pending";
+export function regionGate(rg, { preview = false } = {}) {
   const v = rg?.snowLevel;
-  if (SNOW_LEVEL_OPEN.includes(v)) return null;
+  if (SNOW_LEVEL_OPEN.includes(v) || isPreviewRegion(rg, preview)) return null;
   const why = v === "pending" ? "the snow-level check has not passed yet"
     : v === "failed" ? "the snow-level check failed"
     : `no valid snowLevel setting (${JSON.stringify(v ?? null)})`;
   return { state: "off-pending", note: `${rg?.title ?? "region"}: map off, ${why}` };
 }
 /** The scenes of the regions that are not gated off (the only ones the app fetches or draws). */
-export function openScenes(cfg) {
+export function openScenes(cfg, { preview = false } = {}) {
   const regions = cfg?.regions ?? {};
   const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
-  return (cfg?.scenes ?? []).filter((s) => !regionGate(regions[regionOf(s)]));
+  return (cfg?.scenes ?? []).filter((s) => !regionGate(regions[regionOf(s)], { preview }));
 }
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

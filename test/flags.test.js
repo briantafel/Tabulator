@@ -154,9 +154,9 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   }
   // Rows keep the storage keys App.jsx has always used (no localStorage migration).
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
-  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain" });
+  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 19);
+  assert.equal(FLAGS.length, 20);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -239,6 +239,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "radar.regionalMap": false,   // not in today's file: off
       "season.staleReports": false, // not in today's file: off
       "terrain.onMountain": false,      // not in today's file: off
+      "radar.regionalPreview": false,   // not in today's file: off
       "ops.publishGate": false,         // not in this fixture: off (and read by scripts/ops only)
     };
   };
@@ -250,4 +251,17 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
   const m = parseFlags(TODAY);
   assert.deepEqual([m[P], m["forecast.temps"], m["season.shapingUp"], m["forecast.snowfall"], m.weatherSource], ["preview", "on", "on", "on", "off"]);
   assert.ok(Object.values(m).every((v) => MODES.includes(v)));
+});
+
+test("radar.regionalPreview: a Settings row under radar.regionalMap, off on every phone until that phone turns it on", async () => {
+  const raw = JSON.parse((await import("node:fs")).readFileSync(new URL("../public/flags.json", import.meta.url), "utf8"));
+  assert.equal(raw["radar.regionalPreview"], "preview");
+  const f = FLAGS.find((x) => x.key === "radar.regionalPreview");
+  assert.deepEqual([f.kind, f.parent, f.storage], ["row", "radar.regionalMap", "regionalPreview"]);
+  const m = parseFlags(raw);
+  assert.equal(resolveFlags(m, {})["radar.regionalPreview"], false, "default off");
+  assert.equal(resolveFlags(m, { "radar.regionalPreview": true })["radar.regionalPreview"], m["radar.regionalMap"] !== "off", "on when this phone chooses it");
+  assert.equal(resolveFlags({ ...m, "radar.regionalMap": "off" }, { "radar.regionalPreview": true })["radar.regionalPreview"], false, "never without the map");
+  assert.equal(resolveFlags({ ...m, "radar.regionalPreview": "off" }, { "radar.regionalPreview": true })["radar.regionalPreview"], false, "site-wide off wins");
+  assert.deepEqual(flagProblems(raw), []);
 });

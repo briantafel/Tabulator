@@ -110,6 +110,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
  *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
+ *   radar.regionalPreview (2026-12-21) on THIS phone only, the ranges whose snow-level check is still "pending" (Tahoe, the Coast
+ *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
+ *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
+ *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
  *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
@@ -144,6 +148,7 @@ export const FLAGS = Object.freeze([
   F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
+  F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
 ]);
 

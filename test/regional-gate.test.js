@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { regionGate, openScenes, sceneShapeProblem, SNOW_LEVEL_OPEN } from "../src/lib/regionalDraw.js";
+import { regionGate, openScenes, sceneShapeProblem, SNOW_LEVEL_OPEN, isPreviewRegion, PREVIEW_CAPTION } from "../src/lib/regionalDraw.js";
 
 const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
 
@@ -46,4 +46,30 @@ test("scenes.json: Wasatch is n/a (live as before); every other range is pending
   }
   for (const s of cfg.scenes) assert.equal(sceneShapeProblem(s), null, s.id);
   assert.deepEqual(openScenes(cfg).map((s) => s.region), cfg.scenes.filter((s) => s.region === "wasatch").map((s) => s.region));
+});
+
+/* The preview switch (radar.regionalPreview, 2026-12-21): on one phone, "pending" opens; nothing else changes. */
+test("preview: only pending opens; failed, missing and nonsense stay off; preview off is exactly today's gate", () => {
+  assert.equal(PREVIEW_CAPTION, "Preview, not scored: rain/snow line unverified");
+  assert.equal(regionGate({ title: "T", snowLevel: "pending" }, { preview: true }), null);
+  for (const v of ["failed", undefined, null, "", "PASSED", true]) {
+    assert.equal(regionGate({ title: "T", snowLevel: v }, { preview: true }).state, "off-pending", String(v));
+    assert.deepEqual(regionGate({ title: "T", snowLevel: v }, { preview: true }), regionGate({ title: "T", snowLevel: v }), String(v));
+  }
+  for (const v of ["pending", "failed", "passed", "n/a", undefined])
+    assert.deepEqual(regionGate({ title: "T", snowLevel: v }, { preview: false }), regionGate({ title: "T", snowLevel: v }), String(v));
+  assert.equal(isPreviewRegion({ snowLevel: "pending" }, true), true);
+  assert.equal(isPreviewRegion({ snowLevel: "pending" }, false), false);
+  assert.equal(isPreviewRegion({ snowLevel: "n/a" }, true), false, "Wasatch is never marked preview");
+  assert.equal(isPreviewRegion({ snowLevel: "passed" }, true), false);
+});
+
+test("preview on the real scenes.json: every range's scenes are fetched; preview off fetches the Wasatch only, as before", () => {
+  assert.deepEqual(openScenes(cfg, { preview: false }), openScenes(cfg));
+  assert.deepEqual([...new Set(openScenes(cfg).map((s) => s.region))], ["wasatch"]);
+  assert.deepEqual(openScenes(cfg, { preview: true }).map((s) => s.id), cfg.scenes.map((s) => s.id));
+  assert.deepEqual(Object.keys(cfg.regions).filter((r) => isPreviewRegion(cfg.regions[r], true)), ["tahoe", "coast", "cascades"]);
+  const c = structuredClone(cfg);
+  c.regions.cascades.snowLevel = "failed";
+  assert.ok(!openScenes(c, { preview: true }).some((s) => s.region === "cascades"), "a failed range never opens, preview or not");
 });
