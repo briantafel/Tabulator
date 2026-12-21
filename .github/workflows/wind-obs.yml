@@ -17,8 +17,12 @@ on:
 permissions:
   contents: read
   issues: write
+defaults:
+  run:
+    shell: bash
 concurrency:
-  group: wind-obs
+  # a dry run must not share the live group: a pending dry run would replace a pending live run
+  group: ${{ inputs.dry_run && 'wind-obs-dry' || 'wind-obs' }}
   cancel-in-progress: false
 jobs:
   collect:

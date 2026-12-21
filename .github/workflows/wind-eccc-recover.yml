@@ -31,6 +31,9 @@ on:
         type: boolean
         default: true
 permissions: { contents: read }
+defaults:
+  run:
+    shell: bash
 concurrency:
   group: wind-eccc-recover
   cancel-in-progress: false

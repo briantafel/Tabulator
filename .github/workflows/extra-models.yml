@@ -32,6 +32,10 @@ permissions:
   contents: read
   issues: write
 
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ${{ (inputs.dry_run || inputs.probe) && format('extra-models-dry-{0}', inputs.only) || 'extra-models-live' }}
   cancel-in-progress: false
