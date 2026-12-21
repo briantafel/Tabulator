@@ -17,14 +17,14 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 #slg{position:fixed;left:12px;right:12px;bottom:100px;background:rgba(246,245,243,.92);border-radius:8px;padding:6px 10px;font-size:11px;color:#3d4d59;display:none}#slg .bar{height:9px;border-radius:4px;margin:4px 0 2px}#slg .tk{display:flex;justify-content:space-between;color:#5b6f7d}#slg input{width:100%;margin:4px 0 0}
 #cbtn{position:fixed;left:56px;top:12px;height:38px;border-radius:19px;border:1px solid #cfdbe3;background:rgba(255,255,255,.85);font:600 13px system-ui,sans-serif;padding:0 14px;cursor:pointer;color:#26323c}#cbtn.on{background:#7a3d9a;color:#fff;border-color:#7a3d9a}
 #cpn{z-index:20;position:fixed;left:8px;right:8px;bottom:34px;background:rgba(246,245,243,.95);border:1px solid #d9e1e6;border-radius:10px;padding:8px 10px;font-size:11px;color:#3d4d59;display:none;max-height:44vh;overflow:auto}
-#cpn .ch{display:flex;gap:6px;margin-bottom:6px}#cpn .ch button{flex:1;font:600 12px system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:14px;padding:5px 0;cursor:pointer;color:#26323c}#cpn .ch button.on{background:#7a3d9a;color:#fff;border-color:#7a3d9a}
+#cbest .bt{font-weight:700;font-size:13px;color:#26323c;margin-bottom:5px}#cbest .bp{display:flex;flex-wrap:wrap;gap:5px}#cbest .bp button{font:600 12px/1.2 system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:4px;padding:4px 9px;color:#26323c;cursor:pointer;touch-action:manipulation}#cbest .bp button:active{background:#e8eef2}#cpn .ch{display:flex;gap:6px;margin-bottom:6px}#cpn .ch button{flex:1;font:600 12px system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:14px;padding:5px 0;cursor:pointer;color:#26323c}#cpn .ch button.on{background:#7a3d9a;color:#fff;border-color:#7a3d9a}
 #cpn .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}#cpn label{display:block;color:#5b6f7d}#cpn input[type=range]{width:100%;margin:2px 0 0}
 #cpn .lgd{display:flex;flex-wrap:wrap;gap:3px 10px;margin:6px 0 2px}#cpn .lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 #cpn .cap{color:#6b7c88;margin-top:4px}#cpn .grad{height:9px;border-radius:4px;margin:4px 0 1px}#cpn .tk{display:flex;justify-content:space-between;color:#5b6f7d}
 #ui label{display:block;margin:6px 0 0;font-size:11px;color:#5b6f7d}
 #ui input[type=range]{width:100%}
 #ui button{margin-top:8px;margin-right:4px;font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer}
-#lbl{z-index:2;position:fixed;inset:0;pointer-events:none;overflow:hidden}#lbl span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:600 11px/1.1 system-ui,sans-serif;color:#26323c;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff;display:none}#lbl span.l{color:#a0457f;font-style:italic}#lg{position:fixed;left:12px;bottom:46px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#42586a;background:rgba(246,245,243,.8);padding:4px 8px;border-radius:8px}
+#lbl{z-index:2;position:fixed;inset:0;pointer-events:none;overflow:hidden}#lbl span{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:700 13px/1.15 system-ui,sans-serif;color:#141c24;background:rgba(255,255,255,.88);padding:1px 5px 2px;border-radius:6px;box-shadow:0 0 0 1px rgba(20,28,36,.18),0 1px 3px rgba(0,0,0,.25);display:none}#lbl span.l{color:#7a2d5e;font-style:italic}#lg{position:fixed;left:12px;bottom:46px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:#42586a;background:rgba(246,245,243,.8);padding:4px 8px;border-radius:8px}
 #lg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
 #msg{position:fixed;left:0;right:0;top:45%;text-align:center;color:#6d6a66}
 #hint{background:rgba(246,245,243,.8);padding:2px 8px;border-radius:6px;width:fit-content;position:fixed;left:12px;right:12px;bottom:8px;font-size:11px;color:#5b6f7d;text-align:right}
@@ -43,9 +43,9 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 <button id="rs">Reset view</button><button id="top">Top down</button>
 </div>
 <button id="cbtn" style="display:none">Best snow</button>
-<div id="cpn"><div id="cbest" style="font-weight:700;font-size:13px;color:#26323c;margin-bottom:6px"></div>
+<div id="cpn"><div id="cbest" style="margin-bottom:6px"></div>
 <div id="clg"></div>
-<label style="margin-top:6px"><b id="ctl" style="font-size:15px"></b> <button id="cnow" style="font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:1px 8px;margin-left:6px;cursor:pointer">Now</button><input id="ctm" type="range" min="540" max="960" step="10" value="720"></label>
+<label style="margin-top:6px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="ctl" style="font-size:15px"></b><button id="cnow" style="font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer">Now</button></div><input id="ctm" type="range" min="540" max="960" step="10" value="720"></label>
 <div id="cwarn" style="color:#a15c00;margin-top:4px;display:none"></div>
 <label id="chwl" style="display:none;margin-top:4px;font-size:12px;color:#33505f"><input type="checkbox" id="chw"> Hourly weather and skied-out estimate</label>
 <div style="display:none"><b id="ctv"></b><b id="chv"></b><b id="ccv"></b><b id="cwv"></b><b id="cdv"></b><div id="cnf"></div><div id="ccp"></div>
@@ -463,8 +463,14 @@ const inM=new Uint8Array(nx*ny);
  const sunF=T=>1-lin(-6,-.5,T);
  const windF=(x,sl,sf)=>{let pen=0;if(x>=8)pen=.45*smooth(8,22,x);else if(x<=-3&&sl>8)pen=.7*smooth(3,12,-x);return 1-sf*pen;};
  function runsBest(){const m=new Map();for(const tr of trails){if(!'eiax'.includes(tr.d)||!tr.n||/traverse/i.test(tr.n))continue;let sum=0,c=0;for(let k=0;k<tr.p.length;k+=2){const i=Math.round((tr.p[k]-IN.x0)/cell),j=Math.round((tr.p[k+1]-IN.y0)/cell);if(i>=0&&j>=0&&i<nx&&j<ny){sum+=score[j*nx+i];c++;}}
-   if(c<8)continue;const o=m.get(tr.n)||{s:0,c:0};o.s+=sum;o.c+=c;m.set(tr.n,o);}
-  return[...m].map(([n,o])=>[n,o.s/o.c]).sort((a,b)=>b[1]-a[1]).slice(0,3);}
+   if(c<8)continue;const o=m.get(tr.n)||{s:0,c:0,d:tr.d,L:0};o.s+=sum;o.c+=c;if(tr.p.length>o.L){o.L=tr.p.length;const h=(tr.p.length>>2)<<1;o.X=tr.p[h];o.Y=tr.p[h+1];}m.set(tr.n,o);}
+  return[...m].map(([n,o])=>[n,o.s/o.c,o.d,o.X,o.Y]).sort((a,b)=>b[1]-a[1]).slice(0,3);}
+ // "Best runs now" pills: tap one to fly to it (window.__fly is set by the Glades block below)
+ let bestKey='';const setBest=top=>{const key=top.map(r=>r[0]).join('|');if(key===bestKey)return;bestKey=key;const box=$('cbest');box.textContent='';if(!top.length)return;
+  const t=document.createElement('div');t.className='bt';t.textContent='Best runs now';const row=document.createElement('div');row.className='bp';
+  const SY={e:'\u25CF',i:'\u25A0',a:'\u25C6',x:'\u25C6\u25C6'};
+  for(const r of top){const b=document.createElement('button');b.type='button';const sy=document.createElement('b');sy.textContent=SY[r[2]]||'';sy.style.color='#'+(DC[r[2]]||DC.n).map(v=>v.toString(16).padStart(2,'0')).join('');b.append(sy,' '+r[0]);b.onclick=()=>{if(window.__fly)window.__fly(r[3],r[4],700);};row.appendChild(b);}
+  box.append(t,row);};
  // ---- hourly weather (weather_today.json "hourly", built every 3 h by terrain3d-weather.yml) and the skied-out estimate
  let HW=null;const hwOn=()=>HW&&$('chw')&&$('chw').checked;
  const interp=(a,hr)=>{if(!a)return null;const i=Math.max(0,Math.min(23,Math.floor(hr))),j=Math.min(23,i+1),f=hr-i,x=a[i],y=a[j];if(x==null)return null;return y==null?x:x+(y-x)*f;};
@@ -498,10 +504,10 @@ const inM=new Uint8Array(nx*ny);
    const bins=new Float32Array(256);let cnt=0;for(let k=0;k<nx*ny;k++)if(inM[k]){bins[Math.min(255,score[k]*256|0)]++;cnt++;}
    const cdf=new Float32Array(256);let run=0,p10=0,p90=0;for(let q=0;q<256;q++){run+=bins[q];cdf[q]=run/Math.max(1,cnt);if(cdf[q]<.1)p10=q;if(cdf[q]<.9)p90=q;}
    for(let k=0;k<nx*ny;k++){if(!inM[k]){put(k,[255,255,255],0);continue;}const pc=Math.min(1,score[k]/.85);put(k,bestC(pc),.72);}
-   spread=(p90-p10)/256;   const top=runsBest();$('cbest').textContent=top.length?'Best runs now: '+top.map(r=>r[0]).join(' · '):'';
+   spread=(p90-p10)/256;   setBest(runsBest());
    info=(Sd<=0&&+WXD.snowCm>0?(WXD.snowStartHour!=null?'No new snow during lift hours: light snow expected after '+(WXD.snowStartHour%12||12)+(WXD.snowStartHour>=12?' pm':' am')+' · ':''):'')+(Sd>0?'New snow so far today ≈ '+(Sd/2.54).toFixed(2)+' in · ':'')+(sp.alt>0?'Sun '+sp.alt.toFixed(0)+'° up':'Sun is below the horizon')+' · '+frzTxt;
    cap=(TR?'Skied-out estimate (assumed shape, not fitted or validated): terrain near lifts at skiable angles gets tracked first, up to a 45% cut in the score when there is fresh snow. ':'')+'One score per spot, 0 to 1, a weighted geometric mean of three things. Slope angle (40%): best 28-38°, poor when flat or over 45°. Sun (35%): snow stays best when cold; scores fall to zero as sun-warmed surface temperature nears 0°C. Wind (25%): lee (loaded) and exposed (scoured) spots lose points, more so as wind passes 10-25 mph. Colours are relative: each spot is ranked against the rest of the resort. It does not know how much snow fell, grooming, tracks or lift status. Weather inputs come from the Tabulator forecast data for today (see the note under the time slider). Estimate, not scored. Not avalanche advice: see the Gallatin National Forest Avalanche Center.';}
-  else{$('cbest').textContent='';
+  else{setBest([]);
    if(layer==='slope'){legend(SL.map(r=>[r[1],r[2]]).concat([['#e9e7e4','under 30°']]));
     for(let k=0;k<nx*ny;k++){const sl=P.sl[k];let c=null;for(let q=SL.length-1;q>=0;q--)if(sl>=SL[q][0]){c=hx(SL[q][1]);break;}c?put(k,c,.62):put(k,[255,255,255],0);}
     info='Slope angle from the lidar terrain';cap='A fact about the terrain, not a safety call.';}
@@ -521,6 +527,10 @@ const inM=new Uint8Array(nx*ny);
  const show=on=>{mat.uniforms.condOn.value=on?1:0;cb.classList.toggle('on',on);pn.style.display=on?'block':'none';$('hint').style.display=on?'none':'';$('lg').style.display=on?'none':'';if(on){const nowM=Math.min(960,Math.max(540,+stm.value));stm.value=660;applySun();rebuild();$('ctm').value=nowM;update();} /* lighting fixed at 11 AM */};
  cb.onclick=()=>show(mat.uniforms.condOn.value<.5);
  cb.style.display='block';window.__condUpdate=update;window.__score=()=>({score,nx,ny});
+ // Archive hook: every named run's mean score with the inputs that produced it (read by scripts/terrain3d/archive-scores.mjs).
+ window.__runScores=()=>{const m=new Map();for(const tr of trails){if(!'eiax'.includes(tr.d)||!tr.n)continue;let sum=0,c=0;for(let k=0;k<tr.p.length;k+=2){const i=Math.round((tr.p[k]-IN.x0)/cell),j=Math.round((tr.p[k+1]-IN.y0)/cell);if(i>=0&&j>=0&&i<nx&&j<ny){sum+=score[j*nx+i];c++;}}
+   if(c<8)continue;const o=m.get(tr.n)||{s:0,c:0,d:tr.d,g:!!tr.g};o.s+=sum;o.c+=c;m.set(tr.n,o);}
+  return{hour:+$('ctm').value/60,hourly:!!hwOn(),runs:[...m].map(([n,o])=>({n,d:o.d,g:o.g,s:+(o.s/o.c).toFixed(4)})),inputs:{lowF:+$('ctt').value,highF:+$('cth').value,tempF:$('chv').textContent,cloud:$('ccv').textContent,wind:$('cwv').textContent,dir:$('cdv').textContent}};};
  let SW={};try{SW=await (await fetch('switches.json')).json();}catch(e){}
  {const ck=$('chw'),off=SW.hourlyWeather==='off'||(()=>{try{return localStorage.getItem('t3dHourly')==='0';}catch(e){return false;}})();ck.checked=!off;ck.onchange=()=>{try{localStorage.setItem('t3dHourly',ck.checked?'1':'0');}catch(e){}update();};}
  try{const WX=await (await fetch('weather_today.json')).json();WXD=WX;
@@ -565,11 +575,12 @@ window.__cam=(r,t,p,x,y,z)=>{R=r;th=t;ph=p;target.set(x,y,z);good.copy(target);u
   b.style.cssText='position:fixed;'+(document.body.classList.contains('embed')?'top:122px;left:14px;':'top:12px;right:12px;')+'z-index:30;padding:9px 14px;border-radius:20px;border:0;background:#2e7d4f;color:#fff;touch-action:manipulation;font:600 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.28)';
   document.body.appendChild(b);let gi=-1,anim=0;
   let lastT=0;const fire=()=>{const nw=Date.now();if(nw-lastT<350)return;lastT=nw;try{go();}catch(err){b.textContent='Glades error: '+(err&&err.message||err);}};b.addEventListener('click',fire);b.addEventListener('touchend',e=>{e.preventDefault();fire();},{passive:false});
-  const go=()=>{gi=(gi+1)%cs.length;const c=cs[gi];b.textContent='\u{1F332} '+c.n+' ('+(gi+1)+'/'+cs.length+')';let z=hT(c.X,c.Y);if(!(z>0)){b.textContent+=' \u2013 no terrain here';return;}
-   const t0=performance.now(),from={x:target.x,y:target.y,z:target.z,R,th,ph},to={x:c.X-CX,y:z-Z0,z:-(c.Y-CY),R:650,th:.9,ph:.62};const id=++anim;
+  const fly=(X,Y,r,t,p)=>{let z=hT(X,Y);if(!(z>0))return false;
+   const t0=performance.now(),from={x:target.x,y:target.y,z:target.z,R,th,ph},to={x:X-CX,y:z-Z0,z:-(Y-CY),R:r,th:t==null?th:t,ph:p==null?.62:p};const id=++anim;
    const step=now=>{if(id!==anim)return;const k=Math.min(1,(now-t0)/700),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     target.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e,from.z+(to.z-from.z)*e);R=from.R+(to.R-from.R)*e;th=from.th+(to.th-from.th)*e;ph=from.ph+(to.ph-from.ph)*e;good.copy(target);upd();if(k<1)requestAnimationFrame(step);};
-   requestAnimationFrame(step);};}}
+   requestAnimationFrame(step);return true;};window.__fly=fly;
+  const go=()=>{gi=(gi+1)%cs.length;const c=cs[gi];b.textContent='\u{1F332} '+c.n+' ('+(gi+1)+'/'+cs.length+')';if(!fly(c.X,c.Y,650,.9,.62))b.textContent+=' \u2013 no terrain here';};}}
 window.__feat=()=>trails.filter(t=>t.k).map(t=>{const n=t.p.length/2|0,X=t.p[n&~1],Y=t.p[(n&~1)+1];return [t.n,t.k,X-CX,hAt(X,Y)-Z0,-(Y-CY)];});
 document.getElementById('gear').onclick=()=>document.getElementById('ui').classList.toggle('open');
 document.getElementById('rs').onclick=()=>{R=home.R;th=home.th;ph=home.ph;target.copy(home.t);upd();};
@@ -589,7 +600,7 @@ msg.remove();
 
 // ---- name labels for runs and lifts, shown when zoomed in ----
 const lblBox=document.getElementById('lbl');const LB=[];
-trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');const SY={e:'\u25CF',i:'\u25A0',a:'\u25C6',x:'\u25C6\u25C6',t:'\u25C6\u25C6'},hx=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');el.textContent='';if(tr.k==='g')el.append('\u{1F332}');const sym=tr.k==='p'?'\u25C6':SY[tr.d];if(sym){const b=document.createElement('b');b.textContent=sym;b.style.cssText='margin:0 3px;font-weight:900;color:'+(tr.k==='p'?'#111':hx(DC[tr.d]));el.append(b);}else if(tr.k==='g')el.append(' ');el.append(tr.n);if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*6.4+26});});
+trails.forEach((tr,ti)=>{if(tr.d==='b'||!tr.n)return;const el=document.createElement('span');const SY={e:'\u25CF',i:'\u25A0',a:'\u25C6',x:'\u25C6\u25C6',t:'\u25C6\u25C6'},hx=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');el.textContent='';if(tr.k==='g')el.append('\u{1F332}');const sym=tr.k==='p'?'\u25C6':SY[tr.d];if(sym){const b=document.createElement('b');b.textContent=sym;b.style.cssText='margin:0 3px;font-weight:900;color:'+(tr.k==='p'?'#111':hx(DC[tr.d]));el.append(b);}else if(tr.k==='g')el.append(' ');el.append(tr.n);if(tr.d==='l')el.className='l';lblBox.appendChild(el);LB.push({ti,el,w:tr.n.length*7.6+36});});
 const OC=new THREE.Vector3();
 function occl(P,e){const cp=camera.position,px=P.x,py=(P.y+8)*e,pz=P.z,N=56;
  for(let i=1;i<N;i++){const t=i/N;if(t>.985)break;const x=cp.x+(px-cp.x)*t,z=cp.z+(pz-cp.z)*t,y=cp.y+(py-cp.y)*t;
