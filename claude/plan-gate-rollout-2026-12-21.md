@@ -1,0 +1,144 @@
+# Publish gate rollout plan (2026-12-21, gate-3)
+
+Status: **the gate is OFF and nothing calls it.** This doc says how it gets wired into its first producer (temps.yml), what
+evidence moves it from one stage to the next, and what only a real GitHub run can show. No workflow is changed by this branch.
+
+Code: `scripts/ops/publish-gate.mjs` (rules), `scripts/ops/gated-commit.sh` (commit/push with the gate),
+`scripts/ops/publish-gate.json` (settings), switch `ops.publishGate` in `public/flags.json` (off | preview | on).
+Tests: `test/ops/*.test.js` (gate-tests.yml). The step contract is proven by `test/ops/workflow-steps.test.js` against a model of
+GitHub's `if:` rules; the shallow-checkout fix by a real depth-1 clone in `test/ops/gate3.test.js`.
+
+## What changed in gate-3 (second verifier round)
+
+| Defect | Fix |
+|---|---|
+| D2 no outputs, exit 2 skipped later steps | Outputs `status, exit_code, pushed, commit, red, held, would_hold, kept_newer, overwrote` on every exit path. Exit codes 0 pushed, 3 nothing, 4 held, 2 gate-error, 1 failed. `--defer-exit` turns 0/2/3/4 into 0 so a hold or gate error never skips later steps; the run goes red in one added last step. |
+| D3 shallow checkout made live age wrong | The gate reads the live file's commit time from git and, when the answer hits the shallow boundary inside the 48 h window, deepens for that window only (`--shallow-since`, then `--deepen`). Still unknown: report says so, run red. No `fetch-depth: 0` needed (the full history is ~800 MB). |
+| D6 silent overwrite with the switch off | Keep-newer runs for every named file in every mode, switch off included. Any file replaced on origin that changed there since the run's checkout gets a `::warning::OVERWRITING`, a summary line and the `overwrote` output. |
+| D1 unbounded coverage holds | A candidate with at least as many resorts as live is never held. Below live: producer minimum vs LIVE (fatal), hold vs max(live, most published in the last 48 h). The app's resort list only warns. |
+| D4 editorial check skipped | Always computed for an artifact with a `beside` setting, against origin's forecast when the forecast is not in the call; re-checked if origin moves before the push. |
+| D5 future candidate counted as fresh | Candidate age must be >= 0 to count as fresh. |
+| Mis-wiring | A checkout with local commits not on origin: `::error::MIS-WIRED`, exit 1, nothing published. |
+
+## The step contract (how a workflow uses gated-commit.sh)
+
+```yaml
+      - name: Commit temps.json (gated)
+        id: commit_gated
+        run: |      # a block scalar: "temps: ..." in a plain scalar is invalid YAML (actionlint caught it)
+          bash scripts/ops/gated-commit.sh --defer-exit -m "temps: $(date -u +%Y-%m-%dT%H:%MZ)" temps=public/temps.json
+
+      - name: Redeploy the site                       # unchanged `if:` style
+        if: steps.commit_gated.outputs.pushed == 'true'
+        ...
+
+      - name: Publish gate verdict                    # LAST step: red run after everything else ran
+        if: ${{ !cancelled() && steps.commit_gated.outputs.red == 'true' }}
+        run: |
+          echo "::error::the publish gate could not do its job (see the commit step); the file was published or held as its settings say"
+          exit 1
+```
+
+Rules for the workflow author:
+- The run line must be a `run: |` block: the commit message contains `: `, which a plain YAML scalar does not allow. The stage 1
+  steps below, applied to a scratch copy of temps.yml, pass actionlint 1.7.12.
+- Never `git commit` before the call: the script publishes working-tree files. A local commit is a loud MIS-WIRED failure.
+- Always `--defer-exit` in a workflow. Without it a gate error (exit 2) or a hold (4) or nothing-to-push (3) fails the step,
+  and GitHub then skips every later step whose `if:` has no status function (that includes plain
+  `if: steps.commit.outputs.pushed == 'true'`). The negative-control test shows exactly that.
+- Exit 1 (push failed 3 times, fetch failed, mis-wired) still fails the step, the same as today's commit loops.
+- A hold is not a red run: it raises a tracked issue (`scripts/ops/gate-issue.mjs reports`, to be wired with the producer).
+
+## Stage 1: SHADOW on temps.yml
+
+Why temps first: one file, one writer, runs many times a day (enough evidence fast), fail-open, and its partial files are the
+gate's best-documented catch (15 in the history, all warnings).
+
+The change to temps.yml (to be made in a later, separate PR; NOT in this branch):
+
+```yaml
+      - name: Read the publish gate switch
+        id: gate_switch
+        run: echo "mode=$(node scripts/ops/publish-gate.mjs flag --flags public/flags.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish gate (shadow, changes nothing)
+        if: steps.gate_switch.outputs.mode == 'preview'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: bash scripts/ops/gated-commit.sh --gate-only temps=public/temps.json
+
+      - name: Upload the gate reports
+        if: always() && steps.gate_switch.outputs.mode == 'preview'
+        uses: actions/upload-artifact@v4
+        with: { name: gate-reports, path: "${{ runner.temp }}/gate-reports", retention-days: 30, if-no-files-found: warn }
+
+      - name: Commit temps.json                        # TODAY'S STEP, byte for byte
+        id: commit
+        if: steps.gate_switch.outputs.mode != 'on'
+        run: ...unchanged...
+
+      - name: Commit temps.json (gated)                # stage 2 and later only
+        id: commit_gated
+        if: steps.gate_switch.outputs.mode == 'on'
+        run: |      # a block scalar: "temps: ..." in a plain scalar is invalid YAML (actionlint caught it)
+          bash scripts/ops/gated-commit.sh --defer-exit -m "temps: $(date -u +%Y-%m-%dT%H:%MZ)" temps=public/temps.json
+
+      - name: Redeploy the site
+        if: steps.commit.outputs.pushed == 'true' || steps.commit_gated.outputs.pushed == 'true'
+        ...
+
+      - name: Publish gate verdict
+        if: ${{ !cancelled() && steps.commit_gated.outputs.red == 'true' }}
+        run: exit 1
+```
+
+- Switch `off`: exactly today's path; the shadow and gated steps are skipped (tested).
+- Switch `preview`: shadow + today's commit step. What is pushed does not change, even when the gate crashes (tested). The gate's
+  report goes to the run's artifacts.
+- The shadow step runs BEFORE the old commit step (which commits locally; after it the script would rightly refuse as mis-wired).
+- Caveat: the switch is global. Setting `preview` affects only producers that call the gate, which is temps alone at this stage.
+
+### Evidence to move shadow -> stage 2 (gated, dry)
+- At least 2 weeks AND at least 50 temps runs in shadow.
+- Every `would_hold` reviewed by a person: a real problem file, or a rule to fix. Zero unexplained would-holds in the last 7 days.
+- `liveCommittedAt` in each report matches `git log -1 --format=%cI origin/main -- public/temps.json` at that time (spot-check
+  10 runs, including at least one where temps had not been committed for 12 h+). `history.exact` true in every report.
+- The shadow step's run time under 60 s on every run (p100), including the history deepen.
+- No `red=true` from the shadow step except failures we caused on purpose.
+
+## Stage 2: gated commit, temps in dry mode (switch `on`, temps `mode: dry`)
+The gated commit replaces today's step. It never holds (dry), but it now does keep-newer and the overwrite warnings, and its
+outputs drive the redeploy. Evidence to move on: 2 more weeks / 50 runs, every redeploy happened when `pushed=true`, no run where
+the old file overwrote a newer one, temps.yml and promote-temps.yml (same concurrency group `temps`) never collide in a way
+the reports cannot explain.
+
+## Stage 3: enforce (temps `mode: enforce`)
+Holds are real. Wire `scripts/ops/gate-issue.mjs reports` so a hold opens one tracked issue. Watch the first 10 holds by hand.
+
+## What the tests cannot show (only a real Actions run can)
+- GitHub's own expression engine. `workflow-steps.test.js` models the documented `if:` rules (implicit `success()`,
+  continue-on-error, missing outputs = empty string); real GitHub could differ in an edge we did not model.
+- actions/checkout's shallow clone against github.com: the deepen is tested against a local `file://` origin. Fetching with
+  `--shallow-since` from GitHub, its speed, and how much it downloads (expect tens of MB for 48 h) are unmeasured.
+- Pushes made with GITHUB_TOKEN do not start other workflows: pages.yml must still be started explicitly by the redeploy step,
+  as today. Nothing in the gate changes that, but it is the reason the `pushed` output must be right.
+- The shared concurrency group `temps` (temps.yml + promote-temps.yml): queued runs are serialised by GitHub, which a local test
+  cannot reproduce. The keep-newer check covers the case where both write temps.json anyway.
+- Runner clock skew, GitHub API outages during fetch/push, and the run-time budget (< 60 s) on a real runner.
+
+## Weather policy (D1 follow-up, proposal only)
+The verifier's chained replay showed whole weather files held while a few resorts were missing. Gate side (done): never hold a
+candidate with at least as many resorts as live. Producer side (proposal, needs its own change to scripts/fetch-weather.js and
+is NOT in this branch): when NWS fails for a few resorts, carry those rows forward from the previous file marked `carried: true`
+with their original time, so the file stays whole and the app can show the row as older. The gate already counts carried rows
+as present and reports them separately.
+
+## Open decisions for Brian
+1. Approve stage 1 (shadow on temps.yml) as a separate PR, and set `ops.publishGate` to `preview` when it lands. (Your call)
+2. Holds: an issue per held artifact (current design) or one daily digest issue? (Your call)
+3. The history window is 48 h. A longer window guards better against slow coverage drift but makes the shallow deepen download
+   more. Keep 48 h for now? (Your call)
+4. Producer-side carry-forward for weather.json (proposal above): worth doing before weather is gated? (Your call)
+
+Best model for the follow-up PR (wiring the shadow step into temps.yml): Claude Opus, since it touches a live producer workflow
+and needs the careful read of today's steps; the review of shadow reports can be done with Claude Sonnet.
