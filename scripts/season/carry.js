@@ -14,6 +14,9 @@ export const MAX_CARRY_MS = 72 * 3600e3;
 export function carryReported(prevResort, { prevGeneratedAt, nowMs = Date.now(), maxAgeMs = MAX_CARRY_MS } = {}) {
   const r = prevResort?.reported;
   if (!r || typeof r !== "object" || r.last7Cm === undefined) return null;
+  /* A file that already says "stale" but has no usable asOf lost its real read time: it must not be re-stamped with the file's
+     generatedAt as if it had been read then (that would make an old number look fresh). Dropped (missing). */
+  if (r.stale && !r.asOf) return null;
   const asOf = r.asOf ?? prevGeneratedAt ?? null;
   const t = Date.parse(asOf);
   if (!Number.isFinite(t)) return null;
@@ -34,4 +37,19 @@ export function carryForwardReports(out, resorts, prevDoc, { nowMs = Date.now(),
     else if (prev?.reported) dropped.push(r.id);
   }
   return { carried, dropped };
+}
+
+/** The loud part (Brian: failures must be loud). Anything carried, dropped (too old) or still missing means a resort report was not read
+ *  fresh today: the build must write degraded=onthesnow-carried so the deduped season-failure issue fires, whatever the cause (timeout,
+ *  every page 403, a parse error). Returns { names, text }; names is empty only when every resort with an OnTheSnow page has a
+ *  fresh report. `out` is read after carryForwardReports ran (carried values have stale: true). */
+export const CARRY_PHASE = "onthesnow-carried";
+export function describeCarry(out, resorts, cf, { nowMs = Date.now(), maxAgeMs = MAX_CARRY_MS } = {}) {
+  const missing = resorts.filter((r) => out[r.id] && r.otsPath && !out[r.id].reported).map((r) => r.id);
+  if (!cf.carried.length && !cf.dropped.length && !missing.length) return { names: [], text: "", oldestMs: 0, missing };
+  const oldestMs = Math.max(0, ...cf.carried.map((id) => nowMs - Date.parse(out[id].reported.asOf)));
+  const h = (ms) => `${Math.round(ms / 3600e3)} h`;
+  const list = (a) => (a.length ? ` (${a.join(", ")})` : "");
+  const text = `OnTheSnow resort reports not read fresh this run: ${cf.carried.length} carried forward from the previous run (stale, hidden in the app after 48 h${cf.carried.length ? `; oldest ${h(oldestMs)}` : ""})${list(cf.carried)}; ${cf.dropped.length} dropped because older than ${h(maxAgeMs)}${list(cf.dropped)}; ${missing.length} with no report at all${list(missing)}.`;
+  return { names: [CARRY_PHASE], text, oldestMs, missing };
 }

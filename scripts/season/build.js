@@ -17,7 +17,7 @@
  * ------------------------------------------------------------------ */
 import { readFile, writeFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { carryForwardReports, MAX_CARRY_MS } from "./carry.js";
+import { carryForwardReports, describeCarry } from "./carry.js";
 import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS } from "./phase.js";
 import { awdbFetch, awdbBudget, writeAwdbSummary } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
@@ -33,8 +33,10 @@ const MEDIAN_FIELD = { SNWD: "depthMedCm", WTEQ: "sweMedMm" };
 const CHUNK = 20;
 const MIN_RESORTS = 20;
 
-/* Secondary phases that ran out of time (names). Written to the step output after the file is saved; season.yml raises an issue. */
+/* Secondary phases that ran out of time, or whose data was not read fresh (names; "onthesnow-carried" = some resort report was carried
+   forward, dropped or missing, whatever the cause). Written to the step output after the file is saved; season.yml raises an issue. */
 const degraded = [];
+const degradedDetail = [];   // one sentence per entry above that has more to say, quoted by the issue
 const dl = deadline();   // ONE shared deadline for the whole build (phase.js)
 
 const outDir = process.argv[2] ?? "public";
@@ -390,12 +392,14 @@ async function main() {
     await otsBud.sleep(1500);
   }
   console.log(`onthesnow: ${otsOk}/${otsTried} resort reports read`);
-  /* A resort whose report was not read today keeps the previous run's report, marked stale with its real timestamp (carry.js);
-     older than 72 h it is dropped. Never zero. Loud: the count and the oldest age are logged, and the issue step still fires. */
+  /* A resort whose report was not read today (timeout, every page refused, a parse error: any cause) keeps the previous run's report,
+     marked stale with its real timestamp (carry.js); older than 72 h it is dropped. Never zero. Loud: counts and the oldest age are
+     logged AND the degraded output is set, so the deduped season-failure issue fires for carried, dropped or missing reports alike. */
   const cf = carryForwardReports(out, resorts, prevDoc, { nowMs: now.getTime() });
-  if (cf.carried.length || cf.dropped.length) {
-    const oldest = Math.max(0, ...cf.carried.map((id) => now.getTime() - Date.parse(out[id].reported.asOf)));
-    console.log(`::warning title=Season resort reports carried forward::${cf.carried.length} resort report(s) not read today were kept from the previous run, marked stale (oldest ${Math.round(oldest / 3600e3)} h): ${cf.carried.join(", ") || "none"}; ${cf.dropped.length} older than ${MAX_CARRY_MS / 3600e3} h were dropped: ${cf.dropped.join(", ") || "none"}`);
+  const cd = describeCarry(out, resorts, cf, { nowMs: now.getTime() });
+  if (cd.names.length) {
+    degraded.push(...cd.names); degradedDetail.push(cd.text);
+    console.log(`::warning title=Season resort reports not read fresh::${cd.text}`);
   }
   if (otsSkipped || otsBud.timedOut) {
     degraded.push("onthesnow");
@@ -439,7 +443,7 @@ async function main() {
   };
   await writeFile(`${outDir}/season.json`, JSON.stringify(doc));
   console.log(`wrote ${outDir}/season.json`);
-  if (writeDegraded(degraded)) console.log(`::warning::season.json shipped, but these phases ran out of time: ${degraded.join(", ")}`);
+  if (writeDegraded(degraded, undefined, undefined, degradedDetail.join(" "))) console.log(`::warning::season.json shipped, but these parts are degraded (out of time, or not read fresh): ${degraded.join(", ")}`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

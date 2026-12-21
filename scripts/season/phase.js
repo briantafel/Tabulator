@@ -53,10 +53,13 @@ export function deadline({ totalMs = USABLE_MS, now = Date.now } = {}) {
   return { remainingMs, capFor: (capMs) => Math.min(capMs, remainingMs()), shareFor };
 }
 
-/* The workflow's "loud" channel for a secondary phase that ran out of time: a step output the issue step reads. */
-export function writeDegraded(names, file = process.env.GITHUB_OUTPUT, append = appendFileSync) {
+/* The workflow's "loud" channel for a secondary phase that ran out of time, or whose data was not read fresh: step outputs the issue step
+   reads. `detail` (one line) is the sentence the issue quotes. */
+export function writeDegraded(names, file = process.env.GITHUB_OUTPUT, append = appendFileSync, detail = "") {
   if (!names.length || !file) return false;
   append(file, `degraded=${names.join(",")}\n`);
+  const one = String(detail ?? "").replace(/\s+/g, " ").trim();
+  if (one) append(file, `degraded_detail=${one}\n`);
   return true;
 }
 
