@@ -140,23 +140,17 @@ jobs:
       # the previous weather row; both come back with the second commit.
       - name: Commit the forecast
         id: commit
+        shell: bash
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"
-          git add public/forecast.json public/history.json public/reports.json
-          if git diff --staged --quiet; then
-            echo "no change"
-          else
-            git commit -m "forecast: $(date -u +%Y-%m-%dT%H:%MZ)"
-            # Other jobs commit to main too (temps, projections, blend); a plain
-            # push lost this run's output on 2026-11-18 17:42Z. Rebase and retry.
-            for i in 1 2 3; do
-              git pull --rebase -X theirs -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
-              git rebase --abort 2>/dev/null || true
-              sleep 10
-            done
-            grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries"; exit 1; }
-          fi
+          # Other jobs commit to main too (temps, projections, blend); a plain push lost this run's output on 2026-11-18
+          # 17:42Z. 2026-12-21: published as WHOLE files (scripts/ops/publish-whole-file.js: fetch, keep one whole copy per
+          # file, fast-forward push, 3 tries; prints "no change" when nothing changed). `git pull --rebase -X theirs`
+          # merged two builds of the Tabulator read-out hunk by hunk into a file neither job wrote (8b8ed497, 79103ea7, f16b3885).
+          node scripts/ops/publish-whole-file.js --message "forecast: $(date -u +%Y-%m-%dT%H:%MZ)" \
+            public/forecast.json public/history.json public/reports.json \
+            || { echo "::error::push failed after 3 tries"; exit 1; }
 
       # The regional map's grids must follow the sheet within minutes (the app hides the map while they differ). Own
       # workflow and concurrency group (regional-map.yml); started only when the switch is not "off", so off costs nothing.
@@ -234,22 +228,16 @@ jobs:
 
       - name: Commit the weather row and read-out
         id: commit_late
+        shell: bash
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"
-          git add public/weather.json public/editorial.json
-          [ -f public/editorial-ours.json ] && git add public/editorial-ours.json
-          if git diff --staged --quiet; then
-            echo "no change"
-          else
-            git commit -m "forecast weather and read-out: $(date -u +%Y-%m-%dT%H:%MZ)"
-            for i in 1 2 3; do
-              git pull --rebase -X theirs -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
-              git rebase --abort 2>/dev/null || true
-              sleep 10
-            done
-            grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries (weather row and read-out are NOT live; the forecast itself already is)"; exit 1; }
-          fi
+          # editorial-ours.json is also written by blend.yml (other concurrency group). The script keeps ONE whole copy: the
+          # one written from the sheet and blend that main will serve (else the newer blendGeneratedAt); never a mix.
+          # A path that does not exist (read-out not written) is skipped, as `[ -f ] && git add` did.
+          node scripts/ops/publish-whole-file.js --message "forecast weather and read-out: $(date -u +%Y-%m-%dT%H:%MZ)" \
+            public/weather.json public/editorial.json public/editorial-ours.json \
+            || { echo "::error::push failed after 3 tries (weather row and read-out are NOT live; the forecast itself already is)"; exit 1; }
 
       - name: Redeploy the site (weather row and read-out)
         if: steps.commit_late.outputs.pushed == 'true'

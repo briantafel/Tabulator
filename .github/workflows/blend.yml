@@ -166,21 +166,20 @@ jobs:
         id: projcommit
         if: always() && steps.collect.outcome != 'skipped'
         continue-on-error: true
+        shell: bash
         run: |
           git config user.name  "tabulator-bot"
           git config user.email "actions@github.com"
-          git add public/blend-forecast.json
-          [ -f public/editorial-ours.json ] && git add public/editorial-ours.json
-          if git diff --staged --quiet; then echo "no change"; exit 0; fi
-          git commit -m "blend-forecast: $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do
-            git pull --rebase -X theirs -q origin main && git push && { echo "pushed=true" >> "$GITHUB_OUTPUT"; break; }
-            git rebase --abort 2>/dev/null || true
-            sleep 10
-          done
+          # 2026-12-21: published as WHOLE files (scripts/ops/publish-whole-file.js). editorial-ours.json is also written by
+          # forecast.yml (other concurrency group); `git pull --rebase -X theirs` merged the two builds hunk by hunk
+          # (8b8ed497, 79103ea7, f16b3885: old read-out text under the newer blend stamp). The script keeps the one copy
+          # written from the forecast.json + blend-forecast.json main will serve (else the newer blendGeneratedAt),
+          # fast-forward pushes, re-chooses on a rejected push, 3 tries; "no change" when nothing changed.
           # Loud (2026-11-19): the 21:07Z run built 57/57, lost its push to a
           # conflict with forecast.yml over editorial-ours.json, and stayed green.
-          grep -q pushed=true "$GITHUB_OUTPUT" || { echo "::error::push failed after 3 tries — today's blend is NOT live"; exit 1; }
+          node scripts/ops/publish-whole-file.js --message "blend-forecast: $(date -u +%Y-%m-%dT%H:%MZ)" \
+            public/blend-forecast.json public/editorial-ours.json \
+            || { echo "::error::push failed after 3 tries — today's blend is NOT live"; exit 1; }
 
       # The regional map's grids must follow the sheet within minutes (the app hides the map while they differ). Own
       # workflow and concurrency group (regional-map.yml); started only when the switch is not "off", so off costs nothing.

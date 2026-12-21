@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, chmodSync, existsSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -106,9 +106,10 @@ test("order: scrape, then the retry dispatch, then the forecast commit and its r
 
 test("the forecast commit carries only the scraped files; the weather and read-out commit carries only its own", () => {
   const early = byName(/^Commit the forecast$/).run, late = byName(/^Commit the weather row and read-out$/).run;
-  assert.match(early, /git add public\/forecast\.json public\/history\.json public\/reports\.json\n/);
+  // 2026-12-21: published as whole files by scripts/ops/publish-whole-file.js (test/ops-publish-whole-file.test.js)
+  assert.match(early, /publish-whole-file\.js --message "forecast: [^\n]*\n\s*public\/forecast\.json public\/history\.json public\/reports\.json \\\n/);
   assert.doesNotMatch(early, /weather\.json|editorial/);
-  assert.match(late, /git add public\/weather\.json public\/editorial\.json\n/);
+  assert.match(late, /publish-whole-file\.js --message "forecast weather and read-out: [^\n]*\n\s*public\/weather\.json public\/editorial\.json public\/editorial-ours\.json \\\n/);
   assert.match(late, /editorial-ours\.json/);
   assert.doesNotMatch(late, /forecast\.json|history\.json|reports\.json/);
 });
@@ -143,6 +144,9 @@ function repo({ refusePush = false } = {}) {
            git config user.email t@t && git config user.name t && mkdir -p public && for f in forecast history reports weather editorial; do echo '{"v":0}' > public/$f.json; done
            git add -A && git commit -q -m init && git remote add origin ../origin.git && git push -q -u origin main`);
   g(root, "git clone -q origin.git other");
+  // the commit steps run scripts/ops/publish-whole-file.js from the checkout (untracked here; it only publishes the paths it is given)
+  mkdirSync(join(work, "scripts/ops"), { recursive: true });
+  copyFileSync(new URL("../scripts/ops/publish-whole-file.js", import.meta.url), join(work, "scripts/ops/publish-whole-file.js"));
   if (refusePush) { writeFileSync(join(origin, "hooks/pre-receive"), "#!/bin/bash\necho refused >&2\nexit 1\n"); chmodSync(join(origin, "hooks/pre-receive"), 0o755); }
   const out = join(root, "gh_out"); writeFileSync(out, "");
   return { root, origin, work, other, bin, out };
@@ -192,7 +196,7 @@ test("forecast commit: a remote that refuses every push ends the step RED with :
   assert.match(l.stdout, /::error::push failed after 3 tries \(weather row and read-out are NOT live; the forecast itself already is\)/);
 });
 
-test("forecast commit: survives another job pushing to main in between (rebase, then push)", () => {
+test("forecast commit: survives another job pushing to main in between (fetch, whole-file choice, then push)", () => {
   const r = repo();
   sh(r.other, "git config user.email t@t && git config user.name t && echo '{\"x\":1}' > public/blend-forecast.json && git add -A && git commit -q -m other && git push -q origin main");
   writeFileSync(join(r.work, "public/forecast.json"), '{"v":3}');

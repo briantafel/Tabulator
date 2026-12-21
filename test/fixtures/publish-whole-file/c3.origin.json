@@ -1,0 +1,165 @@
+{
+ "generatedAt": "2026-12-20T22:39:52.260Z",
+ "forecastGeneratedAt": "2026-12-20T06:08:17.329Z",
+ "snowfall": "tabulator",
+ "blendGeneratedAt": "2026-12-20T22:39:48.577Z",
+ "quiet": false,
+ "writer": "claude",
+ "writtenAt": "2026-12-20T21:26:40.036Z",
+ "model": "claude-haiku-5-5",
+ "window": {
+  "from": "2026-12-20",
+  "to": "2026-12-24",
+  "days": 5,
+  "toLabel": "Thursday Dec 24"
+ },
+ "overview": "A run of Pacific systems keeps coming through the West this week, each one favoring different ranges. The Cascades and Sierra get the first and biggest push, the Rockies get wind and snow Monday and Tuesday, and the Northeast sees a warm rain on Christmas Eve.",
+ "regions": [
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A system off Oregon brings snow to the Washington Cascades, with the snow level low enough to reach the passes. Stevens Pass has about 35 inches so far and Crystal Mountain about 34. Crystal could pick up more: the NWS is calling for 48 to 73 inches from Sunday through Thursday night. A winter storm warning runs Sunday to Monday.",
+   "basis": "1759w4n"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "A winter storm moves through northern California Sunday into Monday, with heavy snow above about 5,000 feet and gusty southerly winds. Kirkwood has about 30 inches and Sugar Bowl about 28. The NWS is calling for 29 to 46 inches at Kirkwood from Sunday through Thursday night. A warning covers the mountains to Monday.",
+   "basis": "l5eo1"
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Snow is mostly light in the Coast Mountains through Monday. A better chance comes Wednesday and Thursday, with Whistler at about 17 inches and Cypress Mountain about 16. Cypress turns to rain Wednesday night and Thursday, so snow there is less certain than at Whistler.",
+   "basis": "x72vcw"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow falls across the BC Interior Sunday and Monday, with a snowfall warning from Sunday night to Monday night. Whitewater has about 17 inches so far. Snow returns Wednesday and Thursday, though amounts are not yet clear.",
+   "basis": "jer6b0"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Strong winds hit the eastern side of the Sierra Sunday, gusting to 80 mph in some canyons, with snow behind a cold front. Mammoth has about 14 inches and a winter storm warning runs Sunday to Monday. Two more storms arrive Christmas Eve through December 28, and holiday travel is likely to be slowed.",
+   "basis": "va3tcb"
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "A strong atmospheric river brings heavy snow to northwest Montana, with a cold front moving through Monday and gusty winds. Whitefish has about 14 inches. Western Wyoming's passes could be hard going Monday because of blowing snow. Snow returns Christmas Eve and Christmas Day.",
+   "basis": "1q5rt6l"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Snow and strong winds arrive Monday afternoon and continue through Tuesday in Colorado and eastern Utah, with gusts over 50 mph. Telluride has about 10 inches and Crested Butte about 10. Crested Butte could see 9 inches Monday alone. Temperatures drop sharply Wednesday and Thursday.",
+   "basis": "bq59p3"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "A cold front brings snow to Utah Monday morning, with a burst that could hit the commute. Solitude has about 9 inches and Park City about 9. The NWS is calling for 10 to 21 inches at Solitude from Sunday night through Tuesday night. Very cold air follows, with wind chills near -30 in the mountains by Wednesday.",
+   "basis": "17xriqh"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Snow falls across Vermont and northern New York Monday morning and may make the commute difficult. Jay Peak has about 6 inches. Tuesday is quiet, then the warmth builds Wednesday. A rain storm arrives Christmas Eve, with temperatures possibly reaching records and most of the remaining snow melting. Jay Peak could see rain there Wednesday and Thursday.",
+   "basis": "13zynem"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Strong wind is the story in southern Colorado and New Mexico Monday, with gusts up to 60 mph. A cold front brings snow and blowing snow Monday night through Wednesday. Wolf Creek has about 7 inches and the NWS is calling for 10 to 17 inches there from Monday through Tuesday night. Frigid temperatures follow.",
+   "basis": "qnxr3t"
+  }
+ ],
+ "ahead": null,
+ "sources": [
+  {
+   "name": "Tabulator model (totals)",
+   "issuedAt": "2026-12-20T22:39:48.577Z"
+  },
+  {
+   "name": "National Weather Service point forecasts",
+   "issuedAt": "2026-12-20T21:59:14.571Z"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-20T17:48:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-20T22:30:00+00:00"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:36:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:02:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:14:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:42:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:06:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-20T17:32:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-20T18:23:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:49:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-20T19:24:00+00:00"
+  },
+  {
+   "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
+   "issuedAt": "2026-12-20T22:39:52.260Z"
+  }
+ ],
+ "api": {
+  "day": "2026-12-20",
+  "calls": 7
+ },
+ "buoy": {
+  "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
+  "pops": [
+   {
+    "buoy": "51101",
+    "date": "2026-12-16"
+   },
+   {
+    "buoy": "51001",
+    "date": "2026-12-16"
+   },
+   {
+    "buoy": "51101",
+    "date": "2026-12-05"
+   },
+   {
+    "buoy": "51001",
+    "date": "2026-12-03"
+   }
+  ],
+  "link": "https://powderbuoy.com",
+  "experimental": true
+ }
+}
