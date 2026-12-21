@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-21T06:39:10.816Z",
+ "generatedAt": "2026-12-21T07:40:57.362Z",
  "forecastGeneratedAt": "2026-12-21T06:08:04.997Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T06:39:07.632Z",
+ "blendGeneratedAt": "2026-12-21T07:40:51.933Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-21T06:39:10.816Z",
@@ -16,40 +16,19 @@
  "overview": "Two systems dominate this week. A strong atmospheric river and cold front hit the Pacific Northwest and Northern Rockies through Monday, then a second, smaller system brings renewed mountain snow around Thursday.",
  "regions": [
   {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Rain is falling on Cypress at the moment, and the forecast shows rain through Thursday, which is why the snow totals look as they do. Whistler is the snowier of the two. Its best snow arrives Wednesday night into Thursday, and Friday brings a mix of showers and flurries. Cypress's big day is Thursday.",
-   "basis": "y7m105"
-  },
-  {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong atmospheric river and cold front bring heavy snow to the Cascades through Monday. Mt. Bachelor is the standout, with 22 inches on Monday and a Winter Storm Warning from Sunday night to Tuesday. Mt. Baker and Crystal Mountain get a second round of snow Thursday, from another system, with Mt. Baker's heavy snow Wednesday night and Thursday.",
-   "basis": "pwn2dk"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A strong cold front crosses northern Utah early Monday, bringing moderate snow with heavy bursts. Snowbird and Alta get light snow on Monday and Tuesday, with lake-enhanced snow favoring the Cottonwoods on Tuesday. Wednesday turns very cold, with wind chills near -30 in the northern mountains. Snowbird and Alta both see a Winter Weather Advisory from Monday.",
-   "basis": "1mvoz11"
+   "text": "Mt. Bachelor is forecast for about 43\". Mt. Baker and Crystal Mountain follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Warning at Mt. Bachelor from Sunday night to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A winter storm hits the Sierra today and Monday, with heavy snow and gusty southerly winds. Kirkwood and Sugar Bowl are under a Winter Storm Warning from Sunday to Monday. Tuesday and Wednesday are dry and cold, and a Christmas storm brings rain, snow and breezy winds Thursday and Friday. Kirkwood's big day is Friday.",
-   "basis": "1pp7nfv"
+   "text": "Kirkwood is forecast for about 23\", 14\" of it Friday. Palisades and Sugar Bowl follow. Winter Storm Warning at Kirkwood from Sunday to Monday."
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "A cold front brings snow and gusty winds to western Wyoming and Montana, with blowing snow likely on Teton and Togwotee passes Monday. Grand Targhee and Jackson Hole see the most, with Grand Targhee at 12 inches on Friday and a Winter Weather Advisory from Monday. Snow showers return Thursday and Friday, with a White Christmas considered nearly certain in western Montana.",
-   "basis": "wo9dg4"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Whitewater and RED Mountain get snow through Monday, with a Snowfall Warning Monday into Monday night. Tuesday is mostly sunny and cold. A second system brings snow Wednesday night through Thursday. Whitewater's best day is Monday, and its heavier snow returns Thursday.",
-   "basis": "1knmaf8"
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 18\", 9\" of it Wednesday. Whistler follows. Environment Canada has rain mixed in at Cypress Mountain Wednesday."
   },
   {
    "key": "the Eastern Sierra",
@@ -58,22 +37,29 @@
    "basis": "nd1y4w"
   },
   {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Grand Targhee is forecast for about 13\". Jackson Hole and Whitefish follow. The NWS is calling for more at Grand Targhee: 13 to 24 inches Monday through Friday night. Winter Weather Advisory at Grand Targhee from Monday."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Strong winds hit the mountains Monday, followed by a cold front that brings snow Monday night into Tuesday. Aspen Highlands and Arapahoe Basin both see snow on Tuesday, with Arapahoe Basin facing a Winter Weather Advisory from Monday to Tuesday and wind chills as low as -28. Telluride's best day is Tuesday.",
-   "basis": "124aa3i"
+   "text": "Crested Butte is forecast for about 11\", 7\" of it Monday. Aspen Highlands and Steamboat follow. Winter Weather Advisory at Crested Butte from Monday to Tuesday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Park City is forecast for about 10\", 6\" of it Tuesday. Powder Mountain and Solitude follow. The NWS is calling for more at Powder Mountain: 6 to 16 inches Monday through Friday night. Winter Weather Advisory at Park City from Monday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Strong crosswinds and a cold front bring snow to northern New Mexico and southern Colorado Monday night into Wednesday. Taos is expected to rise from 10 to 19 inches over Monday night through Tuesday night, per the NWS. Ski Santa Fe and Taos both peak Tuesday, and Wolf Creek's best day is also Tuesday.",
-   "basis": "q8bywd"
+   "text": "Wolf Creek is forecast for about 15\". Taos and Ski Santa Fe follow. The NWS is calling for more at Taos: 10 to 19 inches Monday night through Tuesday night. Winter Weather Advisory at Wolf Creek from Monday night to Tuesday."
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "SilverStar and Sun Peaks get light snow Monday, with the best of it on Monday morning. Snow returns Wednesday night into Thursday. SilverStar's biggest day is Monday, and Sun Peaks's is Thursday.",
-   "basis": "45hpm2"
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater is forecast for about 7\", 4\" of it Thursday. Revelstoke and Fernie follow. Snowfall Warning at Whitewater from Monday to Monday night."
   },
   {
    "key": "the Northeast",
@@ -86,7 +72,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T06:39:07.632Z"
+   "issuedAt": "2026-12-21T07:40:51.933Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,12 +87,12 @@
    "issuedAt": "2026-12-21T04:03:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-21T04:58:00+00:00"
-  },
-  {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-20T20:36:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-20T20:02:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -117,32 +103,28 @@
    "issuedAt": "2026-12-20T20:14:00+00:00"
   },
   {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-20T20:02:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-21T05:55:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-21T06:35:00+00:00"
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-21T04:58:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-21T07:15:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-21T05:31:00+00:00"
   },
   {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-21T05:29:00+00:00"
-  },
-  {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-20T23:46:00+00:00"
+   "issuedAt": "2026-12-21T07:31:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T06:39:10.816Z"
+   "issuedAt": "2026-12-21T07:40:57.362Z"
   }
  ],
  "api": {
