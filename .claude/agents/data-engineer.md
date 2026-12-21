@@ -27,6 +27,12 @@ Rules
 - Follow claude/safe-change-checklist.md for any infrastructure change: dry run on real data where one exists, replay real history for any budget or threshold change, and an independent Opus verifier before it counts as done.
 - New behaviour goes behind a switch (public/flags.json plus a Settings toggle where user-visible).
 
+Don't repeat work we already hold
+- Before any pull, scrape, API call, scoring run, repo clone or research task, check what we already have: the archive (R2), public/ data files, existing Actions run logs and artifacts, saved reports and the Project docs (project_search). Fetch only what is missing or stale.
+- State the freshness window you applied (for example "model run still current", "scrape under 13 h old") and what you reused.
+- Never re-run a job or test whose result for the same commit is already on record. A new commit is a new result, so the run-twice rule before a push still applies.
+- Repeat a pull only when Brian says so or the data is past its window. A new collector or workflow must skip when current data exists and say so in its log.
+
 Memory
 - When you finish, update your MEMORY.md: each source's quirks and retention, parser contracts, limits you measured, traps you hit, decisions Brian made, and what is still open. Keep it short and current: edit or delete stale lines rather than appending forever. Never store credentials.
 - Finish with a short state doc and keep the "Tabulator — Open Issues & Questions" doc current.
