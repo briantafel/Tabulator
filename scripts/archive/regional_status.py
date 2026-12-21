@@ -40,7 +40,7 @@ STATE_KEY = "regional/status/state.json"
 GAPS_KEY = "regional/status/gaps.json"
 OVERDUE_H = 9          # a cycle this old with no done marker is an alert (normal collection is 4-7 h, p99 10 h)
 LAST_CHANCE_H = 23     # the collector stops looking for a cycle at 23 h; DWD deletes files at ~24 h
-DWD_DELETE_H = 24
+DWD_DELETE_H = R.UPSTREAM_DELETE_H  # one figure, defined in regional_eps (which imports this module only lazily, so no cycle)
 STILL_DOWN_H = 6       # "still down" comment cadence
 CONSECUTIVE = 2        # failed invocations in a row for the same model + kind
 KEEP_COLLECTED_DAYS = 4
@@ -96,8 +96,11 @@ def record_run(state: dict, now: datetime, run_id: str, outcomes: list[dict], to
             m["consecutive_failed_runs"] += 1
             m["last_failure"] = t
             m["failing_since"] = m.get("failing_since") or t
-            m["last_variable"] = bad[0].get("variable")
-            m["last_reason"] = (bad[0].get("reason") or "")[:300]
+            # The collector now works deadline-first (oldest cycle first), so bad[0] is the OLDEST failure of this
+            # invocation. These two fields mean "last error", so take the newest cycle (ties: the later outcome).
+            newest = max(reversed(bad), key=lambda o: o.get("run") or "")
+            m["last_variable"] = newest.get("variable")
+            m["last_reason"] = (newest.get("reason") or "")[:300]
         else:
             m["consecutive_failed_runs"] = 0
             m["failing_since"] = None

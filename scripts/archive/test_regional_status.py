@@ -148,3 +148,21 @@ def test_record_run_also_prunes():
     st["cycles"][S.cycle_key("icon-eu-eps", "surface", old)] = {"model": "icon-eu-eps", "kind": "surface", "run": S.iso(old), "status": "lost"}
     S.record_run(st, NOW, "1", [out("icon-eu-eps", "surface", eu(5), "failed")], {("icon-eu-eps", "surface")})
     assert all(c["run"] != S.iso(old) for c in st["cycles"].values()) and len(st["cycles"]) == 1
+
+
+def test_record_run_last_error_is_the_newest_failed_cycle_not_the_first_in_list():
+    # the collector lists cycles deadline-first (oldest first); last_variable / last_reason must describe the newest failure
+    st = S.empty_state()
+    old, new = eu(30), eu(5)
+    S.record_run(st, NOW, "r", [out("icon-eu-eps", "surface", old, "failed", "tot_prec", "old cycle error"),
+                                out("icon-eu-eps", "surface", new, "unavailable", "snow_gsp", "new cycle error")],
+                 {("icon-eu-eps", "surface")})
+    m = st["models"][S.mk_name("icon-eu-eps", "surface")]
+    assert (m["last_variable"], m["last_reason"]) == ("snow_gsp", "new cycle error")
+    assert m["consecutive_failed_runs"] == 1  # one invocation, however many cycles failed in it
+
+
+def test_upstream_delete_hours_match_the_collector():
+    # one source of truth: regional_status takes the figure from regional_eps; this guards against someone re-hardcoding it
+    import regional_eps as R
+    assert R.UPSTREAM_DELETE_H == S.DWD_DELETE_H
