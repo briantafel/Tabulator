@@ -4,8 +4,9 @@
     python3 scripts/maps/nbm_grid_backfill.py <workDir> --region tahoe (--cycles-file FILE | --range YYYYMMDD-YYYYMMDD[,...]) [--dry-run]
                                               [--max-cycles N] [--budget-mb 200] [--time-limit-min 45]
 
---cycles-file is the approved scope: one cycle YYYYMMDDHH per line (scripts/maps/nbm_grid_cycles.py makes it from the archive: the 12z
-cycles the hindcast can pair with NBM's snow line, ~381, NOT every day of the range). --range takes every 12z cycle of the days given.
+--cycles-file is the approved scope: one cycle YYYYMMDDHH per line (scripts/maps/nbm-grid-cycles-tahoe.txt: the 381 12z cycles behind the
+gate census's paired days, NOT every day of 2024-11-01..2026-12-08, which would be 768 cycles and 9,216 messages). --range takes every
+12z cycle of the days given.
 
 Why: scripts/archive/nbm.py keeps NBM at the resorts' grid points only. The map's pattern needs the 2.5 km ASNOW field around
 the Tahoe scenes (plan claude/plan-tahoe-map-gate-2026-12-11.md, section 7). NOAA's bucket has it, so this reads it once.

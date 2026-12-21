@@ -194,11 +194,8 @@ def test_cycles_file_is_the_scope(tmp_path, capsys):
         run(tmp_path, ["--cycles-file", str(f)])
 
 
-def test_cycle_selection_needs_every_resort(tmp_path):
-    import nbm_grid_cycles as C
-    full = {r: 12 for r in C.RESORTS["tahoe"]}
-    short = {**full, "heavenly": 11}
-    c1, c2, c3 = (datetime(2025, 1, d, 12, tzinfo=UTC) for d in (1, 2, 3))
-    counts = {c1: full, c2: short, c3: {k: v for k, v in full.items() if k != "kirkwood"}, datetime(2025, 1, 4, 0, tzinfo=UTC): full}
-    assert C.select(counts, "tahoe", 12) == [c1]
-    assert C.select(counts, "tahoe", 11) == [c1, c2]
+def test_the_scope_file_is_the_approved_381():
+    cs = B.read_cycles_file(Path(__file__).parent / "nbm-grid-cycles-tahoe.txt", datetime(2027, 1, 1, tzinfo=UTC))
+    assert len(cs) == 381 and cs[0] == datetime(2024, 11, 1, 12, tzinfo=UTC) and cs[-1] == datetime(2026, 12, 8, 12, tzinfo=UTC)
+    assert all(c.hour == 12 for c in cs) and len(set(cs)) == 381
+    assert sum(len(B.cycle_leads(c, "America/Los_Angeles")) for c in cs) == 4572                  # 381 x 12 messages
