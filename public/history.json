@@ -736,271 +736,79 @@
    "smugglers-notch": 1,
    "mount-snow": 2,
    "pico": 2
+  },
+  "2026-12-21": {
+   "palisades": 5,
+   "heavenly": 3,
+   "kirkwood": 6,
+   "sugar-bowl": 4,
+   "northstar": 3,
+   "mt-rose": 1,
+   "sierra-at-tahoe": 6,
+   "homewood": 5,
+   "mammoth": 6,
+   "mt-baker": 1,
+   "crystal": 10,
+   "stevens-pass": 8,
+   "mt-bachelor": 23,
+   "telluride": 10,
+   "crested-butte": 13,
+   "aspen-highlands": 11,
+   "steamboat": 7,
+   "vail": 8,
+   "breckenridge": 3,
+   "arapahoe-basin": 3,
+   "snowbird": 10,
+   "alta": 9,
+   "brighton": 10,
+   "solitude": 10,
+   "park-city": 9,
+   "snowbasin": 14,
+   "powder-mountain": 16,
+   "jackson-hole": 8,
+   "grand-targhee": 6,
+   "sun-valley": 1,
+   "big-sky": 3,
+   "taos": 0,
+   "wolf-creek": 11,
+   "revelstoke": 5,
+   "whistler": 0,
+   "lake-louise": 2,
+   "kicking-horse": 4,
+   "fernie": 8,
+   "red-mountain": 4,
+   "whitewater": 11,
+   "panorama": 5,
+   "kimberley": 8,
+   "big-white": 1,
+   "silverstar": 2,
+   "sun-peaks": 0,
+   "sunshine": 2,
+   "norquay": 3,
+   "marmot": 4,
+   "cypress": 0,
+   "whiteface": 5,
+   "stowe": 8,
+   "killington": 2,
+   "jay-peak": 11,
+   "tremblant": 4,
+   "le-massif": 0,
+   "mont-sainte-anne": 1,
+   "blue-mountain": 1,
+   "whitefish": 11,
+   "ski-santa-fe": 0,
+   "stratton": 1,
+   "sugarbush": 5,
+   "gore": 0,
+   "smugglers-notch": 6,
+   "mount-snow": 2,
+   "pico": 2,
+   "mt-hood-meadows": 35,
+   "timberline": 41,
+   "mt-hood-skibowl": 33
   }
  },
  "parts": {
-  "2026-12-07": {
-   "palisades": {
-    "pm": 0,
-    "night": 0
-   },
-   "heavenly": {
-    "pm": 0,
-    "night": 0
-   },
-   "kirkwood": {
-    "pm": 0,
-    "night": 0
-   },
-   "sugar-bowl": {
-    "pm": 0,
-    "night": 0
-   },
-   "northstar": {
-    "pm": 0,
-    "night": 0
-   },
-   "mt-rose": {
-    "pm": 0,
-    "night": 0
-   },
-   "sierra-at-tahoe": {
-    "pm": 0,
-    "night": 0
-   },
-   "homewood": {
-    "pm": 0,
-    "night": 0
-   },
-   "mammoth": {
-    "pm": 0,
-    "night": 0
-   },
-   "mt-baker": {
-    "pm": 3,
-    "night": 12
-   },
-   "crystal": {
-    "pm": 0,
-    "night": 3
-   },
-   "stevens-pass": {
-    "pm": 3,
-    "night": 7
-   },
-   "mt-bachelor": {
-    "pm": 0,
-    "night": 0
-   },
-   "telluride": {
-    "pm": 0,
-    "night": 0
-   },
-   "crested-butte": {
-    "pm": 0,
-    "night": 0
-   },
-   "aspen-highlands": {
-    "pm": 0,
-    "night": 0
-   },
-   "steamboat": {
-    "pm": 0,
-    "night": 0
-   },
-   "vail": {
-    "pm": 0,
-    "night": 0
-   },
-   "breckenridge": {
-    "pm": 0,
-    "night": 0
-   },
-   "arapahoe-basin": {
-    "pm": 0,
-    "night": 0
-   },
-   "snowbird": {
-    "pm": 0,
-    "night": 0
-   },
-   "alta": {
-    "pm": 0,
-    "night": 0
-   },
-   "brighton": {
-    "pm": 0,
-    "night": 0
-   },
-   "solitude": {
-    "pm": 0,
-    "night": 0
-   },
-   "park-city": {
-    "pm": 0,
-    "night": 0
-   },
-   "snowbasin": {
-    "pm": 0,
-    "night": 0
-   },
-   "powder-mountain": {
-    "pm": 0,
-    "night": 0
-   },
-   "jackson-hole": {
-    "pm": 0,
-    "night": 0
-   },
-   "grand-targhee": {
-    "pm": 0,
-    "night": 0
-   },
-   "sun-valley": {
-    "pm": 0,
-    "night": 0
-   },
-   "big-sky": {
-    "pm": 0,
-    "night": 0
-   },
-   "taos": {
-    "pm": 0,
-    "night": 0
-   },
-   "wolf-creek": {
-    "pm": 0,
-    "night": 0
-   },
-   "revelstoke": {
-    "pm": 2,
-    "night": 7
-   },
-   "whistler": {
-    "pm": 7,
-    "night": 9
-   },
-   "lake-louise": {
-    "pm": 0,
-    "night": 1
-   },
-   "kicking-horse": {
-    "pm": 0,
-    "night": 0
-   },
-   "fernie": {
-    "pm": 0,
-    "night": 2
-   },
-   "red-mountain": {
-    "pm": 0,
-    "night": 3
-   },
-   "whitewater": {
-    "pm": 0,
-    "night": 3
-   },
-   "panorama": {
-    "pm": 0,
-    "night": 0
-   },
-   "kimberley": {
-    "pm": 0,
-    "night": 0
-   },
-   "big-white": {
-    "pm": 1,
-    "night": 2
-   },
-   "silverstar": {
-    "pm": 0,
-    "night": 0
-   },
-   "sun-peaks": {
-    "pm": 1,
-    "night": 0
-   },
-   "sunshine": {
-    "pm": 0,
-    "night": 0
-   },
-   "norquay": {
-    "pm": 0,
-    "night": 0
-   },
-   "marmot": {
-    "pm": 0,
-    "night": 0
-   },
-   "cypress": {
-    "pm": 8,
-    "night": 0
-   },
-   "whiteface": {
-    "pm": 1,
-    "night": 0
-   },
-   "stowe": {
-    "pm": 0,
-    "night": 0
-   },
-   "killington": {
-    "pm": 0,
-    "night": 0
-   },
-   "jay-peak": {
-    "pm": 0,
-    "night": 0
-   },
-   "tremblant": {
-    "pm": 1,
-    "night": 0
-   },
-   "le-massif": {
-    "pm": 0,
-    "night": 0
-   },
-   "mont-sainte-anne": {
-    "pm": 0,
-    "night": 0
-   },
-   "blue-mountain": {
-    "pm": 0,
-    "night": 0
-   },
-   "whitefish": {
-    "pm": 0,
-    "night": 2
-   },
-   "ski-santa-fe": {
-    "pm": 0,
-    "night": 0
-   },
-   "stratton": {
-    "pm": 0,
-    "night": 0
-   },
-   "sugarbush": {
-    "pm": 0,
-    "night": 0
-   },
-   "gore": {
-    "pm": 0,
-    "night": 0
-   },
-   "smugglers-notch": {
-    "pm": 0,
-    "night": 0
-   },
-   "mount-snow": {
-    "pm": 0,
-    "night": 0
-   },
-   "pico": {
-    "pm": 0,
-    "night": 0
-   }
-  },
   "2026-12-08": {
    "palisades": {
     "am": 0,
@@ -5121,7 +4929,349 @@
     "pm": 0,
     "night": 2
    }
+  },
+  "2026-12-21": {
+   "palisades": {
+    "am": 4,
+    "pm": 1,
+    "night": 0
+   },
+   "heavenly": {
+    "am": 3,
+    "pm": 0,
+    "night": 0
+   },
+   "kirkwood": {
+    "am": 6,
+    "pm": 0,
+    "night": 0
+   },
+   "sugar-bowl": {
+    "am": 3,
+    "pm": 1,
+    "night": 0
+   },
+   "northstar": {
+    "am": 2,
+    "pm": 1,
+    "night": 0
+   },
+   "mt-rose": {
+    "am": 1,
+    "pm": 0,
+    "night": 0
+   },
+   "sierra-at-tahoe": {
+    "am": 5,
+    "pm": 1,
+    "night": 0
+   },
+   "homewood": {
+    "am": 4,
+    "pm": 1,
+    "night": 0
+   },
+   "mammoth": {
+    "am": 4,
+    "pm": 2,
+    "night": 0
+   },
+   "mt-baker": {
+    "am": 0,
+    "pm": 1,
+    "night": 0
+   },
+   "crystal": {
+    "am": 9,
+    "pm": 1,
+    "night": 0
+   },
+   "stevens-pass": {
+    "am": 6,
+    "pm": 1,
+    "night": 1
+   },
+   "mt-bachelor": {
+    "am": 9,
+    "pm": 8,
+    "night": 6
+   },
+   "telluride": {
+    "am": 0,
+    "pm": 0,
+    "night": 10
+   },
+   "crested-butte": {
+    "am": 0,
+    "pm": 1,
+    "night": 12
+   },
+   "aspen-highlands": {
+    "am": 0,
+    "pm": 2,
+    "night": 9
+   },
+   "steamboat": {
+    "am": 0,
+    "pm": 1,
+    "night": 6
+   },
+   "vail": {
+    "am": 0,
+    "pm": 0,
+    "night": 8
+   },
+   "breckenridge": {
+    "am": 0,
+    "pm": 0,
+    "night": 3
+   },
+   "arapahoe-basin": {
+    "am": 0,
+    "pm": 0,
+    "night": 3
+   },
+   "snowbird": {
+    "am": 6,
+    "pm": 4,
+    "night": 0
+   },
+   "alta": {
+    "am": 5,
+    "pm": 4,
+    "night": 0
+   },
+   "brighton": {
+    "am": 6,
+    "pm": 4,
+    "night": 0
+   },
+   "solitude": {
+    "am": 6,
+    "pm": 4,
+    "night": 0
+   },
+   "park-city": {
+    "am": 5,
+    "pm": 4,
+    "night": 0
+   },
+   "snowbasin": {
+    "am": 12,
+    "pm": 1,
+    "night": 1
+   },
+   "powder-mountain": {
+    "am": 14,
+    "pm": 1,
+    "night": 1
+   },
+   "jackson-hole": {
+    "am": 4,
+    "pm": 1,
+    "night": 3
+   },
+   "grand-targhee": {
+    "am": 3,
+    "pm": 1,
+    "night": 2
+   },
+   "sun-valley": {
+    "am": 0,
+    "pm": 0,
+    "night": 1
+   },
+   "big-sky": {
+    "am": 2,
+    "pm": 1,
+    "night": 0
+   },
+   "taos": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "wolf-creek": {
+    "am": 0,
+    "pm": 0,
+    "night": 11
+   },
+   "revelstoke": {
+    "am": 2,
+    "pm": 1,
+    "night": 2
+   },
+   "whistler": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "lake-louise": {
+    "am": 1,
+    "pm": 1,
+    "night": 0
+   },
+   "kicking-horse": {
+    "am": 2,
+    "pm": 1,
+    "night": 1
+   },
+   "fernie": {
+    "am": 3,
+    "pm": 3,
+    "night": 2
+   },
+   "red-mountain": {
+    "am": 4,
+    "pm": 0,
+    "night": 0
+   },
+   "whitewater": {
+    "am": 6,
+    "pm": 3,
+    "night": 2
+   },
+   "panorama": {
+    "am": 2,
+    "pm": 2,
+    "night": 1
+   },
+   "kimberley": {
+    "am": 3,
+    "pm": 3,
+    "night": 2
+   },
+   "big-white": {
+    "am": 1,
+    "pm": 0,
+    "night": 0
+   },
+   "silverstar": {
+    "am": 2,
+    "pm": 0,
+    "night": 0
+   },
+   "sun-peaks": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "sunshine": {
+    "am": 1,
+    "pm": 1,
+    "night": 0
+   },
+   "norquay": {
+    "am": 2,
+    "pm": 1,
+    "night": 0
+   },
+   "marmot": {
+    "am": 2,
+    "pm": 1,
+    "night": 1
+   },
+   "cypress": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "whiteface": {
+    "am": 2,
+    "pm": 3,
+    "night": 0
+   },
+   "stowe": {
+    "am": 5,
+    "pm": 1,
+    "night": 2
+   },
+   "killington": {
+    "am": 0,
+    "pm": 1,
+    "night": 1
+   },
+   "jay-peak": {
+    "am": 7,
+    "pm": 1,
+    "night": 3
+   },
+   "tremblant": {
+    "am": 4,
+    "pm": 0,
+    "night": 0
+   },
+   "le-massif": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "mont-sainte-anne": {
+    "am": 0,
+    "pm": 0,
+    "night": 1
+   },
+   "blue-mountain": {
+    "am": 1,
+    "pm": 0,
+    "night": 0
+   },
+   "whitefish": {
+    "am": 7,
+    "pm": 3,
+    "night": 1
+   },
+   "ski-santa-fe": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "stratton": {
+    "am": 0,
+    "pm": 1,
+    "night": 0
+   },
+   "sugarbush": {
+    "am": 1,
+    "pm": 2,
+    "night": 2
+   },
+   "gore": {
+    "am": 0,
+    "pm": 0,
+    "night": 0
+   },
+   "smugglers-notch": {
+    "am": 4,
+    "pm": 1,
+    "night": 1
+   },
+   "mount-snow": {
+    "am": 0,
+    "pm": 1,
+    "night": 1
+   },
+   "pico": {
+    "am": 0,
+    "pm": 1,
+    "night": 1
+   },
+   "mt-hood-meadows": {
+    "am": 12,
+    "pm": 18,
+    "night": 5
+   },
+   "timberline": {
+    "am": 14,
+    "pm": 20,
+    "night": 7
+   },
+   "mt-hood-skibowl": {
+    "am": 10,
+    "pm": 16,
+    "night": 7
+   }
   }
  },
- "updatedAt": "2026-12-21T06:08:04.997Z"
+ "updatedAt": "2026-12-21T21:08:00.766Z"
 }
