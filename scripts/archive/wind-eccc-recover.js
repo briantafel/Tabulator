@@ -75,8 +75,8 @@ export async function earliestAvailable(base, fromMs, toMs, id, stats, net) {
 
 /** Re-take [fromMs, toMs) for each resort. Returns { rows, windows, failures, empty, perResort }. */
 export async function recover({ resorts, fromMs, toMs, windowH = 2, sink, rawDir, fetchedAt, runId, log, net = {}, deadline = Infinity, pause = 200 }) {
-  const stats = {}, failures = [], empty = [], perResort = {};
-  let rows = 0, windows = 0;
+  const stats = {}, failures = [], empty = [], perResort = {}, warnings = [];
+  let rows = 0, windows = 0, extraFails = 0;
   const written = new Set();
   for (const r of resorts) {
     const c = coordsOf(r); if (!c) { failures.push(`${r.id}: no coordinates`); continue; }
@@ -103,7 +103,15 @@ export async function recover({ resorts, fromMs, toMs, windowH = 2, sink, rawDir
         for (const [i, p] of pieces.entries()) await saveRaw(`${rawDir}/eccc-${r.id}-${iso(p.t0).replace(/[-:]/g, "")}-${i}.json.gz`, p.text);
         for (const f of features) {
           const g = f.geometry?.coordinates; if (!g || km(c, [g[1], g[0]]) > RADIUS_KM) continue;
-          const out = [...swobRows(f, { fetchedAt, runId }), ...swobExtraRows(f, { fetchedAt, runId })];
+          const out = swobRows(f, { fetchedAt, runId });
+          // Same rule as the hourly job: a feature whose partner/gust fields cannot be read keeps its base 10-minute rows, is counted and
+          // listed loudly, and does NOT fail the window (only a failed base fetch does). Nothing is written in place of the missing fields.
+          try { out.push(...swobExtraRows(f, { fetchedAt, runId })); }
+          catch (e) {
+            extraFails++;
+            const w = `${r.id} ${iso(t0)}/${iso(t1)} feature ${f.id ?? f.properties?.["msc_id-value"] ?? "?"}: extra (partner/gust) fields not read: ${e.message}`;
+            warnings.push(w); log(`::warning title=wind-eccc-recover extra fields::${w.slice(0, 300)}`);
+          }
           for (const row of out) {
             const k = `${row.station_id}|${row.variable}|${row.valid_end}|${row.period_label}`;
             if (written.has(k)) continue; written.add(k); sink.write(row); rows++; mine.rows++;
@@ -118,7 +126,7 @@ export async function recover({ resorts, fromMs, toMs, windowH = 2, sink, rawDir
     }
     log(`wind-eccc-recover: ${r.id}: ${mine.ok}/${mine.windows} windows, ${mine.features} items, ${mine.rows} rows, ${mine.splits} splits`);
   }
-  return { rows, windows, failures, empty, perResort, netStats: stats };
+  return { rows, windows, failures, empty, warnings, extraFails, perResort, netStats: stats };
 }
 
 async function main() {
@@ -151,9 +159,10 @@ async function main() {
   await writeFile(`${outDir}/manifest.json`, JSON.stringify({ runId, fetchedAt, sources: { "wind-obs": { ok: res.failures.length === 0, rows: sink.count, range: [iso(fromMs), iso(toMs)], resorts: ids, partitions_compared: plan.months, ...res } } }, null, 1));
   log(`wind-eccc-recover: ${res.windows} windows, ${sink.count} rows before de-duplication against the archive, ${res.failures.length} windows NOT recovered; network ${JSON.stringify(res.netStats)}`);
   for (const f of res.failures.slice(0, 40)) log(`  ✗ ${f}`);
+  if (res.extraFails) log(`wind-eccc-recover: ${res.extraFails} features had unreadable partner/gust fields (base rows kept)`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const { appendFile } = await import("node:fs/promises");
-    await appendFile(process.env.GITHUB_STEP_SUMMARY, `### wind-eccc-recover\n\nrange ${iso(fromMs)} to ${iso(toMs)}, resorts ${ids.join(", ")}\n\n\`\`\`\n${JSON.stringify(res.perResort, null, 1)}\n\`\`\`\n\n${res.failures.length ? "**NOT recovered:**\n" + res.failures.slice(0, 60).map((f) => `- ${f}`).join("\n") : "every window recovered"}\n`);
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, `### wind-eccc-recover\n\nrange ${iso(fromMs)} to ${iso(toMs)}, resorts ${ids.join(", ")}\n\n\`\`\`\n${JSON.stringify(res.perResort, null, 1)}\n\`\`\`\n\n${res.failures.length ? "**NOT recovered:**\n" + res.failures.slice(0, 60).map((f) => `- ${f}`).join("\n") : "every window recovered"}\n${res.extraFails ? `\n**WARNING: ${res.extraFails} features had unreadable partner/gust fields (base 10-minute rows kept, extra rows NOT written for them):**\n` + res.warnings.slice(0, 60).map((f) => `- ${f}`).join("\n") + "\n" : ""}`);
   }
   if (res.failures.length) { if (process.env.GITHUB_ACTIONS) console.log(`::error title=wind-eccc-recover::${res.failures.length} windows not recovered, first: ${res.failures[0].slice(0, 300)}`); process.exit(1); }
 }

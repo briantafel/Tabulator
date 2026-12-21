@@ -12,6 +12,9 @@ from pathlib import Path
 
 import duckdb
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from to_parquet import SCHEMA  # the archive's column types: the same ones the hourly path writes with
+
 
 def main(existing: str, new: str, out: str) -> int:
     import gzip as _gz
@@ -26,7 +29,20 @@ def main(existing: str, new: str, out: str) -> int:
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     con.execute(f"CREATE TABLE have AS SELECT DISTINCT station_id, variable, CAST(valid_end AS VARCHAR) AS ve, period_label FROM read_parquet({[str(f) for f in files]!r}, union_by_name=true) WHERE kind = 'observation'")
-    con.execute(f"CREATE TABLE new AS SELECT * FROM read_json('{new}', format='newline_delimited', compression='gzip', union_by_name=true)")
+    # Explicit column types (never inferred: DuckDB infers from the first 20,480 rows only, so a file that starts with whole
+    # numbers would round every later decimal). A value that does not fit its type raises here and fails the step.
+    # Whole-number columns are read as DOUBLE first and checked, because DuckDB would otherwise round 12.5 into an INTEGER silently.
+    whole = [k for k, v in SCHEMA.items() if v in ("INTEGER", "SMALLINT")]
+    read_types = {k: ("DOUBLE" if k in whole else v) for k, v in SCHEMA.items()}
+    columns = "{" + ", ".join(f"'{k}': '{v}'" for k, v in read_types.items()) + "}"
+    con.execute(f"CREATE TABLE raw AS SELECT * FROM read_json('{new}', format='newline_delimited', columns={columns}, compression='gzip')")
+    for k in whole:
+        bad = con.execute(f'SELECT count(*) FROM raw WHERE "{k}" IS NOT NULL AND "{k}" <> round("{k}")').fetchone()[0]
+        if bad:
+            print(f"wind_dedupe: {bad} rows have a non-whole value in {k} (archive type {SCHEMA[k]}); refusing to round it", file=sys.stderr)
+            return 3
+    casts = ", ".join(f'CAST("{k}" AS {SCHEMA[k]}) AS "{k}"' if k in whole else f'"{k}"' for k in SCHEMA)
+    con.execute(f"CREATE TABLE new AS SELECT {casts} FROM raw")
     total = con.execute("SELECT count(*) FROM new").fetchone()[0]
     con.execute("""CREATE TABLE keep AS SELECT n.* FROM new n WHERE NOT EXISTS (
         SELECT 1 FROM have h WHERE h.station_id = n.station_id AND h.variable = n.variable

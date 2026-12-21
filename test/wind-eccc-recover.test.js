@@ -88,3 +88,19 @@ test("everything older than retention: one UNRECOVERABLE line, nothing written; 
   r = await run(() => new TypeError("fetch failed"), { hours: 6 });
   assert.match(r.out.failures[0], /could not tell what SWOB still holds/); assert.doesNotMatch(r.out.failures[0], /UNRECOVERABLE/);
 });
+
+test("a feature whose extra (partner/gust) fields throw keeps its base rows, is warned and counted, and does not fail the window; missing is never zero", async () => {
+  const bad = (end) => { const f = feat(end); f.properties.max_wnd_gst_spd_10m = 9999; f.properties["max_wnd_gst_spd_10m-uom"] = "km/h"; return f; };   // implausible speed: swobExtraRows throws
+  const good = (end) => { const f = feat(end); f.properties.max_wnd_gst_spd_10m = 40; f.properties["max_wnd_gst_spd_10m-uom"] = "km/h"; return f; };
+  const { out, rows } = await run((u) => res([bad(new Date(at(u) + 1800e3).toISOString()), good(new Date(at(u) + 3600e3).toISOString())]), { hours: 2 });
+  assert.equal(out.failures.length, 0);                                   // the window is NOT failed
+  assert.equal(out.perResort.cypress.ok, 1);
+  assert.equal(out.extraFails, 1);
+  assert.equal(out.warnings.length, 1);
+  assert.match(out.warnings[0], /cypress 2026-12-01T00:00:00Z\/2026-12-01T02:00:00Z feature .*implausible/);
+  assert.equal(rows.filter((r) => r.variable === "wind_speed_mean").length, 2);        // base 10-minute rows of both features kept
+  const gust = rows.filter((r) => r.variable === "wind_gust_true_10m");
+  assert.equal(gust.length, 1);                                           // only the readable feature; nothing written (and no zero) for the bad one
+  assert.equal(gust[0].value, 40);
+  assert.ok(rows.every((r) => r.value !== 0 && r.value !== null));
+});
