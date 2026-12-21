@@ -1,0 +1,96 @@
+name: Deploy paid-source relay Worker
+
+# Relay trial (2026-12-21; claude/plan-snowforecast-relay-trial-2026-12-21.md). Deploys workers/sf-relay, a Cloudflare
+# Worker SEPARATE from the scheduler. Run BY HAND only (no push trigger: merging this file to main deploys nothing).
+# "dry_run" (ticked by default) builds the Worker and runs its tests without touching Cloudflare.
+#
+# Secrets it reads (entered by Brian; never in chat, never printed):
+#   CLOUDFLARE_API_TOKEN  the one the scheduler deploy already uses ("Edit Cloudflare Workers" template)
+#   R2_ACCOUNT_ID         the Cloudflare account id (same account)
+#   SF_RELAY_TOKEN        the relay's shared secret; this workflow copies it into the Worker's secret RELAY_TOKEN
+# The scheduler Worker and its GITHUB_TOKEN are not touched.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build and test only, deploy nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sf-relay
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only from main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then echo "::error::Deploys only from main; started on $REF."; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test the relay first
+        run: node --test test/sf-relay-worker.test.js
+
+      # Wrangler pinned to one version (dry run and deploy use the same one). Telemetry off.
+      - name: Dry run (build only, nothing sent to Cloudflare)
+        if: inputs.dry_run
+        working-directory: workers/sf-relay
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --yes wrangler@4.176.1 deploy --dry-run --outdir "$RUNNER_TEMP/sf-relay-build"
+
+      - name: Check the secrets are set
+        if: ${{ !inputs.dry_run }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.R2_ACCOUNT_ID }}
+          RELAY_TOKEN: ${{ secrets.SF_RELAY_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$CF_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CF_ACCOUNT" ] || missing="$missing R2_ACCOUNT_ID"
+          [ -n "$RELAY_TOKEN" ] || missing="$missing SF_RELAY_TOKEN"
+          if [ -n "$missing" ]; then echo "::error::Missing repository secret(s):$missing. See the relay trial plan in claude/."; exit 1; fi
+          if [ "${#RELAY_TOKEN}" -lt 32 ]; then echo "::error::SF_RELAY_TOKEN is shorter than 32 characters; the Worker would refuse every request. Make a longer one."; exit 1; fi
+
+      # Deploy first, then set the secret: between the two the Worker has no RELAY_TOKEN and refuses every request
+      # (fails closed), so the order can never leave it open.
+      - name: Deploy
+        if: ${{ !inputs.dry_run }}
+        working-directory: workers/sf-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --yes wrangler@4.176.1 deploy
+
+      - name: Set the Worker secret RELAY_TOKEN from SF_RELAY_TOKEN
+        if: ${{ !inputs.dry_run }}
+        working-directory: workers/sf-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          RELAY_TOKEN: ${{ secrets.SF_RELAY_TOKEN }}
+        # stdin, never an argument: the value does not appear in the process list or the log
+        run: printf '%s' "$RELAY_TOKEN" | npx --yes wrangler@4.176.1 secret put RELAY_TOKEN
+
+      - name: Next step
+        if: ${{ !inputs.dry_run }}
+        run: |
+          echo "Deployed tabulator-sf-relay and set its RELAY_TOKEN. Copy its address (https://tabulator-sf-relay.<your-subdomain>.workers.dev,"
+          echo "printed by the Deploy step and shown in Cloudflare -> Workers & Pages) into the repository secret SF_RELAY_URL, then run the Relay probe workflow."

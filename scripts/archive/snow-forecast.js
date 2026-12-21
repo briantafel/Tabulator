@@ -14,6 +14,7 @@
 import * as cheerio from "cheerio";
 import { daySpans, parseNumber, parseSnow, parseWind, resolveDates } from "../parse.js";
 import { fetchText, saveRaw, sleep, zonedToUtc, zonedWallEnd } from "./common.js";
+import { RELAY_CONFIG_ERRORS } from "./sf-route.js";
 
 export const PARSER_VERSION = "sf-archive-3"; // 3: night ends 06:00 wall clock across DST
 const BASE = "https://www.snow-forecast.com/resorts";
@@ -174,8 +175,14 @@ export function pageToRows(html, { resort, slug, tier, fetchedAt, runId }) {
    and the other sources are still collected and uploaded. The workflow then tries again on a fresh runner. */
 export const BLOCK_ABORT_AFTER = 5;
 const DENIED = new Set([401, 403]);
+const MAX_REFUSALS_LISTED = 30;
+/* collectRouted: relay errors (the relay itself failing, not Snow-Forecast) in a row after which the relay is set aside. */
+export const RELAY_BROKEN_AFTER = 3;
 
-export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io = {}, signal }) {
+/* route (2026-12-21, relay trial; sf-route.js): { mode: "direct" | "relay" | "trial", order }. Missing or "direct" runs the
+   loop below, request for request as before (test/sf-route-collect.test.js proves it); the others run collectRouted. */
+export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io = {}, signal, route }) {
+  if (route && route.mode !== "direct") return collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io, signal, route });
   const get = io.fetchText || fetchText;
   const nap = io.sleep || sleep;
   let ok = 0, tried = 0, consecutiveDenied = 0, total = 0;
@@ -183,6 +190,8 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io
   const httpStatuses = {};
   const elevations = {}; // resort id → mid elevation, for the ensembles
   let refusedMsg = null, stoppedMsg = null;
+  let firstPageStatus = null;   // the route record (2026-12-21): read from the answers, no request added or changed
+  const refusals = [];
   for (const resort of resorts) total += resort.slugs.length * TIERS.length;
 
   outer: for (const resort of resorts) {
@@ -200,9 +209,11 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io
         try {
           let res;
           try { res = await get(url, { delayMs: DELAY_MS }); }
-          catch (e) { httpStatuses.network = (httpStatuses.network ?? 0) + 1; consecutiveDenied = 0; throw e; }
+          catch (e) { httpStatuses.network = (httpStatuses.network ?? 0) + 1; consecutiveDenied = 0; if (tried === 1) firstPageStatus = "network"; throw e; }
           const { status, text } = res;
           httpStatuses[status] = (httpStatuses[status] ?? 0) + 1;
+          if (tried === 1) firstPageStatus = status;
+          if (DENIED.has(status) && refusals.length < MAX_REFUSALS_LISTED) refusals.push({ route: "direct", status, page: tried });
           consecutiveDenied = DENIED.has(status) ? consecutiveDenied + 1 : 0;
           if (status === 404) throw new Error(`404 — slug "${slug}" is wrong or was renamed`);
           if (status !== 200) throw new Error(`HTTP ${status}`);
@@ -229,10 +240,205 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log, io
   const status = refusedMsg ? "refused" : (failures.length || stoppedMsg) ? (ok ? "partial" : "failed") : "ok";
   /* A first-class record of the attempt, so a missing snapshot is a stated gap in runs/<id>.json and never a silent
      one. Rows are not written for it: the archive schema and every reader of it stay as they were. */
-  const attempt = { status, httpStatuses, pagesOk: ok, pagesTried: tried, pagesTotal: total, ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}) };
+  const attempt = { status, httpStatuses, pagesOk: ok, pagesTried: tried, pagesTotal: total, ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}),
+    route: { mode: "direct", order: ["direct"], used: ok ? ["direct"] : [], firstPage: { direct: firstPageStatus }, refusals } };
   return {
     ok: !refusedMsg && !stoppedMsg && tried > 0 && ok / tried >= MIN_OK_RATIO,
     pages: ok, tried, total, attempt,
     failureCount: failures.length, failures: failures.slice(0, 30), elevations,
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * The relay trial (2026-12-21; sf-route.js, workers/sf-relay). Two routes, "relay" and "direct", one attempt.
+ *
+ * Refusals are all or nothing (claude/plan-snowforecast-relay-trial-2026-12-21.md: in 30 refused runs, page 1 and every
+ * page after it were 403), so:
+ *   - a route that is denied before it has served a single page, while the other route is still usable, is set aside
+ *     at once (1 denial, not 5), and that page is asked again on the other route;
+ *   - a route that had been working is set aside after BLOCK_ABORT_AFTER consecutive denials (a mid-run block), and
+ *     the denied pages of that streak are asked again on the other route;
+ *   - the last usable route keeps today's rule: BLOCK_ABORT_AFTER consecutive denials stop the source, status
+ *     "refused", and the workflow's retry runs later as today.
+ *   - the relay failing (bad token, unreachable, a Cloudflare error) is NOT a refusal: it is counted as "relay-error"
+ *     and that page is asked direct at once (paced), so no page is lost to a relay fault. A config error (401 from
+ *     the relay, not configured) sets the relay aside at once, RELAY_BROKEN_AFTER transient ones in a row do too:
+ *     that is attempt.route.relayProblem, and collect.js prints ::error and ends the run red (the paid snapshot,
+ *     taken direct, is kept; the workflow retry does not run because the paid source itself is ok).
+ * "trial" also asks the first page on BOTH routes (order from route.order), one DELAY_MS apart, and records both
+ * statuses: the paired measurement. The body kept is the relay's when it answered 200, else the direct one.
+ * Pacing is unchanged: one request, then DELAY_MS, then the next, whichever route.
+ * ------------------------------------------------------------------ */
+const ROUTES = ["relay", "direct"];
+
+async function collectRouted({ resorts, sink, rawDir, fetchedAt, runId, log, io, signal, route }) {
+  const getters = { direct: io.fetchText || fetchText, relay: io.relayFetch };
+  const nap = io.sleep || sleep;
+  if (typeof getters.relay !== "function") throw new Error("relay route chosen but no relay fetcher was given (collect.js wiring)");
+  const pages = [];
+  for (const resort of resorts) for (const slug of resort.slugs) for (const tier of TIERS) pages.push({ resort, slug, tier, url: `${BASE}/${slug}/6day/${tier}`, n: pages.length + 1 });
+  const total = pages.length;
+  const R = Object.fromEntries(ROUTES.map((r) => [r, { requests: 0, ok: 0, httpStatuses: {}, consecutiveDenied: 0, relayErrorsInRow: 0, streak: [], setAside: null, colos: [], upstreamServers: [] }]));
+  const firstPage = {};
+  const refusals = [];
+  const failures = new Map();   // page n → message (a page asked again on the other route loses its old failure)
+  const tried = new Set();
+  const elevations = {};
+  let ok = 0, refusedMsg = null, stoppedMsg = null, firstDone = false, requests = 0, relayProblem = null;
+  const usable = (r) => !R[r].setAside;
+  let active = usable("relay") ? "relay" : "direct";
+  const queue = [...pages];
+
+  const bump = (r, key) => { R[r].httpStatuses[key] = (R[r].httpStatuses[key] ?? 0) + 1; };
+  const note = (r, relay) => {
+    if (!relay) return;
+    if (relay.colo && !R[r].colos.includes(relay.colo) && R[r].colos.length < 5) R[r].colos.push(relay.colo);
+    if (relay.upstreamServer && !R[r].upstreamServers.includes(relay.upstreamServer) && R[r].upstreamServers.length < 3) R[r].upstreamServers.push(relay.upstreamServer);
+  };
+
+  /* One request on one route → { kind: ok | denied | relay-error | failed, status, text, message } */
+  async function ask(r, page) {
+    R[r].requests++; requests++;
+    let res;
+    try { res = await getters[r](page.url, { delayMs: DELAY_MS }); }
+    catch (e) {
+      note(r, e.relay);
+      if (e.upstreamStatus) { bump(r, e.upstreamStatus); return { kind: "failed", status: e.upstreamStatus, message: `HTTP ${e.upstreamStatus}` }; }
+      if (r === "relay" && e.relayError) { bump(r, "relay-error"); return { kind: "relay-error", status: `relay-error:${e.relayError}`, code: e.relayError, message: `relay error (${e.relayError})` }; }
+      bump(r, "network"); return { kind: "failed", status: "network", message: e.message };
+    }
+    note(r, res.relay);
+    bump(r, res.status);
+    if (DENIED.has(res.status)) {
+      if (refusals.length < MAX_REFUSALS_LISTED) refusals.push({ route: r, status: res.status, page: page.n, ...(res.relay?.upstreamServer ? { server: res.relay.upstreamServer } : {}) });
+      return { kind: "denied", status: res.status, message: `HTTP ${res.status}` };
+    }
+    if (res.status === 404) return { kind: "failed", status: 404, message: `404 — slug "${page.slug}" is wrong or was renamed` };
+    if (res.status !== 200) return { kind: "failed", status: res.status, message: `HTTP ${res.status}` };
+    return { kind: "ok", status: 200, text: res.text };
+  }
+
+  function setAside(r, why) {
+    R[r].setAside = why;
+    // The pages this route was just denied (or failed on) are asked again on the other route, in their order.
+    const again = R[r].streak.filter((p) => !queue.includes(p));
+    for (const p of again) failures.delete(p.n);
+    queue.unshift(...again);
+    R[r].streak = [];
+    log(`  ✗ snow-forecast route ${r} set aside — ${why}${again.length ? `; ${again.length} page(s) asked again on the other route` : ""}`);
+  }
+
+  /* After one answer on route r for page: update the counters and decide whether r is set aside. */
+  function judge(r, page, a) {
+    const other = ROUTES.find((x) => x !== r);
+    if (a.kind === "denied") {
+      R[r].consecutiveDenied++; R[r].relayErrorsInRow = 0; R[r].streak.push(page);
+      const neverServed = R[r].ok === 0;
+      if (usable(other) && (neverServed || R[r].consecutiveDenied >= BLOCK_ABORT_AFTER)) setAside(r, neverServed ? `refused (HTTP ${a.status}) before serving any page` : `${R[r].consecutiveDenied} consecutive access-denied answers`);
+      else if (R[r].consecutiveDenied >= BLOCK_ABORT_AFTER) R[r].setAside = `${R[r].consecutiveDenied} consecutive access-denied answers`;
+    } else if (a.kind === "relay-error") {
+      /* The relay failing is not the site answering: the page is asked direct at once by the caller (never left in a
+         streak), and a relay set aside for its OWN failure is a relay problem: loud, run ends red (collect.js). */
+      R[r].relayErrorsInRow++; R[r].consecutiveDenied = 0; R[r].streak = [];
+      if (RELAY_CONFIG_ERRORS.has(a.code) || R[r].relayErrorsInRow >= RELAY_BROKEN_AFTER) {
+        const why = RELAY_CONFIG_ERRORS.has(a.code) ? `relay misconfigured (${a.code})` : `${R[r].relayErrorsInRow} relay errors in a row (last: ${a.code})`;
+        relayProblem = why;
+        if (usable(other)) setAside(r, why); else R[r].setAside = why;
+      }
+    } else {
+      R[r].consecutiveDenied = 0; R[r].relayErrorsInRow = 0; R[r].streak = [];
+    }
+  }
+
+  async function keep(page, text) {
+    await saveRaw(`${rawDir}/${page.slug}-${page.tier}.html.gz`, text);
+    const { rows, elevation } = pageToRows(text, { resort: page.resort, slug: page.slug, tier: page.tier, fetchedAt, runId });
+    if (!rows.length) throw new Error("page parsed to zero rows");
+    rows.forEach((row) => sink.write(row));
+    if (page.tier === "mid" && elevation && !elevations[page.resort.id]) elevations[page.resort.id] = elevation;
+  }
+
+  while (queue.length) {
+    if (signal?.aborted) {
+      stoppedMsg = `stopped at the collect deadline after ${tried.size} of ${total} pages; ${total - tried.size} not attempted`;
+      log(`  ✗ snow-forecast — ${stoppedMsg}`);
+      break;
+    }
+    const page = queue.shift();
+    tried.add(page.n);
+    let a, via;
+    if (route.mode === "trial" && !firstDone) {
+      const got = {};
+      for (const [k, r] of route.order.entries()) {
+        if (k) await nap(DELAY_MS);
+        got[r] = await ask(r, page);
+        firstPage[r] = got[r].status;
+      }
+      /* Both answers are in: judge the relay first, so when BOTH are denied it is the relay that is set aside and
+         direct (today's route) keeps today's 5-denial rule for the rest of the attempt, whatever the asking order. */
+      for (const r of ROUTES) judge(r, page, got[r]);
+      via = got.relay.kind === "ok" ? "relay" : got.direct.kind === "ok" ? "direct" : null;
+      a = via ? got[via] : got.direct;
+      if (via) { R[via].ok++; failures.delete(page.n); }
+      // The page itself is done if either route served it; drop it from any streak that would ask it again.
+      if (via) for (const r of ROUTES) R[r].streak = R[r].streak.filter((p) => p !== page);
+      /* BOTH routes have answered this page, so it is never asked a third time (a set-aside may have queued it again):
+         when both were refused, direct goes on to page 2 and keeps today's 5 distinct pages before it stops. */
+      const qi = queue.indexOf(page); if (qi >= 0) queue.splice(qi, 1);
+      active = usable("relay") ? "relay" : usable("direct") ? "direct" : null;
+      firstDone = true;
+    } else {
+      if (!active || !usable(active)) active = ROUTES.find(usable) ?? null;
+      if (!active) break;
+      via = active;
+      a = await ask(via, page);
+      // Each route's FIRST answer in this attempt (a route that takes over starts on the page the other was refused on).
+      if (!(via in firstPage)) firstPage[via] = a.status;
+      firstDone = true;
+      judge(via, page, a);
+      if (a.kind === "ok") R[via].ok++;
+      // The relay itself failed on this page (bad token, unreachable, a Cloudflare error): ask the page direct now, paced.
+      if (a.kind === "relay-error" && usable("direct")) {
+        await nap(DELAY_MS);
+        via = "direct";
+        a = await ask("direct", page);
+        if (!("direct" in firstPage)) firstPage.direct = a.status;
+        judge("direct", page, a);
+        if (a.kind === "ok") R.direct.ok++;
+      }
+      if (!usable(via)) active = ROUTES.find(usable) ?? null;
+    }
+    if (a.kind === "ok") {
+      try { await keep(page, a.text); ok++; failures.delete(page.n); }
+      catch (e) { failures.set(page.n, `${page.slug}/${page.tier}: ${e.message}`); log(`  ✗ snow-forecast ${page.slug}/${page.tier} — ${e.message}`); }
+    } else if (!queue.includes(page)) {
+      failures.set(page.n, `${page.slug}/${page.tier}: ${a.message}`);
+      log(`  ✗ snow-forecast ${page.slug}/${page.tier} — ${a.message}`);
+    }
+    if (!ROUTES.some(usable)) {
+      refusedMsg = `every route refused or failed (${ROUTES.map((r) => `${r}: ${R[r].setAside}`).join("; ")}). Stopped after ${tried.size} of ${total} pages.`;
+      log(`  ✗ snow-forecast — ${refusedMsg}`);
+      break;
+    }
+    if (queue.length) await nap(DELAY_MS);
+  }
+
+  log(`snow-forecast: ${ok}/${tried.size} pages${tried.size < total ? ` (${total - tried.size} not attempted)` : ""} [route ${route.mode}: ${ROUTES.map((r) => `${r} ${R[r].ok}/${R[r].requests}${R[r].setAside ? " set aside" : ""}`).join(", ")}]`);
+  const failureList = [...failures.values()];
+  /* Every route set aside is "refused": direct is only ever set aside for access-denied answers, so the site itself
+     refused this attempt (the relay may have been refused too, or broken). The workflow's retry then runs as today. */
+  const status = refusedMsg ? "refused" : (failureList.length || stoppedMsg) ? (ok ? "partial" : "failed") : "ok";
+  const httpStatuses = {};
+  for (const r of ROUTES) for (const [k, v] of Object.entries(R[r].httpStatuses)) httpStatuses[k] = (httpStatuses[k] ?? 0) + v;
+  const perRoute = Object.fromEntries(ROUTES.map((r) => [r, { requests: R[r].requests, pagesOk: R[r].ok, httpStatuses: R[r].httpStatuses, ...(R[r].setAside ? { setAside: R[r].setAside } : {}), ...(R[r].colos.length ? { colos: R[r].colos } : {}), ...(R[r].upstreamServers.length ? { upstreamServers: R[r].upstreamServers } : {}) }]));
+  const attempt = {
+    status, httpStatuses, pagesOk: ok, pagesTried: tried.size, pagesTotal: total, requests,
+    ...(refusedMsg ? { refused: refusedMsg } : {}), ...(stoppedMsg ? { stopped: stoppedMsg } : {}),
+    route: { mode: route.mode, order: route.order, used: ROUTES.filter((r) => R[r].ok > 0), firstPage, refusals, perRoute, ...(relayProblem ? { relayProblem } : {}) },
+  };
+  return {
+    ok: !refusedMsg && !stoppedMsg && tried.size > 0 && ok / tried.size >= MIN_OK_RATIO,
+    pages: ok, tried: tried.size, total, attempt,
+    failureCount: failureList.length, failures: failureList.slice(0, 30), elevations,
   };
 }

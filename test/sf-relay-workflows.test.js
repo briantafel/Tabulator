@@ -1,0 +1,131 @@
+/* Relay trial workflows (2026-12-21): nothing new runs by itself, and no secret is ever echoed. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import YAML from "yaml";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const wf = (f) => { const text = readFileSync(new URL(`../.github/workflows/${f}`, import.meta.url), "utf8"); return { text, y: YAML.parse(text) }; };
+
+test("the relay deploy and probe workflows start only by hand", () => {
+  for (const f of ["deploy-sf-relay.yml", "sf-relay-probe.yml"]) {
+    const { y } = wf(f);
+    assert.deepEqual(Object.keys(y.on), ["workflow_dispatch"], f);
+    assert.deepEqual(y.permissions, { contents: "read" }, f);
+  }
+});
+
+test("the deploy is a dry run unless unticked, and every step that touches Cloudflare is skipped in a dry run", () => {
+  const { y } = wf("deploy-sf-relay.yml");
+  assert.equal(y.on.workflow_dispatch.inputs.dry_run.default, true);
+  for (const s of y.jobs.deploy.steps) {
+    const touches = /wrangler@[\d.]+ (deploy|secret)(?! .*--dry-run)/.test(s.run ?? "") || /CLOUDFLARE_API_TOKEN/.test(JSON.stringify(s.env ?? {}));
+    if (touches) assert.match(String(s.if), /!inputs\.dry_run/, s.name);
+  }
+  const dry = y.jobs.deploy.steps.find((s) => /Dry run/.test(s.name ?? ""));
+  assert.match(dry.run, /--dry-run/);
+  assert.equal(dry.if, "inputs.dry_run");
+  assert.equal(JSON.stringify(dry.env ?? {}).includes("secrets."), false, "the dry run gets no secret");
+});
+
+test("the deploy runs from main only, deploys before setting the secret, and passes the secret on stdin", () => {
+  const { y } = wf("deploy-sf-relay.yml");
+  const names = y.jobs.deploy.steps.map((s) => s.name ?? s.uses);
+  assert.equal(names[0], "Only from main");
+  assert.ok(names.indexOf("Deploy") < names.indexOf("Set the Worker secret RELAY_TOKEN from SF_RELAY_TOKEN"));
+  const put = y.jobs.deploy.steps.find((s) => /secret put/.test(s.run ?? ""));
+  assert.match(put.run, /^printf '%s' "\$RELAY_TOKEN" \| npx --yes wrangler@4\.176\.1 secret put RELAY_TOKEN$/);
+  assert.equal(put["working-directory"], "workers/sf-relay");
+  const dep = y.jobs.deploy.steps.find((s) => s.name === "Deploy");
+  assert.equal(dep["working-directory"], "workers/sf-relay", "never the scheduler's folder");
+});
+
+test("no workflow step echoes a relay secret", () => {
+  for (const f of ["deploy-sf-relay.yml", "sf-relay-probe.yml", "archive.yml"]) {
+    const { text } = wf(f);
+    assert.doesNotMatch(text, /echo[^\n]*\$\{?(RELAY_TOKEN|SF_RELAY_TOKEN|SF_RELAY_URL|CF_TOKEN)/, f);
+    assert.doesNotMatch(text, /echo[^\n]*secrets\.SF_RELAY/, f);
+  }
+});
+
+test("archive.yml passes the relay secrets to the Collect step only", () => {
+  const { y } = wf("archive.yml");
+  const steps = y.jobs.archive.steps;
+  const withRelay = steps.filter((s) => /SF_RELAY/.test(JSON.stringify(s.env ?? {})));
+  assert.deepEqual(withRelay.map((s) => s.name), ["Collect"]);
+  assert.equal(withRelay[0].env.SF_RELAY_URL, "${{ secrets.SF_RELAY_URL }}");
+  assert.equal(withRelay[0].env.SF_RELAY_TOKEN, "${{ secrets.SF_RELAY_TOKEN }}");
+});
+
+test("the scheduler's auto-deploy does not pick up the relay Worker", () => {
+  const { y } = wf("deploy-scheduler.yml");
+  for (const p of y.on.push.paths) assert.doesNotMatch(p, /sf-relay|workers\/\*\*/);
+});
+
+test("the probe asks for the relay secrets only in its probe step, and runs from main only", () => {
+  const { y } = wf("sf-relay-probe.yml");
+  const steps = y.jobs.probe.steps;
+  assert.equal(steps[0].name, "Only from main");
+  assert.deepEqual(steps.filter((s) => /SF_RELAY/.test(JSON.stringify(s.env ?? {}))).map((s) => s.name), ["Probe"]);
+  assert.match(steps.at(-1).run, /^node scripts\/archive\/sf-relay-probe\.js "\$SLUG" "\$TIER"$/);
+});
+
+/* collect.js is top-level code (no export to call); these pin its wiring: the switch is read only when the paid source
+   runs, the relay fetcher and route are passed only for relay/trial, every route annotation is printed (routeAnnotations,
+   tested in sf-route.test.js), and a route failure (switch problem OR relay set aside for its own fault) exits 1. */
+test("collect.js wiring: route read, relay passed only off direct, route annotations printed, a route failure ends the run red", () => {
+  const src = readFileSync(new URL("../scripts/archive/collect.js", import.meta.url), "utf8");
+  assert.match(src, /const sfRoute = wanted\("snow-forecast"\) \? resolveRoute\(\{ \.\.\.\(await readSwitch\(\)\), env: process\.env/);
+  assert.match(src, /const sfIo = sfRoute && sfRoute\.mode !== "direct" \? \{ relayFetch: makeRelayFetch/);
+  assert.match(src, /\.\.\.\(sfIo \? \{ io: sfIo, route: sfRoute \} : \{\}\)/);
+  assert.match(src, /const sfAttempt = manifest\.sources\["snow-forecast"\]\?\.attempt;/);
+  assert.match(src, /const sfRouteFailure = sfRoute \? routeFailure\(\{ route: sfRoute, attempt: sfAttempt \}\) : null;/);
+  assert.match(src, /if \(sfRoute\) for \(const line of routeAnnotations\(\{ route: sfRoute, attempt: sfAttempt \}\)\) console\.log\(line\);/);
+  assert.match(src, /if \(sfRouteFailure\) \{\n\s+log\([^\n]+\);\n\s+process\.exit\(1\);\n\}/);
+  assert.match(src, /manifest\.paidSourceRoute = \{ switch: ROUTE_KEY, \.\.\.sfRoute \}/);
+  // no other ::error / ::warning about the route is hand-built (all go through the scrubbed helper)
+  assert.doesNotMatch(src, /::(error|warning) title=archive (route|relay)/);
+  assert.doesNotMatch(src, /SF_RELAY_TOKEN[^\n]*log\(|log\([^\n]*SF_RELAY/);
+});
+
+/* The real jq of archive.yml's fail step, run on a manifest that names the paid source in both problem fields. */
+test("D5: archive.yml's route ::error line is scrubbed and one line per problem (runs the workflow's own jq)", (t) => {
+  let jqOk = true;
+  try { execFileSync("jq", ["--version"]); } catch { jqOk = false; }
+  if (!jqOk) return t.skip("jq not installed here (it is on GitHub's runners)");
+  const { text } = wf("archive.yml");
+  const line = text.split("\n").find((l) => l.includes("Route problem (archive/switches.json"));
+  const prog = line.trim().match(/^jq -r '(.+)' out\/manifest\.json \|\| true$/)[1];
+  const dir = mkdtempSync(join(tmpdir(), "jqm-"));
+  const m = join(dir, "manifest.json");
+  writeFileSync(m, JSON.stringify({ paidSourceRoute: { problem: "Snow-Forecast A\nsnow_forecast B" }, sources: { "snow-forecast": { attempt: { route: { relayProblem: "SNOW FORECAST C" } } } } }));
+  const out = execFileSync("jq", ["-r", prog, m], { encoding: "utf8" }).trim().split("\n");
+  assert.equal(out.length, 2);
+  assert.ok(out.every((l) => l.startsWith("::error::Route problem")));
+  assert.doesNotMatch(out.join("\n"), /snow[\s_-]*forecast/i);
+  writeFileSync(m, JSON.stringify({ paidSourceRoute: { mode: "direct" }, sources: { "snow-forecast": { attempt: { status: "ok" } } } }));
+  assert.equal(execFileSync("jq", ["-r", prog, m], { encoding: "utf8" }).trim(), "");
+});
+
+/* D1: the relay set aside while the paid source is ok makes Collect fail (red), and the retry step must NOT start a paid
+   re-scrape. Runs the retry step's own decision lines (from `st=$(jq` to its "no retry" exit) on such a manifest. */
+test("D1: the retry step does not re-scrape when only the relay failed and the paid source is ok", (t) => {
+  try { execFileSync("jq", ["--version"]); } catch { return t.skip("jq not installed here"); }
+  const { y } = wf("archive.yml");
+  const run = y.jobs.archive.steps.find((s) => s.name === "Start a later Snow-Forecast retry").run;
+  const from = run.indexOf("st=$(jq"), to = run.indexOf("no retry.\"; exit 0; fi") + "no retry.\"; exit 0; fi".length;
+  assert.ok(from > 0 && to > from);
+  const decide = run.slice(from, to) + "\necho WOULD_RETRY\n";
+  const dir = mkdtempSync(join(tmpdir(), "rty-"));
+  mkdirSync(join(dir, "out"));
+  const go = (manifest) => { writeFileSync(join(dir, "out", "manifest.json"), JSON.stringify(manifest)); return execFileSync("bash", ["-c", decide], { cwd: dir, encoding: "utf8" }); };
+  const relayBroken = { collect: { complete: true }, sources: { "snow-forecast": { ok: true, attempt: { status: "ok", route: { relayProblem: "relay misconfigured (unauthorized)" } } } } };
+  assert.match(go(relayBroken), /no retry/);
+  assert.doesNotMatch(go(relayBroken), /WOULD_RETRY/);
+  // and a refused paid pass (relay broken AND direct refused) still retries, as today
+  const refused = { collect: { complete: true }, sources: { "snow-forecast": { ok: false, attempt: { status: "refused", route: { relayProblem: "x" } } } } };
+  assert.match(go(refused), /WOULD_RETRY/);
+});

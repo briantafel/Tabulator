@@ -1,0 +1,53 @@
+name: Relay probe (paid source, one page)
+
+# Relay trial (2026-12-21; claude/plan-snowforecast-relay-trial-2026-12-21.md). Run BY HAND, once, after the relay
+# Worker is deployed and the secrets SF_RELAY_URL and SF_RELAY_TOKEN are set. It asks ONE paid page direct and the same
+# page through the relay, 2 s apart, prints both statuses and the relay's Cloudflare colo, and checks the relay refuses
+# a request without the token and a host that is not allowlisted. No scrape, no upload, no commit, nothing scheduled.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Resort page slug (blank = the first resort in resorts.json)"
+        type: string
+        default: ""
+      tier:
+        description: "Tier"
+        type: choice
+        options: [mid, top, bot]
+        default: mid
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sf-relay-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only from main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then echo "::error::The relay probe runs only from main (it uses the relay secrets); started on $REF."; exit 1; fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Probe
+        env:
+          SF_RELAY_URL: ${{ secrets.SF_RELAY_URL }}
+          SF_RELAY_TOKEN: ${{ secrets.SF_RELAY_TOKEN }}
+          SLUG: ${{ inputs.slug }}
+          TIER: ${{ inputs.tier }}
+        run: node scripts/archive/sf-relay-probe.js "$SLUG" "$TIER"

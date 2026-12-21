@@ -1,0 +1,12 @@
+# Tabulator Snow-Forecast relay: a TRIAL (2026-12-21). One allowlisted page per request, secret header required.
+# Separate from the scheduler Worker: no cron, no bindings, no access to anything but snow-forecast.com 6-day pages.
+#
+# Deployed ONLY by hand, from .github/workflows/deploy-sf-relay.yml (workflow_dispatch, dry run by default).
+# Its secret RELAY_TOKEN is pushed by that workflow from the GitHub secret SF_RELAY_TOKEN, which Brian enters.
+# Setup checklist: claude/plan-snowforecast-relay-trial-2026-12-21.md.
+name = "tabulator-sf-relay"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# No [triggers], no [vars], no bindings: on purpose.
