@@ -15,10 +15,21 @@ GitHub's `if:` rules; the shallow-checkout fix by a real depth-1 clone in `test/
 | D2 no outputs, exit 2 skipped later steps | Outputs `status, exit_code, pushed, commit, red, held, would_hold, kept_newer, overwrote` on every exit path. Exit codes 0 pushed, 3 nothing, 4 held, 2 gate-error, 1 failed. `--defer-exit` turns 0/2/3/4 into 0 so a hold or gate error never skips later steps; the run goes red in one added last step. |
 | D3 shallow checkout made live age wrong | The gate reads the live file's commit time from git and, when the answer hits the shallow boundary inside the 48 h window, deepens for that window only (`--shallow-since`, then `--deepen`). Still unknown: report says so, run red. No `fetch-depth: 0` needed (the full history is ~800 MB). |
 | D6 silent overwrite with the switch off | Keep-newer runs for every named file in every mode, switch off included. Any file replaced on origin that changed there since the run's checkout gets a `::warning::OVERWRITING`, a summary line and the `overwrote` output. |
-| D1 unbounded coverage holds | A candidate with at least as many resorts as live is never held. Below live: producer minimum vs LIVE (fatal), hold vs max(live, most published in the last 48 h). The app's resort list only warns. |
+| D1 unbounded coverage holds | A candidate with at least as many resorts as live is never held. Below live: the gate's unusable-file floor (producerMinRatio) vs LIVE (fatal), hold vs max(live, most published in the last 48 h). The app's resort list only warns. |
 | D4 editorial check skipped | Always computed for an artifact with a `beside` setting, against origin's forecast when the forecast is not in the call; re-checked if origin moves before the push. |
 | D5 future candidate counted as fresh | Candidate age must be >= 0 to count as fresh. |
 | Mis-wiring | A checkout with local commits not on origin: `::error::MIS-WIRED`, exit 1, nothing published. |
+
+### gate-4 (third verifier round)
+| Item | Fix |
+|---|---|
+| 1 duplicated ids | Resorts are counted by UNIQUE id: a live file listing each resort twice no longer freezes the next file (it was a fatal hold), and a candidate padded with duplicates is judged by its real count (with a warning). Weather counts only entries that carry data (`dataOnly`): a key with `{}` is not a covered resort. |
+| 2 baseline not a time window | The baseline is now the most resorts in EVERY version committed in the last 48 h (`history.maxVersions: 96` is only a cost bound: above it the window is sampled evenly, oldest and newest kept, and reported). The old 8-version cap let hourly blend-forecast ratchet down in about 9 h. |
+| 4 first fetch | 3 tries with backoff, then exit 1 loudly. |
+| 5 name/path mismatch | `weather=public/temps.json` is refused (::error, run red) and handled like an unknown name: never gated with another file's rules. |
+| 6 silent red in shadow | The verdict step sits BEFORE the failure-issue step and also covers the shadow step (below). |
+| 7 | Boundary test (equal to live is never a coverage hold); producerMinRatio wording corrected (below); `--gate-only` no longer says "published". |
+| 8 push landed, client error | If a commit this run tried is on origin at the next look, it WAS published: `pushed=true`, the redeploy runs. |
 
 ## The step contract (how a workflow uses gated-commit.sh)
 
@@ -32,7 +43,7 @@ GitHub's `if:` rules; the shallow-checkout fix by a real depth-1 clone in `test/
         if: steps.commit_gated.outputs.pushed == 'true'
         ...
 
-      - name: Publish gate verdict                    # LAST step: red run after everything else ran
+      - name: Publish gate verdict                    # after every other step, BEFORE "Open an issue on failure"
         if: ${{ !cancelled() && steps.commit_gated.outputs.red == 'true' }}
         run: |
           echo "::error::the publish gate could not do its job (see the commit step); the file was published or held as its settings say"
@@ -46,7 +57,11 @@ Rules for the workflow author:
 - Always `--defer-exit` in a workflow. Without it a gate error (exit 2) or a hold (4) or nothing-to-push (3) fails the step,
   and GitHub then skips every later step whose `if:` has no status function (that includes plain
   `if: steps.commit.outputs.pushed == 'true'`). The negative-control test shows exactly that.
-- Exit 1 (push failed 3 times, fetch failed, mis-wired) still fails the step, the same as today's commit loops.
+- Exit 1 (push failed 3 times, fetch failed 3 times, mis-wired) fails the step. That is LOUDER than today, not the same:
+  temps.yml's loop today ends on `sleep 10`, so three failed pushes exit 0 and the run is GREEN with nothing published (a silent
+  failure on main today). forecast.yml's loops do check and exit 1.
+- The verdict step must come before the existing "Open an issue on failure" step (`if: failure() ...`): a step's failure is only
+  seen by `failure()` in LATER steps. Put after it, a red gate would turn the run red without opening the issue.
 - A hold is not a red run: it raises a tracked issue (`scripts/ops/gate-issue.mjs reports`, to be wired with the producer).
 
 ## Stage 1: SHADOW on temps.yml
@@ -87,14 +102,30 @@ The change to temps.yml (to be made in a later, separate PR; NOT in this branch)
         if: steps.commit.outputs.pushed == 'true' || steps.commit_gated.outputs.pushed == 'true'
         ...
 
-      - name: Publish gate verdict
-        if: ${{ !cancelled() && steps.commit_gated.outputs.red == 'true' }}
-        run: exit 1
-```
+      - name: Publish gate verdict                    # BEFORE "Open an issue on failure", so failure() sees it
+        if: ${{ !cancelled() && (steps.commit_gated.outputs.red == 'true' || steps.shadow.outputs.red == 'true' || steps.shadow.outcome == 'failure') }}
+        run: |
+          echo "::error::the publish gate could not do its job (see the shadow or gated commit step)"
+          exit 1
 
-- Switch `off`: exactly today's path; the shadow and gated steps are skipped (tested).
+      - name: Open an issue on failure                 # today's last step, unchanged
+```
+(`id: shadow` goes on the shadow step.)
+
+- Switch `off`: today's path, because this wiring runs today's own commit step and never calls gated-commit.sh (tested). That is
+  what makes off safe. Called directly with the switch off, the script is NOT today's loop: it commits whole files (never a
+  rebase merge), keeps origin's newer copy of a named file, never deletes a named file, commits as github-actions[bot] unless the
+  workflow set a name, and fails the step when a push fails (exit 1). So: never call it when off.
 - Switch `preview`: shadow + today's commit step. What is pushed does not change, even when the gate crashes (tested). The gate's
-  report goes to the run's artifacts.
+  report goes to the run's artifacts. A gate that crashes or reports red turns the RUN red at the end and opens the usual
+  failure issue (tested), so a broken gate is never silent; a would-hold is a report only.
+- What shadow can prove: the PLUMBING (the step runs, reads the live file and its git history correctly in a real shallow
+  checkout, writes reports, stays under its time limit, never changes what is pushed). What it CANNOT prove: the hold rules.
+  temps/build.js refuses to write below 90 % of the app's resorts, and the gate's hold line is 0.9 x baseline, so in shadow a
+  temps coverage problem shows up as a warning, essentially never as a would-hold. Evidence for the hold rules has to come from:
+  the replay of the real commit history (pairwise and chained, test/ops/replay.test.js), synthetic chained replays (e.g. the
+  hourly ratchet in gate4.test.js), and a second producer in shadow whose own guard is looser than the gate (weather.json:
+  fetch-weather.js writes at 80 %; or projections/calibration, which have two writers and exercise keep-newer).
 - The shadow step runs BEFORE the old commit step (which commits locally; after it the script would rightly refuse as mis-wired).
 - Caveat: the switch is global. Setting `preview` affects only producers that call the gate, which is temps alone at this stage.
 
