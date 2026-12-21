@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readSwitch, resolveRoute, makeRelayFetch, RelayError, ROUTE_KEY, SWITCH_FILE, routeAnnotations, routeFailure, scrubPaid } from "../scripts/archive/sf-route.js";
+import { readSwitch, resolveRoute, makeRelayFetch, RelayError, ROUTE_KEY, SWITCH_FILE, routeAnnotations, routeFailure, scrubPaid, KNOWN_SWITCH_KEYS } from "../scripts/archive/sf-route.js";
 import { routeSummary, refusalTable, routeOutcomes, mcnemarExact, formatTable } from "../scripts/archive/sf-route-report.js";
 import { alertBody } from "../scripts/archive/alert-text.js";
 import { probe } from "../scripts/archive/sf-relay-probe.js";
@@ -104,30 +104,25 @@ test("relay client: an upstream 403 is returned at once, unretried (the collecto
   assert.equal(c.calls.length, 1);
 });
 
-test("relay client: a relay config error throws at once; transient ones retry twice; no URL or token in any message", async () => {
-  for (const [status, code] of [[401, "unauthorized"], [503, "not-configured"], [400, "bad-target"]]) {
+test("M1: the relay client NEVER retries: one call for every kind of answer, relay errors thrown, every site answer returned", async () => {
+  for (const [status, code] of [[401, "unauthorized"], [503, "not-configured"], [400, "bad-target"], [502, "upstream-unreachable"], [500, "relay-exception"], [522, undefined]]) {
     const c = client([() => relayErr(status, code)]);
-    await assert.rejects(c.get(T), (e) => e instanceof RelayError && e.relayError === code && !e.message.includes(TOKEN) && !e.message.includes(URL_));
-    assert.equal(c.calls.length, 1, code);
+    await assert.rejects(c.get(T), (e) => e instanceof RelayError && e.relayError === (code ?? `http-${status}`) && !e.message.includes(TOKEN) && !e.message.includes(URL_));
+    assert.equal(c.calls.length, 1, String(code));
   }
-  for (const a of [() => relayErr(502, "upstream-unreachable"), () => relayErr(522), new TypeError(`fetch failed ${URL_}`), () => relayRes(200, "x", { "x-relay-upstream-status": "abc" }), () => new Response("ok", { status: 200 })]) {
+  for (const a of [new TypeError(`fetch failed ${URL_}`), () => relayRes(200, "x", { "x-relay-upstream-status": "abc" }), () => new Response("ok", { status: 200 })]) {
     const c = client([a]);
-    await assert.rejects(c.get(T, { delayMs: 2000 }), (e) => e instanceof RelayError && !e.message.includes(TOKEN) && !e.message.includes(URL_) && !e.message.includes("someone"));
-    assert.equal(c.calls.length, 3);
-    assert.deepEqual(c.naps, [4000, 6000]);
+    await assert.rejects(c.get(T), (e) => e instanceof RelayError && !e.message.includes(TOKEN) && !e.message.includes(URL_) && !e.message.includes("someone"));
+    assert.equal(c.calls.length, 1);
+    assert.deepEqual(c.naps, []);
   }
-});
-
-test("relay client: upstream 5xx retried then thrown with the status; 429 waits a minute; 3xx returned unfollowed", async () => {
-  let c = client([() => relayRes(500)]);
-  await assert.rejects(c.get(T), (e) => e.upstreamStatus === 500);
-  assert.equal(c.calls.length, 3);
-  c = client([() => relayRes(429), () => relayRes(200, "P")]);
-  assert.equal((await c.get(T)).text, "P");
-  assert.ok(c.naps[0] >= 60000);
-  c = client([() => relayRes(301, "", { location: "https://evil.example" })]);
-  assert.equal((await c.get(T)).status, 301);
-  assert.equal(c.calls.length, 1);
+  for (const st of [500, 503, 429, 301, 302, 404]) {
+    const c = client([() => relayRes(st, "b")]);
+    const r = await c.get(T);
+    assert.equal(r.status, st);
+    assert.equal(c.calls.length, 1, String(st));
+    assert.deepEqual(c.naps, []);
+  }
 });
 
 /* ---- step summary, report, alert ---- */
@@ -179,19 +174,20 @@ test("the alert text reports a route switch problem without naming the paid sour
 });
 
 /* ---- the probe, against the real Worker code with a fake Snow-Forecast behind it ---- */
-function probeIo({ upstreamStatus = 200, workerToken = TOKEN, directStatus = 403 } = {}) {
+function probeIo({ upstreamStatus = 200, workerToken = TOKEN, directStatus = 403, upstreamBody = "<table class='forecast-table__table'></table>" } = {}) {
   const upstreamCalls = [];
-  const sfFetch = async (url) => { upstreamCalls.push(url); return new Response("<table class='forecast-table__table'></table>", { status: upstreamStatus, headers: { server: "cloudflare" } }); };
+  const sfFetch = async (url) => { upstreamCalls.push(url); return new Response(upstreamBody, { status: upstreamStatus, headers: { server: "cloudflare" } }); };
   const fetch = async (url, init) => handle(new Request(url, init), { RELAY_TOKEN: workerToken }, { fetch: sfFetch });
-  return { upstreamCalls, io: { fetch, sleep: async () => {}, fetchText: async () => ({ status: directStatus, text: "Forbidden" }) } };
+  const directBody = (st) => (st === 200 ? "<table class='forecast-table__table'></table>" : "Forbidden");
+  return { upstreamCalls, io: { fetch, sleep: async () => {}, fetchText: async () => ({ status: directStatus, text: directBody(directStatus) }) } };
 }
 
-test("probe: one page each way, a direct 403 is a result, the lock checks pass, nothing secret printed", async () => {
-  const p = probeIo();
+test("probe: both legs return the forecast table, the lock checks pass: ok, and nothing secret printed", async () => {
+  const p = probeIo({ directStatus: 200 });
   const out = await probe({ env: ENV, slug: "Whistler-Blackcomb", io: p.io });
   assert.equal(out.ok, true, out.lines.join("\n"));
   assert.equal(p.upstreamCalls.length, 1, "the lock checks never reach the paid site");
-  assert.match(out.lines.join("\n"), /direct: HTTP 403/);
+  assert.match(out.lines.join("\n"), /direct: HTTP 200, .*forecast table present/);
   assert.match(out.lines.join("\n"), /relay: paid site answered HTTP 200, .*forecast table present/);
   assert.match(out.lines.join("\n"), /lock check \(no token\): refused/);
   assert.match(out.lines.join("\n"), /lock check \(host not allowlisted\): refused/);
@@ -252,10 +248,11 @@ test("D1: a relay set aside for its own fault is an ::error and a red run; a ref
   assert.ok(routeAnnotations({ route, attempt: broken }).some((l) => l.startsWith("::error title=archive relay::")));
   const refused = { status: "ok", route: { perRoute: { relay: { httpStatuses: { 403: 1 }, setAside: "refused (HTTP 403) before serving any page" } } } };
   assert.equal(routeFailure({ route, attempt: refused }), null, "the relay being refused is the measurement, not a fault");
-  assert.deepEqual(routeAnnotations({ route, attempt: refused }), []);
-  const stray = { status: "ok", route: { perRoute: { relay: { httpStatuses: { "relay-error": 1, 200: 356 } } } } };
+  assert.equal(routeAnnotations({ route, attempt: refused }).length, 1);
+  assert.match(routeAnnotations({ route, attempt: refused })[0], /^::warning title=archive relay::the relay was set aside for the site's answers .*measurement, not a fault/);
+  const stray = { status: "ok", route: { perRoute: { relay: { faults: 1, httpStatuses: { "relay-error": 1, 200: 356 } } } } };
   assert.equal(routeFailure({ route, attempt: stray }), null);
-  assert.match(routeAnnotations({ route, attempt: stray })[0], /^::warning title=archive relay::1 relay error/);
+  assert.match(routeAnnotations({ route, attempt: stray })[0], /^::warning title=archive relay::1 relay fault/);
 });
 
 test("D1: the alert text names a relay problem and keeps it on one line, scrubbed", () => {
@@ -268,4 +265,64 @@ test("D1: the alert text names a relay problem and keeps it on one line, scrubbe
 test("R4: a relay answer that is not HTTP 200 is a relay error even if it carries an upstream status header", async () => {
   const c = client([() => new Response("x", { status: 502, headers: { "x-relay-upstream-status": "200" } })]);
   await assert.rejects(c.get(T, { delayMs: 1 }), (e) => e instanceof RelayError && e.relayError === "http-502");
+});
+
+/* ---- verifier round 2 (2026-12-21) ---- */
+test("M2: the probe fails when either leg has no forecast table (a 200 challenge page through the relay, a direct 403)", async () => {
+  const challenge = probeIo({ directStatus: 200, upstreamBody: "<html>Just a moment...</html>" });
+  const a = await probe({ env: ENV, slug: "X", io: challenge.io });
+  assert.equal(a.ok, false);
+  assert.match(a.lines.join("\n"), /FAIL: relay: no forecast table through the relay/);
+  const directRefused = probeIo({ directStatus: 403 });
+  const b = await probe({ env: ENV, slug: "X", io: directRefused.io });
+  assert.equal(b.ok, false);
+  assert.match(b.lines.join("\n"), /FAIL: direct: no forecast table .*says nothing about the relay/);
+  const relay503 = probeIo({ directStatus: 200, upstreamStatus: 503, upstreamBody: "busy" });
+  const c = await probe({ env: ENV, slug: "X", io: relay503.io });
+  assert.equal(c.ok, false);
+});
+
+test("L1: a key the code does not know in archive/switches.json is a ::warning, the route still direct", async () => {
+  const sw = await readSwitch(file("typo.json", JSON.stringify({ "archive.paidSourceRoute ": "trial", _about: "x" })));
+  assert.match(sw.warning, /does not know: "archive\.paidSourceRoute "/);
+  const r = resolveRoute({ ...sw, env: ENV });
+  assert.equal(r.mode, "direct");
+  assert.equal(routeFailure({ route: r }), null);
+  assert.match(routeAnnotations({ route: r })[0], /^::warning title=archive route switch::.*does not know/);
+  const clean = await readSwitch(file("clean.json", JSON.stringify({ "archive.paidSourceRoute": "direct", _about: "x" })));
+  assert.equal(clean.warning, undefined);
+  assert.deepEqual(KNOWN_SWITCH_KEYS, [ROUTE_KEY, "_about"]);
+});
+
+test("L3: every spelling of the paid source's name is scrubbed (dots, no-break space, unicode hyphens and dashes, minus, soft hyphen)", () => {
+  const names = ["Snow-Forecast", "snow_forecast", "snow.forecast", "SNOW FORECAST", "snowforecast", "Snow\u00a0Forecast", "Snow\u2011Forecast", "Snow\u2010Forecast", "Snow\u2013Forecast", "Snow\u2014Forecast", "Snow\u2212Forecast", "Snow\u00adForecast", "Snow\uff0dForecast", "snow-forecast.com", "snow . forecast"];
+  for (const n of names) {
+    assert.doesNotMatch(scrubPaid(`x ${n} y`), /snow|forecast/i, JSON.stringify(n));
+    assert.doesNotMatch(alertBody({ runUrl: "u", manifest: { collect: { complete: true }, paidSourceRoute: { problem: n }, sources: {} } }), /snow[^a-z]{0,3}forecast/i, JSON.stringify(n));
+    assert.doesNotMatch(routeSummary({ route: { requested: n, mode: "direct", problem: n } }), /snow[^a-z]{0,3}forecast/i, JSON.stringify(n));
+  }
+});
+
+test("retry after a relay failure never goes relay-first: prev_relay_failed makes the route direct, with a notice", () => {
+  for (const value of ["relay", "trial"]) {
+    const r = resolveRoute({ value, env: ENV, prevRelayFailed: true });
+    assert.equal(r.mode, "direct");
+    assert.deepEqual(r.order, ["direct"]);
+    assert.match(r.note, /relay skipped/);
+    assert.equal(routeFailure({ route: r }), null);
+    assert.ok(routeAnnotations({ route: r }).some((l) => l.startsWith("::notice title=archive relay::relay skipped")));
+  }
+  assert.equal(resolveRoute({ value: "trial", env: ENV, prevRelayFailed: false }).mode, "trial");
+});
+
+test("the report counts a relay challenge page (200-unparsed) on page 1 as refused", () => {
+  const m = { sources: { "snow-forecast": { attempt: { status: "ok", pagesTried: 357, route: { mode: "trial", firstPage: { relay: "200-unparsed", direct: 200 } } } } } };
+  const t = refusalTable([m]);
+  assert.deepEqual(t.per.relay, { attempts: 1, refused: 1 });
+  assert.equal(t.paired.relayOnlyRefused, 1);
+});
+
+test("a paid-budget stop is an ::error annotation", () => {
+  const lines = routeAnnotations({ route: { requested: "relay", mode: "relay" }, attempt: { stopped: "paid request budget (377) reached", route: {} } });
+  assert.ok(lines.some((l) => l.startsWith("::error title=archive paid budget::paid request budget (377) reached")));
 });

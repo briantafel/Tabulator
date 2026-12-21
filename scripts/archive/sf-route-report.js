@@ -35,6 +35,8 @@ export function routeOutcomes(manifest) {
   for (const [route, st] of Object.entries(a.route.firstPage ?? {})) {
     if (!measured.includes(route)) conditional.push({ route, firstStatus: st });
     else if (typeof st === "number") outcomes.push({ route, firstStatus: st, refused: DENIED.has(st), source: "route" });
+    // a 200 that does not parse (a challenge or block page) is the site refusing that route, said apart
+    else if (st === "200-unparsed") outcomes.push({ route, firstStatus: st, refused: true, source: "route" });
     else notMeasured.push({ route, firstStatus: st });
   }
   return { outcomes, notMeasured, conditional, mode };

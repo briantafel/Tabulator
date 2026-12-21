@@ -71,7 +71,7 @@ await writeManifest();   // from the first second there is a valid manifest (com
 
 /* The paid scrape's network route (2026-12-21, relay trial; sf-route.js). Default and missing switch: direct, exactly as
    before. A problem (bad switch, relay chosen without its secrets) scrapes direct, is printed as ::error and ends the run red. */
-const sfRoute = wanted("snow-forecast") ? resolveRoute({ ...(await readSwitch()), env: process.env, runNumber: process.env.GITHUB_RUN_NUMBER ?? 0 }) : null;
+const sfRoute = wanted("snow-forecast") ? resolveRoute({ ...(await readSwitch()), env: process.env, runNumber: process.env.GITHUB_RUN_NUMBER ?? 0, prevRelayFailed: process.env.ARCHIVE_PREV_RELAY_FAILED === "1" }) : null;
 if (sfRoute) {
   manifest.paidSourceRoute = { switch: ROUTE_KEY, ...sfRoute };
   log(`paid source route: ${sfRoute.mode}${sfRoute.requested !== sfRoute.mode ? ` (switch says ${sfRoute.requested})` : ""}${sfRoute.mode === "trial" ? `, first page asked ${sfRoute.order.join(" then ")}` : ""}`);

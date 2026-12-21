@@ -122,7 +122,7 @@ test(`relay transient errors: set aside after ${RELAY_BROKEN_AFTER} in a row and
   const r = await collect({ ...h.base, io: h.io, route: relayRoute });
   assert.equal(h.calls.relay.length, 2 + RELAY_BROKEN_AFTER);
   assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(2));   // each failed page asked direct at once, then the rest
-  assert.match(r.attempt.route.relayProblem, /3 relay errors in a row/);
+  assert.match(r.attempt.route.relayProblem, /3 relay faults in a row/);
   assert.equal(r.pages, TOTAL);
   assert.equal(r.attempt.status, "ok");
 });
@@ -152,11 +152,11 @@ test("D3: trial, relay 2 errors then ok: both pages asked direct right away, eve
   assert.ok(noAdjacentRequests(h.events));
 });
 
-test("D1: a relay set aside for its own fault records relayProblem (config error at once, or 3 transient in a row); a refused relay does not", async () => {
+test("D1: a relay set aside for its own fault records relayProblem (config error at once; any relay error before it has served a page); a refused relay does not", async () => {
   for (const [relay, want] of [
     [() => new RelayError("unauthorized"), /relay misconfigured \(unauthorized\)/],
     [() => new RelayError("not-configured"), /relay misconfigured \(not-configured\)/],
-    [() => new RelayError("upstream-unreachable"), /3 relay errors in a row/],
+    [() => new RelayError("upstream-unreachable"), /relay error \(upstream-unreachable\) before serving any page/],
   ]) {
     for (const route of [relayRoute, trial(["relay", "direct"])]) {
       const h = harness({ relay });
@@ -196,7 +196,7 @@ test("both refused: 1 relay request, then today's 5 direct, status refused (the 
 /* ---------- trial ---------- */
 const trial = (order) => ({ mode: "trial", order });
 
-test("trial, both answer: page 1 asked on both (in order, 2 s apart), the relay's body kept, the rest through the relay", async () => {
+test("trial, both answer: page 1 asked on both (in order, 2 s apart), the DIRECT body kept (never thrown away), the rest through the relay", async () => {
   const h = harness({ relay: () => ({ status: 200, text: PAGE + "<!--relay-->" }), direct: () => ({ status: 200, text: PAGE + "<!--direct-->" }) });
   const r = await collect({ ...h.base, io: h.io, route: trial(["direct", "relay"]) });
   assert.deepEqual(h.events.slice(0, 4), ["direct", "nap2000", "relay", "nap2000"]);
@@ -206,7 +206,7 @@ test("trial, both answer: page 1 asked on both (in order, 2 s apart), the relay'
   assert.equal(r.attempt.requests, TOTAL + 1);
   assert.equal(r.pages, TOTAL);
   const raw = gunzipSync(readFileSync(join(h.rawDir, "Slug0-top.html.gz"))).toString();
-  assert.match(raw, /<!--relay-->/);
+  assert.match(raw, /<!--direct-->/);
   assert.ok(noAdjacentRequests(h.events));
 });
 

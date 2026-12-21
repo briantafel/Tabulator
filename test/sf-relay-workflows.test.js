@@ -3,8 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import YAML from "yaml";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -101,11 +101,11 @@ test("D5: archive.yml's route ::error line is scrubbed and one line per problem 
   const prog = line.trim().match(/^jq -r '(.+)' out\/manifest\.json \|\| true$/)[1];
   const dir = mkdtempSync(join(tmpdir(), "jqm-"));
   const m = join(dir, "manifest.json");
-  writeFileSync(m, JSON.stringify({ paidSourceRoute: { problem: "Snow-Forecast A\nsnow_forecast B" }, sources: { "snow-forecast": { attempt: { route: { relayProblem: "SNOW FORECAST C" } } } } }));
+  writeFileSync(m, JSON.stringify({ paidSourceRoute: { problem: "Snow-Forecast A\nsnow_forecast B snow.forecast Snow\u2011Forecast Snow\u00a0Forecast Snow\u2212Forecast Snow\u00adForecast" }, sources: { "snow-forecast": { attempt: { route: { relayProblem: "SNOW FORECAST C Snow\u2014Forecast Snow\uff0dForecast" } } } } }));
   const out = execFileSync("jq", ["-r", prog, m], { encoding: "utf8" }).trim().split("\n");
   assert.equal(out.length, 2);
   assert.ok(out.every((l) => l.startsWith("::error::Route problem")));
-  assert.doesNotMatch(out.join("\n"), /snow[\s_-]*forecast/i);
+  assert.doesNotMatch(out.join("\n"), /snow|forecast/i);
   writeFileSync(m, JSON.stringify({ paidSourceRoute: { mode: "direct" }, sources: { "snow-forecast": { attempt: { status: "ok" } } } }));
   assert.equal(execFileSync("jq", ["-r", prog, m], { encoding: "utf8" }).trim(), "");
 });
@@ -128,4 +128,45 @@ test("D1: the retry step does not re-scrape when only the relay failed and the p
   // and a refused paid pass (relay broken AND direct refused) still retries, as today
   const refused = { collect: { complete: true }, sources: { "snow-forecast": { ok: false, attempt: { status: "refused", route: { relayProblem: "x" } } } } };
   assert.match(go(refused), /WOULD_RETRY/);
+});
+
+/* ---- verifier round 2: a retry never goes relay-first after the relay failed ---- */
+function retrySandbox(manifest) {
+  const dir = mkdtempSync(join(tmpdir(), "rr-"));
+  mkdirSync(join(dir, "bin")); mkdirSync(join(dir, "out"));
+  writeFileSync(join(dir, "out", "manifest.json"), JSON.stringify(manifest));
+  writeFileSync(join(dir, "bin", "gh"), `#!/bin/bash\necho "gh $*" >> "${dir}/calls.log"\nif [ "$1" = api ]; then echo '{"workflow_runs":[]}'; fi\n`);
+  chmodSync(join(dir, "bin", "gh"), 0o755);
+  return dir;
+}
+function runRetry(manifest, prev) {
+  const { y } = wf("archive.yml");
+  const s = y.jobs.archive.steps.find((x) => x.name === "Start a later Snow-Forecast retry");
+  const dir = retrySandbox(manifest);
+  const r = spawnSync("bash", ["-e", "-c", s.run], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, CUR: "0", REPO: "o/r", SELF: "1", ...(prev ? { PREV_RELAY_FAILED: prev } : {}) } });
+  let calls = ""; try { calls = readFileSync(join(dir, "calls.log"), "utf8"); } catch { /* none */ }
+  return { ...r, calls };
+}
+
+test("retry after the relay was set aside passes prev_relay_failed=1; a clean relay passes 0; an earlier failure is carried on", (t) => {
+  try { execFileSync("jq", ["--version"]); } catch { return t.skip("jq not installed here"); }
+  const refusedWith = (relay) => ({ collect: { complete: true }, sources: { "snow-forecast": { ok: false, attempt: { status: "refused", route: { perRoute: { relay } } } } } });
+  let r = runRetry(refusedWith({ setAside: "refused (HTTP 403) before serving any page" }));
+  assert.match(r.calls, /gh workflow run archive\.yml --ref main -f retry_attempt=1 -f prev_relay_failed=1/, r.stderr);
+  r = runRetry(refusedWith({ requests: 357 }));
+  assert.match(r.calls, /-f retry_attempt=1 -f prev_relay_failed=0/);
+  r = runRetry(refusedWith({ requests: 357 }), "1");
+  assert.match(r.calls, /-f prev_relay_failed=1/);
+  // a direct-mode manifest (no route record) passes 0; an unreadable one passes 1 (never relay-first on doubt)
+  r = runRetry({ collect: { complete: true }, sources: { "snow-forecast": { ok: false, attempt: { status: "refused" } } } });
+  assert.match(r.calls, /-f prev_relay_failed=0/);
+});
+
+test("archive.yml declares prev_relay_failed (default 0) and hands it to Collect; collect.js reads it", () => {
+  const { y } = wf("archive.yml");
+  assert.equal(y.on.workflow_dispatch.inputs.prev_relay_failed.default, "0");
+  const c = y.jobs.archive.steps.find((s) => s.name === "Collect");
+  assert.equal(c.env.ARCHIVE_PREV_RELAY_FAILED, "${{ inputs.prev_relay_failed || '0' }}");
+  const src = readFileSync(new URL("../scripts/archive/collect.js", import.meta.url), "utf8");
+  assert.match(src, /prevRelayFailed: process\.env\.ARCHIVE_PREV_RELAY_FAILED === "1"/);
 });

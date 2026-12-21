@@ -8,7 +8,7 @@ redirects followed, size-capped, logs nothing.
 - Code: `index.js`. Tests: `test/sf-relay-worker.test.js` (allowlist bypass attempts included).
 - Deploy: Actions → "Deploy paid-source relay Worker" (dispatch only; dry run unless you untick it).
 - Switch: `archive/switches.json` → `archive.paidSourceRoute` = `direct` (default) | `relay` | `trial`.
-- Free plan budget: about 1,100 requests on a normal day; worst case about 9,600 a day (every page retried twice by the client, 9 archive attempts), under 10% of the 100,000 a day free; 1 subrequest per request.
+- Free plan budget: about 1,100 requests on a normal day; worst case 3,213 a day (357 pages, no client retries, 9 archive attempts), 3.2% of the 100,000 a day free; 1 subrequest per request. A relay or trial attempt makes at most 377 requests that can reach the paid site (relay + direct).
 - Turning it off: set the switch back to `direct`. Deleting the Worker in Cloudflare is optional.
 
 Setup checklist and trial plan: `claude/plan-snowforecast-relay-trial-2026-12-21.md`.

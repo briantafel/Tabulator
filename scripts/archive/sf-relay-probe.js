@@ -6,12 +6,12 @@
  *
  *   SF_RELAY_URL=… SF_RELAY_TOKEN=… node scripts/archive/sf-relay-probe.js [slug] [tier]
  *
- * Exit 1 when the relay itself is broken or not locked (missing secret, bad token, accepts an unauthenticated or
- * off-list request). A 403 from the paid site is a RESULT (printed), not a failure of the probe.
+ * Exit 1 unless BOTH legs returned a real forecast page (the table is present) and the relay is locked (refuses no token and
+ * an off-list host). A direct refusal also exits 1, with a line saying it is not the relay's fault (run again later).
  * ------------------------------------------------------------------ */
 import { appendFileSync, readFileSync } from "node:fs";
 import { fetchText } from "./common.js";
-import { makeRelayFetch, resolveRoute } from "./sf-route.js";
+import { makeRelayFetch, resolveRoute, PAID_NAME_RE } from "./sf-route.js";
 
 const BASE = "https://www.snow-forecast.com/resorts";
 
@@ -30,17 +30,18 @@ export async function probe({ env, slug, tier = "mid", io = {} }) {
   try {
     const d = await (io.fetchText || fetchText)(target, { retries: 0 });
     say(`direct: HTTP ${d.status}, ${Buffer.byteLength(d.text ?? "")} bytes, forecast table ${looksLikePage(d.text) ? "present" : "ABSENT"}`);
-  } catch (e) { say(`direct: network error (${String(e.message).replace(/https?:\/\/\S+/g, "<url>")})`); }
+    if (!looksLikePage(d.text)) fail("direct: no forecast table (a refusal or an error page). This says nothing about the relay; run the probe again later to get a direct reading.");
+  } catch (e) { fail(`direct: network error (${String(e.message).replace(/https?:\/\/\S+/g, "<url>")})`); }
   await nap(2000);
 
   // 2. Through the relay (one attempt).
-  const relayFetch = makeRelayFetch({ url: env.SF_RELAY_URL, token: env.SF_RELAY_TOKEN, fetch: doFetch, sleep: nap });
+  const relayFetch = makeRelayFetch({ url: env.SF_RELAY_URL, token: env.SF_RELAY_TOKEN, fetch: doFetch });
   try {
-    const r = await relayFetch(target, { retries: 0 });
+    const r = await relayFetch(target);
     say(`relay: paid site answered HTTP ${r.status}, ${Buffer.byteLength(r.text ?? "")} bytes, forecast table ${looksLikePage(r.text) ? "present" : "ABSENT"}; Cloudflare colo ${r.relay.colo || "?"}; answered by "${r.relay.upstreamServer || "?"}"${r.relay.upstreamRay ? `, ray ${r.relay.upstreamRay}` : ""}`);
+    if (!looksLikePage(r.text)) fail("relay: no forecast table through the relay (refused, a challenge page, or an error). Do not start the trial.");
   } catch (e) {
-    if (e.upstreamStatus) say(`relay: paid site answered HTTP ${e.upstreamStatus}`);
-    else fail(`relay: the relay itself failed (${e.relayError ?? "unknown"}). Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker's RELAY_TOKEN.`);
+    fail(`relay: the relay itself failed (${e.relayError ?? "unknown"}). Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker's RELAY_TOKEN.`);
   }
 
   // 3. The relay must refuse a request without the token, and an off-list target even with it. Neither reaches the paid site.
@@ -70,6 +71,6 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   const { ok, lines } = await probe({ env: process.env, slug, tier });
   const text = [`Probe page: ${slug} / ${tier}`, ...lines].join("\n");
   console.log(text);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Relay probe\n\n```\n" + text.replace(/snow[\s_-]*forecast/gi, "paid site") + "\n```\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, "### Relay probe\n\n```\n" + text.replace(PAID_NAME_RE, "paid site") + "\n```\n");
   if (!ok) { console.log("::error title=relay probe::the relay is not working or not locked; see the log"); process.exit(1); }
 }

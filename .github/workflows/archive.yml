@@ -35,6 +35,10 @@ on:
         description: "Snow-Forecast retry number (0 = a normal run). Set by the workflow itself after a refused Snow-Forecast pass; leave as 0 by hand."
         type: string
         default: "0"
+      prev_relay_failed:
+        description: "Relay trial: 1 when an earlier attempt of this pass had the relay set aside or refused, so this retry scrapes direct. Set by the workflow itself; leave as 0 by hand."
+        type: string
+        default: "0"
 
 permissions:
   contents: write  # commits public/projections.json + calibration.json (only)
@@ -168,6 +172,8 @@ jobs:
           # With the default "direct" they are unused. Never printed. Entered by Brian (claude/plan-snowforecast-relay-trial-2026-12-21.md).
           SF_RELAY_URL: ${{ secrets.SF_RELAY_URL }}
           SF_RELAY_TOKEN: ${{ secrets.SF_RELAY_TOKEN }}
+          # A retry after the relay failed or was refused never goes relay-first (scripts/archive/sf-route.js resolveRoute).
+          ARCHIVE_PREV_RELAY_FAILED: ${{ inputs.prev_relay_failed || '0' }}
         run: node scripts/archive/collect.js out
 
       # Projections are built by ensembles-om.yml now. This commit step only
@@ -357,6 +363,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CUR: ${{ inputs.retry_attempt || '0' }}
+          PREV_RELAY_FAILED: ${{ inputs.prev_relay_failed || '0' }}
           REPO: ${{ github.repository }}
           SELF: ${{ github.run_id }}
         run: |
@@ -388,7 +395,11 @@ jobs:
           # Retry only when Snow-Forecast itself failed. "partial" with ok=true (a few pages missed, enough kept) while
           # ANOTHER source failed must not trigger a paid 357-page re-scrape.
           if [ "$st" = "ok" ] || [ "$st" = "none" ] || [ "$sfok" != "false" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
-          gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" \
+          # Relay trial: if the relay was set aside or refused in this attempt (or an earlier one of this pass), the retry scrapes
+          # direct. Unreadable manifest: assume it failed (never relay-first on doubt).
+          relay_failed=$(jq -r 'if (.sources["snow-forecast"].attempt.route.perRoute.relay.setAside // null) != null then "1" else "0" end' out/manifest.json 2>/dev/null || echo 1)
+          [ "${PREV_RELAY_FAILED:-0}" = "1" ] && relay_failed=1
+          gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" -f prev_relay_failed="$relay_failed" \
             && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
             || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
 
@@ -402,7 +413,7 @@ jobs:
           jq -r 'select(.collect.complete == false) | "Collect did NOT finish: it was stopped while running " + (.collect.running // "?") + " (only the sources below completed)"' out/manifest.json || true
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
           # Scrubbed: annotations are public and never name the paid source (test/sf-relay-workflows.test.js runs this jq).
-          jq -r '[.paidSourceRoute.problem, .sources["snow-forecast"].attempt.route.relayProblem] | map(select(. != null))[] | "::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): " + (gsub("[\r\n]+"; " ") | gsub("snow[\\s_-]*forecast"; "paid source"; "i"))' out/manifest.json || true
+          jq -r '[.paidSourceRoute.problem, .sources["snow-forecast"].attempt.route.relayProblem] | map(select(. != null))[] | "::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): " + (gsub("[\r\n]+"; " ") | gsub("snow[\\s_.\\x{00AD}\\x{2010}-\\x{2015}\\x{2212}\\x{FE58}\\x{FE63}\\x{FF0D}-]*forecast"; "paid source"; "i"))' out/manifest.json || true
           echo "::error::One or more archive sources failed, or the route switch has a problem — see the Collect step. What succeeded was still uploaded."
           exit 1
 

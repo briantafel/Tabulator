@@ -22,7 +22,7 @@
  * ------------------------------------------------------------------ */
 
 import { readFile } from "node:fs/promises";
-import { sleep, sourceContext } from "./common.js";
+import { sourceContext } from "./common.js";
 
 export const ROUTE_KEY = "archive.paidSourceRoute";   // neutral name: issues and annotations never name the paid source
 export const ROUTE_MODES = Object.freeze(["direct", "relay", "trial"]);
@@ -40,14 +40,17 @@ export async function readSwitch(path = SWITCH_FILE) {
   let data;
   try { data = JSON.parse(text); } catch { return { value: undefined, problem: "archive/switches.json is not valid JSON" }; }
   if (!data || typeof data !== "object" || Array.isArray(data)) return { value: undefined, problem: "archive/switches.json is not a JSON object" };
-  return { value: data[ROUTE_KEY] };
+  // A key this code does not know (a typo such as a trailing space) is said, never silently ignored.
+  const unknown = Object.keys(data).filter((k) => !KNOWN_SWITCH_KEYS.includes(k));
+  return { value: data[ROUTE_KEY], ...(unknown.length ? { warning: `archive/switches.json has key(s) this code does not know: ${unknown.map((k) => JSON.stringify(k).slice(0, 60)).join(", ")} (known: ${KNOWN_SWITCH_KEYS.join(", ")})` } : {}) };
 }
+export const KNOWN_SWITCH_KEYS = Object.freeze([ROUTE_KEY, "_about"]);
 
 const RELAY_URL_RE = /^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/?$/;
 
 /** The route for this run. Never returns a secret: the relay URL and token stay in env and are read by makeRelayFetch.
  *  { requested, mode, order, problem? }  (order: the order the first page is asked in "trial") */
-export function resolveRoute({ value, problem: switchProblem, warning, env = {}, runNumber = 0 }) {
+export function resolveRoute({ value, problem: switchProblem, warning, env = {}, runNumber = 0, prevRelayFailed = false }) {
   const requested = value === undefined ? "direct" : value;
   const direct = (problem) => ({ requested: typeof requested === "string" ? requested.slice(0, 40) : typeof requested, mode: "direct", order: ["direct"], ...(problem ? { problem } : {}), ...(warning && !problem ? { warning } : {}) });
   if (switchProblem) return direct(`${switchProblem}; scraped direct`);
@@ -59,6 +62,9 @@ export function resolveRoute({ value, problem: switchProblem, warning, env = {},
   if (missing.length) return direct(`${ROUTE_KEY} is "${requested}" but the repository secret(s) ${missing.join(" and ")} are not set (or not passed to the Collect step); scraped direct`);
   if (!RELAY_URL_RE.test(env.SF_RELAY_URL)) return direct(`${ROUTE_KEY} is "${requested}" but SF_RELAY_URL is not an https origin like https://name.account.workers.dev (value not shown); scraped direct`);
   if (String(env.SF_RELAY_TOKEN).length < MIN_TOKEN_LENGTH) return direct(`${ROUTE_KEY} is "${requested}" but SF_RELAY_TOKEN is shorter than ${MIN_TOKEN_LENGTH} characters (value not shown); scraped direct`);
+  /* A retry after an attempt in which the relay was set aside or refused never goes relay-first: it scrapes direct (today's
+     loop). archive.yml passes prev_relay_failed to the retry; the record says why. */
+  if (prevRelayFailed) return { requested, mode: "direct", order: ["direct"], note: "relay skipped: it failed or was refused in an earlier attempt of this archive pass" };
   // trial: alternate which route asks the first page, by run number, so neither always goes first.
   const order = requested === "trial" ? (Number(runNumber) % 2 ? ["direct", "relay"] : ["relay", "direct"]) : ["relay"];
   return { requested, mode: requested, order };
@@ -71,47 +77,35 @@ export class RelayError extends Error {
   constructor(code) { super(`relay: ${code}`); this.name = "RelayError"; this.relayError = code; }
 }
 
-/** fetchText's contract ({ status, text }, a 4xx other than 429 returned at once, bounded retries) through the relay.
- *  Adds `relay: { colo, upstreamServer, upstreamRay }`. Throws RelayError when the RELAY fails (not Snow-Forecast). */
-export function makeRelayFetch({ url, token, fetch: doFetch = fetch, sleep: nap = sleep }) {
+/** ONE request through the relay, never retried (round 2: a relay-side failure may already have reached the paid site,
+ *  so the collector falls back to direct instead of asking again). Returns { status, text, relay } for ANY answer from
+ *  the site (the collector judges it), and throws RelayError when the RELAY failed (not Snow-Forecast). */
+export function makeRelayFetch({ url, token, fetch: doFetch = fetch }) {
   const endpoint = `${String(url).replace(/\/$/, "")}/fetch`;
-  return async function relayFetchText(target, { retries = 2, delayMs = 2000 } = {}) {
-    let last, wait = 0;
-    for (let attempt = 0; attempt <= retries; attempt++) {
-      const cap = capSignal();
-      if (cap?.aborted) throw new RelayError("stopped at the source time cap");
-      if (attempt) await nap(Math.max(wait, delayMs * (attempt + 1)));
-      if (capSignal()?.aborted) throw new RelayError("stopped at the source time cap");
-      wait = 0;
-      let res;
-      try {
-        res = await doFetch(endpoint, { method: "GET", redirect: "manual", headers: { "X-Relay-Token": token, "X-Relay-Target": target }, ...(cap ? { signal: cap } : {}) });
-      } catch { last = new RelayError("unreachable"); continue; }
-      const upstream = res.headers.get("x-relay-upstream-status");
-      if (res.status !== 200 || upstream == null || !/^\d{3}$/.test(upstream)) {
-        const code = (res.headers.get("x-relay-error") || `http-${res.status}`).replace(/[^a-z0-9-]/gi, "").slice(0, 40);
-        try { await res.arrayBuffer(); } catch { /* drained */ }
-        if (RELAY_CONFIG_ERRORS.has(code)) throw new RelayError(code);   // misconfigured: retrying cannot help
-        last = new RelayError(code); continue;
-      }
-      const status = Number(upstream);
-      const text = await res.text();
-      const relay = { colo: res.headers.get("x-relay-colo") || "", upstreamServer: res.headers.get("x-relay-upstream-server") || "", upstreamRay: res.headers.get("x-relay-upstream-ray") || "" };
-      if (status >= 400 && status < 500 && status !== 429) return { status, text, relay };
-      if (status === 429) { wait = 60000 * (attempt + 1); last = new RelayError("upstream-429"); last.upstreamStatus = 429; last.relay = relay; continue; }
-      // A redirect is reported, not followed (the Worker never chases one); the collector records it as a failed page.
-      if (status >= 300 && status < 400) return { status, text, relay };
-      if (status < 200 || status >= 300) { last = new RelayError(`upstream-${status}`); last.upstreamStatus = status; last.relay = relay; continue; }
-      return { status, text, relay };
+  return async function relayFetchText(target) {
+    const cap = capSignal();
+    if (cap?.aborted) throw new RelayError("stopped at the source time cap");
+    let res;
+    try {
+      res = await doFetch(endpoint, { method: "GET", redirect: "manual", headers: { "X-Relay-Token": token, "X-Relay-Target": target }, ...(cap ? { signal: cap } : {}) });
+    } catch { throw new RelayError("unreachable"); }
+    const upstream = res.headers.get("x-relay-upstream-status");
+    if (res.status !== 200 || upstream == null || !/^\d{3}$/.test(upstream)) {
+      const code = (res.headers.get("x-relay-error") || `http-${res.status}`).replace(/[^a-z0-9-]/gi, "").slice(0, 40);
+      try { await res.arrayBuffer(); } catch { /* drained */ }
+      throw new RelayError(code);
     }
-    throw last;
+    const relay = { colo: res.headers.get("x-relay-colo") || "", upstreamServer: res.headers.get("x-relay-upstream-server") || "", upstreamRay: res.headers.get("x-relay-upstream-ray") || "" };
+    return { status: Number(upstream), text: await res.text(), relay };
   };
 }
 
 /* ---- what the run says about the route (collect.js), in one place so it is tested ---- */
 
 /** The paid source is never named in annotations, summaries or issues (public): any case, any separator. */
-export const scrubPaid = (t) => String(t ?? "").replace(/snow[\s_-]*forecast/gi, "paid source");
+/* Any case; any run of spaces (incl. no-break), underscores, dots, hyphens and the unicode hyphens/dashes/minus/soft hyphen. */
+export const PAID_NAME_RE = /snow[\s_.\-\u00ad\u2010-\u2015\u2212\ufe58\ufe63\uff0d]*forecast/gi;
+export const scrubPaid = (t) => String(t ?? "").replace(PAID_NAME_RE, "paid source");
 const oneLine = (t) => scrubPaid(t).replace(/[\r\n]+/g, " ").slice(0, 400);
 
 /** The workflow-command lines for this run's route: [ "::error title=…::…", "::warning …" ]. */
@@ -122,7 +116,10 @@ export function routeAnnotations({ route, attempt }) {
   if (route.warning) out.push(`::warning title=archive route switch::${oneLine(route.warning)}`);
   const r = attempt?.route;
   if (r?.relayProblem) out.push(`::error title=archive relay::the relay was set aside for its own fault (${oneLine(r.relayProblem)}); this run's pages were taken direct and kept, but the trial is not measuring. Check SF_RELAY_URL, SF_RELAY_TOKEN and the Worker (relay trial plan in claude/).`);
-  else if (r?.perRoute?.relay?.httpStatuses?.["relay-error"]) out.push(`::warning title=archive relay::${r.perRoute.relay.httpStatuses["relay-error"]} relay error(s) this run; those pages were asked direct.`);
+  else if (r?.perRoute?.relay?.setAside) out.push(`::warning title=archive relay::the relay was set aside for the site's answers (${oneLine(r.perRoute.relay.setAside)}); pages were taken direct. This is the trial's measurement, not a fault.`);
+  else if (r?.perRoute?.relay?.faults) out.push(`::warning title=archive relay::${r.perRoute.relay.faults} relay fault(s) this run; those pages were asked direct.`);
+  if (route.note) out.push(`::notice title=archive relay::${oneLine(route.note)}`);
+  if (attempt?.stopped && /budget/.test(attempt.stopped)) out.push(`::error title=archive paid budget::${oneLine(attempt.stopped)}`);
   return out;
 }
 

@@ -12,6 +12,7 @@
  * run annotations in collect.js).
  * ------------------------------------------------------------------ */
 import { readFileSync } from "node:fs";
+import { PAID_NAME_RE } from "./sf-route.js";
 
 export const PAID = "snow-forecast";
 export const PAID_LABEL = "the paid source";
@@ -26,7 +27,7 @@ export const REFETCHABLE = {
 };
 
 /* The issue is public: the paid source is never named (any case, any separator), whatever text is passed in. */
-const scrub = (t) => String(t).replace(/snow[\s_-]*forecast/gi, PAID_LABEL);
+const scrub = (t) => String(t).replace(PAID_NAME_RE, PAID_LABEL);   // the shared pattern: any case, separator or unicode dash
 const clean = (t, n = 300) => scrub(String(t ?? "").replace(/[\r\n]+/g, " ").slice(0, n));
 const label = (n) => (n === PAID ? PAID_LABEL : n);
 
