@@ -12,7 +12,7 @@
  * ------------------------------------------------------------------ */
 
 import { createWriteStream } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, rename } from "node:fs/promises";
 import { dirname } from "node:path";
 import { createGzip, gzipSync } from "node:zlib";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -109,7 +109,11 @@ export async function rowSink(path) {
 /** Save fetched bytes exactly as received, gzipped. */
 export async function saveRaw(path, text) {
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, gzipSync(text));
+  // tmp + rename (2026-12-21): a Collect killed in the middle of a write leaves a ".part" file, never a truncated .gz under the
+  // real name, so every raw file that has its real name is complete. Package drops the ".part" files.
+  const tmp = `${path}.part`;
+  await writeFile(tmp, gzipSync(text));
+  await rename(tmp, path);
 }
 
 /** UTC instant for a wall-clock time in an IANA zone. Two passes of the

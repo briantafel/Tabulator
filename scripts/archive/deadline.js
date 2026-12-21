@@ -7,11 +7,18 @@
  * would have cancelled the job with nothing in R2.
  *
  * The rules (arithmetic in test/archive-deadline.test.js, real durations in test/fixtures/archive-collect-durations.json):
- *  - ONE shared deadline for the whole Collect process: COLLECT_DEADLINE_S = 50 min after it starts. The job limit is 60 min
- *    (archive.yml), so RESERVE_S = 10 min is kept for set-up (28 s at most in 48 real runs), Package, the upload, the
- *    alert and the retry step (19 s at most), plus slack.
+ *  - ONE shared deadline for the whole Collect process: COLLECT_DEADLINE_S = 50 min after the JOB started (not after Collect
+ *    started: archive.yml's first step writes ARCHIVE_JOB_START_EPOCH, so `npm ci` and `pip install` - which have no retries -
+ *    are counted). The job limit is 60 min (archive.yml), so RESERVE_S = 10 min is kept for the grace, Package, the upload,
+ *    the alert and the retry step (19 s at most in 48 real runs), plus slack. Set-up took 28 s at most.
+ *  - Without ARCHIVE_JOB_START_EPOCH (ensembles-om.yml, blend.yml, a local run) there is NO deadline and no per-source cap:
+ *    those jobs run other sources (the paced Open-Meteo ensembles take ~85 min) under their own job limits, as before.
  *  - Snow-Forecast (paid) runs first and has priority: its cap is whatever is left on the deadline (its slowest healthy
- *    run was 36 min; usually 16-18).
+ *    run was 36 min; usually 16-18). It is NOT given a cap of its own: a cut Snow-Forecast is retried by archive.yml and a
+ *    retry costs paid pages.
+ *  - Order after it (collect.js): the sources that can never be refilled (NWS and OnTheSnow forecasts as issued) come first, then
+ *    the observations a later run reads again (SNOTEL 36 h hourly / 3 d daily, ECCC 30 d, SLF, AMeDAS, CoCoRaHS, SNODAS and
+ *    BC ASWS 3 d). If the deadline is ever short, what is lost is what can be recovered.
  *  - Every other source has its own cap = max(1.5 x its slowest healthy run in the fixture, 180 s), and never more than
  *    what is left on the deadline. A source that hits its cap is aborted, recorded as failed with the reason, and the run
  *    goes red. The sources after it still run (each with what is left).
@@ -24,6 +31,7 @@ export const RESERVE_S = JOB_LIMIT_S - COLLECT_DEADLINE_S;
 export const STEP_TIMEOUT_MIN = 52;              // archive.yml, step Collect: the backstop if this process is itself stuck
 export const GRACE_MS = 10_000;                  // after a cap, how long an aborted source gets to stop by itself
 export const PRIORITY_SOURCE = "snow-forecast";
+export const JOB_START_ENV = "ARCHIVE_JOB_START_EPOCH";   // seconds since 1970, written by archive.yml's first step
 export const SOURCE_FLOOR_S = 180;               // the smallest cap any source gets
 export const CAP_FACTOR = 1.5;
 
@@ -37,15 +45,31 @@ export const capSeconds = (name) => Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTO
 /* a source not in the table gets the floor (a new source must be added to the table with a measured run) */
 export const SOURCE_CAPS_S = Object.fromEntries(Object.keys(SLOWEST_HEALTHY_S).filter((n) => n !== PRIORITY_SOURCE).map((n) => [n, capSeconds(n)]));
 
-/** The shared deadline. `now` and the limits are injectable so a test can run it on a fake clock. */
-export function createBudget({ now = Date.now, deadlineMs = COLLECT_DEADLINE_S * 1000, capsMs = null } = {}) {
-  const start = now();
-  const remainingMs = () => Math.max(0, deadlineMs - (now() - start));
+/** The shared deadline. `now` and the limits are injectable so a test can run it on a fake clock.
+ *  startMs: when the clock started (the job start); default is now. limited: false = no deadline, no caps (other workflows). */
+export function createBudget({ now = Date.now, deadlineMs = COLLECT_DEADLINE_S * 1000, capsMs = null, startMs = null, limited = true } = {}) {
+  const start = startMs ?? now();
+  const remainingMs = () => (limited ? Math.max(0, deadlineMs - (now() - start)) : Infinity);
   /* what a source may still use: Snow-Forecast everything that is left; the rest their cap, but never more than what is left */
   const capMsFor = (name) => {
-    if (name === PRIORITY_SOURCE) return remainingMs();
+    if (!limited || name === PRIORITY_SOURCE) return remainingMs();
     const cap = capsMs?.[name] ?? capSeconds(name) * 1000;
     return Math.min(cap, remainingMs());
   };
-  return { start, deadlineMs, remainingMs, capMsFor, expired: () => remainingMs() <= 0, elapsedMs: () => now() - start };
+  return { start, deadlineMs: limited ? deadlineMs : null, limited, remainingMs, capMsFor, expired: () => limited && remainingMs() <= 0, elapsedMs: () => now() - start };
+}
+
+/** Where the deadline starts. env[JOB_START_ENV] is set by archive.yml's first step.
+ *  - unset: limited=false (not the archive job: no deadline, no caps)
+ *  - valid: the clock starts at the job start
+ *  - set but unusable (not a number, in the future, older than the job limit): limited=true from NOW and a loud `problem`, never silent */
+export function jobStart(env = process.env, nowMs = Date.now()) {
+  const raw = env[JOB_START_ENV];
+  if (raw === undefined || raw === "") return { limited: false, startMs: nowMs, anchor: "none", problem: null };
+  const sec = Number(raw);
+  const ms = sec * 1000;
+  if (!/^\d+$/.test(String(raw).trim()) || ms > nowMs + 60_000 || nowMs - ms > JOB_LIMIT_S * 1000) {
+    return { limited: true, startMs: nowMs, anchor: "collect", problem: `${JOB_START_ENV}="${String(raw).slice(0, 40)}" is not a usable job start time; the deadline starts at Collect instead (set-up time is NOT counted)` };
+  }
+  return { limited: true, startMs: Math.min(ms, nowMs), anchor: "job", problem: null };
 }

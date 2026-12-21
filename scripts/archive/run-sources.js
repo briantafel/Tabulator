@@ -42,7 +42,8 @@ export function createRunner({ outDir, manifest, budget, wanted = () => true, lo
     let timer, capped = false, result = null, err = null;
     const work = sourceContext.run({ signal: ac.signal, source: name }, async () => fn(sink, `${outDir}/raw/${name}`, { signal: ac.signal }))   // async: a synchronous throw is a failed source, not a crash
       .then((v) => { result = v; }, (e) => { err = e; });
-    const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve("cap"), capMs); });
+    // no cap (a job that is not the archive job, deadline.js): never time out (setTimeout(Infinity) would fire at once)
+    const timeout = new Promise((resolve) => { if (Number.isFinite(capMs)) timer = setTimeout(() => resolve("cap"), capMs); });
     try {
       if ((await Promise.race([work, timeout])) === "cap") {
         capped = true;

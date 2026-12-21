@@ -14,13 +14,15 @@
  * succeeded is written, and the exit code is non-zero if any source fell
  * short — a gap in an archive can never be refilled, so it must be seen.
  *
- * TIME (2026-12-21, deadline.js): one shared deadline for the whole process and a cap per source, Snow-Forecast first and
- * never cut before the deadline. A source past its cap is aborted and recorded as failed with the reason; manifest.json
+ * TIME (2026-12-21, deadline.js): in the archive job (archive.yml sets ARCHIVE_JOB_START_EPOCH): one shared deadline, 50 min
+ * after the JOB started, and a cap per source, Snow-Forecast first and never cut before the deadline. Order after it: the
+ * forecasts that can never be refilled (NWS, OnTheSnow), then the observations a later run reads again. In any other job
+ * (ensembles-om.yml, blend.yml) there is no deadline and no cap. A source past its cap is aborted and recorded as failed with the reason; manifest.json
  * is rewritten (atomically) after every source, so a killed run still leaves a valid record of what completed.
  * ------------------------------------------------------------------ */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { createBudget, COLLECT_DEADLINE_S } from "./deadline.js";
+import { createBudget, jobStart, COLLECT_DEADLINE_S } from "./deadline.js";
 import { createRunner } from "./run-sources.js";
 import * as sf from "./snow-forecast.js";
 import * as ens from "./ensembles.js";
@@ -45,8 +47,11 @@ const fetchedAt = new Date().toISOString();
 const runId = `${fetchedAt.slice(0, 16).replace(/:/g, "")}Z-${process.env.GITHUB_RUN_ID ?? "local"}`;
 await mkdir(outDir, { recursive: true });
 
-const budget = createBudget();
-const manifest = { runId, fetchedAt, resorts: resorts.length, sources: {}, collect: { deadlineSeconds: COLLECT_DEADLINE_S, complete: false, running: null } };
+const js = jobStart(process.env, Date.now());
+const budget = createBudget({ startMs: js.startMs, limited: js.limited });
+if (js.problem) console.log(`::warning::${js.problem}`);
+log(js.limited ? `deadline: ${COLLECT_DEADLINE_S} s from the ${js.anchor} start; ${Math.round((Date.now() - js.startMs) / 1000)} s already used before Collect` : "deadline: none (not the archive job)");
+const manifest = { runId, fetchedAt, resorts: resorts.length, sources: {}, collect: { deadlineSeconds: js.limited ? COLLECT_DEADLINE_S : null, deadlineAnchor: js.anchor, usedBeforeCollectSeconds: Math.round((Date.now() - js.startMs) / 1000), complete: false, running: null } };
 
 /* ONLY_SOURCES / SKIP_SOURCES (comma-separated source names) let one source
    run on its own schedule: the Open-Meteo ensembles run once a day, paced,
@@ -86,6 +91,15 @@ await run("open-meteo-ensemble", (sink, rawDir) =>
 await run("open-meteo-forecast", (sink, rawDir) =>
   omfc.collect({ resorts, elevations: { ...savedElevations, ...(sfResult?.elevations ?? {}) }, sink, rawDir, fetchedAt, runId, log }));
 
+/* Order (2026-12-21): the forecasts that can NEVER be refilled come first (NWS and OnTheSnow are snapshots as issued), right after
+   Snow-Forecast; then the observations that a later run reads again (SNOTEL 36 h hourly / 3 d daily, ECCC 30 d, SLF, AMeDAS,
+   CoCoRaHS, SNODAS and BC ASWS 3 d). If the shared deadline is ever short, what is lost is what can be recovered. */
+await run("nws", (sink, rawDir) =>
+  nws.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
+
+await run("onthesnow", (sink, rawDir) =>
+  ots.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
+
 await run("snotel", (sink, rawDir) =>
   snotel.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
 
@@ -111,12 +125,6 @@ await run("cocorahs", (sink, rawDir) =>
 // SNODAS gridded snowpack analysis, US + southern Canada (2026-11-11).
 await run("snodas", (sink, rawDir) =>
   snodas.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
-
-await run("nws", (sink, rawDir) =>
-  nws.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
-
-await run("onthesnow", (sink, rawDir) =>
-  ots.collect({ resorts, sink, rawDir, fetchedAt, runId, log }));
 
 manifest.collect.complete = true;
 manifest.collect.endedAt = new Date().toISOString();

@@ -14,14 +14,27 @@
 import { readFileSync } from "node:fs";
 
 export const PAID = "snow-forecast";
-/* What a later run covers again, so a failed read is not a permanent hole unless the source stays down longer than this.
-   Only sources whose code re-reads a rolling window (snotel.js: 36 h hourly + 3 d daily; eccc-daily.js: LIVE_DAYS 30;
-   bc-asws.js: the season file). Everything else is a snapshot as issued: a missed one stays missed. */
-export const REFETCHABLE = { snotel: "3 days", "eccc-daily": "30 days", "bc-asws": "the whole season file" };
+export const PAID_LABEL = "the paid source";
+/* What a later run reads again, so a failed read is not a permanent hole unless the source stays down longer than this. Each
+   window is the one in that source's own code (a test checks the constants): snotel.js:144 hourly 36 h / daily 72 h;
+   eccc-daily.js LIVE_DAYS 30; slf.js, amedas.js, cocorahs.js, snodas.js DAYS 3; bc-asws.js HOURS_BACK 72 (the live run keeps the
+   last 72 h of the file; the season file is only read by a separate backfill). NWS and OnTheSnow are forecasts as issued and
+   Snow-Forecast is the paid snapshot: a missed one stays missed. */
+export const REFETCHABLE = {
+  snotel: "36 h of hourly readings, 3 days of daily ones", "eccc-daily": "30 days", slf: "3 days", amedas: "3 days",
+  cocorahs: "3 days", snodas: "3 days", "bc-asws": "3 days",
+};
 
-const clean = (t, n = 300) => String(t ?? "").replace(/[\r\n]+/g, " ").slice(0, n);
+/* The issue is public: the paid source is never named (any case, any separator), whatever text is passed in. */
+const scrub = (t) => String(t).replace(/snow[\s_-]*forecast/gi, PAID_LABEL);
+const clean = (t, n = 300) => scrub(String(t ?? "").replace(/[\r\n]+/g, " ").slice(0, n));
+const label = (n) => (n === PAID ? PAID_LABEL : n);
 
 export function alertBody({ runUrl, manifest, outcomes = {} }) {
+  return scrub(build({ runUrl, manifest, outcomes }));
+}
+
+function build({ runUrl, manifest, outcomes }) {
   const lines = ["Run: " + runUrl, ""];
   const src = manifest?.sources ?? null;
   const failedUpload = [];
@@ -37,22 +50,26 @@ export function alertBody({ runUrl, manifest, outcomes = {} }) {
   } else {
     const paid = src[PAID];
     const failed = Object.entries(src).filter(([n, s]) => n !== PAID && !s.ok);
-    const okNames = Object.entries(src).filter(([, s]) => s.ok).map(([n]) => n);
-    if (manifest.collect?.complete === false) lines.push(`Collect did NOT finish (it was stopped while running "${manifest.collect.running ?? "?"}"); the sources below are those that completed.`);
-    if (!paid) lines.push("The paid source: not part of this run.");
+    const okNames = Object.entries(src).filter(([, s]) => s.ok).map(([n]) => label(n));
+    // Collect killed (step backstop or job limit) while the paid source was running: it has no manifest entry, but it did NOT finish.
+    const killedPaid = !paid && manifest.collect?.complete === false && manifest.collect?.running === PAID;
+    const paidFailed = killedPaid || (paid && !paid.ok);
+    if (manifest.collect?.complete === false) lines.push(`Collect did NOT finish (it was stopped while running "${label(manifest.collect.running ?? "?")}"); the sources below are those that completed.`);
+    if (killedPaid) lines.push("The paid source FAILED: Collect was killed while it was collecting it (the step or job time limit). Its snapshot for this cycle is incomplete: the pages it had saved are kept in the raw files, but no rows were written for it. A retry may have been started (see the run).");
+    else if (!paid) lines.push("The paid source: not part of this run.");
     else if (paid.ok) lines.push(`The paid source: OK (${paid.attempt?.pagesOk ?? "?"}/${paid.attempt?.pagesTotal ?? "?"} pages, status ${paid.attempt?.status ?? "ok"}). Its snapshot is safe in this run.`);
     else lines.push(`The paid source FAILED (status ${paid.attempt?.status ?? "unknown"}, ${paid.attempt?.pagesOk ?? 0}/${paid.attempt?.pagesTotal ?? "?"} pages ok). Its snapshot for this cycle is missing; a retry may have been started (see the run).`);
     if (failed.length) {
       lines.push("", "Other sources that failed:");
-      for (const [n, s] of failed) lines.push(`- ${n}: ${clean(s.error ?? (s.failures?.length ? s.failures.slice(0, 2).join(" | ") : "returned ok=false"))}${REFETCHABLE[n] ? ` (re-read by later runs: ${REFETCHABLE[n]})` : " (a snapshot as issued: cannot be refilled)"}`);
+      for (const [n, s] of failed) lines.push(`- ${n}: ${clean(s.error ?? (s.failures?.length ? s.failures.slice(0, 2).join(" | ") : "returned ok=false"))}${REFETCHABLE[n] ? ` (re-read by later runs: ${REFETCHABLE[n]})` : " (a forecast as issued: cannot be refilled)"}`);
     }
     if (okNames.length) lines.push("", "Sources that succeeded: " + okNames.join(", "));
     lines.push("");
     const permanent = failed.filter(([n]) => !REFETCHABLE[n]).map(([n]) => n);
-    if ((paid && !paid.ok) || permanent.length) {
-      lines.push(`A gap in the archive cannot be refilled later (${[...(paid && !paid.ok ? ["the paid source"] : []), ...permanent].join(", ")}), so this is worth a look.`);
+    if (paidFailed || permanent.length) {
+      lines.push(`A gap in the archive cannot be refilled later (${[...(paidFailed ? [PAID_LABEL] : []), ...permanent].join(", ")}), so this is worth a look.`);
     } else if (failed.length) {
-      lines.push("Only sources that later runs re-read failed, and the paid source is fine: this is a gap only if the source stays down longer than the window above.");
+      lines.push("Only sources that later runs read again failed, and the paid source is fine: this is a gap only if the source stays down longer than the window above.");
     }
   }
   if (failedUpload.length) lines.push("", "Also: " + failedUpload.join("; ") + ".");

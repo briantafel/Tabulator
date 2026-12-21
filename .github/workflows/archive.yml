@@ -103,6 +103,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60   # a normal run takes ~25 min; Collect's own deadline is 50 min (scripts/archive/deadline.js)
     steps:
+      # The first step: the clock for Collect's 50-minute deadline starts here (the JOB start), so npm ci and pip install, which
+      # have no retries, are counted (scripts/archive/deadline.js). Collect reads ARCHIVE_JOB_START_EPOCH from the job environment.
+      - name: Record the job start time
+        shell: bash
+        run: echo "ARCHIVE_JOB_START_EPOCH=$(date -u +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: ${{ inputs.backfill && '0' || '1' }}
@@ -144,10 +150,11 @@ jobs:
       # The Open-Meteo ensembles have their own paced daily job since
       # 2026-11-11 (ensembles-om.yml): in this run's burst they hit the
       # free-tier rate limit every time.
-      # Time: collect.js keeps its own 50-minute deadline and a cap per source (scripts/archive/deadline.js), so it ends itself
-      # with a manifest of what completed. timeout-minutes is only the backstop if it is stuck: the step then FAILS (it does
-      # not cancel the job), the steps below still run and upload what completed. Job limit 60 = set-up (<1 min) + 52 +
-      # Package/upload/alert (under 1 min, 8 min allowed). Test: test/archive-deadline.test.js.
+      # Time: collect.js keeps its own deadline, 50 minutes after the JOB started, and a cap per source (scripts/archive/deadline.js),
+      # so it ends itself (at most ~3012 s into the job) with a manifest of what completed. timeout-minutes is only the backstop
+      # if it is stuck: the step then FAILS (it does not cancel the job), the steps below still run and upload what completed.
+      # Backstop path: set-up (28 s seen, up to 120 s allowed) + 52 min + 300 s for the steps after Collect (19 s seen) = 3540 s of
+      # the job's 3600. Test: test/archive-deadline.test.js.
       - name: Collect
         id: collect
         continue-on-error: true
@@ -237,25 +244,54 @@ jobs:
       # the existing attempt record; this does not repeat it (same key, same file).
       - name: Package raw files and Parquet
         id: package
+        shell: bash
         if: always() && steps.collect.outcome != 'skipped' && hashFiles('out/manifest.json') != ''
         run: |
           test -f out/manifest.json || { echo "::error::collect.js wrote no manifest"; exit 1; }
           # A Collect that was KILLED (not stopped by its own deadline) leaves the source it was in the middle of with a
           # half-written rows file. Only sources listed in the manifest finished: the rest is dropped here, loudly.
+          # The paid source is the exception for its RAW files: each page file is written whole (tmp + rename in common.js saveRaw)
+          # and is never refetchable, so they are kept (an unfinished ".part" file or one that is not valid gzip is removed); only its
+          # unfinished rows file is dropped. The annotations never name the paid source.
+          killed=no
           if [ "$(jq -r 'if .collect.complete == false then "incomplete" else "complete" end' out/manifest.json)" = "incomplete" ]; then
             echo "::warning::Collect did not finish (manifest collect.complete is false): uploading only the sources it recorded as finished."
             for f in out/rows/*.ndjson.gz; do
               [ -e "$f" ] || continue
               name=$(basename "$f" .ndjson.gz)
-              jq -e --arg s "$name" '.sources[$s]' out/manifest.json >/dev/null || { echo "::warning::dropping the unfinished source $name (it has no entry in the manifest)"; rm -rf "$f" "out/raw/$name"; }
+              if jq -e --arg s "$name" '.sources[$s]' out/manifest.json >/dev/null; then continue; fi
+              [ "$name" = "snow-forecast" ] && continue   # handled below
+              echo "::warning::dropping the unfinished source $name (it has no entry in the manifest)"; rm -rf "$f" "out/raw/$name"
             done
+            if ! jq -e '.sources["snow-forecast"]' out/manifest.json >/dev/null && { [ -d out/raw/snow-forecast ] || [ -e out/rows/snow-forecast.ndjson.gz ]; }; then
+              echo "::warning::the paid source was killed mid-run: its unfinished rows file is dropped, its saved raw page files are KEPT and uploaded."
+              rm -f out/rows/snow-forecast.ndjson.gz
+              if [ -d out/raw/snow-forecast ]; then
+                find out/raw/snow-forecast -name '*.part' -delete
+                while IFS= read -r g; do
+                  gzip -t "$g" 2>/dev/null || { echo "::warning::removing a raw file of the paid source that is not complete gzip: $(basename "$g")"; rm -f "$g"; }
+                done < <(find out/raw/snow-forecast -type f -name '*.gz')
+                killed=paid
+              fi
+            fi
           fi
           RUN_ID=$(jq -r .runId out/manifest.json)
           DATE=${RUN_ID:0:10}
           MONTH=${RUN_ID:0:7}
           echo "RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
           mkdir -p up/runs
-          python3 scripts/archive/to_parquet.py out/rows up/archive "$RUN_ID" "$MONTH"
+          # "no rows converted" is normally a failed Package (a run with 0 rows stays red). One exception: Collect was killed while the
+          # paid source ran, so nothing else has rows yet but its raw page files exist and must still reach R2; the run stays red anyway.
+          rc=0
+          python3 scripts/archive/to_parquet.py out/rows up/archive "$RUN_ID" "$MONTH" > "$RUNNER_TEMP/to_parquet.log" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/to_parquet.log"
+          if [ "$rc" -ne 0 ]; then
+            if [ "$killed" = paid ] && grep -q "no rows converted" "$RUNNER_TEMP/to_parquet.log"; then
+              echo "::warning::no rows were converted (Collect was killed while the paid source ran): uploading its raw page files and the manifest only."
+            else
+              exit "$rc"
+            fi
+          fi
           for dir in out/raw/*/; do
             src=$(basename "$dir")
             mkdir -p "up/raw/source=$src/date=$DATE"
@@ -309,6 +345,7 @@ jobs:
       # runner (2 retries, ~15 and ~25 min after). The manifest in runs/ records every attempt's status. This run
       # still goes red below; a green retry never hides it.
       - name: Start a later Snow-Forecast retry
+        shell: bash
         if: always() && steps.collect.outcome == 'failure' && fromJSON(inputs.retry_attempt || '0') < 2
         continue-on-error: true
         env:
@@ -337,6 +374,10 @@ jobs:
           st=$(jq -r '.sources["snow-forecast"].attempt.status // "none"' out/manifest.json 2>/dev/null || echo none)
           # (not `// "none"`: jq's // treats false as missing, which would hide exactly the case we want)
           sfok=$(jq -r '.sources["snow-forecast"].ok | tostring' out/manifest.json 2>/dev/null || echo none)
+          # Collect KILLED while Snow-Forecast was running (step backstop or job limit): the manifest has no entry for it, only
+          # collect.running. That is a failed paid pass: same retry, same cap (CUR < 2 in the step condition), same guard above.
+          killed=$(jq -r 'if (.collect.complete == false and .collect.running == "snow-forecast") then "yes" else "no" end' out/manifest.json 2>/dev/null || echo no)
+          if [ "$killed" = yes ]; then st=killed; sfok=false; fi
           echo "snow-forecast status in this pass: $st (source ok=$sfok)"
           # Retry only when Snow-Forecast itself failed. "partial" with ok=true (a few pages missed, enough kept) while
           # ANOTHER source failed must not trigger a paid 357-page re-scrape.

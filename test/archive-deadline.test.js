@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { parse } from "yaml";
+import * as require_zlib from "node:zlib";
 import {
-  createBudget, SOURCE_CAPS_S, SLOWEST_HEALTHY_S, COLLECT_DEADLINE_S, JOB_LIMIT_S, RESERVE_S, STEP_TIMEOUT_MIN,
+  createBudget, jobStart, JOB_START_ENV, SOURCE_CAPS_S, SLOWEST_HEALTHY_S, COLLECT_DEADLINE_S, JOB_LIMIT_S, RESERVE_S, STEP_TIMEOUT_MIN,
   PRIORITY_SOURCE, SOURCE_FLOOR_S, CAP_FACTOR, GRACE_MS,
 } from "../scripts/archive/deadline.js";
 import { createRunner } from "../scripts/archive/run-sources.js";
@@ -23,7 +24,9 @@ const FIX = JSON.parse(read("./fixtures/archive-collect-durations.json")).runs;
 const wf = parse(read("../.github/workflows/archive.yml"));
 const steps = wf.jobs.archive.steps;
 const step = (re) => steps.find((s) => re.test(s.name ?? ""));
-const ORDER = ["snow-forecast", "snotel", "bc-asws", "eccc-daily", "slf", "amedas", "cocorahs", "snodas", "nws", "onthesnow"];
+/* The order collect.js runs them (2026-12-21): the paid snapshot, the forecasts that can never be refilled, then the observations a
+   later run reads again. A test below reads collect.js and compares. */
+const ORDER = ["snow-forecast", "nws", "onthesnow", "snotel", "bc-asws", "eccc-daily", "slf", "amedas", "cocorahs", "snodas"];
 const INCIDENT = "50684163912";
 
 /* ---------------- the numbers: derived from the fixture, not typed in ---------------- */
@@ -40,19 +43,81 @@ test("fixture: 48 real runs; the table in deadline.js is the slowest healthy run
   console.log("  [caps] " + ORDER.slice(1).map((n) => `${n} ${healthyMax[n]}->${SOURCE_CAPS_S[n]} s`).join(", ") + `; snow-forecast ${healthyMax["snow-forecast"]} s (slowest healthy) is capped only by the deadline`);
 });
 
-test("arithmetic: the deadline, the step backstop and the job limit leave room for Package/upload/alert", () => {
+test("arithmetic: the deadline (from the JOB start), the step backstop and the job limit leave room for Package/upload/alert on every path", () => {
   assert.equal(JOB_LIMIT_S, wf.jobs.archive["timeout-minutes"] * 60);
   const collect = step(/^Collect$/);
   assert.equal(collect["timeout-minutes"], STEP_TIMEOUT_MIN);
-  assert.ok(COLLECT_DEADLINE_S + GRACE_MS / 1000 < STEP_TIMEOUT_MIN * 60, "the process ends itself before the step backstop");
   // measured over the 48 real runs: set-up before Collect <= 28 s, everything after Collect <= 19 s (log timestamps)
   const setup = 28, post = 19, setupAllowed = 120, postAllowed = 5 * 60;
-  const normalEnd = setupAllowed + COLLECT_DEADLINE_S + GRACE_MS / 1000 + 2;           // the deadline fires, one aborted source gets its grace
-  const backstopEnd = setupAllowed + STEP_TIMEOUT_MIN * 60;                             // the process itself is stuck, the step is killed
-  console.log(`  [job] limit ${JOB_LIMIT_S / 60} min; Collect deadline ${COLLECT_DEADLINE_S / 60} min (reserve ${RESERVE_S / 60} min); worst: set-up ${setupAllowed} s (seen ${setup}) + ${COLLECT_DEADLINE_S} + ${GRACE_MS / 1000} grace = ${normalEnd} s, then ${postAllowed} s allowed for the steps after Collect (seen ${post}) = ${normalEnd + postAllowed} s of ${JOB_LIMIT_S}; backstop path ${backstopEnd} + ${postAllowed} = ${backstopEnd + postAllowed} s`);
-  assert.ok(normalEnd + postAllowed < JOB_LIMIT_S);
-  assert.ok(backstopEnd + postAllowed <= JOB_LIMIT_S);
+  // path A: the process ends itself. The clock started at the job start, so set-up time does not add to it.
+  const processEnd = COLLECT_DEADLINE_S + GRACE_MS / 1000 + 2;                           // the deadline fires, one aborted source gets its grace
+  // path B: the process is itself stuck and the step backstop kills it (the clock of the step starts after set-up)
+  const backstopEnd = setupAllowed + STEP_TIMEOUT_MIN * 60;
+  console.log(`  [job] limit ${JOB_LIMIT_S} s; deadline ${COLLECT_DEADLINE_S} s from the job start (reserve ${RESERVE_S} s); A (process ends itself): ${COLLECT_DEADLINE_S} + ${GRACE_MS / 1000} grace + 2 = ${processEnd} s, then ${postAllowed} s allowed for the steps after Collect (seen ${post}) = ${processEnd + postAllowed} s; B (backstop): set-up ${setupAllowed} s allowed (seen ${setup}) + ${STEP_TIMEOUT_MIN * 60} = ${backstopEnd} s, + ${postAllowed} = ${backstopEnd + postAllowed} s; B stays under ${JOB_LIMIT_S} s while set-up < ${JOB_LIMIT_S - postAllowed - STEP_TIMEOUT_MIN * 60} s`);
+  assert.ok(processEnd + postAllowed < JOB_LIMIT_S);
+  assert.ok(backstopEnd + postAllowed < JOB_LIMIT_S);
+  assert.ok(processEnd < STEP_TIMEOUT_MIN * 60, "the process ends itself before the step backstop even with no set-up time");
   assert.equal(RESERVE_S, 600);
+});
+
+test("jobStart(): unset = no deadline at all (other workflows); valid = the job's clock; unusable = loud problem, still limited, from now", () => {
+  const now = 1_800_000_000_000;
+  assert.deepEqual(jobStart({}, now), { limited: false, startMs: now, anchor: "none", problem: null });
+  const ok = jobStart({ [JOB_START_ENV]: String(now / 1000 - 28) }, now);
+  assert.equal(ok.limited, true); assert.equal(ok.anchor, "job"); assert.equal(ok.startMs, now - 28_000); assert.equal(ok.problem, null);
+  for (const bad of ["abc", "-5", String(now / 1000 + 600), String(now / 1000 - 4000), "1.5e9"]) {
+    const r = jobStart({ [JOB_START_ENV]: bad }, now);
+    assert.equal(r.limited, true, bad); assert.equal(r.anchor, "collect", bad); assert.equal(r.startMs, now); assert.match(r.problem, /not a usable job start time/, bad);
+  }
+  // a budget on that clock: set-up time is already spent
+  let t = now; const b = createBudget({ now: () => t, startMs: ok.startMs });
+  assert.equal(b.remainingMs(), (COLLECT_DEADLINE_S - 28) * 1000);
+  const none = createBudget({ now: () => t, limited: false });
+  assert.equal(none.capMsFor("snow-forecast"), Infinity); assert.equal(none.capMsFor("open-meteo-ensemble"), Infinity); assert.equal(none.expired(), false);
+});
+
+test("archive.yml: the FIRST step of the archive job records the job start in GITHUB_ENV (shell: bash), before checkout and npm ci", () => {
+  const first = steps[0];
+  assert.match(first.name, /job start/i); assert.equal(first.shell, "bash");
+  assert.match(first.run, /ARCHIVE_JOB_START_EPOCH=\$\(date -u \+%s\)" >> "\$GITHUB_ENV"/);
+  assert.ok(steps.indexOf(first) < steps.findIndex((x) => /checkout/.test(x.uses ?? "")));
+  assert.ok(steps.indexOf(first) < steps.findIndex((x) => x.run === "npm ci"));
+  const sb = sandbox();
+  const r = runStep(first, sb);
+  assert.equal(r.status, 0, r.stderr);
+  const env = readFileSync(join(sb.dir, "gh_env"), "utf8");
+  const m = env.match(/^ARCHIVE_JOB_START_EPOCH=(\d+)$/m);
+  assert.ok(m && Math.abs(Number(m[1]) - Date.now() / 1000) < 30, env);
+  assert.equal(JOB_START_ENV, "ARCHIVE_JOB_START_EPOCH");
+});
+
+test("collect.js really starts its clock at the job: a Collect started 100 s after the job start records it and has 100 s less", () => {
+  const out = mkdtempSync(join(tmpdir(), "arch-collect-"));
+  const r = spawnSync(process.execPath, [new URL("../scripts/archive/collect.js", import.meta.url).pathname, out], {
+    env: { ...process.env, ONLY_SOURCES: "none-such", [JOB_START_ENV]: String(Math.floor(Date.now() / 1000) - 100) }, encoding: "utf8", timeout: 60_000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /deadline: 3000 s from the job start; 10\d s already used before Collect/);
+  const m = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
+  assert.equal(m.collect.deadlineAnchor, "job"); assert.ok(m.collect.usedBeforeCollectSeconds >= 99 && m.collect.usedBeforeCollectSeconds <= 105);
+  const none = spawnSync(process.execPath, [new URL("../scripts/archive/collect.js", import.meta.url).pathname, mkdtempSync(join(tmpdir(), "arch-collect-"))],
+    { env: { ...process.env, ONLY_SOURCES: "none-such", [JOB_START_ENV]: "" }, encoding: "utf8", timeout: 60_000 });
+  assert.match(none.stderr, /deadline: none \(not the archive job\)/);
+});
+
+test("ensembles-om.yml and blend.yml (they run collect.js too, ~85 min paced) get NO deadline and no 180 s floor cap", () => {
+  for (const f of ["ensembles-om.yml", "blend.yml"]) {
+    const raw = read(`../.github/workflows/${f}`);
+    assert.doesNotMatch(raw, /ARCHIVE_JOB_START_EPOCH/, f);
+  }
+  const b = createBudget({ ...(({ limited, startMs }) => ({ limited, startMs }))(jobStart({}, Date.now())) });
+  assert.equal(b.capMsFor("open-meteo-ensemble"), Infinity);
+  assert.equal(capSecondsOf("open-meteo-ensemble"), 180, "in the archive job an unknown source would get the floor: that is why other jobs must run unlimited");
+});
+function capSecondsOf(n) { return Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * (SLOWEST_HEALTHY_S[n] ?? 0))); }
+
+test("collect.js runs the sources in the deadline order: Snow-Forecast, then NWS and OnTheSnow (cannot be refilled), then the refillable observations", () => {
+  const calls = [...read("../scripts/archive/collect.js").matchAll(/await run\("([a-z-]+)"/g)].map((m) => m[1]).filter((n) => !n.startsWith("open-meteo"));
+  assert.deepEqual(calls, ORDER);
 });
 
 /* ---------------- REPLAY: real durations through the real budget code on a fake clock ---------------- */
@@ -62,9 +127,9 @@ const mulberry = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.i
 /* One run on a fake clock. A healthy source (ok, duration known) takes its real time, split into `splits` random pieces with the
    budget asked at every piece boundary. A failed or unknown source takes min(its real time, its cap) - exactly what the new
    code does to it (aborts it); an unknown time is the run's leftover shared among the unknown sources. */
-function replay(run, { scale = 1, splits = 1, rnd = Math.random } = {}) {
-  let t = 0;
-  const b = createBudget({ now: () => t });
+function replay(run, { scale = 1, splits = 1, rnd = Math.random, setupS = 0, sfSeconds = null } = {}) {
+  let t = setupS * 1000;                    // the job clock: set-up has already used setupS when Collect starts
+  const b = createBudget({ now: () => t, startMs: 0 });
   const known = ORDER.reduce((s, n) => s + (run.sources[n]?.seconds ?? 0), 0);
   const unknown = ORDER.filter((n) => run.sources[n] && run.sources[n].seconds == null);
   const leftover = Math.max(0, run.collectSeconds - known) / Math.max(1, unknown.length);
@@ -73,7 +138,7 @@ function replay(run, { scale = 1, splits = 1, rnd = Math.random } = {}) {
     const s = run.sources[n];
     if (!s) continue;
     const healthy = s.ok && s.seconds != null;
-    const want = (s.seconds ?? leftover) * (n === PRIORITY_SOURCE ? 1 : scale) * 1000;
+    const want = ((n === PRIORITY_SOURCE && sfSeconds != null ? sfSeconds : s.seconds) ?? leftover) * (n === PRIORITY_SOURCE ? 1 : scale) * 1000;
     const cap = b.capMsFor(n);
     if (cap < 1000) { out.aborted.push(`${n}: not run (deadline spent)`); if (healthy) out.cut.push(`${n} not run`); continue; }
     const use = Math.min(want, cap);
@@ -97,7 +162,7 @@ test("REPLAY: every healthy source of all 48 real runs fits its cap and the dead
   const rnd = mulberry(7);
   let tight = { marginS: Infinity }, tightEnd = { gapS: Infinity }, healthyRuns = 0;
   for (const run of FIX) {
-    const r = replay(run, { rnd, splits: 1 + Math.floor(rnd() * 40) });
+    const r = replay(run, { rnd, splits: 1 + Math.floor(rnd() * 40), setupS: 28 });   // 28 s = the slowest set-up seen
     assert.deepEqual(r.cut, [], `${run.id} (${run.conclusion}): healthy source cut: ${r.cut.join("; ")}`);
     for (const m of r.margins) if (m.marginS < tight.marginS) tight = { ...m, run: run.id };
     if (run.conclusion === "success") { healthyRuns++; const gapS = COLLECT_DEADLINE_S - r.endS; if (gapS < tightEnd.gapS) tightEnd = { gapS, run: run.id, endS: r.endS }; }
@@ -108,11 +173,11 @@ test("REPLAY: every healthy source of all 48 real runs fits its cap and the dead
   assert.ok(tightEnd.gapS >= 300);
 });
 
-test("REPLAY: 2000 random splits of every run's clock ticks never change the verdict", () => {
+test("REPLAY: 2000 random splits of every run's clock ticks (and 0-120 s of set-up) never change the verdict", () => {
   const rnd = mulberry(11);
   for (let i = 0; i < 2000; i++) {
     const run = FIX[i % FIX.length];
-    const r = replay(run, { rnd, splits: 1 + Math.floor(rnd() * 200) });
+    const r = replay(run, { rnd, splits: 1 + Math.floor(rnd() * 200), setupS: Math.floor(rnd() * 121) });   // set-up 0..120 s (28 s seen)
     assert.deepEqual(r.cut, [], `${run.id}`);
   }
 });
@@ -120,17 +185,39 @@ test("REPLAY: 2000 random splits of every run's clock ticks never change the ver
 test("REPLAY: how much slower than ever seen could the public sources be before a healthy run is cut (sensitivity)", () => {
   const first = new Map();
   for (const scale of [1, 1.25, 1.4, 1.5, 2]) {
-    const cutRuns = FIX.filter((r) => replay(r, { scale }).cut.length).map((r) => r.id);
+    const cutRuns = FIX.filter((r) => replay(r, { scale, setupS: 28 }).cut.length).map((r) => r.id);
     first.set(scale, cutRuns.length);
     if (scale <= 1.4) assert.equal(cutRuns.length, 0, `scale ${scale}: ${cutRuns}`);
   }
   console.log(`  [sensitivity] every public source x1 / 1.25 / 1.4 / 1.5 / 2 of its real time: runs with a healthy source cut = ${[...first.values()].join(" / ")} (x1.5 = exactly the cap for the slowest ones)`);
 });
 
+test("REPLAY: a SLOW Snow-Forecast (2160 s, the slowest healthy ever) in every one of the 48 runs: NWS and OnTheSnow still run, completely, in every run", () => {
+  const rnd = mulberry(23);
+  const cutOther = new Map();
+  for (const run of FIX) for (let k = 0; k < 2000 / FIX.length + 1; k++) {
+    const r = replay(run, { rnd, splits: 1 + Math.floor(rnd() * 200), setupS: Math.floor(rnd() * 121), sfSeconds: 2160 });
+    for (const x of r.cut) {
+      const n = x.split(":")[0].split(" ")[0];
+      assert.ok(n !== "nws" && n !== "onthesnow" && n !== "snow-forecast", `${run.id}: ${x}`);
+      cutOther.set(n, (cutOther.get(n) ?? 0) + 1);
+    }
+    const nws = r.margins.find((m) => m.n === "nws"), ots = r.margins.find((m) => m.n === "onthesnow");
+    if (run.sources.nws?.ok) assert.ok(nws && nws.marginS > 0, `${run.id} nws did not fit`);
+    if (run.sources.onthesnow?.ok) assert.ok(ots && ots.marginS > 0, `${run.id} onthesnow did not fit`);
+  }
+  console.log(`  [slow-sf] Snow-Forecast 2160 s + 0-120 s set-up, ${FIX.length} runs x ~42 splits: NWS and OnTheSnow never cut. Refillable sources cut (count of run-replays): ${JSON.stringify(Object.fromEntries(cutOther))}`);
+  // the arithmetic, exactly. At the slowest REAL durations of both (NWS 462 s + OnTheSnow 311 s) and the set-up seen at most (28 s):
+  const left28 = COLLECT_DEADLINE_S - 28 - 2160, left120 = COLLECT_DEADLINE_S - 120 - 2160;
+  const need = SLOWEST_HEALTHY_S.nws + SLOWEST_HEALTHY_S.onthesnow;
+  console.log(`  [slow-sf] left after set-up 28 s + SF 2160 s: ${left28} s vs NWS ${SLOWEST_HEALTHY_S.nws} + OnTheSnow ${SLOWEST_HEALTHY_S.onthesnow} = ${need} s (${left28 - need} s spare). With 120 s of set-up (4x the worst seen): ${left120} s, ${left120 - need} s. Both at their CAPS (${SOURCE_CAPS_S.nws} + ${SOURCE_CAPS_S.onthesnow} = ${SOURCE_CAPS_S.nws + SOURCE_CAPS_S.onthesnow} s) would not fit: a stalled NWS is cut at its cap and OnTheSnow still gets what is left`);
+  assert.ok(left28 >= need);
+});
+
 test("REPLAY the 2026-12-20 incident (run 50684163912): ECCC stopped at its cap, Collect ends ~29 min, not 54", () => {
   const run = FIX.find((r) => r.id === INCIDENT);
   assert.ok(run && run.sources["eccc-daily"].seconds === 1641 && run.collectSeconds === 3248);
-  const r = replay(run);
+  const r = replay(run, { setupS: 28 });
   assert.deepEqual(r.cut, []);
   assert.ok(r.aborted.some((a) => /^eccc-daily: 1641 s -> stopped at 180 s/.test(a)), r.aborted.join(";"));
   console.log(`  [incident] ${INCIDENT}: was ${run.collectSeconds} s of the 3600 s job; with the caps: ${r.endS} s (${r.aborted.join("; ")})`);
@@ -357,6 +444,140 @@ test("item 1f: a Collect that was killed uploads only the sources its manifest l
     assert.doesNotMatch(d.stdout, /dropping/);
     assert.ok(existsSync(join(done.dir, "out/rows/eccc-daily.ndjson.gz")), "finished Collect: nothing dropped (old manifests without .collect too)");
   }
+});
+
+/* ---------------- Collect killed while the paid source runs (2026-12-21 review) ---------------- */
+
+const killedSf = { runId: "2026-12-21T0000Z-1", sources: {}, collect: { complete: false, running: "snow-forecast" } };
+function ghSandbox(manifest, runs = { workflow_runs: [] }) {
+  const sb = sandbox({ "out/manifest.json": JSON.stringify(manifest) });
+  sb.fake("gh", `echo "gh $*" >> ${sb.dir}/calls.log\nif [ "$1" = api ]; then cat <<'EOF2'\n${JSON.stringify(runs)}\nEOF2\nfi`);
+  return sb;
+}
+const retryStep = () => step(/^Start a later Snow-Forecast retry/);
+const retried = (r) => /gh workflow run archive\.yml/.test(r.calls);
+
+test("retry: Collect killed while the paid source ran (no entry for it, running=snow-forecast) is a FAILED paid pass and starts the existing retry", () => {
+  const r = runStep(retryStep(), ghSandbox(killedSf), { CUR: "0", SELF: "1", REPO: "o/r", GH_TOKEN: "x" });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.ok(retried(r), r.calls); assert.match(r.calls, /retry_attempt=1/);
+  assert.match(r.stdout, /status in this pass: killed/);
+  assert.equal(retryStep().shell, "bash");
+});
+
+test("retry: the same caps and guards apply to a killed paid pass (2 retries at most; never displaces a waiting run)", () => {
+  assert.match(retryStep().if, /fromJSON\(inputs\.retry_attempt \|\| '0'\) < 2/);
+  assert.match(retryStep().if, /steps\.collect\.outcome == 'failure'/);
+  const waiting = runStep(retryStep(), ghSandbox(killedSf, { workflow_runs: [{ id: 5, status: "queued" }] }), { CUR: "0", SELF: "1", REPO: "o/r", GH_TOKEN: "x" });
+  assert.ok(!retried(waiting)); assert.match(waiting.stdout, /::error::Snow-Forecast retry NOT started/);
+  // retry number 1 starts retry 2; the `if` (CUR < 2) is what stops 2 -> 3, asserted above on the real condition
+  assert.match(runStep(retryStep(), ghSandbox(killedSf), { CUR: "1", SELF: "1", REPO: "o/r", GH_TOKEN: "x" }).calls, /retry_attempt=2/);
+  // killed in ANOTHER source with the paid source finished: no paid re-scrape
+  for (const m of [{ runId: "x", sources: { "snow-forecast": { ok: true, attempt: { status: "ok" } } }, collect: { complete: false, running: "eccc-daily" } },
+                   { runId: "x", sources: {}, collect: { complete: false, running: "snotel" } },
+                   { runId: "x", sources: {}, collect: { complete: true, running: null } }]) {
+    const r = runStep(retryStep(), ghSandbox(m), { CUR: "0", SELF: "1", REPO: "o/r", GH_TOKEN: "x" });
+    assert.ok(!retried(r), JSON.stringify(m));
+  }
+});
+
+test("Package after a killed paid source: its raw page files are KEPT and tarred, its unfinished rows file is dropped, .part and bad gzip files go, nothing names the paid source in an annotation", () => {
+  const pkg = step(/^Package raw files/);
+  assert.equal(pkg.shell, "bash");
+  const { gzipSync } = require_zlib;
+  const good = gzipSync("<html>page</html>");
+  const sb = sandbox({ "archive/dictionary.yaml": "x: 1\n", "out/manifest.json": JSON.stringify(killedSf) });
+  mkdirSync(join(sb.dir, "out/raw/snow-forecast"), { recursive: true }); mkdirSync(join(sb.dir, "out/rows"), { recursive: true });
+  writeFileSync(join(sb.dir, "out/raw/snow-forecast/a-top.html.gz"), good);
+  writeFileSync(join(sb.dir, "out/raw/snow-forecast/b-mid.html.gz"), good);
+  writeFileSync(join(sb.dir, "out/raw/snow-forecast/c-bot.html.gz.part"), good.subarray(0, 8));
+  writeFileSync(join(sb.dir, "out/raw/snow-forecast/d-bad.html.gz"), good.subarray(0, 8));
+  writeFileSync(join(sb.dir, "out/rows/snow-forecast.ndjson.gz"), "TRUNCATED");
+  // real to_parquet.py behaviour on no rows: exits with "no rows converted"
+  sb.fake("python3", `echo "python3 $*" >> ${sb.dir}/calls.log\necho "no rows converted" >&2\nexit 1`);
+  const r = runStep(pkg, sb, { RUNNER_TEMP: sb.dir });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+  assert.ok(existsSync(join(sb.dir, "out/raw/snow-forecast/a-top.html.gz")) && existsSync(join(sb.dir, "out/raw/snow-forecast/b-mid.html.gz")), "complete raw pages kept");
+  assert.ok(!existsSync(join(sb.dir, "out/raw/snow-forecast/c-bot.html.gz.part")) && !existsSync(join(sb.dir, "out/raw/snow-forecast/d-bad.html.gz")), ".part and non-gzip files removed");
+  assert.ok(!existsSync(join(sb.dir, "out/rows/snow-forecast.ndjson.gz")), "unfinished rows dropped");
+  const tar = join(sb.dir, "up/raw/source=snow-forecast/date=2026-12-21/2026-12-21T0000Z-1.tar");
+  assert.ok(existsSync(tar), "raw tar built for upload");
+  const listing = spawnSync("tar", ["-tf", tar], { encoding: "utf8" }).stdout;
+  assert.match(listing, /a-top\.html\.gz/); assert.match(listing, /b-mid\.html\.gz/); assert.doesNotMatch(listing, /part|d-bad/);
+  assert.ok(existsSync(join(sb.dir, "up/runs/2026-12-21T0000Z-1.json")), "manifest goes up too");
+  for (const line of r.stdout.split("\n").filter((l) => l.startsWith("::"))) assert.doesNotMatch(line, /snow[\s_-]*forecast/i, line);
+  assert.match(r.stdout, /::warning::the paid source was killed mid-run/);
+  assert.match(r.stdout, /::warning::no rows were converted \(Collect was killed while the paid source ran\)/);
+});
+
+test("Package: 'no rows converted' still FAILS the step when the paid source was not killed (a 0-row run stays red), and any other to_parquet error always fails", () => {
+  const pkg = step(/^Package raw files/);
+  const mk = (manifest, msg) => { const sb = sandbox({ "archive/dictionary.yaml": "x: 1\n", "out/manifest.json": JSON.stringify(manifest), "out/rows/nws.ndjson.gz": "x" });
+    sb.fake("python3", `echo "${msg}" >&2\nexit 1`); return sb; };
+  const zero = runStep(pkg, mk({ runId: "2026-12-21T0000Z-1", sources: { nws: { ok: true } }, collect: { complete: true } }, "no rows converted"), { RUNNER_TEMP: tmpdir() });
+  assert.notEqual(zero.status, 0);
+  const other = mk(killedSf, "duckdb exploded");
+  mkdirSync(join(other.dir, "out/raw/snow-forecast"), { recursive: true });
+  const o = runStep(pkg, other, { RUNNER_TEMP: tmpdir() });
+  assert.notEqual(o.status, 0, "a different failure is not swallowed");
+});
+
+test("saveRaw is atomic: the real name only ever holds a whole gzip (a kill leaves a .part file)", async () => {
+  const { saveRaw } = await import("../scripts/archive/common.js");
+  const { gunzipSync } = await import("node:zlib");
+  const dir = tmp();
+  await saveRaw(`${dir}/p.html.gz`, "hello");
+  assert.equal(gunzipSync(readFileSync(`${dir}/p.html.gz`)).toString(), "hello");
+  assert.ok(!existsSync(`${dir}/p.html.gz.part`));
+});
+
+test("REAL SIGKILL while the paid source is mid-scrape: valid manifest says running=snow-forecast, every raw file under its real name is whole gzip, then Package + alert + retry do the right thing on that very directory", async () => {
+  const dir = tmp();
+  const script = join(dir, "child.mjs");
+  const base = new URL("../scripts/archive/", import.meta.url).href;
+  writeFileSync(script, `
+    import { createRunner } from "${base}run-sources.js";
+    import { createBudget } from "${base}deadline.js";
+    import { saveRaw } from "${base}common.js";
+    const manifest = { runId: "2026-12-21T0000Z-1", sources: {}, collect: { complete: false, running: null } };
+    const out = process.argv[2];
+    const { run, writeManifest } = createRunner({ outDir: out, manifest, budget: createBudget() });
+    await writeManifest();
+    await run("snow-forecast", async (sink, rawDir) => {
+      for (let i = 0; i < 40; i++) { await saveRaw(rawDir + "/page-" + i + ".html.gz", "<html>" + "x".repeat(200000) + i + "</html>"); sink.write({ source: "snow-forecast", kind: "forecast", variable: "snow", value: i }); if (i === 5) console.log("MID"); }
+      await new Promise(() => {});
+    });
+  `);
+  const out = join(dir, "out");
+  mkdirSync(out);
+  const child = spawn(process.execPath, [script, out], { stdio: ["ignore", "pipe", "inherit"] });
+  await new Promise((resolve) => child.stdout.on("data", (d) => { if (String(d).includes("MID")) resolve(); }));
+  child.kill("SIGKILL");
+  await new Promise((r) => child.on("exit", r));
+  const m = readManifest(out);
+  assert.equal(m.collect.complete, false); assert.equal(m.collect.running, "snow-forecast"); assert.equal(m.sources["snow-forecast"], undefined);
+  // every file under its real name is a whole gzip
+  const { readdirSync } = await import("node:fs");
+  const files = readdirSync(`${out}/raw/snow-forecast`);
+  assert.ok(files.filter((f) => f.endsWith(".html.gz")).length >= 6);
+  for (const f of files.filter((x) => x.endsWith(".html.gz"))) assert.equal(spawnSync("gzip", ["-t", `${out}/raw/snow-forecast/${f}`]).status, 0, f);
+  // the workflow's own Package step, on that directory
+  writeFileSync(join(dir, "gh_out"), ""); writeFileSync(join(dir, "gh_sum"), "");
+  mkdirSync(join(dir, "archive"), { recursive: true }); writeFileSync(join(dir, "archive/dictionary.yaml"), "x: 1\n");
+  mkdirSync(join(dir, "bin")); const fake = (n, b) => { writeFileSync(join(dir, "bin", n), `#!/bin/bash\n${b}\n`); chmodSync(join(dir, "bin", n), 0o755); };
+  fake("python3", `echo "no rows converted" >&2; exit 1`);
+  const sb = { dir, fake };
+  const pk = runStep(step(/^Package raw files/), sb, { RUNNER_TEMP: dir });
+  assert.equal(pk.status, 0, pk.stderr + pk.stdout);
+  const tarList = spawnSync("tar", ["-tf", join(dir, "up/raw/source=snow-forecast/date=2026-12-21/2026-12-21T0000Z-1.tar")], { encoding: "utf8" }).stdout;
+  assert.ok(tarList.split("\n").filter((l) => /page-\d+\.html\.gz$/.test(l)).length >= 6, "the saved pages are in the upload");
+  assert.ok(!existsSync(join(out, "rows/snow-forecast.ndjson.gz")));
+  // the alert and the retry decision read the same manifest
+  const alert = spawnSync(process.execPath, [join(import.meta.dirname, "../scripts/archive/alert-text.js"), `${out}/manifest.json`], { env: { ...process.env, RUN_URL: "https://x/1" }, encoding: "utf8" });
+  assert.match(alert.stdout, /The paid source FAILED: Collect was killed/); assert.match(alert.stdout, /cannot be refilled later \(the paid source\)/); assert.doesNotMatch(alert.stdout, /snow[\s_-]*forecast/i);
+  fake("gh", `echo "gh $*" >> ${dir}/calls.log\nif [ "$1" = api ]; then echo '{"workflow_runs":[]}'; fi`);
+  const rt = runStep(retryStep(), sb, { CUR: "0", SELF: "1", REPO: "o/r", GH_TOKEN: "x" });
+  assert.ok(retried(rt), rt.stdout + rt.stderr);
 });
 
 test("workflow YAML parses and no ${{ }} contains arithmetic", () => {
