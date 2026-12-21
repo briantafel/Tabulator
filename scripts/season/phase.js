@@ -23,7 +23,7 @@
  *    what it got (resort reports: the previous run's values, marked stale).
  * Inside a phase EVERY attempt is checked against what is left, its timeout is shrunk to it, and pauses are cut to it. */
 import { appendFileSync } from "node:fs";
-import { fetchText, sleep } from "../archive/common.js";
+import { fetchText, sleep, noteAttempt, textBytes } from "../archive/common.js";
 
 export const STEP_LIMIT_MS = 9 * 60_000;           // season.yml, "Build public/season.json"
 export const HARD_DEADLINE_MS = 510_000;           // the whole process; 8.5 min
@@ -83,6 +83,7 @@ export function phase(name, capMs, { now = Date.now, io = {}, deadline: dl } = {
   const get = io.fetchText || fetchText;
   const nap = io.sleep || sleep;
   const remainingMs = () => Math.max(0, totalMs - (now() - start));
+  const tick = () => { try { return io.clock ? io.clock() : performance.now(); } catch { return NaN; } };   // diagnostic clock only (onAttempt)
   return {
     name, totalMs, remainingMs,
     /* true once a request was refused or cut short because the budget ran out (not for an ordinary failure) */
@@ -92,13 +93,21 @@ export function phase(name, capMs, { now = Date.now, io = {}, deadline: dl } = {
     sleep: (ms) => nap(Math.min(ms, remainingMs())),
     /* fetchText with its own sleeps and retries switched off: <= TRIES attempts, each at most PER_ATTEMPT_MS and at most
        what is left. Throws (loudly, for the caller's warning) when the budget is spent or the last attempt failed. */
+    /* opts.onAttempt (2026-12-21, diagnostic only, ots-timing.js): told how each attempt went (status, ms, bytes or the error). It is taken
+       out of opts before the request, so the request, its timeout, its pauses and its retries are exactly what they were without it. */
     async get(url, opts = {}) {
+      const { onAttempt, ...reqOpts } = opts ?? {};
       let lastErr;
       for (let i = 0; i < TRIES; i++) {
         const left = remainingMs();
         if (left <= 0) { timedOut = true; const e = new Error(`${name} time budget (${Math.round(totalMs / 1000)} s) spent`); e.budgetSpent = true; throw lastErr ?? e; }
-        try { return await get(url, { ...opts, timeoutMs: Math.min(PER_ATTEMPT_MS, left), retries: 0, retry429: false }); }
-        catch (e) { lastErr = e; if (remainingMs() <= 0) timedOut = true; if (e.rateLimited || i === TRIES - 1) throw e; }
+        const t0 = onAttempt ? tick() : 0;
+        try {
+          const res = await get(url, { ...reqOpts, timeoutMs: Math.min(PER_ATTEMPT_MS, left), retries: 0, retry429: false });
+          if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, status: res?.status, ms: tick() - t0, bytes: textBytes(res?.text) }));
+          return res;
+        }
+        catch (e) { if (onAttempt) noteAttempt(onAttempt, () => ({ try: i + 1, error: e, ms: tick() - t0 })); lastErr = e; if (remainingMs() <= 0) timedOut = true; if (e.rateLimited || i === TRIES - 1) throw e; }
         await nap(Math.min(PAUSE_MS, remainingMs()));
       }
       throw lastErr;

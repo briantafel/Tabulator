@@ -42,11 +42,25 @@ export const COLUMNS = [
   "variable", "value", "value_text", "unit", "model", "member", "run_id", "parser_version",
 ];
 
+/** Diagnostic hook (2026-12-21, ots-timing.js): `onAttempt` is told how each attempt went (status, elapsed ms, bytes, or the error) and
+ *  nothing else. It is called with a thunk that builds the facts; any throw, in the thunk or the hook, is swallowed here, so logging
+ *  can never change a request, a pause, a retry or a result. Without a hook nothing below costs more than one falsy check. */
+export function noteAttempt(hook, facts) {
+  if (typeof hook !== "function") return;
+  try {
+    const r = hook(facts());
+    if (r && typeof r.then === "function") r.then(undefined, () => {});
+  } catch { /* logging must never change what the request does */ }
+}
+export const textBytes = (t) => { try { return typeof t === "string" ? Buffer.byteLength(t) : null; } catch { return null; } };
+export const msSince = (t0) => { try { return performance.now() - t0; } catch { return null; } };
+export const nowMs = () => { try { return performance.now(); } catch { return 0; } };
+
 /** Fetch with retries. Returns { status, text }.
  *  A 4xx other than 429 is returned at once, unretried, with its body — the
  *  body is usually the source saying exactly what it rejected. A 429 (rate
  *  limit) waits at least a minute before trying again. */
-export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}, retry429 = true, timeoutMs = 0 } = {}) {
+export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}, retry429 = true, timeoutMs = 0, onAttempt } = {}) {
   let lastErr, wait = 0;
   const cap = capSignal();
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -54,12 +68,14 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
     if (attempt) await sleep(Math.max(wait, delayMs * (attempt + 1)));
     if (cap?.aborted) throw capError(cap);
     wait = 0;
+    const t0 = onAttempt ? nowMs() : 0, noted = { v: false };
     try {
       // timeoutMs (2026-11-23): optional cap on ONE attempt, connect through body. Without it a stalled connection waits
       // for undici's own timeouts and the attempt costs ~10 s or more; the live Previous Runs pieces ask for 25 s.
       const signals = [...(timeoutMs ? [AbortSignal.timeout(timeoutMs)] : []), ...(cap ? [cap] : [])];
       const res = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "en", ...headers }, ...(signals.length ? { signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0] } : {}) });
       const text = await res.text();
+      if (onAttempt) { noted.v = true; noteAttempt(onAttempt, () => ({ try: attempt + 1, status: res.status, ms: msSince(t0), bytes: textBytes(text) })); }
       if (res.status >= 400 && res.status < 500 && res.status !== 429) return { status: res.status, text };
       if (res.status === 429) {
         // retry429: false — the caller stops the whole source instead of
@@ -70,7 +86,7 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return { status: res.status, text };
-    } catch (e) { if (cap?.aborted) throw capError(cap); if (e.rateLimited) throw e; lastErr = e; }
+    } catch (e) { if (onAttempt && !noted.v) noteAttempt(onAttempt, () => ({ try: attempt + 1, error: e, ms: msSince(t0) })); if (cap?.aborted) throw capError(cap); if (e.rateLimited) throw e; lastErr = e; }
   }
   // Node's fetch reports every network fault as "fetch failed"; the real
   // reason (reset, timeout, DNS) is on .cause. Say it.
