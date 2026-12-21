@@ -92,6 +92,15 @@ test("D1: live 40 of 65 and 30 h old, fresh candidate 45 of 65: published (gate-
   assert.notEqual(r.decision, "hold", JSON.stringify(holds(r)));
 });
 
+test("D1: never held at or above live EVEN when a bigger file was published recently (live 40 after a 65 in the window; fresh 45)", () => {
+  const cfg = cfgOf("forecast");
+  const recent = [X(cfg, fcDoc({ n: 40, gen: at(6) })), X(cfg, fcDoc({ n: 65, gen: at(20) }))];
+  const r = cmp("forecast", fcDoc({ n: 40, gen: at(6) }), fcDoc({ n: 45 }), { recent, liveCommittedAt: NOW - 6 * H });
+  assert.notEqual(r.decision, "hold", JSON.stringify(holds(r)));
+  assert.ok(r.reasons.some((x) => x.check === "recently published resorts" && x.verdict === "warn"), "still short of the recent 65: a warning");
+  assert.equal(cmp("forecast", fcDoc({ n: 40, gen: at(6) }), fcDoc({ n: 38 }), { recent, liveCommittedAt: NOW - 6 * H }).decision, "hold", "control: below live, the recent 65 is the baseline");
+});
+
 test("D1: 20 resorts added to resorts.json that Snow-Forecast does not cover do not freeze forecast.json (65 of 85 is a warning)", () => {
   const r = cmp("forecast", fcDoc({ n: 65, gen: at(9) }), fcDoc({ n: 65 }), { expectedIds: ids(85) });
   assert.equal(r.decision, "warn", JSON.stringify(holds(r)));
