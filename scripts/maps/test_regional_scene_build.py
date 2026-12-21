@@ -44,6 +44,7 @@ assert sorted(single) == ["cascades-bachelor", "cascades-baker", "cascades-cryst
 for sid, d in single.items():
     assert 12.0 <= d["frame_width_km"] <= 16.0 and 25.0 <= d["frame_width_km"] * 874 / 402 <= 35.0, sid      # 13 km -> 28.3 km
 assert D["cascades-baker"]["dem"] == "copernicus"
+assert D["cascades-hood"]["resorts"] == ["mt-hood-meadows", "timberline", "mt-hood-skibowl"] and D["cascades-hood"]["region"] == "cascades" and "frame_width_km" not in D["cascades-hood"]  # 3 resorts: narrowest-frame search
 assert {D[k]["region"] for k in single} == {"coast", "cascades"}
 assert [k for k in D if D[k]["region"] == "coast"] == ["coast-whistler", "coast-cypress"]
 # merge: new regions arrive gated (pending), the Wasatch is untouched, an existing region keeps its switch, a scene is replaced by id

@@ -78,11 +78,12 @@ test("scenes.json: the range rule says 1+ resort per scene; the Coast Mountains 
   assert.equal(cfg.rangeRule.minResortsPerScene, 1);
   assert.ok(cfg.rangeRule.tests.some((t) => /^resorts: 1 or more tracked resorts per scene/.test(t)));
   assert.ok(!cfg.rangeRule.tests.some((t) => /2 or more tracked resorts in one frame/.test(t)));
-  const want = { coast: ["coast-whistler", "coast-cypress"], cascades: ["cascades-stevens", "cascades-crystal", "cascades-baker", "cascades-bachelor"] };
+  const want = { coast: ["coast-whistler", "coast-cypress"], cascades: ["cascades-stevens", "cascades-crystal", "cascades-baker", "cascades-bachelor", "cascades-hood"] };
   for (const [rid, ids] of Object.entries(want)) {
     const rg = cfg.regions[rid];
     assert.deepEqual(rg.scenes, ids, rid);
     for (const id of ids) {
+      if (id === "cascades-hood") continue;   // the one multi-resort Cascades scene: checked in its own test below
       const sc = cfg.scenes.find((s) => s.id === id);
       assert.equal(sc.chips.length, 1, id);
       assert.equal(sceneShapeProblem(sc), null, id);
@@ -92,6 +93,17 @@ test("scenes.json: the range rule says 1+ resort per scene; the Coast Mountains 
   assert.equal(cfg.regions.coast.readoutKey, "the Coast Mountains");
   assert.equal(cfg.regions.cascades.readoutKey, "the Cascades");
   assert.equal(cfg.scenes.find((s) => s.id === "cascades-baker").dem, "copernicus");
+});
+
+test("scenes.json: Mt. Hood is one three-resort Cascades scene that passes the shape rules (dot gap, frame, safe zone) and is gated with its region", () => {
+  const sc = cfg.scenes.find((s) => s.id === "cascades-hood");
+  assert.deepEqual(sc.chips.map((c) => c.id).sort(), ["mt-hood-meadows", "mt-hood-skibowl", "timberline"]);
+  assert.equal(sc.region, "cascades");
+  assert.equal(sceneShapeProblem(sc), null);
+  assert.ok(sc.frame_m[1] / 1000 <= 100 && sc.frame_m[0] < sc.frame_m[1]);
+  for (const c of sc.chips) assert.ok(c.dot_css[0] >= cfg.safe_css.x[0] && c.dot_css[0] <= cfg.safe_css.x[1] && c.dot_css[1] >= cfg.safe_css.y[0] && c.dot_css[1] <= cfg.safe_css.y[1], c.id);
+  assert.equal(cfg.regions.cascades.snowLevel, "pending", "the region's switch is untouched");
+  assert.ok(isSingleAnchor(sc) === false);
 });
 
 test("gate: every region except the Wasatch is pending; none of their scenes is fetched or drawn", () => {
