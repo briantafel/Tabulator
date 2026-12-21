@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { awdbFetch, awdbGet, awdbBudget, awdbSummaryText, writeAwdbSummary, AWDB_WAITS_MS, MAX_REFUSED_IN_A_ROW, TOTAL_BUDGET_MS } from "../scripts/season/awdb-fetch.js";
+import { awdbFetch, awdbGet, awdbBudget, awdbSummaryText, writeAwdbSummary, AWDB_SLOW_ATTEMPT_MS, AWDB_WAITS_MS, MAX_REFUSED_IN_A_ROW, TOTAL_BUDGET_MS } from "../scripts/season/awdb-fetch.js";
 
 const seq = (...st) => { let i = 0; const calls = []; return { calls, fetchText: async (u) => { calls.push(u); return { status: st[Math.min(i++, st.length - 1)], text: "x" }; } }; };
 
@@ -176,4 +176,18 @@ test("every attempt is one log line and the step summary shows the slowest attem
   const out = []; writeAwdbSummary(b, "/x/summary", (f, tx) => out.push([f, tx]));
   assert.equal(out.length, 1); assert.equal(out[0][0], "/x/summary");
   const out2 = []; writeAwdbSummary(b, "", (f) => out2.push(f)); assert.equal(out2.length, 0, "no file, no write");
+});
+
+test("slow AWDB attempt (> 120 s): a ::warning annotation and a SLOW line in the step summary; a 119 s attempt stays quiet", () => {
+  const mk = (ms) => { const b = awdbBudget({ now: () => 0, totalMs: 375_000 }); b.note({ label: "chunk 1", attempt: 1, ms, bytes: 5, outcome: "HTTP 200" }); b.note({ label: "stations", attempt: 1, ms: 3000, bytes: 5, outcome: "HTTP 200" }); return b; };
+  const logs = []; const orig = console.log; console.log = (...a) => logs.push(a.join(" "));
+  const out = [];
+  try { writeAwdbSummary(mk(121_000), "/x/summary", (f, tx) => out.push(tx)); writeAwdbSummary(mk(119_000), "/x/summary", (f, tx) => out.push(tx)); } finally { console.log = orig; }
+  const warns = logs.filter((l) => l.startsWith("::warning"));
+  assert.equal(warns.length, 1);
+  assert.match(warns[0], /^::warning title=AWDB slow::slowest AWDB attempt took 121\.0 s \(chunk 1/);
+  assert.match(out[0], /- SLOW AWDB: the slowest attempt took 121\.0 s, over 120 s \(chunk 1\)/);
+  assert.doesNotMatch(out[1], /SLOW AWDB/);
+  assert.equal(AWDB_SLOW_ATTEMPT_MS, 120_000);
+  assert.match(awdbSummaryText(mk(150_000)), /SLOW AWDB/);   // the failed-at-the-cap case too
 });

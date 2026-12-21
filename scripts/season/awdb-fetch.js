@@ -89,16 +89,22 @@ export async function awdbFetch(url, io = {}) {
 }
 
 /* The per-run summary for the step summary: the slowest attempt and how many retries (attempts beyond the first per request). */
+export const AWDB_SLOW_ATTEMPT_MS = 120_000;   // one healthy attempt has been seen at 90-100 s; past 120 s AWDB is crawling and the budget is at risk
+export function slowestAttempt(budget) {
+  return budget.attempts().reduce((m, x) => (x.ms > (m?.ms ?? -1) ? x : m), null);
+}
 export function awdbSummaryText(budget) {
   const a = budget.attempts();
   const retries = a.filter((x) => x.attempt > 1).length;
   const slow = a.reduce((m, x) => (x.ms > (m?.ms ?? -1) ? x : m), null);
   const fails = a.filter((x) => !/^HTTP 200/.test(x.outcome)).length;
-  return `### AWDB requests\n- attempts: ${a.length}, retries: ${retries}, not-200 or failed attempts: ${fails}\n- slowest attempt: ${slow ? `${(slow.ms / 1000).toFixed(1)} s (${slow.label}, attempt ${slow.attempt}, ${slow.outcome})` : "none"}\n- AWDB budget used: ${Math.round(budget.usedMs() / 1000)} s of ${Math.round(budget.totalMs / 1000)} s\n`;
+  return `### AWDB requests\n- attempts: ${a.length}, retries: ${retries}, not-200 or failed attempts: ${fails}\n- slowest attempt: ${slow ? `${(slow.ms / 1000).toFixed(1)} s (${slow.label}, attempt ${slow.attempt}, ${slow.outcome})` : "none"}\n- AWDB budget used: ${Math.round(budget.usedMs() / 1000)} s of ${Math.round(budget.totalMs / 1000)} s\n${slow && slow.ms > AWDB_SLOW_ATTEMPT_MS ? `- SLOW AWDB: the slowest attempt took ${(slow.ms / 1000).toFixed(1)} s, over ${AWDB_SLOW_ATTEMPT_MS / 1000} s (${slow.label}); AWDB is slow today, watch the next runs\n` : ""}`;
 }
 export function writeAwdbSummary(budget, file = process.env.GITHUB_STEP_SUMMARY, append = appendFileSync) {
   const text = awdbSummaryText(budget);
   console.log(text);
+  const slow = slowestAttempt(budget);
+  if (slow && slow.ms > AWDB_SLOW_ATTEMPT_MS) console.log(`::warning title=AWDB slow::slowest AWDB attempt took ${(slow.ms / 1000).toFixed(1)} s (${slow.label}, attempt ${slow.attempt}, ${slow.outcome}); over ${AWDB_SLOW_ATTEMPT_MS / 1000} s`);
   if (file) append(file, text);
   return text;
 }
