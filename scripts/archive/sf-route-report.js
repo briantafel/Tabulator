@@ -17,29 +17,34 @@ import { scrubPaid } from "./sf-route.js";
 const DENIED = new Set([401, 403]);
 export const PAID = "snow-forecast";
 
-/** Per measured route in one manifest: [{ route, firstStatus, refused, source }]. `source`: "route" (a manifest written
- *  with the route record) or "inferred" (an older manifest: direct, refused = attempt.status "refused"). A route whose
- *  first answer was a relay error or a network fault is not a measurement of the site and is left out (counted apart). */
+/** Per measured route in one manifest: { outcomes: [{ route, firstStatus, refused, source }], notMeasured, relayFaults,
+ *  conditional, mode }. `source`: "route" (a manifest written with the route record) or "inferred" (an older manifest:
+ *  direct, refused = attempt.status "refused").
+ *  Round 3 (D2): a first-page answer is SERVED only as a parsed 200 (recorded as the number 200), REFUSED as 401/403 or a
+ *  200 that did not parse ("200-unparsed"). Anything else (a 3xx, 404, 429, 5xx, a relay error, a network fault) is not a
+ *  measurement of the site's refusal: through the relay it is a relay fault (relayFaults), on direct it is notMeasured.
+ *  Neither enters a rate or a pair. */
+export const classifyFirst = (st) => (st === 200 ? "served" : DENIED.has(st) || st === "200-unparsed" ? "refused" : "other");
 export function routeOutcomes(manifest) {
   const a = manifest?.sources?.[PAID]?.attempt;
-  if (!a) return { outcomes: [], notMeasured: [] };
+  if (!a) return { outcomes: [], notMeasured: [], relayFaults: [] };
   if (!a.route) {
-    if (!["ok", "partial", "failed", "refused"].includes(a.status) || !a.pagesTried) return { outcomes: [], notMeasured: [] };
-    return { outcomes: [{ route: "direct", firstStatus: null, refused: a.status === "refused", source: "inferred" }], notMeasured: [] };
+    if (!["ok", "partial", "failed", "refused"].includes(a.status) || !a.pagesTried) return { outcomes: [], notMeasured: [], relayFaults: [] };
+    return { outcomes: [{ route: "direct", firstStatus: null, refused: a.status === "refused", source: "inferred" }], notMeasured: [], relayFaults: [] };
   }
   /* Only UNCONDITIONAL legs are measurements: in "relay" mode direct is asked only after the relay failed or was refused,
      so its first-page status is conditional and would bias both the direct rate and any pairing; it is counted apart. */
   const mode = a.route.mode;
   const measured = mode === "trial" ? ["relay", "direct"] : mode === "relay" ? ["relay"] : ["direct"];
-  const outcomes = [], notMeasured = [], conditional = [];
+  const outcomes = [], notMeasured = [], conditional = [], relayFaults = [];
   for (const [route, st] of Object.entries(a.route.firstPage ?? {})) {
-    if (!measured.includes(route)) conditional.push({ route, firstStatus: st });
-    else if (typeof st === "number") outcomes.push({ route, firstStatus: st, refused: DENIED.has(st), source: "route" });
-    // a 200 that does not parse (a challenge or block page) is the site refusing that route, said apart
-    else if (st === "200-unparsed") outcomes.push({ route, firstStatus: st, refused: true, source: "route" });
+    if (!measured.includes(route)) { conditional.push({ route, firstStatus: st }); continue; }
+    const c = classifyFirst(st);
+    if (c !== "other") outcomes.push({ route, firstStatus: st, refused: c === "refused", source: "route" });
+    else if (route === "relay") relayFaults.push({ route, firstStatus: st });
     else notMeasured.push({ route, firstStatus: st });
   }
-  return { outcomes, notMeasured, conditional, mode };
+  return { outcomes, notMeasured, conditional, relayFaults, mode };
 }
 
 /* Exact two-sided McNemar test on the discordant pairs (b, c): a binomial test with p = 1/2. */
@@ -53,10 +58,11 @@ export function mcnemarExact(b, c) {
 }
 
 export function refusalTable(manifests, { since } = {}) {
-  const per = {}, paired = { bothOk: 0, relayOnlyRefused: 0, directOnlyRefused: 0, bothRefused: 0 }, notMeasured = {}, conditional = {};
+  const per = {}, paired = { bothOk: 0, relayOnlyRefused: 0, directOnlyRefused: 0, bothRefused: 0 }, notMeasured = {}, conditional = {}, relayFaults = {};
+  let trialRuns = 0, droppedTrialRuns = 0;
   for (const m of manifests) {
     if (since && String(m.fetchedAt ?? m.runId ?? "").slice(0, 10) < since) continue;
-    const { outcomes, notMeasured: nm, conditional: cond = [], mode } = routeOutcomes(m);
+    const { outcomes, notMeasured: nm, conditional: cond = [], relayFaults: rf = [], mode } = routeOutcomes(m);
     for (const x of cond) conditional[x.route] = (conditional[x.route] ?? 0) + 1;
     for (const o of outcomes) {
       const key = o.source === "inferred" ? "direct (older manifests, inferred)" : o.route;
@@ -64,25 +70,31 @@ export function refusalTable(manifests, { since } = {}) {
       per[key].attempts++; if (o.refused) per[key].refused++;
     }
     for (const x of nm) notMeasured[x.route] = (notMeasured[x.route] ?? 0) + 1;
+    for (const x of rf) relayFaults[x.firstStatus] = (relayFaults[x.firstStatus] ?? 0) + 1;
     const r = outcomes.find((o) => o.route === "relay" && o.source === "route"), d = outcomes.find((o) => o.route === "direct" && o.source === "route");
-    if (mode === "trial" && r && d) {   // pairs only from trial runs: both legs asked unconditionally, same page, same minute
-      if (!r.refused && !d.refused) paired.bothOk++;
-      else if (r.refused && d.refused) paired.bothRefused++;
-      else if (r.refused) paired.relayOnlyRefused++;
-      else paired.directOnlyRefused++;
-    }
+    if (mode !== "trial") continue;
+    trialRuns++;
+    // pairs only from trial runs where BOTH legs are measurements (same page, same minute); the rest are counted as dropped
+    if (!r || !d) { droppedTrialRuns++; continue; }
+    if (!r.refused && !d.refused) paired.bothOk++;
+    else if (r.refused && d.refused) paired.bothRefused++;
+    else if (r.refused) paired.relayOnlyRefused++;
+    else paired.directOnlyRefused++;
   }
   const pairs = paired.bothOk + paired.relayOnlyRefused + paired.directOnlyRefused + paired.bothRefused;
-  return { per, paired: { ...paired, pairs, mcnemarP: mcnemarExact(paired.relayOnlyRefused, paired.directOnlyRefused) }, notMeasured, conditional };
+  return { per, paired: { ...paired, pairs, mcnemarP: mcnemarExact(paired.relayOnlyRefused, paired.directOnlyRefused) }, notMeasured, conditional, relayFaults, trialRuns, droppedTrialRuns };
 }
 
-export function formatTable({ per, paired, notMeasured, conditional = {} }) {
+export function formatTable({ per, paired, notMeasured, conditional = {}, relayFaults = {}, trialRuns = 0, droppedTrialRuns = 0 }) {
   const pct = (a, b) => (b ? `${((100 * a) / b).toFixed(1)}%` : "n/a");
   const lines = ["| route | attempts measured | first page refused | rate |", "|---|---|---|---|"];
   for (const [k, v] of Object.entries(per)) lines.push(`| ${k} | ${v.attempts} | ${v.refused} | ${pct(v.refused, v.attempts)} |`);
   lines.push("", `Paired (trial runs, same page, same minute): ${paired.pairs} pairs — both ok ${paired.bothOk}, only relay refused ${paired.relayOnlyRefused}, only direct refused ${paired.directOnlyRefused}, both refused ${paired.bothRefused}. Exact McNemar p = ${paired.mcnemarP.toFixed(4)}.`);
+  lines.push(`Trial runs dropped from pairing (a leg missing, or not a measurement): ${droppedTrialRuns} of ${trialRuns}.`);
+  const rf = Object.entries(relayFaults);
+  if (rf.length) lines.push(`Relay faults on the first page (not a refusal and not served; left out of the rates and the pairs): ${rf.reduce((n, [, v]) => n + v, 0)} — ${rf.map(([k, v]) => `${k} ×${v}`).join(", ")}.`);
   const nm = Object.entries(notMeasured);
-  if (nm.length) lines.push(`Not a measurement of the site (relay error or network fault on the first page): ${nm.map(([r, n]) => `${r} ${n}`).join(", ")}.`);
+  if (nm.length) lines.push(`Not a measurement of the site (network fault, 5xx, 429, 3xx or 404 on the first page): ${nm.map(([r, n]) => `${r} ${n}`).join(", ")}.`);
   const cd = Object.entries(conditional);
   if (cd.length) lines.push(`Fallback legs left out of the rates (asked only after the other route failed, so not a fair sample): ${cd.map(([r, n]) => `${r} ${n}`).join(", ")}.`);
   return lines.join("\n");

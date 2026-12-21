@@ -36,7 +36,7 @@ on:
         type: string
         default: "0"
       prev_relay_failed:
-        description: "Relay trial: 1 when an earlier attempt of this pass had the relay set aside or refused, so this retry scrapes direct. Set by the workflow itself; leave as 0 by hand."
+        description: "Relay trial: 1 when an earlier attempt of this pass had the relay refused or faulted on any page, or did not finish, so this retry scrapes direct. Set by the workflow itself; leave as 0 by hand."
         type: string
         default: "0"
 
@@ -395,9 +395,11 @@ jobs:
           # Retry only when Snow-Forecast itself failed. "partial" with ok=true (a few pages missed, enough kept) while
           # ANOTHER source failed must not trigger a paid 357-page re-scrape.
           if [ "$st" = "ok" ] || [ "$st" = "none" ] || [ "$sfok" != "false" ]; then echo "Snow-Forecast was not the failing source: no retry."; exit 0; fi
-          # Relay trial: if the relay was set aside or refused in this attempt (or an earlier one of this pass), the retry scrapes
-          # direct. Unreadable manifest: assume it failed (never relay-first on doubt).
-          relay_failed=$(jq -r 'if (.sources["snow-forecast"].attempt.route.perRoute.relay.setAside // null) != null then "1" else "0" end' out/manifest.json 2>/dev/null || echo 1)
+          # Relay trial: if the relay refused or faulted on ANY page in this attempt (or an earlier one of this pass), or the
+          # attempt did not finish (killed, no record), the retry scrapes direct. Unreadable manifest or any error: 1 (never
+          # relay-first on doubt). The rule lives in scripts/archive/sf-route.js prevRelayFailed (tested), not here.
+          relay_failed=$(node scripts/archive/sf-route-cli.js prev-relay-failed out/manifest.json 2>/dev/null || echo 1)
+          [ "$relay_failed" = "0" ] || relay_failed=1
           [ "${PREV_RELAY_FAILED:-0}" = "1" ] && relay_failed=1
           gh workflow run archive.yml --ref main -f retry_attempt="$NEXT" -f prev_relay_failed="$relay_failed" \
             && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
@@ -412,8 +414,8 @@ jobs:
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
           jq -r 'select(.collect.complete == false) | "Collect did NOT finish: it was stopped while running " + (.collect.running // "?") + " (only the sources below completed)"' out/manifest.json || true
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
-          # Scrubbed: annotations are public and never name the paid source (test/sf-relay-workflows.test.js runs this jq).
-          jq -r '[.paidSourceRoute.problem, .sources["snow-forecast"].attempt.route.relayProblem] | map(select(. != null))[] | "::error::Route problem (archive/switches.json, the relay secrets or the relay Worker): " + (gsub("[\r\n]+"; " ") | gsub("snow[\\s_.\\x{00AD}\\x{2010}-\\x{2015}\\x{2212}\\x{FE58}\\x{FE63}\\x{FF0D}-]*forecast"; "paid source"; "i"))' out/manifest.json || true
+          # Scrubbed by the one name pattern (sf-route.js PAID_NAME_RE): annotations are public and never name the paid source.
+          node scripts/archive/sf-route-cli.js problems out/manifest.json || true
           echo "::error::One or more archive sources failed, or the route switch has a problem — see the Collect step. What succeeded was still uploaded."
           exit 1
 

@@ -154,7 +154,10 @@ test("the report: per-route first-page refusal rate, paired counts, and older ma
   assert.equal(t.paired.pairs, 3);
   assert.equal(t.paired.directOnlyRefused, 1);
   assert.equal(t.paired.bothRefused, 1);
-  assert.deepEqual(t.notMeasured, { relay: 1 });
+  // round 3 (D2): a relay error on page 1 is a relay fault, said apart (not a refusal, not served)
+  assert.deepEqual(t.notMeasured, {});
+  assert.deepEqual(t.relayFaults, { "relay-error:unauthorized": 1 });
+  assert.equal(t.droppedTrialRuns, 1);
   assert.deepEqual(refusalTable(ms, { since: "2026-12-22" }).per["direct (older manifests, inferred)"], undefined);
   assert.match(formatTable(t), /\| relay \| 3 \| 1 \| 33\.3% \|/);
   assert.deepEqual(routeOutcomes({}).outcomes, []);

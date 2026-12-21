@@ -77,8 +77,10 @@ if (sfRoute) {
   log(`paid source route: ${sfRoute.mode}${sfRoute.requested !== sfRoute.mode ? ` (switch says ${sfRoute.requested})` : ""}${sfRoute.mode === "trial" ? `, first page asked ${sfRoute.order.join(" then ")}` : ""}`);
 }
 const sfIo = sfRoute && sfRoute.mode !== "direct" ? { relayFetch: makeRelayFetch({ url: process.env.SF_RELAY_URL, token: process.env.SF_RELAY_TOKEN }) } : undefined;
+/* capAtMs (round 3, D5): when the source's time cap falls, so a routed scrape can set aside a relay too slow to finish
+   before it. Infinity outside the archive job (no cap) is ignored there. Direct mode gets no io at all, as before. */
 const sfResult = await run("snow-forecast", (sink, rawDir, { signal }) =>
-  sf.collect({ resorts, sink, rawDir, fetchedAt, runId, log, signal, ...(sfIo ? { io: sfIo, route: sfRoute } : {}) }));
+  sf.collect({ resorts, sink, rawDir, fetchedAt, runId, log, signal, ...(sfIo ? { io: { ...sfIo, capAtMs: Date.now() + budget.capMsFor("snow-forecast") }, route: sfRoute } : {}) }));
 /* The route's annotations (scrubbed, one line each): a switch problem, a missing switch file, the relay set aside for its own
    fault (D1: loud and red, never a quiet direct run while the trial measures nothing), stray relay errors. */
 const sfAttempt = manifest.sources["snow-forecast"]?.attempt;

@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, BLOCK_ABORT_AFTER, RELAY_BROKEN_AFTER } from "../scripts/archive/snow-forecast.js";
+import { collect, BLOCK_ABORT_AFTER, RELAY_BROKEN_AFTER, RELAY_DENIED_MAX } from "../scripts/archive/snow-forecast.js";
 import { RelayError } from "../scripts/archive/sf-route.js";
 import { buildPage } from "./sf-fixture.js";
 
@@ -172,14 +172,16 @@ test("D1: a relay set aside for its own fault records relayProblem (config error
   assert.equal(r.attempt.route.relayProblem, undefined);
 });
 
-test("relay blocked mid-run: after 5 denials in a row, direct asks those 5 pages again and finishes", async () => {
+test("relay blocked mid-run (round 3, D1): each refused page asked direct at once; the relay set aside after RELAY_DENIED_MAX refusals; finishes", async () => {
   const h = harness({ relay: (url, n) => (n <= 4 ? { status: 200, text: PAGE } : { status: 403, text: "no" }) });
   const r = await collect({ ...h.base, io: h.io, route: relayRoute });
-  assert.equal(h.calls.relay.length, 4 + BLOCK_ABORT_AFTER);
+  assert.equal(h.calls.relay.length, 4 + RELAY_DENIED_MAX);
   assert.deepEqual(h.calls.direct.map((c) => c.url), URLS.slice(4));
   assert.equal(r.pages, TOTAL);
   assert.equal(r.attempt.status, "ok");
   assert.deepEqual(r.attempt.route.used, ["relay", "direct"]);
+  assert.equal(r.attempt.route.perRoute.relay.denials, RELAY_DENIED_MAX);
+  assert.ok(noAdjacentRequests(h.events));
 });
 
 test("both refused: 1 relay request, then today's 5 direct, status refused (the workflow retry runs), no rows", async () => {
