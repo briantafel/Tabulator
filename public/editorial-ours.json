@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-21T19:39:21.388Z",
+ "generatedAt": "2026-12-21T20:39:06.324Z",
  "forecastGeneratedAt": "2026-12-21T06:08:04.997Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T19:39:17.550Z",
+ "blendGeneratedAt": "2026-12-21T20:39:01.503Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-21T18:41:07.928Z",
@@ -101,7 +101,7 @@
    },
    {
     "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-21T11:54:00+00:00",
+    "issuedAt": "2026-12-21T19:52:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
@@ -111,7 +111,7 @@
    },
    {
     "name": "NWS ABQ Area Forecast Discussion",
-    "issuedAt": "2026-12-21T17:45:00+00:00",
+    "issuedAt": "2026-12-21T19:58:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
    },
    {
@@ -121,17 +121,17 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-21T17:30:00+00:00",
+    "issuedAt": "2026-12-21T19:41:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-21T07:04:00.000Z",
+    "issuedAt": "2026-12-21T19:53:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
     "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-20T20:00:00.000Z",
+    "issuedAt": "2026-12-21T20:00:00.000Z",
     "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
    }
   ]
@@ -139,7 +139,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T19:39:17.550Z"
+   "issuedAt": "2026-12-21T20:39:01.503Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -159,7 +159,7 @@
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-21T09:03:00+00:00"
+   "issuedAt": "2026-12-21T20:31:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -167,7 +167,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-21T11:54:00+00:00"
+   "issuedAt": "2026-12-21T19:52:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -175,7 +175,7 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-21T17:45:00+00:00"
+   "issuedAt": "2026-12-21T19:58:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -183,11 +183,11 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T17:30:00+00:00"
+   "issuedAt": "2026-12-21T19:41:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T19:39:21.388Z"
+   "issuedAt": "2026-12-21T20:39:06.324Z"
   }
  ],
  "api": {
