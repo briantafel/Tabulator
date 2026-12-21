@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """NBM 6 h snowfall GRID over Tahoe, one file per 12z cycle, for the Tahoe map gate's hindcast.
 
-    python3 scripts/maps/nbm_grid_backfill.py <workDir> --region tahoe --range YYYYMMDD-YYYYMMDD[,...] [--dry-run]
+    python3 scripts/maps/nbm_grid_backfill.py <workDir> --region tahoe (--cycles-file FILE | --range YYYYMMDD-YYYYMMDD[,...]) [--dry-run]
                                               [--max-cycles N] [--budget-mb 200] [--time-limit-min 45]
+
+--cycles-file is the approved scope: one cycle YYYYMMDDHH per line (scripts/maps/nbm_grid_cycles.py makes it from the archive: the 12z
+cycles the hindcast can pair with NBM's snow line, ~381, NOT every day of the range). --range takes every 12z cycle of the days given.
 
 Why: scripts/archive/nbm.py keeps NBM at the resorts' grid points only. The map's pattern needs the 2.5 km ASNOW field around
 the Tahoe scenes (plan claude/plan-tahoe-map-gate-2026-12-11.md, section 7). NOAA's bucket has it, so this reads it once.
@@ -130,6 +133,18 @@ def wanted_cycles(spec: str, now: datetime, hours=HOURS) -> list[datetime]:
         while d <= b:
             out.update(d.replace(hour=h) for h in hours)
             d += timedelta(days=1)
+    return sorted(c for c in out if now - c > MIN_AGE)
+
+
+def read_cycles_file(path, now: datetime) -> list[datetime]:
+    out = set()
+    for ln in Path(path).read_text().splitlines():
+        ln = ln.split("#")[0].strip()
+        if ln:
+            c = datetime.strptime(ln, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+            if c.hour not in HOURS:
+                raise Abort(f"{ln}: only {HOURS} z cycles")
+            out.add(c)
     return sorted(c for c in out if now - c > MIN_AGE)
 
 
@@ -398,7 +413,7 @@ def dry_run(noaa, cycles, region, box, tz, store) -> dict:
 # ---------------------------------------------------------------- the run
 def run(argv: list[str], noaa=None, store=None, now: datetime | None = None) -> int:
     a = argv
-    if len(a) < 1 or "--range" not in a:
+    if len(a) < 1 or ("--range" not in a and "--cycles-file" not in a):
         print(__doc__)
         return 2
     work = Path(a[0])
@@ -414,7 +429,9 @@ def run(argv: list[str], noaa=None, store=None, now: datetime | None = None) -> 
     if nbm.PARSER_VERSION != PARSER:
         raise Abort(f"nbm.py parser is {nbm.PARSER_VERSION}, this writes {PARSER}-named files; update both together")
     now = now or datetime.now(timezone.utc)
-    cycles = wanted_cycles(a[a.index("--range") + 1], now)
+    cycles = read_cycles_file(a[a.index("--cycles-file") + 1], now) if "--cycles-file" in a else wanted_cycles(a[a.index("--range") + 1], now)
+    if not cycles:
+        raise Abort("no cycles to do")
     noaa = noaa or Noaa()
     if store is None and os.environ.get("R2_BUCKET"):
         store = R2Store(os.environ["R2_BUCKET"], os.environ["R2_ACCOUNT_ID"])

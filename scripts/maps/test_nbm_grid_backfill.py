@@ -179,3 +179,26 @@ def test_max_cycles_batches(tmp_path):
 def test_parser_name_is_the_collectors():
     import nbm
     assert nbm.PARSER_VERSION == B.PARSER
+
+
+def test_cycles_file_is_the_scope(tmp_path, capsys):
+    f = tmp_path / "cycles.txt"
+    f.write_text("# a comment\n2024110112\n2024120512\n2025011012  # trailing\n2026122012\n\n")      # the last is under 3 days old
+    rc, store = run(tmp_path, ["--cycles-file", str(f)])
+    done = sorted(k.rsplit("cycle=", 1)[1] for k in store.list("nbm-grid/") if "/done/" in k)
+    assert rc == 0 and done == ["2024110112.json", "2024120512.json", "2025011012.json"]
+    rc, _ = run(tmp_path, ["--cycles-file", str(f), "--dry-run"], store=store)
+    assert rc == 0 and "0 messages in 0 cycles" in capsys.readouterr().out                                  # all done: nothing left
+    f.write_text("2024110100\n")
+    with pytest.raises(B.Abort):
+        run(tmp_path, ["--cycles-file", str(f)])
+
+
+def test_cycle_selection_needs_every_resort(tmp_path):
+    import nbm_grid_cycles as C
+    full = {r: 12 for r in C.RESORTS["tahoe"]}
+    short = {**full, "heavenly": 11}
+    c1, c2, c3 = (datetime(2025, 1, d, 12, tzinfo=UTC) for d in (1, 2, 3))
+    counts = {c1: full, c2: short, c3: {k: v for k, v in full.items() if k != "kirkwood"}, datetime(2025, 1, 4, 0, tzinfo=UTC): full}
+    assert C.select(counts, "tahoe", 12) == [c1]
+    assert C.select(counts, "tahoe", 11) == [c1, c2]
