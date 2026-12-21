@@ -21,6 +21,7 @@ import { carryForwardReports, describeCarry } from "./carry.js";
 import { phase, deadline, writeDegraded, PHASE_BUDGETS_MS } from "./phase.js";
 import { awdbFetch, awdbBudget, writeAwdbSummary } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
+import { createOtsTimer } from "../archive/ots-timing.js";
 import { coordsOf } from "../archive/common.js";
 import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
 import { pickStations, toMetric } from "../archive/snotel.js";
@@ -379,14 +380,21 @@ async function main() {
   const check = [];
   let otsOk = 0, otsTried = 0, otsSkipped = 0;
   const otsBud = phase("onthesnow", PHASE_BUDGETS_MS.onthesnow, { deadline: dl });   // hard time budget; see phase.js
+  /* Request log (2026-12-21, diagnostic only, scripts/archive/ots-timing.js): one line per attempt, a summary line, a step-summary table.
+     Watches the requests below; never changes one (every call here is wrapped, a fault in it changes nothing). */
+  let otsTimer = null;
+  try { otsTimer = createOtsTimer({ label: "season build", log: (s) => console.log(s) }); } catch { /* diagnostic only */ }
+  const otsHook = (id) => { try { return otsTimer?.hook(id, "skireport"); } catch { return undefined; } };
   for (const r of resorts) {
     if (!out[r.id] || !r.otsPath) continue;
-    if (otsBud.expired()) { otsSkipped++; continue; }
+    if (otsBud.expired()) { otsSkipped++; try { otsTimer?.skipped(r.id, "skireport"); } catch { /* diagnostic only */ } continue; }
     otsTried++;
     try {
-      const res = await otsBud.get(`https://www.onthesnow.com/${r.otsPath}/skireport`);
+      const res = await otsBud.get(`https://www.onthesnow.com/${r.otsPath}/skireport`, { onAttempt: otsHook(r.id) });
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-      const rows = skireportToRows(res.text, { resort: r, fetchedAt: now.toISOString(), runId: "season" });
+      let rows;
+      try { rows = skireportToRows(res.text, { resort: r, fetchedAt: now.toISOString(), runId: "season" }); }
+      catch (pe) { try { otsTimer?.parseFailed(r.id, "skireport"); } catch { /* diagnostic only */ } throw pe; }
       out[r.id].reported = reportedSummary(rows, out[r.id].asOf);
       otsOk++;
       const ours = out[r.id].new7Cm, theirs = out[r.id].reported.last7Cm;
@@ -397,6 +405,7 @@ async function main() {
     await otsBud.sleep(1500);
   }
   console.log(`onthesnow: ${otsOk}/${otsTried} resort reports read`);
+  try { otsTimer?.summaryLine(); otsTimer?.writeStepSummary(); } catch { /* diagnostic only */ }
   /* A resort whose report was not read today (timeout, every page refused, a parse error: any cause) keeps the previous run's report,
      marked stale with its real timestamp (carry.js); older than 72 h it is dropped. Never zero. Loud: counts and the oldest age are
      logged AND the degraded output is set, so the deduped season-failure issue fires for carried, dropped or missing reports alike. */
