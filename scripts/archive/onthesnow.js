@@ -28,6 +28,7 @@
 
 import { flightRows, parseReportsPage, resolve } from "../parse-reports.js";
 import { fetchText, saveRaw, sleep, zonedToUtc } from "./common.js";
+import { createOtsTimer } from "./ots-timing.js";
 
 export const PARSER_VERSION = "ots-2";
 const BASE = "https://www.onthesnow.com";
@@ -131,17 +132,25 @@ export function historyToRows(html, { resort, fetchedAt, runId }) {
 export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log }) {
   let ok = 0, tried = 0, reports = 0, days = 0;
   const failures = [];
+  /* Request log (2026-12-21, diagnostic only, ots-timing.js): per attempt line, summary line, step-summary table, manifest `timing`. */
+  let timer = null;
+  try { timer = createOtsTimer({ label: "archive pass", log }); } catch { /* diagnostic only */ }
   for (const resort of resorts) {
     if (!resort.otsPath) continue;
     for (const kind of ["skireport", "ski-report-reviews"]) {
       tried++;
       try {
-        const { status, text } = await fetchText(`${BASE}/${resort.otsPath}/${kind}`, { delayMs: DELAY_MS });
+        let onAttempt;
+        try { onAttempt = timer?.hook(resort.id, kind); } catch { /* diagnostic only */ }
+        const { status, text } = await fetchText(`${BASE}/${resort.otsPath}/${kind}`, { delayMs: DELAY_MS, onAttempt });
         if (status !== 200) throw new Error(`HTTP ${status} — otsPath "${resort.otsPath}" may be wrong`);
         await saveRaw(`${rawDir}/${resort.id}-${kind}.html.gz`, text);
-        const rows = kind === "skireport"
-          ? skireportToRows(text, { resort, fetchedAt, runId })
-          : reportsToRows(text, { resort, fetchedAt, runId });
+        let rows;
+        try {
+          rows = kind === "skireport"
+            ? skireportToRows(text, { resort, fetchedAt, runId })
+            : reportsToRows(text, { resort, fetchedAt, runId });
+        } catch (pe) { try { timer?.parseFailed(resort.id, kind); } catch { /* diagnostic only */ } throw pe; }
         rows.forEach((r) => sink.write(r));
         if (kind === "skireport") days += rows.filter((r) => r.variable === "reported_daily_snow").length;
         else reports += rows.filter((r) => r.variable === "skier_report").length;
@@ -154,5 +163,7 @@ export async function collect({ resorts, sink, rawDir, fetchedAt, runId, log }) 
     }
   }
   log(`onthesnow: ${ok}/${tried} pages, ${days} daily snowfall readings, ${reports} skier reports`);
-  return { ok: tried > 0 && ok / tried >= MIN_OK_RATIO, pages: ok, tried, dailyReadings: days, skierReports: reports, failures };
+  let timing;
+  try { timer?.summaryLine(); timer?.writeStepSummary(); timing = timer?.manifest(); } catch { /* diagnostic only */ }
+  return { ok: tried > 0 && ok / tried >= MIN_OK_RATIO, pages: ok, tried, dailyReadings: days, skierReports: reports, failures, ...(timing ? { timing } : {}) };
 }
