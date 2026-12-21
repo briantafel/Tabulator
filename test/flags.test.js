@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { FLAGS, RETIRED, REPORT_RETIRED_KEYS, FLAG_DEFAULTS, MODES, parseFlags, resolveFlags, flagProblems, effectiveFlag, nextOverride, canChoose } from "../src/lib/flags.js";
 
@@ -137,7 +138,7 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   for (const n of names) assert.ok(!RETIRED.includes(n), `${n} is retired and must not be reused`);
   const seen = new Set();
   for (const f of FLAGS) {
-    assert.ok(["row", "file", "legacy"].includes(f.kind), `${f.key} kind`);
+    assert.ok(["row", "file", "legacy", "server"].includes(f.kind), `${f.key} kind`);
     if (f.parent) {
       assert.ok(keys.includes(f.parent), `${f.key}: parent ${f.parent} exists`);
       assert.ok(seen.has(f.parent), `${f.key}: parent ${f.parent} comes before it`);
@@ -149,13 +150,29 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
       assert.ok(!path.has(p), `cycle through ${f.key}`);
       path.add(p);
     }
-    if (!f.retiring) assert.match(f.key, /^(forecast|radar|terrain|season|weather)\.[a-z][A-Za-z]*$/, `${f.key} is area.feature`);
+    if (!f.retiring) assert.match(f.key, /^(forecast|radar|terrain|season|weather|ops)\.[a-z][A-Za-z]*$/, `${f.key} is area.feature`);
   }
   // Rows keep the storage keys App.jsx has always used (no localStorage migration).
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
   assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 18);
+  assert.equal(FLAGS.length, 19);
+});
+
+test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
+  const G = "ops.publishGate", f = FLAGS.find((x) => x.key === G);
+  assert.equal(f.kind, "server");
+  assert.equal(f.storage, null, "no per-device override");
+  assert.equal(f.parent, null);
+  assert.equal(parseFlags(null)[G], "off");
+  assert.equal(parseFlags({ [G]: "preview" })[G], "preview", "preview stays preview (the gate treats it as report-only)");
+  assert.equal(parseFlags({ [G]: "on" })[G], "on");
+  assert.equal(parseFlags({ [G]: "yes" })[G], "off");
+  assert.equal(resolve({ [G]: "off" })[G], false);
+  assert.equal(resolve({ [G]: "on" }, { [G]: false })[G], true, "a phone's override cannot switch a server job off");
+  assert.deepEqual(flagProblems({ [G]: "preview" }), [], "preview is a legal value here, unlike a file-only switch");
+  assert.deepEqual(flagProblems({ [G]: "off" }), []);
+  assert.equal(JSON.parse(readFileSync(new URL("../public/flags.json", import.meta.url), "utf8"))[G], "off", "ships off");
 });
 
 test("a circular or missing parent is never on", () => {
@@ -222,6 +239,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "radar.regionalMap": false,   // not in today's file: off
       "season.staleReports": false, // not in today's file: off
       "terrain.onMountain": false,      // not in today's file: off
+      "ops.publishGate": false,         // not in this fixture: off (and read by scripts/ops only)
     };
   };
   for (const p of [null, true, false]) for (const s of [null, true, false]) for (const t of [null, true, false]) for (const n of [null, true, false]) {

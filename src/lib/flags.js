@@ -61,6 +61,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   kind      "row"    off | preview | on, with a per-device override from a Settings row (effectiveFlag).
  *             "file"   a kill switch in flags.json only: on means "on"; anything else (including "preview") is off.
  *             "legacy" a retiring switch that keeps its old rule until its step: on unless "off".
+ *             "server" off | preview | on in flags.json only, read by Actions scripts and never by the app (2026-12-21,
+ *                      ops.publishGate): no Settings row, because a phone cannot choose what a server-side job does.
+ *                      Resolved like "legacy" (anything but "off" is a yes); the script reads the three-way value itself.
  *   parent    the switch this one needs. A child counts as on only when its parent resolves on. Declared here,
  *             never implied by the name.
  *   storage   the per-device override's localStorage key (unchanged: no migration, store.js VERSION untouched).
@@ -107,6 +110,12 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
  *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
+ *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
+ *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
+ *     default) is today's behaviour exactly; "preview" runs every check and reports but never holds; "on" lets each artifact
+ *     enforce its own mode (scripts/ops/publish-gate.json, all "dry" to begin with). Does nothing until a workflow calls
+ *     gated-commit.sh, and no workflow does yet. File-only: there is no per-device Settings toggle, because the gate runs on a
+ *     server, not in a phone. Read by scripts/ops, not by the app.
  *   terrain.onMountain (2026-12-18) the On Mountain tab: a 3D terrain view of Big Sky (public/terrain3d/) in a fourth tab. A Settings row;
  *     "preview" (the default) is off on every phone until that phone turns it on.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
@@ -133,6 +142,7 @@ export const FLAGS = Object.freeze([
   F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
+  F("ops.publishGate", "server", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a
