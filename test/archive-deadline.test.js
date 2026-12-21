@@ -8,7 +8,7 @@ import { parse } from "yaml";
 import * as require_zlib from "node:zlib";
 import {
   createBudget, jobStart, JOB_START_ENV, SOURCE_CAPS_S, SLOWEST_HEALTHY_S, COLLECT_DEADLINE_S, JOB_LIMIT_S, RESERVE_S, STEP_TIMEOUT_MIN,
-  PRIORITY_SOURCE, SOURCE_FLOOR_S, CAP_FACTOR, GRACE_MS,
+  PRIORITY_SOURCE, SOURCE_FLOOR_S, CAP_FACTOR, GRACE_MS, CAP_OVERRIDE_S, requireDeadline,
 } from "../scripts/archive/deadline.js";
 import { createRunner } from "../scripts/archive/run-sources.js";
 import { fetchText, sleep, sourceContext, rowSink } from "../scripts/archive/common.js";
@@ -37,7 +37,7 @@ for (const r of FIX) for (const [n, s] of Object.entries(r.sources)) if (s.ok &&
 test("fixture: 48 real runs; the table in deadline.js is the slowest healthy run per source; caps are 1.5x (floor 180 s)", () => {
   assert.equal(FIX.length, 48);
   assert.deepEqual(SLOWEST_HEALTHY_S, healthyMax, "SLOWEST_HEALTHY_S must equal the fixture (refresh both together)");
-  for (const n of ORDER.slice(1)) assert.equal(SOURCE_CAPS_S[n], Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * healthyMax[n])), n);
+  for (const n of ORDER.slice(1)) assert.equal(SOURCE_CAPS_S[n], CAP_OVERRIDE_S[n] ?? Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * healthyMax[n])), n);
   assert.ok(!(PRIORITY_SOURCE in SOURCE_CAPS_S));
   assert.equal(PRIORITY_SOURCE, ORDER[0]);
   console.log("  [caps] " + ORDER.slice(1).map((n) => `${n} ${healthyMax[n]}->${SOURCE_CAPS_S[n]} s`).join(", ") + `; snow-forecast ${healthyMax["snow-forecast"]} s (slowest healthy) is capped only by the deadline`);
@@ -113,7 +113,7 @@ test("ensembles-om.yml and blend.yml (they run collect.js too, ~85 min paced) ge
   assert.equal(b.capMsFor("open-meteo-ensemble"), Infinity);
   assert.equal(capSecondsOf("open-meteo-ensemble"), 180, "in the archive job an unknown source would get the floor: that is why other jobs must run unlimited");
 });
-function capSecondsOf(n) { return Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * (SLOWEST_HEALTHY_S[n] ?? 0))); }
+function capSecondsOf(n) { return CAP_OVERRIDE_S[n] ?? Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * (SLOWEST_HEALTHY_S[n] ?? 0))); }
 
 test("collect.js runs the sources in the deadline order: Snow-Forecast, then NWS and OnTheSnow (cannot be refilled), then the refillable observations", () => {
   const calls = [...read("../scripts/archive/collect.js").matchAll(/await run\("([a-z-]+)"/g)].map((m) => m[1]).filter((n) => !n.startsWith("open-meteo"));
@@ -214,14 +214,14 @@ test("REPLAY: a SLOW Snow-Forecast (2160 s, the slowest healthy ever) in every o
   assert.ok(left28 >= need);
 });
 
-test("REPLAY the 2026-12-20 incident (run 50684163912): ECCC stopped at its cap, Collect ends ~29 min, not 54", () => {
+test("REPLAY the 2026-12-20 incident (run 50684163912): ECCC stopped at its cap (300 s), Collect ends ~32 min, not 54", () => {
   const run = FIX.find((r) => r.id === INCIDENT);
   assert.ok(run && run.sources["eccc-daily"].seconds === 1641 && run.collectSeconds === 3248);
   const r = replay(run, { setupS: 28 });
   assert.deepEqual(r.cut, []);
-  assert.ok(r.aborted.some((a) => /^eccc-daily: 1641 s -> stopped at 180 s/.test(a)), r.aborted.join(";"));
+  assert.ok(r.aborted.some((a) => /^eccc-daily: 1641 s -> stopped at 300 s/.test(a)), r.aborted.join(";"));
   console.log(`  [incident] ${INCIDENT}: was ${run.collectSeconds} s of the 3600 s job; with the caps: ${r.endS} s (${r.aborted.join("; ")})`);
-  assert.ok(r.endS < 1900);
+  assert.ok(r.endS < 2100, `${r.endS}`);
 });
 
 test("the paid source keeps priority: first in the order, capped only by what is left on the deadline", () => {
@@ -583,4 +583,61 @@ test("REAL SIGKILL while the paid source is mid-scrape: valid manifest says runn
 test("workflow YAML parses and no ${{ }} contains arithmetic", () => {
   const raw = read("../.github/workflows/archive.yml");
   for (const m of raw.matchAll(/\$\{\{([^}]*)\}\}/g)) assert.doesNotMatch(m[1], /[^=!<>]\s[-+*/]\s|\s%\s/, `arithmetic in \${{ ${m[1]} }}`);
+});
+
+/* ---------------- 2026-12-21 follow-ups ---------------- */
+
+test("watchdog contract: the archive job has exactly ONE step named exactly 'Collect' (watchdog.yml matches select(.name==\"Collect\" ...) to tell a run that died in set-up from one that collected)", () => {
+  const named = steps.filter((s) => s.name === "Collect");
+  assert.equal(named.length, 1, `archive job steps named Collect: ${steps.map((s) => s.name ?? s.uses ?? s.run?.slice(0, 20)).join(" | ")}`);
+  assert.equal(steps.filter((s) => /^collect/i.test(s.name ?? "")).length, 1, "no other step whose name starts with Collect (a near-miss rename would be silent)");
+  assert.equal(named[0].id, "collect");
+  // the watchdog's jq literally contains this name: a rename here must be a rename there
+  const wd = parse(read("../.github/workflows/watchdog.yml")).jobs.check.steps.find((x) => x.id === "overdue").run;
+  assert.ok(wd.includes('select(.name=="Collect"'), "watchdog.yml classifies by the step name Collect");
+});
+
+test("requireDeadline(): flag set + job start missing/unusable = error text; valid = null; flag unset/0 = null (other workflows stay unlimited)", () => {
+  const now = 1_800_000_000_000, good = String(now / 1000 - 5);
+  const js = (env) => jobStart(env, now);
+  const e = (env) => requireDeadline(env, js(env));
+  assert.equal(e({ ARCHIVE_DEADLINE_REQUIRED: "1", [JOB_START_ENV]: good }), null);
+  assert.match(e({ ARCHIVE_DEADLINE_REQUIRED: "1" }), /ARCHIVE_JOB_START_EPOCH is missing/);
+  assert.match(e({ ARCHIVE_DEADLINE_REQUIRED: "1", [JOB_START_ENV]: "" }), /missing/);
+  for (const bad of ["abc", "-5", String(now / 1000 + 600), String(now / 1000 - 4000)]) assert.match(e({ ARCHIVE_DEADLINE_REQUIRED: "1", [JOB_START_ENV]: bad }), /unusable/, bad);
+  assert.match(e({ ARCHIVE_DEADLINE_REQUIRED: "true" }), /missing/, "a typo in the flag fails closed (required)");
+  for (const off of [{}, { ARCHIVE_DEADLINE_REQUIRED: "" }, { ARCHIVE_DEADLINE_REQUIRED: "0" }]) {
+    assert.equal(e(off), null); assert.equal(e({ ...off, [JOB_START_ENV]: "abc" }), null, "not required: the old behaviour (loud warning, deadline from Collect)");
+  }
+});
+
+test("archive.yml sets ARCHIVE_DEADLINE_REQUIRED=1 on the Collect step; ensembles-om.yml and blend.yml never set it", () => {
+  assert.equal(step(/^Collect$/).env.ARCHIVE_DEADLINE_REQUIRED, "1");
+  for (const f of ["ensembles-om.yml", "blend.yml"]) assert.ok(!/ARCHIVE_DEADLINE_REQUIRED/.test(read(`../.github/workflows/${f}`)), f);
+});
+
+test("collect.js with the flag and no usable job start: ::error::, non-zero, BEFORE any source runs (no manifest written); without the flag it still runs unlimited", () => {
+  const script = new URL("../scripts/archive/collect.js", import.meta.url).pathname;
+  const base = { ...process.env, ONLY_SOURCES: "none-such" }; delete base[JOB_START_ENV]; delete base.ARCHIVE_DEADLINE_REQUIRED;
+  for (const [label, env] of [["missing", {}], ["empty", { [JOB_START_ENV]: "" }], ["garbage", { [JOB_START_ENV]: "soon" }], ["future", { [JOB_START_ENV]: String(Math.floor(Date.now() / 1000) + 3600) }]]) {
+    const out = mkdtempSync(join(tmpdir(), "arch-req-"));
+    const r = spawnSync(process.execPath, [script, out], { env: { ...base, ARCHIVE_DEADLINE_REQUIRED: "1", ...env }, encoding: "utf8", timeout: 60_000 });
+    assert.equal(r.status, 1, `${label}: ${r.stderr}`);
+    assert.match(r.stdout, /::error title=Archive Collect has no job start time::ARCHIVE_DEADLINE_REQUIRED=1 but ARCHIVE_JOB_START_EPOCH is /, label);
+    assert.ok(!existsSync(join(out, "manifest.json")), `${label}: no manifest = nothing ran`);
+    assert.ok(!/deadline:/.test(r.stderr), `${label}: stopped before the deadline line`);
+  }
+  const ok = spawnSync(process.execPath, [script, mkdtempSync(join(tmpdir(), "arch-req-"))], { env: { ...base, ARCHIVE_DEADLINE_REQUIRED: "1", [JOB_START_ENV]: String(Math.floor(Date.now() / 1000) - 10) }, encoding: "utf8", timeout: 60_000 });
+  assert.equal(ok.status, 0, ok.stderr); assert.match(ok.stderr, /deadline: 3000 s from the job start/);
+  const unl = spawnSync(process.execPath, [script, mkdtempSync(join(tmpdir(), "arch-req-"))], { env: base, encoding: "utf8", timeout: 60_000 });
+  assert.equal(unl.status, 0, unl.stderr); assert.match(unl.stderr, /deadline: none/);
+});
+
+test("eccc-daily cap is 300 s: above its own retry policy for one stalled station, still capped; every other cap unchanged", () => {
+  assert.equal(SOURCE_CAPS_S["eccc-daily"], 300);
+  assert.deepEqual(CAP_OVERRIDE_S, { "eccc-daily": 300 });
+  // 4 attempts x 30 s per-attempt limit + waits (~138 s seen for one stalled station in total) must fit
+  assert.ok(SOURCE_CAPS_S["eccc-daily"] > 4 * ECCC_REQUEST_TIMEOUT_MS / 1000 + 18);
+  assert.ok(SOURCE_CAPS_S["eccc-daily"] < 600, "still a short cap: it ran 1641 s unbounded on 2026-12-20");
+  for (const n of ORDER.slice(1).filter((n) => n !== "eccc-daily")) assert.equal(SOURCE_CAPS_S[n], Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * healthyMax[n])), n);
 });

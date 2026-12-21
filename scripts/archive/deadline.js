@@ -19,7 +19,8 @@
  *  - Order after it (collect.js): the sources that can never be refilled (NWS and OnTheSnow forecasts as issued) come first, then
  *    the observations a later run reads again (SNOTEL 36 h hourly / 3 d daily, ECCC 30 d, SLF, AMeDAS, CoCoRaHS, SNODAS and
  *    BC ASWS 3 d). If the deadline is ever short, what is lost is what can be recovered.
- *  - Every other source has its own cap = max(1.5 x its slowest healthy run in the fixture, 180 s), and never more than
+ *  - Every other source has its own cap = max(1.5 x its slowest healthy run in the fixture, 180 s) (eccc-daily: 300 s, above its own
+ *    retry policy, see CAP_OVERRIDE_S), and never more than
  *    what is left on the deadline. A source that hits its cap is aborted, recorded as failed with the reason, and the run
  *    goes red. The sources after it still run (each with what is left).
  * Nothing here changes what a source fetches or writes.
@@ -41,7 +42,11 @@ export const SLOWEST_HEALTHY_S = {
   "snow-forecast": 2160, snotel: 874, "bc-asws": 5, "eccc-daily": 21, slf: 31, amedas: 14,
   cocorahs: 23, snodas: 28, nws: 462, onthesnow: 311,
 };
-export const capSeconds = (name) => Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * (SLOWEST_HEALTHY_S[name] ?? 0)));
+/* Caps that are set by what the source's own retry policy needs, not by its healthy run time. eccc-daily: each request has a 30 s
+   per-attempt limit and 4 attempts (retries: 3) with waits between them, ~138 s for ONE stalled station, so a 180 s cap would
+   cut it after about one stalled station. 300 s still bounds it (it ran 27 min unbounded on 2026-12-20) and a cut is loud. */
+export const CAP_OVERRIDE_S = { "eccc-daily": 300 };
+export const capSeconds = (name) => CAP_OVERRIDE_S[name] ?? Math.max(SOURCE_FLOOR_S, Math.ceil(CAP_FACTOR * (SLOWEST_HEALTHY_S[name] ?? 0)));
 /* a source not in the table gets the floor (a new source must be added to the table with a measured run) */
 export const SOURCE_CAPS_S = Object.fromEntries(Object.keys(SLOWEST_HEALTHY_S).filter((n) => n !== PRIORITY_SOURCE).map((n) => [n, capSeconds(n)]));
 
@@ -72,4 +77,17 @@ export function jobStart(env = process.env, nowMs = Date.now()) {
     return { limited: true, startMs: nowMs, anchor: "collect", problem: `${JOB_START_ENV}="${String(raw).slice(0, 40)}" is not a usable job start time; the deadline starts at Collect instead (set-up time is NOT counted)` };
   }
   return { limited: true, startMs: Math.min(ms, nowMs), anchor: "job", problem: null };
+}
+
+/** archive.yml sets ARCHIVE_DEADLINE_REQUIRED=1 on its Collect step. Then a missing or unusable ARCHIVE_JOB_START_EPOCH is a hard
+ *  error (the job-start step did not run or wrote garbage), never a silent run with no deadline or a deadline from the wrong
+ *  moment. ensembles-om.yml and blend.yml never set the flag and stay unlimited. Returns the error text, or null when fine.
+ *  Unset, "" and "0" = not required; any other value (even a typo like "true") = required, so a typo fails loudly. */
+export const REQUIRED_ENV = "ARCHIVE_DEADLINE_REQUIRED";
+export function requireDeadline(env, js) {
+  const flag = String(env[REQUIRED_ENV] ?? "").trim();
+  if (flag === "" || flag === "0") return null;
+  if (js.anchor === "job" && !js.problem) return null;
+  const raw = env[JOB_START_ENV];
+  return `${REQUIRED_ENV}=${flag.slice(0, 20)} but ${JOB_START_ENV} is ${raw === undefined || raw === "" ? "missing" : `unusable ("${String(raw).slice(0, 40)}")`}. The archive job must know when it started: its first step writes it. No source was run, nothing was collected.`;
 }

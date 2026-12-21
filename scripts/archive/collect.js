@@ -22,7 +22,7 @@
  * ------------------------------------------------------------------ */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { createBudget, jobStart, COLLECT_DEADLINE_S } from "./deadline.js";
+import { createBudget, jobStart, requireDeadline, COLLECT_DEADLINE_S } from "./deadline.js";
 import { createRunner } from "./run-sources.js";
 import * as sf from "./snow-forecast.js";
 import * as ens from "./ensembles.js";
@@ -48,6 +48,9 @@ const runId = `${fetchedAt.slice(0, 16).replace(/:/g, "")}Z-${process.env.GITHUB
 await mkdir(outDir, { recursive: true });
 
 const js = jobStart(process.env, Date.now());
+/* archive.yml sets ARCHIVE_DEADLINE_REQUIRED=1: without a usable job start the run stops here, before any source (paid or not) runs. */
+const missing = requireDeadline(process.env, js);
+if (missing) { console.log(`::error title=Archive Collect has no job start time::${missing}`); console.error(missing); process.exit(1); }
 const budget = createBudget({ startMs: js.startMs, limited: js.limited });
 if (js.problem) console.log(`::warning::${js.problem}`);
 log(js.limited ? `deadline: ${COLLECT_DEADLINE_S} s from the ${js.anchor} start; ${Math.round((Date.now() - js.startMs) / 1000)} s already used before Collect` : "deadline: none (not the archive job)");

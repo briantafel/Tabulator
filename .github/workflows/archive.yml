@@ -160,6 +160,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 52
         env:
+          # collect.js stops with ::error:: before any source runs if the job-start time (first step) is missing or unusable
+          ARCHIVE_DEADLINE_REQUIRED: "1"
           SKIP_SOURCES: open-meteo-ensemble,open-meteo-forecast
           ONLY_SOURCES: ${{ (inputs.retry_attempt || '0') != '0' && 'snow-forecast' || '' }}
         run: node scripts/archive/collect.js out
