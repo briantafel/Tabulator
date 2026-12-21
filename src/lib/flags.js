@@ -112,9 +112,11 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     "preview" builds them and shows the Settings row, off on every phone until that phone turns it on.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
- *     default) is today's behaviour exactly; "preview" runs every check and reports but never holds; "on" lets each artifact
+ *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
  *     enforce its own mode (scripts/ops/publish-gate.json, all "dry" to begin with). Does nothing until a workflow calls
- *     gated-commit.sh, and no workflow does yet. File-only: there is no per-device Settings toggle, because the gate runs on a
+ *     gated-commit.sh, and no workflow does yet. "off is today's behaviour" holds because the rollout plan selects today's own
+ *     commit step when the switch is off and never calls gated-commit.sh then; called directly with off, the script still
+ *     commits whole files, keeps a newer origin copy and fails loudly on a failed push (claude/plan-gate-rollout-2026-12-21.md). File-only: there is no per-device Settings toggle, because the gate runs on a
  *     server, not in a phone. Read by scripts/ops, not by the app.
  *   terrain.onMountain (2026-12-18) the On Mountain tab: a 3D terrain view of Big Sky (public/terrain3d/) in a fourth tab. A Settings row;
  *     "preview" (the default) is off on every phone until that phone turns it on.

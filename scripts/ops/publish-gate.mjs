@@ -42,10 +42,17 @@ export const BESIDE_SOURCE = Object.freeze({ forecastGeneratedAt: "forecast", bl
    met). dependency: it describes a file that is not the one being published (resolves itself when that file publishes). config:
    the gate was not given an input it needs (red, for the workflow author to fix). */
 const NEVER_LIFTED = new Set(["fatal", "dependency", "config"]);
-/* How far back the gate looks at a file's commit history: the live file's last commit time (for the staleness override) and the
+/* How far back the gate looks at a file's commit history: the live file's last commit time (for the staleness override) and ALL
    versions published in that window (for the coverage baseline). Must exceed every staleAfterH (36 h). publish-gate.json
    "history" overrides it. */
-export const HISTORY_DEFAULTS = Object.freeze({ windowH: 48, versions: 8 });
+export const HISTORY_DEFAULTS = Object.freeze({ windowH: 48, maxVersions: 96 });
+/* EVERY version committed in the window counts (gate-4: an 8-version cap let an hourly file ratchet down in ~9 h). Cost bound:
+   above maxVersions the window is sampled evenly, newest and oldest always kept, and the report says so. */
+export function sampleEven(list, max) {
+  if (list.length <= max) return list;
+  if (max <= 1) return list.slice(0, max);
+  return Array.from({ length: max }, (_, i) => list[Math.round((i * (list.length - 1)) / (max - 1))]);
+}
 
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isNum = (x) => typeof x === "number" && Number.isFinite(x);
@@ -73,18 +80,26 @@ function stampsOf(doc) {
   return { stamps, bad, unknown, raw };
 }
 
-function resortBlock(doc, kind, inner) {
+/* An entry "carries data" when it is a non-empty object or array. dataOnly artifacts (weather) count only those: a resort key
+   with {} is a resort the producer has nothing for, not a resort covered. */
+const hasData = (v) => (Array.isArray(v) ? v.length > 0 : isObj(v) && Object.keys(v).length > 0);
+function resortBlock(doc, kind, inner, dataOnly = false) {
   const list = doc.resorts;
-  let ids = null, entries = null;
+  let raw = null, entries = null, empty = 0;
   if (kind === "resortsArray" && Array.isArray(list)) {
     entries = list.filter(isObj);
-    ids = entries.map((r) => r.id).filter((x) => typeof x === "string");
+    raw = entries.map((r) => r.id).filter((x) => typeof x === "string");
   } else if (kind !== "resortsArray" && isObj(list)) {
-    ids = Object.keys(list);
-    entries = Object.values(list).filter(isObj);
+    let pairs = Object.entries(list);
+    if (dataOnly) { const kept = pairs.filter(([, v]) => hasData(v)); empty = pairs.length - kept.length; pairs = kept; }
+    raw = pairs.map(([k]) => k);
+    entries = pairs.map(([, v]) => v).filter(isObj);
   }
-  if (ids === null) return { resorts: null, ids: null, carried: null, innerMedian: null };
-  const out = { resorts: kind === "resortsArray" ? list.length : ids.length, ids: [...ids].sort(), carried: entries.filter((r) => r.carried === true).length, innerMedian: null };
+  if (raw === null) return { resorts: null, ids: null, carried: null, innerMedian: null };
+  /* Resorts are counted by UNIQUE id (gate-4, verifier round 3): a file listing a resort twice is not a file with more resorts.
+     Counting entries froze forecast.json for ever after a live file with duplicates, and let a duplicated candidate pass. */
+  const ids = [...new Set(raw)].sort();
+  const out = { resorts: kind === "resortsArray" && !raw.length ? list.length : ids.length, ids, duplicates: raw.length - ids.length, emptyEntries: empty, carried: entries.filter((r) => r.carried === true).length, innerMedian: null };
   if (inner?.key) out.innerMedian = median(entries.map((r) => (Array.isArray(r[inner.key]) ? r[inner.key].length : 0)));
   return out;
 }
@@ -151,7 +166,7 @@ export function extract(kind, doc, opts = {}) {
       status: typeof doc.status === "string" ? doc.status : null };
   }
 
-  const block = resortBlock(doc, kind, opts.inner);
+  const block = resortBlock(doc, kind, opts.inner, opts.dataOnly === true);
   Object.assign(out, block);
   if (kind === "blend") {
     const n = isObj(doc.nbmSnowLine) ? doc.nbmSnowLine : null;
@@ -267,7 +282,7 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
   let candCount = null, baseCount = null;
   if (cfg.holdBelowRatio !== undefined) {
     const inExp = (id) => !expectedIds || expectedIds.includes(id);
-    const countOf = (m) => (m.ids ? m.ids.filter(inExp).length : m.resorts);
+    const countOf = (m) => (m.ids ? new Set(m.ids.filter(inExp)).size : m.resorts); // unique: metrics from older extracts may repeat ids
     candCount = cand.resorts === null || cand.resorts === undefined ? null : countOf(cand);
     if (candCount === null) add("resort coverage", "hold", live?.resorts ?? null, null, null, "the candidate has no resorts block", "fatal");
     else {
@@ -291,6 +306,8 @@ export function compare(cfg, live, cand, { allow = [], expectedIds = null, now =
         else if (candCount < warnR * baseCount) add("resort coverage", "warn", baseCount, candCount, `${warnR} x baseline`, `${candCount} of ${baseCount} resorts (fewer than live, within the hold limit; ${src})${carried}`);
         else add("resort coverage", "ok", baseCount, candCount, `${hold} x baseline`, `${candCount} of ${baseCount} resorts${carried}`);
       } else add("resort coverage", "ok", liveCount, candCount, ">= live", `${candCount} resorts${liveCount === null ? " (no live file)" : `, live has ${liveCount}`}: never held for coverage${carried}`);
+      if (cand.duplicates > 0) add("duplicated resorts", "warn", null, cand.duplicates, "0", `${cand.duplicates} resort ids appear more than once; each is counted once`, "info");
+      if (cand.emptyEntries > 0) add("resorts without data", "warn", null, cand.emptyEntries, "0", `${cand.emptyEntries} resort keys carry no data and are not counted`, "info");
       /* Warnings only: short of the app's list, or still short of what was published recently (a partial file after a partial file). */
       if (expCount !== null && candCount < warnR * expCount) add("expected resorts", "warn", expCount, candCount, `${warnR} x the app's list (warning only)`, `${candCount} of the ${expCount} resorts the app lists${carried}`);
       if (recentMax !== null && candCount < recentMax && !(liveCount !== null && candCount < liveCount)) add("recently published resorts", "warn", recentMax, candCount, "warning only", `${candCount} resorts; a version published in the last ${historyWindowH} h had ${recentMax}`);
@@ -409,7 +426,7 @@ export function applyMode(result, mode) {
 /* The one place that decides hold/publish from what the gate step left behind. A hold needs a readable report that says hold.
    Anything else (crash, timeout, no report) follows the artifact's failMode, and a dry/off run never holds.
    red: the gate could not do its job (it broke, or was not given an input it needs): the workflow run must end red. */
-export function verdict({ report, exitCode, failMode, mode }) {
+export function verdict({ report, exitCode, failMode, mode, gateOnly = false }) {
   const ok = isObj(report) && typeof report.decision === "string" && ["publish", "warn", "hold"].includes(report.decision);
   if (mode === "off") return { action: "publish", loud: null, red: false };
   if (ok && exitCode !== 3) {
@@ -420,8 +437,8 @@ export function verdict({ report, exitCode, failMode, mode }) {
     return { action: "publish", loud, red };
   }
   const why = !isObj(report) ? "no report" : !ok ? "unreadable report" : "gate exit code 3";
-  if (failMode === "closed" && mode === "enforce") return { action: "hold", loud: `::error::publish gate failed (${why}); this artifact fails closed, so it is held`, red: true };
-  return { action: "publish", loud: `::error::publish gate failed (${why}); publishing anyway because ${mode === "dry" ? "this is a dry run" : "this artifact fails open"}`, red: true };
+  if (failMode === "closed" && mode === "enforce") return { action: "hold", loud: `::error::publish gate failed (${why}); this artifact fails closed, so it is held${gateOnly ? " (a --gate-only run: nothing changes either way)" : ""}`, red: true };
+  return { action: "publish", loud: `::error::publish gate failed (${why}); ${gateOnly ? "this is a --gate-only run, so nothing is published either way; a real run would publish it" : "publishing anyway"} because ${mode === "dry" ? "this is a dry run" : "this artifact fails open"}`, red: true };
 }
 
 /* ------------------------------------------------------------------ replay */
@@ -440,7 +457,7 @@ function withIds(lines) {
     return { ...line, metrics };
   });
 }
-const inWindow = (published, t, { windowH, versions }) => published.filter((p) => Date.parse(p.at) <= t && t - Date.parse(p.at) <= windowH * 3.6e6).slice(-versions).reverse().map((p) => p.metrics);
+const inWindow = (published, t, { windowH, maxVersions = HISTORY_DEFAULTS.maxVersions }) => sampleEven(published.filter((p) => Date.parse(p.at) <= t && t - Date.parse(p.at) <= windowH * 3.6e6).reverse(), maxVersions).map((p) => p.metrics);
 export function replay(cfg, lines, { expectedFor = null, allow = [], history = HISTORY_DEFAULTS } = {}) {
   const out = [], ls = withIds(lines);
   for (let i = 1; i < ls.length; i++) {
@@ -517,19 +534,22 @@ const gitRun = (args) => { try { return { status: 0, stdout: execFileSync("git",
    deepened for the window only (git fetch --shallow-since, then --deepen as a fallback): a few hundred commits, never the
    800 MB full history. A boundary OLDER than the window is a safe upper bound (the file is at least that old): exact=false.
    If it still cannot be told, problem says so (the run goes red) and the live age falls back to the file's own stamp.
-   versions: the texts of the versions committed inside the window, newest first (the coverage baseline, D1). */
-export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFAULTS.windowH, versions = HISTORY_DEFAULTS.versions, remote = null, branch = null, git = gitRun }) {
+   versions: the texts of EVERY version committed inside the window, newest first (sampled evenly above maxVersions: sampled=true).
+   This is the coverage baseline (D1). */
+export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFAULTS.windowH, maxVersions = HISTORY_DEFAULTS.maxVersions, remote = null, branch = null, git = gitRun }) {
   const cutoff = now - windowH * 3.6e6;
   const shallow = () => git(["rev-parse", "--is-shallow-repository"]).stdout.trim() === "true";
   const boundaries = () => {
     const f = git(["rev-parse", "--git-path", "shallow"]).stdout.trim();
     try { return new Set(readFileSync(f, "utf8").split("\n").filter(Boolean)); } catch { return new Set(); }
   };
+  const parse = (r) => (r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => { const [sha, at] = l.split(" "); return { sha, at, t: ms(at) }; }) : []);
   const look = () => {
-    const r = git(["log", `-n${versions + 1}`, "--format=%H %cI", ref, "--", path]);
-    const entries = r.status === 0 ? r.stdout.split("\n").filter(Boolean).map((l) => { const [sha, at] = l.split(" "); return { sha, at, t: ms(at) }; }) : [];
+    const last = parse(git(["log", "-1", "--format=%H %cI", ref, "--", path]));
+    const win = parse(git(["log", `--since=${iso(cutoff)}`, "--format=%H %cI", ref, "--", path])).filter((e) => e.t >= cutoff);
+    const entries = win.length ? win : last;
     const b = boundaries();
-    return { entries, blind: entries.some((e) => b.has(e.sha) && e.t >= cutoff), isBoundary: (e) => b.has(e.sha) };
+    return { entries, last, blind: [...entries, ...last].some((e) => b.has(e.sha) && e.t >= cutoff), isBoundary: (e) => b.has(e.sha) };
   };
   let h = look();
   const deepened = [];
@@ -543,12 +563,14 @@ export function gitHistory({ ref, path, now = Date.now(), windowH = HISTORY_DEFA
       if (!h.blind) break;
     }
   }
-  const out = { shallow: shallow(), deepened, lastCommitAt: null, exact: false, versions: [], problem: null };
-  if (!h.entries.length) return out; // not on this ref: no live file, nothing to date
-  const first = h.entries[0];
+  const out = { shallow: shallow(), deepened, lastCommitAt: null, exact: false, versions: [], inWindow: 0, sampled: false, problem: null };
+  if (!h.last.length) return out; // not on this ref: no live file, nothing to date
+  const first = h.last[0];
   if (h.isBoundary(first) && first.t >= cutoff) out.problem = `shallow checkout: could not find when ${path} was last committed (history ends at ${first.at}${deepened.length ? ` after ${deepened.join(", ")}` : remote ? "" : ", no remote to deepen from"}); the live age falls back to the file's own stamp. Check out with more history (fetch-depth: 0) or let the gate fetch.`;
   else { out.lastCommitAt = first.at; out.exact = !h.isBoundary(first); }
-  for (const e of h.entries.filter((x) => x.t >= cutoff).slice(0, versions)) {
+  const inWin = h.entries.filter((x) => x.t >= cutoff);
+  out.inWindow = inWin.length; out.sampled = inWin.length > maxVersions;
+  for (const e of sampleEven(inWin, maxVersions)) {
     const r = git(["show", `${e.sha}:${path}`]);
     if (r.status === 0) out.versions.push({ sha: e.sha, at: e.at, text: r.stdout });
   }
@@ -569,7 +591,7 @@ function parseArgs(argv) {
 function extractFor(cfg, text, opts) {
   let doc = null, parsed = true;
   try { doc = JSON.parse(text); } catch { parsed = false; }
-  const metrics = extract(cfg.kind, doc, { inner: cfg.inner, ...opts });
+  const metrics = extract(cfg.kind, doc, { inner: cfg.inner, dataOnly: cfg.dataOnly === true, ...opts });
   return { parsed, metrics: parsed ? metrics : { ...metrics, unparsed: true } };
 }
 
@@ -601,11 +623,12 @@ export async function runCompare(args, env = process.env) {
   const histCfg = { ...HISTORY_DEFAULTS, ...(isObj(all.history) ? all.history : {}) };
   let history = null, recent = [];
   if (args["history-ref"]) {
-    history = gitHistory({ ref: args["history-ref"], path: args["history-path"] ?? cfg.file, now, windowH: histCfg.windowH, versions: histCfg.versions, remote: args["fetch-remote"] ?? null, branch: args["fetch-branch"] ?? null });
+    history = gitHistory({ ref: args["history-ref"], path: args["history-path"] ?? cfg.file, now, windowH: histCfg.windowH, maxVersions: histCfg.maxVersions, remote: args["fetch-remote"] ?? null, branch: args["fetch-branch"] ?? null });
     if (liveCommittedAt === null && history.lastCommitAt) liveCommittedAt = ms(history.lastCommitAt);
     recent = history.versions.map((v) => extractFor(cfg, v.text, { bytes: Buffer.byteLength(v.text), now })).filter((x) => x.parsed).map((x) => x.metrics);
   }
   const result = compare(cfg, live.parsed ? live.metrics : null, cand.metrics, { allow, expectedIds, now, beside, provenance, liveCommittedAt, recent, historyWindowH: histCfg.windowH });
+  if (history?.sampled) result.reasons.push({ check: "history sampled", verdict: "warn", live: history.inWindow, candidate: history.versions.length, threshold: histCfg.maxVersions, detail: `${history.inWindow} versions in the last ${histCfg.windowH} h; ${history.versions.length} read, spread evenly (cost bound)`, class: "info" });
   if (history?.problem) { result.reasons.push({ check: "live commit time", verdict: "warn", live: null, candidate: null, threshold: null, detail: history.problem, class: "config" }); result.historyProblem = history.problem; }
   if (liveText !== null && !live.parsed) result.reasons.push({ check: "live file", verdict: "warn", live: null, candidate: null, threshold: null, detail: "the live file is not valid JSON; compared on schema only", class: "info" });
   if (result.decision === "publish" && result.reasons.some((r) => r.verdict === "warn")) result.decision = "warn";
@@ -613,7 +636,7 @@ export async function runCompare(args, env = process.env) {
   const noIds = (m) => (m ? { ...m, ids: undefined, idsCount: m.ids ? m.ids.length : null } : m); // the report is counts and times only
   /* alert: what deserves a tracked issue (see gate-issue.mjs). A dry run only warns in the log. */
   const alert = applied.decision === "hold" ? "hold" : applied.staleOverride && mode === "enforce" ? "stale" : applied.decision === "warn" && cfg.issueOnWarn && mode === "enforce" ? "warn" : null;
-  const hist = history ? { shallow: history.shallow, deepened: history.deepened, exact: history.exact, versions: history.versions.length, problem: history.problem } : null;
+  const hist = history ? { shallow: history.shallow, deepened: history.deepened, exact: history.exact, versions: history.versions.length, inWindow: history.inWindow, sampled: history.sampled, problem: history.problem } : null;
   return { ...base, ...applied, alert, liveCommittedAt: liveCommittedAt === null ? null : iso(liveCommittedAt), history: hist, metrics: { live: noIds(live.parsed ? live.metrics : null), candidate: noIds(cand.metrics) } };
 }
 
@@ -648,11 +671,19 @@ export async function planLines({ config, flags, items }) {
   const all = loadConfig(config);
   const flag = await readSwitch(flags);
   const parsed = items.map((s) => { const i = s.indexOf("="); return { name: s.slice(0, i), path: s.slice(i + 1) }; });
-  const ok = parsed.filter((p) => all.artifacts[p.name]).map((p) => p.name);
-  const order = gateOrder(all, ok);
+  const ok = parsed.filter((p) => all.artifacts[p.name] && (!all.artifacts[p.name].file || all.artifacts[p.name].file === p.path)).map((p) => p.name);
+  const mismatched = parsed.filter((p) => all.artifacts[p.name] && !ok.includes(p.name)).map((p) => p.name);
+  const order = gateOrder(all, [...ok, ...mismatched]);
   const rows = [];
   for (const n of order) {
     const p = parsed.find((x) => x.name === n), a = all.artifacts[n];
+    /* A name whose settings are for ANOTHER file (weather=public/temps.json) would be judged by the wrong rules: refused, and
+       handled like an unknown name (the safest default for the file it names), loudly. */
+    if (a.file && p.path !== a.file) {
+      const byPath = Object.values(all.artifacts).find((x) => x.file === p.path);
+      rows.push([n, p.path, effectiveMode(flag, "enforce"), byPath ? byPath.failMode : "?", "mismatch", "-", "-"]);
+      continue;
+    }
     /* A disabled artifact is judged like an unknown one: under "on" it is assumed to enforce, so a fail-closed one is held. */
     rows.push([n, p.path, effectiveMode(flag, a.disabled ? "enforce" : a.mode), a.failMode, a.disabled ? "disabled" : "ok", dependsOn(all, n).filter((d) => ok.includes(d)).join(",") || "-", (a.beside ?? []).length ? "beside" : "-"]);
   }
@@ -731,7 +762,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   }
   if (cmd === "verdict") { // prints "<publish|hold> <red|ok>"; with no readable report, writes a minimal one saying the gate failed
     const report = readJson(args.report);
-    const v = verdict({ report, exitCode: Number(args.exit), failMode: args["fail-mode"], mode: args.mode });
+    const v = verdict({ report, exitCode: Number(args.exit), failMode: args["fail-mode"], mode: args.mode, gateOnly: args["gate-only"] === "true" });
     if (v.loud) console.error(v.loud);
     if ((!isObj(report) || Number(args.exit) === 3) && args.mode !== "off" && args.artifact) {
       writeFileSync(args.report, JSON.stringify({ artifact: args.artifact, gateVersion: GATE_VERSION, mode: args.mode, decision: v.action, gateFailed: true, alert: "broken",

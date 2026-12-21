@@ -195,7 +195,10 @@ const shadowJob = () => [
   { id: "commit", name: "Commit temps.json", if: "steps.gate_switch.outputs.mode != 'on'", run: OLD_TEMPS_COMMIT },
   { id: "commit_gated", name: "Commit temps.json (gated)", if: "steps.gate_switch.outputs.mode == 'on'", run: `bash "$SCRIPT" --defer-exit -m "temps: now" temps=public/temps.json` },
   { name: "Redeploy the site", if: "steps.commit.outputs.pushed == 'true' || steps.commit_gated.outputs.pushed == 'true'", run: "true" },
-  { name: "Publish gate verdict", if: "${{ !cancelled() && steps.commit_gated.outputs.red == 'true' }}", run: "exit 1" },
+  /* gate-4 (verifier item 6): the verdict steps sit BEFORE the issue step, so a red gate is seen by failure() and opens the
+     issue. In shadow, a gate that could not do its job (red, or the step itself failed) turns the RUN red at the end: what was
+     pushed is unchanged, but a broken gate is never silent. */
+  { name: "Publish gate verdict", if: "${{ !cancelled() && (steps.commit_gated.outputs.red == 'true' || steps.shadow.outputs.red == 'true' || steps.shadow.outcome == 'failure') }}", run: "exit 1" },
   { name: "Open an issue on failure", if: "failure()", run: "true" },
 ];
 
@@ -210,11 +213,15 @@ for (const [label, extra, n] of [["a would-hold partial file", {}, 4], ["the gat
     assert.equal(j.steps.commit.outputs.pushed, "true", j.steps.commit.log);
     assert.equal(w.show("public/temps.json"), cand, "the candidate went out as it does today");
     assert.ok(j.ran.includes("Redeploy the site"));
-    assert.equal(j.result, "success", "the shadow step never turns the run red");
     if (n === 4) {
+      assert.equal(j.result, "success", "a would-hold is a report, not a red run");
       assert.equal(j.steps.shadow.outputs.would_hold, "temps");
       assert.equal(JSON.parse(readFileSync(join(w.root, "reports/temps.json"), "utf8")).wouldHold, true);
-    } else assert.equal(j.steps.shadow.outputs.red, "true", "the broken gate is visible in its outputs and log");
+    } else {
+      assert.equal(j.steps.shadow.outputs.red, "true");
+      assert.equal(j.result, "failure", "a broken gate turns the run red AFTER the old commit pushed");
+      assert.ok(j.ran.includes("Open an issue on failure"), "and the failure issue opens (the verdict step sits before it)");
+    }
   });
 }
 

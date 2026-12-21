@@ -134,7 +134,13 @@ red() { RED=1; echo "::error::$*"; }
 is_fallback_closed() { local p; case "$1" in verify/*) return 0 ;; esac; for p in "${FALLBACK_CLOSED[@]}"; do [ "$1" = "$p" ] && return 0; done; return 1; }
 blob_at() { git rev-parse --verify --quiet "$1:$2" 2>/dev/null || echo none; }
 
-git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR" || die "could not fetch $REF ($(errtail)); nothing was committed"
+FETCH_SLEEP="${GATE_FETCH_SLEEP:-${GATE_PUSH_SLEEP:-5}}"; fetched=0
+for try in 1 2 3; do   # a network blip must not lose the run's build: 3 tries with backoff, then a loud failure
+  if git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then fetched=1; break; fi
+  echo "::warning::could not fetch $REF (try $try of 3): $(errtail)"
+  [ "$try" -lt 3 ] && sleep $((try * FETCH_SLEEP))
+done
+[ "$fetched" = 1 ] || die "could not fetch $REF after 3 tries ($(errtail)); nothing was committed"
 BASE="$(git rev-parse --verify --quiet "$REF^{commit}")" || die "$REF is not a commit after fetch; nothing was committed"
 HEAD0="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || HEAD0=""   # the checkout this run built from
 if [ -n "$HEAD0" ] && ! git merge-base --is-ancestor "$HEAD0" "$BASE" 2>/dev/null; then
@@ -164,10 +170,10 @@ fallback() {      # $1 name, $2 mode the switch implies, $3 failMode if known ("
   [ "$m" = off ] && return 0
   if [ "$f" = "?" ]; then if is_fallback_closed "$p"; then f=closed; else f=open; fi; fi
   if [ "$f" = closed ] && [ "$m" = enforce ]; then
-    red "publish gate cannot judge '$n' ($p) and it fails closed: HELD, the live file stays"
+    red "publish gate cannot judge '$n' ($p) and it fails closed: $([ "$GATE_ONLY" = 1 ] && echo "a real run would HOLD it (this --gate-only run changes nothing)" || echo "HELD, the live file stays")"
     STATE["$p"]=hold; HELD_L+=("$n")
   else
-    red "publish gate cannot judge '$n' ($p): published WITHOUT a gate ($([ "$m" = dry ] && echo "the switch is preview, which never holds" || echo "it fails open"))"
+    red "publish gate cannot judge '$n' ($p): $([ "$GATE_ONLY" = 1 ] && echo "a real run would publish it WITHOUT a gate (this --gate-only run publishes nothing)" || echo "published WITHOUT a gate") ($([ "$m" = dry ] && echo "the switch is preview, which never holds" || echo "it fails open"))"
   fi
 }
 if [ "${#NAMED[@]}" -gt 0 ]; then
@@ -192,6 +198,8 @@ if [ "${#NAMED[@]}" -gt 0 ]; then
       case "$s" in
         ok) MODE["$n"]="$m"; FAILM["$n"]="$f"; DEPS["$n"]="$d"; BES["$n"]="${b:--}"; [ "$m" != off ] && ORDER+=("$n") ;;
         disabled) fallback "$n" "$m" "$f" ;;
+        mismatch) red "artifact '$n' is configured for a different file than $p in publish-gate.json: refused, NOT gated with the wrong rules (fix the name or the path in the workflow)"
+                  fallback "$n" "$m" "$f" ;;
         *) fallback "$n" "$m" "$f" ;;
       esac
     done <<< "$plan_out"
@@ -228,7 +236,7 @@ gate_one() {  # $1 name, $2 candidate file, $3 ref to compare with, $4 report fi
     --history-ref "$ref" --history-path "$path" --fetch-remote "$REMOTE" --fetch-branch "$BRANCH" \
     ${bes:+--beside "$bes"} ${PROVENANCE:+--provenance "$PROVENANCE"} ${CFG[@]+"${CFG[@]}"} ${CMP[@]+"${CMP[@]}"}
   code=$?
-  v="$(timeout 20 "$NODE" "$GATE_JS" verdict --artifact "$n" --report "$rep" --exit "$code" --fail-mode "${FAILM[$n]}" --mode "${MODE[$n]}")" || v=""
+  v="$(timeout 20 "$NODE" "$GATE_JS" verdict --artifact "$n" --report "$rep" --exit "$code" --fail-mode "${FAILM[$n]}" --mode "${MODE[$n]}" --gate-only "$([ "$GATE_ONLY" = 1 ] && echo true || echo false)")" || v=""
   if [ -z "$v" ]; then
     red "publish gate verdict step failed for '$n'"
     if [ "${FAILM[$n]}" = closed ] && [ "${MODE[$n]}" = enforce ]; then ACTION=hold; else ACTION=publish; fi
@@ -359,10 +367,19 @@ sync_local() {  # move this checkout to $1 so later steps see what is live; neve
   return 0
 }
 
-SLEEP="${GATE_PUSH_SLEEP:-3}"; last_err=""
+SLEEP="${GATE_PUSH_SLEEP:-3}"; last_err=""; TRIED=()
 for try in 1 2 3; do
   if ! git fetch --quiet "$REMOTE" "$BRANCH" 2>"$ERR"; then last_err="fetch: $(errtail)"; echo "::warning::fetch failed (try $try of 3): $last_err"; sleep $((try * SLEEP)); continue; fi
   R="$(git rev-parse --verify --quiet "$REF^{commit}")" || { last_err="no $REF"; sleep $((try * SLEEP)); continue; }
+  # A push can reach the server while the client reports an error (a dropped connection after the ref moved). If a commit we
+  # tried is now on origin, it WAS published: report pushed=true, so the redeploy is not skipped.
+  for c in ${TRIED[@]+"${TRIED[@]}"}; do
+    if git merge-base --is-ancestor "$c" "$R" 2>/dev/null; then
+      echo "::warning::the push of ${c:0:8} reported an error but the commit is on $REF: it was published"
+      PUSHED=true; COMMIT="$c"; OVER_L+=(${OVER_NOW[@]+"${OVER_NOW[@]}"})
+      sync_local "$R"; finish done
+    fi
+  done
   recheck "$R"
   overwrite_check "$R"
   IDX="$TMPD/index"; rm -f "$IDX"
@@ -383,6 +400,7 @@ for try in 1 2 3; do
     sync_local "$R"; finish done
   fi
   commit="$(git commit-tree "$tree" -p "$R" -m "$MSG" 2>"$ERR")" || die "git commit-tree failed ($(errtail)); nothing was published"
+  TRIED+=("$commit")
   if git push --quiet "$REMOTE" "$commit:refs/heads/$BRANCH" 2>"$ERR"; then
     echo "::notice::pushed (try $try) ${commit:0:8}"
     PUSHED=true; COMMIT="$commit"; OVER_L+=(${OVER_NOW[@]+"${OVER_NOW[@]}"})
@@ -391,4 +409,12 @@ for try in 1 2 3; do
   last_err="$(errtail)"
   echo "::warning::push rejected or failed (try $try of 3): $last_err"; sleep $((try * SLEEP))
 done
+if git fetch --quiet "$REMOTE" "$BRANCH" 2>/dev/null && R="$(git rev-parse --verify --quiet "$REF^{commit}")"; then
+  for c in ${TRIED[@]+"${TRIED[@]}"}; do
+    if git merge-base --is-ancestor "$c" "$R" 2>/dev/null; then
+      echo "::warning::the push of ${c:0:8} reported an error but the commit is on $REF: it was published"
+      PUSHED=true; COMMIT="$c"; sync_local "$R"; finish done
+    fi
+  done
+fi
 die "push failed 3 times (last error: $last_err). The commit was NOT published; the build in this run is lost unless it is re-run."
