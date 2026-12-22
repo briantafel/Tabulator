@@ -58,7 +58,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # 2026-11-21: + long-range scoring of the past-winter ensembles
+    timeout-minutes: 180   # 2026-12-22 stopgap (claude/plan-verify-redesign D1); keep <= 210 so issued-score (Wed 13:07Z) never reads mid-upload
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -89,11 +89,37 @@ jobs:
           python3 scripts/model/test_ensmean.py
           python3 scripts/model/test_canada_water.py
 
+      # 2026-12-22 stopgap: the build spills to disk and the spill grows about 1 GiB a day. Remove preinstalled
+      # toolchains this job never uses. No scoring code is involved.
+      - name: Free runner disk
+        shell: bash
+        run: |
+          echo "before:"; df -h / /tmp
+          for d in /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /opt/hostedtoolcache/CodeQL; do
+            sudo rm -rf "$d" || echo "::warning::could not remove $d"
+          done
+          sudo docker image prune --all --force > /dev/null || echo "::warning::could not prune docker images"
+          echo "after:"; df -h / /tmp
+
       - name: Download the archive
         run: |
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           aws s3 sync "s3://$R2_BUCKET/archive/" archive/ --endpoint-url "$ENDPOINT" --only-show-errors
           echo "archive: $(find archive -name '*.parquet' | wc -l) files, $(du -sh archive | cut -f1)"
+
+      # Spill cap = free space now (archive already on disk) minus 15 GiB for the outputs. Never below the old 60 GiB.
+      - name: Set the spill cap from free disk
+        shell: bash
+        run: |
+          set -euo pipefail
+          FREE=$(df --output=avail -BG /tmp | tail -1 | tr -dc '0-9')
+          CAP=$((FREE - 15))
+          if [ "$CAP" -lt 60 ]; then
+            echo "::warning title=verify: low disk::only ${FREE} GiB free on /tmp; keeping the old 60 GiB spill cap"
+            CAP=60
+          fi
+          echo "VERIFY_MAX_TEMP=${CAP}GiB" >> "$GITHUB_ENV"
+          echo "disk free before the build: ${FREE} GiB; spill cap: ${CAP} GiB" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # 2026-12-18: the snow / water tables are built (and saved below) whatever temperature does. Temperature, which
       # outgrew the runner from 2026-12-14 and took the whole run down with it, is its own step right after.
