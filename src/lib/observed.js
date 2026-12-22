@@ -7,8 +7,9 @@
  * fresh one, else nothing. Never Snow-Forecast, never 0 for a missing value.
  *
  * Stations read once a day. A reading more than MAX_AGE_DAYS old is blank.
- * The gain is depth at the latest reading minus depth 3 days earlier; settling
- * can make that negative, which shows (and scores) as 0 gained. */
+ * The gain adds up each day's rise in depth over the last 3 days (Brian,
+ * 2026-12-22), so settling on one day does not cancel snow from another. It
+ * needs all four daily readings, else it is blank. */
 
 export const MAX_AGE_DAYS = 2;
 const num = (x) => typeof x === "number" && Number.isFinite(x);
@@ -23,10 +24,12 @@ export const NO_OBSERVED = Object.freeze({ source: null, depthCm: null, baseCm: 
 
 function fromStation(s, source, today) {
   if (!s || !current(s.asOf, today) || !num(s.depthCm) || s.depthCm < 0) return null;
-  const then = new Map((s.depthSeries ?? []).map(([d, v]) => [d, v])).get(shift(s.asOf, -3));
+  const by = new Map(s.depthSeries ?? []);
+  const depths = [-3, -2, -1].map((k) => by.get(shift(s.asOf, k))).concat(s.depthCm);
+  const gainCm = depths.every(num) ? depths.slice(1).reduce((sum, v, i) => sum + Math.max(0, v - depths[i]), 0) : null;
   return {
     ...NO_OBSERVED, source, asOf: s.asOf, station: s.station?.name ?? null,
-    depthCm: s.depthCm, gainCm: num(then) ? Math.max(0, s.depthCm - then) : null,
+    depthCm: s.depthCm, gainCm,
   };
 }
 

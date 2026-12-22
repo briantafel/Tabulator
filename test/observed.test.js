@@ -8,7 +8,13 @@ import { parseFlags, resolveFlags } from "../src/lib/flags.js";
 import { collectBcDepth, bcDepths, readDaily } from "../scripts/season/bc.js";
 
 const T = "2026-12-22";
-const station = (depthCm, then, asOf = "2026-12-21") => ({ asOf, depthCm, station: { name: "S" }, depthSeries: [["2026-12-18", then], [asOf, depthCm]] });
+const station = (depthCm, then, asOf = "2026-12-21") => ({ asOf, depthCm, station: { name: "S" }, depthSeries: [["2026-12-18", then], ["2026-12-19", then], ["2026-12-20", then], [asOf, depthCm]] });
+
+test("the gain adds each day's rise, so settling does not cancel it; a missing middle day is blank", () => {
+  const s = (series) => ({ resorts: { a: { asOf: "2026-12-21", depthCm: 100, depthSeries: series } } });
+  assert.equal(observedFor(s([["2026-12-18", 100], ["2026-12-19", 130], ["2026-12-20", 110], ["2026-12-21", 100]]), "a", T).gainCm, 30);
+  assert.equal(observedFor(s([["2026-12-18", 80], ["2026-12-20", 90], ["2026-12-21", 100]]), "a", T).gainCm, null);
+});
 
 test("station depth and 3 day gain; settling is 0 gained, an unknown day is blank", () => {
   assert.deepEqual(observedFor({ resorts: { a: station(107, 69) } }, "a", T), { ...NO_OBSERVED, source: "snotel", depthCm: 107, gainCm: 38, asOf: "2026-12-21", station: "S" });
