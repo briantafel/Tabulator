@@ -68,6 +68,8 @@ export const SCHEDULE = [
   // Tuesday's ends at Sunday), and the refit refuses a table that stops before the Sunday cutoff, so every Monday run failed.
   // The GitHub cron line stays as a backup; its concurrency group makes a second start harmless.
   { file: "refit-blend.yml", every: 24, offset: 14, dow: 2 },
+  // 2026-12-22 (Brian): issued-forecast export and sample counts, no scores. Wednesday, after that day's Verify (09:07, up to 2 h).
+  { file: "issued-score.yml", every: 24, offset: 13, dow: 3 },
 ];
 
 // An entry without `minute` starts at :07 (the hourly trigger). `minute: 45` needs its own cron trigger in

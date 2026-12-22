@@ -18,7 +18,15 @@ Capture only: nothing here is scored or compared.
 | `issued/manifest.json` | counts, date range, skipped commits with the reason |
 
 Gzipped NDJSON, one value per row. A missing value has no row (never 0).
+Values are as issued, faults included: two of our issues of 2026-11-17 hold 7 slightly negative amounts (-0.1, -0.2).
+`score.py` leaves such a value out as missing if it is for a time before the first scored day, and refuses to run otherwise.
 Kept apart from `archive/source=...` so existing verification queries do not pick these up.
+
+## In the bucket
+
+`.github/workflows/issued-score.yml` (weekly) copies `<outDir>/issued/` to `issued/` in the private bucket, beside
+`issued/counts/<date>.txt` (sample counts, no scores), `issued/state.json` (skip marker) and `issued/errors/`.
+It refuses to overwrite a stored export with one that holds fewer issues.
 
 ## Columns (every row has all of them)
 

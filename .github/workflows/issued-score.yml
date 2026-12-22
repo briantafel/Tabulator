@@ -1,0 +1,126 @@
+name: Issued forecast sample (counts only)
+
+# 2026-12-22 (Brian): step 2 of the issued-forecast plan. Weekly: rebuild every forecast the app has published from git
+# history (scripts/issued/export_git.py), save the rows to the PRIVATE bucket under issued/ (kept apart from archive/),
+# and print how many windows and observed events the head-to-head has so far (scripts/issued/score.py counts).
+# COUNTS ONLY. No score is computed here; the two looks in prereg.json are run by hand, never by this workflow.
+# The repo and these logs are PUBLIC and the export holds paid rows: no artifact, no commit, and errors go through
+# weekly.py quiet (the full message only to the bucket, issued/errors/).
+# Started by the Cloudflare Worker (workers/scheduler), Wednesdays 13:07 UTC, after that day's Verify.
+# Skips when the forecasts, the truth table and the code are what the last good run read (issued/state.json).
+# To switch it off: disable the workflow in GitHub (the Worker then logs "disabled, skipped").
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write    # alert issue on failure
+
+concurrency:
+  group: issued-score
+  cancel-in-progress: false
+
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the export IS the history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install duckdb==2.0.0 numpy==2.5.3 pytz==2025.2
+
+      - name: Check the truth table and whether anything changed
+        id: check
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          head_pairs() { aws s3api head-object --bucket "$R2_BUCKET" --key verify/latest/pairs.parquet --query "$1" --output text --endpoint-url "$ENDPOINT"; }
+          # A truth table Verify stopped updating must fail here, not give last week's counts again.
+          LM=$(head_pairs LastModified)
+          python3 scripts/model/check_pairs_fresh.py "$LM" --max-hours 48
+          ETAG=$(head_pairs ETag)
+          FP=$(python3 scripts/issued/weekly.py fingerprint --repo . --pairs-etag "$ETAG")
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          HAVE=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix issued/state.json --query 'KeyCount' --output text --endpoint-url "$ENDPOINT")
+          if [ "$HAVE" != 0 ]; then
+            aws s3 cp "s3://$R2_BUCKET/issued/state.json" "$RUNNER_TEMP/state.json" --endpoint-url "$ENDPOINT" --only-show-errors
+            LAST=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["fingerprint"])' "$RUNNER_TEMP/state.json")
+            if [ "$LAST" = "$FP" ]; then
+              echo "Skipped: forecasts, truth table and code are unchanged since the last good run." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Export the issued forecasts
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/export.err" -- \
+            python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .
+
+      - name: Save the rows to the private bucket
+        if: steps.check.outputs.skip == 'false'
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          HAVE=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix issued/manifest.json --query 'KeyCount' --output text --endpoint-url "$ENDPOINT")
+          if [ "$HAVE" != 0 ]; then
+            aws s3 cp "s3://$R2_BUCKET/issued/manifest.json" "$RUNNER_TEMP/stored-manifest.json" --endpoint-url "$ENDPOINT" --only-show-errors
+            python3 scripts/issued/weekly.py guard "$RUNNER_TEMP/stored-manifest.json" "$RUNNER_TEMP/out/issued/manifest.json"
+          fi
+          # single PUT: R2 has rejected the CLI's multipart upload here before (verify.yml, 2026-11-24)
+          aws configure set default.s3.multipart_threshold 4GB
+          aws s3 cp "$RUNNER_TEMP/out/issued/" "s3://$R2_BUCKET/issued/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
+          echo "saved the export to the private bucket under issued/"
+
+      - name: Count the sample (no scores)
+        if: steps.check.outputs.skip == 'false'
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" "$RUNNER_TEMP/pairs.parquet" --endpoint-url "$ENDPOINT" --only-show-errors
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/counts.err" -- \
+            python3 scripts/issued/score.py counts --issued "$RUNNER_TEMP/out" --pairs "$RUNNER_TEMP/pairs.parquet" \
+            | tee "$RUNNER_TEMP/counts.txt"
+          cat "$RUNNER_TEMP/counts.txt" >> "$GITHUB_STEP_SUMMARY"
+          aws s3 cp "$RUNNER_TEMP/counts.txt" "s3://$R2_BUCKET/issued/counts/$(date -u +%Y-%m-%d).txt" --endpoint-url "$ENDPOINT" --only-show-errors
+          # written last: only a run that got this far lets a later one skip
+          printf '{"fingerprint": "%s", "run": "%s"}\n' "${{ steps.check.outputs.fingerprint }}" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/new-state.json"
+          aws s3 cp "$RUNNER_TEMP/new-state.json" "s3://$R2_BUCKET/issued/state.json" --endpoint-url "$ENDPOINT" --only-show-errors
+
+      - name: Keep the full error messages in the private bucket
+        if: failure()
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for f in export counts; do
+            if [ -s "$RUNNER_TEMP/$f.err" ]; then
+              aws s3 cp "$RUNNER_TEMP/$f.err" "s3://$R2_BUCKET/issued/errors/$GITHUB_RUN_ID-$f.txt" --endpoint-url "$ENDPOINT" --only-show-errors
+            fi
+          done
+
+      # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores.
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe weekly issued-forecast export / sample count failed or timed out. The app and its forecasts are not affected; the export is rebuilt from git history on the next good run. See the red step.`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "issued-score-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Issued-forecast weekly count failed", body, labels: ["issued-score-failure"] });

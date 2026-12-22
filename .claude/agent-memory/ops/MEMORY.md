@@ -9,3 +9,6 @@
 - Open decisions for Brian (2026-12-21): watchdog 20:07 scrape threshold (13 h vs 16 h), Worker redeploy items (422 handling, dispatch retry, token expiry reminder), paid Open-Meteo key.
 - Verify scores two days behind (Monday's run ends at Saturday). Anything that needs data through Sunday must run Tuesday or later: refit-blend moved to Tuesday 2026-12-22.
 - refit-blend log: the first "refit:" blocks come from test_refit.py (made-up data, 168-224 rows); the real result is the one after "check_pairs_fresh --content" in the Refit and judge step, and in public/refit-report.json.
+- issued-score.yml (built 2026-12-22 on claude/issued-workflow, weekly Wed 13:07 UTC, counts only; never `score.py look`). BLOCKED before merge: score.py refuses the real export (4 precip + 3 snow rows at -0.1/-0.2, issues of 11-17, breckenridge among them); the fix is a scoring-code call for the forecasting agent. With those rows removed, counts ran (made-up truth).
+- Public repo + paid rows: run issued programs through scripts/issued/weekly.py quiet (tracebacks can quote values).
+- A session checkout can be shallow; export_git.py needs `git fetch --unshallow` first (export ~50 s, 24 MB).

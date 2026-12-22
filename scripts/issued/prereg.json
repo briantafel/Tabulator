@@ -4,7 +4,9 @@
   "approved": "Brian, 2026-12-22: steps 0-4 of plan-score-issued-forecast-2026-12-22; headline = 3-day snow total at 15 and 30 cm; daily water kept as a diagnostic",
   "before_any_result": "Written before the issued forecast was scored. No accuracy number had been computed by this scorer. Numbers for valid days 11-17 to 11-24 of the issued forecast had already been read, so those days are outside the sample (which starts 2026-12-01).",
   "change_rule": "Do not edit a rule after its look date. Before it, add a dated line to amendments saying what changed and why. Every output records the sha256 of this file.",
-  "amendments": [],
+  "amendments": [
+    "2026-12-22, before any score was computed: negative forecast amounts got a stated rule (last entry of plan_deviations). No scored day, threshold or verdict rule changes."
+  ],
   "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
   "sources": {
     "ours": {
@@ -256,6 +258,11 @@
       "plan": "As seen has no stated role",
       "here": "Reported, decides nothing",
       "why": "Matched is primary."
+    },
+    {
+      "plan": "Says nothing about negative forecast amounts",
+      "here": "A negative amount whose day and period ended before first_valid_day (UTC midnight) is left out as missing, never set to 0, and counted in the output. Any other negative stops the run. Same rule for both sources; the export keeps the value as issued.",
+      "why": "Two of our issues of 2026-11-17 published 7 values of -0.1 or -0.2 (4 water, 3 snow) for 11-18 to 11-21. No window can use those days. One on a scorable day would be a real fault and needs a dated amendment."
     }
   ]
 }

@@ -42,6 +42,7 @@ export const WATCHED = [
   W("terrain3d-weather.yml", "terrain3d-weather-failure", "3D viewer weather build failed", "3D viewer weather build"),
   W("regional-eps.yml", "regional-eps-failure", "Regional ensemble collection run cancelled", "regional ensemble collection (DWD / MeteoSwiss keep files about 24 h)"),
   W("refit-blend.yml", "refit-failure", "Scheduled blend refit run cancelled", "weekly refit of the blend (the review of it is monthly)"),
+  W("issued-score.yml", "issued-score-failure", "Issued-forecast weekly count run cancelled", "weekly issued-forecast export and sample count (rebuilt from git on the next run)"),
   W("hrrr-backfill.yml", "hrrr-backfill-failure", "HRRR backfill run cancelled", "HRRR precipitation backfill (disabled since 2026-11-19; listed so a re-enable is watched)"),
   W("normals.yml", "normals-failure", "Station history (normals) run cancelled", "monthly station-history build"),
   W("enso-history.yml", "enso-history-failure", "El Nino history run cancelled", "yearly El Nino history build"),
