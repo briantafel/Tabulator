@@ -254,6 +254,46 @@ def test_wrong_tag_unit_or_duplicate_stops(tmp_path):
             one(tmp_path, bad, paid_rows(R, DEC, FLAT))
 
 
+def negative_on(day, make):
+    """One made-up issue of 2026-11-17 with -0.1 on the given day only."""
+    dec = date(2026, 11, 17)
+    k = (day - dec).days
+    return make(R, dec, {k - 1: 2.0, k: -0.1, k + 1: 2.0})
+
+
+@pytest.mark.parametrize("presence_only", [True, False])
+def test_a_negative_before_the_sample_is_missing_not_zero_and_is_counted(tmp_path, presence_only):
+    write(tmp_path, negative_on(date(2026, 11, 19), blend_rows) + blend_rows(R, DEC, FLAT), paid_rows(R, DEC, FLAT), [])
+    neg = S.Counter()
+    old = S.load_issues(tmp_path / "exp", P, presence_only, neg)["ours"][0]
+    assert neg == {"ours": 2}   # snow and water
+    for var in ("snow", "precip"):
+        assert set(old.daily[(R["id"], var)]) == {date(2026, 11, 18), date(2026, 11, 20)}   # absent, not 0; its neighbours stay
+    assert S.daily_sum(old, R["id"], "snow", [date(2026, 11, 18), date(2026, 11, 19)]) is None
+
+
+@pytest.mark.parametrize("make,day", [(blend_rows, FIRST), (blend_rows, FIRST + timedelta(5)), (paid_rows, FIRST), (paid_rows, FIRST - timedelta(1))])
+def test_a_negative_that_could_touch_a_scored_day_stops(tmp_path, capsys, make, day):
+    """The benchmark's 11-30 night runs to 06:00 on 12-01, so it counts as scorable."""
+    bad = negative_on(day, make)
+    ours, paid = (bad, paid_rows(R, DEC, FLAT)) if make is blend_rows else (blend_rows(R, DEC, FLAT), bad)
+    write(tmp_path, ours, paid, [])
+    for presence_only in (True, False):
+        with pytest.raises(SystemExit):
+            S.load_issues(tmp_path / "exp", P, presence_only)
+    err = capsys.readouterr().err
+    assert "could be scored" in err and "0.1" not in err and "0.0" not in err
+
+
+def test_counts_says_how_many_negatives_it_left_out(tmp_path, capsys):
+    args = season(tmp_path, last=date(2026, 12, 20))
+    f = tmp_path / "exp" / "issued" / "source=tabulator-blend/blend.ndjson.gz"
+    with gzip.open(f, "at") as fh:
+        fh.write("".join(json.dumps(x) + "\n" for x in negative_on(date(2026, 11, 19), blend_rows)))
+    assert S.main(["counts", *args], now=datetime(2026, 12, 22, 12, tzinfo=UTC)) == 0
+    assert "none scored: 2 ours, 0 benchmark" in capsys.readouterr().out
+
+
 # ---------------------------------------------------------------- independence
 def test_overlapping_windows_and_shared_stations_count_once():
     ev = [{"station": s, "start": FIRST + timedelta(i)} for i in range(9) for s in ("a", "a", "b")]

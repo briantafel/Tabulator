@@ -79,10 +79,19 @@ class Issue:
         self.periods: dict = defaultdict(dict)  # resort -> {(start, end): snow}
 
 
-def load_issues(root: Path, p: dict, presence_only: bool) -> dict[str, list[Issue]]:
-    """Every issue of both sources, oldest first. presence_only keeps the fact that a value exists and drops the value."""
+def before_sample(r: dict, first_day: str) -> bool:
+    """True when the row's day and its whole period are over before the first scored day (UTC midnight, earlier than any resort's)."""
+    d = date.fromisoformat(first_day)
+    return date.fromisoformat(r["local_date"]) < d and ts(r["valid_end"]) <= datetime(d.year, d.month, d.day, tzinfo=UTC)
+
+
+def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | None = None) -> dict[str, list[Issue]]:
+    """Every issue of both sources, oldest first. presence_only keeps the fact that a value exists and drops the value.
+    A negative amount stops the run, unless its period ended before the first scored day: then it is left out as missing
+    (never set to 0) and counted in `negatives` by role."""
     base = root / "issued" if (root / "issued").is_dir() else root
     out = {}
+    negatives = Counter() if negatives is None else negatives
     for role in ("ours", "benchmark"):
         spec = p["sources"][role]
         files = sorted((base / f"source={spec['source']}").glob("*.ndjson.gz"))
@@ -105,13 +114,17 @@ def load_issues(root: Path, p: dict, presence_only: bool) -> dict[str, list[Issu
                     v = r["value"]
                     if v is None or not math.isfinite(v):
                         continue  # missing, not zero
-                    if v < 0:
-                        raise Refused(f"negative {r['variable']} in the {role} file")
+                    if v < 0 and not before_sample(r, p["window"]["first_valid_day"]):
+                        raise Refused(f"negative {r['variable']} in the {role} file on a day that could be scored")
+                    negative = v < 0
                     v = 0.0 if presence_only else float(v)
                     ia, ca = ts(r["issued_at"]), ts(r["committed_at"])
                     iss = issues.setdefault(ia, Issue(ia, ca, ts(r["fetched_at"]), r.get("params_hash")))
                     if iss.committed_at != ca or iss.version != r.get("params_hash"):
                         raise Refused(f"one {role} issue carries two commit times or two parameter versions")
+                    if negative:
+                        negatives[role] += 1
+                        continue
                     if r["period_label"] == "daily":
                         slot, key = iss.daily[(r["resort_id"], r["variable"])], date.fromisoformat(r["local_date"])
                         val = (v, r.get("periods_present"))
@@ -570,6 +583,11 @@ def markdown(res: dict) -> str:
     return "\n".join(out) + "\nHead-to-head by lead, public water models and days 3-5 are in the JSON.\n"
 
 
+def negatives_line(neg: Counter, p: dict) -> str:
+    return (f"Negative amounts left out, all for days before {p['window']['first_valid_day']}, none scored: "
+            f"{neg['ours']} ours, {neg['benchmark']} benchmark.")
+
+
 def public_counts(ws: list[dict], p: dict, title: str) -> str:
     out = [title, "Counts only. No score has been computed or printed here."]
     for thr in p["headline"]["thresholds_cm"]:
@@ -600,13 +618,15 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     p, sha = load_prereg(prereg)
     rs = json.loads(resorts.read_text())["resorts"]
     first, n = p["window"]["headline_first_day"], p["window"]["days"]
+    neg: Counter = Counter()
 
     if a.cmd == "counts":
-        issues = load_issues(a.issued, p, presence_only=True)
+        issues = load_issues(a.issued, p, presence_only=True, negatives=neg)
         truth = index_truth(load_truth(a.pairs, p["window"]["first_valid_day"]))
         last = min(max(d for _, d in truth), date.fromisoformat(p["looks"][-1]["last_valid_day"]))
         ws = build_windows(issues, truth, rs, p, last, first, n)
         print(public_counts(ws, p, f"Issued-forecast sample through {last} (prereg {sha[:12]})"))
+        print(negatives_line(neg, p))
         for role in ("ours", "benchmark"):
             age = (now - issues[role][-1].committed_at).total_seconds() / 3600
             if age > 48:
@@ -629,7 +649,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
         if not early:
             raise Refused(f"station truth stops at {latest}, before this look's last day {last}")
         last = latest
-    issues = load_issues(a.issued, p, presence_only=False)
+    issues = load_issues(a.issued, p, presence_only=False, negatives=neg)
     ws = build_windows(issues, truth, rs, p, last, first, n)
     if not having(ws, "ours", "bench"):
         raise Refused("no paired windows to score")
@@ -647,6 +667,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
         s["verdict"], s["why"] = "NONE", ["early read" if early else "diagnostic window, never a verdict"]
     res = {"look": a.look, "early": early, "scored_at": now.isoformat(), "last_valid_day": str(last), "prereg_sha256": sha,
            "inputs_sha256": inputs_hash(a.issued, a.pairs, hourly), "claim_scope": p["claim_scope"], "close": "pending, not evaluated",
+           "negatives_left_out_before_sample": {k: neg[k] for k in ("ours", "benchmark")},
            "verdict": "NONE" if early else overall({str(s["threshold_cm"]): s["verdict"] for s in head}, p),
            "headline": head, "guard": guard, "days_3_to_5": later, "daily_snow": daily_snow(by_lead, p),
            "daily_water": daily_water(by_lead, load_public_water(a.pairs, p), p)}
@@ -655,6 +676,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     (sealed / f"{stem}.md").write_text(markdown(res))
     print(public_counts(ws, p, f"Look {a.look} scored through {last} (prereg {sha[:12]})").replace(
         "Counts only. No score has been computed or printed here.", "Counts only. Scores are in the sealed folder."))
+    print(negatives_line(neg, p))
     if early:
         print(f"EARLY READ on {early['date']}: no verdict. Add it to prereg.json amendments: {early['reason']}")
     print("Sealed report written.")
