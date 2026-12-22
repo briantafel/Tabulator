@@ -128,10 +128,25 @@ jobs:
         run: |
           on=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('forecast.nbmSnowLine', 'off'))")
           if [ "$on" != "on" ]; then echo "forecast.nbmSnowLine is $on: not read"; exit 0; fi
-          ids=$(node -e "import('./scripts/blend/nbm-line.js').then(m=>console.log(m.nbmLineResorts().join(',')))")
+          ids=$(node scripts/blend/nbm-ids.js veto public)
           start=$(date +%s)
           python3 scripts/blend/nbm_snowline.py out --resorts "$ids" || { echo "::warning title=blend: NBM snow level not read::the sheet uses the 2 C rule for the Cascades, Coast and Tahoe this run"; exit 1; }
           echo "NBM snow-level step: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Record only (2026-12-22): NBM's snow line at every other resort, saved beside the blend; changes no number. A second read, after the
+      # live one, so it can neither delay nor break it.
+      - name: Read NBM's snow level for the record (resorts outside the veto)
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          ids=$(node scripts/blend/nbm-ids.js record public)
+          if [ -z "$ids" ]; then echo "no record read"; exit 0; fi
+          python3 scripts/blend/nbm_snowline.py out --resorts "$ids" --name nbm-snowlevel-record.json || { echo "::warning title=blend: NBM record line not read::nothing shown changes; nbmLineRecord says missing"; exit 1; }
 
       # Fails (red) and writes nothing when under 90 % of resorts: the app
       # then keeps yesterday's file, which it ignores once it is stale.
