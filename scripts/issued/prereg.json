@@ -2,7 +2,7 @@
   "id": "issued-score-prereg-1",
   "written": "2026-12-22",
   "approved": "Brian, 2026-12-22: steps 0-4 of plan-score-issued-forecast-2026-12-22; headline = 3-day snow total at 15 and 30 cm; daily water kept as a diagnostic",
-  "before_any_result": "Written before the issued forecast was scored. No accuracy number existed for it on this date.",
+  "before_any_result": "Written before the issued forecast was scored. No accuracy number had been computed by this scorer. Numbers for valid days 11-17 to 11-24 of the issued forecast had already been read, so those days are outside the sample (which starts 2026-12-01).",
   "change_rule": "Do not edit a rule after its look date. Before it, add a dated line to amendments saying what changed and why. Every output records the sha256 of this file.",
   "amendments": [],
   "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
@@ -127,7 +127,7 @@
   ],
   "verdicts": {
     "AHEAD": "Sample rules met; low end above 0; 2.5 cm guard holds; ours still leads with peak truth, own-window truth, two-day totals and water-agreed windows; still leads without the one block that helps most",
-    "BEHIND": "Sample rules met; high end below 0; benchmark still leads with peak truth. No other check, so a loss is not easier to hide than a win is to claim.",
+    "BEHIND": "Sample rules met; high end below 0; benchmark still leads with peak truth. No further check beyond the sample rules. Those rules and the widened range can still turn a real loss into UNRESOLVED.",
     "UNRESOLVED": "Anything else. Not a fail and not a tie."
   },
   "close": {
@@ -222,6 +222,11 @@
     "rule": "Same thresholds on D+1 to D+2 totals; ours must still lead for AHEAD"
   },
   "plan_deviations": [
+      {
+        "plan": "Two looks only; the scorer refuses to run before a look date without a dated override (section 8)",
+        "here": "look --early computes and seals the full scores before a look date, with today's date and a reason, as often as asked. It gives no verdict.",
+        "why": "It is the plan's override. It is declared because each early read is an extra look: any use must be added to amendments, and the weekly job never passes it."
+      },
     {
       "plan": "Leads 1-3 pooled, daily snow",
       "here": "One 3-day total holds leads 1-3",
