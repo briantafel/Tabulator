@@ -407,6 +407,16 @@ sources:
       - period_label is the source's own lead label (previous_day0 … previous_day7) and is exact. issued_at is APPROXIMATE (valid_start minus that many days); the archive has no exact run time for these.
       - Snowfall, precipitation and temperature only, to stay inside the free tier's limits.
       - From parser om-prev-2 (2026-11-15) also one `temp` row per hour (one-hour window), so the lift-hours low (coldest hour 08–16 local, the −10 °F veto) can be scored. Rows from om-prev-1 have blocks only.
+  synoptic:
+    name: Synoptic Weather API (PAID, time-limited trial), stations within 25 miles of every resort
+    kind: observation
+    url: https://api.synopticdata.com/v2/stations/{metadata,timeseries}
+    cadence: daily pull (last 72 h) plus a resumable backfill, while the token works
+    raw: every response as returned, gzipped, under paid/synoptic/raw/ (private bucket). No Parquet rows yet.
+    notes:
+      - "PAID: never in git, a public log or a public artifact. Synoptic's terms (read 2026-12-22) end the licence when the subscription ends; keeping the data afterwards needs their written yes."
+      - Requested in metric units with QC flags on and flagged values kept (qc_remove_data=off). precip=1 adds Synoptic's derived precipitation.
+      - Missing stays missing; gaps of a run are in paid/synoptic/gaps/<runId>.json.
   snow-forecast-hindcast:
     name: Snow-Forecast.com hindcast ("Past Weather"), subscriber-only
     kind: hindcast
