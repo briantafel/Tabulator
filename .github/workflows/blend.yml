@@ -242,23 +242,28 @@ jobs:
           aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
 
       - name: Fail the run if the pass or the projections fell short
-        if: steps.collect.outcome == 'failure' || steps.projections.outcome == 'failure' || steps.projcommit.outcome == 'failure'
+        if: steps.collect.outcome == 'failure' || steps.projections.outcome == 'failure' || steps.projcommit.outcome == 'failure' || steps.readout_ours.outcome == 'failure'
         run: |
           [ "${{ steps.projcommit.outcome }}" = "failure" ] && echo "::error::Built but not saved: the commit/push failed, so the app still shows the previous blend."
           [ "${{ steps.collect.outcome }}" = "failure" ] && echo "::error::Open-Meteo forecast pass fell short — see the Collect step. What succeeded was still uploaded."
           [ "${{ steps.projections.outcome }}" = "failure" ] && echo "::error::Our forecast was not built — see the Build our forecast step."
+          [ "${{ steps.readout_ours.outcome }}" = "failure" ] && echo "::error::Tabulator snowfall read-out (public/editorial-ours.json) failed — it was not written, or fell back to the template. See the Write the radar read-out (Tabulator snowfall) step; the other steps report their own failures."
           exit 1
 
       - name: Open an issue on failure
         if: failure() || cancelled()   # cancelled(): the 40-min job limit ends grey, which failure() alone ignores
         uses: actions/github-script@v7
+        env:
+          READOUT_OURS: ${{ steps.readout_ours.outcome }}
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const title = "Our forecast (live blend) fell short";
             const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 50 });
             const existing = open.data.find((i) => i.title === title);
-            const body = `Run: ${runUrl}\n\nThe gray mark on days 1–6 comes from this pass. Without it the app shows Snow-Forecast alone.`;
+            const body = process.env.READOUT_OURS === "failure"
+              ? `Run: ${runUrl}\n\nThe Tabulator snowfall read-out (public/editorial-ours.json) failed: not written, or fell back to the template. The run's error lines say whether anything else failed too.`
+              : `Run: ${runUrl}\n\nThe gray mark on days 1–6 comes from this pass. Without it the app shows Snow-Forecast alone.`;
             if (existing) await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
             else await github.rest.issues.create({ ...context.repo, title, body });
 
