@@ -25,6 +25,22 @@ A published file with no values at all gets one marker row (variable `issue_with
 scorer knows it replaced the file before it.
 Kept apart from `archive/source=...` so existing verification queries do not pick these up.
 
+## Scrapes from the R2 archive (`export_r2.py`, rule A6)
+
+    python3 scripts/issued/export_r2.py <outDir> --store s3://<bucket>     # after export_git.py, same folder
+
+Adds `issued/source=snow-forecast/scrapes.ndjson.gz` (**paid**) and `issued/scrapes-manifest.json` (counts, hash of the
+unzipped file). Same columns. Snow only (`am|pm|night|daily`, mid tier), one archive run per issue:
+`run_id` is the archive run id, `issued_at` = `fetched_at` = the run's start, `committed_at` = when it counts as
+available (start + the paid source's run time + 1 s; it was not "committed" anywhere). `score.py` refuses to run without
+it. A run recorded as good with no rows in the bucket, or a row count that differs from its run record, stops the export.
+
+## Official looks (`ledger.py`, rule A7)
+
+`score.py look ... --record s3://<bucket>` writes `issued/looks/look<N>/run<k>/{claim.json,result.json,reports}`; nothing
+there is overwritten. A rerun needs `--rerun` (what was wrong) and `--confirmed-by`; the latest finished run is the
+verdict and its report lists every earlier one. Only an `s3://` record is accepted. Run by hand with `.github/workflows/issued-look.yml`.
+
 ## In the bucket
 
 `.github/workflows/issued-score.yml` (weekly) copies `<outDir>/issued/` to `issued/` in the private bucket, beside

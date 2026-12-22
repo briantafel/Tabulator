@@ -26,7 +26,7 @@ test("counts only: never a look, never --early", () => {
 test("public repo: no artifact, no commit, read-only contents, and both programs run through the quiet wrapper", () => {
   assert.doesNotMatch(text, /upload-artifact|git (add|commit|push)/);
   assert.equal(wf.permissions.contents, "read");
-  for (const program of ["export_git.py", "score.py"]) {
+  for (const program of ["export_git.py", "export_r2.py", "score.py"]) {
     const run = steps.map((s) => s.run ?? "").find((r) => r.includes(program));
     assert.match(run, /weekly\.py quiet --log/, program);
   }
@@ -45,4 +45,24 @@ test("an empty or full R2 prefix reads as a number: KeyCount needs --no-paginate
   const calls = yml.split("\n").filter((l) => l.includes("--query 'KeyCount'"));
   assert.equal(calls.length, 2);
   for (const l of calls) assert.match(l, /--no-paginate/);
+});
+
+test("the official look: by hand only, main only, sealed output in the private bucket and nowhere public", () => {
+  const look = readFileSync(new URL("../.github/workflows/issued-look.yml", import.meta.url), "utf8");
+  const w = parse(look);
+  const runs = w.jobs.look.steps.map((s) => s.run ?? "");
+  assert.deepEqual(Object.keys(w.on), ["workflow_dispatch"]);
+  for (let dow = 0; dow < 7; dow++) for (let h = 0; h < 24; h++) assert.ok(!due(h, SCHEDULE, DEFAULT_MINUTE, dow).includes("issued-look.yml"));
+  assert.match(runs[0], /refs\/heads\/main/);
+  const code = look.replace(/^\s*#.*$/gm, "");
+  assert.doesNotMatch(code, /upload-artifact|git (add|commit|push)|--early|cat [^\n]*sealed/);
+  assert.equal(w.permissions.contents, "read");
+  assert.deepEqual(w.concurrency, { group: "issued-look", "cancel-in-progress": false });
+  for (const program of ["export_git.py", "export_r2.py", "score.py"]) {
+    assert.match(runs.find((r) => r.includes(program)), new RegExp(`weekly\\.py quiet --log[^\\n]*\\n\\s*python3 scripts/issued/${program.replace(".", "\\.")}`), program);
+  }
+  assert.match(code, /--record "s3:\/\/\$R2_BUCKET"/);
+  assert.deepEqual(Object.keys(w.on.workflow_dispatch.inputs), ["look", "rerun_reason", "confirmed_by"]);
+  assert.match(code, /--rerun "\$RERUN"/);
+  assert.match(code, /--confirmed-by "\$CONFIRMED"/);
 });

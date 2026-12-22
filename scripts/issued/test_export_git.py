@@ -160,7 +160,9 @@ def test_a_file_with_no_values_is_marked_so_the_scorer_does_not_fall_back(repo, 
     stats = m["files"][ex.BLEND_OUT]
     assert stats["issues"] == 2 and stats["rows"] == len(b) - 1
     import score
+    from test_score import add_scrapes
     p, _ = score.load_prereg()
+    add_scrapes(tmp_path / "out")
     iss = score.load_issues(tmp_path / "out", p, True, resorts=[{"id": "alpha", "tz": TZ}])["ours"]
     assert len(iss) == 2 and not iss[-1].daily
 

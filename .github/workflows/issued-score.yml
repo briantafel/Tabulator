@@ -2,8 +2,8 @@ name: Issued forecast sample (counts only)
 
 # 2026-12-22 (Brian): step 2 of the issued-forecast plan. Weekly: rebuild every forecast the app has published from git
 # history (scripts/issued/export_git.py), save the rows to the PRIVATE bucket under issued/ (kept apart from archive/),
-# and print how many windows and observed events the head-to-head has so far (scripts/issued/score.py counts).
-# COUNTS ONLY. No score is computed here; the two looks in prereg.json are run by hand, never by this workflow.
+# add the paid scrapes held in the R2 archive (export_r2.py), and print how many windows and observed events the head-to-head has so far (scripts/issued/score.py counts).
+# COUNTS ONLY. No score is computed here; the two looks in prereg.json are run by hand (issued-look.yml), never by this workflow.
 # The repo and these logs are PUBLIC and the export holds paid rows: no artifact, no commit, and errors go through
 # weekly.py quiet (the full message only to the bucket, issued/errors/).
 # Started by the Cloudflare Worker (workers/scheduler), Wednesdays 13:07 UTC, after that day's Verify.
@@ -71,6 +71,13 @@ jobs:
           python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/export.err" -- \
             python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .
 
+      # A6: the scrapes the R2 archive holds, read into the same folder. Any failed or partial read ends the run here.
+      - name: Add the archived scrapes
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/scrapes.err" -- \
+            python3 scripts/issued/export_r2.py "$RUNNER_TEMP/out" --store "s3://$R2_BUCKET"
+
       - name: Save the rows to the private bucket
         if: steps.check.outputs.skip == 'false'
         shell: bash
@@ -106,7 +113,7 @@ jobs:
         shell: bash
         run: |
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
-          for f in export counts; do
+          for f in export scrapes counts; do
             if [ -s "$RUNNER_TEMP/$f.err" ]; then
               aws s3 cp "$RUNNER_TEMP/$f.err" "s3://$R2_BUCKET/issued/errors/$GITHUB_RUN_ID-$f.txt" --endpoint-url "$ENDPOINT" --only-show-errors
             fi

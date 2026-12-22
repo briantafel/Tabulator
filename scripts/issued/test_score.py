@@ -1,5 +1,6 @@
 """Tests for score.py. Every forecast, station and storm here is made up; no real file is read except the resort list."""
 import gzip
+import hashlib
 import json
 import math
 from datetime import date, datetime, timedelta, timezone
@@ -77,9 +78,19 @@ def write(tmp, ours, paid, truth):
         f.parent.mkdir(parents=True, exist_ok=True)
         with gzip.open(f, "wt") as fh:
             fh.write("".join(json.dumps(x) + "\n" for x in rows))
+    add_scrapes(tmp / "exp")
     (tmp / "truth.json").write_text(json.dumps(truth))
     (tmp / "hourly.json").write_text(json.dumps(hourly_of(truth)))
     return ["--issued", str(tmp / "exp"), "--pairs", str(tmp / "truth.json")]
+
+
+def add_scrapes(exp, rows=()):
+    """What export_r2.py leaves behind (A6); empty unless a test adds scrapes."""
+    text = "".join(json.dumps(x) + "\n" for x in rows)
+    f = exp / "issued" / "source=snow-forecast" / "scrapes.ndjson.gz"
+    with gzip.open(f, "wt") as fh:
+        fh.write(text)
+    (exp / "issued" / "scrapes-manifest.json").write_text(json.dumps({"complete": True, "sha256": hashlib.sha256(text.encode()).hexdigest()}))
 
 
 def season(tmp, last=date(2027, 1, 31), ours_err=0.0, paid_err=0.0, seed=1, drop_paid=0.0, version=lambda d: "v1"):
@@ -104,7 +115,10 @@ def season(tmp, last=date(2027, 1, 31), ours_err=0.0, paid_err=0.0, seed=1, drop
 
 
 def run_look(tmp, args, look=1, now=LOOK1, extra=()):
-    assert S.main(["look", "--look", str(look), "--sealed-dir", str(tmp / "sealed"), "--hourly", str(tmp / "hourly.json"), *args, *extra], now=now) == 0
+    if "--early" not in extra:
+        extra = [*extra, "--record", str(tmp / "record")]
+    assert S.main(["look", "--look", str(look), "--sealed-dir", str(tmp / "sealed"), "--hourly", str(tmp / "hourly.json"), *args, *extra],
+                  now=now, local_record=True) == 0
     return json.loads(next((tmp / "sealed").glob("*.json")).read_text())
 
 
@@ -638,6 +652,7 @@ def test_reads_what_the_exporter_writes(tmp_path):
         {"id": R["id"], "slugs": ["A"], "elevation": {"mid": 2500}, "days": [{"date": day(k), "snow": 8, "tempMax": 0, "tempMin": -5, "windMax": 10,
          "periods": [{"name": "am", "snow": 2}, {"name": "pm", "snow": 2}, {"name": "night", "snow": 4}]} for k in range(6)]}]}}, "2026-11-30T21:15:00Z")
     ex.export(repo, tmp_path / "exp")
+    add_scrapes(tmp_path / "exp")
     iss = S.load_issues(tmp_path / "exp", P, False)
     t = [{"resort_id": R["id"], "local_date": day(k), "station_id": "a", "truth_source": "snotel", "depth_cm": 6.0, "peak_cm": 6.0, "swe_mm": 6.0} for k in (1, 2, 3)]
     w, = S.build_windows(iss, S.index_truth(t), RESORTS, P, date(2026, 12, 3), 1, 3)
