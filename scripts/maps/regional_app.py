@@ -680,7 +680,7 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
     return {"scene": scene["id"], "dates": dates, "nbm_cycle": run.isoformat(), "windows": rows}
 
 
-SNOW_LEVEL_OPEN = ("passed", "n/a")        # src/lib/regionalDraw.js SNOW_LEVEL_OPEN: the regions the app draws
+SNOW_LEVEL_OPEN = ("passed", "n/a", "unscored")        # src/lib/regionalDraw.js SNOW_LEVEL_OPEN: the regions the app draws
 
 
 def region_is_open(cfg, scene):

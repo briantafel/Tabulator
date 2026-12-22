@@ -1802,6 +1802,8 @@ body { background: #F2F2F2; }
 /* radar.regionalPreview (2026-12-21): a range shown before its snow-level check passed. A tag on the picture (top left, clear of the
    play button) and a first sentence in the caption; in fullscreen a tag under the close button and a line under the legend. */
 .rm-preview-cap { font-weight: 600; color: #6e4a00; }
+/* snowLevel "unscored": one plain line above the usual caption, same colour family as the preview note, never over the picture */
+.rm-unscored-cap { display: block; font-weight: 600; color: #6e4a00; }
 .rm-preview-tag {
   position: absolute; left: calc(12 * var(--u)); top: calc(12 * var(--u)); padding: calc(3 * var(--u)) calc(6 * var(--u));
   border-radius: calc(4 * var(--u)); background: rgba(0, 0, 0, .72); color: #fff; font-size: calc(10 * var(--u));
@@ -1869,6 +1871,7 @@ body { background: #F2F2F2; }
 .rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
 .rmf-lg-n { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); text-align: center; }   /* a one-resort scene: the pattern is not scored */
 .rmf-lg-n.rmf-preview { color: #6e4a00; font-weight: 600; }
+.rmf-lg-n.rmf-unscored { color: #6e4a00; font-weight: 600; }
 .rmf-preview-tag { left: auto; right: calc(15 * var(--u)); top: calc(50 * var(--u) + env(safe-area-inset-top, 0px)); }
 @media (prefers-reduced-motion: reduce) { .rmf { animation: none; } }
 

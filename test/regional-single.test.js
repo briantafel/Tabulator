@@ -1,6 +1,6 @@
 /* One-resort scenes (Brian, 2026-12-07): the Cascades and the Coast Mountains get one scene per resort, because two resorts do not fit
    one 100 km frame there. Checks the single-chip field against its Python twin, the shape rule, the captions, the window match and
-   the gate. Nothing here is visible in the app: every one of these regions is "pending". */
+   the gate. Nothing here is visible in the app: every one of these regions is "pending" (until 2026-12-21; now "unscored", see regional-unscored.test.js). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -102,16 +102,19 @@ test("scenes.json: Mt. Hood is one three-resort Cascades scene that passes the s
   assert.equal(sceneShapeProblem(sc), null);
   assert.ok(sc.frame_m[1] / 1000 <= 100 && sc.frame_m[0] < sc.frame_m[1]);
   for (const c of sc.chips) assert.ok(c.dot_css[0] >= cfg.safe_css.x[0] && c.dot_css[0] <= cfg.safe_css.x[1] && c.dot_css[1] >= cfg.safe_css.y[0] && c.dot_css[1] <= cfg.safe_css.y[1], c.id);
-  assert.equal(cfg.regions.cascades.snowLevel, "pending", "the region's switch is untouched");
+  assert.equal(cfg.regions.cascades.snowLevel, "unscored", "the region's switch is the launch setting");
   assert.ok(isSingleAnchor(sc) === false);
 });
 
-test("gate: every region except the Wasatch is pending; none of their scenes is fetched or drawn", () => {
+test("gate: every region except the Wasatch is unscored (open); reverted to pending, none of their scenes is fetched or drawn", () => {
   for (const [rid, rg] of Object.entries(cfg.regions)) {
     if (rid === "wasatch") { assert.equal(rg.snowLevel, "n/a"); continue; }
-    assert.equal(rg.snowLevel, "pending", rid);
-    assert.equal(regionGate(rg).state, "off-pending", rid);
+    assert.equal(rg.snowLevel, "unscored", rid);
+    assert.equal(regionGate(rg), null, rid);
+    assert.equal(regionGate({ ...rg, snowLevel: "pending" }).state, "off-pending", rid);
   }
-  assert.ok(openScenes(cfg).every((s) => s.region === "wasatch"));
-  assert.equal(openScenes(cfg).length, cfg.scenes.filter((s) => s.region === "wasatch").length);
+  const back = structuredClone(cfg);
+  for (const rg of Object.values(back.regions)) if (rg.snowLevel === "unscored") rg.snowLevel = "pending";
+  assert.ok(openScenes(back).every((s) => s.region === "wasatch"));
+  assert.equal(openScenes(back).length, back.scenes.filter((s) => s.region === "wasatch").length);
 });

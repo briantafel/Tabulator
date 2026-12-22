@@ -43,7 +43,7 @@ MIN_DOT_GAP_CSS = 24.0
 SHIFT_SOUTH_CSS = 50.0            # as the Wasatch scenes
 LABEL_TOTAL_IN = 99               # label width: the widest total
 SINGLE_KM = (25.0, 35.0)          # allowed height of a one-resort frame
-SNOW_LEVEL_OPEN = ("passed", "n/a")   # src/lib/regionalDraw.js SNOW_LEVEL_OPEN
+SNOW_LEVEL_OPEN = ("passed", "n/a", "unscored")   # src/lib/regionalDraw.js SNOW_LEVEL_OPEN
 
 
 def defs():

@@ -8,7 +8,7 @@ import { regionGate, openScenes, sceneShapeProblem, SNOW_LEVEL_OPEN, isPreviewRe
 const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
 
 test("regionGate: passed and n/a are open; pending, failed, missing and nonsense are off with a one-line note", () => {
-  assert.deepEqual(SNOW_LEVEL_OPEN, ["passed", "n/a"]);
+  assert.deepEqual(SNOW_LEVEL_OPEN, ["passed", "n/a", "unscored"]);
   assert.equal(regionGate({ title: "X", snowLevel: "passed" }), null);
   assert.equal(regionGate({ title: "X", snowLevel: "n/a" }), null);
   for (const v of ["pending", "failed", undefined, null, "", "PASSED", true]) {
@@ -35,17 +35,17 @@ test("openScenes: a pending region's scenes are never fetched or drawn; flipping
   assert.deepEqual(openScenes({}), []);
 });
 
-test("scenes.json: Wasatch is n/a (live as before); every other range is pending until its check passes; every scene passes the shape rule", () => {
+test("scenes.json: Wasatch is n/a (live as before); every other range is unscored (open, labelled not yet checked); every scene passes the shape rule", () => {
   assert.equal(cfg.regions.wasatch.snowLevel, "n/a");
   assert.equal(regionGate(cfg.regions.wasatch), null);
   for (const [rid, rg] of Object.entries(cfg.regions)) {
-    assert.ok(["n/a", "passed", "pending", "failed"].includes(rg.snowLevel), `${rid}: snowLevel ${rg.snowLevel}`);
-    if (rid !== "wasatch") assert.equal(rg.snowLevel, "pending", `${rid} must stay pending until the snow-level check passes (claude/plan-regional-multiregion-2026-12-06.md step 4)`);
+    assert.ok(["n/a", "passed", "unscored", "pending", "failed"].includes(rg.snowLevel), `${rid}: snowLevel ${rg.snowLevel}`);
+    if (rid !== "wasatch") assert.equal(rg.snowLevel, "unscored", `${rid}: launched as "unscored" (2026-12-21); revert to "pending" to restore preview-only`);
     for (const id of rg.scenes) assert.equal(cfg.scenes.find((s) => s.id === id)?.region, rid, `${id} belongs to ${rid}`);
     assert.ok(rg.scenes.includes(rg.still), `${rid}: still is one of its scenes`);
   }
   for (const s of cfg.scenes) assert.equal(sceneShapeProblem(s), null, s.id);
-  assert.deepEqual(openScenes(cfg).map((s) => s.region), cfg.scenes.filter((s) => s.region === "wasatch").map((s) => s.region));
+  assert.deepEqual(openScenes(cfg).map((s) => s.id), cfg.scenes.map((s) => s.id), "every scene is open for everyone");
 });
 
 /* The preview switch (radar.regionalPreview, 2026-12-21): on one phone, "pending" opens; nothing else changes. */
@@ -64,7 +64,9 @@ test("preview: only pending opens; failed, missing and nonsense stay off; previe
   assert.equal(isPreviewRegion({ snowLevel: "passed" }, true), false);
 });
 
-test("preview on the real scenes.json: every range's scenes are fetched; preview off fetches the Wasatch only, as before", () => {
+test("preview on the real scenes.json with the ranges reverted to pending: preview off fetches the Wasatch only, as before", () => {
+  const cfg = structuredClone(JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8")));
+  for (const r of ["tahoe", "coast", "cascades"]) cfg.regions[r].snowLevel = "pending";
   assert.deepEqual(openScenes(cfg, { preview: false }), openScenes(cfg));
   assert.deepEqual([...new Set(openScenes(cfg).map((s) => s.region))], ["wasatch"]);
   assert.deepEqual(openScenes(cfg, { preview: true }).map((s) => s.id), cfg.scenes.map((s) => s.id));
