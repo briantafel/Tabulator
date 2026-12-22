@@ -122,3 +122,36 @@ since #44 draws a ramp above it. The Tahoe hindcast must use main's ramp too.
 3. Wide build with the C4 parity test, then hindcast and score. **Sonnet 5.5** builds; **Opus 5.5** reviews the verdict.
 
 More stations inside the frames would do more for the on-screen claim than any wide grid. NWAC sites are the first place to look (coverage and terms unchecked).
+
+---
+# Paired census of the 11 candidate stations (2026-12-21, data-engineer, read-only)
+**Run:** Actions run 50930689747, workflow `regional-checks.yml` (id 444272809, registered), ref `tmp-cascades-census` (script `scripts/verify/cascades_paired_census.py` on that ref; an earlier identical-logic run, 50930014886, only differed in hiding Easy Pass). AWDB reads plus **R2 reads only** (archive reachable from the runner); nothing written, nothing merged.
+**Station facts from AWDB itself** (161 WA+OR stations; id, lat, lon, elevation in ft x 0.3048). `|z - mid|` uses the resort mid in `sf-elevations.json` (strict pair: <= 25 km and <= 300 m). The DEM cell test C3 (|H - z| <= 150 m) and the 5th-95th percentile test are **not** applied (no terrain grid yet).
+**Paired** = a lead-1, 2 or 3 proxy sheet (>= 2 models) **and** an NBM day line (12z cycle, `nbm-3`) exist in the archive for a strictly paired resort on that date (same build as `sheet_warm_check.py`; counts were identical for lead 1 alone). New snow >= 4 in = AWDB SNWD gain vs the day before >= 4 in (gain >= 30 in dropped, missing is missing). Winter = water year (WY2027 is partial, to 12-21). Archive forecast window found: 2024-11-02 to 2026-12-19 (Crystal, Baker).
+
+| scene | station | z (m) | km to nearest chip | pair resort: km, abs(z-mid) m | frame | events all WY2022-27 | PAIRED WY2025 | WY2026 | WY2027* | paired total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| crystal | Morse Lake 642 | 1645.9 | 3.07 | crystal: 3.0, 95 | in | 175 | 29 | 26 | 6 | 61 |
+| crystal | Cayuse Pass 1085 | 1603.2 | 7.82 | crystal: 7.7, 138 | in | 185 | 32 | 30 | 8 | 70 |
+| crystal | Corral Pass 418 | 1770.9 | 9.72 | crystal: 9.8, 30 | in | 137 | 25 | 22 | 5 | 52 |
+| baker | Marten Ridge 999 | 1072.9 | 10.87 | mt-baker: 10.6, 236 | in | 149 | 28 | 17 | 7 | 52 |
+| baker | Wells Creek 909 | 1231.4 | 8.72 | mt-baker: 8.7, 78 | out | 125 | 19 | 19 | 3 | 41 |
+| baker | Easy Pass 998 | 1609.3 | 16.98 | mt-baker: 17.1, **300.34** | out | 233 | 40 | 38 | 10 | 88 (borderline: 0.34 m over the 300 m rule) |
+| hood | Mud Ridge 655 | 1240.5 | 6.11 | skibowl: 6.1, 75 | in | 77 | 0 | 0 | 0 | 0 |
+| hood | Fifteenmile 1314 | 1819.7 | 10.75 | meadows: 10.7, 18 (timberline 14.3, 91) | out | 102 | 0 | 0 | 0 | 0 |
+| hood | Clear Lake 401 | 1161.3 | 14.19 | skibowl: 14.2, 155 | out | 57 | 0 | 0 | 0 | 0 |
+| hood | Red Hill 712 | 1344.2 | 14.83 | skibowl: 18.5, 28 | out | 133 | 0 | 0 | 0 | 0 |
+| hood | Blazed Alder 351 | 1115.6 | 15.48 | skibowl: 15.5, 200 | out | 111 | 0 | 0 | 0 | 0 |
+Why Hood is 0: the archive holds **no** Open-Meteo previous-runs and no NBM rows for mt-hood-meadows, timberline or mt-hood-skibowl (0 rows each; added 2026-12-21). Events before 2024-11-02 are unpaired for every station (no archived forecast); that is 3 of the 5 winters.
+Red Hill's nearest chip is Timberline (14.8 km) but its strict pair is Skibowl (18.5 km); both are inside the rules as written.
+
+**Pooled, strict rule (Easy Pass excluded, 10 stations):** paired station-dates WY2025 133, WY2026 114, WY2027* 29 = **276**; 7-day storm blocks 19 / 20 / 4 = **43**; stations with a paired >= 4 in day **5** (4 in frame); by scene Crystal 183, Baker 93, Hood 0.
+**With Easy Pass (11):** 364 station-dates, 46 blocks, 6 stations; Crystal 183 / Baker 181 / Hood 0.
+
+| minimum | need | strict (10) | with Easy Pass (11) |
+|---|---|---|---|
+| W1 stations with a paired >= 4 in day | >= 8; >= 2 in each of 3 scenes; >= 4 in frame | **5, FAIL** (Hood 0 of 2; in frame 4 ok) | **6, FAIL** (Hood 0) |
+| W2 paired station-dates, no scene > 60 % | >= 60 | 276 count ok, **Crystal 66 % FAIL** | 364 ok, Crystal 50 % ok |
+| W3 storm blocks | >= 30 | 43 ok | 46 ok |
+Verdict: **NOT ENOUGH DATA** (W1). Short **3 stations** (2 with Easy Pass); zero of three scenes are met at Hood. **More winters do not fix it**: the station count is capped by the geometry (Crystal 3 + Baker 2-3 = 5-6) and W2/W3 already pass on two winters. The only route is Hood history: rebuilding its proxy sheet and NBM line for 2024-11-02 on would add up to 158 station-dates, 5 stations, 33 blocks (upper bound, from AWDB events in that window), giving 10 stations / 434 station-dates / 51 blocks, which would clear W1-W3 on paper. W4 (storms with >= 3 usable stations) was not computed.
+*WY2027 partial. Station-days can pair with more than one resort; the Fifteenmile pair uses either Meadows or Timberline.
