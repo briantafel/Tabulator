@@ -1,98 +1,91 @@
 {
- "generatedAt": "2026-12-21T23:41:50.150Z",
+ "generatedAt": "2026-12-22T00:39:14.873Z",
  "forecastGeneratedAt": "2026-12-21T21:08:00.766Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-21T23:41:44.855Z",
+ "blendGeneratedAt": "2026-12-22T00:39:11.267Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-21T23:41:50.150Z",
+ "writtenAt": "2026-12-22T00:39:14.873Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-21",
+  "from": "2026-12-22",
   "to": "2026-12-26",
-  "days": 6,
+  "days": 5,
   "toLabel": "Saturday Dec 26"
  },
- "overview": "A cold, dry spell settles over the western mountains midweek. A storm arrives around Christmas Eve and Christmas Day, with rain at lower elevations and snow higher up, followed by more systems over the weekend.",
+ "overview": "A string of storms moves in from the Pacific this week. The first hits the Sierra and Cascades Thursday and Friday, then more systems follow through the weekend. Colorado and Utah get cold, dry air and a short snow burst before the holiday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A winter storm warning runs through this evening, then Tuesday and Wednesday are dry and cold. The Christmas storm brings rain, heavy snow and breezy winds Thursday into Friday, and forecasters say the storm has been trending stronger. Palisades leads with 70 inches over the window, with 45 inches on Saturday alone.",
-   "basis": "1xjhfxb"
+   "text": "A storm exits the Sierra this evening and leaves dry, very cold weather Tuesday and Wednesday. A Christmas storm then brings rain, heavy snow and breezy winds Thursday into Friday. Palisades leads with 61 inches for the week, and the Weather Service has a Winter Storm Warning there for Sunday and Monday.",
+   "basis": "e5h9x3"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems dominate here. Cypress Mountain is expected to get mostly rain through the week, with snow in the high terrain only on Thursday. Whistler gets periods of snow Wednesday through Friday, and its best day is Thursday at 14 inches.",
-   "basis": "1jatcjd"
+   "text": "Warm, wet air keeps falling as rain on the coast through the week. Whistler sees periods of snow Wednesday through Friday, and the higher snow stays on the mountains. Cypress Mountain gets mostly rain, and its snow totals come mainly from Wednesday and Thursday.",
+   "basis": "pj45g9"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Cold air lingers Tuesday and Wednesday, with overnight lows in the 30s that can leave standing water frozen and slick. A front brings another round of rain and heavy snow in the mountains around Christmas, and forecasters say the weekend pattern will ramp up again with rain, wind and heavy snow. Mt. Hood Meadows and Timberline lead the list with about 49 inches over the window, and the NWS is calling for more at Timberline, 48 to 79 inches Monday through Saturday night.",
-   "basis": "14xy1gr"
+   "text": "Cold air clears Western Washington on Tuesday, so freezing fog and icy roads are possible in the mornings. A strong front arrives Wednesday night with rain in the lowlands and heavy mountain snow. The Weather Service expects a second round of valley rain, mountain snow and breezy winds this weekend. Stevens Pass leads with 40 inches for the week.",
+   "basis": "sree1y"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Cold and dry weather holds through midweek, with overnight lows in the single digits and below zero in colder valleys. The next storm arrives by early evening on Christmas Eve and runs overnight into Christmas morning, with a 40 to 60 percent chance of at least a few inches at main passes north of Tahoe. Mammoth's biggest day is Saturday, at 32 inches.",
-   "basis": "l9cj9u"
+   "text": "Cold, dry weather runs through midweek, with overnight lows in the single digits. The next storm reaches the Sierra late Christmas Eve and runs into Christmas morning. Forecasters say travel is best done before Thursday afternoon. Strong winds are expected on the snowy stretch Saturday, with a chance of gusts up to 65 mph.",
+   "basis": "1iozis8"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings a sharp drop in temperatures, with lows below zero west of the Divide through Wednesday and wind chills near minus 10 in spots. The coldest air of the season sticks around through Thursday. A weather system Christmas Eve into Christmas Day may bring modest snow to north-central Idaho and the Montana-Idaho border, while forecasters are less sure about western Montana. Grand Targhee leads with 26 inches over the window.",
-   "basis": "7zm8rf"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow ends Monday, then a mix of sun and cloud holds through midweek. Snow returns Thursday into Thursday night. Whitewater leads with 21 inches over the window, with its best day Monday at 9 inches. Fernie is under a snowfall warning Monday night into Tuesday.",
-   "basis": "13fb2fz"
+   "text": "A strong cold front brings gusty winds and snow showers Monday and Tuesday, with the worst travel near I-90 in Montana. The coldest air of the season follows through Thursday, with lows below zero in western Montana. Forecasters expect only light snow on Christmas and are unsure how much falls in western Montana. Jackson Hole leads with 12 inches for the week.",
+   "basis": "5w6b5v"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A strong cold front brings moderate to heavy snow to the Wasatch on Monday. A lull follows Monday night, then more snow arrives late that night through Tuesday, with lake-enhanced snow likely in Salt Lake and Utah counties. Wednesday brings some of the coldest air in years, with wind chills near minus 30 in the northern Utah mountains. Alta leads with 20 inches over the window.",
-   "basis": "clboje"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Scattered snow showers Monday give way to a quiet, cold stretch Tuesday and Wednesday. Warm, wet weather arrives Wednesday, with widespread rain and strong winds Thursday, then rain changes to snow Thursday night into Friday. Stowe leads with 16 inches over the window, with 9 inches on Christmas Day.",
-   "basis": "1fwu0kl"
+   "text": "A strong cold front brought snow Monday, and more falls late Monday night into Tuesday, with lake-effect snow likely in Salt Lake and Utah counties. The cold that follows is among the coldest in several years, with wind chills near -30 in the northern Utah mountains Wednesday morning. Snow returns lightly around Christmas. Alta leads with 14 inches for the week.",
+   "basis": "18fnzft"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Strong winds and dry air create a fire risk Monday in the plains and I-25 corridor, and snow spreads in from the northwest that evening. The weather turns cold through Thursday morning. The NWS is calling for more at Ski Santa Fe, 13 to 24 inches Monday night through Wednesday. Wolf Creek's biggest day is Tuesday, at 11 inches, with blowing snow and winds up to 40 mph.",
-   "basis": "qgku"
+   "text": "Ski Santa Fe is forecast for about 13\", 9\" of it Tuesday. Taos and Wolf Creek follow. Winter Storm Warning at Ski Santa Fe from Tuesday to Wednesday."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow is light through Tuesday, then a system brings steadier snow Thursday and Thursday night. Light flurries and snow showers follow Friday and Saturday. Whitewater leads with 13 inches for the week, with the biggest day on Thursday.",
+   "basis": "eimdh0"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers hold through early week, with cold temperatures settling in and wind chills well below zero in the high country midweek. A brief warm-up follows, then snow returns on Christmas Day and continues into Friday. Steamboat leads with 14 inches over the window, and Arapahoe Basin has the most blowing snow, with wind chills to minus 33 Tuesday night.",
-   "basis": "12nsm2u"
+   "text": "Strong winds and a cold front bring snow to the mountains Monday night through Tuesday morning, with heavy banding possible along I-70. Temperatures drop sharply behind the front, and the coldest mornings of the season come Wednesday and Thursday. Snow is light again around Christmas. Arapahoe Basin leads with 11 inches for the week.",
+   "basis": "sj2qyi"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "High pressure brings a quiet, cold stretch Tuesday, then milder air and snowmelt Wednesday. A storm brings widespread rain, strong winds and rising rivers Thursday, with rain turning to snow Thursday night into Friday. Stowe and Smugglers' Notch get the bulk of their snow Friday. Mont-Sainte-Anne leads with 11 inches for the week.",
+   "basis": "x41vzf"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly cloudy with flurries early in the week, then a mix of sun and cloud Wednesday. Periods of snow arrive Thursday into Thursday night. Sun Peaks leads with 11 inches over the window, with its best day Thursday at 6 inches.",
-   "basis": "zlx52x"
-  },
-  {
-   "key": "the Canadian Rockies",
-   "title": "Canadian Rockies",
-   "text": "Snow and wind chills near minus 16 start Monday, then mostly sunny and milder conditions take over Thursday and Friday, with only a chance of flurries. Banff Sunshine Village leads with 8 inches over the window, and Snowfall Warnings cover Monday into Tuesday.",
-   "basis": "1wjd377"
+   "text": "Snow falls in periods Thursday and Thursday night, with the rest of the week mostly sun and cloud. Sun Peaks and Big White see their biggest totals in that Thursday window. Sun Peaks leads with 8 inches for the week.",
+   "basis": "1icyght"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-21T23:41:44.855Z"
+   "issuedAt": "2026-12-22T00:39:11.267Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,12 +96,12 @@
    "issuedAt": "2026-12-21T22:05:00+00:00"
   },
   {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-21T18:05:00+00:00"
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:50:00+00:00"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:08:00+00:00"
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:38:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -124,36 +117,36 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-21T19:52:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T19:41:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:24:00+00:00"
+   "issuedAt": "2026-12-22T00:09:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-21T23:31:00+00:00"
   },
   {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-21T17:43:00+00:00"
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:24:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-21T20:51:00+00:00"
+   "issuedAt": "2026-12-22T00:13:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:52:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:46:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-21T23:41:50.150Z"
+   "issuedAt": "2026-12-22T00:39:14.873Z"
   }
  ],
  "api": {
-  "day": "2026-12-21",
-  "calls": 10
+  "day": "2026-12-22",
+  "calls": 1
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
