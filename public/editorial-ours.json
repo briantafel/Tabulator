@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-22T06:40:38.947Z",
+ "generatedAt": "2026-12-22T07:19:53.152Z",
  "forecastGeneratedAt": "2026-12-22T06:08:07.860Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T06:40:36.167Z",
+ "blendGeneratedAt": "2026-12-22T07:19:49.381Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-22T06:40:38.947Z",
@@ -15,12 +15,6 @@
  },
  "overview": "A run of Pacific storms reaches the West Coast through Christmas, with the strongest snow in the Cascades and Sierra. The Rockies get cold air, wind and light snow early in the week, and the Northeast turns mild and wet before a cold snap.",
  "regions": [
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "A wet storm off the Pacific brings rain and snow to the Coast Mountains through Thursday. Cypress Mountain leads with 66 inches over the window, including 30 on Thursday. Rain runs down to the lower slopes, so snow quality will be heavier higher up. Whistler is at 42 inches with snow most days.",
-   "basis": "1ibzcmy"
-  },
   {
    "key": "Tahoe",
    "title": "Tahoe",
@@ -36,38 +30,17 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow falls in the mountains Tuesday, then a stronger system arrives Wednesday night with rain in the lowlands and gusty winds on the coast. Forecasters see another round of rain and high-mountain snow this weekend, with less certainty about timing. Mt. Baker leads at 39 inches, and the National Weather Service sees more, 42 to 70 inches between Tuesday night and Saturday night.",
-   "basis": "1k8n86s"
+   "text": "Mt. Baker is forecast for about 39\". Stevens Pass and Mt. Bachelor follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. The NWS is calling for more at Mt. Baker: 42 to 70 inches Tuesday night through Saturday night."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 20\", 13\" of it Wednesday. Whistler follows."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings snow showers and the coldest air of the season through Thursday, with lows below zero in many valleys. Winds turn strong again late in the week as the next system moves into western Wyoming. Grand Targhee leads at 19 inches, and the National Weather Service expects 15 to 30 inches through Saturday night.",
-   "basis": "6fsscb"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow falls off and on through the week, with the heaviest snow around Thursday. Revelstoke leads with 12 inches, and RED Mountain and Whitewater are close behind. Wind chill is near minus 11 early in the week.",
-   "basis": "1qsq8vs"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Light snow returns Tuesday, with lake-enhanced snow likely south and east of the Great Salt Lake and around Utah Lake. The coldest morning of the year in several years follows Wednesday, with wind chills near minus 30 in the northern mountains. Alta and Snowbird are at 12 inches each. Drier, milder weather follows for Christmas.",
-   "basis": "1rjkmon"
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Snow in the high country causes difficult travel through Tuesday morning on I-70. Much colder air follows through Thursday, with strong wind chills. Arapahoe Basin leads at 11 inches, and Winter Weather Advisories are in effect for Tuesday. Turning milder Christmas Eve, with gusty winds in the mountains.",
-   "basis": "1077sy7"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A strong cold front brings damaging winds, snow showers and a sharp cool-down through Thursday morning. Extreme Cold Warnings and Winter Storm Warnings are in effect in parts of New Mexico. Ski Santa Fe leads at 11 inches. Taos has a National Weather Service forecast of 10 to 16 inches through Wednesday.",
-   "basis": "kl7otk"
+   "text": "Grand Targhee is forecast for about 11\", 6\" of it Friday. Jackson Hole and Whitefish follow. The NWS is calling for more at Grand Targhee: 15 to 30 inches Tuesday through Saturday night."
   },
   {
    "key": "the Northeast",
@@ -76,17 +49,26 @@
    "basis": "svl71j"
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Mostly light snow and flurries, with a bit more on Thursday. Sun Peaks leads at 7 inches, and Big White has periods of snow Wednesday night into Thursday.",
-   "basis": "5cnaa6"
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Park City is forecast for about 9\". Brighton and Solitude follow."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater is forecast for about 7\", 5\" of it Thursday. Revelstoke and Fernie follow."
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Steamboat is forecast for about 8\". Vail and Breckenridge follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T06:40:36.167Z"
+   "issuedAt": "2026-12-22T07:19:49.381Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -105,8 +87,8 @@
    "issuedAt": "2026-12-22T03:59:00+00:00"
   },
   {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:38:00+00:00"
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-22T05:48:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -117,32 +99,24 @@
    "issuedAt": "2026-12-21T20:31:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:41:00+00:00"
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:46:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-22T06:12:00+00:00"
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-22T05:41:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-22T05:37:00+00:00"
   },
   {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:32:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:18:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:46:00+00:00"
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-22T06:12:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T06:40:38.947Z"
+   "issuedAt": "2026-12-22T07:19:53.152Z"
   }
  ],
  "api": {
