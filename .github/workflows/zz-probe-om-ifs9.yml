@@ -14,12 +14,15 @@ jobs:
           cat > probe.py <<'PY'
           import json, urllib.request, urllib.error, time, datetime as dt
           def get(u):
-              time.sleep(2)
-              try:
-                  with urllib.request.urlopen(u, timeout=60) as r: return r.status, json.load(r)
-              except urllib.error.HTTPError as e: return e.code, e.read()[:250].decode(errors="replace")
-          for m in ["ecmwf_ifs","ecmwf_ifs025","ecmwf_ifs_hres","ecmwf_ifs_9km"]:
-              print("META", m, get(f"https://api.open-meteo.com/data/{m}/static/meta.json"))
+              for a in range(4):
+                  time.sleep(2 + 10*a)
+                  try:
+                      with urllib.request.urlopen(u, timeout=60) as r: return r.status, json.load(r)
+                  except urllib.error.HTTPError as e: return e.code, e.read()[:250].decode(errors="replace")
+                  except Exception as e: print("RETRY", a, repr(e))
+              return 0, "no answer"
+          s,j=get("https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json")
+          j.pop("crs_wkt",None); print("META ecmwf_ifs", s, j, "now", time.time())
           base="https://api.open-meteo.com/v1/forecast?timezone=GMT&hourly=precipitation,temperature_2m&forecast_days=16"
           for name,q in [("alta","latitude=40.5884&longitude=-111.6386&elevation=2900"),("fernie","latitude=49.46&longitude=-115.09&elevation=1600")]:
               for models in ["ecmwf_ifs","ecmwf_ifs025","ecmwf_ifs,ecmwf_ifs025"]:
