@@ -104,6 +104,15 @@ for cyc, level in ((datetime(2026, 12, 8, 12, tzinfo=timezone.utc), 1500.0), (da
                      fetched_at=cyc + timedelta(hours=4)))
     pd.DataFrame(rows).astype({"value": "float64"}).to_parquet(os.path.join(d, f"{cyc:%Y-%m-%dT%H%M}Z-nbm-1.parquet"))
 out = os.path.join(root, "out")
+
+
+class Then(datetime):          # the reader looks 3 days back from "now": fix it, or the test fails from 2026-12-12 on
+    @classmethod
+    def now(cls, tz=None):
+        return now
+
+
+R.datetime = Then
 assert R.main([out, "--resorts", "whistler,cypress", "--archive", root]) == 0
 doc = json.load(open(os.path.join(out, "nbm-snowlevel.json")))
 assert sorted(doc["resorts"]) == ["whistler"]                                  # alta not asked for; cypress has no rows (build.js falls it back)
@@ -127,6 +136,8 @@ assert any(v.get("line") == 1500.0 for _, v in days), days
 # DuckDB hands a timestamptz to Python through pytz)
 r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['pandas'] = None; sys.modules['numpy'] = None; sys.modules['pytz'] = None; "
                     f"sys.path.insert(0, {os.path.join(ROOT, 'scripts/blend')!r}); import nbm_snowline as R; "
+                    "import datetime as D; T = type('T', (D.datetime,), {'now': classmethod(lambda c, tz=None: D.datetime(2026, 12, 8, 16, tzinfo=D.timezone.utc))}); "
+                    "R.datetime = T; "
                     f"sys.exit(R.main([{os.path.join(root, 'o3')!r}, '--resorts', 'whistler', '--archive', {root!r}]))"], capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-600:]
 d3 = json.load(open(os.path.join(root, "o3", "nbm-snowlevel.json")))

@@ -15,6 +15,9 @@
  * WHEN NBM HAS NO LINE: the day falls back to the 2 °C rule exactly as today, and says so (snowSrc "2c-fallback", a reason in
  *   meta.nbmSnowLine, a console error and a workflow warning). Missing is never zero and never "no rain".
  *
+ * WIDER SCOPE (2026-12-22, claude/spec-rain-snow-build-2026-12-22.md; both file-only and OFF): forecast.snowLineFar adds leads 0, 4, 5
+ *   and 6 at the same resorts; forecast.snowLineWide adds the ranges listed by hand in public/snow-line.json, at the leads each entry names.
+ *
  * REVERT: flags.json "forecast.nbmSnowLine" to "off" (or anything but "on"), or revert the commit. Off = today's output byte
  *   for byte: this module is not even read.
  */
@@ -40,6 +43,48 @@ export function nbmLineResorts(ranges = RANGES) {
     .filter(([, v]) => NBM_LINE.scope.some((s) => (s.range && v.range === s.range) || (s.sub && v.sub === s.sub)))
     .map(([id]) => id)
     .sort();
+}
+
+/** Leads forecast.snowLineFar adds at the resorts of NBM_LINE.scope. */
+export const FAR_LEADS = Object.freeze([0, 4, 5, 6]);
+export const SNOW_LINE_VERSION = "snow-line-1";   // public/snow-line.json
+
+/** Why a public/snow-line.json entry cannot be used, or { ids, leads, name } when it can. */
+function snowLineEntry(e, ranges, base) {
+  if (!e || typeof e !== "object") return { why: "it is not an object" };
+  const range = e.range ?? null, sub = e.sub ?? null;
+  if (range === null && sub === null) return { why: "it names no range or sub" };
+  const ids = Object.entries(ranges).filter(([, v]) => (range === null || v.range === range) && (sub === null || v.sub === sub)).map(([id]) => id);
+  if (!ids.length) return { why: `range ${JSON.stringify(range)} / sub ${JSON.stringify(sub)} is not in RANGES` };
+  if (!Array.isArray(e.leads) || !e.leads.length || !e.leads.every((l) => Number.isInteger(l) && l >= 0 && l <= 6))
+    return { why: "leads must be a non-empty list of whole numbers from 0 to 6" };
+  if (!/^[0-9]+$/.test(String(e.run ?? ""))) return { why: "run must be an Actions run id (digits)" };
+  if (typeof e.approved !== "string" || !e.approved.trim()) return { why: "approved is not filled in" };
+  if (typeof e.verdict !== "string" || !(e.verdict === "PASS" || e.verdict.startsWith("ACCEPT"))) return { why: 'verdict is not "PASS" or "ACCEPT..."' };
+  if (ids.some((id) => base.has(id))) return { why: "it overlaps the Cascades, the Coast Mountains or Tahoe" };
+  return { ids, leads: e.leads, name: sub ?? range };
+}
+
+/** Which resorts the veto covers, and at which leads.
+ *  → { leads: Map(id → Set of leads), used: [names of the snow-line.json ranges in use], problems: [why something was ignored] }.
+ *  With far and wide both off this is nbmLineResorts() at leads 1-3 and nothing else. */
+export function vetoScope({ far = false, wide = false, wideDoc = null } = {}, ranges = RANGES) {
+  const [lo, hi] = NBM_LINE.leads;
+  const near = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+  const base = new Set(nbmLineResorts(ranges));
+  const leads = new Map([...base].map((id) => [id, new Set(far ? [...near, ...FAR_LEADS] : near)]));
+  const used = [], problems = [];
+  if (!wide) return { leads, used, problems };
+  if (!wideDoc) problems.push("public/snow-line.json is missing or not readable");
+  else if (wideDoc.version !== SNOW_LINE_VERSION || !Array.isArray(wideDoc.ranges)) problems.push(`public/snow-line.json is not a ${SNOW_LINE_VERSION} file`);
+  else if (!wideDoc.ranges.length) problems.push("public/snow-line.json lists no ranges");
+  else for (const [i, e] of wideDoc.ranges.entries()) {
+    const got = snowLineEntry(e, ranges, base);
+    if (got.why) { problems.push(`public/snow-line.json entry ${i + 1} ignored: ${got.why}`); continue; }
+    for (const id of got.ids) leads.set(id, new Set([...(leads.get(id) ?? []), ...got.leads]));
+    used.push(got.name);
+  }
+  return { leads, used, problems };
 }
 
 const fin = (x) => typeof x === "number" && Number.isFinite(x);
@@ -107,9 +152,9 @@ export function nbmDays(cycles, tz, nowMs, { maxAgeH = NBM_LINE.maxAgeH, cycleHo
 
 /** The decision for one resort-day. info = nbmDays(...).days.get(date) (or undefined: no cycle reaches the day).
  *  → { src: "nbm" | "2c-fallback" | "2c", line, cycle, zero, reason }
- *  zero = the veto removes the day's snow (mid is below NBM's line). */
-export function nbmDecision(info, midM, lead, { leads = NBM_LINE.leads } = {}) {
-  const inScope = lead >= leads[0] && lead <= leads[1];
+ *  zero = the veto removes the day's snow (mid is below NBM's line). leadSet (vetoScope), when given, replaces the leads range. */
+export function nbmDecision(info, midM, lead, { leads = NBM_LINE.leads, leadSet = null } = {}) {
+  const inScope = leadSet ? leadSet.has(lead) : lead >= leads[0] && lead <= leads[1];
   const line = info?.line;
   if (!inScope) return { src: "2c", line: fin(line) ? line : null, cycle: info?.cycle ?? null, zero: false, reason: null };
   if (!fin(line) || !fin(midM)) {

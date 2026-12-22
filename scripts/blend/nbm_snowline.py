@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """NBM's snow level and precipitation at the blend's resorts, from the archive, for scripts/blend/build.js.
 
-    python3 scripts/blend/nbm_snowline.py <outDir> --resorts a,b,c [--archive <dir>]   # R2 by default (env below)
+    python3 scripts/blend/nbm_snowline.py <outDir> --resorts a,b,c [--archive <dir>] [--name <file>]   # R2 by default (env below)
 
-Writes <outDir>/nbm-snowlevel.json:
+Writes <outDir>/nbm-snowlevel.json (or --name, used by the record-only second read):
     {"version": "nbm-snowlevel-1", "generatedAt": ..., "source": "r2"|"local", "seconds": ..., "newestCycle": ...,
      "resorts": {"<id>": {"<cycle ISO>": [[valid_start ISO, precip mm, snow_level_min m, snow_level_max m], ...]}}}
 a null means the archive has no value for that block (missing, never zero).
@@ -114,6 +114,7 @@ def main(argv: list[str]) -> int:
     out = argv[0]
     resorts = [x for x in argv[argv.index("--resorts") + 1].split(",") if x]
     archive = argv[argv.index("--archive") + 1] if "--archive" in argv else None
+    name = argv[argv.index("--name") + 1] if "--name" in argv else "nbm-snowlevel.json"
     t0 = time.time()
     now = datetime.now(timezone.utc)
     con, base, source = connect(archive)
@@ -126,7 +127,7 @@ def main(argv: list[str]) -> int:
     if missing:
         print(f"nbm_snowline: no NBM rows for {', '.join(missing)} (build.js will fall those back to 2 C)", file=sys.stderr)
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "nbm-snowlevel.json"), "w") as f:
+    with open(os.path.join(out, name), "w") as f:
         json.dump(doc, f, separators=(",", ":"))
     print(f"nbm_snowline: {len(doc['resorts'])}/{len(resorts)} resorts, newest cycle {doc['newestCycle']}, "
           f"{sum(len(c) for c in doc['resorts'].values())} resort-cycles, {doc['seconds']} s ({source})")
