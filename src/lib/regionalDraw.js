@@ -30,9 +30,22 @@ export const stillCaption = (cfg, unscored = false) => (isSingleAnchor(cfg)
   : STILL_CAPTION);
 /** The extra line under the fullscreen legend for a single-anchor scene, else null. */
 export const legendNote = (cfg, unscored = false) => (isSingleAnchor(cfg)
-  ? `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast${unscored ? "" : ", not scored"}` : null);
+  ? (unscored ? `Pattern around ${cfg.chips[0].name}: NBM + terrain, one anchor`   /* short enough for one line on every phone (2026-12-22) */
+    : `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast, not scored`) : null);
 /** Plain words for a region launched before its pattern was checked (snowLevel "unscored"); shown on the still, in the sheet slot and in fullscreen. */
 export const UNSCORED_NOTE = "Pattern not yet checked against stations";
+
+/* Fullscreen legend height (Brian, real iPhone, 2026-12-22): the card is anchored to the bottom, so a footnote that wraps on one tab and not
+   on the next made the card, and the tab strip above it, jump. Rule: every tab of a range reserves the SAME number of note lines, the most
+   any of its scenes needs, so the card is one height on every tab. Text and card scale together (--u = width/402 up to 402), so the wrap
+   is the same on every phone: the note box is 344 u wide at 10 u type. Widths are over-estimated on purpose (a wrap we did not predict
+   would bring the jump back). */
+export const NOTE_BOX_U = 344, NOTE_CHAR_U = 5.7, NOTE_CHAR_BOLD_U = 6.1;
+export const noteLineCount = (text, bold = false) => (text ? Math.max(1, Math.ceil(text.length * (bold ? NOTE_CHAR_BOLD_U : NOTE_CHAR_U) / NOTE_BOX_U)) : 0);
+/** Note lines one scene's legend card needs: the region's "not yet checked" line, then the one-resort line. */
+export const sceneNoteLines = (cfg, unscored = false) => (unscored ? noteLineCount(UNSCORED_NOTE, true) : 0) + noteLineCount(legendNote(cfg, unscored));
+/** Lines every tab of the range reserves: the most any scene needs. 0 = no note block at all (a range with nothing to say is unchanged). */
+export const reservedNoteLines = (cfgs, unscored = false) => Math.max(0, ...(cfgs || []).map((c) => sceneNoteLines(c, unscored)));
 
 export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
 export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;

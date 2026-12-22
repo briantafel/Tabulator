@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, reservedNoteLines, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -16,7 +16,8 @@ import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/pan
    (lib/regionalDraw.js, twin-tested against scripts/maps/regional_app.py). Numbers are the Tabulator blend's, nothing else. */
 
 const W = 402, H = 874;                          // the reference frame (css px)
-const SAFE = { top: 72, bottom: 190, side: 16 };  // header + dots above, tabs + card below (Figma safe zones)
+const SAFE = { top: 72, bottom: 190, side: 16 };
+const safeBottom = (noteLines) => SAFE.bottom + 13 * Math.max(0, noteLines - 1);   // the card grows by its reserved note lines  // header + dots above, tabs + card below (Figma safe zones)
 const STEP_MS = 700, HOLD_MS = 1400;             // per day; the last day holds (Figma is silent: chosen, see the state doc)
 const INK = "#2b2f33";
 
@@ -112,6 +113,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
   const [sid, setSid] = useState(startScene ?? rm.still.cfg.id);
   const sc = rm.scenes.find((s) => s.cfg.id === sid) ?? rm.scenes[0];
   const n = sc.win.dates.length;
+  const unscored = isUnscoredRegion(rm.region), note = legendNote(sc.cfg, unscored);
+  const noteLines = useMemo(() => reservedNoteLines(rm.scenes.map((s) => s.cfg), unscored), [rm.scenes, unscored]);   // same on every tab
   const [q, setQ] = useState(0);
   const [playing, setPlaying] = useState(true);
   const frame = useRef(null);
@@ -233,8 +236,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
     return () => ev.forEach((n) => el.removeEventListener(n, stop));
   }, []);
 
-  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom], v.s > 1.001) : null),
-    [sc, day, k, v, box]);
+  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - safeBottom(noteLines)], v.s > 1.001) : null),
+    [sc, day, k, v, box, noteLines]);
   const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); setView(null); setPlaying(true); } };
 
   return createPortal(
@@ -283,8 +286,12 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
             <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
             <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
-            {isUnscoredRegion(rm.region) && <div className="rmf-lg-n rmf-unscored">{UNSCORED_NOTE}</div>}
-            {legendNote(sc.cfg, isUnscoredRegion(rm.region)) && <div className="rmf-lg-n">{legendNote(sc.cfg, isUnscoredRegion(rm.region))}</div>}
+            {noteLines > 0 && (
+              <div className="rmf-lg-notes" style={{ height: `calc(${noteLines * 13} * var(--u))` }}>
+                {unscored && <div className="rmf-lg-n rmf-unscored">{UNSCORED_NOTE}</div>}
+                {note && <div className="rmf-lg-n">{note}</div>}
+              </div>
+            )}
           </div>
         </div>
       </div>
