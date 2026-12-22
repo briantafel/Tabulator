@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-22T10:39:09.544Z",
+ "generatedAt": "2026-12-22T11:36:07.968Z",
  "forecastGeneratedAt": "2026-12-22T06:08:07.860Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T10:39:06.481Z",
+ "blendGeneratedAt": "2026-12-22T11:36:05.039Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-22T08:19:50.765Z",
+ "writtenAt": "2026-12-22T11:36:07.968Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-22",
@@ -13,59 +13,60 @@
   "days": 5,
   "toLabel": "Saturday Dec 26"
  },
- "overview": "A string of Pacific storms is lining up across the West through the holiday week, with the Sierra, Cascades and northern Rockies taking the first hits. Colder, drier air settles over the Rockies and Wasatch midweek before more systems return Saturday.",
+ "overview": "A storm from the Pacific arrives Christmas Eve and runs through Christmas Day in the Sierra and Cascades, with another system behind it on Saturday. The Northeast gets a strong southerly storm with gusty winds and rain before a switch to snow on Christmas morning.",
  "regions": [
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Cold, dry weather holds through midweek. The next storm brings snow to the Sierra late Christmas Eve into Christmas morning, with a 40 to 60 percent chance of at least 8 inches at main passes north of Tahoe, per the Reno NWS office. Mammoth is the top resort, with 34\" over the window and its biggest day, 17\", on Saturday.",
+   "text": "Cold and mostly dry through midweek. The next storm reaches the Sierra late Christmas Eve into Christmas Day, with winds gusting to 75 mph on the ridgetops. Mammoth is the top resort, at 34 inches over the five days, with its biggest day Saturday at 17 inches. Holiday travel may be disrupted by more storms Saturday through New Year's Eve.",
    "basis": "1e5mm35"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Dry, cold weather Tuesday and Wednesday. A storm arrives Thursday and runs through Friday, bringing heavy snow and breezy winds, with the snow level possibly dropping into the northern Sacramento Valley foothills. Kirkwood leads with 37\" total and 19\" on Saturday. The NWS is calling for more at Palisades, 27 to 46 inches Thursday through Saturday night.",
+   "text": "A system arrives Christmas Eve and Christmas Day with rain, heavy snow and breezy winds, and snow levels may drop into the northern Sacramento Valley. Kirkwood leads with 37 inches. The National Weather Service is calling for more at Palisades, 46 inches from Thursday through Saturday night, up from 27.",
    "basis": "1ht8v5b"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold, showery spell gives way to a strong front Wednesday night into Thursday, bringing rain to the lowlands and heavy mountain snow. Stevens Pass leads with 31\" total and 13\" on Wednesday, and the NWS is calling for more, 31 to 54 inches Wednesday through Saturday night. Snow levels could drop to around 1,000 feet in the strongest showers.",
+   "text": "A strong front brings mountain snow and gusty coastal winds Wednesday night into Thursday, then another frontal system Friday and into the weekend. Stevens Pass leads with 31 inches. The National Weather Service is calling for more at Stevens Pass, 54 inches from Wednesday through Saturday night, up from 31.",
    "basis": "h584js"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 20\", 13\" of it Wednesday. Whistler follows."
+   "text": "Rain falls over the lower coastal mountains through much of the week, with snow at higher elevations. Cypress Mountain leads with 20 inches, most of it Wednesday.",
+   "basis": "1qgsoi0"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "The coldest air of the season arrives Tuesday night through Thursday morning, with subzero lows in the valleys. Snow showers continue at Jackson Hole and Grand Targhee, both 11\" total, with the biggest day, 6\", on Friday. The NWS is calling for more at Grand Targhee, 15 to 30 inches Tuesday through Saturday night.",
+   "text": "Snow showers return Tuesday, then strong northwest winds and bitter cold settle in by Wednesday. Snow returns to western areas Christmas Eve night into Christmas Day. Grand Targhee leads with 11 inches, with its biggest day Friday at 6 inches.",
    "basis": "fnrkco"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong storm brings warm, very windy, rainy weather Wednesday night through Christmas Eve, with gusts that could reach 65 mph on the ridges. Rain turns to snow Christmas morning. Jay Peak leads with 10\" total, 8\" of it on Thursday, and the forecasters expect gusty winds to linger into the weekend.",
+   "text": "A powerful storm brings strong southerly winds and heavy rain from Wednesday evening through Christmas Eve, with downslope gusts that could reach 65 mph in Vermont. Rain changes to snow Christmas morning as temperatures fall. Jay Peak leads with 10 inches, most of it Thursday.",
    "basis": "svl71j"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snow redevelops Tuesday, with lake-enhanced snow on the Salt Lake and Utah County side. Wednesday morning is among the coldest in years, with wind chills near -30 in the northern mountains. Park City leads with 9\" total, and Brighton has 8\". Drier weather returns for the latter half of the week.",
+   "text": "Snow returns Tuesday with lake-enhanced snow near the Great Salt Lake and Utah Lake, then clears Wednesday into a very cold morning. Drier weather holds through the latter half of the week. Park City leads with 9 inches, with snow returning Christmas Day.",
    "basis": "u935md"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow returns Wednesday night and continues through Saturday. Whitewater and Revelstoke both total 7\", and Fernie also has 7\", with most of the snow on Thursday and Friday.",
+   "text": "Snow arrives Wednesday night and continues through Thursday, with a mix of sun and cloud Friday. Whitewater leads with 7 inches, most of it Thursday.",
    "basis": "1eefm7e"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow along the cold front runs through Tuesday morning, with the central and southern Colorado mountains favored. Steamboat and Vail are both forecast to receive snow showers through Saturday, and Breckenridge has 6\" total. The coldest air is in place early Wednesday and Thursday, with another round of light snow and then a milder Christmas.",
+   "text": "Snow and wind hit the mountains Tuesday, with the coldest air of the season Wednesday and Thursday mornings. Warmer, gusty conditions arrive Christmas Eve into Christmas, with the strongest gusts Thursday. Steamboat leads with 8 inches.",
    "basis": "1ysb5yj"
   }
  ],
@@ -73,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T10:39:06.481Z"
+   "issuedAt": "2026-12-22T11:36:05.039Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -93,7 +94,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-22T06:57:00+00:00"
+   "issuedAt": "2026-12-22T11:22:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -117,16 +118,16 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-22T06:12:00+00:00"
+   "issuedAt": "2026-12-22T11:27:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T10:39:09.544Z"
+   "issuedAt": "2026-12-22T11:36:07.968Z"
   }
  ],
  "api": {
   "day": "2026-12-22",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
