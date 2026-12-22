@@ -36,11 +36,11 @@ for s in sts:
     for sc,(bb,chips,rids) in SC.items():
         dn = min((km(lat,lon,c[1],c[2]),c[0]) for c in chips)
         pr = [(r, km(lat,lon,*meta[r]["latlon"]), abs(z-meta[r]["mid_m"])) for r in rids if r in meta]
-        strict = [r for r,d,dz in pr if d<=STRICT_KM and dz<=DZ]
+        strict = [r for r,d,dz in pr if d<=STRICT_KM and dz<=DZ+2]  # +2 m only to SHOW a borderline station; flagged below
         if C1_LO<=dn[0]<=C1_HI and strict and sc in ("crystal","baker","hood"):
             cand.append(dict(scene=sc,id=s["stationTriplet"],name=s["name"],lat=lat,lon=lon,z=round(z,1),z_ft=s["elevation"],begin=s.get("beginDate"),end=s.get("endDate"),
                  d_chip=round(dn[0],2),chip=dn[1],in_frame=bb[0]<=lon<=bb[2] and bb[1]<=lat<=bb[3],
-                 pairs=[dict(resort=r,km=round(d,1),mid=meta[r]["mid_m"],dz=round(dz,0)) for r,d,dz in pr if r in strict]))
+                 borderline=all(dz>DZ for r,d,dz in pr if r in strict),pairs=[dict(resort=r,km=round(d,1),mid=meta[r]["mid_m"],dz=round(dz,2)) for r,d,dz in pr if r in strict]))
 print("CANDIDATES (C1 3-17.5 km + strict pair):", len(cand), "by scene", {sc: sum(1 for c in cand if c["scene"]==sc) for sc in SC})
 for c in cand: print("  STN", json.dumps(c))
 
@@ -118,7 +118,7 @@ for c in cand:
     for d,g in EV[c["id"]].items():
         if g < 4: continue
         p_any = any((r,d) in anyfc for r in rs); p1 = any((r,d) in fcd.get(1,()) for r in rs)
-        rows.append(dict(id=c["id"],name=c["name"],scene=c["scene"],date=d,wy=wy(d),gain=g,paired_any=p_any,paired_l1=p1,block=d.toordinal()//7))
+        rows.append(dict(border=c["borderline"],id=c["id"],name=c["name"],scene=c["scene"],date=d,wy=wy(d),gain=g,paired_any=p_any,paired_l1=p1,block=d.toordinal()//7))
 E = pd.DataFrame(rows)
 E.to_csv("cascades-paired-events.csv", index=False)
 print("events >= 4 in, all winters, all 11 stations:", len(E))
@@ -141,3 +141,14 @@ print("  by scene station-dates:", sc_ct, "stations per scene with >=1:", {s:int
       "in-frame stations with >=1:", int(P[P.id.isin([c['id'] for c in cand if c['in_frame']])].id.nunique()) if len(P) else 0)
 W1 = (P.id.nunique() >= 8) if len(P) else False
 print("VERDICT W1 stations>=8:", P.id.nunique() if len(P) else 0, "| W2 station-dates>=60:", len(P), "| W3 blocks>=30:", P.block.nunique() if len(P) else 0)
+
+print("\nSTRICT-RULE VERDICT (borderline station(s) with |z-mid| > 300 m EXCLUDED):", [c["name"] for c in cand if c["borderline"]])
+Q = P[~P.border] if len(P) else P
+print("  stations paired with >=1:", Q.id.nunique() if len(Q) else 0, "of", sum(1 for c in cand if not c["borderline"]), "| station-dates:", len(Q), "| blocks:", Q.block.nunique() if len(Q) else 0,
+      "| by scene", {s_:int((Q.scene==s_).sum()) for s_ in ("crystal","baker","hood")} if len(Q) else {}, "| in-frame stations", Q[Q.id.isin([c['id'] for c in cand if c['in_frame']])].id.nunique() if len(Q) else 0)
+for w in sorted(E.wy.unique()) if len(E) else []:
+    q = Q[Q.wy==w]; print("  STRICT WY", int(w), "station-dates", len(q), "blocks", q.block.nunique(), "stations", q.id.nunique())
+H = E[(E.scene=="hood")&(E.date>=dt.date(2024,11,2))&(E.date<=dt.date(2026,12,19))] if len(E) else E
+print("  Hood events inside the archive window 2024-11-02..2026-12-19 (what a Hood rebuild could add, upper bound):", len(H), "stations", H.id.nunique() if len(H) else 0, "blocks", H.block.nunique() if len(H) else 0)
+if len(E):
+    Qh = pd.concat([Q, H]) ; print("  Strict + Hood rebuilt (upper bound): stations", Qh.id.nunique(), "station-dates", len(Qh), "blocks", Qh.block.nunique())
