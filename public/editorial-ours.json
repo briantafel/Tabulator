@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-22T18:37:57.513Z",
+ "generatedAt": "2026-12-22T19:39:08.409Z",
  "forecastGeneratedAt": "2026-12-22T06:08:07.860Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T18:37:54.549Z",
+ "blendGeneratedAt": "2026-12-22T19:39:05.328Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-22T11:36:07.968Z",
@@ -74,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T18:37:54.549Z"
+   "issuedAt": "2026-12-22T19:39:05.328Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -90,7 +90,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-22T11:38:00+00:00"
+   "issuedAt": "2026-12-22T19:22:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -98,7 +98,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-22T17:00:00+00:00"
+   "issuedAt": "2026-12-22T18:43:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -106,15 +106,15 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-22T17:31:00+00:00"
+   "issuedAt": "2026-12-22T19:19:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-22T12:19:00+00:00"
+   "issuedAt": "2026-12-22T19:22:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-22T17:33:00+00:00"
+   "issuedAt": "2026-12-22T19:32:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
@@ -122,7 +122,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T18:37:57.513Z"
+   "issuedAt": "2026-12-22T19:39:08.409Z"
   }
  ],
  "api": {
