@@ -30,5 +30,8 @@ assert check_content(date(2026, 12, 13), date(2026, 12, 14))[0]       # Monday, 
 assert check_content(date(2026, 12, 14), date(2026, 12, 14))[0]
 ok, msg = check_content(date(2026, 12, 12), date(2026, 12, 14))       # fresh file, but stops Saturday: last week's cutoff
 assert not ok and "2026-12-13" in msg, msg
+# verify scores two days behind: the real 2026-12-21 (Mon) and 2026-12-22 (Tue) tables. This is why the refit runs on Tuesdays.
+assert not check_content(date(2026, 12, 19), date(2026, 12, 21))[0]
+assert check_content(date(2026, 12, 20), date(2026, 12, 22))[0]
 assert not check_content(None, date(2026, 12, 14))[0]
 print("check_pairs_fresh: ok")

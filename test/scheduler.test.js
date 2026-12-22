@@ -65,12 +65,15 @@ test("our blend is woken every hour (2026-11-25, Brian; every 3 h before)", () =
   assert.deepEqual(hours, [...Array(24).keys()]);
 });
 
-/* 2026-12-14: the weekly refit review missed its GitHub cron. It starts from the Worker on Mondays only. */
-test("refit-blend starts Mondays at 14:07 UTC and no other day", () => {
+/* 2026-12-14: the weekly refit review missed its GitHub cron. It starts from the Worker, on Tuesdays only since
+   2026-12-22: verify scores two days behind, so Monday's table never reached the Sunday the refit requires. */
+test("refit-blend starts Tuesdays at 14:07 UTC and no other day", () => {
   for (let dow = 0; dow < 7; dow++) {
     const hours = [...Array(24).keys()].filter((h) => due(h, SCHEDULE, DEFAULT_MINUTE, dow).includes("refit-blend.yml"));
-    assert.deepEqual(hours, dow === 1 ? [14] : [], `weekday ${dow}`);
+    assert.deepEqual(hours, dow === 2 ? [14] : [], `weekday ${dow}`);
   }
   const verify = [...Array(24).keys()].find((h) => due(h).includes("verify.yml"));
-  assert.ok(14 - verify >= 4, "the refit must start well after verify has scored the weekend");
+  assert.ok(14 - verify >= 4, "the refit must start well after verify has scored through Sunday");
+  const yml = readFileSync(new URL("../.github/workflows/refit-blend.yml", import.meta.url), "utf8");
+  assert.match(yml, /cron: "17 14 \* \* 2"/); // the backup must not drift back to Monday
 });
