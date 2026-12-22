@@ -116,13 +116,14 @@ export function tempClause(x) {
  *      ≥ 18mph    moderate
  *      ≥ 12mph    light
  *      else       calm
+ *      no number  unknown (missing wind is never called calm)
  *
  *  The old version called the whole red band "a little high", which is what
  *  his mock says — but that left 31mph and 60mph sharing a phrase, and 60 is
  *  not a little anything. His phrase keeps the place it describes: the top of
  *  the dicey band, before the lifts start holding. */
 export function windWord(wind) {
-  if (wind == null) return "calm";
+  if (!Number.isFinite(wind)) return "unknown";
   if (wind >= WIND_HOWLING) return "absolutely howling";
   if (wind >= WIND_RED) return "howling";
   if (wind >= WIND_HIGH) return "a little high";

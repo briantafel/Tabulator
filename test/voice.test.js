@@ -215,3 +215,20 @@ test("blower is never said twice in one summary", () => {
     }
   }
 });
+
+test("no wind forecast: the sentence says unknown and claims no wind strength", () => {
+  for (const none of [null, undefined, NaN]) assert.equal(windBand(none), "unknown");
+  assert.equal(windBand(0), "calm");
+  const claims = /calm|breez|not much wind|hardly any wind|no wind|light wind|mellow|gust|stiff|howling|ripping|blowing/i;
+  for (const id of ["alta", "snowbird", "vail", "stowe", "whistler", "mammoth", "taos", "big-sky"]) {
+    for (const [hi, lo, total] of [[25, 15, 9], [25, 15, 40], [44, 30, 1], [10, -5, 0]]) {
+      const r = resort({ id, hi, lo, total });
+      r.win.forEach((d) => { d.windMax = null; });
+      const v = resortVoice(r, false), s = say(v);
+      assert.match(s, /Temps look [a-z ]+, and winds are unknown\./);
+      assert.ok(!claims.test(s), s);
+      assert.equal(hot(v).length, 3, s);
+      assert.ok(!SO_WHAT.go.some((t) => s.includes(t)), s);
+    }
+  }
+});

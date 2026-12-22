@@ -280,6 +280,9 @@ export const CONDITIONS = {
   },
 };
 
+/** For a window with no wind forecast at all. Says so; never guesses. */
+export const UNKNOWN_WIND = ["Temps look [{t}], and winds are [unknown]."];
+
 /** Over 45mph the wind IS the sentence; the temp only needs a word. */
 export const GALE = [
   "Temps look [{t}], but winds are [absolutely howling].",
@@ -550,8 +553,10 @@ export function tempBucket({ hi, lo }) {
   return hi != null && hi >= 20 ? "pleasant" : "fine";
 }
 
+/** No wind number is not a calm day: it gets its own band, with its own line. */
 export function windBand(wind) {
-  if (wind == null || wind < 12) return "calm";
+  if (!Number.isFinite(wind)) return "unknown";
+  if (wind < 12) return "calm";
   if (wind < 18) return "light";
   if (wind < 25) return "breezy";
   if (wind < 31) return "stiff";
@@ -597,12 +602,15 @@ export function soWhatKey(x, r) {
   if (big && x.hi != null && x.hi <= 22) {
     return reg === "wasatch" ? "dryWasatch" : reg === "rockies" ? "dryRockies" : "dry";
   }
+  // "go" endorses the whole day, so it needs a wind that is known to be low.
   if (big && column(band) === "still") return "go";
 
   const thin = snow === "none" || snow === "dusting";
+  // These two are about the surface, not the wind, so unknown wind keeps them.
+  const notWindy = column(band) === "still" || band === "unknown";
   if (thin && x.hi != null && x.hi > 32 && (x.loNight ?? x.lo) != null && (x.loNight ?? x.lo) < 28) return "corn";
-  if (thin && column(band) === "still" && x.hi != null && x.hi < 28) return reg === "east" ? "firmEast" : "firm";
-  if (thin && column(band) === "still") return "cruise";
+  if (thin && notWindy && x.hi != null && x.hi < 28) return reg === "east" ? "firmEast" : "firm";
+  if (thin && notWindy) return "cruise";
 
   if (!snowy && tempBucket(x) === "mixed") return "crust";
 
@@ -659,7 +667,7 @@ export function resortVoice(r, metric) {
   const snowTpl = pick(snowPool, seed, "snow");
   const condTpl = band === "gale"
     ? pick(GALE, seed, "cond")
-    : pick(CONDITIONS[temp][column(band)], seed, "cond");
+    : pick(band === "unknown" ? UNKNOWN_WIND : CONDITIONS[temp][column(band)], seed, "cond");
 
   const out = [...segments(snowTpl, fill), { t: " " }, ...segments(condTpl, fill)];
   if (key) out.push({ t: " " }, { t: pick(forWindow(SO_WHAT[key], x), seed, "so") });
