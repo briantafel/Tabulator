@@ -245,8 +245,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
 
-      - name: Fail the run if the reports, weather or read-out failed
-        if: steps.scrape.outcome == 'failure' || steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure'
+      - name: Fail the run if the scrape, reports, weather or a read-out failed
+        if: steps.scrape.outcome == 'failure' || steps.reports.outcome == 'failure' || steps.weather.outcome == 'failure' || steps.readout.outcome == 'failure' || steps.readout_ours.outcome == 'failure'
         run: |
           if [ "${{ steps.scrape.outcome }}" = "failure" ]; then
             echo "::error::Snow-Forecast scrape failed — public/forecast.json is the LAST GOOD file and is going stale; see the Scrape forecast step and the run summary for the failure class (access-denied = the site refused this runner's address)."
@@ -259,6 +259,9 @@ jobs:
           fi
           if [ "${{ steps.readout.outcome }}" = "failure" ]; then
             echo "::error::Radar read-out step failed — forecast was still committed; see the Write the radar read-out step (an expired API key or a used-up spend limit says so there)."
+          fi
+          if [ "${{ steps.readout_ours.outcome }}" = "failure" ]; then
+            echo "::error::Tabulator snowfall read-out (public/editorial-ours.json) failed — it was not written, or fell back to the template; forecast was still committed. See the Write the radar read-out (Tabulator snowfall) step."
           fi
           exit 1
 
@@ -294,6 +297,7 @@ jobs:
               "- A later retry (up to 3 attempts, 15 and 25 min apart) starts by itself; a green retry means the sheet is fresh again, but this issue stays open for the owner to close.",
               "- not-found: a resort slug changed - check `src/data/resorts.json`.",
               "- parse: Snow-Forecast changed the `data-row` attributes the parser targets.",
+              "- Not every red run is a scrape failure: skier reports, NWS weather or either radar read-out (Snow-Forecast or Tabulator snowfall) also turn it red. The run's error lines say which.",
             ].join("\n");
             const title = "Forecast scrape failed";
             const { data: existing } = await github.rest.issues.listForRepo({

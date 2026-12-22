@@ -93,6 +93,8 @@ export default function Tabulator() {
   /* And for Shaping up (lib/season.js). */
   const [seasonOverride, setSeasonOverride] = useState(() => loadSaved("season", null));
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
+  /* And for the sky words that follow our snowfall (weather.skyOurs, 2026-12-22). */
+  const [skyOverride, setSkyOverride] = useState(() => loadSaved("skyOurs", null));
   /* And for older resort reports in Shaping up (season.staleReports, 2026-12-21). */
   const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
   /* And for observed depth and "-3 days" (season.observedDepth, 2026-12-22). */
@@ -161,6 +163,7 @@ export default function Tabulator() {
     "season.staleReports": staleOverride,
     "season.observedDepth": observedOverride,
     "forecast.snowfall": snowOverride,
+    "weather.skyOurs": skyOverride,
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
     "terrain.onMountain": view3dOverride,
@@ -226,6 +229,9 @@ export default function Tabulator() {
   const rPreviewOn = flags["radar.regionalPreview"];
   const chooseRPreview = (on) => setRPreviewOverride(nextOverride(on, rPreviewMode));
   const snowStale = snowOn && !blendFresh(feedRaw.blend);
+  const skyMode = modes["weather.skyOurs"];
+  const skyOn = flags["weather.skyOurs"] && snowOn;
+  const chooseSky = (on) => setSkyOverride(nextOverride(on, skyMode));
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
      screen, the written read-out included, comes from one set of numbers. */
   const chooseSnow = (on) => {
@@ -302,6 +308,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("staleReports", staleOverride); }, [staleOverride]);
   useEffect(() => { saveLocal("observedDepth", observedOverride); }, [observedOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
+  useEffect(() => { saveLocal("skyOurs", skyOverride); }, [skyOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
@@ -509,6 +516,13 @@ export default function Tabulator() {
                 <button className={snowOn ? "on" : ""} onClick={() => chooseSnow(true)}>Tabulator model</button>
               </span>
               {snowStale && <span className="stamp warn">Tabulator snowfall is out of date. Showing Snow-Forecast.</span>}
+            </div>}
+            {canChoose(skyMode) && snowOn && <div className="set">
+              <span className="set-label">Sky words match our snow</span>
+              <span className="pill sm">
+                <button className={!skyOn ? "on" : ""} onClick={() => chooseSky(false)}>Off</button>
+                <button className={skyOn ? "on" : ""} onClick={() => chooseSky(true)}>On</button>
+              </span>
             </div>}
             {canChoose(regionalMode) && <div className="set">
               <span className="set-label">Regional map</span>
@@ -889,6 +903,7 @@ export default function Tabulator() {
         reports={feed?.reports}
         weather={feed?.weather}
         wxSource={wxEffective}
+        skyOurs={skyOn}
         history={feed?.history}
         projections={projections}
         avalanche={seasonOn && open ? feedRaw.season?.avalanche?.[open.id] ?? null : null}

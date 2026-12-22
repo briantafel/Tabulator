@@ -54,3 +54,44 @@ test("no fresh blend: nothing written", async () => {
   assert.equal(editorial, null);
   await assert.rejects(readFile(`${root}public/editorial-ours.json`, "utf8"));
 });
+
+/* The raw scrape has no top-level `dates` and may still begin yesterday; the
+   blend starts today. (2026-12-22: that sent every resort back to
+   Snow-Forecast's snow under our label.) Figures here are invented. */
+async function edit(root, file, fn) {
+  const data = JSON.parse(await readFile(`${root}public/${file}`, "utf8"));
+  fn(data);
+  await writeFile(`${root}public/${file}`, JSON.stringify(data));
+}
+const opts = (root) => ({ root, env: {}, now: NOW, gather: async () => [], log: () => {}, variant: "ours" });
+const nothingWritten = (root) => assert.rejects(readFile(`${root}public/editorial-ours.json`, "utf8"), { code: "ENOENT" });
+
+test("a forecast that begins the day before the blend still reads our figure", async () => {
+  const { root } = await setup();
+  await edit(root, "forecast.json", (f) => {
+    assert.equal(f.dates, undefined);
+    for (const r of f.resorts) r.days.unshift({ date: "2026-11-17", snow: cm(9) });
+  });
+  const { editorial } = await run(opts(root));
+  assert.match(editorial.regions.map((r) => r.text).join(" "), /Alta is forecast for about 25"/);
+  const facts = JSON.parse(await readFile(`${root}readout-debug/ours-facts.json`, "utf8"));
+  const alta = facts.regions.flatMap((g) => g.resorts).find((r) => r.id === "alta");
+  assert.equal(alta.totalIn, 25);
+  assert.equal(facts.window.from, "2026-11-18");
+});
+
+test("the blend misses one day for one resort: rejected by name, nothing written", async () => {
+  const { root } = await setup();
+  await edit(root, "blend-forecast.json", (b) => { b.resorts.kirkwood.days.splice(2, 1); });
+  await assert.rejects(run(opts(root)), (e) => /kirkwood/.test(e.message) && !/alta/.test(e.message));
+  await nothingWritten(root);
+});
+
+test("every forecast day is past: rejected, nothing written", async () => {
+  const { root } = await setup();
+  await edit(root, "forecast.json", (f) => {
+    for (const r of f.resorts) r.days = [{ date: "2026-11-17", snow: cm(9) }];
+  });
+  await assert.rejects(run(opts(root)), /no forecast days from 2026-11-18/);
+  await nothingWritten(root);
+});
