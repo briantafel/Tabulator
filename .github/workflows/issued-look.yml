@@ -1,0 +1,110 @@
+name: Issued forecast look (official, sealed)
+
+# 2026-12-22 (Brian, rule A7): the only way to run one of the two looks in scripts/issued/prereg.json. BY HAND ONLY.
+# The first run of a look is final: it is recorded in the PRIVATE bucket (issued/looks/), and a second needs a written
+# reason for a documented error. Both are kept. score.py refuses before the look's date.
+# The repo and these logs are PUBLIC: this log gets counts only. No score, verdict or forecast value, no artifact, no
+# commit. The sealed reports are in the private bucket under issued/looks/look<N>/run<k>/.
+on:
+  workflow_dispatch:
+    inputs:
+      look:
+        description: "Which look (prereg.json)"
+        type: choice
+        options: ["1", "2"]
+        required: true
+      rerun_reason:
+        description: "Leave EMPTY for the official run. For a rerun after a documented error: YYYY-MM-DD: what was wrong (today, UTC). This text is public."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  issues: write    # alert issue on failure
+
+concurrency:
+  group: issued-look
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - name: Only main may take an official look
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Refused: started on $GITHUB_REF. An official look runs from main only. Nothing was read."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the export IS the history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install duckdb==2.0.0 numpy==2.5.3 pytz==2025.2
+
+      - name: Export the issued forecasts and the archived scrapes
+        run: |
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/export.err" -- \
+            python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/scrapes.err" -- \
+            python3 scripts/issued/export_r2.py "$RUNNER_TEMP/out" --store "s3://$R2_BUCKET"
+
+      - name: Fetch the station truth
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          LM=$(aws s3api head-object --bucket "$R2_BUCKET" --key verify/latest/pairs.parquet --query LastModified --output text --endpoint-url "$ENDPOINT")
+          python3 scripts/model/check_pairs_fresh.py "$LM" --max-hours 48
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" "$RUNNER_TEMP/pairs.parquet" --endpoint-url "$ENDPOINT" --only-show-errors
+          for net in snotel bc-asws; do
+            aws s3 cp "s3://$R2_BUCKET/archive/source=$net/" "$RUNNER_TEMP/hourly/source=$net/" --recursive \
+              --exclude "*" --include "month=2026-12/*" --include "month=2027-*" --endpoint-url "$ENDPOINT" --only-show-errors
+            [ -n "$(find "$RUNNER_TEMP/hourly/source=$net" -name '*.parquet' -print -quit 2>/dev/null)" ] \
+              || { echo "::error::no $net station files were read"; exit 1; }
+          done
+
+      - name: Run the look (sealed)
+        shell: bash
+        env:
+          LOOK: ${{ inputs.look }}
+          RERUN: ${{ inputs.rerun_reason }}
+        run: |
+          extra=()
+          if [ -n "$RERUN" ]; then extra=(--rerun "$RERUN"); fi
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/look.err" -- \
+            python3 scripts/issued/score.py look --look "$LOOK" --issued "$RUNNER_TEMP/out" --pairs "$RUNNER_TEMP/pairs.parquet" \
+            --hourly "$RUNNER_TEMP/hourly" --sealed-dir "$RUNNER_TEMP/sealed" --record "s3://$R2_BUCKET" "${extra[@]}" \
+            | tee "$RUNNER_TEMP/look.txt"
+          cat "$RUNNER_TEMP/look.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the full error messages in the private bucket
+        if: failure()
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for f in export scrapes look; do
+            if [ -s "$RUNNER_TEMP/$f.err" ]; then
+              aws s3 cp "$RUNNER_TEMP/$f.err" "s3://$R2_BUCKET/issued/errors/$GITHUB_RUN_ID-$f.txt" --endpoint-url "$ENDPOINT" --only-show-errors
+            fi
+          done
+
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe official look failed or timed out. If it got as far as scoring, the look's slot is taken and another run needs a rerun reason. See the red step.`;
+            await github.rest.issues.create({ owner, repo, title: "Issued-forecast look failed", body, labels: ["issued-score-failure"] });
