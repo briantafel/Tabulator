@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bandBottom, SAFE_GAP, legendNote, stillCaption, UNSCORED_NOTE, pickStill } from "../src/lib/regionalDraw.js";
+import { bandBottom, homeTop, SAFE_GAP, legendNote, stillCaption, UNSCORED_NOTE, pickStill } from "../src/lib/regionalDraw.js";
 
 const src = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const cfg = JSON.parse(src("../public/regional/scenes.json"));
@@ -73,5 +73,18 @@ test("D: captionCfgs holds the scenes pickStill can choose from, and the caption
 
 /* C (Kirkwood): with a home-indicator inset the card sits the indicator's inset less 6 px up, not 15 px on top of the full inset. */
 test("C: .rmf-bottom keeps 15u without an inset and clears the indicator with one", () => {
-  assert.match(css, /\.rmf-bottom \{[^}]*bottom: max\(calc\(15 \* var\(--u\)\), calc\(env\(safe-area-inset-bottom, 0px\) - 6px\)\)/);
+  assert.match(css, /\.rmf-bottom \{[^}]*bottom: max\(calc\(15 \* var\(--u\)\), calc\(env\(safe-area-inset-bottom, 0px\) - 10px\)\)/);
+});
+
+/* C (short frames, 402x720 ~ Safari with toolbars): the picture's top is lifted just enough that the lowest dot clears the tab strip. */
+test("C: homeTop leaves a tall phone and a clear dot exactly as they were", () => {
+  assert.equal(homeTop([100, 679], -77, 900, 720 - 874), -77, "dot already clear");
+  assert.equal(homeTop([100, 679], 0, 631, 0), 0, "no slack (874 tall): unchanged");
+});
+test("C: homeTop lifts a covered dot clear of the strip, never past the picture's edge or the header", () => {
+  const oy = homeTop([300, 679], -77, 545 - 34, 720 - 874);
+  assert.ok(oy < -77 && oy >= -154, String(oy));
+  assert.ok(oy + 679 <= 545 - 34 + 14 + 1e-6);
+  assert.equal(homeTop([300, 679], -77, 100, -154), -154, "cannot go past the edge");
+  assert.ok(homeTop([70, 679], -77, 400, -154) + 70 >= 60 || homeTop([70, 679], -77, 400, -154) === -77, "header wins");
 });

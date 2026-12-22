@@ -1834,9 +1834,9 @@ body { background: #F2F2F2; }
 .rmf-dots { position: absolute; left: calc(15 * var(--u)); top: calc(52 * var(--u) + env(safe-area-inset-top, 0px)); display: flex; gap: calc(6 * var(--u)); }
 .rmf-dots i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); border-radius: 50%; background: #121212; opacity: .3; }
 .rmf-dots i.on { opacity: 1; }
-/* Bottom: 15 from the edge; on a phone with a home indicator, the indicator's inset less 6 px (was the full inset on top of the 15, which put
-   Kirkwood on South Tahoe under the tabs: 2026-12-22). The indicator lives in the lowest ~21 px; the card still clears it. */
-.rmf-bottom { position: absolute; left: calc(15 * var(--u)); right: calc(15 * var(--u)); bottom: max(calc(15 * var(--u)), calc(env(safe-area-inset-bottom, 0px) - 6px)); }
+/* Bottom: 15 from the edge; on a phone with a home indicator, the indicator's inset less 10 px (was the full inset on top of the 15, which put
+   Kirkwood on South Tahoe under the tabs: 2026-12-22). The indicator lives in the lowest ~21 px; the card (24 px up with a 34 px inset) still clears it. */
+.rmf-bottom { position: absolute; left: calc(15 * var(--u)); right: calc(15 * var(--u)); bottom: max(calc(15 * var(--u)), calc(env(safe-area-inset-bottom, 0px) - 10px)); }
 /* Scene tabs sit on the card's top edge (Figma: 110 x 33 at y 718, the card at 739): the chosen one is white and joins the card. */
 .rmf-tabs { position: relative; display: flex; height: calc(33 * var(--u)); margin-bottom: calc(-12 * var(--u)); }
 .rmf-tabs button {

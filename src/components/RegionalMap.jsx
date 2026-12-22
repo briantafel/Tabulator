@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -171,11 +171,14 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
      (cheap); labels are laid out again when the gesture ends, so the type stays a fixed size. */
   const g = useMemo(() => ({ vw: box.w, vh: box.h, pw: W * k, ph: H * k }), [box, k]);
   const [view, setView] = useState(null);
-  const v = useMemo(() => clampView(view ?? { s: 1, x: ox, y: oy }, g), [view, ox, oy, g]);
+  /* The picture's top at home: centred, lifted only when a short frame (browser toolbars) would put a resort dot under the tab strip. */
+  const oyHome = useMemo(() => homeTop(sc.L.resorts.map((r) => (r.chip[0] + 0.5) * (day?.k ?? 1) * k), oy, box.h - reserve, box.h - H * k), [sc, day, k, oy, box.h, reserve]);
+  const v = useMemo(() => clampView(view ?? { s: 1, x: ox, y: oyHome }, g), [view, ox, oyHome, g]);
+  const homeY = useRef(oyHome); homeY.current = oyHome;
   const vRef = useRef(v), gRef = useRef(g), live = useRef(null), svgRef = useRef(null), root = useRef(null), pz = useRef(null);
   vRef.current = v; gRef.current = g;
   useLayoutEffect(() => { if (svgRef.current) svgRef.current.style.transform = ""; live.current = null; }, [v]);
-  const home = useCallback(() => ({ s: 1, x: (gRef.current.vw - gRef.current.pw) / 2, y: (gRef.current.vh - gRef.current.ph) / 2 }), []);
+  const home = useCallback(() => ({ s: 1, x: (gRef.current.vw - gRef.current.pw) / 2, y: homeY.current }), []);
   const show = useCallback((nv) => {                   // draw the live view as a transform of the committed one
     live.current = nv;
     const c = vRef.current, r = nv.s / c.s;
