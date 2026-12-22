@@ -1,0 +1,44 @@
+name: diag-gfs-replay
+# Read-only replay of the GFS factor at leads 5-7 on this season's pairs. Public sources only: Previous Runs forecasts, SNOTEL and
+# BC pillows. No snow-forecast folder and no verify/ table (it holds paid rows) is downloaded. Prints to the log and summary; uploads nothing.
+# Rule and limits: docstring of scripts/diag/gfs_replay.py. Never merged to main.
+on:
+  push:
+    branches: [diag/gfs-lead57]
+permissions:
+  contents: read
+concurrency:
+  group: diag-gfs-replay
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pytz
+      - run: python3 scripts/diag/test_gfs_replay.py
+      - name: Sync the three public sources
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for m in 2026-10 2026-11 2026-12; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=open-meteo-previous-runs/month=$m/" "archive/source=open-meteo-previous-runs/month=$m/" --endpoint-url "$E" --only-show-errors
+          done
+          # every month: the station list (kind = mapping) is filed under the month it was fetched
+          for s in snotel bc-asws; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "archive/source=$s/" --endpoint-url "$E" --only-show-errors
+          done
+          for d in archive/source=*; do echo "$d: $(find "$d" -name '*.parquet' | wc -l) files, $(du -sh "$d" | cut -f1)"; done
+      - name: Replay
+        shell: bash   # pipefail: a crash must not hide behind tee
+        run: python3 scripts/diag/gfs_replay.py archive out | tee -a "$GITHUB_STEP_SUMMARY"
