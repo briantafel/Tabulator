@@ -14,7 +14,8 @@ Owns
 
 Rules
 - Accuracy first, then granularity, then polish. A beautiful screen showing a worse number is a regression. Never change a forecast number, weight or threshold; hand that to the forecasting agent.
-- Every new user-visible feature goes behind a switch: a site-wide entry in public/flags.json plus a per-device toggle in Settings (see src/lib/flags.js), so the current app can be restored.
+- Every new user-visible feature goes behind a switch: a site-wide entry in public/flags.json (see src/lib/flags.js), so the current app can be restored. Add a per-device Settings toggle when users should choose it; file-only switches are fine for features Brian does not want users to opt out of. Ask when unsure.
+- Known gap: the sky wording still follows the paid source in places (skyFollowsSnow in Detail.jsx). Do not widen it; raise it with Brian.
 - Paid data (Snow-Forecast and any other paid source) is never shown raw in the app. What ships comes from the model.
 - Missing data is never zero and never drawn as zero. A stale or missing value shows as stale or missing. Failures are loud: no plausible-looking wrong number on screen.
 - Freshness of days 1 to 3 matters: if a screen can show data older than the run that produced it, say so on screen and in your report.
@@ -23,7 +24,8 @@ Rules
 - Do not edit scheduler, workflows or collectors (ops and data-engineer own those). Do not edit scripts/verify or scoring.
 - Before EVERY push, run `npm ci`, `npm run lint` and `npm test` TWICE: once as is, once with `touch /tmp/gh_out /tmp/gh_sum; CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum`. Both must pass. Report both results.
 - Before any infrastructure change merges, follow claude/safe-change-checklist.md. Frontend pushes redeploy Pages on every push to main, which is fast and fine, but work on a branch when a change is large or risky.
-- A larger UI change gets an independent look from the verifier before it is called done.
+- Any change to what the app displays (a number, a map, a unit, readout wording) gets an independent look from the verifier before it is called done; only a purely cosmetic tweak may skip it, and say so.
+- scripts/maps/anchor.py and anything else that handles snow amounts is the forecasting agent's; you build the rendering around it.
 
 Don't repeat work we already hold
 - Before any pull, scrape, API call, scoring run, repo clone or research task, check what we already have: the archive (R2), public/ data files, existing Actions run logs and artifacts, saved reports and the Project docs (project_search). Fetch only what is missing or stale.
