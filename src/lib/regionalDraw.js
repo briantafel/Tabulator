@@ -30,9 +30,32 @@ export const stillCaption = (cfg, unscored = false) => (isSingleAnchor(cfg)
   : STILL_CAPTION);
 /** The extra line under the fullscreen legend for a single-anchor scene, else null. */
 export const legendNote = (cfg, unscored = false) => (isSingleAnchor(cfg)
-  ? `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast${unscored ? "" : ", not scored"}` : null);
+  ? (unscored ? `Pattern around ${cfg.chips[0].name}: NBM + terrain, one anchor`   /* short enough for one line on every phone (2026-12-22) */
+    : `Pattern around ${cfg.chips[0].name}: NBM and terrain, anchored to one forecast, not scored`) : null);
 /** Plain words for a region launched before its pattern was checked (snowLevel "unscored"); shown on the still, in the sheet slot and in fullscreen. */
 export const UNSCORED_NOTE = "Pattern not yet checked against stations";
+
+/* Fullscreen legend height (Brian, real iPhone, 2026-12-22): the card is anchored to the bottom, so a footnote that wraps on one tab and
+   not on the next made the card, and the tab strip above it, jump. The component now puts every tab's note lines in one grid cell (only
+   this tab's is seen), so the block is as tall as the longest at whatever the text size, and the label band is measured from the tabs as
+   drawn, not estimated. */
+export const SAFE_GAP = 34;   // px between the tab strip and the lowest label (the old fixed 190 less the 156 px the stack took at 402)
+/** Where the labels' safe band ends, in px up from the frame's bottom: the tab strip's top as drawn (home-indicator inset, text size and note
+ *  lines all included) plus the gap. `frameBottom`, `stackTop` = their viewport y. A non-finite reading gives the old fixed 190. */
+export const bandBottom = (frameBottom, stackTop, gap = SAFE_GAP) => (Number.isFinite(frameBottom) && Number.isFinite(stackTop) && frameBottom > stackTop ? frameBottom - stackTop + gap : 190);
+
+/** Where the picture's top sits when the frame is shorter than the cover picture (a phone with browser toolbars): centred, unless that puts a
+ *  resort dot under the tab strip, then lifted just enough to clear it (never past the picture's own edge, never a dot under the header).
+ *  `dotsY` = dot y from the picture's top; `oyCentre` = the centred top (<= 0); `bandY` = where the label band ends (frame y); `minOy` = lowest
+ *  allowed top (frame height - picture height). With no slack (minOy >= 0 or a tall phone) it returns oyCentre unchanged. */
+export const HOME_DOT_ROOM = 14, HOME_TOP = 60;
+export function homeTop(dotsY, oyCentre, bandY, minOy, room = HOME_DOT_ROOM) {
+  if (!dotsY.length || !(minOy < 0)) return oyCentre;
+  const need = bandY + room - Math.max(...dotsY);          // the top that puts the lowest dot just above the tab strip
+  if (oyCentre <= need) return oyCentre;                    // already clear: the centred view, unchanged
+  const oy = Math.max(need, HOME_TOP - Math.min(...dotsY)); // the header wins if the top dot would go under it
+  return Math.max(minOy, Math.min(0, Math.min(oyCentre, oy)));
+}
 
 export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
 export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -16,7 +16,7 @@ import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/pan
    (lib/regionalDraw.js, twin-tested against scripts/maps/regional_app.py). Numbers are the Tabulator blend's, nothing else. */
 
 const W = 402, H = 874;                          // the reference frame (css px)
-const SAFE = { top: 72, bottom: 190, side: 16 };  // header + dots above, tabs + card below (Figma safe zones)
+const SAFE = { top: 72, bottom: 190, side: 16 };   // header + dots above, tabs + card below (Figma safe zones); the fullscreen bottom is measured, see bandBottom
 const STEP_MS = 700, HOLD_MS = 1400;             // per day; the last day holds (Figma is silent: chosen, see the state doc)
 const INK = "#2b2f33";
 
@@ -83,6 +83,8 @@ export function RegionalStill({ rm, onOpen }) {
   }, [lay]);
   /* contour numbers that fall inside the crop and clear of the play button */
   const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + W - 8 && !(n.x > W - 56 && n.y > y0 + W - 56));
+  const unscored = isUnscoredRegion(rm.region), cfgs = rm.captionCfgs ?? [sc.cfg];
+  const stack = cfgs.some((c) => stillCaption(c, unscored) !== stillCaption(sc.cfg, unscored));   // same words on every scene (Wasatch): plain text, as before
   const n = sc.win.dates.length;
   const label = `${sc.cfg.title}, snowfall ${rangeText(sc.win.dates[0], sc.win.dates[n - 1])}. Play the day-by-day map.`;
   return (
@@ -100,8 +102,15 @@ export function RegionalStill({ rm, onOpen }) {
       </button>
       <figcaption className="rm-still-cap">
         {/* a range launched before its pattern was checked (snowLevel "unscored") says so, in plain words, as the caption's first line */}
-        {isUnscoredRegion(rm.region) && <span className="rm-unscored-cap">{UNSCORED_NOTE}</span>}
-        {stillCaption(sc.cfg, isUnscoredRegion(rm.region))}
+        {!stack && <>{unscored && <span className="rm-unscored-cap">{UNSCORED_NOTE}</span>}{stillCaption(sc.cfg, unscored)}</>}
+        {/* Ranges whose scenes have different captions: all of them share one cell, so the figure is as tall as the longest and does not
+            change height if a closed scene makes another scene the still (verifier D, 2026-12-22). Only the shown one is seen. */}
+        {stack && cfgs.map((c) => (
+          <span key={c.id} className={`rm-cap-one${c.id === sc.cfg.id ? "" : " rm-cap-off"}`} aria-hidden={c.id === sc.cfg.id ? undefined : true}>
+            {unscored && <span className="rm-unscored-cap">{UNSCORED_NOTE}</span>}
+            {stillCaption(c, unscored)}
+          </span>
+        ))}
       </figcaption>
     </figure>
   );
@@ -112,6 +121,10 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
   const [sid, setSid] = useState(startScene ?? rm.still.cfg.id);
   const sc = rm.scenes.find((s) => s.cfg.id === sid) ?? rm.scenes[0];
   const n = sc.win.dates.length;
+  const unscored = isUnscoredRegion(rm.region);
+  const hasNotes = unscored || rm.scenes.some((s) => legendNote(s.cfg, unscored));
+  const bottomEl = useRef(null);
+  const [reserve, setReserve] = useState(SAFE.bottom);   // px from the frame's bottom to keep clear: the tabs + card as drawn, plus a gap
   const [q, setQ] = useState(0);
   const [playing, setPlaying] = useState(true);
   const frame = useRef(null);
@@ -119,10 +132,15 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return undefined;
-    const read = () => setBox({ w: el.clientWidth || W, h: el.clientHeight || H });
+    const read = () => {
+      setBox({ w: el.clientWidth || W, h: el.clientHeight || H });
+      const b = bottomEl.current;   // measured, so the home-indicator inset, the text size and the note lines are all in it
+      if (b) setReserve(bandBottom(el.getBoundingClientRect().bottom, b.getBoundingClientRect().top));
+    };
     read();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read) : null;
     ro?.observe(el);
+    if (bottomEl.current) ro?.observe(bottomEl.current);
     window.addEventListener("resize", read);
     return () => { ro?.disconnect(); window.removeEventListener("resize", read); };
   }, []);
@@ -153,11 +171,14 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
      (cheap); labels are laid out again when the gesture ends, so the type stays a fixed size. */
   const g = useMemo(() => ({ vw: box.w, vh: box.h, pw: W * k, ph: H * k }), [box, k]);
   const [view, setView] = useState(null);
-  const v = useMemo(() => clampView(view ?? { s: 1, x: ox, y: oy }, g), [view, ox, oy, g]);
+  /* The picture's top at home: centred, lifted only when a short frame (browser toolbars) would put a resort dot under the tab strip. */
+  const oyHome = useMemo(() => homeTop(sc.L.resorts.map((r) => (r.chip[0] + 0.5) * (day?.k ?? 1) * k), oy, box.h - reserve, box.h - H * k), [sc, day, k, oy, box.h, reserve]);
+  const v = useMemo(() => clampView(view ?? { s: 1, x: ox, y: oyHome }, g), [view, ox, oyHome, g]);
+  const homeY = useRef(oyHome); homeY.current = oyHome;
   const vRef = useRef(v), gRef = useRef(g), live = useRef(null), svgRef = useRef(null), root = useRef(null), pz = useRef(null);
   vRef.current = v; gRef.current = g;
   useLayoutEffect(() => { if (svgRef.current) svgRef.current.style.transform = ""; live.current = null; }, [v]);
-  const home = useCallback(() => ({ s: 1, x: (gRef.current.vw - gRef.current.pw) / 2, y: (gRef.current.vh - gRef.current.ph) / 2 }), []);
+  const home = useCallback(() => ({ s: 1, x: (gRef.current.vw - gRef.current.pw) / 2, y: homeY.current }), []);
   const show = useCallback((nv) => {                   // draw the live view as a transform of the committed one
     live.current = nv;
     const c = vRef.current, r = nv.s / c.s;
@@ -233,8 +254,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
     return () => ev.forEach((n) => el.removeEventListener(n, stop));
   }, []);
 
-  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - SAFE.bottom], v.s > 1.001) : null),
-    [sc, day, k, v, box]);
+  const lay = useMemo(() => (day && !day.hidden ? layout(sc, day, k * v.s, v.x, v.y, [SAFE.side, SAFE.top, box.w - SAFE.side, box.h - reserve], v.s > 1.001) : null),
+    [sc, day, k, v, box, reserve]);
   const pick = (id) => { if (id !== sid) { setSid(id); setQ(0); setView(null); setPlaying(true); } };
 
   return createPortal(
@@ -261,7 +282,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             {rm.scenes.map((s) => <i key={s.cfg.id} className={s.cfg.id === sc.cfg.id ? "on" : ""} />)}
           </div>
         )}
-        <div className="rmf-bottom">
+        <div className="rmf-bottom" ref={bottomEl}>
           {rm.scenes.length > 1 && (
             <div className="rmf-tabs" role="tablist">
               {rm.scenes.map((s) => (
@@ -283,8 +304,18 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
             <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
             <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
-            {isUnscoredRegion(rm.region) && <div className="rmf-lg-n rmf-unscored">{UNSCORED_NOTE}</div>}
-            {legendNote(sc.cfg, isUnscoredRegion(rm.region)) && <div className="rmf-lg-n">{legendNote(sc.cfg, isUnscoredRegion(rm.region))}</div>}
+            {hasNotes && (
+              /* Every tab's note lines sit in ONE grid cell and only this tab's is seen, so the block is as tall as the longest tab's
+                 at whatever the text size is: the card, and the tab strip above it, are the same on every tab. */
+              <div className="rmf-lg-notes">
+                {rm.scenes.map((s) => (
+                  <div key={s.cfg.id} className={`rmf-lg-stack${s.cfg.id === sc.cfg.id ? "" : " off"}`} aria-hidden={s.cfg.id === sc.cfg.id ? undefined : true}>
+                    {unscored && <div className="rmf-lg-n rmf-unscored">{UNSCORED_NOTE}</div>}
+                    {legendNote(s.cfg, unscored) && <div className="rmf-lg-n">{legendNote(s.cfg, unscored)}</div>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

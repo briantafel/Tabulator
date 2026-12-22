@@ -179,7 +179,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       const stillDay = day(still.cfg.id, still.win.dates.length - 1);
       if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
       regions[rid] = {
-        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day,
+        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day, captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
         relief: (s) => `${B}regional/${s.cfg.relief}`,
       };
     }
