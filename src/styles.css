@@ -1870,6 +1870,8 @@ body { background: #F2F2F2; }
 .rmf-lg-f b { font-size: calc(13 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(16 * var(--u)); }
 .rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
 .rmf-lg-n { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); text-align: center; }   /* a one-resort scene: the pattern is not scored */
+/* Reserve two lines for the pattern caption, so Whistler (one line) and Cypress Mountain (two) give the same card height and the tabs never jump. */
+.rmf-lg-n:not(.rmf-unscored) { min-height: calc(26 * var(--u)); display: flex; align-items: center; justify-content: center; }
 .rmf-lg-n.rmf-preview { color: #6e4a00; font-weight: 600; }
 .rmf-lg-n.rmf-unscored { color: #6e4a00; font-weight: 600; }
 .rmf-preview-tag { left: auto; right: calc(15 * var(--u)); top: calc(50 * var(--u) + env(safe-area-inset-top, 0px)); }
