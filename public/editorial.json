@@ -1,131 +1,131 @@
 {
- "generatedAt": "2026-12-22T06:16:28.355Z",
- "forecastGeneratedAt": "2026-12-22T06:08:07.860Z",
+ "generatedAt": "2026-12-22T21:16:46.993Z",
+ "forecastGeneratedAt": "2026-12-22T21:08:04.753Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-22T06:16:28.355Z",
+ "writtenAt": "2026-12-22T21:16:46.993Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-22",
-  "to": "2026-12-26",
-  "days": 5,
-  "toLabel": "Saturday Dec 26"
+  "to": "2026-12-27",
+  "days": 6,
+  "toLabel": "Sunday Dec 27"
  },
- "overview": "A storm moves in Wednesday and Thursday across the Pacific Northwest and Cascades, with a Christmas Eve system tracking south into the Sierra and Rockies.",
+ "overview": "A parade of Pacific storms moves in from Thursday through the weekend.",
  "regions": [
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "Cold and dry weather holds through midweek. A storm arrives early Christmas Eve, with snow likely overnight into Christmas morning. The best pre-Christmas window over the Sierra is before late Thursday afternoon. Mammoth is the top pick, with its biggest day Saturday and a total of 34 inches.",
-   "basis": "1e5mm35"
-  },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Dry, cold weather holds Tuesday and Wednesday, with freezing lows. A storm Thursday into Friday brings rain, heavy snow and breezy winds, and the forecasters say the system has been trending stronger. Kirkwood leads the Tahoe resorts with a total of 37 inches, and the NWS is calling for more at Palisades, 27 to 46 inches Thursday through Saturday night.",
-   "basis": "1ht8v5b"
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "A front brings rain and mountain snow Wednesday night into Thursday, followed by another system this weekend. Stevens Pass has the strongest snow signal, with the NWS calling for 31 to 54 inches Wednesday through Saturday night. Mt. Baker could see more, with the NWS forecasting 42 to 70 inches over the same stretch. Timberline is the Oregon choice, with a total of 20 inches.",
-   "basis": "h584js"
+   "text": "A storm arrives Thursday, bringing rain to the valleys and heavy snow to the higher Sierra, with a brief lull late Friday before a quicker system Saturday with more rain, gusty wind and heavy mountain snow. Sugar Bowl is the top bet, with 30\" through Saturday. The NWS is calling for more, 34 to 54 inches Thursday through Saturday night. Winter Storm Watch runs Thursday to Sunday above 4,000 feet.",
+   "basis": "1lcztgy"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow comes first, then rain. Whistler is the snowier option, with periods of snow Wednesday through Friday and a total of 18 inches. Cypress Mountain turns mostly to rain from Wednesday on, with a total of 20 inches that comes mainly Wednesday.",
-   "basis": "1qgsoi0"
+   "text": "Cypress Mountain and Whistler get a cold, snowy Wednesday before rain takes over Thursday and Friday. Whistler is the better snow bet, with 20\" through Saturday, and Cypress has mostly rain after Wednesday.",
+   "basis": "1rg1z28"
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Strong cold arrives behind a cold front and lingers through Thursday, with lows below zero west of the Divide. Snow showers return Thursday night into Friday with strong wind. Grand Targhee and Jackson Hole each total 11 inches. The NWS is calling for 15 to 30 inches at Grand Targhee from Tuesday through Saturday night.",
-   "basis": "fnrkco"
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "Cold, mostly dry weather holds through midweek. A storm brings snow Christmas Eve into Christmas Day, then a second round arrives Saturday with strong winds, and Mammoth is the main resort in the path. Mammoth shows 22\" through Saturday, with its biggest day Saturday at 15\".",
+   "basis": "qx8f90"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Rain and strong south winds arrive Wednesday into Thursday, then temperatures drop and rain changes to snow Thursday night into Friday. Jay Peak leads with a total of 10 inches, most of it Thursday. Whiteface and Smugglers' Notch follow, each near 6 inches Thursday.",
-   "basis": "svl71j"
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A warm front brings rain Wednesday, then a cold front Thursday brings snow to the passes and strong winds. A weaker system follows Christmas, then a negatively tilted front Saturday. Stevens Pass leads with 25\" through Saturday. The NWS is calling for more, 27 to 46 inches Wednesday through Sunday. Winter Storm Watch runs Wednesday to Friday.",
+   "basis": "quil8i"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Lake-enhanced snow sets up Tuesday, with the coldest morning of the season Wednesday and wind chills near -30 in the northern mountains. Drier weather holds through the rest of the week. Park City leads the Wasatch with 9 inches, with snow returning around Christmas and again Saturday night.",
-   "basis": "u935md"
+   "text": "Lake-enhanced snow showers and bitter cold dominate through Thursday morning, then a weak system brings light snow Christmas Day. Solitude is the best bet, with 11\" through Sunday.",
+   "basis": "5vaegg"
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow arrives Wednesday night and continues through Thursday, with a break Friday and more snow Saturday. Whitewater leads with a total of 7 inches, and Revelstoke and Fernie are close behind.",
-   "basis": "1eefm7e"
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Cold air settles in midweek with the coldest mornings in western valleys, and strong winds return Thursday with snow spreading into western Wyoming by Christmas. Grand Targhee leads with 10\" through Sunday. The NWS is calling for more, 15 to 29 inches Tuesday through Sunday.",
+   "basis": "1q8r5yj"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "A strong storm brings gusty south winds and heavy rain Wednesday and Thursday, then rain turns to snow late Thursday night into Friday. Jay Peak is the top pick, with 10\" through Friday, most of it Thursday night into Friday.",
+   "basis": "138jgdw"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow and blowing snow are the story through Tuesday morning, with the coldest temperatures of the season Wednesday and Thursday. Milder air and gusty winds arrive Christmas Eve into Christmas. Steamboat leads with 8 inches, and Vail and Breckenridge follow at 6 inches each.",
-   "basis": "1ysb5yj"
+   "text": "Light snow and blowing snow linger Tuesday before a very cold air mass settles in Wednesday and Thursday. Holiday weekend weather is more seasonable, with light snow at times. Aspen Highlands leads with 9\" through Sunday, and its biggest day is Sunday at 4\".",
+   "basis": "1xq6zao"
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "A winter storm passes Tuesday and Wednesday with light to moderate snow and strong winds, followed by bitter cold through Thursday morning. Dry, warmer weather returns for the weekend. Taos is the best bet, with 9\" through Wednesday, mostly on Tuesday.",
+   "basis": "sfhnty"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-22T06:08:07.860Z"
+   "issuedAt": "2026-12-22T21:08:04.753Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-22T06:16:28.041Z"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T22:37:00+00:00"
+   "issuedAt": "2026-12-22T21:16:46.703Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-21T22:05:00+00:00"
+   "issuedAt": "2026-12-22T20:48:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-22T10:34:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-22T03:59:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:38:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:21:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-21T20:31:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:46:00+00:00"
+   "issuedAt": "2026-12-22T19:22:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:41:00+00:00"
+   "issuedAt": "2026-12-22T19:22:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-22T18:43:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-22T20:22:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-22T19:19:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-22T05:37:00+00:00"
+   "issuedAt": "2026-12-22T19:32:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-22T06:12:00+00:00"
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-22T19:29:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-22T20:03:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T06:16:28.355Z"
+   "issuedAt": "2026-12-22T21:16:46.993Z"
   }
  ],
  "api": {
   "day": "2026-12-22",
-  "calls": 1
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
