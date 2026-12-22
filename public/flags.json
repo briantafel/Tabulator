@@ -21,15 +21,19 @@
   "radar.peakResort": "on",
   "season.shapingUp": "on",
   "season.staleReports": "preview",
+  "season.observedDepth": "preview",
   "terrain.map": "on",
   "terrain.zoom": "on",
   "terrain.vectors": "on",
   "terrain.live": "on",
   "terrain.freshCycle": "on",
   "forecast.blendRefit": "off",
+  "forecast.blendRefitNear": "off",
+  "forecast.blendRefitFar": "off",
   "radar.regionalMap": "on",
   "forecast.nbmSnowLine": "on",
   "terrain.onMountain": "preview",
   "radar.regionalPreview": "preview",
-  "ops.publishGate": "off"
+  "ops.publishGate": "off",
+  "ops.ifsHresArchive": "on"
 }

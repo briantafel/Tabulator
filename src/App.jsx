@@ -6,6 +6,7 @@ import Table from "./components/Table.jsx";
 import Chart from "./components/Chart.jsx";
 import Radar from "./components/Radar.jsx";
 import { reported } from "./lib/season.js";
+import { withObserved, MAX_AGE_DAYS } from "./lib/observed.js";
 import Detail from "./components/Detail.jsx";
 import PlaceSheet from "./components/PlaceSheet.jsx";
 import Trips from "./components/Trips.jsx";
@@ -94,6 +95,8 @@ export default function Tabulator() {
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
   /* And for older resort reports in Shaping up (season.staleReports, 2026-12-21). */
   const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
+  /* And for observed depth and "-3 days" (season.observedDepth, 2026-12-22). */
+  const [observedOverride, setObservedOverride] = useState(() => loadSaved("observedDepth", null));
   /* And for the regional snowfall map (radar.regionalMap, 2026-12-02). */
   const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
   /* And for the pending-range preview of that map (radar.regionalPreview, 2026-12-21). */
@@ -156,6 +159,7 @@ export default function Tabulator() {
     "forecast.temps": tempsOverride,
     "season.shapingUp": seasonOverride,
     "season.staleReports": staleOverride,
+    "season.observedDepth": observedOverride,
     "forecast.snowfall": snowOverride,
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
@@ -179,6 +183,13 @@ export default function Tabulator() {
   const staleMode = modes["season.staleReports"];
   const staleOn = flags["season.staleReports"] && seasonOn;
   const chooseStale = (on) => setStaleOverride(nextOverride(on, staleMode));
+  /* Observed depth and "-3 days" (lib/observed.js). Put on the feed before anything derives from it, so every screen sees it. */
+  const observedMode = modes["season.observedDepth"];
+  const observedOn = flags["season.observedDepth"];
+  const chooseObserved = (on) => setObservedOverride(nextOverride(on, observedMode));
+  const today = localToday();
+  const source = useMemo(() => (observedOn ? withObserved(feedRaw, today) : feedRaw), [observedOn, feedRaw, today]);
+  const observedMissing = observedOn && !!source && !source.resorts.some((r) => r.observed.source);
   /* Snowfall: our number or Snow-Forecast's on the six forecast days
      (lib/ours.js applySnowfall). Needs the blend file loaded. */
   const snowMode = modes["forecast.snowfall"];
@@ -234,13 +245,13 @@ export default function Tabulator() {
      1–10 all carry the same temperature. Off: untouched. */
   /* Snow-Forecast's six days with our temperatures: what the radar ranks on. */
   const base = useMemo(() => {
-    const b = tempsOn ? applyTemps(feedRaw, feedRaw.temps) : feedRaw;
+    const b = tempsOn ? applyTemps(source, feedRaw.temps) : source;
     /* Past days go BEFORE applySnowfall: it keeps a resort on Snow-Forecast
        unless ours covers every one of its days, and a file that still begins
        yesterday has a day the blend never carries (2026-11-22: all 57 resorts
        ranked on Snow-Forecast's snow). */
     return dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
-  }, [tempsOn, snowOn, bandsOn, feedRaw]);
+  }, [tempsOn, snowOn, bandsOn, feedRaw, source]);
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
   const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn });
@@ -250,10 +261,10 @@ export default function Tabulator() {
        yesterday spent a slot on it and every sheet ended a day short (9 days,
        5 of them forecast, instead of 10 — Brian, 2026-11-21, Palisades from
        Radar search). */
-    const f = projections && feedRaw ? extendFeed(dropPast(feedRaw), Date.now(), { slr: slrOn }) : feedRaw;
+    const f = projections && source ? extendFeed(dropPast(source), Date.now(), { slr: slrOn }) : source;
     const g = tempsOn ? applyTemps(f, feedRaw.temps) : f;
     return dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
-  }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw]);
+  }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source]);
   const dates = feed?.dates ?? [];
   const sfDates = feed?.sfDates ?? dates;
   /* Switching projections off with a 7–10 day window picked: back to six,
@@ -289,6 +300,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("temps", tempsOverride); }, [tempsOverride]);
   useEffect(() => { saveLocal("season", seasonOverride); }, [seasonOverride]);
   useEffect(() => { saveLocal("staleReports", staleOverride); }, [staleOverride]);
+  useEffect(() => { saveLocal("observedDepth", observedOverride); }, [observedOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
@@ -537,6 +549,14 @@ export default function Tabulator() {
                 <button className={!staleOn ? "on" : ""} onClick={() => chooseStale(false)}>Off</button>
                 <button className={staleOn ? "on" : ""} onClick={() => chooseStale(true)}>On</button>
               </span>
+            </div>}
+            {canChoose(observedMode) && <div className="set">
+              <span className="set-label">Snow depth and -3 days</span>
+              <span className="pill sm">
+                <button className={!observedOn ? "on" : ""} onClick={() => chooseObserved(false)}>Snow-Forecast</button>
+                <button className={observedOn ? "on" : ""} onClick={() => chooseObserved(true)}>Observed</button>
+              </span>
+              {observedMissing && <span className="stamp warn">No station reading from the last {MAX_AGE_DAYS} days: depth and -3 days are blank.</span>}
             </div>}
             {/* Brian, 2026-11-11: at the bottom, a grey pill, red text. */}
             <span className="pill sm"><button className="reload" onClick={load}>Reload forecast</button></span>
@@ -787,6 +807,7 @@ export default function Tabulator() {
                   win={win}
                   season={seasonOn ? feedRaw.season : null}
                   staleReports={staleOn}
+                  observed={observedOn}
                   projections={feedRaw?.projections ?? null}
                   countdown={tripCountdown(t, dates, localToday())}
                   dates={dates}
@@ -876,7 +897,7 @@ export default function Tabulator() {
         terrainVectors={terrainVectorsOn}
         terrainLive={terrainLiveOn}
         longRange={longRangeData}
-        reportedSnow={open && feedRaw?.season?.resorts?.[open.id] ? reported(feedRaw.season.resorts[open.id]) : undefined}
+        reportedSnow={open && seasonMode !== "off" && feedRaw?.season?.resorts?.[open.id] ? reported(feedRaw.season.resorts[open.id]) : undefined}
         onClose={() => setOpen(null)}
         fav={!!open && favs.includes(open.name)}
         onFav={() => open && toggleFav(open.name)}

@@ -22,6 +22,18 @@ Auto-revert, loudly: once the official record has >= MIN_DAYS scored dates, if t
 leads 1-3 is entirely below 0 at 2.5 mm OR at 10 mm, status becomes "reverted" (sticky: delete public/blend-refit.json
 to clear it), the files are still written, and the script exits 3 so the Action run goes red.
 
+Split by lead group (Brian, 2026-12-22). blend-refit.json also carries groups["1-3"] and groups["4-7"], each with its own
+status, read by its own switch (forecast.blendRefitNear / forecast.blendRefitFar):
+  held      GROUPS[..]["hold"] says why this group must not be judged or used yet. Its numbers are still printed.
+  reverted  the same rule as above on that group's own official record. Sticky per group.
+  ok        neither. "ok" only means not shown worse; it is not a recommendation to switch on.
+Leads 4-7 are held: the GFS factors at leads 5-7 were learned from past winters whose Previous Runs GFS held about a third
+of the water (branch diag/gfs-lead57), and 2025-26 is this refit's base. To lift the hold, change how those factors are fit,
+set hold to None and set "start" to that date: days before it scored a different candidate and do not count.
+The top-level status is the old rule, unchanged, for the old all-leads switch forecast.blendRefit.
+The job stays weekly (the builder refuses a refit over 10 days old, and the revert check must not wait a month). The REVIEW,
+the only time a promotion is considered, is monthly: REVIEW_DAY, written to refit-report.json as next_review.
+
 Writes <outDir>/blend-refit.json (same shape as blend.json, version blend-v1-refit, plus status and judged) and
 <outDir>/refit-report.json. The app reads the candidate only when public/flags.json forecast.blendRefit is "on"
 and status is not "reverted" (scripts/blend/build.js).
@@ -48,6 +60,13 @@ FIRST_CUT = date(2026, 11, 8)        # first Sunday with enough live days to fit
 OFFICIAL_START = date(2026, 11, 29)  # first scheduled run; forward days start the day after
 JUMP = 0.25                          # a factor that moves this much week to week is flagged
 FIT_SPLITS = "'test', 'live'"        # 2025-26 and the current season, up to the cutoff
+
+REVIEW_DAY = 8                       # monthly review, day of the month: the newest Tuesday run is then at most a week old
+GROUPS = {
+    "1-3": {"leads": (1, 3), "start": OFFICIAL_START, "hold": None},
+    "4-7": {"leads": (4, 7), "start": OFFICIAL_START,
+            "hold": "GFS factors at leads 5-7 are fit on past winters with about a third of the GFS water missing"},
+}
 
 
 def load(con, pairs: Path) -> None:
@@ -177,8 +196,8 @@ def compare(r, lo: int, hi: int, since: date) -> dict:
     return out
 
 
-def decide(official: dict, previous_status: str | None) -> tuple[str, str]:
-    """Pure rule. 'reverted' is sticky; otherwise revert when the official 1-3 range is wholly below 0 at either threshold."""
+def decide(official: dict, previous_status: str | None, leads: str = "1-3") -> tuple[str, str]:
+    """Pure rule. 'reverted' is sticky; otherwise revert when the official range is wholly below 0 at either threshold."""
     if previous_status == "reverted":
         return "reverted", "stays reverted until public/blend-refit.json is deleted"
     if official.get("days", 0) < MIN_DAYS:
@@ -186,12 +205,30 @@ def decide(official: dict, previous_status: str | None) -> tuple[str, str]:
     for thr in THRESHOLDS:
         c = official.get(f"csi{thr:g}")
         if c and c["hi90"] < 0:
-            return "reverted", (f"official CSI at {thr:g} mm, leads 1-3: refit minus v1 {c['diff']:+.3f}, "
+            return "reverted", (f"official CSI at {thr:g} mm, leads {leads}: refit minus v1 {c['diff']:+.3f}, "
                                 f"90% range {c['lo90']:+.3f} to {c['hi90']:+.3f}, all below 0")
     return "ok", f"{official['days']} official forward days; no range wholly below 0"
 
 
-def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, official_start: date = OFFICIAL_START) -> int:
+def decide_group(name: str, official: dict, prev: dict | None, hold: str | None) -> tuple[str, str]:
+    """One lead group's own gate: held beats everything, else decide() on that group's own record and own history."""
+    if hold:
+        return "held", hold
+    before = ((prev or {}).get("groups") or {}).get(name, {}).get("status")
+    if before is None and name == "1-3":
+        before = (prev or {}).get("status")      # a file from before the split: its one status was the leads 1-3 rule
+    return decide(official, before, name)
+
+
+def next_review(today: date) -> date:
+    """The next monthly review on or after `today`."""
+    if today.day <= REVIEW_DAY:
+        return today.replace(day=REVIEW_DAY)
+    return (today.replace(day=1) + timedelta(days=32)).replace(day=REVIEW_DAY)
+
+
+def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, official_start: date = OFFICIAL_START,
+        groups: dict = GROUPS) -> int:
     v1 = json.loads(v1_path.read_text())
     con = duckdb.connect()
     load(con, pairs)
@@ -207,13 +244,19 @@ def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, offi
     cand_path = out / "blend-refit.json"
     prev = json.loads(cand_path.read_text()) if cand_path.exists() else None
     status, reason = decide(official["leads_1_3"], prev.get("status") if prev else None)
+    gates = {}
+    for name, g in groups.items():
+        start = max(official_start, g["start"])
+        rec = compare(r, *g["leads"], start + timedelta(days=1))
+        s, why = decide_group(name, rec, prev, g["hold"])
+        gates[name] = {"status": s, "reason": why, "official_after": start.isoformat(), "days": rec["days"]}
     cutoff = cuts[-1]
     cand = versions[cutoff]
     moved_v1 = sorted((k, v1["factors"].get(k), v) for k, v in cand["factors"].items()
                       if k in v1["factors"] and abs(v - v1["factors"][k]) > 0.3)
     moved_prev = sorted((k, prev["factors"][k], v) for k, v in cand["factors"].items()
                         if prev and k in prev.get("factors", {}) and prev.get("cutoff") != cutoff.isoformat() and abs(v - prev["factors"][k]) > JUMP)
-    doc = {"version": "blend-v1-refit", "status": status, "reason": reason, "cutoff": cutoff.isoformat(),
+    doc = {"version": "blend-v1-refit", "status": status, "reason": reason, "groups": gates, "cutoff": cutoff.isoformat(),
            "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "fitted_on": f"2025-26 + 2026-27 through {cutoff}, leads 1-7, strict SNOTEL/BC pairs, mid tier, liquid",
            "factor_rule": f"region factor shrunk to pooled with n_wet/(n_wet+{SHRINK_DAYS}), clamped {list(CLAMP)}",
@@ -224,9 +267,12 @@ def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, offi
     cand_path.write_text(json.dumps(doc, indent=1) + "\n")
     (out / "refit-report.json").write_text(json.dumps(
         {"generatedAt": doc["generatedAt"], "cutoffs": [c.isoformat() for c in cuts], "status": status, "reason": reason,
+         "groups": gates, "next_review": next_review(datetime.now(timezone.utc).date()).isoformat(),
          "official": official, "walk_forward": walk,
          "factors_moved_over_0.3_vs_v1": len(moved_v1), "factors_jumped_since_last_refit": moved_prev}, indent=1) + "\n")
     print(f"refit: cutoffs {', '.join(c.isoformat() for c in cuts)}; candidate cutoff {cutoff}; status {status}: {reason}")
+    for name, g in gates.items():
+        print(f"  gate leads {name}: {g['status']}: {g['reason']}")
     for name, rec in (("walk-forward (informational)", walk), ("official", official)):
         for g in ("leads_1_3", "leads_4_7"):
             x = rec[g]
@@ -241,10 +287,14 @@ def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, offi
     print(f"  factors more than 0.3 from v1: {len(moved_v1)} of {len(cand['factors'])}")
     if moved_prev:
         print(f"::warning title=refit: factors jumped::{len(moved_prev)} factors moved more than {JUMP} since the last refit, e.g. {moved_prev[:3]}")
+    newly = [n for n, g in gates.items() if g["status"] == "reverted"
+             and decide_group(n, {"days": 0}, prev, None)[0] != "reverted"]
+    for n in newly:
+        print(f"::error title=refit reverted, leads {n}::{gates[n]['reason']}")
     if status == "reverted" and not (prev and prev.get("status") == "reverted"):
         print(f"::error title=refit reverted::{reason}")
         return 3
-    return 0
+    return 3 if newly else 0
 
 
 if __name__ == "__main__":

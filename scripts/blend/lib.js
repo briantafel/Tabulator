@@ -154,8 +154,14 @@ export function bandFor(bands, lead, f) {
 /** Which parameter set builds the blend (2026-11-29, scheduled refit). v1 is the default and the fallback; the weekly
  *  refit (scripts/model/refit.py -> public/blend-refit.json) is used only when the site-wide switch
  *  forecast.blendRefit is on AND the file is a judged refit that has not been reverted and is fresh. Anything else
- *  falls back to v1 and says why: a bad refit must never block the blend or put a wrong number in the app. */
-export function chooseParams({ v1, refit, refitOn, now = Date.now(), maxAgeDays = 10 }) {
+ *  falls back to v1 and says why: a bad refit must never block the blend or put a wrong number in the app.
+ *
+ *  2026-12-22 (Brian): the switch is split by lead. groupsOn = { "1-3": bool, "4-7": bool } (REFIT_GROUPS); each group needs its
+ *  own gate, refit.groups[g].status === "ok", and falls back to v1 alone. refitOn is the old all-leads switch: when on it
+ *  overrides both and behaves exactly as before. */
+export function chooseParams({ v1, refit, refitOn, groupsOn = {}, now = Date.now(), maxAgeDays = 10 }) {
+  const wanted = Object.keys(REFIT_GROUPS).filter((g) => groupsOn[g] === true);
+  if (!refitOn && wanted.length) return chooseByGroup({ v1, refit, wanted, now, maxAgeDays });
   if (!refitOn) return { params: v1, used: v1.version ?? "blend-v1", note: null };
   const bad = (why) => ({ params: v1, used: v1.version ?? "blend-v1", note: `forecast.blendRefit is on but ${why}; using ${v1.version ?? "blend-v1"}` });
   if (!refit?.weights || !refit?.factors || refit.version !== "blend-v1-refit") return bad("public/blend-refit.json is missing or not a refit");
@@ -164,4 +170,41 @@ export function chooseParams({ v1, refit, refitOn, now = Date.now(), maxAgeDays 
   const made = Date.parse(refit.generatedAt ?? "");
   if (!Number.isFinite(made) || now - made > maxAgeDays * 864e5) return bad(`the refit is older than ${maxAgeDays} days (generated ${refit.generatedAt ?? "unknown"})`);
   return { params: refit, used: refit.version, note: null };
+}
+
+/** Lead group → its switch and its fitted leads. Leads outside 1-7 have no parameters of their own: nearestLead() gives lead 0
+ *  lead 1's and leads 8-10 lead 7's, so they follow whichever group owns that lead. Nothing scores leads 8-10, so they get no gate. */
+export const REFIT_GROUPS = Object.freeze({
+  "1-3": Object.freeze({ flag: "forecast.blendRefitNear", leads: Object.freeze([1, 2, 3]) }),
+  "4-7": Object.freeze({ flag: "forecast.blendRefitFar", leads: Object.freeze([4, 5, 6, 7]) }),
+});
+
+function chooseByGroup({ v1, refit, wanted, now, maxAgeDays }) {
+  const base = v1.version ?? "blend-v1";
+  const v1Only = (why) => ({ params: v1, used: base, note: why });
+  if (!refit?.weights || !refit?.factors || refit.version !== "blend-v1-refit")
+    return v1Only(`leads ${wanted.join(", ")}: public/blend-refit.json is missing or not a refit; using ${base}`);
+  const made = Date.parse(refit.generatedAt ?? "");
+  if (!Number.isFinite(made) || now - made > maxAgeDays * 864e5)
+    return v1Only(`leads ${wanted.join(", ")}: the refit is older than ${maxAgeDays} days (generated ${refit.generatedAt ?? "unknown"}); using ${base}`);
+  const use = [], notes = [];
+  for (const g of wanted) {
+    const gate = refit.groups?.[g];
+    const missing = REFIT_GROUPS[g].leads.filter((l) => !Object.keys(refit.weights[l] ?? {}).length);
+    if (gate?.status !== "ok") notes.push(`leads ${g}: its gate is "${gate?.status ?? "missing"}"${gate?.reason ? ` (${gate.reason})` : ""}; using ${base}`);
+    else if (missing.length) notes.push(`leads ${g}: the refit has no weights for lead ${missing.join(", ")}; using ${base}`);
+    else use.push(g);
+  }
+  const note = notes.length ? notes.join("; ") : null;
+  if (!use.length) return v1Only(note);
+  const mine = new Set(use.flatMap((g) => REFIT_GROUPS[g].leads.map(String)));
+  // Per table: v1's entries for the other leads, the refit's for these. Never a mix within one lead.
+  const merge = (name, leadOf) => Object.fromEntries([
+    ...Object.entries(v1[name] ?? {}).filter(([k]) => !mine.has(leadOf(k))),
+    ...Object.entries(refit[name] ?? {}).filter(([k]) => mine.has(leadOf(k)))]);
+  const byKey = (k) => k, byPipe = (k) => k.split("|")[1];
+  const version = `${base}+refit-${use.join("+")}`;
+  return { used: version, note, refitLeads: use, params: { ...v1, version,
+    weights: merge("weights", byKey), factors: merge("factors", byPipe), pooled_factors: merge("pooled_factors", byPipe),
+    trace_floor_mm: merge("trace_floor_mm", byKey), trace_floor_promote: merge("trace_floor_promote", byKey) } };
 }

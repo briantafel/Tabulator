@@ -1,0 +1,93 @@
+name: ECMWF 9 km (Open-Meteo), archive only
+# 2026-12-22 (Brian). Saves Open-Meteo's ecmwf_ifs (ECMWF IFS HRES 9 km) precipitation and temperature for every resort,
+# once per model run (4 a day), as source=open-meteo-ifs9. ARCHIVE ONLY: not in the blend, scores or app until a separate
+# pre-registered test (scripts/archive/om-ifs9.js). Switch: flags.json ops.ifsHresArchive. A wake with nothing new ends in
+# seconds ("skip: run ... is already archived"). ~544 Open-Meteo calls a day.
+
+on:
+  # scheduled by workers/scheduler (Cloudflare), every 2 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: om-ifs9
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the bucket secrets are set
+        run: |
+          missing=""
+          for v in R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing"
+            exit 1
+          fi
+
+      - name: Collect (skips when this model run is already archived)
+        id: collect
+        continue-on-error: true
+        run: node scripts/archive/om-ifs9.js out
+
+      - uses: actions/setup-python@v5
+        if: steps.collect.outputs.collected == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Package and upload to R2
+        if: steps.collect.outputs.collected == 'true'
+        run: |
+          pip install -q duckdb==2.0.0
+          RUN_ID=$(jq -r .runId out/manifest.json)
+          mkdir -p up/runs "up/raw/source=open-meteo-ifs9/date=${RUN_ID:0:10}"
+          python3 scripts/archive/to_parquet.py out/rows up/archive "$RUN_ID" "${RUN_ID:0:7}"
+          tar -cf "up/raw/source=open-meteo-ifs9/date=${RUN_ID:0:10}/$RUN_ID.tar" -C out/raw/open-meteo-ifs9 .
+          cp out/manifest.json "up/runs/$RUN_ID.json"
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
+          # The marker last, and only for a whole pass: anything short is fetched again at the next wake.
+          if [ "${{ steps.collect.outputs.complete }}" = "true" ]; then
+            aws s3 cp out/manifest.json "s3://$R2_BUCKET/om-ifs9/done/${{ steps.collect.outputs.run_key }}.json" --endpoint-url "$ENDPOINT" --only-show-errors
+          fi
+
+      - name: Fail the run if the pass fell short
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::open-meteo-ifs9 (ECMWF 9 km) collection failed — see the Collect step. Anything fetched was still uploaded."
+          exit 1
+
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "ECMWF 9 km archive run failed";
+            const LABEL = "om-ifs9-failure";
+            const body = `Run: ${runUrl}\n\nSource open-meteo-ifs9 (archive only; the app and scores do not use it). A model run that is not saved before the next one replaces it is gone from the live API.`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: LABEL });
+            if (open.data.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: [LABEL] });

@@ -54,6 +54,24 @@ with tempfile.TemporaryDirectory() as tmp:
     for x in (wf, off):
         assert x["csi2.5"]["diff"] > 0 and x["csi2.5"]["lo90"] > 0, x["csi2.5"]
         assert abs(x["volume_refit"] - 1.0) < abs(x["volume_v1"] - 1.0), x
+    # each lead group has its own gate; the top-level status and the report's official numbers are the old ones
+    assert doc["groups"]["1-3"]["status"] == "ok" and doc["groups"]["4-7"]["status"] == "held", doc["groups"]
+    assert rep["groups"] == doc["groups"] and rep["next_review"][-2:] == "08"
+    # leads 4-7 made bad for the refit: only that group reverts, the run goes red once, and it stays reverted
+    free = {n: {**g, "start": date(2026, 11, 22), "hold": None} for n, g in refit.GROUPS.items()}
+    real = refit.compare
+    def worse_late(r, lo, hi, since):
+        x = real(r, lo, hi, since)
+        return {**x, "csi2.5": {**x["csi2.5"], "diff": -.1, "lo90": -.2, "hi90": -.01}} if lo == 4 else x
+    refit.compare = worse_late
+    args = dict(first_cut=date(2026, 11, 8), official_start=date(2026, 11, 22), groups=free)
+    try:
+        rcs = [refit.run(tmp / "pairs.parquet", tmp / "v1.json", tmp, **args) for _ in range(2)]
+    finally:
+        refit.compare = real
+    doc = json.loads((tmp / "blend-refit.json").read_text())
+    assert rcs == [3, 0] and doc["status"] == "ok", (rcs, doc["status"])
+    assert (doc["groups"]["1-3"]["status"], doc["groups"]["4-7"]["status"]) == ("ok", "reverted"), doc["groups"]
     # a second run keeps the status and does not duplicate anything
     assert refit.run(tmp / "pairs.parquet", tmp / "v1.json", tmp, first_cut=date(2026, 11, 8), official_start=date(2026, 11, 22)) == 0
 
@@ -66,4 +84,12 @@ bad10 = {"days": 30, "csi2.5": good["csi2.5"], "csi10": {"diff": -0.08, "lo90": 
 assert refit.decide(bad25, None)[0] == "reverted" and refit.decide(bad10, None)[0] == "reverted"
 assert refit.decide(good, "reverted")[0] == "reverted"          # sticky
 assert refit.decide({"days": 0}, None)[0] == "ok"
+# one gate per lead group
+assert refit.decide_group("4-7", bad25, None, "faulty")[0] == "held"                      # a hold is never judged, so never sticky
+assert refit.decide_group("4-7", good, {"groups": {"4-7": {"status": "held"}}}, None)[0] == "ok"
+assert refit.decide_group("4-7", bad25, None, None)[0] == "reverted" and "leads 4-7" in refit.decide_group("4-7", bad25, None, None)[1]
+assert refit.decide_group("4-7", good, {"status": "reverted"}, None)[0] == "ok"           # a leads 1-3 revert is not 4-7's
+assert refit.decide_group("1-3", good, {"status": "reverted"}, None)[0] == "reverted"     # a file from before the split
+assert refit.decide_group("1-3", good, {"groups": {"4-7": {"status": "reverted"}, "1-3": {"status": "ok"}}}, None)[0] == "ok"
+assert refit.next_review(date(2026, 12, 22)) == date(2027, 1, 8) and refit.next_review(date(2027, 1, 8)) == date(2027, 1, 8)
 print("refit tests passed")

@@ -11,7 +11,7 @@ import { shortDate } from "../lib/dates.js";
  *  The regional paragraph, Looking ahead, the top mountains, every resort's
  *  numbers. Avalanche ratings live on the resort sheets; here only a
  *  persistent weak layer is named (it lasts; a rating does not). */
-export default function ShapingUp({ trip, season, projections = null, resorts, metric, onOpenResort, staleReports = false, now = Date.now() }) {
+export default function ShapingUp({ trip, season, projections = null, resorts, metric, onOpenResort, staleReports = false, observed = false, now = Date.now() }) {
   /* staleReports (switch season.staleReports, default off): show a resort report the build carried forward, plainly marked "older",
      never in a ranking, a regional figure or a big-day count (lib/season.js). Off: such a report is a dash, as before carrying existed. */
   const { regions } = tripRegions(trip, resorts, season, { stale: staleReports, now });
@@ -86,6 +86,9 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
               /* Snow-Forecast prints 0 / 0 before a resort reports; that is
                  "not reported", not a bare mountain. */
               const sfKnown = (sf.base ?? 0) > 0 || (sf.top ?? 0) > 0;
+              /* Switch season.observedDepth: the resort's own base and top, from a fresh report only. Never Snow-Forecast's. */
+              const own = rep && !rep.stale && !rep.notReporting ? s.reported : null;
+              const ownKnown = (own?.baseCm ?? 0) > 0 || (own?.summitCm ?? 0) > 0;
               const chips = surfaceChips(s);
               return (
                 <button key={r.id} className="su-card" onClick={() => onOpenResort?.(byId(r.id))}>
@@ -94,7 +97,9 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
                     <span className="su-pct">{vsNormal(s)}</span>
                   </div>
                   <div className="su-stats">
-                    <div><i>Base / top</i><b>{sfKnown ? `${sf.base ? sw(sf.base) : "—"} / ${sf.top ? sw(sf.top) : "—"}` : "—"}</b></div>
+                    {observed
+                      ? <div><i>Base / top, reported</i><b>{ownKnown ? `${own.baseCm > 0 ? sw(own.baseCm) : "—"} / ${own.summitCm > 0 ? sw(own.summitCm) : "—"}` : "—"}</b></div>
+                      : <div><i>Base / top</i><b>{sfKnown ? `${sf.base ? sw(sf.base) : "—"} / ${sf.top ? sw(sf.top) : "—"}` : "—"}</b></div>}
                     {/* Recent snow as the resort reported it, the same number
                         everywhere (2026-11-18). A dash: not reporting yet. */}
                     <div><i>Last 7 d, reported{rep?.stale ? ` (older, ${rep.ageH} h old)` : ""}</i><b>{rep?.last7Cm != null ? sw(rep.last7Cm) : "—"}</b></div>
@@ -136,7 +141,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
 
       <p className="su-small su-sources">
         Snowpack and surface: NRCS SNOTEL, against the 1991–2020 median. Recent snow: the resorts' own reports
-        (OnTheSnow), last seven days. Base and top depths: Snow-Forecast. Avalanche: avalanche.org
+        (OnTheSnow), last seven days. Base and top depths: {observed ? "resort reports (OnTheSnow)" : "Snow-Forecast"}. Avalanche: avalanche.org
         and Avalanche Canada. Looking ahead: our forecast, the ECMWF and GFS ensembles, NOAA CPC.
       </p>
     </div>

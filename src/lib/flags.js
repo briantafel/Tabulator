@@ -88,6 +88,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   season.staleReports (2026-12-21) Shaping up shows a resort report the build could not refresh (carried from the previous run, at most
  *     48 h old) with an "older" marker. Never ranked, never in a regional figure or a big-day count. A Settings row; "preview" (the
  *     default) is off on every phone until that phone turns it on. Off gives the pre-carry behaviour exactly (a dash).
+ *   season.observedDepth (2026-12-22) the resort sheet's depths, Shaping up's base/top and the "-3 days" number (which feeds
+ *     the ranking) come from observed public data (lib/observed.js) instead of Snow-Forecast. A Settings row; off restores
+ *     Snow-Forecast's exactly.
  *   radar.peakResort (2026-11-19) the radar headline names the resort the "up to" amount belongs to. From 2026-12-18 it
  *     also puts the headline in regional-to-local order (ranges, best bet, then the state or resort and its amount);
  *     off restores the original sentence.
@@ -100,7 +103,13 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   forecast.blendRefit (2026-11-29) our blend is built from the weekly refit (public/blend-refit.json, scripts/model/refit.py)
  *     instead of blend-v1's fixed factors. File-only because the blend is built server-side for everyone (a per-device
  *     choice would need a second hourly file). Off when missing. Read by scripts/blend/build.js, not by the app; the
- *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file.
+ *     refit's own auto-revert turns it off by itself (status "reverted") without touching this file. Since 2026-12-22 this is the OLD
+ *     all-leads switch, kept so the old behaviour can be restored: "on" uses the refit at every lead under the old rule (judged on
+ *     leads 1-3 only) and overrides the two below, including a hold on leads 4-7. Leave it off and use the two below.
+ *   forecast.blendRefitNear, forecast.blendRefitFar (2026-12-22, Brian) the refit for leads 1-3 only (Near) and leads 4-7 only (Far), each with its own
+ *     gate (blend-refit.json groups["1-3"] / ["4-7"], written by refit.py). A group whose gate is not "ok" keeps blend-v1 and the
+ *     build says why. Lead 0 follows 1-3 and leads 8-10 follow 4-7, because they borrow lead 1's and lead 7's numbers. File-only,
+ *     off when missing, read by scripts/blend/build.js, not by the app.
  *   forecast.nbmSnowLine (2026-12-07) the sheet's snow number for the Cascades, the Coast Mountains and Tahoe uses NOAA NBM's own
  *     snow level as the rain/snow line (scripts/blend/nbm-line.js): snow is 0 on a lead 1-3 day where the resort's mid height is
  *     below NBM's day line. File-only and built server-side, like blendRefit. Brian approved it on the score alone, with no
@@ -114,6 +123,8 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
  *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
  *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
+ *   ops.ifsHresArchive (2026-12-22, Brian) the ECMWF 9 km archive collector (scripts/archive/om-ifs9.js, om-ifs9.yml) fetches only
+ *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
  *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
@@ -137,6 +148,7 @@ export const FLAGS = Object.freeze([
   F("weatherSource", "legacy", null, { storage: "wxSource", retiring: true }),
   F("season.shapingUp", "row", "season", { storage: "season" }),
   F("season.staleReports", "row", null, { storage: "staleReports", parent: "season.shapingUp" }),
+  F("season.observedDepth", "row", null, { storage: "observedDepth" }),
   F("radar.peakResort", "file", "peakResort"),
   F("terrain.map", "file", "terrainMap"),
   F("terrain.zoom", "file", "terrainZoom", { parent: "terrain.map" }),
@@ -145,11 +157,14 @@ export const FLAGS = Object.freeze([
   F("forecast.longRange", "file", "longRange"),
   F("terrain.freshCycle", "file", null, { parent: "terrain.map" }),
   F("forecast.blendRefit", "file", null),
+  F("forecast.blendRefitNear", "file", null),
+  F("forecast.blendRefitFar", "file", null),
   F("forecast.nbmSnowLine", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
+  F("ops.ifsHresArchive", "file", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

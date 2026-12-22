@@ -23,6 +23,8 @@ export const SCHEDULE = [
   { file: "dynamical-ens.yml", every: 3, offset: 2 },
   { file: "nbm.yml", every: 3, offset: 2 },
   { file: "upper-air.yml", every: 3, offset: 0 },
+  // 2026-12-22 (Brian): ECMWF 9 km from Open-Meteo, archive only. New runs every 6 h; a wake with nothing new ends in seconds.
+  { file: "om-ifs9.yml", every: 2, offset: 1 },
   // 2026-11-18: HRRR precipitation, Canada's HRDPS (Datamart keeps ~1 day), NOAA AIGEFS.
   { file: "extra-models.yml", every: 1, offset: 0 },
   // hrrr-backfill.yml removed 2026-11-23: BACKFILL COMPLETE on 2026-11-19 and the workflow is disabled.

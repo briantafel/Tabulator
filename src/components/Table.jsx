@@ -2,7 +2,7 @@ import Dot from "./Dot.jsx";
 import { flags } from "../lib/scoring.js";
 import { bestOf } from "../lib/rank.js";
 import { snowWithUnit, tempTxt, windTxt } from "../lib/units.js";
-import { priorSpan, localToday } from "../lib/dates.js";
+import { priorSpan, localToday, rangeLabel } from "../lib/dates.js";
 
 /* Column labels follow the Figma: "-3 days" rather than "before", and the ↑
  * arrows carry the "this is a maximum" meaning that the old build had to
@@ -28,12 +28,15 @@ export default function Table({ data, metric, onOpen, favs = [] }) {
   const anyFav = data.some((r) => favs.includes(r.name));
   const pick = bestOf(data);
   const best = pick ? data.indexOf(pick) : -1;
+  /* Switch season.observedDepth: "-3 days" is observed, and the line under the table says to which day. */
+  const observed = data.some((r) => r.observed);
+  const read = data.map((r) => (r.observed?.gainCm != null ? r.observed.asOf : null)).filter(Boolean).sort();
 
   return (
     <div className="table">
       <div className="t-head">
         <span>Resort</span>
-        <span title={`Snow on the mountain ${priorSpan(localToday())}, whatever the dates picked`}>-3 days</span>
+        <span title={observed ? "Snow depth gained over 3 days, observed, whatever the dates picked" : `Snow on the mountain ${priorSpan(localToday())}, whatever the dates picked`}>-3 days</span>
         <span>snow</span>
         <span>↑ temp</span>
         <span>↑ wind</span>
@@ -63,7 +66,7 @@ export default function Table({ data, metric, onOpen, favs = [] }) {
               {r.name}
             </span>
             {/* null means the archive doesn't reach back that far — not zero snow */}
-            <span className="t-num t-before" title={r.before == null ? "No record for those days yet" : undefined}>
+            <span className="t-num t-before" title={r.before == null ? (r.observed ? "No current station reading" : "No record for those days yet") : undefined}>
               {r.before == null ? "—" : snowWithUnit(r.before, metric)}
             </span>
             <span className="t-num t-snow" title={r.noForecast ? "No forecast yet" : undefined}>{r.noForecast ? "—" : snowWithUnit(r.total, metric)}</span>
@@ -81,6 +84,11 @@ export default function Table({ data, metric, onOpen, favs = [] }) {
         );
       })}
 
+      {observed && (
+        <p className="t-note">
+          {read.length ? `-3 days: observed depth gain to ${rangeLabel(read[0], read[read.length - 1])}. — = no reading.` : "-3 days: no current station readings."}
+        </p>
+      )}
     </div>
   );
 }

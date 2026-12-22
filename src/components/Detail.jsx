@@ -10,6 +10,7 @@ import { copyVoice } from "../lib/flags.js";
 import { toDays, sfDays, skyFollowsSnow, iconPaths, shortLabel } from "../lib/wx.js";
 import { reportsFor, reportDate, REPORT_DAYS } from "../lib/reports.js";
 import { snowpack } from "../lib/depths.js";
+import { SOURCE_LABEL } from "../lib/observed.js";
 import Dot from "./Dot.jsx";
 import RangeChart from "./RangeChart.jsx";
 import RollNumber from "./RollNumber.jsx";
@@ -153,6 +154,7 @@ export default function Detail({
      the "NWS" setting is the forecasters' row — the NWS for US resorts and
      Environment Canada for the Canadian four (since 2026-10-31). */
   const pack = snowpack(r);
+  const obs = r.observed ?? null;
   /* Depths are whole numbers in the design — 5", 15" — not the forecast's
      one decimal place. */
   const depth = (cm) => `${Math.round(metric ? cm : cmToIn(cm))}${snowUnit(metric)}`;
@@ -163,7 +165,7 @@ export default function Detail({
      never a zero that would read as a dry spell. */
   /* Read off the scored row so the sheet and every table cannot differ: score()
      anchors `before` on today too. The fallback is for an unscored row. */
-  const recent = r ? (r.before !== undefined ? r.before : before(history, r.id, localToday())) : null;
+  const recent = obs ? obs.gainCm : r ? (r.before !== undefined ? r.before : before(history, r.id, localToday())) : null;
 
   /* With our temperature model on (lib/temps.js), the strip keeps its sky
      and words but shows our high and lift-hours low, so the sheet shows one
@@ -430,8 +432,19 @@ export default function Detail({
               depth" became "Top" so the worst case ('Last: 5.5" Nov 28')
               still fits on one line with it. */}
           <p className="sheet-pack">
-              {pack.base != null && <span>Base: <b>{depth(pack.base)}</b></span>}
-              {pack.top != null && <span>Top: <b>{depth(pack.top)}</b></span>}
+              {/* Switch season.observedDepth (r.observed present): station depth, or the resort's own base and top. */}
+              {obs ? (
+                <>
+                  {obs.depthCm != null && <span>Depth: <b>{depth(obs.depthCm)}</b></span>}
+                  {obs.baseCm != null && <span>Base: <b>{depth(obs.baseCm)}</b></span>}
+                  {obs.topCm != null && <span>Top: <b>{depth(obs.topCm)}</b></span>}
+                </>
+              ) : (
+                <>
+                  {pack.base != null && <span>Base: <b>{depth(pack.base)}</b></span>}
+                  {pack.top != null && <span>Top: <b>{depth(pack.top)}</b></span>}
+                </>
+              )}
               {/* Brian, 2026-10-31: the amount goes just before the date,
                   same bold as Base and Top depth — 'Last: 5.5" Oct 29'. */}
               {/* "Last" is the resort's own report where we have one (US,
@@ -448,7 +461,9 @@ export default function Detail({
                   {shortDate(pack.last)}
                 </b></span>
               )}
-              <span title={`Snow on the mountain ${priorSpan(localToday())}`}>-3 days: <b>{recent != null ? snowWithUnit(recent, metric) : "—"}</b></span>
+              <span title={obs ? "Snow depth gained over 3 days" : `Snow on the mountain ${priorSpan(localToday())}`}>-3 days: <b>{recent != null ? snowWithUnit(recent, metric) : "—"}</b></span>
+              {/* Where the observed figures come from and the day they were read. */}
+              {obs?.source && <span title={obs.station ?? undefined}>{SOURCE_LABEL[obs.source]} {shortDate(obs.asOf)}</span>}
           </p>
 
           {rainRisk(r) && (

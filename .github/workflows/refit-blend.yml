@@ -10,6 +10,9 @@ name: Scheduled refit of the blend (shadow candidate)
 # the GitHub cron below stays as a backup, and a second start runs the same deterministic refit again and commits nothing.
 # Tuesday, not Monday (2026-12-22): verify scores two days behind, so Monday's table ends on Saturday and Tuesday's is the first to
 # reach the Sunday cutoff. Fails if pairs.parquet is older than 48 h or stops short of that Sunday.
+# Split by lead 2026-12-22 (Brian): two switches, forecast.blendRefitNear and forecast.blendRefitFar, each with its own gate in
+# blend-refit.json "groups"; forecast.blendRefit is the old all-leads switch. This job stays WEEKLY (the builder refuses a refit over
+# 10 days old and the revert check must not wait a month); the REVIEW of it is monthly, see "next_review" in refit-report.json.
 on:
   schedule:
     - cron: "17 14 * * 2"

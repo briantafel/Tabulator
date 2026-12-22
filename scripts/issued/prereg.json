@@ -1,0 +1,256 @@
+{
+  "id": "issued-score-prereg-1",
+  "written": "2026-12-22",
+  "approved": "Brian, 2026-12-22: steps 0-4 of plan-score-issued-forecast-2026-12-22; headline = 3-day snow total at 15 and 30 cm; daily water kept as a diagnostic",
+  "before_any_result": "Written before the issued forecast was scored. No accuracy number existed for it on this date.",
+  "change_rule": "Do not edit a rule after its look date. Before it, add a dated line to amendments saying what changed and why. Every output records the sha256 of this file.",
+  "amendments": [],
+  "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
+  "sources": {
+    "ours": {
+      "source": "tabulator-blend",
+      "paid": false
+    },
+    "benchmark": {
+      "source": "snow-forecast",
+      "paid": true,
+      "role": "benchmark only, kept through 2027-04-14. A target, never ground truth and never a model input."
+    }
+  },
+  "issue_choice": {
+    "decision_time_local": "18:00",
+    "rule": "One decision per resort and date D, at 18:00 resort-local. One issue per decision, never an average. A resort missing from the chosen file is missing: no fallback to an older one.",
+    "matched": "PRIMARY. Benchmark: newest file committed by the decision time. Ours: newest file committed at or before the benchmark's own fetch time, so its rarer scraping gives us no edge.",
+    "as_seen": "Reported beside it. Newest file of each at the decision time.",
+    "max_benchmark_age_h": 12,
+    "age_rule": "A benchmark file fetched more than 12 h before the decision is missing, and counted. Ours has no age limit: an old file of ours is what the app showed.",
+    "clock": "committed_at; the benchmark's fetch time is its fetched_at"
+  },
+  "window": {
+    "days": 3,
+    "headline_first_day": 1,
+    "later_first_day": 3,
+    "rule": "Sum of snow over resort-local days D+1, D+2, D+3, midnight to midnight, all from one issue. D is excluded (lead 0).",
+    "later_rule": "D+3 to D+5 is reported beside it and never gives a verdict. Head to head stops at lead 5.",
+    "first_valid_day": "2026-12-01",
+    "before_after": "2026-12-12"
+  },
+  "truth": {
+    "networks": [
+      "snotel",
+      "bc-asws"
+    ],
+    "pairing": "scripts/verify/build.py strict mid pairs (25 km; 300 m, or 350 m in Canada)",
+    "snow": "PRIMARY. Sum over the window of obs_depth_gain_cm (midnight-to-midnight depth gain, each day floored at 0). Snow settles, so this favours the drier forecast.",
+    "peak": "CHECK. Sum of obs_depth_peak_gain_cm, SNOTEL only. If the two truths disagree on who leads, UNRESOLVED.",
+    "own_window": "CHECK. Ours against midnight days; the benchmark's own 06-06 daily totals against 06-06 depth gains (median of the 05, 06 and 07 local hourly readings, two needed).",
+    "water_agreement": {
+      "min_water_mm_per_snow_cm": 0.4,
+      "sensor_step_mm": 2.54,
+      "rule": "CHECK. Drop windows where depth reaches the threshold T but water gain is under 0.4*T - 2.54 mm (drifting or a bad sensor)."
+    },
+    "max_gain_cm": 150,
+    "never": "Resort reports and SNODAS are not truth here"
+  },
+  "missing_data": {
+    "rule": "A window is scored only when every day is present for ours, the benchmark and the station. Otherwise it is dropped for both and counted. Nothing is filled, scaled up or counted as zero.",
+    "min_partner_share": 0.8,
+    "partner_rule": "Of windows with our forecast and truth, at least this share needs a benchmark. Also required among windows with an observed event, because missing files may cluster in storms."
+  },
+  "headline": {
+    "metric": "CSI (hits / (hits + misses + false alarms)) of the window total, matched issues, ours minus benchmark, same windows",
+    "thresholds_cm": [
+      15,
+      30
+    ],
+    "always_beside_it": [
+      "POD",
+      "FAR",
+      "frequency bias",
+      "volume ratio"
+    ],
+    "primary_threshold_cm": 15,
+    "overall_rule": "Each threshold gets its own verdict. The overall verdict is the 15 cm one, but AHEAD falls to UNRESOLVED if 30 cm is BEHIND.",
+    "guard": {
+      "threshold_cm": 2.5,
+      "days": 1,
+      "leads": [
+        1,
+        2,
+        3
+      ],
+      "rule": "AHEAD also needs the 2.5 cm CSI difference of DAILY snow, leads 1-3 pooled, to have a high end not below 0"
+    }
+  },
+  "independence": {
+    "block_days": 7,
+    "block_rule": "Consecutive 7-day blocks of window start dates from 2026-12-01. Whole blocks are resampled with every resort in them, so overlapping windows and one storm over many resorts stay together.",
+    "draws": 10000,
+    "seed": 20261222,
+    "interval": "The wider of two on each side: (a) 7-day blocks, percentile interval widened by t(K-1)/z * sqrt(K/(K-1)), K = blocks; (b) the plan's plain percentile interval on 3-day blocks. 1-day blocks are shown beside and decide nothing.",
+    "why": "Synthetic check on 2026-12-22, two equally good made-up sources, overlapping 3-day windows: plain 3-day blocks gave a false verdict about 16% of the time where 10% was meant and 5% where 2% was meant. Method (a) gave about 13% and 2-3%. Taking the wider of the two cannot be worse than either.",
+    "event_count_rule": "Independent events = distinct (station, window start) events counted on every third start date, taking the smallest of the three possible starting phases. Resorts sharing a station count once.",
+    "max_undefined_draw_share": 0.01,
+    "plan_block_days": 3,
+    "beside_block_days": 1
+  },
+  "sample_rules": {
+    "min_independent_events": 40,
+    "min_event_blocks": 6,
+    "min_event_regions": 3,
+    "max_region_event_share": 0.5,
+    "version_rule": "All versions are pooled, because the verdict judges what we issued. The table splits them by params_hash and before/after 2026-12-12, and says how many events the latest version has. No model change is tuned on this result."
+  },
+  "looks": [
+    {
+      "look": 1,
+      "date": "2027-02-02",
+      "last_valid_day": "2027-01-31",
+      "confidence": 0.98,
+      "verdicts": [
+        "AHEAD",
+        "BEHIND",
+        "UNRESOLVED"
+      ]
+    },
+    {
+      "look": 2,
+      "date": "2027-04-14",
+      "last_valid_day": "2027-04-12",
+      "confidence": 0.9,
+      "verdicts": [
+        "AHEAD",
+        "BEHIND",
+        "UNRESOLVED"
+      ]
+    }
+  ],
+  "verdicts": {
+    "AHEAD": "Sample rules met; low end above 0; 2.5 cm guard holds; ours still leads with peak truth, own-window truth, two-day totals and water-agreed windows; still leads without the one block that helps most",
+    "BEHIND": "Sample rules met; high end below 0; benchmark still leads with peak truth. No other check, so a loss is not easier to hide than a win is to claim.",
+    "UNRESOLVED": "Anything else. Not a fail and not a tie."
+  },
+  "close": {
+    "status": "pending",
+    "margin": null,
+    "note": "Brian has not approved a CLOSE margin. The scorer has no code path that returns CLOSE and refuses to run if this block is filled in without that code being written and reviewed."
+  },
+  "diagnostics": {
+    "daily_snow": {
+      "leads": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "head_to_head_leads": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "thresholds_cm": [
+        2.5,
+        15,
+        30
+      ]
+    },
+    "daily_water": {
+      "leads": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "thresholds_mm": [
+        2.5,
+        10,
+        20
+      ],
+      "public_source": "open-meteo-previous-runs",
+      "public_leads": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "note": "Ours against each public model on the same resort-days. Their lead is the verify table's label, not matched to our issue time. GFS leads 5-7 there are suspect (Fable review 2026-12-22)."
+    },
+    "leads_6_to_10": "issued, not shown",
+    "brier": "0/1 form only: for a yes/no forecast it equals (misses + false alarms) / n. Real probabilities once bands are promoted.",
+    "elevation_tier": "mid only",
+    "storm_type": "Not split: no label was fixed before this file"
+  },
+  "regions": {
+    "California": "Sierra",
+    "Nevada": "Sierra",
+    "Oregon": "Cascades",
+    "Washington": "Cascades",
+    "Utah": "Utah",
+    "Colorado": "Colorado & New Mexico",
+    "New Mexico": "Colorado & New Mexico",
+    "Wyoming": "Northern Rockies",
+    "Montana": "Northern Rockies",
+    "Idaho": "Northern Rockies",
+    "Canada": "British Columbia"
+  },
+  "output": {
+    "public": "Coverage counts and 'sealed report written'. No score, verdict or forecast value.",
+    "sealed": "Results go to a folder outside the repository, then to private R2 and an encrypted artifact only."
+  },
+  "written_note": "First draft and this version are both from 2026-12-22, before any real data was scored. This version follows plan sections 3-7; see plan_deviations for every difference.",
+  "paid_days": "The benchmark's am/pm/night periods are cut to local midnight pro rata by hours (night 18-06 splits in half). Every hour of the window must be covered.",
+  "two_day_check": {
+    "days": 2,
+    "first_day": 1,
+    "rule": "Same thresholds on D+1 to D+2 totals; ours must still lead for AHEAD"
+  },
+  "plan_deviations": [
+    {
+      "plan": "Leads 1-3 pooled, daily snow",
+      "here": "One 3-day total holds leads 1-3",
+      "why": "Brian's later decision. Pooling per lead has no meaning inside one total."
+    },
+    {
+      "plan": "3-day blocks",
+      "here": "The wider of 3-day plain and 7-day widened",
+      "why": "Daily 3-day windows overlap across 3-day blocks, so those ranges are too narrow. This only widens."
+    },
+    {
+      "plan": "40 distinct 15 cm resort-days",
+      "here": "40 distinct station events on non-overlapping windows",
+      "why": "One storm sits in three overlapping windows, and resorts can share a station. This only raises the bar."
+    },
+    {
+      "plan": "2.5 cm guard",
+      "here": "Kept on daily snow, not on the 3-day total",
+      "why": "Three days of 1-2 cm sensor noise, each floored at 0, can pass 2.5 cm with no snow."
+    },
+    {
+      "plan": "No other sample rules",
+      "here": "Added: 6 event blocks, 3 regions, no region over half, 80% partner share, water agreement, leave one block out (AHEAD only)",
+      "why": "They can only turn a verdict into UNRESOLVED. Few event blocks make the range itself unreliable."
+    },
+    {
+      "plan": "As seen has no stated role",
+      "here": "Reported, decides nothing",
+      "why": "Matched is primary."
+    }
+  ]
+}

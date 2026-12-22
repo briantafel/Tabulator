@@ -9,7 +9,7 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams } from "./lib.js";
+import { resortDays, localDate, chooseParams, REFIT_GROUPS } from "./lib.js";
 import { NBM_LINE, nbmLineResorts, nbmDays } from "./nbm-line.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
@@ -30,19 +30,22 @@ const bands = bandsDoc?.promote === true && bandsDoc.version === "bands-v1" ? ba
 if (!v1?.weights || !v1?.factors) { log("✗ public/blend.json missing or not a judged blend — nothing built"); process.exit(1); }
 if (!slr?.a || !slr?.b) { log("✗ public/slr.json missing — nothing built"); process.exit(1); }
 /* Scheduled refit (2026-11-29): used only when flags.json forecast.blendRefit is "on" and the weekly refit is judged ok
-   and fresh; otherwise v1, with the reason printed as a workflow warning. */
+   and fresh; otherwise v1, with the reason printed as a workflow warning. Split by lead 2026-12-22: one switch and one gate per
+   lead group (lib.js REFIT_GROUPS); forecast.blendRefit stays as the old all-leads switch. */
 const resolved = resolveFlags(parseFlags(await readJson(`${pub}/flags.json`, null)));
 const refitOn = resolved["forecast.blendRefit"] === true;
-const refit = refitOn ? await readJson(`${pub}/blend-refit.json`, null) : null;
-const { params, used, note } = chooseParams({ v1, refit, refitOn });
+const groupsOn = Object.fromEntries(Object.entries(REFIT_GROUPS).map(([g, { flag }]) => [g, resolved[flag] === true]));
+const refit = refitOn || Object.values(groupsOn).includes(true) ? await readJson(`${pub}/blend-refit.json`, null) : null;
+const { params, used, note, refitLeads = null } = chooseParams({ v1, refit, refitOn, groupsOn });
+const usesRefit = used === "blend-v1-refit" || refitLeads !== null;
 if (note) console.error(`::warning title=blend: refit not used::${note}`);
-log(`blend parameters: ${used}${used === "blend-v1-refit" ? ` (fit through ${refit.cutoff})` : ""}`);
+log(`blend parameters: ${used}${usesRefit ? ` (refit fit through ${refit.cutoff})` : ""}`);
 const manifest = await readJson(`${outDir}/manifest.json`, {});
 const fetchedAt = manifest.fetchedAt ?? new Date().toISOString();
 
 const { resorts } = JSON.parse(await readFile(`${root}src/data/resorts.json`, "utf8"));
 const app = resorts.filter((r) => !r.archiveOnly);
-const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.version ?? "blend-v1", refitCutoff: used === "blend-v1-refit" ? refit.cutoff : null, slr: slr.version,
+const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.version ?? "blend-v1", refitCutoff: usesRefit ? refit.cutoff : null, ...(refitLeads ? { refitLeads } : {}), slr: slr.version,
   bands: bands ? bands.version : null,
   modelRuns: await readJson(`${outDir}/model-runs.json`, null),   // each model's run time when this was built (model-runs.js)
   models: Object.keys(params.weights[Object.keys(params.weights)[0]] ?? {}),

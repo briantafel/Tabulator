@@ -26,6 +26,7 @@ import { coordsOf } from "../archive/common.js";
 import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
 import { pickStations, toMetric } from "../archive/snotel.js";
 import { summarise, pickPrimary, againstHistory } from "./season.js";
+import { collectBcDepth } from "./bc.js";
 
 const API = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1";
 const ELEMENTS = ["SNWD", "WTEQ", "PREC", "TMAX", "TMIN"];
@@ -370,6 +371,14 @@ async function main() {
   const { out: avalanche, kept: avalancheHistoryKept } = await collectAvalanche(resorts, today);
   const outlook = await collectOutlook(resorts);
   const enso = await collectEnso();
+  /* Observed depth at BC snow pillows (bc.js). Secondary: a failure keeps the previous copy and raises the season-failure issue. */
+  let bc = { bcDepth: prevDoc?.bcDepth ?? {}, bcDepthFetchedAt: prevDoc?.bcDepthFetchedAt ?? null };
+  try { bc = await collectBcDepth(resorts, prevDoc, { now, timeoutMs: Math.min(40_000, dl.remainingMs()) }); }
+  catch (e) {
+    degraded.push("bc-depth");
+    degradedDetail.push(`BC snow-pillow depth was not read: ${e.message}.`);
+    console.log(`::error title=Season BC depth failed::${e.message}`);
+  }
   /* Resort reports, run LAST of the later phases (phase.js LATE_ORDER, 2026-12-21): the slow phase, and the only one with a fallback,
      gets whatever the quick ones left. (OnTheSnow /skireport, public pages the archive already
      reads twice a day): the resort's own daily snowfall for the last eight
@@ -450,6 +459,7 @@ async function main() {
     enso,
     ensoHistory,
     resorts: out,
+    ...bc,
   };
   await writeFile(`${outDir}/season.json`, JSON.stringify(doc));
   console.log(`wrote ${outDir}/season.json`);

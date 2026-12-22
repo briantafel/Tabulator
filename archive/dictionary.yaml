@@ -380,6 +380,20 @@ sources:
       - The live copy of the three models our blend (blend-v1) is fitted on. Previous Runs gives the same models after the fact for scoring; this is what the app's own number is built from, archived exactly as fetched.
       - 6-hour blocks (precip, temp_min, temp_max) plus one `temp` row per hour. issued_at = fetch time (the API doesn't say which run it served). Requested at the Snow-Forecast mid elevation.
       - A model that doesn't offer a variable gives no rows for it — never zeros.
+  open-meteo-ifs9:
+    name: Open-Meteo forecast API, ECMWF IFS HRES 9 km (model ecmwf_ifs), ARCHIVE ONLY
+    kind: forecast
+    url: https://api.open-meteo.com/v1/forecast
+    models:
+      ecmwf_ifs: ECMWF IFS HRES, O1280 grid (about 9 km), deterministic
+    coverage: every resort (archiveOnly too), up to 15 days, once per model run (00/06/12/18 UTC) from the merge of om-ifs9.yml, parser om-ifs9-1
+    raw: every response, hourly, gzipped JSON
+    notes:
+      - "NOT in the blend, verify scores or app until a separate pre-registered test (2026-12-22). Never merge it with ecmwf_ifs025."
+      - "6-hour blocks (precip, temp_min, temp_max) plus one temp row per hour. issued_at = fetch time. period_label latest_run=<UTC hour> is the newest run Open-Meteo's meta.json reported before and after the pass; null if it changed during the pass."
+      - "The series is stitched: a 06 or 18 UTC run reaches about 144 h, later hours come from the previous 00 or 12 UTC run. Open-Meteo interpolates to hourly beyond 90 h."
+      - "Done markers om-ifs9/done/<yyyymmddHH>.json. An incomplete pass has no marker and is fetched again, so filter duplicates on the latest fetched_at."
+      - "History: Previous Runs has ecmwf_ifs leads 1-7 from 2025-10-01 (lead 0 much earlier), checked 2026-12-22 at Alta; not backfilled."
   open-meteo-previous-runs:
     name: Open-Meteo Previous Runs API (one-time backfill)
     kind: forecast
@@ -403,6 +417,21 @@ sources:
       - Snow-Forecast's own model record of what happened, per AM / PM / night period. Not what it forecast days ahead, and not a measurement. Its use is comparison against SNOTEL — where Snow-Forecast runs high or low at each resort.
       - Subscriber data. Lives only in the private bucket; never committed to the public repo or shared.
       - Same period-hour assumption as snow-forecast (AM 06–12, PM 12–18, night 18–06 local).
+  issued-forecasts:
+    name: The forecasts exactly as published, recovered from git history (scripts/issued/export_git.py, parser issued-1)
+    kind: forecast
+    url: github.com/briantafel/tabulator, history of public/blend-forecast.json and public/forecast.json
+    models:
+      tabulator-blend: our forecast (public data only), from 2026-11-17
+      snow-forecast: the app's copy of the PAID source (mid tier), from 2026-08-21, none from 2026-08-25 to the 2026-10-28 parser fix and resume
+    cadence: on demand; every run re-reads the whole history, so it can be repeated at any time
+    since: 2026-08-21
+    raw: the git commits themselves; our blend's model inputs are the open-meteo-forecast raw tars
+    notes:
+      - "Layout issued/source=<source>/*.ndjson.gz, separate from archive/source=... so verification does not pick it up. Columns and windows: scripts/issued/SCHEMA.md. Rows carry committed_at (first commit holding the issue) beside issued_at and fetched_at, and a paid flag."
+      - "PAID: issued/source=snow-forecast/ goes to private R2 only, never the repo, a public log or a public artifact."
+      - "params_hash is inferred from the commit the build would have checked out at fetched_at; the build does not record it."
+      - "Our blend days are local calendar days; the paid source's days run 06:00 to 06:00. Never compare them on one shared window without saying so."
 
 variables:
   snow: { unit: cm, meaning: New snowfall over the valid period. Snow-Forecast prints an em-dash for none; stored as 0. NWS gives it in mm and is converted. }
