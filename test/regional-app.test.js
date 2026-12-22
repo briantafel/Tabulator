@@ -202,5 +202,13 @@ test("window: a chip-day on the 2 C fallback hides the scene; an nbm day with no
   assert.match(sceneWindow(two, sh2(900), NOW).problem, /826 m, the sheet's 900 m/);
   const plain = sceneWindow(L, sheetsFrom(L), NOW);
   assert.ok(!plain.problem, "no line fields on the chips: not checked");
-  assert.ok(!sceneWindow(withLines(L, { only: 0 }), sheetsWithLines(L), NOW).problem, "one chip with a line, others without");
+  assert.match(sceneWindow(withLines(L, { only: 0 }), sheetsWithLines(L), NOW).problem, /built without one/, "one chip with a line, the other without while the sheet has lines: hidden");
+  assert.ok(!sceneWindow(withLines(L, { only: 0 }), (() => { const s = sheetsFrom(L); s[L.resorts[0].id].days = s[L.resorts[0].id].days.map((d) => ({ ...d, snowSrc: "nbm", nbmLine: 1800 })); return s; })(), NOW).problem, "a chip with no line against a sheet with none: shown");
+});
+
+test("window: fails closed when the sheet has a snow line and the map was built without one (old build, or line switch off at build time)", () => {
+  const r = sceneWindow(L, sheetsWithLines(L, { line: 2300 }), NOW);
+  assert.match(r.problem, /sheet has a snow line.*built without one/);
+  assert.match(sceneWindow(L, sheetsWithLines(L, { src: "2c" , line: 826 }), NOW).problem, /built without one/, "a 2c sheet line too");
+  assert.ok(!sceneWindow(L, sheetsFrom(L), NOW).problem, "Wasatch style: no line on either side, unchanged");
 });
