@@ -279,7 +279,8 @@ def hss_block_range(nbm, ours, o, block, conf, widened, p) -> dict:
 
 def measure_phase(sd: pd.DataFrame) -> dict:
     """sd: station_scores of one range. Past winters, warm-storm dates, station-days observed SNOW or RAIN with both lines."""
-    sd = sd[[winter_part(d) == "past" for d in sd.local_date]]
+    # a boolean array, not a list: an empty list would select no COLUMNS on an empty table (verifier, 2026-12-22)
+    sd = sd[np.array([winter_part(d) == "past" for d in sd.local_date], dtype=bool)]
     warm = set(sd.loc[sd.obs.isin(["rain", "mixed"]), "local_date"])
     s = sd[sd.obs.isin(["snow", "rain"]) & sd.local_date.isin(warm) & sd.nbm_snow.notna()]
     o = (s.obs == "snow").values

@@ -191,6 +191,10 @@ def refuse(*a, **k):
     raise AssertionError("stage 1 must not compare a line with an observation")
 
 
+# no station-days at all (no past forecasts): NOT ENOUGH DATA, never a crash
+_e = C.measure_phase(C.pd.DataFrame(columns=["local_date", "obs", "ours_snow", "nbm_snow", "network"]))
+assert (_e["rain"], _e["snow"], _e["dates"]) == (0, 0, 0) and C.phase_verdict(_e) == "NOT ENOUGH DATA"
+
 saved = (SL.score_snow_level, SL.table, SL.verdict, SL.boot_hss_diff, C.measure_phase, C.station_scores)
 SL.score_snow_level = SL.table = SL.verdict = SL.boot_hss_diff = C.measure_phase = C.station_scores = refuse
 con, base = SL.connect("local", [arch])
