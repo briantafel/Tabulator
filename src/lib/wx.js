@@ -219,3 +219,39 @@ export function skyFollowsSnow(govDays, sfSourceDays) {
     return short ? { ...w, short, icon: iconFor(short), skyFrom: "sf" } : w;
   });
 }
+
+/* ── Sky words from OUR snowfall (switch weather.skyOurs, Brian 2026-12-22) ──
+ *
+ * Replaces skyFollowsSnow (never run both) on a resort whose chart shows our
+ * snowfall, so the words and icon agree with our number and no Snow-Forecast
+ * wording is left. `day.snow` is our cm there; ourWater (mm) and ourT (C) come
+ * from the blend (lib/ours.js). A missing amount leaves the sky as it was. */
+const HAZARD = /blizzard|blowing snow|freezing rain|freezing drizzle|sleet|ice pellet|wintry mix/i;
+/* Thunder words alone do not count as rain; "showers" does unless it is snow showers. */
+const saysRain = (s) => /rain|drizzle/i.test(s) || (/\bshowers?\b/i.test(s) && !/snow|flurr/i.test(s));
+
+function ourSky(full, d) {
+  if (!d || d.projected || !Number.isFinite(d.snow) || HAZARD.test(full)) return null;
+  const { snow: s, ourWater: W, ourT: t } = d;
+  const water = Number.isFinite(W) ? W : null, temp = Number.isFinite(t) ? t : null;
+  if (s < 1) { // no snow to speak of: only a snowy sky needs changing
+    if (!isSnowySky(full)) return null;
+    if (water != null && water >= 2.5) return "Rain And Snow";
+    return saysRain(firstClause(full)) ? null : "Chance Flurries";
+  }
+  const mixed = (temp != null && temp >= 1)
+    || (water > 0 && (s * 10) / water < 6) // under 6:1 snow to water
+    || (saysRain(full) && (temp == null || temp >= -1));
+  if (mixed) return "Rain And Snow";
+  return s < 5 ? "Light Snow" : s < 15 ? "Snow" : "Heavy Snow";
+}
+
+/** The sky row (government or Snow-Forecast) reworded from our amounts. A day
+ *  whose words do not change is returned as the same object. */
+export function skyFromOurs(skyDays, ourDays) {
+  const byDate = Object.fromEntries((ourDays ?? []).filter((d) => d?.date).map((d) => [d.date, d]));
+  return (skyDays ?? []).map((w) => {
+    const short = ourSky(String(w.short ?? ""), byDate[w.date]);
+    return short && short !== w.short ? { ...w, short, icon: iconFor(short), skyFrom: "ours" } : w;
+  });
+}

@@ -56,6 +56,7 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
       const byDate = new Map(days.filter((d) => d.snow != null).map((d) => [d.date, d.snow]));
       const byLine = new Map(days.filter((d) => typeof d.snowSrc === "string").map((d) => [d.date, d]));
       const bandBy = new Map(days.filter((d) => d.band).map((d) => [d.date, d.band]));
+      const blendBy = new Map(days.map((d) => [d.date, d]));
       if (!r.days.every((d) => d.projected || byDate.has(d.date))) return r;
       return {
         ...r,
@@ -76,7 +77,10 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
           /* The snow line the blend used for this day (NBM's, or the 2 °C fallback), kept so the regional map can check it draws the
              same line (sceneWindow). Only for resorts the NBM line covers: other resorts' days are exactly as before. */
           const bd = byLine.get(d.date);
-          return { ...rest, snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }), ...(bd ? { nbmLine: bd.nbmLine ?? null, snowSrc: bd.snowSrc } : {}) };
+          /* Our water (mm) and temperature (C), for the sky words (weather.skyOurs). Absent when the file has none: never 0. */
+          const { water, t } = blendBy.get(d.date);
+          const sky = { ...(Number.isFinite(water) ? { ourWater: water } : {}), ...(Number.isFinite(t) ? { ourT: t } : {}) };
+          return { ...rest, ...sky, snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }), ...(bd ? { nbmLine: bd.nbmLine ?? null, snowSrc: bd.snowSrc } : {}) };
         }),
       };
     }),
