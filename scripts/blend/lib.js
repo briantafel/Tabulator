@@ -17,11 +17,17 @@
  *      hour gets its own phase: snow = water × Σ share_h · ratio(T + anom_h) ÷ 10,
  *      share/anom = the models' own within-day precipitation shape.
  * Leads outside the fitted 1–7 use the nearest fitted lead's weights.
+ * Negative hourly precipitation (2026-12-22): down to NEGATIVE_LIMIT_MM it is feed noise, set to 0 and counted;
+ * below that the feed is broken and build.js writes nothing.
  */
 import { hourlyRatio, slrLineFor, slrOf, warmGroup, warmRatio } from "../projections/lib.js";
 import { nbmDecision } from "./nbm-line.js";
 
 export const RAIN_ABOVE_C = 2;
+export const NEGATIVE_LIMIT_MM = -0.5;
+
+/** What dailyFromHourly saw below zero: hours set to 0, and hours past the limit (their day is dropped). */
+export const negativeTally = () => ({ floored: 0, lowest: 0, broken: 0 });
 
 export function localDate(ms, tz) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" })
@@ -29,14 +35,22 @@ export function localDate(ms, tz) {
 }
 
 /** Hourly series → Map(date → { water, t }), complete 24-hour local days only. */
-export function dailyFromHourly(time, series, tz) {
+export function dailyFromHourly(time, series, tz, neg = negativeTally()) {
   const days = new Map();
   time.forEach((ts, i) => {
     const start = Date.parse(`${ts}Z`) - 3600e3;
     const d = localDate(start, tz);
     if (!days.has(d)) days.set(d, { hours: 0, water: 0, pt: 0, tSum: 0, ok: true, hp: [] });
     const a = days.get(d);
-    const p = series.precipitation?.[i], t = series.temperature_2m?.[i];
+    let p = series.precipitation?.[i];
+    const t = series.temperature_2m?.[i];
+    // Negatives first: a broken value is flagged even when the same hour has no temperature.
+    if (p < 0) {
+      neg.lowest = Math.min(neg.lowest, p);
+      if (p < NEGATIVE_LIMIT_MM) { neg.broken++; a.ok = false; return; }
+      neg.floored++;
+      p = 0;
+    }
     if (typeof p !== "number" || typeof t !== "number" || !Number.isFinite(p) || !Number.isFinite(t)) { a.ok = false; return; }
     a.hours++; a.water += p; a.pt += p * t; a.tSum += t; a.hp.push([p, t]);
   });
@@ -98,9 +112,9 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null) {
  *  info, scripts/blend/nbm-line.js nbmDays), none: what to say for a date the map lacks }. For a day it decides, snow is 0 where the resort's mid height is below NBM's
  *  line (the band too, so the chart's band and line agree). The day then also carries snow2c (the number the 2 °C rule gives,
  *  the shadow kept for scoring old rule against new), nbmLine (m), nbmCycle and snowSrc ("nbm" | "2c-fallback" | "2c"). */
-export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null }) {
+export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally() }) {
   const daily = {};
-  for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz);
+  for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz, neg);
   const dates = [...new Set(Object.values(daily).flatMap((d) => [...d.keys()]))].sort();
   const line = slrLineFor(slr, resortId);
   const out = [];

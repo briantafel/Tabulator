@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dailyFromHourly, blendDay, snowFrom, resortDays, chooseParams } from "../scripts/blend/lib.js";
+import { dailyFromHourly, blendDay, snowFrom, resortDays, chooseParams, negativeTally } from "../scripts/blend/lib.js";
 import { splitModels, forecastToRows, trimToFetchDay, collect as omCollect } from "../scripts/archive/om-forecast.js";
 import { applyOurs, applySnowfall } from "../src/lib/ours.js";
 import { dropPast } from "../src/lib/forecast.js";
@@ -193,4 +193,24 @@ test("chooseParams: v1 unless the switch is on and the refit is judged ok and fr
     assert.equal(r.params, v1, why);
     assert.match(r.note, new RegExp(why), why);
   }
+});
+
+test("a tiny negative hour is set to 0 and counted; one past -0.5 mm drops the day and is flagged", () => {
+  const time = hours(48);
+  const t = time.map(() => -5);
+  const day = (p) => { const neg = negativeTally(); return { d: dailyFromHourly(time, { precipitation: p, temperature_2m: t }, "UTC", neg), neg }; };
+  // -0.1 beside 2 mm: the total is 2, not 1.9, and no hour keeps a negative share.
+  const small = day(time.map((_, i) => (i === 0 ? 2 : i === 1 ? -0.1 : i === 30 ? -0.5 : 0)));
+  assert.equal(small.d.get("2026-11-17").water, 2);
+  assert.ok(small.d.get("2026-11-17").shape.every(([s]) => s >= 0));
+  assert.equal(small.d.get("2026-11-18").water, 0);
+  assert.deepEqual(small.neg, { floored: 2, lowest: -0.5, broken: 0 });
+  const bad = day(time.map((_, i) => (i === 1 ? -0.6 : 0)));
+  assert.equal(bad.d.has("2026-11-17"), false);
+  assert.equal(bad.d.has("2026-11-18"), true);
+  assert.deepEqual(bad.neg, { floored: 0, lowest: -0.6, broken: 1 });
+  // Still flagged when that hour's temperature is missing too.
+  const neg = negativeTally();
+  dailyFromHourly(time, { precipitation: time.map((_, i) => (i === 1 ? -50 : 0)), temperature_2m: t.map((v, i) => (i === 1 ? null : v)) }, "UTC", neg);
+  assert.equal(neg.broken, 1);
 });
