@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 #cbest .bt{font-weight:700;font-size:13px;color:#26323c;margin-bottom:5px}#cbest .bp{display:flex;flex-wrap:wrap;gap:5px}#cbest .bp button{font:600 12px/1.2 system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:4px 9px;color:#26323c;cursor:pointer;touch-action:manipulation}#cbest .bp button:active{background:#e8eef2}#cpn .ch{display:flex;gap:6px;margin-bottom:6px}#cpn .ch button{flex:1;font:600 12px system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:14px;padding:5px 0;cursor:pointer;color:#26323c}#cpn .ch button.on{background:#7a3d9a;color:#fff;border-color:#7a3d9a}
 #cpn .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}#cpn label{display:block;color:#5b6f7d}#cpn input[type=range]{width:100%;margin:2px 0 0}
 #cpn .lgd{display:flex;flex-wrap:wrap;gap:3px 10px;margin:6px 0 2px}#cpn .lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
-#cmk{position:relative;height:34px;margin:-14px 0 2px;display:none}#cmk .b{position:absolute;top:21px;height:8px;border-radius:4px;background:#bcd7f2;box-shadow:inset 0 0 0 1px rgba(60,110,170,.35)}#cmk button{position:absolute;top:0;transform:translateX(-50%);border:0;background:none;font-size:16px;line-height:22px;padding:0 2px;cursor:pointer;touch-action:manipulation}#cmk button.s{top:8px}#cmc{display:none;color:#33505f;font-size:11px;line-height:1.35;margin:0 0 4px}
+#ctm{-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:2px 0 0}#ctm::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--snow,#d3dae0);box-shadow:inset 0 0 0 1px rgba(60,80,100,.28)}#ctm::-moz-range-track{height:8px;border-radius:4px;background:var(--snow,#d3dae0);box-shadow:inset 0 0 0 1px rgba(60,80,100,.28)}#ctm::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid #9fb0bd;box-shadow:0 1px 3px rgba(0,0,0,.3)}#ctm::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #9fb0bd;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 #cpn .cap{color:#6b7c88;margin-top:4px}#cpn .grad{height:12px;border-radius:6px;margin:6px 0 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}#cpn .tk{display:flex;justify-content:space-between;color:#5b6f7d}
 #ui label{display:block;margin:6px 0 0;font-size:11px;color:#5b6f7d}
 #ui input[type=range]{width:100%}
@@ -47,7 +47,6 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 <div id="cpn"><div id="cbest" style="margin-bottom:6px"></div>
 <div id="clg"></div>
 <label style="margin-top:6px"><div style="display:flex;align-items:center;justify-content:space-between"><b id="ctl" style="font-size:15px"></b><button id="cnow" style="font:inherit;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:1px 8px;cursor:pointer">Now</button></div><input id="ctm" type="range" min="540" max="960" step="10" value="720"></label>
-<div id="cmk"></div><div id="cmc"></div>
 <div id="cwarn" style="color:#a15c00;margin-top:4px;display:none"></div>
 <label id="chwl" style="display:none;margin-top:4px;font-size:12px;color:#33505f"><input type="checkbox" id="chw"> Hourly weather and skied-out estimate</label>
 <div style="display:none"><b id="ctv"></b><b id="chv"></b><b id="ccv"></b><b id="cwv"></b><b id="cdv"></b><div id="cnf"></div><div id="ccp"></div>
@@ -478,24 +477,11 @@ const inM=new Uint8Array(nx*ny);
  let HW=null;const hwOn=()=>HW&&$('chw')&&$('chw').checked;
  const interp=(a,hr)=>{if(!a)return null;const i=Math.max(0,Math.min(23,Math.floor(hr))),j=Math.min(23,i+1),f=hr-i,x=a[i],y=a[j];if(x==null)return null;return y==null?x:x+(y-x)*f;};
 
- // markers on the slider track: when snow falls, when the temperature crosses freezing, when the wind peaks (only with hourly weather on)
- function renderMarks(){const mk=$('cmk'),cp=$('cmc');if(!mk||!cp)return;if(!hwOn()){mk.style.display='none';cp.style.display='none';return;}
-  const H=HW.hourly,lo=9,hi=16,fm=h=>{h=Math.round(h);return((h+11)%12+1)+(h%24<12?' AM':' PM');},pos=h=>'calc(12px + (100% - 24px) * '+((h-lo)/(hi-lo)).toFixed(4)+')',tap=h=>{const t=$('ctm');t.value=Math.round(h*60/10)*10;t.dispatchEvent(new Event('input',{bubbles:true}));};
-  mk.innerHTML='';const parts=[];
-  const add=(h,em,tt,cl)=>{const b=document.createElement('button');if(cl)b.className=cl;b.textContent=em;b.title=tt;b.style.left=pos(h);b.onclick=()=>tap(h);mk.appendChild(b);};
-  // snow: runs of hours with at least 0.1 cm
-  const sn=[];for(let h=lo;h<hi;h++)sn.push((H.snowCm&&H.snowCm[h]>=0.1)?1:0);
-  const runs=[];for(let i=0;i<sn.length;){if(!sn[i]){i++;continue;}let j=i;while(j+1<sn.length&&sn[j+1])j++;runs.push([lo+i,lo+j+1]);i=j+1;}
-  for(const[a,b]of runs){const d=document.createElement('div');d.className='b';d.style.left=pos(a);d.style.width='calc((100% - 24px) * '+((b-a)/(hi-lo)).toFixed(4)+')';mk.appendChild(d);add((a+b)/2,'❄️','Snow falling '+fm(a)+' to '+fm(b),'s');}
-  parts.push(runs.length?'❄️ snow '+runs.map(([a,b])=>b-a>1?fm(a)+'–'+fm(b):fm(a)).join(', '):'❄️ no snow falling');
-  // freezing crossing, 32 F, between hours lo..hi
-  let cross=null;for(let h=lo;h<hi&&cross===null;h++){const x=H.tempF[h]-32,y=H.tempF[h+1]-32;if((x<0)!==(y<0)||x===0){cross=h+(x===y?0:Math.min(1,Math.max(0,x/(x-y))));}}
-  if(cross!==null){add(cross,'🌡️','Temperature crosses freezing about '+fm(cross));parts.push('🌡️ crosses freezing ~'+fm(cross));}
-  else parts.push(H.tempF[lo]<32?'🌡️ stays below freezing':'🌡️ stays above freezing');
-  // wind peak within the slider hours
-  let pk=lo;for(let h=lo;h<=hi;h++)if(H.windMph[h]>H.windMph[pk])pk=h;
-  add(pk,'💨','Wind peaks about '+fm(pk)+', '+Math.round(H.windMph[pk])+' mph');parts.push('💨 wind peaks '+fm(pk)+' ('+Math.round(H.windMph[pk])+' mph)');
-  mk.style.display='block';cp.style.display='block';cp.textContent=parts.join('  ·  ');}
+ // snow hours painted into the slider track itself (only with hourly weather on): ice-blue where snow falls
+ function renderMarks(){const t=$('ctm');if(!t)return;if(!hwOn()||!HW.hourly.snowCm){t.style.removeProperty('--snow');return;}
+  const lo=9,hi=16,S=HW.hourly.snowCm,pos=h=>'calc(12px + (100% - 24px) * '+((h-lo)/(hi-lo)).toFixed(4)+')',base='#d3dae0',ice='#7fc0f5';
+  const st=[];let prev=0;for(let h=lo;h<hi;h++){if(S[h]>=0.1){st.push(base+' '+pos(h),ice+' '+pos(h),ice+' '+pos(h+1),base+' '+pos(h+1));}}
+  t.style.setProperty('--snow',st.length?'linear-gradient(to right,'+base+' 0,'+st.join(',')+','+base+' 100%)':base);}
  const hourAt=hr=>{if(!hwOn())return null;const h=HW.hourly;return{tempF:interp(h.tempF,hr),cloud:interp(h.cloudPct,hr),wind:interp(h.windMph,hr),dir:h.windFromDeg[Math.min(23,Math.round(hr))],snowToday:interp(h.snowTodayCm,hr),snow48:interp(h.snow48Cm,hr)};};
  // Skied-out estimate. ASSUMED shape, not fitted or validated: terrain near a lift and at skiable angles is tracked first.
  // Only matters when there is untracked snow (48 h total over ~2 cm); lifts open at 9.
