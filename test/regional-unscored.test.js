@@ -97,3 +97,14 @@ test("Hood scene stays hidden when the sheet carries no NBM line, whatever the r
   assert.match(sceneWindow(L, sheets({ snowSrc: "2c-fallback", nbmLine: null }), now).problem, /from "nbm", the sheet's from "2c-fallback"/);
   assert.equal(cfg.regions.cascades.scenes.includes("cascades-hood"), true);
 });
+
+/* ---- the still: the range's first open scene stands in when the named one is out ---- */
+import { pickStill } from "../src/lib/regionalDraw.js";
+test("pickStill: the named still when open; else the first open scene of the range; else none", () => {
+  const rg = cfg.regions.cascades;
+  const open = (...ids) => ids.map((id) => ({ cfg: { id } }));
+  assert.equal(pickStill(rg, open("cascades-crystal", "cascades-stevens")).cfg.id, rg.still, "named still wins");
+  assert.equal(pickStill(rg, open("cascades-baker", "cascades-crystal")).cfg.id, "cascades-crystal", "Stevens out: first open in the range's order");
+  assert.equal(pickStill(rg, open("cascades-hood")).cfg.id, "cascades-hood");
+  assert.equal(pickStill(rg, []), undefined);
+});

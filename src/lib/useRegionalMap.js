@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -170,7 +170,9 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
       const problems = mine.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
       const status = problems.length ? `${rg.title}: ${problems.join("; ")}` : null;
-      const still = good.find((s) => s.cfg.id === rg.still);
+      /* The still is the range's named scene; if that one is out (its own problem, logged and in status above), the range's first
+         open scene stands in, so one scene's fault does not take the others' maps with it. */
+      const still = pickStill(rg, good);
       if (!still) { regions[rid] = { state: "hidden", region: rg, status: status ?? `${rg.title}: the still's scene is not available` }; continue; }
       /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
       if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) { regions[rid] = { state: "quiet", region: rg, status: null }; continue; }

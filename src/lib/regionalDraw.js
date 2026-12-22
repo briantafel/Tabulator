@@ -226,6 +226,11 @@ export function openScenes(cfg, { preview = false } = {}) {
   const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
   return (cfg?.scenes ?? []).filter((s) => !regionGate(regions[regionOf(s)], { preview }));
 }
+/** The still of a range: its named scene when that is open, else the first open scene in the range's own order, else undefined.
+ *  `good` = the open scenes ({ cfg: { id } }). */
+export function pickStill(rg, good) {
+  return good.find((s) => s.cfg.id === rg.still) ?? (rg.scenes ?? []).map((id) => good.find((s) => s.cfg.id === id)).find(Boolean);
+}
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const shortDay = (iso) => { const [, m, d] = iso.split("-").map(Number); return `${MON[m - 1]} ${d}`; };
@@ -274,11 +279,17 @@ export function sceneWindow(L, sheets, now = Date.now()) {
   for (const row of cm) for (const v of row) if (v?.bad) return { problem: v.bad };
   /* The rain/snow line the map drew must be the line the sheet used (NBM's, or the 2 °C fallback). A chip that carries a line
      (prof.snow_line_m: the resorts NBM's line covers) is checked day by day against the sheet's own nbmLine / snowSrc; a difference
-     drops the scene, loudly, never draws it. A chip-day on the 2 °C fallback also hides the scene. Chips without prof.snow_line_m (the Wasatch) are not checked. */
+     drops the scene, loudly, never draws it. A chip-day on the 2 °C fallback also hides the scene. A chip without prof.snow_line_m is checked only against a sheet that has none (the Wasatch); a sheet line with no map line hides the scene. */
   for (const r of L.resorts) {
     const ln = r.prof?.snow_line_m, src = r.prof?.line_src;
-    if (!ln) continue;
     const byDate = new Map((sheets[r.id].days ?? []).map((d) => [d.date, d]));
+    if (!ln) {
+      /* Fail closed: a chip with no line is fine only when the sheet has none either (the Wasatch, or the line switch off). A sheet
+         day that carries a line the map cannot be compared with (a map built before the line existed) hides the scene. */
+      const held = dates.find((d) => typeof byDate.get(d)?.snowSrc === "string");
+      if (held) return { problem: `${r.id} ${held}: the sheet has a snow line (from "${byDate.get(held).snowSrc}") but the map was built without one, so they cannot be compared` };
+      continue;
+    }
     for (const d of dates) {
       const sd = byDate.get(d), ml = ln[d], ms = src?.[d];
       if (ms === undefined || !(d in ln)) return { problem: `${r.id} ${d}: the map has no snow line for this day` };
