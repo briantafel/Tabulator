@@ -21,30 +21,22 @@ jobs:
                   except urllib.error.HTTPError as e: return e.code, e.read()[:250].decode(errors="replace")
                   except Exception as e: print("RETRY", a, repr(e))
               return 0, "no answer"
-          s,j=get("https://api.open-meteo.com/data/ecmwf_ifs/static/meta.json")
-          j.pop("crs_wkt",None); print("META ecmwf_ifs", s, j, "now", time.time())
-          base="https://api.open-meteo.com/v1/forecast?timezone=GMT&hourly=precipitation,temperature_2m&forecast_days=16"
-          for name,q in [("alta","latitude=40.5884&longitude=-111.6386&elevation=2900"),("fernie","latitude=49.46&longitude=-115.09&elevation=1600")]:
-              for models in ["ecmwf_ifs","ecmwf_ifs025","ecmwf_ifs,ecmwf_ifs025"]:
-                  s,j=get(f"{base}&{q}&models={models}")
-                  if s!=200: print("FC",name,models,s,j); continue
-                  h=j["hourly"]; t=h["time"]
-                  print("FC",name,models,s,"grid",j["latitude"],j["longitude"],"elev",j.get("elevation"),"units",j["hourly_units"],"n",len(t),t[0],t[-1])
-                  for k,v in h.items():
-                      if k=="time": continue
-                      nn=[i for i,x in enumerate(v) if x is not None]
-                      print("   ",k,"nonnull",len(nn),"first",t[nn[0]] if nn else None,"last",t[nn[-1]] if nn else None,"sum72",round(sum(x or 0 for x in v[:72]),2),"v[30:36]",v[30:36])
-          V=["precipitation","temperature_2m"]
-          hr=",".join([f"{v}_previous_day{l}" for v in V for l in range(1,8)]+V)
-          prev="https://previous-runs-api.open-meteo.com/v1/forecast?timezone=GMT&latitude=40.5884&longitude=-111.6386&elevation=2900&hourly="+hr
-          today=dt.date.today()
-          wins=[("2024-01-10","2024-01-16"),("2024-03-10","2024-03-16"),("2025-01-10","2025-01-16"),("2025-04-10","2025-04-16"),("2025-09-10","2025-09-16"),("2025-11-10","2025-11-16"),("2026-01-10","2026-01-16"),("2026-03-10","2026-03-16"),("2026-11-10","2026-11-16"),(str(today-dt.timedelta(days=9)),str(today-dt.timedelta(days=2)))]
-          for a,b in wins:
-              for m in ["ecmwf_ifs","ecmwf_ifs025"]:
-                  s,j=get(f"{prev}&models={m}&start_date={a}&end_date={b}")
-                  if s!=200: print("PREV",m,a,s,j); continue
-                  h=j["hourly"]; n=len(h["time"])
-                  def cnt(v): return [sum(x is not None for x in h.get(f"{v}_previous_day{l}" if l else v,[])) for l in range(8)]
-                  print("PREV",m,a,b,"grid",j["latitude"],j["longitude"],"hours",n,"precip d0-7",cnt("precipitation"),"temp d0-7",cnt("temperature_2m"),"sum_d1",round(sum(x or 0 for x in h.get("precipitation_previous_day1",[])),1))
+          import datetime as dt
+          hr=",".join(f"precipitation_previous_day{l}" for l in range(1,8))+",precipitation"
+          end=str(dt.date.today()-dt.timedelta(days=1))
+          s,j=get("https://previous-runs-api.open-meteo.com/v1/forecast?timezone=GMT&latitude=40.5884&longitude=-111.6386&elevation=2900&models=ecmwf_ifs&start_date=2025-09-01&end_date="+end+"&hourly="+hr)
+          if s!=200: print("PREV", s, j); raise SystemExit(1)
+          h=j["hourly"]; t=h["time"]; K=["precipitation"]+[f"precipitation_previous_day{l}" for l in range(1,8)]
+          for l,k in enumerate(K):
+              nn=[i for i,x in enumerate(h[k]) if x is not None]
+              print("PREV lead",l,"first",t[nn[0]],"last",t[nn[-1]],"nonnull",len(nn),"of",len(t),"holes_after_first",len(t)-nn[0]-len(nn))
+          months=sorted({x[:7] for x in t})
+          for mo in months:
+              ix=[i for i,x in enumerate(t) if x[:7]==mo]
+              print("PREV month",mo,"hours",len(ix),"nonnull by lead",[sum(h[k][i] is not None for i in ix) for k in K],"sum mm by lead",[round(sum(h[k][i] or 0 for i in ix),1) for k in K])
+          for l in range(2,8):
+              a,b=h[K[l]],h[K[l-1]]
+              both=[(x,y) for x,y in zip(a,b) if x is not None and y is not None and (x>0 or y>0)]
+              print("PREV wet hours identical lead",l,"vs",l-1,round(sum(x==y for x,y in both)/len(both),3),"n",len(both))
           PY
           python3 -u probe.py
