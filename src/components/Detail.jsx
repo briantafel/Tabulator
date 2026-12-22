@@ -461,7 +461,7 @@ export default function Detail({
                   {shortDate(pack.last)}
                 </b></span>
               )}
-              <span title={obs ? "Snow depth gained over 3 days" : `Snow on the mountain ${priorSpan(localToday())}`}>-3 days: <b>{recent != null ? snowWithUnit(recent, metric) : "—"}</b></span>
+              <span title={obs ? "Daily rises in snow depth over 3 days, added up" : `Snow on the mountain ${priorSpan(localToday())}`}>-3 days: <b>{recent != null ? snowWithUnit(recent, metric) : "—"}</b></span>
               {/* Where the observed figures come from and the day they were read. */}
               {obs?.source && <span title={obs.station ?? undefined}>{SOURCE_LABEL[obs.source]} {shortDate(obs.asOf)}</span>}
           </p>

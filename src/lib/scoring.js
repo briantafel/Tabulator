@@ -63,7 +63,7 @@ export function score(resort, a, b, history, today = localToday()) {
     win: fc,
     winAll: win,
     cumulative: fc.map((d) => (cum += d.snow ?? 0)),
-    /* Switch season.observedDepth: `observed` (lib/observed.js) is on the resort, and its 72 h depth gain is the number,
+    /* Switch season.observedDepth: `observed` (lib/observed.js) is on the resort, and its 3-day sum of daily depth rises is the number,
        null included (dropped from the rank, never Snow-Forecast's). Absent: the old sum. */
     before: resort.observed ? resort.observed.gainCm : before(history, resort.id, today),
     total: Number(fc.reduce((s, d) => s + (d.snow ?? 0), 0).toFixed(2)),

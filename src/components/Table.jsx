@@ -36,7 +36,7 @@ export default function Table({ data, metric, onOpen, favs = [] }) {
     <div className="table">
       <div className="t-head">
         <span>Resort</span>
-        <span title={observed ? "Snow depth gained over 3 days, observed, whatever the dates picked" : `Snow on the mountain ${priorSpan(localToday())}, whatever the dates picked`}>-3 days</span>
+        <span title={observed ? "Daily rises in observed snow depth over 3 days, added up, whatever the dates picked" : `Snow on the mountain ${priorSpan(localToday())}, whatever the dates picked`}>-3 days</span>
         <span>snow</span>
         <span>↑ temp</span>
         <span>↑ wind</span>
@@ -86,7 +86,7 @@ export default function Table({ data, metric, onOpen, favs = [] }) {
 
       {observed && (
         <p className="t-note">
-          {read.length ? `-3 days: observed depth gain to ${rangeLabel(read[0], read[read.length - 1])}. — = no reading.` : "-3 days: no current station readings."}
+          {read.length ? `-3 days: observed daily depth rises, added up, to ${rangeLabel(read[0], read[read.length - 1])}. — = no reading.` : "-3 days: no current station readings."}
         </p>
       )}
     </div>
