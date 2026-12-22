@@ -473,7 +473,11 @@ test("the real repo files pass their own gate against themselves (the config mat
   }
   for (const name of ["params-temps", "params-blend-refit", "params-longrange"]) {
     const cfg = cfgOf(name), text = readFileSync(join(ROOT, cfg.file), "utf8"), m = extract("params", JSON.parse(text));
-    const r = compare(cfg, m, m, { now: NOW, provenance: { event: "schedule", conclusion: "success" } });
+    /* The live params are rewritten by scheduled runs, so judge each at an hour after its own stamp (as the feeds above are);
+       a pinned NOW turns red on the first refit newer than it (2026-12-22). */
+    const stamp = Date.parse(JSON.parse(text).generatedAt);
+    const now = Number.isFinite(stamp) ? stamp + 3600_000 : NOW;
+    const r = compare(cfg, m, m, { now, provenance: { event: "schedule", conclusion: "success" } });
     assert.equal(r.decision, "publish", `${name}: ${JSON.stringify(r.reasons.filter((x) => x.verdict !== "ok"))}`);
   }
 });
