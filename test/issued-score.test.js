@@ -38,3 +38,11 @@ test("full history, its own concurrency group, pinned packages, output paths und
   assert.match(commands, /pip install duckdb==[\d.]+ numpy==[\d.]+ pytz==[\d.]+/);
   assert.match(commands, /export_git\.py "\$RUNNER_TEMP\/out"/);
 });
+
+test("an empty or full R2 prefix reads as a number: KeyCount needs --no-paginate (the CLI's text output is None without it)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const yml = await readFile(new URL("../.github/workflows/issued-score.yml", import.meta.url), "utf8");
+  const calls = yml.split("\n").filter((l) => l.includes("--query 'KeyCount'"));
+  assert.equal(calls.length, 2);
+  for (const l of calls) assert.match(l, /--no-paginate/);
+});
