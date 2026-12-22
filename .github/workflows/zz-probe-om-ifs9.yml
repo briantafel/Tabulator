@@ -7,17 +7,17 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - name: Ask Open-Meteo
         run: |
           cat > probe.py <<'PY'
           import json, urllib.request, urllib.error, time, datetime as dt
           def get(u):
-              for a in range(4):
+              for a in range(3):
                   time.sleep(2 + 10*a)
                   try:
-                      with urllib.request.urlopen(u, timeout=60) as r: return r.status, json.load(r)
+                      with urllib.request.urlopen(u, timeout=30) as r: return r.status, json.load(r)
                   except urllib.error.HTTPError as e: return e.code, e.read()[:250].decode(errors="replace")
                   except Exception as e: print("RETRY", a, repr(e))
               return 0, "no answer"
@@ -47,4 +47,4 @@ jobs:
                   def cnt(v): return [sum(x is not None for x in h.get(f"{v}_previous_day{l}" if l else v,[])) for l in range(8)]
                   print("PREV",m,a,b,"grid",j["latitude"],j["longitude"],"hours",n,"precip d0-7",cnt("precipitation"),"temp d0-7",cnt("temperature_2m"),"sum_d1",round(sum(x or 0 for x in h.get("precipitation_previous_day1",[])),1))
           PY
-          python3 probe.py
+          python3 -u probe.py
