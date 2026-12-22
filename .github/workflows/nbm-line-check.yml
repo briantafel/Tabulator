@@ -5,13 +5,14 @@ name: NBM snow line check (reversal scoring and replay; report only)
 #                (scripts/verify/nbm_line_check.py docstring). Reads the archive and this repo's git history of public/blend-forecast.json.
 #   mode=replay  the live JS on the archived counterfactual days (must reproduce sheet_warm_check's CF-veto exactly), plus a timing of
 #                the blend's own NBM reader on the real archive.
+#   mode=far-live  Part A live check (leads 0, 4-6), from 2027-01-02, beside review.
 #   mode=warmcap-far | phase-count | phase-score | phase-stage3   Tests B and C (claude/prereg-snow-line-tests-2026-12-22.md). One run each.
 # Writes nothing to the bucket, the site or any branch. Public sources only.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "review, replay, warmcap-far, phase-count, phase-score or phase-stage3"
+        description: "review, replay, far-live, warmcap-far, phase-count, phase-score or phase-stage3"
         required: true
         default: "review"
       ranges:
@@ -65,7 +66,7 @@ jobs:
         if: inputs.mode == 'replay'
         run: python3 scripts/verify/sheet_warm_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out > out-score.log 2>&1 || { tail -30 out-score.log; exit 1; }
       - name: Score
-        if: inputs.mode == 'review' || inputs.mode == 'replay'
+        if: inputs.mode == 'review' || inputs.mode == 'replay' || inputs.mode == 'far-live'
         run: python3 scripts/verify/nbm_line_check.py "$MODE" r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test B (warm cap, leads 4-6)
         if: inputs.mode == 'warmcap-far'
