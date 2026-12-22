@@ -115,7 +115,19 @@ export async function run({
       log("readout (ours): no fresh blend-forecast.json — nothing written");
       return { editorial: null, status: { fatal: null, warnings: ["no fresh blend — Tabulator read-out not written"] }, debug: null };
     }
-    forecast = applySnowfall(forecast, blend, now.getTime());
+    /* Past days go before applySnowfall, as in the app: it keeps a resort on
+       Snow-Forecast unless ours covers every one of its days, and the raw
+       file may still begin yesterday. dropPast can't do it here: the raw
+       file has no top-level `dates`, so it would return the file unchanged. */
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+    const ahead = forecast.resorts.map((r) => ({ ...r, days: (r.days ?? []).filter((d) => d.date >= today) }));
+    // A resort with no days left would pass applySnowfall and read as 0 snow.
+    const empty = ahead.filter((r) => !r.days.length).map((r) => r.id);
+    if (empty.length) throw new Error(`no forecast days from ${today} on for: ${empty.join(", ")}`);
+    forecast = applySnowfall({ ...forecast, resorts: ahead }, blend, now.getTime());
+    // Fail closed: never publish Snow-Forecast's snow labeled as ours.
+    const theirs = forecast.resorts.filter((r) => r.snowfall !== "tabulator").map((r) => r.id);
+    if (theirs.length) throw new Error(`the blend does not cover every forecast day from ${today} on for: ${theirs.join(", ")}`);
   }
   const weather = await readJson(`${root}public/weather.json`, { resorts: {} });
   const prev = await readJson(`${root}public/${V.file}`, {});
