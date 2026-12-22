@@ -7,7 +7,7 @@ import { rainRisk, windSeverity, tempSeverity, before } from "../lib/scoring.js"
 import { resortVerdict } from "../lib/verdict.js";
 import { resortVoice } from "../lib/voice.js";
 import { copyVoice } from "../lib/flags.js";
-import { toDays, sfDays, skyFollowsSnow, iconPaths, shortLabel } from "../lib/wx.js";
+import { toDays, sfDays, skyFollowsSnow, skyFromOurs, iconPaths, shortLabel } from "../lib/wx.js";
 import { reportsFor, reportDate, REPORT_DAYS } from "../lib/reports.js";
 import { snowpack } from "../lib/depths.js";
 import Dot from "./Dot.jsx";
@@ -35,7 +35,7 @@ const reducedMotion = () =>
 export default function Detail({
   r, metric, onClose, fav, onFav, trips, onAddToTrip, onNewTrip, onRemoveFromTrip,
   reports, weather, wxSource = "nws", history, projections = false, avalanche = null, reportedSnow = undefined,
-  terrain = false, terrainZoom = false, terrainVectors = false, terrainLive = false, longRange = null,
+  terrain = false, terrainZoom = false, terrainVectors = false, terrainLive = false, longRange = null, skyOurs = false,
 }) {
   const [adding, setAdding] = useState(false);
   /* Which total the headline shows (projections only): it rests on the
@@ -171,10 +171,14 @@ export default function Detail({
   /* Government sky (NWS / Environment Canada) by default. Snow-Forecast
      when chosen (Settings → Weather, if the weatherSource switch shows it)
      or when there is no government forecast — outside North America, or a
-     failed fetch. Mismatch days follow the snow chart (TEMPORARY, wx.js). */
+     failed fetch. Mismatch days follow the snow chart (TEMPORARY, wx.js).
+     With weather.skyOurs on and the chart on our snowfall, the words and icon
+     come from our amounts instead, over either source (skyFromOurs). */
   const gov = toDays(weather?.resorts?.[r.id]?.periods ?? []);
   const wx = stripWithOurTemps(
-    wxSource === "sf" || !gov.length ? sfDays(r.days) : skyFollowsSnow(gov, r.days),
+    skyOurs && r.snowfall === "tabulator"
+      ? skyFromOurs(wxSource === "sf" || !gov.length ? sfDays(r.days) : gov, r.days)
+      : wxSource === "sf" || !gov.length ? sfDays(r.days) : skyFollowsSnow(gov, r.days),
     r.days,
     (c) => (typeof c === "number" ? Math.round((c * 9) / 5 + 32) : null),
   );

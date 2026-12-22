@@ -76,6 +76,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   forecast.projections (2026-11-03) days 7–10 appended to every resort (lib/projections.js).
  *   forecast.snowfall (2026-11-18) our snowfall (lib/ours.js applySnowfall) in place of Snow-Forecast's on its six
  *     days. Also needs the blend file loaded (data gate in App.jsx).
+ *   weather.skyOurs (2026-12-22) the resort sheet's sky words and icon follow OUR snowfall amount (lib/wx.js skyFromOurs), in place of
+ *     the temporary Snow-Forecast override (skyFollowsSnow). Only on resorts showing our snowfall, so its parent is forecast.snowfall.
+ *     A Settings row ("Sky words match our snow"); "preview" (the default) is off on every phone until that phone turns it on.
+ *     Off or missing gives the previous sky exactly.
  *   forecast.bands (2026-11-18) calibrated likely/possible bands for our forecast; off reverts to the ensemble
  *     spread. Only ever read inside our snowfall, so its parent is forecast.snowfall.
  *   forecast.temps (2026-11-11) our temperature model (lib/temps.js). Still a Settings row in step 1; the plan
@@ -132,6 +136,7 @@ const F = (key, kind, legacy, extra = {}) => Object.freeze({ key, kind, legacy, 
 export const FLAGS = Object.freeze([
   F("forecast.projections", "row", "projections", { storage: "projections" }),
   F("forecast.snowfall", "row", "snowfall", { storage: "snowfall" }),
+  F("weather.skyOurs", "row", null, { storage: "skyOurs", parent: "forecast.snowfall" }),
   F("forecast.bands", "file", "bands", { parent: "forecast.snowfall" }),
   F("forecast.temps", "row", "temps", { storage: "temps" }),
   F("weatherSource", "legacy", null, { storage: "wxSource", retiring: true }),
