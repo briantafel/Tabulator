@@ -9,7 +9,7 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams, REFIT_GROUPS } from "./lib.js";
+import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS } from "./lib.js";
 import { NBM_LINE, nbmLineResorts, nbmDays } from "./nbm-line.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
@@ -71,6 +71,7 @@ function tally(id, d) {
 }
 const midHeights = nbmOn ? await readJson(`${root}src/data/sf-elevations.json`, {}) : {};
 const missed = [];
+const neg = negativeTally();
 for (const r of app) {
   const p = `${outDir}/raw/open-meteo-forecast/${r.id}.json.gz`;
   if (!(await exists(p))) { missed.push(r.id); continue; }
@@ -88,11 +89,16 @@ for (const r of app) {
       nbm = { midM: midHeights[r.id], days: got?.days ?? new Map(), none: { missing: why ?? "no NBM cycle within the age limit reaches this day" } };
     }
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
-      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm });
+      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg });
     if (nbm) for (const d of days) tally(r.id, d);
     if (days.length) out.resorts[r.id] = { days };
     else missed.push(`${r.id} (no complete days)`);
   } catch (e) { missed.push(`${r.id} (${e.message})`); }
+}
+log(`negative precipitation: ${neg.floored} hourly value(s) set to 0, ${neg.broken} below ${NEGATIVE_LIMIT_MM} mm; lowest ${neg.lowest} mm`);
+if (neg.broken) {
+  console.error(`::error title=blend: negative precipitation::${neg.broken} hourly value(s) below ${NEGATIVE_LIMIT_MM} mm (lowest ${neg.lowest}) — not written`);
+  process.exit(1);
 }
 const n = Object.keys(out.resorts).length;
 log(`blend-forecast: ${n}/${app.length} resorts${missed.length ? `; missing: ${missed.join(", ")}` : ""}`);
