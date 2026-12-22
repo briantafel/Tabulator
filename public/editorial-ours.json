@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-22T01:43:44.576Z",
+ "generatedAt": "2026-12-22T02:36:12.756Z",
  "forecastGeneratedAt": "2026-12-21T21:08:00.766Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T01:43:38.502Z",
+ "blendGeneratedAt": "2026-12-22T02:36:08.941Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-22T01:43:44.576Z",
@@ -18,8 +18,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A storm moves through Thursday into Friday, bringing rain, heavy snow and breezy winds over the holiday, with the snow line possibly dropping toward the northern Sacramento Valley. Palisades leads the region on its Saturday peak and total, and the Winter Storm Warning there runs from Sunday to Monday.",
-   "basis": "e5h9x3"
+   "text": "Palisades is forecast for about 60\", 40\" of it Saturday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Thursday night. Winter Storm Warning at Palisades from Sunday to Monday."
   },
   {
    "key": "the Coast Mountains",
@@ -30,8 +29,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A frontal system Wednesday night into Thursday brings rain to the lowlands and mountain snow across the Cascades, with the heaviest snow on Thursday. Stevens Pass and Mt. Baker are the strongest picks. Confidence drops after the holiday, but the forecasters see another round of mountain snow and coastal wind this weekend.",
-   "basis": "twtswe"
+   "text": "Mt. Baker is forecast for about 39\". Stevens Pass and Timberline follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. The NWS is calling for more at Mt. Baker: 42 to 70 inches Tuesday night through Saturday night."
   },
   {
    "key": "the Eastern Sierra",
@@ -48,8 +46,7 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A strong cold front brings moderate to heavy snow Monday night into Tuesday morning, with lake-enhanced snow hitting Salt Lake and Utah counties. The air behind it is very cold, with wind chills near -30 in the northern Utah mountains Wednesday morning. Alta and Snowbird each get about 7 inches Tuesday.",
-   "basis": "1n7rdyl"
+   "text": "Snowbird is forecast for about 15\". Alta and Brighton follow. Winter Weather Advisory at Snowbird from Monday."
   },
   {
    "key": "the Kootenays",
@@ -58,22 +55,20 @@
    "basis": "187rr3v"
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "A cold front brings snow and strong winds Tuesday, with gusts up to 55 mph in many places and near 65 across the South Central Mountains. Taos and Ski Santa Fe pick up snow Tuesday, and Taos has the largest day with 10 inches. Frigid air follows through Thursday morning.",
-   "basis": "1dbulxv"
-  },
-  {
    "key": "the Northeast",
    "title": "Northeast",
    "text": "A storm brings mild temperatures and rain on Thursday, with rain changing to snow Thursday night into Friday as temperatures fall. Stowe and Smugglers' Notch both expect about 10 inches on Friday. Gusty winds and river rises may cause travel problems before then.",
    "basis": "qstfag"
   },
   {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Ski Santa Fe is forecast for about 11\", 8\" of it Tuesday. Taos and Wolf Creek follow. Winter Storm Warning at Ski Santa Fe from Tuesday to Wednesday."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "A strong cold front crosses Tuesday with snow and gusts up to 50 mph, then temperatures drop sharply, with the coldest air of the season around Wednesday and Thursday morning. Steamboat's biggest day comes Saturday with 5 inches. The holiday weekend turns more seasonable, with some ice jam releases possible on rivers.",
-   "basis": "15fvatp"
+   "text": "Steamboat is forecast for about 12\". Arapahoe Basin and Vail follow."
   },
   {
    "key": "the Okanagan",
@@ -86,7 +81,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T01:43:38.502Z"
+   "issuedAt": "2026-12-22T02:36:08.941Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -121,16 +116,16 @@
    "issuedAt": "2026-12-22T00:09:00+00:00"
   },
   {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:46:00+00:00"
+  },
+  {
    "name": "NWS ABQ Area Forecast Discussion",
    "issuedAt": "2026-12-22T00:35:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
    "issuedAt": "2026-12-21T23:24:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:46:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -142,7 +137,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T01:43:44.576Z"
+   "issuedAt": "2026-12-22T02:36:12.756Z"
   }
  ],
  "api": {
