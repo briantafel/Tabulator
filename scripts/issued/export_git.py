@@ -109,7 +109,7 @@ class Git:
 
 
 # Switches added 2026-12-22 that do nothing while off. Off is the same as missing, so adding them does not start a new version.
-OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar"}
+OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar"}
 
 
 class Params:
@@ -134,6 +134,9 @@ class Params:
         key = (sha, refit, bands, split)
         if key not in self.cache:
             names = (["blend.json", "blend-refit.json"] if split else ["blend-refit.json" if refit else "blend.json"]) + ["slr.json"] + (["bands.json"] if bands else [])
+            flags = json.loads(self.git.show(sha, "public/flags.json") or "{}")
+            if flags.get("forecast.snowLineWide") in ("on", True):
+                names.append("snow-line.json")   # it decides which resorts the NBM line covers
             doc = {}
             for name in names:
                 text = self.git.show(sha, f"public/{name}")
@@ -141,8 +144,7 @@ class Params:
                     self.cache[key] = None
                     return None
                 doc[name] = json.loads(text)
-            flags = self.git.show(sha, "public/flags.json")
-            doc["flags.forecast"] = {k: v for k, v in json.loads(flags or "{}").items()
+            doc["flags.forecast"] = {k: v for k, v in flags.items()
                                      if k.startswith("forecast.") and not (k in OFF_IS_ABSENT and v in ("off", False))}
             h = hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
             self.cache[key] = h

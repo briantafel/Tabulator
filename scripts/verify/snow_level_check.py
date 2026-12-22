@@ -489,10 +489,9 @@ def eccc_days(ec, mp, meta):
 
 
 # ============================================================ forecasts per resort-day
-def om_days(om, meta):
-    """→ resort_id, local_date, t (blend-style day temperature), water (mean of models), models, z_fc."""
-    if om.empty:
-        return pd.DataFrame(columns=["resort_id", "local_date", "t", "water", "models", "z_fc"])
+def om_blocks(om):
+    """Previous Runs rows of ONE lead -> one row per resort, model and 6-hour block (vs): precip, temp_min, temp_max, tb (the block's
+    temperature: hourly mean where >= 4 hours are archived, else (min + max) / 2)."""
     om = om.copy()
     om["vs"] = pd.to_datetime(om.valid_start, utc=True)
     hourly = om[om.variable == "temp"]
@@ -505,6 +504,14 @@ def om_days(om, meta):
     else:
         blocks["t_hourly"] = np.nan
     blocks["tb"] = blocks.t_hourly.where(blocks.t_hourly.notna(), (blocks.temp_min + blocks.temp_max) / 2)
+    return blocks
+
+
+def om_days(om, meta):
+    """→ resort_id, local_date, t (blend-style day temperature), water (mean of models), models, z_fc."""
+    if om.empty:
+        return pd.DataFrame(columns=["resort_id", "local_date", "t", "water", "models", "z_fc"])
+    blocks = om_blocks(om)
     blocks["local_date"] = [ (v + pd.Timedelta(hours=3)).tz_convert(meta[r]["tz"]).date() for v, r in zip(blocks.vs, blocks.resort_id)]
     z = om.groupby("resort_id")["elevation_m"].agg(lambda s: s.dropna().mode().iloc[0] if s.notna().any() else np.nan)
     per = []
@@ -546,8 +553,9 @@ def nbm_days(nb, meta, lead_days=1):
 
 
 # ============================================================ scoring
-def score_snow_level(obs, fc_om, fc_nbm, mp, meta, tday=None, version=TRUTH_VERSION):
-    """obs: station-days (station_id, resort_id, local_date, network, P, dH, S?). → (station-day table, per-range results)."""
+def classify_station_days(obs, mp, tday=None, version=TRUTH_VERSION):
+    """obs station-days -> + z (station height), T and obs ('snow' | 'rain' | 'mixed' | 'unconfirmed' | None). Observations only:
+    no forecast is looked at."""
     z = mp.drop_duplicates("station_id").set_index("station_id")["z"]
     obs = obs.copy()
     obs["z"] = obs.station_id.map(z)
@@ -558,6 +566,12 @@ def score_snow_level(obs, fc_om, fc_nbm, mp, meta, tday=None, version=TRUTH_VERS
     S = obs["S"] if "S" in obs else pd.Series(np.nan, index=obs.index)
     obs["obs"] = [classify_eccc(p, s_, h, t_, version) if n == "eccc" else classify_pillow(p, h, t_, version)
                   for n, p, s_, h, t_ in zip(obs.network, obs.P, S, obs.dH, obs["T"])]
+    return obs
+
+
+def score_snow_level(obs, fc_om, fc_nbm, mp, meta, tday=None, version=TRUTH_VERSION):
+    """obs: station-days (station_id, resort_id, local_date, network, P, dH, S?). → (station-day table, per-range results)."""
+    obs = classify_station_days(obs, mp, tday, version)
     sd = obs[obs.obs.notna()].merge(fc_om, on=["resort_id", "local_date"], how="inner")
     sd = sd.merge(fc_nbm[["resort_id", "local_date", "nbm_line", "nbm_precip"]], on=["resort_id", "local_date"], how="left")
     sd["ours_line"] = ours_line(sd.t, sd.z_fc)

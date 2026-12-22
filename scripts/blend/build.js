@@ -9,8 +9,8 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS } from "./lib.js";
-import { NBM_LINE, nbmLineResorts, nbmDays } from "./nbm-line.js";
+import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS } from "./lib.js";
+import { NBM_LINE, vetoScope, nbmDays } from "./nbm-line.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
 
@@ -56,7 +56,19 @@ const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.
    the output is today's, byte for byte. On: a missing or stale NBM line falls back to the 2 °C rule for that resort-day and is
    counted, logged and written into the file's meta.nbmSnowLine; it never stops the blend and never counts as zero. */
 const nbmOn = resolved["forecast.nbmSnowLine"] === true;
-const nbmIds = nbmOn ? new Set(nbmLineResorts()) : new Set();
+/* Wider scope (2026-12-22, file-only, both off): forecast.snowLineFar and forecast.snowLineWide (public/snow-line.json). flags.js
+   makes them off whenever forecast.nbmSnowLine is off. */
+const farOn = resolved["forecast.snowLineFar"] === true;
+const wideOn = resolved["forecast.snowLineWide"] === true;
+const scope = nbmOn ? vetoScope({ far: farOn, wide: wideOn, wideDoc: wideOn ? await readJson(`${pub}/snow-line.json`, null) : null }) : null;
+for (const why of scope?.problems ?? []) console.error(`::warning title=blend: snow-line.json::${why}`);
+const nbmIds = new Set(scope?.leads.keys() ?? []);
+/* Warm cap at leads 4-6 (forecast.warmCapFar, file-only, off). Needs slr.json's warm table. */
+const capAsked = resolved["forecast.warmCapFar"] === true;
+const capWhy = capAsked && !(slr.warm?.t?.length >= 2 && slr.warm?.r?.length >= 2) ? "slr.json has no warm table with two or more points" : null;
+if (capWhy) console.error(`::warning title=blend: warm cap leads 4-6 not applied::forecast.warmCapFar is on but ${capWhy}`);
+const capFar = capAsked && !capWhy;
+let capChanged = 0;
 const nbmDoc = nbmOn ? await readJson(`${outDir}/nbm-snowlevel.json`, null) : null;
 const nbmStat = { applied: 0, vetoed: 0, fallback: 0, outOfLead: 0, fallbackDays: [], reasons: {} };
 const nbmNowMs = Date.parse(fetchedAt);
@@ -69,6 +81,16 @@ function tally(id, d) {
     if (nbmStat.fallbackDays.length < 60) nbmStat.fallbackDays.push({ resort: id, date: d.date, lead: d.lead, why: d.nbmWhy });
   } else nbmStat.outOfLead++;
 }
+/** One resort out of an NBM file → { days: Map(date → info), none, got }. got is null when the resort has no cycles to read. */
+function readNbm(doc, fileName, id, tz) {
+  let got = null, bad = null;
+  try { got = doc?.resorts?.[id] ? nbmDays(doc.resorts[id], tz, nbmNowMs) : null; }
+  catch (e) { bad = `the NBM file for this resort could not be read (${e.message})`; }
+  const why = bad ?? (!doc ? `${fileName} was not written or not readable` : !got ? "this resort is not in the NBM file"
+    : got.days.size ? null : got.staleCycles.length ? `newest cycle ${[...got.staleCycles].sort().at(-1)} is older than ${NBM_LINE.maxAgeH} h`
+    : "the NBM file has no 00z/12z cycle for this resort");
+  return { got, days: got?.days ?? new Map(), none: { missing: why ?? "no NBM cycle within the age limit reaches this day" }, missing: why };
+}
 const midHeights = nbmOn ? await readJson(`${root}src/data/sf-elevations.json`, {}) : {};
 const missed = [];
 const neg = negativeTally();
@@ -79,17 +101,13 @@ for (const r of app) {
     const json = JSON.parse(gunzipSync(await readFile(p)).toString("utf8"));
     let nbm = null;
     if (nbmIds.has(r.id)) {
-      let got = null, bad = null;
-      try { got = nbmDoc?.resorts?.[r.id] ? nbmDays(nbmDoc.resorts[r.id], r.tz, nbmNowMs) : null; }
-      catch (e) { bad = `the NBM file for this resort could not be read (${e.message})`; }
-      if (got) { for (const c of got.usedCycles) nbmCycles.add(c); for (const c of got.staleCycles) nbmStale.add(c); }
-      const why = bad ?? (!nbmDoc ? "nbm-snowlevel.json was not written or not readable" : !got ? "this resort is not in the NBM file"
-        : got.days.size ? null : got.staleCycles.length ? `newest cycle ${got.staleCycles.sort().at(-1)} is older than ${NBM_LINE.maxAgeH} h`
-        : "the NBM file has no 00z/12z cycle for this resort");
-      nbm = { midM: midHeights[r.id], days: got?.days ?? new Map(), none: { missing: why ?? "no NBM cycle within the age limit reaches this day" } };
+      const read = readNbm(nbmDoc, "nbm-snowlevel.json", r.id, r.tz);
+      if (read.got) { for (const c of read.got.usedCycles) nbmCycles.add(c); for (const c of read.got.staleCycles) nbmStale.add(c); }
+      nbm = { midM: midHeights[r.id], days: read.days, none: read.none, leadSet: scope.leads.get(r.id) };
     }
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
-      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg });
+      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar });
+    capChanged += days.filter((d) => d.capFar && d.snow !== d.snowNoCap).length;
     if (nbm) for (const d of days) tally(r.id, d);
     if (days.length) out.resorts[r.id] = { days };
     else missed.push(`${r.id} (no complete days)`);
@@ -108,8 +126,19 @@ if (nbmOn) {
   out.nbmSnowLine = { version: NBM_LINE.version, on: true, leads: NBM_LINE.leads, maxAgeH: NBM_LINE.maxAgeH, resorts: nbmIds.size,
     fileGeneratedAt: nbmDoc?.generatedAt ?? null, fileSource: nbmDoc?.source ?? null, cyclesUsed: [...nbmCycles].sort(), cyclesTooOld: [...nbmStale].sort(),
     resortDaysInScope: inScope, applied: nbmStat.applied, vetoed: nbmStat.vetoed, fallback: nbmStat.fallback,
-    fallbackReasons: nbmStat.reasons, fallbackDays: nbmStat.fallbackDays };
-  const head = `NBM snow line (forecast.nbmSnowLine on): ${nbmStat.applied}/${inScope} lead-${NBM_LINE.leads[0]}-${NBM_LINE.leads[1]} resort-days used NBM's line` +
+    fallbackReasons: nbmStat.reasons, fallbackDays: nbmStat.fallbackDays,
+    ...(farOn ? { far: true } : {}), ...(scope.used.length ? { wide: scope.used } : {}) };
+  // With a wider scope on, name the real leads of each set of resorts; with it off the sentence is the old one.
+  let which = `lead-${NBM_LINE.leads[0]}-${NBM_LINE.leads[1]} resort-days`;
+  if (farOn || scope.used.length) {
+    const sets = new Map();
+    for (const set of scope.leads.values()) {
+      const k = [...set].sort((x, y) => x - y).join(",");
+      sets.set(k, (sets.get(k) ?? 0) + 1);
+    }
+    which = `resort-days (${[...sets].map(([k, c]) => `${c} resorts at leads ${k}`).join("; ")}${scope.used.length ? `; added by snow-line.json: ${scope.used.join(", ")}` : ""})`;
+  }
+  const head = `NBM snow line (forecast.nbmSnowLine on): ${nbmStat.applied}/${inScope} ${which} used NBM's line` +
     ` (${nbmStat.vetoed} turned to no snow), ${nbmStat.fallback} FELL BACK to the 2 °C rule`;
   log(head);
   // every run prints the whole meta.nbmSnowLine summary (2026-12-09: the first live runs fell back 42/42 and the log did not say why in one place)
@@ -126,5 +155,44 @@ if (nbmOn) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `### NBM snow line (sheet)\n\n- ${head}\n- ${metaLine}\n- cycles used: ${[...nbmCycles].sort().join(", ") || "none"}; too old: ${[...nbmStale].sort().join(", ") || "none"}\n` +
       (nbmStat.fallback ? `- **FALLBACK reasons:** ${Object.entries(nbmStat.reasons).map(([k, v]) => `${v} × ${k}`).join("; ")}\n` : "")).catch(() => {});
   }
+}
+/* Record only (2026-12-22): NBM's day line at the resorts the veto does not cover, from a SECOND read
+   (nbm-snowlevel-record.json), so a failure there cannot touch the live one. It changes no number and adds no key to any day.
+   It is a convenience: NBM is archived at every resort and lead, so this can be rebuilt. It never stops the blend. */
+if (nbmOn) {
+  const version = "nbm-line-record-1";
+  let record;
+  try {
+    const file = `${outDir}/nbm-snowlevel-record.json`;
+    let doc = null, why = null;
+    try { doc = JSON.parse(await readFile(file, "utf8")); }
+    catch (e) { why = e.code === "ENOENT" ? "nbm-snowlevel-record.json was not written" : `nbm-snowlevel-record.json could not be read (${e.message})`; }
+    if (!why && !(doc?.resorts && typeof doc.resorts === "object")) why = "nbm-snowlevel-record.json has no resorts";
+    if (why) record = { version, missing: why };
+    else {
+      const rows = {};
+      for (const r of app) {
+        if (nbmIds.has(r.id) || !out.resorts[r.id]) continue;
+        const read = readNbm(doc, "nbm-snowlevel-record.json", r.id, r.tz);
+        rows[r.id] = read.missing ? { missing: read.missing } : out.resorts[r.id].days.map((d) => {
+          const info = read.days.get(d.date) ?? read.none;
+          return Number.isFinite(info.line) ? [d.date, Math.round(info.line), info.cycle] : [d.date, null, info.missing];
+        });
+      }
+      const cycles = [...new Set(Object.values(rows).flatMap((v) => (Array.isArray(v) ? v.filter((x) => x[1] !== null).map((x) => x[2]) : [])))].sort();
+      for (const v of Object.values(rows)) if (Array.isArray(v)) for (const x of v) if (x[1] !== null) x[2] = cycles.indexOf(x[2]);
+      record = { version, use: "record only; changes no number", maxAgeH: NBM_LINE.maxAgeH, cycles, resorts: rows };
+    }
+  } catch (e) { record = { version, missing: `the record could not be built (${e.message})` }; }
+  out.nbmLineRecord = record;
+  if (record.missing) console.error(`::warning title=blend: NBM line not recorded::${record.missing}; no number is affected`);
+  else {
+    const all = Object.values(record.resorts);
+    log(`nbmLineRecord: ${all.filter(Array.isArray).length}/${all.length} resorts recorded, ${all.filter((v) => !Array.isArray(v)).length} with no line (record only)`);
+  }
+}
+if (capAsked) {
+  out.warmCapFar = capFar ? { on: true, leads: CAP_FAR_LEADS, changed: capChanged } : { on: false, why: capWhy };
+  if (capFar) log(`warm cap at leads ${CAP_FAR_LEADS.join(", ")} (forecast.warmCapFar on): ${capChanged} resort-days changed`);
 }
 await writeFile(`${pub}/blend-forecast.json`, JSON.stringify(out) + "\n");

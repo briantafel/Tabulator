@@ -5,14 +5,20 @@ name: NBM snow line check (reversal scoring and replay; report only)
 #                (scripts/verify/nbm_line_check.py docstring). Reads the archive and this repo's git history of public/blend-forecast.json.
 #   mode=replay  the live JS on the archived counterfactual days (must reproduce sheet_warm_check's CF-veto exactly), plus a timing of
 #                the blend's own NBM reader on the real archive.
+#   mode=far-live  Part A live check (leads 0, 4-6), from 2027-01-02, beside review.
+#   mode=warmcap-far | phase-count | phase-score | phase-stage3   Tests B and C (claude/prereg-snow-line-tests-2026-12-22.md). One run each.
 # Writes nothing to the bucket, the site or any branch. Public sources only.
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "review or replay"
+        description: "review, replay, far-live, warmcap-far, phase-count, phase-score or phase-stage3"
         required: true
         default: "review"
+      ranges:
+        description: "phase-score and phase-stage3 only: ranges to score"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -28,13 +34,14 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       MODE: ${{ inputs.mode }}
+      RANGES: ${{ inputs.ranges }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}   # the live days are the git history of public/blend-forecast.json
@@ -44,7 +51,8 @@ jobs:
         with: {node-version: "22"}
       - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pandas pyarrow
       - name: Tests
-        run: python3 scripts/verify/test_nbm_line_check.py > /dev/null
+        run: |
+          for t in test_nbm_line_check test_warmcap_far_check test_phase_ranges_check; do python3 scripts/verify/$t.py > /dev/null; done
       - name: Time the blend's NBM reader on the real archive (replay only)
         if: inputs.mode == 'replay'
         continue-on-error: true
@@ -58,7 +66,19 @@ jobs:
         if: inputs.mode == 'replay'
         run: python3 scripts/verify/sheet_warm_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out > out-score.log 2>&1 || { tail -30 out-score.log; exit 1; }
       - name: Score
+        if: inputs.mode == 'review' || inputs.mode == 'replay' || inputs.mode == 'far-live'
         run: python3 scripts/verify/nbm_line_check.py "$MODE" r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test B (warm cap, leads 4-6)
+        if: inputs.mode == 'warmcap-far'
+        run: python3 scripts/verify/warmcap_far_check.py r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test C (NBM snow line, more ranges)
+        if: startsWith(inputs.mode, 'phase-')
+        run: |
+          case "$MODE" in
+            phase-count) python3 scripts/verify/phase_ranges_check.py count r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out ;;
+            phase-score|phase-stage3) python3 scripts/verify/phase_ranges_check.py "${MODE#phase-}" r2 "$R2_BUCKET" "$R2_ACCOUNT_ID" out "$RANGES" ;;
+            *) echo "::error::unknown mode $MODE"; exit 1 ;;
+          esac 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Refuse if the output names a paid source
         run: |
           if grep -qil "snow-forecast" out/*.md out/*.json; then echo "::error::output names a paid source"; exit 1; fi
