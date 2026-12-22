@@ -35,17 +35,14 @@ export const legendNote = (cfg, unscored = false) => (isSingleAnchor(cfg)
 /** Plain words for a region launched before its pattern was checked (snowLevel "unscored"); shown on the still, in the sheet slot and in fullscreen. */
 export const UNSCORED_NOTE = "Pattern not yet checked against stations";
 
-/* Fullscreen legend height (Brian, real iPhone, 2026-12-22): the card is anchored to the bottom, so a footnote that wraps on one tab and not
-   on the next made the card, and the tab strip above it, jump. Rule: every tab of a range reserves the SAME number of note lines, the most
-   any of its scenes needs, so the card is one height on every tab. Text and card scale together (--u = width/402 up to 402), so the wrap
-   is the same on every phone: the note box is 344 u wide at 10 u type. Widths are over-estimated on purpose (a wrap we did not predict
-   would bring the jump back). */
-export const NOTE_BOX_U = 344, NOTE_CHAR_U = 5.7, NOTE_CHAR_BOLD_U = 6.1;
-export const noteLineCount = (text, bold = false) => (text ? Math.max(1, Math.ceil(text.length * (bold ? NOTE_CHAR_BOLD_U : NOTE_CHAR_U) / NOTE_BOX_U)) : 0);
-/** Note lines one scene's legend card needs: the region's "not yet checked" line, then the one-resort line. */
-export const sceneNoteLines = (cfg, unscored = false) => (unscored ? noteLineCount(UNSCORED_NOTE, true) : 0) + noteLineCount(legendNote(cfg, unscored));
-/** Lines every tab of the range reserves: the most any scene needs. 0 = no note block at all (a range with nothing to say is unchanged). */
-export const reservedNoteLines = (cfgs, unscored = false) => Math.max(0, ...(cfgs || []).map((c) => sceneNoteLines(c, unscored)));
+/* Fullscreen legend height (Brian, real iPhone, 2026-12-22): the card is anchored to the bottom, so a footnote that wraps on one tab and
+   not on the next made the card, and the tab strip above it, jump. The component now puts every tab's note lines in one grid cell (only
+   this tab's is seen), so the block is as tall as the longest at whatever the text size, and the label band is measured from the tabs as
+   drawn, not estimated. */
+export const SAFE_GAP = 34;   // px between the tab strip and the lowest label (the old fixed 190 less the 156 px the stack took at 402)
+/** Where the labels' safe band ends, in px up from the frame's bottom: the tab strip's top as drawn (home-indicator inset, text size and note
+ *  lines all included) plus the gap. `frameBottom`, `stackTop` = their viewport y. A non-finite reading gives the old fixed 190. */
+export const bandBottom = (frameBottom, stackTop, gap = SAFE_GAP) => (Number.isFinite(frameBottom) && Number.isFinite(stackTop) && frameBottom > stackTop ? frameBottom - stackTop + gap : 190);
 
 export const CHIP_FS = 13, CHIP_DX = 5.4, CHIP_DY = -5.4, CHIP_H = 16, CHIP_CHAR = 0.55, DOT_R = 3.4;
 export const NUM_FS = 9.63, NUM_PAD = 3.5, NUM_MIN_LEN = 60, NUM_PER_LEVEL = 3;
