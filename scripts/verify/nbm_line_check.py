@@ -4,6 +4,7 @@
     python3 scripts/verify/nbm_line_check.py review r2 <bucket> <account_id> <outDir>   # THE ONE COMMAND, run on/after day 21
     python3 scripts/verify/nbm_line_check.py review local <archiveDir> <outDir>
     python3 scripts/verify/nbm_line_check.py replay r2 <bucket> <account_id> <outDir>   # the live code on the archived counterfactual days
+    python3 scripts/verify/nbm_line_check.py far-live r2 <bucket> <account_id> <outDir> # Part A live check: the veto at leads 0 and 4-6
 
 Public sources only (as scripts/verify/sheet_warm_check.py, which this reuses unchanged: same truth, same strict pairs, same warm
 stratum, same 90 % ranges from 7-day date blocks).
@@ -22,6 +23,17 @@ REVERSAL RULE (written 2026-12-07 before the switch went live; same text in the 
       the ALL-days CSI at 4 in (warm + cold + unknown, lead 1) is lower than the shadow's, OR the cold-stratum POD at 4 in dropped.
   Otherwise KEEP. Before the threshold the verdict is TOO EARLY and nothing is claimed. Per-range numbers, leads 2-3 and the 90 %
   ranges are printed beside the verdict but do not decide it. (Judgment thresholds, fixed before any live day exists.)
+
+PART A LIVE CHECK, mode far-live (gate: section 4 "Part A" of the approved plan, claude/plan-rain-snow-fix-2026-12-22.md in the Project, copied
+here 2026-12-22 before any live number at these leads was scored). Read once, together with the review above, before forecast.snowLineFar goes on.
+  WHEN: 21 scored dates and 12 warm-storm dates from 2026-12-12 on, both, and >= 20 distinct observed >= 10 cm resort-days at leads 4-6.
+      Fewer = TOO EARLY: only the counts are printed, no score.
+  WHAT: the sheet as issued at leads 0 and 4-6 at the resorts of nbmLineResorts() with strict pairs. Old number = days[].snow2c; veto = the same, 0 where
+      mid is below the recorded nbmLine. Same days for both; days without a recorded line are left out and counted.
+  HOLD Part A if, in either group (lead 0; leads 4-6 pooled), at 10 cm: false alarms are not lower, OR all-days CSI falls by more than 0.02,
+      OR the cold-day hit rate falls by more than 0.03. Otherwise NO HARM SEEN.
+  Readings, fixed with the text: a day at three leads is one day in the counts; a warm-storm date is the one defined above, at any of these
+      leads; the groups are judged apart because one switch turns both on; NO HARM SEEN turns nothing on unless the review says KEEP.
 """
 from __future__ import annotations
 
@@ -29,6 +41,7 @@ import json
 import math
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -120,7 +133,7 @@ def decide_report(df: pd.DataFrame, new="new", shadow="shadow") -> tuple[str, di
 
 
 # ============================================================ live as-issued days (git history of public/blend-forecast.json)
-def issued_days(root=ROOT, path="public/blend-forecast.json", since: str | None = None) -> tuple[pd.DataFrame, dict]:
+def issued_days(root=ROOT, path="public/blend-forecast.json", since: str | None = None, leads=SW.LEADS) -> tuple[pd.DataFrame, dict]:
     """Every committed blend-forecast.json that carries meta.nbmSnowLine: for each resort, date and lead the LAST file issued.
     Rows with snowSrc "nbm" are scored; "2c-fallback" days are counted, not scored (new == shadow there by construction)."""
     cols = ["resort_id", "local_date", "lead", "new", "shadow", "src", "line", "fetched_at"]
@@ -142,7 +155,7 @@ def issued_days(root=ROOT, path="public/blend-forecast.json", since: str | None 
         fa = doc.get("fetchedAt")
         for rid, r in (doc.get("resorts") or {}).items():
             for d in r.get("days", []):
-                if d.get("snowSrc") and d.get("lead") in SW.LEADS and d.get("snow") is not None and d.get("snow2c") is not None:
+                if d.get("snowSrc") and d.get("lead") in leads and d.get("snow") is not None and d.get("snow2c") is not None:
                     rows.append((rid, pd.Timestamp(d["date"]).date(), int(d["lead"]), float(d["snow"]), float(d["snow2c"]), d["snowSrc"], d.get("nbmLine"), fa))
     df = pd.DataFrame(rows, columns=cols)
     if len(df):
@@ -153,10 +166,10 @@ def issued_days(root=ROOT, path="public/blend-forecast.json", since: str | None 
 
 
 # ============================================================ truth (the same steps as sheet_warm_check.main, up to the resort-day truth)
-def truth(con, base):
+def truth(con, base, targets=None, leads=SW.LEADS):
     meta = SL.resorts_meta()
-    targets = sorted(set(sum(SW.RANGES.values(), ())))
-    D = SW.load(con, base, targets)
+    targets = sorted(targets or set(sum(SW.RANGES.values(), ())))
+    D = SW.load(con, base, targets, leads=leads)
     mp = D["map"]
     mp_near = mp.sort_values("km").drop_duplicates(["source", "station_id"]).reset_index(drop=True)
     nbm1 = SL.nbm_days(D["nbm"], meta, 1)
@@ -191,6 +204,89 @@ def review(mode, args, out: Path):
     print("\n".join(lines))
     print(txt)
     return pooled
+
+
+# ============================================================ Part A live check: leads 0 and 4-6 (gate in the docstring)
+FAR_GROUPS = (("lead 0", (0,)), ("leads 4-6", (4, 5, 6)))
+FAR_FROM = date(2026, 12, 12)
+FAR_MIN_EVENTS, FAR_CSI_DROP, FAR_COLD_DROP = 20, 0.02, 0.03
+EPS = 1e-9
+
+
+def far_arms(iss: pd.DataFrame, mid: dict) -> pd.DataFrame:
+    """issued_days rows at leads 0, 4-6 -> old (snow2c) and veto (0 where mid is below the recorded line). No line = NaN, never zero."""
+    d = iss[iss.local_date >= FAR_FROM].copy()
+    line = pd.to_numeric(d["line"], errors="coerce")
+    z = pd.to_numeric(d.resort_id.map(mid), errors="coerce")
+    d["old"] = d.shadow
+    d["veto"] = np.where(line.notna() & z.notna(), np.where(z < line, 0.0, d.shadow), np.nan)
+    return d
+
+
+def decide_far(df: pd.DataFrame) -> dict:
+    """df: resort_id, local_date, lead, stratum, obs, old, veto."""
+    key = ["resort_id", "local_date"]
+    g = df[df.obs.notna() & df.old.notna() & df.veto.notna()]
+    far = g[g.lead.isin((4, 5, 6))]
+    storm = g[(g.stratum == "warm") & ((g.obs >= THR) | (g.old >= THR) | (g.veto >= THR))]
+    out = {"dates": int(g.local_date.nunique()), "storms": int(storm.local_date.nunique()),
+           "events_4_6": int(len(far[far.obs >= THR].drop_duplicates(key))), "events_0": int(((g.lead == 0) & (g.obs >= THR)).sum())}
+    short = [t for ok, t in ((out["dates"] >= MIN_DAYS, f"{out['dates']} scored dates (need {MIN_DAYS})"),
+                             (out["storms"] >= MIN_STORMS, f"{out['storms']} warm-storm dates (need {MIN_STORMS})"),
+                             (out["events_4_6"] >= FAR_MIN_EVENTS, f"{out['events_4_6']} observed 10 cm resort-days at leads 4-6 (need {FAR_MIN_EVENTS})")) if not ok]
+    if short:
+        return out | {"verdict": "TOO EARLY", "why": short, "groups": {}}
+    why, groups = [], {}
+    for name, leads in FAR_GROUPS:
+        s = g[g.lead.isin(leads)]
+        cold = s[s.stratum == "cold"]
+        r = {"n": int(len(s))}
+        for arm in ("old", "veto"):
+            sc = SW.scores(s[arm], s.obs)
+            r[arm] = {"csi": sc["10"]["csi"], "far": sc["10"]["far"] if sc["10"]["fc_events"] else 0.0, "pod": sc["10"]["pod"], "ratio": sc["ratio"],
+                      "cold_pod": SW.scores(cold[arm], cold.obs)["10"]["pod"]}
+        groups[name] = r
+        a, b = r["old"], r["veto"]
+        if not len(s):
+            why.append(f"{name}: nothing scored")
+            continue
+        if not b["far"] < a["far"] - EPS:
+            why.append(f"{name}: false alarms at 10 cm not lower")
+        if a["csi"] - b["csi"] > FAR_CSI_DROP + EPS:
+            why.append(f"{name}: all-days CSI falls by more than {FAR_CSI_DROP}")
+        if a["cold_pod"] - b["cold_pod"] > FAR_COLD_DROP + EPS:      # no cold event = nothing to lose (NaN)
+            why.append(f"{name}: cold-day hit rate falls by more than {FAR_COLD_DROP}")
+    return out | {"verdict": "HOLD" if why else "NO HARM SEEN", "why": why, "groups": groups}
+
+
+def far_live(mode, args, out: Path):
+    ids = json.loads(subprocess.run(["node", "--input-type=module", "-e", f"import {{ nbmLineResorts }} from {json.dumps((ROOT / 'scripts/blend/nbm-line.js').as_uri())};"
+                                     "console.log(JSON.stringify(nbmLineResorts()))"], capture_output=True, text=True, check=True).stdout)
+    iss, info = issued_days(leads=(0, 4, 5, 6))
+    if iss.empty:
+        raise SystemExit("no as-issued days at leads 0 and 4-6: a full clone is needed (fetch-depth 0)")
+    con, base = SL.connect(mode, args)
+    rt, _, meta = truth(con, base, targets=ids, leads=(1,))
+    d = far_arms(iss[iss.resort_id.isin(ids)], {r: meta[r]["mid_m"] for r in ids})
+    j = d.merge(rt, on=["resort_id", "local_date"], how="inner")
+    j = j[j.obs.notna()].copy()
+    j["stratum"] = np.where(j.T_mid_obs.isna(), "unknown", np.where(j.T_mid_obs >= SW.WARM_T, "warm", "cold"))
+    r = decide_far(j)
+    f = lambda x: "—" if not np.isfinite(x) else f"{x:.2f}"  # noqa: E731
+    L = ["# Part A live check: NBM's snow line at leads 0 and 4-6, as issued", "", f"**{r['verdict']}**" + (f" ({'; '.join(r['why'])})" if r["why"] else ""), "",
+         f"- files with the NBM line: {info['files']}; resort-day-leads with truth: {len(j)}; left out for no recorded line: {int(j.veto.isna().sum())}",
+         f"- scored dates {r['dates']}; warm-storm dates {r['storms']}; observed 10 cm resort-days: leads 4-6 {r['events_4_6']}, lead 0 {r['events_0']}",
+         f"- resorts with truth: {', '.join(sorted(j.resort_id.unique())) or 'none'}",
+         "- NO HARM SEEN turns nothing on by itself: the leads 1-3 review must say KEEP."]
+    if r["groups"]:
+        L += ["", "| group | n | CSI 4 in old -> veto | FAR | hit rate | cold hit rate | volume ratio |", "|---|---|---|---|---|---|---|"]
+        L += [f"| {k} | {g['n']} | " + " | ".join(f"{f(g['old'][x])} -> {f(g['veto'][x])}" for x in ("csi", "far", "pod", "cold_pod", "ratio")) + " |"
+              for k, g in r["groups"].items()]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "far_live.md").write_text("\n".join(L) + "\n")
+    (out / "far_live.json").write_text(json.dumps(r, indent=1, default=str))
+    print("\n".join(L))
+    return r
 
 
 # ============================================================ replay: the live JS on the archived counterfactual days
@@ -274,13 +370,13 @@ def replay(mode, args, out: Path):
 
 
 def main(argv):
-    if len(argv) < 4 or argv[1] not in ("review", "replay"):
+    if len(argv) < 4 or argv[1] not in ("review", "replay", "far-live"):
         print(__doc__)
         raise SystemExit(2)
     kind, mode = argv[1], argv[2]
     args = argv[3:5] if mode == "r2" else argv[3:4]
     out = Path(argv[5] if mode == "r2" else argv[4])
-    (review if kind == "review" else replay)(mode, args, out)
+    {"review": review, "replay": replay, "far-live": far_live}[kind](mode, args, out)
 
 
 if __name__ == "__main__":

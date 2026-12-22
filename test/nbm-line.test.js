@@ -322,7 +322,9 @@ test("wide: an empty, malformed or unapproved snow-line.json changes nothing and
   const plain = vetoScope({});
   const bad = [null, wideDoc(), { ranges: [] }, wideDoc(entry({ approved: "" })), wideDoc(entry({ verdict: "UNRESOLVED" })),
     wideDoc(entry({ run: "abc" })), wideDoc(entry({ leads: [] })), wideDoc(entry({ leads: [7] })), wideDoc(entry({ leads: [1.5] })),
-    wideDoc(entry({ range: "the Alps" })), wideDoc(entry({ range: null })), wideDoc(entry({ range: "the Cascades" })), wideDoc(entry({ range: null, sub: "Tahoe" }))];
+    wideDoc(entry({ range: "the Alps" })), wideDoc(entry({ range: null })), wideDoc(entry({ range: "the Cascades", verdict: "ACCEPT" })), wideDoc(entry({ range: null, sub: "Tahoe", verdict: "ACCEPT" })),
+    wideDoc(entry({ leads: [1, 2] })), wideDoc(entry({ verdict: "ACCEPT AT LEAD 1 ONLY", leads: [1, 2] })), wideDoc(entry({ verdict: "ACCEPT", leads: [1, 4] })),
+    wideDoc(entry({ verdict: "ACCEPTED" })), wideDoc(entry({ range: "the Wasatch" }))];
   for (const doc of bad) {
     const got = vetoScope({ wide: true, wideDoc: doc });
     assert.deepEqual(got.leads, plain.leads, JSON.stringify(doc));
@@ -342,6 +344,7 @@ test("wide: only the listed resorts, only the listed leads", async () => {
   const scope = vetoScope({ wide: true, wideDoc: wideDoc(entry({ verdict: "ACCEPT AT LEAD 1 ONLY" })) });
   assert.deepEqual([...scope.leads.keys()].sort(), [...nbmLineResorts(), ...ne].sort());
   assert.deepEqual(scope.used, ["the Northeast"]);
+  assert.deepEqual([...vetoScope({ wide: true, wideDoc: wideDoc(entry({ range: "the Wasatch", verdict: "ACCEPT", leads: [1, 2, 3] })) }).leads.get("alta")], [1, 2, 3]);
   const addNe = (doc) => { for (const id of ne) doc.resorts[id] = { "2026-12-07T12:00:00Z": cyc("2026-12-07T12:00:00Z", 3000) }; };
   const off = await buildFixture("on", { mutateNbm: addNe, temp: -8 });
   const on = await buildFixture("on", { mutateNbm: addNe, temp: -8, switches: { "forecast.snowLineWide": "on" }, snowLine: wideDoc(entry()) });

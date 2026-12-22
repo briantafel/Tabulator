@@ -49,6 +49,10 @@ export function nbmLineResorts(ranges = RANGES) {
 export const FAR_LEADS = Object.freeze([0, 4, 5, 6]);
 export const SNOW_LINE_VERSION = "snow-line-1";   // public/snow-line.json
 
+/* What each verdict covers (claude/prereg-snow-line-tests-2026-12-22.md): a stage 2 PASS covers lead 1 and is enough alone only for the
+   Northeast, which has no strict pairs; every other range needs stage 3 (ACCEPT...). An entry asking for more is ignored. */
+const VERDICT_LEADS = Object.freeze({ PASS: [1], ACCEPT: [1, 2, 3], "ACCEPT AT LEAD 1 ONLY": [1] });
+
 /** Why a public/snow-line.json entry cannot be used, or { ids, leads, name } when it can. */
 function snowLineEntry(e, ranges, base) {
   if (!e || typeof e !== "object") return { why: "it is not an object" };
@@ -60,7 +64,10 @@ function snowLineEntry(e, ranges, base) {
     return { why: "leads must be a non-empty list of whole numbers from 0 to 6" };
   if (!/^[0-9]+$/.test(String(e.run ?? ""))) return { why: "run must be an Actions run id (digits)" };
   if (typeof e.approved !== "string" || !e.approved.trim()) return { why: "approved is not filled in" };
-  if (typeof e.verdict !== "string" || !(e.verdict === "PASS" || e.verdict.startsWith("ACCEPT"))) return { why: 'verdict is not "PASS" or "ACCEPT..."' };
+  const covers = Object.hasOwn(VERDICT_LEADS, e.verdict) ? VERDICT_LEADS[e.verdict] : null;
+  if (!covers) return { why: `verdict is not one of ${Object.keys(VERDICT_LEADS).join(", ")}` };
+  if (!e.leads.every((l) => covers.includes(l))) return { why: `verdict ${e.verdict} covers only lead${covers.length > 1 ? "s" : ""} ${covers.join(", ")}` };
+  if (e.verdict === "PASS" && range !== "the Northeast") return { why: "a stage 2 PASS is enough only for the Northeast; other ranges need stage 3 (ACCEPT)" };
   if (ids.some((id) => base.has(id))) return { why: "it overlaps the Cascades, the Coast Mountains or Tahoe" };
   return { ids, leads: e.leads, name: sub ?? range };
 }

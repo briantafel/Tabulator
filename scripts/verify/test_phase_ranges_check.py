@@ -178,6 +178,13 @@ write("nbm", nbm)
 write("snotel", [dict(source="snotel", **dummy)])
 write("bc-asws", [dict(source="bc-asws", **dummy)])
 C.SL.RANGES = table
+# at most the 5 nearest boards per resort, however many the backfills mapped; then a station counts once, with its nearest resort
+more = os.path.join(root, "more")
+arch0, arch = arch, more
+write("cocorahs", [dict(boards[0], station_id=f"S{i}", value=float(i)) for i in range(1, 8)] + [dict(boards[0], resort_id="jay-peak", station_id="S2", value=0.5)])
+arch = arch0
+mp7, _ = C.load_boards(*SL.connect("local", [more]), ["stowe", "jay-peak"])
+assert dict(zip(mp7.station_id, mp7.resort_id)) == {"S2": "jay-peak", "S1": "stowe", "S3": "stowe", "S4": "stowe", "S5": "stowe"}, mp7
 
 
 def refuse(*a, **k):
@@ -214,6 +221,16 @@ try:
     raise AssertionError("the Northeast reached stage 3")
 except SystemExit as e:
     assert "cannot reach stage 3" in str(e)
+s2 = C.Path(root) / "stage2.json"
+C.STAGE2_FILE = s2
+for entry in ({}, {"the Wasatch": {"verdict": "FAIL", "run": "12"}}, {"the Wasatch": {"verdict": "PASS", "run": ""}}):
+    s2.write_text(json.dumps({"ranges": entry}))
+    try:
+        C.main(["x", "stage3", "local", arch, str(out), "the Wasatch"])
+        raise AssertionError(entry)
+    except SystemExit as e:
+        assert "no stage 2 PASS" in str(e), e
+s2.write_text(json.dumps({"ranges": {"the Wasatch": {"verdict": "PASS", "run": "12"}}}))
 assert C.main(["x", "stage3", "local", arch, str(out), "the Wasatch"])["the Wasatch"]["verdict"] == "NOT ENOUGH DATA"
 
 # stage 3 gate on hand-made resort-days: the veto removes warm false alarms and loses no cold snow

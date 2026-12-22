@@ -36,6 +36,8 @@ RANGE_NAMES = (NE, "the BC Interior", "the Canadian Rockies", "the Wasatch", "th
 LST = {**SL.LST, "America/Toronto": "Etc/GMT+5", "America/New_York": "Etc/GMT+5"}
 LEADS = (1, 2, 3)
 BOARD_MAX = 150.0
+BOARDS_PER_RESORT = 5        # the prereg's limit; monthly backfills can map more
+STAGE2_FILE = B.ROOT / "scripts/verify/phase_stage2.json"   # stage 2 verdicts, entered by hand after each run is read
 STAGE3_NBM_WHERE = "hour(issued_at) = 12 AND valid_start < issued_at + INTERVAL 100 HOUR"
 SD_COLS = ["station_id", "resort_id", "local_date", "network", "z", "obs", "ours_snow", "nbm_snow"]
 
@@ -61,7 +63,8 @@ def load_boards(con, base, ids):
     mp = con.execute(f"""
       SELECT resort_id, station_id, arg_max(value, fetched_at) AS km, arg_max(elevation_m, fetched_at) AS z FROM {src}
       WHERE kind = 'mapping' AND variable = 'candidate_distance' AND resort_id IN {SL.lit(ids)} GROUP BY ALL""").df()
-    mp = mp.sort_values(["km", "resort_id"]).drop_duplicates("station_id").reset_index(drop=True)
+    mp = mp[mp.km <= 30].sort_values(["km", "resort_id", "station_id"]).groupby("resort_id").head(BOARDS_PER_RESORT)   # nearest 5 per resort,
+    mp = mp.drop_duplicates("station_id").reset_index(drop=True)                                   # then each station once, with its nearest resort
     sid = SL.lit(mp.station_id) if len(mp) else "('')"
     obs = con.execute(f"""
       SELECT station_id, variable, valid_start, valid_end, value FROM {src}
@@ -383,9 +386,18 @@ def run_score(con, base, out, table, meta, names):
     return res
 
 
+def need_stage2(names, path=None):
+    """Stage 3 follows a stage 2 PASS. The verdict is read from phase_stage2.json: {"ranges": {"<range>": {"verdict", "run"}}}."""
+    done = json.loads((path or STAGE2_FILE).read_text())["ranges"]
+    bad = [n for n in names if (done.get(n) or {}).get("verdict") != "PASS" or not str((done.get(n) or {}).get("run") or "").isdigit()]
+    if bad:
+        raise SystemExit(f"no stage 2 PASS with a run id in {STAGE2_FILE.name} for: {', '.join(bad)}; stage 3 does not run")
+
+
 def run_stage3(con, base, out, table, meta, names):
     if NE in names:
         raise SystemExit("the Northeast cannot reach stage 3 (its boards sit in valleys; there are no strict pairs)")
+    need_stage2(names)
     params, slr = B.pinned("blend.json"), B.pinned("slr.json")
     res = {}
     L = head("Test C stage 3: the resort number, strict pairs (all-strata gate of 12-08)")

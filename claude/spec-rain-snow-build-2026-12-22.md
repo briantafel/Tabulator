@@ -35,7 +35,7 @@ Base: main b12982f, branch `claude/rain-snow-fix`. Nothing here is switched on. 
 - `public/snow-line.json`, edited by hand, shipped as `{"version": "snow-line-1", "ranges": []}`. An entry:
   `{"range": "the Northeast", "sub": null, "leads": [1], "test": "C stage 2", "run": "<Actions run id>", "verdict": "PASS", "date": "YYYY-MM-DD", "approved": "Brian, YYYY-MM-DD"}`.
   An entry is used only when range/sub exists in `RANGES`, `leads` is a non-empty list of whole numbers from 0 to 6, `run` is digits, `approved` is
-  filled in, and `verdict` is "PASS" (stage 2) or starts with "ACCEPT" (stage 3). Otherwise the entry is ignored and reported in `problems` as a `::warning`.
+  filled in, and `verdict` covers the listed leads (section 11, ruling 4). Otherwise the entry is ignored and reported in `problems` as a `::warning`.
   An entry overlapping the 17 is ignored the same way.
 - `scripts/blend/nbm-ids.js veto|record <publicDir>`: prints comma-separated ids. `veto` = the keys of `vetoScope`; `record` = every other app
   resort. Prints nothing when `forecast.nbmSnowLine` is not on. With the new switches off, `veto` equals `nbmLineResorts()`.
@@ -116,8 +116,8 @@ empty. It must run after the live read, so it cannot delay or break it.
   `phase-count` must not call any function that compares a line with an observation. Stage 3 reuses `main_allstrata`'s parts with a resort list, no copy.
 - **Both:** the docstring quotes the gate file path and its commit. Add synthetic-archive tests in the style of `test_sheet_warm_check.py`; each verdict branch is hit once,
   and boundaries sit exactly on the limit. A forecasting agent reads the code before the one run.
-- **Part A live check (from 2027-01-02):** extend `nbm_line_check.py` with `far-live`: `issued_days` for leads 0, 4, 5, 6; old number = `snow2c`; veto = 0 where mid is
-  below the recorded `nbmLine`. Gate text as in the design, section 4, Part A. Count distinct days. Leave the `review` path untouched.
+- **Part A live check (from 2027-01-02):** built by forecasting as `nbm_line_check.py far-live`; the gate text is in that file's docstring.
+  Ops: add `far-live` to the `Score` step's `if:` and to the mode description in `nbm-line-check.yml`. Run it once, with the leads 1-3 review.
 - Merging `scripts/verify/**` starts a full verify run. Merge once, when no verify is running.
 
 ## 10. Before any switch goes on (forecasting, not the builder)
@@ -127,3 +127,13 @@ empty. It must run after the live read, so it cannot delay or break it.
   "<date>, before any score was computed: <switch> turned on in commit <sha>. It changes our issued snow at leads <list> from that commit. No rule, threshold or look
   changes. Results are printed before and after it." If a score has been computed by then, say so instead.
 - If Part B goes on, `scripts/verify/digest.py` and `sheet_warm_check.ratio_at` must apply the cap at leads 4-6 too, or our own scoring will describe a forecast we do not ship.
+
+## 11. Rulings after the build (forecasting's pre-run code read, 2026-12-22, no result seen)
+
+1. **Stage 3 needs a stage 2 PASS.** It now refuses a range that has no PASS with a run id in `scripts/verify/phase_stage2.json`, which forecasting fills in after
+   reading each stage 2 run.
+2. **Winters are 1 November to 30 April** in Test C too. That is what the archive holds and what Test B uses.
+3. **Snow boards: at most the 5 nearest per resort within 30 km**, as the gate says, however many the monthly backfills mapped. Then each station counts once.
+   UTC-5 for New York time is right.
+4. **A verdict cannot be stretched.** `snow-line.json`: PASS covers lead 1 and is enough alone only for the Northeast; ACCEPT covers leads 1-3;
+   "ACCEPT AT LEAD 1 ONLY" covers lead 1. Anything else is ignored with a warning.
