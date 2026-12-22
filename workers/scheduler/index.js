@@ -61,10 +61,11 @@ export const SCHEDULE = [
   { file: "nohrsc.yml", every: 24, offset: 15 },    // after the 12 UTC analysis
   // longrange was 10:27, "after projections-dyn.yml (10:07)". 11:07 keeps that order without a third cron trigger.
   { file: "longrange.yml", every: 24, offset: 11 },
-  // 2026-12-14 (Brian): the weekly refit review was on GitHub's cron only (Monday 14:17) and did not start on 12-14 at all
-  // (the 12-08 run was ~13 h late). Monday (dow 1, UTC) 14:07: after verify (09:07, build ~50 min, job under 2 h) has scored
-  // the weekend. The GitHub cron line stays as a backup; its concurrency group makes a second start harmless.
-  { file: "refit-blend.yml", every: 24, offset: 14, dow: 1 },
+  // 2026-12-14 (Brian): the weekly refit was on GitHub's cron only (Monday 14:17) and did not start on 12-14 at all.
+  // Tuesday (dow 2, UTC) 14:07, was Monday until 2026-12-22: verify scores two days behind (its Monday 09:07 run ends at Saturday,
+  // Tuesday's ends at Sunday), and the refit refuses a table that stops before the Sunday cutoff, so every Monday run failed.
+  // The GitHub cron line stays as a backup; its concurrency group makes a second start harmless.
+  { file: "refit-blend.yml", every: 24, offset: 14, dow: 2 },
 ];
 
 // An entry without `minute` starts at :07 (the hourly trigger). `minute: 45` needs its own cron trigger in

@@ -6,12 +6,13 @@ name: Scheduled refit of the blend (shadow candidate)
 # forecast.blendRefit in public/flags.json is "on" (scripts/blend/build.js). If the official record shows the refit
 # losing CSI at leads 1-3 (90% range wholly below 0 at 2.5 or 10 mm), status becomes "reverted", the blend builder
 # falls back to v1 by itself, and this run goes RED. Reads verify/latest/pairs.parquet from R2 (verify runs daily).
-# Monday 14:07 UTC from the Cloudflare Worker (workers/scheduler, 2026-12-14: GitHub's own cron missed 12-14 and ran 12-08 ~13 h late);
+# Tuesday 14:07 UTC from the Cloudflare Worker (workers/scheduler; GitHub's own cron missed 12-14 and ran 12-08 ~13 h late);
 # the GitHub cron below stays as a backup, and a second start runs the same deterministic refit again and commits nothing.
-# After the Sunday cutoff, after the daily verify has scored the weekend. Fails if pairs.parquet is older than 48 h.
+# Tuesday, not Monday (2026-12-22): verify scores two days behind, so Monday's table ends on Saturday and Tuesday's is the first to
+# reach the Sunday cutoff. Fails if pairs.parquet is older than 48 h or stops short of that Sunday.
 on:
   schedule:
-    - cron: "17 14 * * 1"
+    - cron: "17 14 * * 2"
   workflow_dispatch: {}
 
 permissions:

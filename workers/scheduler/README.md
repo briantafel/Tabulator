@@ -34,7 +34,7 @@ time from Cloudflare's cron instead. GitHub's own cron lines stay as a backup.
 - daily: ensembles-om (08:07), verify (09:07, the scoring job + daily digest), projections-dyn (10:07)
 - every 6 h: temps (05, 11, 17, 23 :07)
 - added 2026-11-23: archive (06:45 and 21:45, the second cron trigger `45 6,21 * * *`, 30 min after the app's scrape), season (14:07), nohrsc (15:07), longrange (11:07, was 10:27; stays after projections-dyn at 10:07). Their GitHub cron lines stay as a backup until the Worker is seen starting them.
-- added 2026-12-14: refit-blend (Mondays only, 14:07; the row has `dow: 1`). Its GitHub cron (Mon 14:17) stays as a backup.
+- added 2026-12-14: refit-blend (Tuesdays only since 2026-12-22, 14:07; the row has `dow: 2`). Not Monday: Monday's verify only scores through Saturday and the refit needs Sunday. Its GitHub cron (Tue 14:17) stays as a backup.
 - removed 2026-11-23: hrrr-backfill (finished 2026-11-19, workflow disabled).
 
 ## Adding a job

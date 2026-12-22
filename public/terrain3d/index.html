@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);font:13px/1.4 system-ui,sans
 #cbest .bt{font-weight:700;font-size:13px;color:#26323c;margin-bottom:5px}#cbest .bp{display:flex;flex-wrap:wrap;gap:5px}#cbest .bp button{font:600 12px/1.2 system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:6px;padding:4px 9px;color:#26323c;cursor:pointer;touch-action:manipulation}#cbest .bp button:active{background:#e8eef2}#cpn .ch{display:flex;gap:6px;margin-bottom:6px}#cpn .ch button{flex:1;font:600 12px system-ui,sans-serif;border:1px solid #b9c9d4;background:#fff;border-radius:14px;padding:5px 0;cursor:pointer;color:#26323c}#cpn .ch button.on{background:#7a3d9a;color:#fff;border-color:#7a3d9a}
 #cpn .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}#cpn label{display:block;color:#5b6f7d}#cpn input[type=range]{width:100%;margin:2px 0 0}
 #cpn .lgd{display:flex;flex-wrap:wrap;gap:3px 10px;margin:6px 0 2px}#cpn .lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+#ctm{-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:2px 0 0}#ctm::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--snow,#d3dae0);box-shadow:inset 0 0 0 1px rgba(60,80,100,.28)}#ctm::-moz-range-track{height:8px;border-radius:4px;background:var(--snow,#d3dae0);box-shadow:inset 0 0 0 1px rgba(60,80,100,.28)}#ctm::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid #9fb0bd;box-shadow:0 1px 3px rgba(0,0,0,.3)}#ctm::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #9fb0bd;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 #cpn .cap{color:#6b7c88;margin-top:4px}#cpn .grad{height:12px;border-radius:6px;margin:6px 0 4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}#cpn .tk{display:flex;justify-content:space-between;color:#5b6f7d}
 #ui label{display:block;margin:6px 0 0;font-size:11px;color:#5b6f7d}
 #ui input[type=range]{width:100%}
@@ -436,9 +437,15 @@ const COND=(()=>{const rad=Math.PI/180;
    const dir=lit[k]?ci*Dir*(1-cloud):0,dif=.12*Dir*sa*(1+2*cloud)*(1+cs)/2;
    dT[k]=(1-ALB)*(dir+dif)/HX;Tc[k]=TbaseC-LAPSE*(H[k]-Hbase);}
   return{dT,Tc};}
- return{prep,shadow,sheltering,warming,dirClear};})();
+ // height (m) of 0 C for air of TC degrees measured at height Hsrc, same lapse as warming()
+ const freezing=(TC,Hsrc)=>Hsrc+TC/LAPSE;
+ // The height the weather file's temperatures are FOR (tempSourceElevationM, 2736 m mid-mountain), not the base. 2026-12-22: the viewer
+ // took them as 2077 m base temperatures, so every slope came out 4.3 C too cold. No usable height = an error, never a guess.
+ const tempHeight=wx=>{const h=wx&&wx.tempSourceElevationM;if(typeof h!=='number'||!(h>1000&&h<4500))throw new Error('the weather file does not say what height its temperatures are for');return h;};
+ return{prep,shadow,sheltering,warming,dirClear,freezing,tempHeight};})();
 window.__cond=COND;
-(async function(){let WXD={};const cb=document.getElementById('cbtn'),pn=document.getElementById('cpn');if(!cb)return;
+(async function(){let WXD={},Hsrc=2077; // Hsrc: height of the temperatures in use; 2077 m (base) only for the placeholder sliders
+ const cb=document.getElementById('cbtn'),pn=document.getElementById('cpn');if(!cb)return;
  const nx=IN.nx>>1,ny=IN.ny>>1,cell=IN.cell*2,H=new Float32Array(nx*ny);
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)H[j*nx+i]=IN.H[(2*j)*IN.nx+2*i];
  const P=COND.prep(H,nx,ny,cell),data=new Uint8Array(nx*ny*4),score=new Float32Array(nx*ny);
@@ -475,6 +482,12 @@ const inM=new Uint8Array(nx*ny);
  // ---- hourly weather (weather_today.json "hourly", built every 3 h by terrain3d-weather.yml) and the skied-out estimate
  let HW=null;const hwOn=()=>HW&&$('chw')&&$('chw').checked;
  const interp=(a,hr)=>{if(!a)return null;const i=Math.max(0,Math.min(23,Math.floor(hr))),j=Math.min(23,i+1),f=hr-i,x=a[i],y=a[j];if(x==null)return null;return y==null?x:x+(y-x)*f;};
+
+ // snow hours painted into the slider track itself (only with hourly weather on): ice-blue where snow falls
+ function renderMarks(){const t=$('ctm');if(!t)return;if(!hwOn()||!HW.hourly.snowCm){t.style.removeProperty('--snow');return;}
+  const lo=9,hi=16,S=HW.hourly.snowCm,pos=h=>'calc(12px + (100% - 24px) * '+((h-lo)/(hi-lo)).toFixed(4)+')',base='#d3dae0',ice='#7fc0f5';
+  const st=[];let prev=0;for(let h=lo;h<hi;h++){if(S[h]>=0.1){st.push(base+' '+pos(h),ice+' '+pos(h),ice+' '+pos(h+1),base+' '+pos(h+1));}}
+  t.style.setProperty('--snow',st.length?'linear-gradient(to right,'+base+' 0,'+st.join(',')+','+base+' 100%)':base);}
  const hourAt=hr=>{if(!hwOn())return null;const h=HW.hourly;return{tempF:interp(h.tempF,hr),cloud:interp(h.cloudPct,hr),wind:interp(h.windMph,hr),dir:h.windFromDeg[Math.min(23,Math.round(hr))],snowToday:interp(h.snowTodayCm,hr),snow48:interp(h.snow48Cm,hr)};};
  // Skied-out estimate. ASSUMED shape, not fitted or validated: terrain near a lift and at skiable angles is tracked first.
  // Only matters when there is untracked snow (48 h total over ~2 cm); lifts open at 9.
@@ -491,7 +504,7 @@ const inM=new Uint8Array(nx*ny);
   $('ctl').textContent=fmt(m);$('ctv').textContent=lo+'°F';$('chv').textContent=hi+'°F · now '+F.toFixed(0)+'°F';$('ccv').textContent=Math.round(cl*100)+'%';$('cwv').textContent=ws+' mph';$('cdv').textContent=AN[Math.round(wd/45)%8]+' '+wd+'°';
   const key=sd.value+'|'+m;if(sc.key!==key){sc.lit=COND.shadow(H,nx,ny,cell,sp.az,sp.alt);sc.key=key;}
   const wk=wd+'';if(wc.key!==wk){wc.sx=COND.sheltering(H,nx,ny,cell,wd,250);wc.key=wk;}
-  const W=COND.warming(P,H,sc.lit,sp.alt,sp.az,cl,Tb,2077),sf=smooth(10,25,ws);
+  const W=COND.warming(P,H,sc.lit,sp.alt,sp.az,cl,Tb,Hsrc),sf=smooth(10,25,ws);
   const st=WXD.snowStartHour,Sd=HV&&HV.snowToday!=null?HV.snowToday:(+WXD.snowCm||0)*(st==null?Math.min(1,hr/24):Math.max(0,Math.min(1,(hr-st)/(24-st)))),S48=HV&&HV.snow48!=null?HV.snow48:Sd,TR=trackedAt(hr,S48); // today's forecast snow so far (cm): from the hour NWS says it starts, else spread over 24 h (the data has a daily total, not hours)
   for(let k=0;k<nx*ny;k++){const T=W.Tc[k]+W.dT[k],sx=wc.sx[k];
    // wind moves falling snow: lee (loaded) spots collect more, scoured spots less
@@ -499,7 +512,7 @@ const inM=new Uint8Array(nx*ny);
    const fresh=.45+.55*smooth(0,8,D);
    score[k]=Math.pow(Math.max(.05,angleF(P.sl[k])),.35)*Math.pow(Math.max(.05,sunF(T)),.3)*Math.pow(Math.max(.05,windF(sx,P.sl[k],sf)),.2)*Math.pow(fresh,.15)*(TR?1-.45*TR.w*TR.t[k]:1);}
   sc.Sd=Sd;
-  const frz=2077+Tb/.0065,frzTxt=Tb<=0?'Freezing level is below the base':(frz>=3402?'Freezing level above the summit':'Freezing level ≈ '+Math.round(frz*3.281).toLocaleString()+' ft');
+  const frz=COND.freezing(Tb,Hsrc),frzTxt=frz<=2077?'Freezing level is below the base':(frz>=3402?'Freezing level above the summit':'Freezing level ≈ '+Math.round(frz*3.281).toLocaleString()+' ft');
   let info='',cap='',spread=1;
   if(layer==='best'){grad(BEST.map(r=>'rgb('+r[1].join(',')+') '+r[0]*100+'%').join(','),'Worse','','Best');
    const bins=new Float32Array(256);let cnt=0;for(let k=0;k<nx*ny;k++)if(inM[k]){bins[Math.min(255,score[k]*256|0)]++;cnt++;}
@@ -531,12 +544,13 @@ const inM=new Uint8Array(nx*ny);
  // Archive hook: every named run's mean score with the inputs that produced it (read by scripts/terrain3d/archive-scores.mjs).
  window.__runScores=()=>{const m=new Map();for(const tr of trails){if(!'eiax'.includes(tr.d)||!tr.n)continue;let sum=0,c=0;for(let k=0;k<tr.p.length;k+=2){const i=Math.round((tr.p[k]-IN.x0)/cell),j=Math.round((tr.p[k+1]-IN.y0)/cell);if(i>=0&&j>=0&&i<nx&&j<ny){sum+=score[j*nx+i];c++;}}
    if(c<8)continue;const o=m.get(tr.n)||{s:0,c:0,d:tr.d,g:!!tr.g};o.s+=sum;o.c+=c;m.set(tr.n,o);}
-  return{hour:+$('ctm').value/60,hourly:!!hwOn(),runs:[...m].map(([n,o])=>({n,d:o.d,g:o.g,s:+(o.s/o.c).toFixed(4)})),inputs:{lowF:+$('ctt').value,highF:+$('cth').value,tempF:$('chv').textContent,cloud:$('ccv').textContent,wind:$('cwv').textContent,dir:$('cdv').textContent}};};
+  return{hour:+$('ctm').value/60,hourly:!!hwOn(),runs:[...m].map(([n,o])=>({n,d:o.d,g:o.g,s:+(o.s/o.c).toFixed(4)})),inputs:{lowF:+$('ctt').value,highF:+$('cth').value,tempF:$('chv').textContent,cloud:$('ccv').textContent,wind:$('cwv').textContent,dir:$('cdv').textContent,tempHeightM:Hsrc}};};
  let SW={};try{SW=await (await fetch('switches.json')).json();}catch(e){}
- {const ck=$('chw'),off=SW.hourlyWeather==='off'||(()=>{try{return localStorage.getItem('t3dHourly')==='0';}catch(e){return false;}})();ck.checked=!off;ck.onchange=()=>{try{localStorage.setItem('t3dHourly',ck.checked?'1':'0');}catch(e){}update();};}
+ {const ck=$('chw'),off=SW.hourlyWeather==='off'||(()=>{try{return localStorage.getItem('t3dHourly')==='0';}catch(e){return false;}})();ck.checked=!off;ck.onchange=()=>{try{localStorage.setItem('t3dHourly',ck.checked?'1':'0');}catch(e){}renderMarks();update();};}
  try{const WX=await (await fetch('weather_today.json')).json();WXD=WX;
   const tdy=sd.value;if(WX.date!==tdy){WXD={};throw new Error('weather file is for '+WX.date+', today is '+tdy);}
-  if(WX.hourly&&WX.hourly.tempF&&WX.hourly.tempF.length===24&&SW.hourlyWeather!=='off'){HW=WX;$('chwl').style.display='block';}
+  try{Hsrc=COND.tempHeight(WX);}catch(e){WXD={};throw e;}
+  if(WX.hourly&&WX.hourly.tempF&&WX.hourly.tempF.length===24&&SW.hourlyWeather!=='off'){HW=WX;$('chwl').style.display='block';renderMarks();}
   $('ctt').value=WX.lowF;$('cth').value=WX.highF;$('ccl').value=WX.cloudPct;$('cws').value=WX.windMph;$('cwd').value=WX.windFromDeg;
  }catch(e){console.warn('weather not connected',e);$('cwarn').style.display='block';$('cwarn').textContent="Today's weather could not be loaded ("+e.message+"). Showing placeholder weather.";}
  show(true);

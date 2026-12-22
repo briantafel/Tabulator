@@ -7,3 +7,4 @@
 - Worker deploys: as of 2026-11-12 Brian's Mac had no Node/npx, so he pasted index.js into the Cloudflare dashboard; deploy-scheduler.yml now deploys on push (CLOUDFLARE_API_TOKEN set 11-23). Check before assuming either.
 - A CI-only test failure broke Pages deploys for ~5 min on 2026-12-19: always run tests twice, plain and with the CI env vars.
 - Open decisions for Brian (2026-12-21): watchdog 20:07 scrape threshold (13 h vs 16 h), Worker redeploy items (422 handling, dispatch retry, token expiry reminder), paid Open-Meteo key.
+- Verify scores two days behind (Monday's run ends at Saturday). Anything that needs data through Sunday must run Tuesday or later: refit-blend moved to Tuesday 2026-12-22.
