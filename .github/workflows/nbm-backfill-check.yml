@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: nbm-grid-backfill
+  group: nbm-grid-readback
   cancel-in-progress: false
 
 jobs:
@@ -39,25 +39,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q eccodes eccodeslib "numpy>=2,<3" pytest
-      - name: Tests
-        run: python3 -m pytest -q scripts/maps/test_nbm_grid_backfill.py scripts/archive/test_nbm.py
-      - name: Backfill
+      - run: pip install -q duckdb numpy
+      - name: Read back
         env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-          CYCLES_FILE: ${{ inputs.cycles_file }}
-          MODE: ${{ inputs.mode }}
-          MAXC: ${{ inputs.max_cycles }}
         run: |
-          set -o pipefail
-          args=(--region tahoe --cycles-file "$CYCLES_FILE" --time-limit-min 45)
-          [ "$MODE" = "real" ] || args+=(--dry-run)
-          [ -z "$MAXC" ] || args+=(--max-cycles "$MAXC")
           mkdir -p work
-          python3 scripts/maps/nbm_grid_backfill.py work "${args[@]}" 2>&1 | tee log.txt
+          python3 scripts/verify/nbm_grid_readback.py "${{ secrets.R2_BUCKET }}" "${{ secrets.R2_ACCOUNT_ID }}" work 2>&1 | tee log.txt
