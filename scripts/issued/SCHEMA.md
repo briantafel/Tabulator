@@ -38,7 +38,8 @@ it. A run recorded as good with no rows in the bucket, or a row count that diffe
 ## Official looks (`ledger.py`, rule A7)
 
 `score.py look ... --record s3://<bucket>` writes `issued/looks/look<N>/run<k>/{claim.json,result.json,reports}`; nothing
-there is overwritten. Run by hand with `.github/workflows/issued-look.yml`.
+there is overwritten. A rerun needs `--rerun` (what was wrong) and `--confirmed-by`; the latest finished run is the
+verdict and its report lists every earlier one. Only an `s3://` record is accepted. Run by hand with `.github/workflows/issued-look.yml`.
 
 ## In the bucket
 

@@ -3,7 +3,8 @@
 
     python3 scripts/issued/score.py counts --issued <dir> --pairs <pairs.parquet>
     python3 scripts/issued/score.py look --look 1 --issued <dir> --pairs <pairs.parquet> --hourly <archive dir>
-                                         --sealed-dir <dir outside the repo> --record s3://<bucket> [--rerun "YYYY-MM-DD: reason"]
+                                         --sealed-dir <dir outside the repo> --record s3://<bucket>
+                                         [--rerun "YYYY-MM-DD: reason" --confirmed-by "who confirmed the error"]
                                          (or, before the look date, --early "YYYY-MM-DD: reason" and no --record)
 
 <dir>          the folder export_git.py wrote and export_r2.py then added the R2 scrapes to (it holds issued/source=*/...; see SCHEMA.md)
@@ -14,8 +15,9 @@ counts  May run any day. Prints how many windows and observed events exist. Fore
         file is read, so this command cannot compute a score.
 look    Refuses before the look's date in prereg.json, unless --early carries today's date and a reason. An early read is
         marked as such and never gives a verdict. Scores and the verdict go only to --sealed-dir; stdout gets counts.
-        The first official run of a look is final (ledger.py): it is recorded in --record with a hash of its inputs, and a
-        later run needs --rerun with the documented error. An --early read is never recorded and never official.
+        An official run is recorded in --record (the private bucket, s3:// only) with a hash of its inputs (ledger.py). A
+        later run needs --rerun with the documented error and --confirmed-by; then the latest finished run is the verdict
+        and every earlier one is reported beside it. An --early read is never recorded and never official.
 
 Missing is dropped, never zero; a negative amount is missing. Broken or contradictory input stops the run. Exit codes: 0 done, 2 refused or bad input.
 """
@@ -680,22 +682,31 @@ def dated_reason(flag: str, text: str, today: str) -> dict:
     return {"date": m[1], "reason": m[2]}
 
 
-def open_record(a, now: datetime, early: dict | None) -> tuple:
+def open_record(a, now: datetime, early: dict | None, local_record: bool) -> tuple:
     """(store, earlier official runs, rerun reason) for an official run; (None, [], None) for an early read. Refuses first."""
     if early:
-        if a.rerun or a.record:
-            raise Refused("an early read is never official: give it neither --record nor --rerun")
+        if a.rerun or a.record or a.confirmed_by:
+            raise Refused("an early read is never official: give it no --record, --rerun or --confirmed-by")
         return None, [], None
     if not a.record:
         raise Refused("an official look needs --record, the private bucket where the look is recorded")
     if not a.record.startswith("s3://"):
+        if not local_record:   # set only by a test calling main(); no flag or variable turns it on
+            raise Refused("--record must be the private bucket, s3://<bucket>: a folder of your own would not hold the look")
         safe_sealed_dir(Path(a.record))
+    confirmed = (a.confirmed_by or "").strip()
+    if bool(a.rerun) != bool(confirmed):
+        raise Refused("a rerun needs both --rerun (what was wrong) and --confirmed-by (who confirmed the error before this run)")
+    if confirmed and len(confirmed) < 10:
+        raise Refused("--confirmed-by must say who confirmed the error (10 characters or more)")
     store = Store(a.record)
     prior = ledger.runs(store, a.look)
     rerun = dated_reason("--rerun", a.rerun, now.astimezone(UTC).date().isoformat()) if a.rerun else None
+    if rerun:
+        rerun["confirmed_by"] = confirmed
     if prior and not rerun:
-        raise Refused(f"look {a.look} already had its official run ({prior[0]['started_at'][:10]}), which is final. "
-                      'A rerun is only for a documented error: --rerun "YYYY-MM-DD: what was wrong"')
+        raise Refused(f"look {a.look} already had its official run ({prior[0]['started_at'][:10]}). A rerun is only for a documented "
+                      'error: --rerun "YYYY-MM-DD: what was wrong" --confirmed-by "who confirmed it"')
     if rerun and not prior:
         raise Refused(f"look {a.look} has no official run to rerun")
     return store, prior, rerun
@@ -758,15 +769,16 @@ def markdown(res: dict) -> str:
 
 
 def official_lines(res: dict) -> list[str]:
+    """The run that counts, then every earlier one with its verdict, newest first."""
     o = res.get("official")
     if not o:
         return []
-    out = [f"Official run {o['run']} of this look. Verdict of record: {o['verdict_of_record']}. Inputs {res['inputs_sha256'][:12]}."]
-    if o["rerun"]:
-        out.append(f"Rerun {o['rerun']['date']} because: {o['rerun']['reason']}")
-    out += [f"Earlier run {r['run']} ({r['started_at'][:10]}): {r['verdict'] or 'did not finish, no result'}; inputs {r['inputs_sha256'][:12]}; "
-            f"rules {r['prereg_sha256'][:12]}." for r in o["earlier_runs"]]
-    return [*out, ""]
+    because = lambda r: f" Rerun because: {r['reason']} (confirmed by: {r['confirmed_by']})." if r else ""
+    out = [f"Official run {o['run']} of this look, the one that counts: {o['current_verdict']}. Inputs {res['inputs_sha256'][:12]}."
+           + because(o["rerun"])]
+    out += [f"Earlier run {r['run']} ({r['started_at'][:10]}), replaced: {r['verdict'] or 'did not finish, no result'}; inputs "
+            f"{r['inputs_sha256'][:12]}; rules {r['prereg_sha256'][:12]}." + because(r["rerun"]) for r in reversed(o["earlier_runs"])]
+    return [x for line in out for x in (line, "")]
 
 
 def negatives_line(neg: Counter, p: dict) -> str:
@@ -796,7 +808,8 @@ def public_counts(ws: list[dict], p: dict, title: str) -> str:
     return "\n".join(out)
 
 
-def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Path = PREREG, resorts: Path = RESORTS) -> int:
+def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Path = PREREG, resorts: Path = RESORTS,
+         local_record: bool = False) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("counts", "look"):
@@ -810,6 +823,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
             q.add_argument("--early")
             q.add_argument("--record")
             q.add_argument("--rerun")
+            q.add_argument("--confirmed-by")
     a = ap.parse_args(argv)
     now = now or datetime.now(UTC)
     p, sha = load_prereg(prereg)
@@ -842,7 +856,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     if look is None:
         raise Refused(f"no look {a.look} in prereg.json")
     early = check_date(look, now, a.early)      # before any forecast is read
-    store, prior, rerun = open_record(a, now, early)   # a second official run stops here, before any forecast is read
+    store, prior, rerun = open_record(a, now, early, local_record)   # an unexplained second run stops here, before any forecast is read
     sealed = safe_sealed_dir(a.sealed_dir)
     truth = index_truth(load_truth(a.pairs, p["window"]["first_valid_day"]))
     last, latest = date.fromisoformat(look["last_valid_day"]), max(d for _, d in truth)
@@ -882,9 +896,9 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     stem = f"issued-look{a.look}" + (f"-early-{early['date']}" if early else f"-run{run}") + f"-{digest[:8]}"
     if store:
         res["official"] = {"run": run, "rerun": rerun, "earlier_runs": prior,
-                           "verdict_of_record": ledger.verdict_of_record([r["verdict"] for r in prior if r["verdict"]] + [res["verdict"]])}
+                           "current_verdict": ledger.current_verdict([r["verdict"] for r in prior if r["verdict"]] + [res["verdict"]])}
         ledger.write(store, a.look, run, "result.json", json.dumps({"verdict": res["verdict"],
-                     "verdict_of_record": res["official"]["verdict_of_record"], "inputs_sha256": digest}))
+                     "inputs_sha256": digest}))
     reports = {f"{stem}.json": json.dumps(res, indent=1) + "\n", f"{stem}.md": markdown(res)}
     for name, text in reports.items():
         (sealed / name).write_text(text)

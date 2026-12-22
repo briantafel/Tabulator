@@ -9,7 +9,8 @@
     "2026-12-22, before any score was computed, early reads included: rules A1, A4, B2 and N1 added. They apply equally to both sources and both looks. Thresholds, truth, windows, looks and confidence levels are unchanged. (A1: headline.bias_matched; A4: missing_data.our_rule; B2: missing_data.negative_rule; N1: missing_data.pre_sample_rule.)",
     "2026-12-22, before any score was computed: code fix A2, approved with A4. Every issue is registered from its first row, so a newer file with no usable rows is missing values, never a reason to use an older one. No rule changes.",
     "2026-12-22, before any score was computed, approved by Brian: A7. The first official run of each look is final; a rerun only for a documented error, with a written reason, and every run is kept and reported (official_run). No threshold, truth, window, look or confidence level changes.",
-    "2026-12-22, before any score was computed, approved by Brian: A6. The benchmark's scrapes held in the R2 archive count beside the git copies, under the same selection rule (issue_choice.r2_scrapes). No threshold, truth, window, look or confidence level changes."
+    "2026-12-22, before any score was computed, approved by Brian: A6. The benchmark's scrapes held in the R2 archive count beside the git copies, under the same selection rule (issue_choice.r2_scrapes). No threshold, truth, window, look or confidence level changes.",
+    "2026-12-22, before any score was computed, approved by Brian: A7 changed. The corrected run counts, whether it helps or hurts us: the verdict is the latest finished official run. A rerun needs a written reason and a statement of who confirmed the error before it. Every earlier run and verdict is shown beside the current one. This replaces the earlier A7 wording that the first run is final."
   ],
   "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
   "sources": {
@@ -43,9 +44,9 @@
   },
   "official_run": {
     "record": "issued/looks/look<N>/ in the private bucket, written by .github/workflows/issued-look.yml (manual). A run without that record is not a look.",
-    "final": "The first official run of each look is final. It takes its slot, with a hash of its inputs, before any score is computed.",
-    "rerun": "Only for a documented error (a run that did not finish counts), with a dated written reason. Every run is kept and reported.",
-    "verdict_of_record": "The first run's, except that a rerun can only move it against our forecast: BEHIND if any run says BEHIND; AHEAD only if every finished run says AHEAD; otherwise UNRESOLVED.",
+    "slot": "An official run takes a numbered slot, with a hash of its inputs, before any score is computed. Nothing recorded is overwritten or deleted.",
+    "rerun": "Only for a documented error (a run that did not finish counts). Needs a dated written reason and a statement of who confirmed the error before the rerun (the independent verifier, Opus 5.6). Both are stored with the run.",
+    "verdict_of_record": "The latest finished official run, whether it helps or hurts our forecast. A run that did not finish has no verdict. Every earlier run and verdict is shown beside the current one.",
     "early": "look --early is not official, is not recorded here and gives no verdict."
   },
   "window": {

@@ -117,7 +117,8 @@ def season(tmp, last=date(2027, 1, 31), ours_err=0.0, paid_err=0.0, seed=1, drop
 def run_look(tmp, args, look=1, now=LOOK1, extra=()):
     if "--early" not in extra:
         extra = [*extra, "--record", str(tmp / "record")]
-    assert S.main(["look", "--look", str(look), "--sealed-dir", str(tmp / "sealed"), "--hourly", str(tmp / "hourly.json"), *args, *extra], now=now) == 0
+    assert S.main(["look", "--look", str(look), "--sealed-dir", str(tmp / "sealed"), "--hourly", str(tmp / "hourly.json"), *args, *extra],
+                  now=now, local_record=True) == 0
     return json.loads(next((tmp / "sealed").glob("*.json")).read_text())
 
 

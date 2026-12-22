@@ -102,6 +102,15 @@ def scrape_rows(run: str, start: datetime, available: datetime, rows: list[tuple
     return out
 
 
+def combine_rule(cfg: dict) -> str:
+    """resorts.json "combine" is {"rule": ..., "why": ...}; scrape.js takes .rule and defaults to max."""
+    node = cfg.get("combine", {})
+    rule = node.get("rule", "max") if isinstance(node, dict) else None
+    if rule not in ("max", "mean"):
+        fail("resorts.json has a combine rule this export does not know")
+    return rule
+
+
 def export(store: Store, out_dir: Path, resorts_file: dict | None = None, first_day: str | None = None) -> dict:
     target = out_dir.resolve()
     if target == REPO or REPO in target.parents or any((q / ".git").exists() for q in (target, *target.parents)):
@@ -133,6 +142,7 @@ def export(store: Store, out_dir: Path, resorts_file: dict | None = None, first_
     if not manifests or not files:
         fail("the bucket lists no run records or no archived scrapes since " + since)
 
+    rule = combine_rule(cfg)
     counts: Counter = Counter()
     gaps: Counter = Counter()
     final = target / OUT
@@ -178,7 +188,7 @@ def export(store: Store, out_dir: Path, resorts_file: dict | None = None, first_
                 continue
             # +1: seconds is rounded. Never earlier than the last page.
             available = start + timedelta(seconds=math.ceil(seconds) + 1)
-            made = scrape_rows(run, start, available, rows, cfg["resorts"], cfg.get("combine") or "max", gaps)
+            made = scrape_rows(run, start, available, rows, cfg["resorts"], rule, gaps)
             if not made:
                 fail(f"the scrape {run} is recorded as good but holds no usable mid-tier snow")
             for r in made:

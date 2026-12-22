@@ -4,7 +4,8 @@
                                /result.json   the verdict, written before the reports
                                /<reports>     the sealed .json and .md
 
-Nothing is ever overwritten or deleted. A second run needs a written reason, and every run is reported.
+Nothing is ever overwritten or deleted. A later run needs a written reason and who confirmed the error. The latest
+finished run is the verdict; every earlier run is reported beside it.
 """
 from __future__ import annotations
 
@@ -44,8 +45,6 @@ def write(store: Store, look: int, run: int, name: str, text: str) -> None:
         store.put_new(key(look, run, name), f)
 
 
-def verdict_of_record(verdicts: list[str]) -> str:
-    """Least favourable to our forecast: a rerun can take a win away or add a loss, never add a win or remove a loss."""
-    if "BEHIND" in verdicts:
-        return "BEHIND"
-    return "AHEAD" if verdicts and set(verdicts) == {"AHEAD"} else "UNRESOLVED"
+def current_verdict(finished: list[str]) -> str:
+    """The verdicts of the finished official runs, oldest first. The latest counts, whether it helps or hurts us."""
+    return finished[-1] if finished else "UNRESOLVED"

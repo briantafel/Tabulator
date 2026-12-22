@@ -62,4 +62,7 @@ test("the official look: by hand only, main only, sealed output in the private b
     assert.match(runs.find((r) => r.includes(program)), new RegExp(`weekly\\.py quiet --log[^\\n]*\\n\\s*python3 scripts/issued/${program.replace(".", "\\.")}`), program);
   }
   assert.match(code, /--record "s3:\/\/\$R2_BUCKET"/);
+  assert.deepEqual(Object.keys(w.on.workflow_dispatch.inputs), ["look", "rerun_reason", "confirmed_by"]);
+  assert.match(code, /--rerun "\$RERUN"/);
+  assert.match(code, /--confirmed-by "\$CONFIRMED"/);
 });

@@ -1,8 +1,9 @@
 name: Issued forecast look (official, sealed)
 
 # 2026-12-22 (Brian, rule A7): the only way to run one of the two looks in scripts/issued/prereg.json. BY HAND ONLY.
-# The first run of a look is final: it is recorded in the PRIVATE bucket (issued/looks/), and a second needs a written
-# reason for a documented error. Both are kept. score.py refuses before the look's date.
+# Every official run is recorded in the PRIVATE bucket (issued/looks/). A second needs a written reason for a documented
+# error AND who confirmed it beforehand. The latest finished run is the verdict; all are kept and shown beside it.
+# score.py refuses before the look's date.
 # The repo and these logs are PUBLIC: this log gets counts only. No score, verdict or forecast value, no artifact, no
 # commit. The sealed reports are in the private bucket under issued/looks/look<N>/run<k>/.
 on:
@@ -15,6 +16,10 @@ on:
         required: true
       rerun_reason:
         description: "Leave EMPTY for the official run. For a rerun after a documented error: YYYY-MM-DD: what was wrong (today, UTC). This text is public."
+        type: string
+        default: ""
+      confirmed_by:
+        description: "Rerun only (required with a reason): who confirmed the error before this run, e.g. the independent verifier (Opus 5.6), and when. This text is public."
         type: string
         default: ""
 
@@ -79,9 +84,12 @@ jobs:
         env:
           LOOK: ${{ inputs.look }}
           RERUN: ${{ inputs.rerun_reason }}
+          CONFIRMED: ${{ inputs.confirmed_by }}
         run: |
           extra=()
-          if [ -n "$RERUN" ]; then extra=(--rerun "$RERUN"); fi
+          # score.py refuses one without the other
+          if [ -n "$RERUN" ]; then extra+=(--rerun "$RERUN"); fi
+          if [ -n "$CONFIRMED" ]; then extra+=(--confirmed-by "$CONFIRMED"); fi
           python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/look.err" -- \
             python3 scripts/issued/score.py look --look "$LOOK" --issued "$RUNNER_TEMP/out" --pairs "$RUNNER_TEMP/pairs.parquet" \
             --hourly "$RUNNER_TEMP/hourly" --sealed-dir "$RUNNER_TEMP/sealed" --record "s3://$R2_BUCKET" "${extra[@]}" \
@@ -106,5 +114,5 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
-            const body = `Run: ${runUrl}\n\nThe official look failed or timed out. If it got as far as scoring, the look's slot is taken and another run needs a rerun reason. See the red step.`;
+            const body = `Run: ${runUrl}\n\nThe official look failed or timed out. If it got as far as scoring, the look's slot is taken and another run needs a rerun reason and who confirmed it. See the red step.`;
             await github.rest.issues.create({ owner, repo, title: "Issued-forecast look failed", body, labels: ["issued-score-failure"] });

@@ -1,4 +1,4 @@
-"""Tests for rules A6 (R2 scrapes) and A7 (first official run is final). Every value here is made up; a folder is the bucket."""
+"""Tests for rules A6 (R2 scrapes) and A7 (official looks are recorded; the latest finished run counts). Every value here is made up; a folder is the bucket."""
 import gzip
 import json
 import shutil
@@ -17,7 +17,7 @@ from test_score import LOOK1, P, RESORTS, UTC, add_scrapes, season, write, z
 
 duckdb = pytest.importorskip("duckdb")
 
-CFG = {"combine": "max", "resorts": [{"id": "one", "tz": "America/Denver", "slugs": ["A"]},
+CFG = {"combine": {"rule": "max"}, "resorts": [{"id": "one", "tz": "America/Denver", "slugs": ["A"]},
                                      {"id": "two", "tz": "America/Denver", "slugs": ["B", "C"]}]}
 RUN = "2026-12-01T2145Z-11"
 START = datetime(2026, 12, 1, 21, 45, tzinfo=UTC)
@@ -195,8 +195,15 @@ def look_args(data, tmp, *extra):
             "--sealed-dir", str(tmp / "sealed"), "--record", str(tmp / "record"), *extra]
 
 
+def official(argv, now):
+    return S.main(argv, now=now, local_record=True)
+
+
+WHO = ["--confirmed-by", "independent verifier (Opus 5.6), 2027-02-02"]
+
+
 def test_the_first_run_is_recorded_with_its_inputs_hash_and_a_second_is_refused(data, tmp_path, capsys):
-    assert S.main(look_args(data, tmp_path), now=LOOK1) == 0
+    assert official(look_args(data, tmp_path), now=LOOK1) == 0
     run1 = tmp_path / "record" / "issued" / "looks" / "look1" / "run1"
     claim, result = (json.loads((run1 / n).read_text()) for n in ("claim.json", "result.json"))
     assert claim["inputs_sha256"] == result["inputs_sha256"] and len(claim["inputs_sha256"]) == 64
@@ -205,22 +212,46 @@ def test_the_first_run_is_recorded_with_its_inputs_hash_and_a_second_is_refused(
     out = capsys.readouterr().out
     assert not any(w in out for w in ("AHEAD", "BEHIND", "UNRESOLVED", "CSI"))
     with pytest.raises(SystemExit):
-        S.main(look_args(data, tmp_path), now=LOOK1 + timedelta(1))
-    assert "is final" in capsys.readouterr().err
+        official(look_args(data, tmp_path), now=LOOK1 + timedelta(1))
+    assert "already had its official run" in capsys.readouterr().err
     assert {f.name: f.read_bytes() for f in run1.iterdir()} == before and not (run1.parent / "run2").exists()
 
 
-def test_a_rerun_needs_a_dated_reason_and_keeps_and_reports_both(data, tmp_path):
-    assert S.main(look_args(data, tmp_path), now=LOOK1) == 0
-    for bad in ("wrong truth file was used", "2027-02-01: wrong truth file was used", "2027-02-02: short"):
+def test_a_rerun_needs_a_reason_and_a_confirmer_and_shows_every_run(data, tmp_path):
+    why = "2027-02-02: the truth file was the wrong one"
+    assert official(look_args(data, tmp_path), now=LOOK1) == 0
+    for bad in (["--rerun", why], WHO, ["--rerun", why, "--confirmed-by", "  me  "],
+                *(["--rerun", r, *WHO] for r in ("wrong truth file was used", "2027-02-01: wrong truth file was used", "2027-02-02: short"))):
         with pytest.raises(SystemExit):
-            S.main(look_args(data, tmp_path, "--rerun", bad), now=LOOK1)
-    assert S.main(look_args(data, tmp_path, "--rerun", "2027-02-02: the truth file was the wrong one"), now=LOOK1) == 0
+            official(look_args(data, tmp_path, *bad), now=LOOK1)
+    assert official(look_args(data, tmp_path, "--rerun", why, *WHO), now=LOOK1) == 0
     runs = ledger.runs(Store(str(tmp_path / "record")), 1)
     assert [r["run"] for r in runs] == [1, 2] and all(r["verdict"] for r in runs)
+    assert runs[1]["rerun"] == {"date": "2027-02-02", "reason": "the truth file was the wrong one", "confirmed_by": WHO[1]}
     assert runs[0]["inputs_sha256"] == runs[1]["inputs_sha256"]           # same inputs, although run again
     report = next((tmp_path / "record" / "issued" / "looks" / "look1" / "run2").glob("*.md")).read_text()
-    assert "Earlier run 1" in report and "the truth file was the wrong one" in report and "Verdict of record" in report
+    assert f"the one that counts: {runs[1]['verdict']}" in report and f"replaced: {runs[0]['verdict']}" in report
+    assert "the truth file was the wrong one" in report and WHO[1] in report
+
+
+@pytest.mark.parametrize("first,second", [("AHEAD", "BEHIND"), ("BEHIND", "AHEAD")])
+def test_the_corrected_run_counts_whether_it_helps_or_hurts(data, tmp_path, monkeypatch, first, second):
+    for verdict, extra in ((first, []), (second, ["--rerun", "2027-02-02: an error was corrected", *WHO])):
+        monkeypatch.setattr(S, "overall", lambda *a, v=verdict: v)
+        assert official(look_args(data, tmp_path, *extra), now=LOOK1) == 0
+    latest = json.loads(next((tmp_path / "record" / "issued" / "looks" / "look1" / "run2").glob("issued-*.json")).read_text())
+    assert latest["official"]["current_verdict"] == second and [r["verdict"] for r in latest["official"]["earlier_runs"]] == [first]
+
+
+def test_a_command_line_user_cannot_record_a_look_in_a_folder(data, tmp_path, capsys, monkeypatch):
+    for name in ("ISSUED_LOCAL_RECORD", "CI", "PYTEST_CURRENT_TEST"):
+        monkeypatch.setenv(name, "1")
+    with pytest.raises(SystemExit):
+        S.main(look_args(data, tmp_path), now=LOOK1)
+    assert "must be the private bucket" in capsys.readouterr().err
+    assert not (tmp_path / "record").exists() and not (tmp_path / "sealed").exists()
+    r = subprocess.run([sys.executable, S.__file__, *look_args(data, tmp_path), "--local-record"], capture_output=True, text=True)
+    assert r.returncode == 2 and "unrecognized arguments" in r.stderr
 
 
 def test_a_run_that_dies_while_scoring_still_holds_the_slot(data, tmp_path, monkeypatch):
@@ -228,10 +259,10 @@ def test_a_run_that_dies_while_scoring_still_holds_the_slot(data, tmp_path, monk
         raise RuntimeError("x")
     monkeypatch.setattr(S, "score_threshold", boom)
     with pytest.raises(RuntimeError):
-        S.main(look_args(data, tmp_path), now=LOOK1)
+        official(look_args(data, tmp_path), now=LOOK1)
     monkeypatch.undo()
     with pytest.raises(SystemExit):
-        S.main(look_args(data, tmp_path), now=LOOK1)
+        official(look_args(data, tmp_path), now=LOOK1)
     assert [r["verdict"] for r in ledger.runs(Store(str(tmp_path / "record")), 1)] == [None]
 
 
@@ -239,14 +270,14 @@ def test_an_official_look_needs_a_record_and_an_early_read_never_has_one(data, t
     a = look_args(data, tmp_path)
     i = a.index("--record")
     with pytest.raises(SystemExit):
-        S.main(a[:i] + a[i + 2:], now=LOOK1)
+        official(a[:i] + a[i + 2:], now=LOOK1)
     early = ["--early", "2027-01-10: checking the pipeline"]
     with pytest.raises(SystemExit):
-        S.main(a + early, now=datetime(2027, 1, 10, 12, tzinfo=UTC))
-    assert S.main(a[:i] + a[i + 2:] + early, now=datetime(2027, 1, 10, 12, tzinfo=UTC)) == 0
+        official(a + early, now=datetime(2027, 1, 10, 12, tzinfo=UTC))
+    assert official(a[:i] + a[i + 2:] + early, now=datetime(2027, 1, 10, 12, tzinfo=UTC)) == 0
     assert not (tmp_path / "record").exists()
     with pytest.raises(SystemExit):      # nothing to rerun
-        S.main(look_args(data, tmp_path, "--rerun", "2027-02-02: nothing has run yet"), now=LOOK1)
+        official(look_args(data, tmp_path, "--rerun", "2027-02-02: nothing has run yet"), now=LOOK1)
 
 
 def test_looks_have_separate_slots(tmp_path):
@@ -257,10 +288,24 @@ def test_looks_have_separate_slots(tmp_path):
         ledger.write(store, 1, 1, "claim.json", "{}")
 
 
-@pytest.mark.parametrize("seen,out", [(["AHEAD"], "AHEAD"), (["BEHIND", "AHEAD"], "BEHIND"), (["AHEAD", "UNRESOLVED"], "UNRESOLVED"),
-                                      (["UNRESOLVED", "AHEAD"], "UNRESOLVED"), (["AHEAD", "BEHIND"], "BEHIND"), (["AHEAD", "AHEAD"], "AHEAD")])
-def test_a_rerun_never_improves_the_verdict_of_record(seen, out):
-    assert ledger.verdict_of_record(seen) == out
+@pytest.mark.parametrize("seen,out", [([], "UNRESOLVED"), (["AHEAD"], "AHEAD"), (["BEHIND", "AHEAD"], "AHEAD"), (["AHEAD", "BEHIND"], "BEHIND")])
+def test_the_latest_finished_run_is_the_verdict(seen, out):
+    assert ledger.current_verdict(seen) == out
+
+
+def test_the_combine_rule_is_read_as_the_app_reads_it():
+    real = json.loads((Path(R.__file__).parents[2] / "src" / "data" / "resorts.json").read_text())
+    assert R.combine_rule(real) == real["combine"]["rule"] and R.combine_rule({}) == "max"
+    for bad in ({"combine": "max"}, {"combine": {"rule": "sum"}}, {"combine": None}):
+        with pytest.raises(SystemExit):
+            R.combine_rule(bad)
+
+
+def test_a_mean_rule_is_applied(tmp_path):
+    m = R.export(Store(str(bucket(tmp_path))), git_export(tmp_path), {**CFG, "combine": {"rule": "mean"}}, "2026-12-01")
+    with gzip.open(tmp_path / "out" / R.OUT, "rt") as fh:
+        day = {r["resort_id"]: r["value"] for r in map(json.loads, fh) if r["period_label"] == "daily"}
+    assert day["two"] == 7.5 and m["complete"]
 
 
 def test_reads_what_the_archive_writes_and_the_scorer_reads_the_result(tmp_path):
