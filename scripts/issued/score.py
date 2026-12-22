@@ -350,7 +350,7 @@ def build_windows(issues: dict, truth: dict, resorts: list[dict], p: dict, last_
                         "ours_water": daily_sum(seen, r["id"], "precip", days),
                         "bench": cut_sum(bench, r["id"], *span),
                         "bench_own": daily_sum(bench, r["id"], "snow", days, need_periods=True),
-                        "neg_ours": negative_day(ours, r["id"], days), "neg_bench": negative_period(bench, r["id"], *span)})
+                        "neg_ours": negative_day(ours if bench else seen, r["id"], days), "neg_bench": negative_period(bench, r["id"], *span)})
     return out
 
 

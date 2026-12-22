@@ -315,6 +315,12 @@ def test_a_negative_of_ours_is_never_filled_from_an_older_issue(tmp_path):
     assert (ws[0]["ours"], ws[0]["ours_seen"], ws[0]["neg_ours"]) == (None, None, True)
 
 
+def test_our_negative_is_counted_even_with_no_fresh_benchmark(tmp_path):
+    """Both sources' negatives are counted the same way whether or not the other has a forecast."""
+    ws, _ = one(tmp_path, blend_rows(R, DEC, {**FLAT, 2: -1.0}), paid_rows(R, DEC - timedelta(10), FLAT))
+    assert ws and (ws[0]["neg_ours"], ws[0]["neg_bench"], ws[0]["bench"]) == (True, False, None)
+
+
 @pytest.mark.parametrize("presence_only", [True, False])
 @pytest.mark.parametrize("empty", ["no value", "other tier", "marker"])
 def test_an_empty_newer_file_is_not_replaced_by_an_older_one(tmp_path, presence_only, empty):
