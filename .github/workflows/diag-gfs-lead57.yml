@@ -1,0 +1,36 @@
+name: diag-gfs-lead57
+# Read-only, public Open-Meteo rows only (no other archive folder is downloaded). Prints to the log and job summary.
+on:
+  push:
+    branches: [diag/gfs-lead57]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pytz
+      - run: python3 scripts/diag/test_gfs_lead57.py
+      - name: Sync the two public model sources
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 sync "s3://$R2_BUCKET/archive/source=open-meteo-previous-runs/" prev/ --endpoint-url "$E" --only-show-errors
+          for m in 2026-11 2026-12; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=open-meteo-forecast/month=$m/" "live/month=$m/" --endpoint-url "$E" --only-show-errors
+          done
+          echo "previous-runs files: $(find prev -name '*.parquet' | wc -l); live files: $(find live -name '*.parquet' | wc -l)"
+      - name: Compare
+        shell: bash
+        run: python3 scripts/diag/gfs_lead57.py prev live | tee -a "$GITHUB_STEP_SUMMARY"
