@@ -417,7 +417,7 @@ sources:
       - "PAID: never in git, a public log or a public artifact. Synoptic's terms (read 2026-12-22) end the licence when the subscription ends; keeping the data afterwards needs their written yes."
       - Requested in metric units with QC flags on and flagged values kept (qc_remove_data=off). precip=1 adds Synoptic's derived precipitation.
       - Missing stays missing; gaps of a run are in paid/synoptic/gaps/<runId>.json.
-      - "File names under raw/live/<runId>/ and raw/history/<from>_<to>/: b<N>.json.gz is one batch (one country). b<N>.partial / .empty / .refused (with -final once asked twice) say what did not come. b<N>.split<K> are pieces of a batch that had to be asked in halves; a history b<N>.json.gz holding only {paid, split} points to them."
+      - "raw/live/<runId>/<n>.json.gz and raw/history/<from>_<to>/<runId>-<n>.json.gz are responses; one station can appear in several. coverage.json lists the stored spans per station and is the only thing that stops a station being asked again."
   snow-forecast-hindcast:
     name: Snow-Forecast.com hindcast ("Past Weather"), subscriber-only
     kind: hindcast

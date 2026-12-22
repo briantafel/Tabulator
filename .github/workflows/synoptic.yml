@@ -21,10 +21,6 @@ on:
         description: "Backfill no further back than this date (YYYY-MM-DD)"
         type: string
         default: "2022-11-01"
-      retry_gaps:
-        description: "Backfill: ask again for chunks settled without data"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -62,8 +58,7 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           MODE: ${{ inputs.mode || 'daily' }}
           SINCE: ${{ inputs.since || '2022-11-01' }}
-          RETRY_GAPS: ${{ inputs.retry_gaps && '--retry-gaps' || '' }}
-        run: node scripts/archive/synoptic.js "$MODE" --since "$SINCE" --max-minutes 300 $RETRY_GAPS
+        run: node scripts/archive/synoptic.js "$MODE" --since "$SINCE" --max-minutes 300
 
       - name: Open an issue on failure
         if: failure() || cancelled()
