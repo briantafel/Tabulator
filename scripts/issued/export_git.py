@@ -318,7 +318,14 @@ def export(repo: Path, out_dir: Path) -> dict:
                     manifest["skipped"].append({"file": path, "commit": sha[:7], "error": True,
                                                 "reason": f"unexpected shape ({type(e).__name__})"})
                     continue
-                for r in rows:
+                # An issue with nothing in it still replaced the one before it: mark it, so the scorer does not fall back (A2).
+                marker = [] if rows else [row({**meta, "source": "tabulator-blend" if path == BLEND_PATH else "snow-forecast",
+                                               "paid": path == PAID_PATH, "kind": "forecast", "parser_version": PARSER_VERSION,
+                                               "issued_at": iso(parse_time(doc["generatedAt"])),
+                                               "fetched_at": iso(parse_time((doc.get("fetchedAt") if path == BLEND_PATH else None)
+                                                                            or doc["generatedAt"]))},
+                                              "issue_without_values", value_text="no rows")]
+                for r in rows + marker:
                     f.write(json.dumps(r, separators=(",", ":")) + "\n")
                 stats["issues"] += 1
                 stats["rows"] += len(rows)

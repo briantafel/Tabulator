@@ -19,7 +19,10 @@ Capture only: nothing here is scored or compared.
 
 Gzipped NDJSON, one value per row. A missing value has no row (never 0).
 Values are as issued, faults included: two of our issues of 2026-11-17 hold 7 slightly negative amounts (-0.1, -0.2).
-`score.py` leaves such a value out as missing if it is for a time before the first scored day, and refuses to run otherwise.
+`score.py` treats a negative snow or water amount as missing (never 0) and counts it: apart if its period ended by local
+midnight on the first scored day, otherwise as a fault in the sample (`prereg.json`, `missing_data`).
+A published file with no values at all gets one marker row (variable `issue_without_values`, no resort or tier), so that the
+scorer knows it replaced the file before it.
 Kept apart from `archive/source=...` so existing verification queries do not pick these up.
 
 ## In the bucket
@@ -67,6 +70,8 @@ Blend, `period_label=daily`: `precip` (mm, file `water`), `snow` (cm), `snow_2c`
 `temp_precip_weighted` (C, file `t`; NOT a high or low), `models_used` (count), `nbm_snow_line` (m),
 `nbm_cycle` (value_text), `snow_src` (value_text), `nbm_why` (value_text),
 `snow_p10|p25|p75|p90` (cm, only if the file carries `band`).
+
+Either source: `issue_without_values` (value_text `no rows`): the marker for an empty file.
 
 Paid, `period_label=daily`: `snow` (cm), `temp_max`, `temp_min` (C), `wind_speed_max` (km/h),
 `freezing_level_min`, `freezing_level_max` (m).

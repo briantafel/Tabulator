@@ -5,7 +5,9 @@
   "before_any_result": "Written before the issued forecast was scored. No accuracy number had been computed by this scorer. Numbers for valid days 11-17 to 11-24 of the issued forecast had already been read, so those days are outside the sample (which starts 2026-12-01).",
   "change_rule": "Do not edit a rule after its look date. Before it, add a dated line to amendments saying what changed and why. Every output records the sha256 of this file.",
   "amendments": [
-    "2026-12-22, before any score was computed: negative forecast amounts got a stated rule (last entry of plan_deviations). No scored day, threshold or verdict rule changes."
+    "2026-12-22, before any score was computed: negative forecast amounts got a stated rule (last entry of plan_deviations). No scored day, threshold or verdict rule changes.",
+    "2026-12-22, before any score was computed, early reads included: rules A1, A4, B2 and N1 added. They apply equally to both sources and both looks. Thresholds, truth, windows, looks and confidence levels are unchanged. (A1: headline.bias_matched; A4: missing_data.our_rule; B2: missing_data.negative_rule; N1: missing_data.pre_sample_rule.)",
+    "2026-12-22, before any score was computed: code fix A2, approved with A4. Every issue is registered from its first row, so a newer file with no usable rows is missing values, never a reason to use an older one. No rule changes."
   ],
   "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
   "sources": {
@@ -57,7 +59,12 @@
   "missing_data": {
     "rule": "A window is scored only when every day is present for ours, the benchmark and the station. Otherwise it is dropped for both and counted. Nothing is filled, scaled up or counted as zero.",
     "min_partner_share": 0.8,
-    "partner_rule": "Of windows with our forecast and truth, at least this share needs a benchmark. Also required among windows with an observed event, because missing files may cluster in storms."
+    "partner_rule": "Of windows with our forecast and truth, at least this share needs a benchmark. Also required among windows with an observed event, because missing files may cluster in storms.",
+    "min_our_share": 0.8,
+    "our_rule": "Of windows with truth and a benchmark forecast, at least 80% must also have our matched forecast. The same share is required among those with an observed event. If either fails, the verdict is UNRESOLVED and says why. The benchmark's existing 80% rule is unchanged. Windows with truth but neither forecast are counted and printed.",
+    "max_negative_window_share": 0.005,
+    "negative_rule": "A negative snow or water amount from either source is missing. It is never set to 0 or replaced from an older issue. A daily total built from a negative period is also missing. Any window needing the value is dropped for both sources, and counts as missing in the 80% rules. Print, by source and variable, the negatives found, and by source the headline windows and event windows lost. If either source's negatives remove more than 0.5% of headline windows with truth, the verdict is UNRESOLVED. The weekly count warns on any new negative. The export keeps values as issued.",
+    "pre_sample_rule": "A negative from either source, snow or water, is pre-sample when its valid_end is at or before 00:00 resort-local on 2026-12-01, using the time zone in resorts.json. It is missing, and counted separately by source. Every other negative follows negative_rule."
   },
   "headline": {
     "metric": "CSI (hits / (hits + misses + false alarms)) of the window total, matched issues, ours minus benchmark, same windows",
@@ -73,6 +80,12 @@
     ],
     "primary_threshold_cm": 15,
     "overall_rule": "Each threshold gets its own verdict. The overall verdict is the 15 cm one, but AHEAD falls to UNRESOLVED if 30 cm is BEHIND.",
+    "bias_matched": {
+      "rule": "At each headline threshold, take the scored windows and let E be the number with an observed event. For each source separately, call its E largest window totals events. Windows tied at the cut share the remaining calls equally, as fractions. Matched CSI = H / (2E - H), where H is the hits, fractions included. If the cut falls at a forecast of 0, or E is 0, it is undefined.",
+      "range": "The range for matched CSI, ours minus benchmark, uses the headline's method, blocks, seed, draws, confidence and undefined-draw limit. E and both cuts are recomputed inside every draw.",
+      "verdict": "AHEAD also needs the low end of this range above 0. BEHIND also needs its high end below 0. If the raw range excludes 0 but the matched range does not, or is undefined, the verdict is UNRESOLVED. The report then says \"raw score ahead (or behind); may be bias, not skill\". Both results are always printed.",
+      "overall": "AHEAD at 15 cm still falls to UNRESOLVED if 30 cm would be BEHIND without this check."
+    },
     "guard": {
       "threshold_cm": 2.5,
       "days": 1,
@@ -128,8 +141,8 @@
     }
   ],
   "verdicts": {
-    "AHEAD": "Sample rules met; low end above 0; 2.5 cm guard holds; ours still leads with peak truth, own-window truth, two-day totals and water-agreed windows; still leads without the one block that helps most",
-    "BEHIND": "Sample rules met; high end below 0; benchmark still leads with peak truth. No further check beyond the sample rules. Those rules and the widened range can still turn a real loss into UNRESOLVED.",
+    "AHEAD": "Sample rules met; low end above 0; bias-matched low end above 0; 2.5 cm guard holds; ours still leads with peak truth, own-window truth, two-day totals and water-agreed windows; still leads without the one block that helps most",
+    "BEHIND": "Sample rules met; high end below 0; bias-matched high end below 0; benchmark still leads with peak truth. No further check beyond the sample rules. Those rules and the widened range can still turn a real loss into UNRESOLVED.",
     "UNRESOLVED": "Anything else. Not a fail and not a tie."
   },
   "close": {
@@ -261,8 +274,18 @@
     },
     {
       "plan": "Says nothing about negative forecast amounts",
-      "here": "A negative amount whose day and period ended before first_valid_day (UTC midnight) is left out as missing, never set to 0, and counted in the output. Any other negative stops the run. Same rule for both sources; the export keeps the value as issued.",
-      "why": "Two of our issues of 2026-11-17 published 7 values of -0.1 or -0.2 (4 water, 3 snow) for 11-18 to 11-21. No window can use those days. One on a scorable day would be a real fault and needs a dated amendment."
+      "here": "A negative snow or water amount from either source is missing, never set to 0, counted by source and variable, and no longer stops the run (missing_data.negative_rule; pre-sample ones: missing_data.pre_sample_rule). The export keeps the value as issued.",
+      "why": "Two of our issues of 2026-11-17 published 7 values of -0.1 or -0.2 (4 water, 3 snow) for 11-18 to 11-21. No window can use those days. One in the sample would otherwise block every later run, and issued history cannot be repaired."
+    },
+    {
+      "plan": "Raw CSI decides",
+      "here": "A win or a loss must also survive bias-matched CSI (headline.bias_matched)",
+      "why": "Truth is settled depth, so a drier forecast can lead without more skill. This only turns verdicts into UNRESOLVED."
+    },
+    {
+      "plan": "Our own missing forecasts carry no penalty",
+      "here": "The same 80% floor as the benchmark's (missing_data.our_rule)",
+      "why": "Gaps of ours may cluster in storms. This only turns verdicts into UNRESOLVED."
     }
   ]
 }

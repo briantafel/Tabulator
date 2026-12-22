@@ -83,8 +83,9 @@ def write(tmp, ours, paid, truth):
 
 
 def season(tmp, last=date(2027, 1, 31), ours_err=0.0, paid_err=0.0, seed=1, drop_paid=0.0, version=lambda d: "v1"):
-    """Made-up storms; each source is right except that with chance *_err it misses (0) a decision day entirely."""
-    rng = np.random.default_rng(seed)
+    """Made-up storms; each source is right except that with chance *_err it misses a decision day entirely.
+    Every amount gets a small drizzle on top, so no forecast ranking ends in a run of exact zeros."""
+    rng, drizzle = np.random.default_rng(seed), np.random.default_rng(seed + 100)
     n = (last - FIRST).days + 8
     storm = rng.random((n, len(PICK))) < 0.35
     snow = np.where(storm, rng.integers(12, 30, storm.shape), 0).astype(float)
@@ -95,9 +96,10 @@ def season(tmp, last=date(2027, 1, 31), ours_err=0.0, paid_err=0.0, seed=1, drop
         dec = FIRST + timedelta(i)
         for j, r in enumerate(PICK):
             v = {k: snow[i + k, j] if 0 <= i + k < n else 0.0 for k in range(0, 7)}
-            ours += blend_rows(r, dec, {k: x * (rng.random() >= ours_err) for k, x in v.items()} if ours_err < 1 else dict.fromkeys(v, 0.0), version=version(dec))
+            wet = lambda x: x + drizzle.uniform(.01, .2)
+            ours += blend_rows(r, dec, {k: wet(x * (rng.random() >= ours_err)) for k, x in v.items()}, version=version(dec))
             if rng.random() >= drop_paid:
-                paid += paid_rows(r, dec, {k: x * (rng.random() >= paid_err) for k, x in v.items()})
+                paid += paid_rows(r, dec, {k: wet(x * (rng.random() >= paid_err)) for k, x in v.items()})
     return write(tmp, ours, paid, truth)
 
 
@@ -125,11 +127,13 @@ def test_a_filled_in_close_margin_stops_the_scorer(tmp_path):
 OK = {"peak truth": .1, "own-window truth": .1, "two-day totals": .1, "water-agreed windows": .1}
 UP = {"low": .01, "high": .2, "without_block": [.1, .1]}
 DOWN = {"low": -.2, "high": -.01, "without_block": [-.1, .1]}
+HI, LO, MID, UNDEF = ({"low": a, "high": b} for a, b in ((.01, .2), (-.2, -.01), (-.1, .1), (None, None)))
 
 
 def test_no_input_can_produce_close():
-    seen = {S.decide(pr, {"low": lo, "high": hi, "without_block": loo}, g, dict.fromkeys(OK, c))[0] for pr in ([], ["x"]) for g in (.1, -.1, None)
-            for lo, hi in ((.1, .2), (-.01, .02), (-.2, -.1), (None, None)) for loo in ([.1], [-.1]) for c in (.1, -.1, None)}
+    seen = {S.decide(pr, {"low": lo, "high": hi, "without_block": loo}, g, dict.fromkeys(OK, c), m)[0] for pr in ([], ["x"]) for g in (.1, -.1, None)
+            for lo, hi in ((.1, .2), (-.01, .02), (-.2, -.1), (None, None)) for loo in ([.1], [-.1]) for c in (.1, -.1, None)
+            for m in (HI, LO, MID, UNDEF, None)}
     assert seen == {"AHEAD", "BEHIND", "UNRESOLVED"}
 
 
@@ -249,7 +253,7 @@ def test_own_window_truth_is_06_to_06_and_missing_when_not_measured():
 
 def test_wrong_tag_unit_or_duplicate_stops(tmp_path):
     good = blend_rows(R, DEC, FLAT)
-    for bad in ([{**good[0], "paid": True}], [{**good[0], "unit": "in"}], [good[0], good[0]], [{**good[0], "value": -1}]):
+    for bad in ([{**good[0], "paid": True}], [{**good[0], "unit": "in"}], [good[0], good[0]]):
         with pytest.raises(SystemExit):
             one(tmp_path, bad, paid_rows(R, DEC, FLAT))
 
@@ -266,32 +270,215 @@ def test_a_negative_before_the_sample_is_missing_not_zero_and_is_counted(tmp_pat
     write(tmp_path, negative_on(date(2026, 11, 19), blend_rows) + blend_rows(R, DEC, FLAT), paid_rows(R, DEC, FLAT), [])
     neg = S.Counter()
     old = S.load_issues(tmp_path / "exp", P, presence_only, neg)["ours"][0]
-    assert neg == {"ours": 2}   # snow and water
+    assert neg == {("ours", "snow", "pre_sample"): 1, ("ours", "precip", "pre_sample"): 1}
     for var in ("snow", "precip"):
         assert set(old.daily[(R["id"], var)]) == {date(2026, 11, 18), date(2026, 11, 20)}   # absent, not 0; its neighbours stay
     assert S.daily_sum(old, R["id"], "snow", [date(2026, 11, 18), date(2026, 11, 19)]) is None
 
 
-@pytest.mark.parametrize("make,day", [(blend_rows, FIRST), (blend_rows, FIRST + timedelta(5)), (paid_rows, FIRST), (paid_rows, FIRST - timedelta(1))])
-def test_a_negative_that_could_touch_a_scored_day_stops(tmp_path, capsys, make, day):
-    """The benchmark's 11-30 night runs to 06:00 on 12-01, so it counts as scorable."""
+@pytest.mark.parametrize("tz", ["America/Los_Angeles", "America/Denver"])
+def test_pre_sample_is_keyed_to_the_resorts_local_midnight(tz):
+    midnight = local(FIRST, 0, tz)
+    assert S.before_sample({"valid_end": z(midnight)}, "2026-12-01", tz)
+    assert not S.before_sample({"valid_end": z(midnight + timedelta(seconds=1))}, "2026-12-01", tz)
+    assert midnight.astimezone(UTC).hour >= 7   # the old UTC cut would have called it in the sample
+
+
+@pytest.mark.parametrize("make,day,role", [(blend_rows, FIRST, "ours"), (blend_rows, FIRST + timedelta(5), "ours"),
+                                           (paid_rows, FIRST, "benchmark"), (paid_rows, FIRST - timedelta(1), "benchmark")])
+def test_a_negative_in_the_sample_is_missing_and_counted_and_does_not_stop(tmp_path, make, day, role):
+    """The benchmark's 11-30 night runs to 06:00 on 12-01, so it is in the sample while its am and pm are not."""
     bad = negative_on(day, make)
     ours, paid = (bad, paid_rows(R, DEC, FLAT)) if make is blend_rows else (blend_rows(R, DEC, FLAT), bad)
     write(tmp_path, ours, paid, [])
-    for presence_only in (True, False):
-        with pytest.raises(SystemExit):
-            S.load_issues(tmp_path / "exp", P, presence_only)
-    err = capsys.readouterr().err
-    assert "could be scored" in err and "0.1" not in err and "0.0" not in err
+    neg = S.Counter()
+    iss = S.load_issues(tmp_path / "exp", P, False, neg)[role][0]
+    assert neg[(role, "snow", "in_sample")] >= 1
+    assert day not in iss.daily[(R["id"], "snow")] and day in iss.neg_days[(R["id"], "snow")]
+    if role == "benchmark":
+        assert neg[(role, "snow", "pre_sample")] == (2 if day < FIRST else 0)
+        assert S.cut_sum(iss, R["id"], local(day, 18, R["tz"]), local(day, 23, R["tz"])) is None
 
 
-def test_counts_says_how_many_negatives_it_left_out(tmp_path, capsys):
+def test_a_negative_paid_period_removes_its_daily_total(tmp_path):
+    rows = paid_rows(R, DEC, FLAT)
+    d = str(FIRST + timedelta(1))
+    rows = [{**r, "value": -1.0} if r["local_date"] == d and r["period_label"] == "pm" else r for r in rows]
+    ws, _ = one(tmp_path, blend_rows(R, DEC, FLAT), rows)
+    w = ws[0]
+    assert (w["bench"], w["bench_own"], w["neg_bench"], w["neg_ours"]) == (None, None, True, False) and w["ours"] == 18.0
+
+
+def test_a_negative_of_ours_is_never_filled_from_an_older_issue(tmp_path):
+    ours = blend_rows(R, DEC, FLAT, hour=17) + blend_rows(R, DEC, {**FLAT, 2: -1.0}, hour=18)
+    ws, _ = one(tmp_path, ours, paid_rows(R, DEC, FLAT))
+    assert (ws[0]["ours"], ws[0]["ours_seen"], ws[0]["neg_ours"]) == (None, None, True)
+
+
+@pytest.mark.parametrize("presence_only", [True, False])
+@pytest.mark.parametrize("empty", ["no value", "other tier", "marker"])
+def test_an_empty_newer_file_is_not_replaced_by_an_older_one(tmp_path, presence_only, empty):
+    newer = blend_rows(R, DEC, FLAT, hour=19)
+    newer = {"no value": [{**r, "value": None} for r in newer], "other tier": [{**r, "tier": "top"} for r in newer],
+             "marker": [{**newer[0], "tier": None, "resort_id": None, "variable": "issue_without_values", "value": None}]}[empty]
+    write(tmp_path, blend_rows(R, DEC, FLAT, hour=18) + newer, paid_rows(R, DEC, FLAT), [])
+    iss = S.load_issues(tmp_path / "exp", P, presence_only)
+    assert len(iss["ours"]) == 2
+    chosen = S.newest(iss["ours"], datetime(DEC.year, DEC.month, DEC.day, 23, tzinfo=UTC))
+    assert S.daily_sum(chosen, R["id"], "snow", [FIRST]) is None
+
+
+def test_counts_says_how_many_negatives_it_left_out_and_warns(tmp_path, capsys):
     args = season(tmp_path, last=date(2026, 12, 20))
     f = tmp_path / "exp" / "issued" / "source=tabulator-blend/blend.ndjson.gz"
     with gzip.open(f, "at") as fh:
         fh.write("".join(json.dumps(x) + "\n" for x in negative_on(date(2026, 11, 19), blend_rows)))
-    assert S.main(["counts", *args], now=datetime(2026, 12, 22, 12, tzinfo=UTC)) == 0
-    assert "none scored: 2 ours, 0 benchmark" in capsys.readouterr().out
+    now = datetime(2026, 12, 22, 12, tzinfo=UTC)
+    assert S.main(["counts", *args], now=now) == 0
+    out = capsys.readouterr().out
+    assert "none scored): 2 ours, 0 benchmark" in out and "negative forecast amounts in the sample" not in out
+    with gzip.open(f, "at") as fh:   # one in the sample, in an issue no window chooses
+        fh.write("".join(json.dumps(x) + "\n" for x in blend_rows(R, date(2026, 12, 2), {1: -1.0}, hour=3)))
+    assert S.main(["counts", *args], now=now) == 0
+    out = capsys.readouterr().out
+    assert "ours 1 snow, 1 water; benchmark 0 snow, 0 water" in out and "::warning title=issued score::2 negative" in out
+
+
+# ---------------------------------------------------------------- A4 and B2 floors
+def windows(n, ours_gone=0, bench_gone=0, neg_ours=0, neg_bench=0, obs=20.0):
+    w = [{"ours": 1.0, "ours_seen": 1.0, "bench": 1.0, "obs": obs, "station": f"s{i}", "start": FIRST + timedelta(i % 60), "day": i % 60,
+          "region": ("a", "b", "c")[i % 3], "version": "v", "neg_ours": False, "neg_bench": False} for i in range(n)]
+    for i in range(ours_gone):
+        w[i].update(ours=None, ours_seen=None)
+    for i in range(bench_gone):
+        w[-1 - i].update(bench=None, ours=None)
+    for i in range(neg_ours):
+        w[i].update(ours=None, neg_ours=True)
+    for i in range(neg_bench):
+        w[i].update(bench=None, neg_bench=True)
+    return w
+
+
+OURS_MSG = ["our forecast missing from too many windows", "our forecast missing from too many event windows"]
+
+
+def test_our_own_80_percent_floor():
+    assert S.unmet(S.sample(windows(600, ours_gone=120), 15, P), P) == []
+    assert S.unmet(S.sample(windows(600, ours_gone=121), 15, P), P) == OURS_MSG
+
+
+def test_our_floor_among_events_only():
+    w = windows(600) + windows(200, obs=0.0)
+    for x in w[:121]:
+        x.update(ours=None, ours_seen=None)
+    s = S.sample(w, 15, P)
+    assert s["our_share"] > .8 and S.unmet(s, P) == OURS_MSG[1:]
+
+
+def test_neither_forecast_is_counted_and_is_not_our_gap():
+    w = windows(600)
+    for x in w[:7]:
+        x.update(ours=None, ours_seen=None, bench=None)
+    s = S.sample(w, 15, P)
+    assert s["neither_forecast"] == 7 and s["our_share"] == 1.0 and s["with_benchmark"] == 593
+
+
+@pytest.mark.parametrize("key,role", [("neg_ours", "ours"), ("neg_bench", "benchmark")])
+def test_negatives_over_half_a_percent_of_windows_cost_the_verdict(key, role):
+    at, over = (S.sample(windows(600, **{key: k}), 15, P) for k in (3, 4))
+    assert at["lost_to_negatives"][role] == 3 and at["event_windows_lost_to_negatives"][role] == 3
+    assert S.unmet(at, P) == []
+    assert S.unmet(over, P) == [f"negative amounts in the {role} file remove too many windows"]
+
+
+# ---------------------------------------------------------------- A1 bias-matched CSI
+def matched(f, o, w=None):
+    f, o = np.array(f, float), np.array(o, bool)
+    v = S.matched_draws(f, o, np.zeros(len(f), int), np.ones((1, 1)) if w is None else w)[0]
+    return None if np.isnan(v) else float(v)
+
+
+def test_matched_csi_calls_the_e_largest():
+    assert matched([9, 8, 2, 1], [1, 1, 0, 0]) == 1.0
+    assert matched([9, 8, 2, 1], [1, 0, 1, 0]) == pytest.approx(1 / 3)
+    assert matched([90, 80, 20, 10], [1, 0, 1, 0]) == matched([9, 8, 2, 1], [1, 0, 1, 0])   # lean does not matter
+
+
+def test_windows_tied_at_the_cut_share_the_remaining_calls():
+    # E = 2: the 9 takes one call, three windows at 5 share the other; one of them was an event, so H = 1 + 1/3
+    h = 1 + 1 / 3
+    assert matched([9, 5, 5, 5, 1], [1, 1, 0, 0, 0]) == pytest.approx(h / (4 - h))
+    assert matched([9, 5, 4.9999999999, 5, 1], [1, 1, 0, 0, 0]) == pytest.approx(h / (4 - h))
+    assert matched([5, 5, 5, 5], [1, 1, 0, 0]) == pytest.approx(1 / 3)
+
+
+def test_matched_csi_is_undefined_at_a_cut_of_0_or_without_events():
+    assert matched([9, 0, 0, 0], [1, 1, 0, 0]) is None
+    assert matched([9, 8, 0, 0], [1, 1, 0, 0]) == 1.0     # exactly E positive forecasts: the cut is above 0
+    assert matched([9, 8, 2, 1], [0, 0, 0, 0]) is None
+
+
+def test_weights_equal_repeating_the_windows():
+    rng = np.random.default_rng(2)
+    f, o, b = np.round(rng.random(60) * 5), rng.random(60) < .3, np.repeat(np.arange(6), 10)
+    w = rng.multinomial(6, np.full(6, 1 / 6), 50)
+    got = S.matched_draws(f, o, b, w)
+    for row, v in zip(w, got):
+        i = np.repeat(np.arange(60), row[b])
+        order = np.sort(f[i])[::-1]
+        e = int(o[i].sum())
+        cut = order[e - 1]
+        above, tied = f[i] > cut, f[i] == cut
+        h = (o[i] & above).sum() + (e - above.sum()) * (o[i] & tied).sum() / tied.sum()
+        assert (np.isnan(v) if cut <= 0 else v == pytest.approx(h / (2 * e - h)))
+
+
+def test_matched_range_recomputes_in_every_draw_and_obeys_the_undefined_limit():
+    day = np.repeat(np.arange(70), 10)
+    o = np.zeros(700, bool)
+    o[::4] = True
+    f = np.where(o, 20.0, 1.0)
+    d = S.matched_of([{"ours": a, "bench": b, "obs": float(c) * 20, "day": int(x)} for a, b, c, x in zip(f, f * 3, o, day)], 15, .9, P)
+    assert (d["ours"], d["bench"], d["diff"], d["low"], d["high"]) == (1.0, 1.0, 0.0, 0.0, 0.0)
+    rare = np.zeros(700, bool)
+    rare[:5] = True          # one block holds every event: about a third of the draws have E = 0
+    d = S.matched_range(f, f, rare, day // 7, .9, True, P)
+    assert d["diff"] == 0.0 and d["low"] is None
+
+
+@pytest.mark.parametrize("m", [MID, LO, UNDEF])
+def test_ahead_needs_the_matched_range_above_0(m):
+    v, why = S.decide([], UP, .01, OK, m)
+    assert v == "UNRESOLVED" and why == ["raw score ahead; may be bias, not skill"]
+
+
+@pytest.mark.parametrize("m", [MID, HI, UNDEF])
+def test_behind_needs_the_matched_range_below_0(m):
+    peak = {**OK, "peak truth": -.1}
+    assert S.decide([], DOWN, .1, peak, LO) == ("BEHIND", [])
+    assert S.decide([], DOWN, .1, peak, m) == ("UNRESOLVED", ["raw score behind; may be bias, not skill"])
+
+
+def test_the_matched_range_alone_never_makes_a_verdict():
+    d = {"low": -.1, "high": .1, "without_block": [.1]}
+    assert S.decide([], d, .1, OK, HI) == ("UNRESOLVED", ["the range includes 0"])
+    assert S.decide(["x"], UP, .1, OK, MID) == ("UNRESOLVED", ["x", "raw score ahead; may be bias, not skill"])
+
+
+def test_a_drier_lean_wins_raw_but_not_matched():
+    """Invented: both sources rank the windows identically, the benchmark reads half as much again."""
+    rng = np.random.default_rng(4)
+    ws = [{"obs": float(x), "ours": float(x), "bench": float(x) * 1.6, "day": i // 10} for i, x in enumerate(rng.gamma(1.5, 6, 800))]
+    raw, m = S.range_of(ws, 15, .9, P), S.matched_of(ws, 15, .9, P)
+    assert raw["low"] > 0 and m["low"] == m["high"] == 0.0
+    assert S.decide([], raw, .1, OK, m)[0] == "UNRESOLVED"
+
+
+def test_both_results_are_in_the_sealed_report(tmp_path):
+    res = run_look(tmp_path, season(tmp_path, paid_err=.6))
+    s = res["headline"][0]
+    assert s["bias_matched"]["low"] > 0 and s["csi_ours_minus_benchmark"]["low"] > 0 and s["verdict_without_bias_check"] == "AHEAD"
+    assert "Bias-matched CSI: ours" in next((tmp_path / "sealed").glob("*.md")).read_text()
 
 
 # ---------------------------------------------------------------- independence
@@ -341,18 +528,18 @@ def test_versions_are_pooled_and_shown_apart(tmp_path):
 @pytest.mark.parametrize("name", list(OK))
 @pytest.mark.parametrize("value", [-.01, 0, None])
 def test_ahead_needs_every_check(name, value):
-    assert S.decide([], UP, .01, OK) == ("AHEAD", [])
-    assert S.decide([], UP, .01, {**OK, name: value})[0] == "UNRESOLVED"
+    assert S.decide([], UP, .01, OK, HI) == ("AHEAD", [])
+    assert S.decide([], UP, .01, {**OK, name: value}, HI)[0] == "UNRESOLVED"
 
 
 def test_ahead_needs_the_light_snow_guard_and_more_than_one_block():
-    assert S.decide([], UP, -.001, OK)[0] == S.decide([], UP, None, OK)[0] == "UNRESOLVED"
-    assert S.decide([], {**UP, "without_block": [.1, -.01]}, .01, OK)[0] == "UNRESOLVED"
+    assert S.decide([], UP, -.001, OK, HI)[0] == S.decide([], UP, None, OK, HI)[0] == "UNRESOLVED"
+    assert S.decide([], {**UP, "without_block": [.1, -.01]}, .01, OK, HI)[0] == "UNRESOLVED"
 
 
 def test_behind_needs_only_the_peak_truth_to_agree():
-    assert S.decide([], DOWN, .1, {**OK, "peak truth": -.1}) == ("BEHIND", [])
-    assert S.decide([], DOWN, .1, OK)[0] == "UNRESOLVED"
+    assert S.decide([], DOWN, .1, {**OK, "peak truth": -.1}, LO) == ("BEHIND", [])
+    assert S.decide([], DOWN, .1, OK, LO)[0] == "UNRESOLVED"
 
 
 def test_range_is_never_narrower_than_the_plans_three_day_blocks():
@@ -364,10 +551,12 @@ def test_range_is_never_narrower_than_the_plans_three_day_blocks():
 
 
 def test_30_cm_can_block_a_win_but_not_hide_a_loss():
-    assert S.overall({"15": "AHEAD", "30": "BEHIND"}, P) == "UNRESOLVED"
-    assert S.overall({"15": "AHEAD", "30": "UNRESOLVED"}, P) == "AHEAD"
-    assert S.overall({"15": "UNRESOLVED", "30": "AHEAD"}, P) == "UNRESOLVED"
-    assert S.overall({"15": "BEHIND", "30": "AHEAD"}, P) == "BEHIND"
+    both = lambda a, b, raw30=None: S.overall({"15": a, "30": b}, {"15": a, "30": raw30 or b}, P)
+    assert both("AHEAD", "BEHIND") == "UNRESOLVED"
+    assert both("AHEAD", "UNRESOLVED", raw30="BEHIND") == "UNRESOLVED"   # 30 cm BEHIND but for the bias check
+    assert both("AHEAD", "UNRESOLVED") == "AHEAD"
+    assert both("UNRESOLVED", "AHEAD") == "UNRESOLVED"
+    assert both("BEHIND", "AHEAD") == "BEHIND"
 
 
 def test_second_look_and_water_table(tmp_path):

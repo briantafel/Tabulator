@@ -145,3 +145,21 @@ def test_refuses_output_in_repo_and_shallow_clone(repo, tmp_path):
 def test_dst_night_is_thirteen_hours():
     start, end = ex.window("2026-10-31", 18, 12, TZ)
     assert (end - start).total_seconds() == 13 * 3600
+
+
+def test_a_file_with_no_values_is_marked_so_the_scorer_does_not_fall_back(repo, tmp_path):
+    commit(repo, {"public/blend-forecast.json": blend()}, "2026-11-20T11:31:00Z")
+    commit(repo, {"public/forecast.json": paid()}, "2026-11-20T13:02:00Z")
+    empty = {**blend(generated="2026-11-20T17:30:00Z"), "resorts": {}}
+    commit(repo, {"public/blend-forecast.json": empty}, "2026-11-20T17:31:00Z")
+    m = ex.export(repo, tmp_path / "out")
+    b = rows(tmp_path / "out", ex.BLEND_OUT)
+    mark, = [r for r in b if r["variable"] == "issue_without_values"]
+    assert set(mark) == set(ex.COLUMNS) and mark["value"] is None and mark["paid"] is False
+    assert (mark["issued_at"], mark["committed_at"]) == ("2026-11-20T17:30:00Z", "2026-11-20T17:31:00Z")
+    stats = m["files"][ex.BLEND_OUT]
+    assert stats["issues"] == 2 and stats["rows"] == len(b) - 1
+    import score
+    p, _ = score.load_prereg()
+    iss = score.load_issues(tmp_path / "out", p, True, resorts=[{"id": "alpha", "tz": TZ}])["ours"]
+    assert len(iss) == 2 and not iss[-1].daily

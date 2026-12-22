@@ -14,7 +14,7 @@ counts  May run any day. Prints how many windows and observed events exist. Fore
 look    Refuses before the look's date in prereg.json, unless --early carries today's date and a reason. An early read is
         marked as such and never gives a verdict. Scores and the verdict go only to --sealed-dir; stdout gets counts.
 
-Missing is dropped, never zero. Broken or contradictory input stops the run. Exit codes: 0 done, 2 refused or bad input.
+Missing is dropped, never zero; a negative amount is missing. Broken or contradictory input stops the run. Exit codes: 0 done, 2 refused or bad input.
 """
 from __future__ import annotations
 
@@ -77,27 +77,36 @@ class Issue:
         self.issued_at, self.committed_at, self.fetched_at, self.version = issued_at, committed_at, fetched_at, version
         self.daily: dict = defaultdict(dict)    # (resort, variable) -> {local_date: (value, periods_present)}
         self.periods: dict = defaultdict(dict)  # resort -> {(start, end): snow}
+        self.neg_days: dict = defaultdict(set)  # (resort, variable) -> days missing because of a negative amount (rule B2)
+        self.neg_periods: dict = defaultdict(set)  # resort -> {(start, end)} of negative snow periods
 
 
-def before_sample(r: dict, first_day: str) -> bool:
-    """True when the row's day and its whole period are over before the first scored day (UTC midnight, earlier than any resort's)."""
+def before_sample(r: dict, first_day: str, tz: str) -> bool:
+    """Rule N1: the row's period ends at or before 00:00 resort-local on the first scored day."""
     d = date.fromisoformat(first_day)
-    return date.fromisoformat(r["local_date"]) < d and ts(r["valid_end"]) <= datetime(d.year, d.month, d.day, tzinfo=UTC)
+    return ts(r["valid_end"]) <= midnight_utc(d, tz)
 
 
-def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | None = None) -> dict[str, list[Issue]]:
+def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | None = None,
+                resorts: list[dict] | None = None) -> dict[str, list[Issue]]:
     """Every issue of both sources, oldest first. presence_only keeps the fact that a value exists and drops the value.
-    A negative amount stops the run, unless its period ended before the first scored day: then it is left out as missing
-    (never set to 0) and counted in `negatives` by role."""
+    Every issue is registered from its first row, usable or not, so an empty newer file is never skipped over (A2).
+    A negative snow or water amount is missing, never set to 0 (B2); so is a daily total built from a negative period.
+    `negatives` counts them by (role, variable, "pre_sample" (N1) or "in_sample")."""
     base = root / "issued" if (root / "issued").is_dir() else root
     out = {}
     negatives = Counter() if negatives is None else negatives
+    if resorts is None:
+        resorts = json.loads(RESORTS.read_text())["resorts"]
+    tz = {r["id"]: r["tz"] for r in resorts}
     for role in ("ours", "benchmark"):
         spec = p["sources"][role]
         files = sorted((base / f"source={spec['source']}").glob("*.ndjson.gz"))
         if not files:
             raise Refused(f"no exported rows for the {role} source; run export_git.py first")
         issues: dict[datetime, Issue] = {}
+        bad_days: list[tuple] = []   # (issue, resort, variable, day): removed once every row is read
+        usable = 0
         for f in files:
             with gzip.open(f, "rt", encoding="utf-8") as fh:
                 for line in fh:
@@ -106,6 +115,12 @@ def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | N
                     r = json.loads(line)
                     if r["source"] != spec["source"] or bool(r["paid"]) != spec["paid"]:
                         raise Refused(f"a row in the {role} file has the wrong source or paid tag")
+                    ia, ca = ts(r["issued_at"]), ts(r["committed_at"])
+                    iss = issues.get(ia)
+                    if iss is None:
+                        iss = issues[ia] = Issue(ia, ca, ts(r["fetched_at"]), r.get("params_hash"))
+                    if iss.committed_at != ca or iss.version != r.get("params_hash"):
+                        raise Refused(f"one {role} issue carries two commit times or two parameter versions")
                     if r["tier"] != "mid" or r["variable"] not in ("snow", "precip"):
                         continue
                     want = {"snow": "cm", "precip": "mm"}[r["variable"]]
@@ -114,18 +129,20 @@ def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | N
                     v = r["value"]
                     if v is None or not math.isfinite(v):
                         continue  # missing, not zero
-                    if v < 0 and not before_sample(r, p["window"]["first_valid_day"]):
-                        raise Refused(f"negative {r['variable']} in the {role} file on a day that could be scored")
-                    negative = v < 0
-                    v = 0.0 if presence_only else float(v)
-                    ia, ca = ts(r["issued_at"]), ts(r["committed_at"])
-                    iss = issues.setdefault(ia, Issue(ia, ca, ts(r["fetched_at"]), r.get("params_hash")))
-                    if iss.committed_at != ca or iss.version != r.get("params_hash"):
-                        raise Refused(f"one {role} issue carries two commit times or two parameter versions")
-                    if negative:
-                        negatives[role] += 1
+                    daily = r["period_label"] == "daily"
+                    if v < 0:
+                        rid = r["resort_id"]
+                        if rid not in tz:
+                            raise Refused(f"a negative {role} amount is for a resort that is not in resorts.json")
+                        pre = before_sample(r, p["window"]["first_valid_day"], tz[rid])
+                        negatives[(role, r["variable"], "pre_sample" if pre else "in_sample")] += 1
+                        day = date.fromisoformat(r["local_date"])
+                        bad_days.append((iss, rid, r["variable"], day))
+                        if not daily and r["variable"] == "snow":
+                            iss.neg_periods[rid].add((ts(r["valid_start"]), ts(r["valid_end"])))
                         continue
-                    if r["period_label"] == "daily":
+                    v = 0.0 if presence_only else float(v)
+                    if daily:
                         slot, key = iss.daily[(r["resort_id"], r["variable"])], date.fromisoformat(r["local_date"])
                         val = (v, r.get("periods_present"))
                     elif r["variable"] == "snow":
@@ -135,7 +152,11 @@ def load_issues(root: Path, p: dict, presence_only: bool, negatives: Counter | N
                     if key in slot:
                         raise Refused(f"duplicate {role} value for one resort, issue and period")
                     slot[key] = val
-        if not issues:
+                    usable += 1
+        for iss, rid, var, day in bad_days:
+            iss.daily.get((rid, var), {}).pop(day, None)
+            iss.neg_days[(rid, var)].add(day)
+        if not usable:
             raise Refused(f"the {role} file holds no snow values")
         out[role] = sorted(issues.values(), key=lambda i: (i.committed_at, i.issued_at))
     return out
@@ -272,6 +293,14 @@ def cut_sum(iss: Issue | None, resort: str, start: datetime, end: datetime) -> f
     return total if at == end else None
 
 
+def negative_day(iss: Issue | None, resort: str, days: list[date]) -> bool:
+    return iss is not None and any(d in iss.neg_days.get((resort, "snow"), ()) for d in days)
+
+
+def negative_period(iss: Issue | None, resort: str, start: datetime, end: datetime) -> bool:
+    return iss is not None and any(a < end and b > start for a, b in iss.neg_periods.get(resort, ()))
+
+
 def truth_window(truth: dict, resort: str, days: list[date], networks: list[str]) -> dict | None:
     """Window sums. None when a day lacks the primary truth or the paired station changes; other truths are None on their own."""
     rows = [truth.get((resort, d)) for d in days]
@@ -314,12 +343,14 @@ def build_windows(issues: dict, truth: dict, resorts: list[dict], p: dict, last_
             if bench and cutoff - bench.fetched_at > timedelta(hours=ic["max_benchmark_age_h"]):
                 bench = None
             ours = newest(issues["ours"], bench.fetched_at) if bench else None
+            span = (midnight_utc(first, r["tz"]), midnight_utc(first + timedelta(n), r["tz"]))
             out.append({"resort": r["id"], "region": p["regions"][r["region"]], "start": first, "day": (first - start0).days,
                         "period": ("from " if str(dec) >= p["window"]["before_after"] else "before ") + p["window"]["before_after"], **obs, "version": ours.version if ours else None,
                         "ours": daily_sum(ours, r["id"], "snow", days), "ours_seen": daily_sum(seen, r["id"], "snow", days),
                         "ours_water": daily_sum(seen, r["id"], "precip", days),
-                        "bench": cut_sum(bench, r["id"], midnight_utc(first, r["tz"]), midnight_utc(first + timedelta(n), r["tz"])),
-                        "bench_own": daily_sum(bench, r["id"], "snow", days, need_periods=True)})
+                        "bench": cut_sum(bench, r["id"], *span),
+                        "bench_own": daily_sum(bench, r["id"], "snow", days, need_periods=True),
+                        "neg_ours": negative_day(ours, r["id"], days), "neg_bench": negative_period(bench, r["id"], *span)})
     return out
 
 
@@ -340,10 +371,19 @@ def sample(ws: list[dict], thr: float, p: dict) -> dict:
     hit = lambda rows: [w for w in rows if w["obs"] >= thr - EPS]
     ev, ev_ready = hit(paired), hit(ready)
     reg = Counter(w["region"] for w in ev)
+    theirs = [w for w in ws if w["bench"] is not None]
+    ev_theirs = hit(theirs)
+    lost = {role: [w for w in ws if w[f"neg_{key}"]] for role, key in (("ours", "ours"), ("benchmark", "bench"))}
     last = max(paired, key=lambda w: w["start"])["version"] if paired else None
     return {"windows_with_truth": len(ws), "with_ours": len(ready), "paired": len(paired),
             "partner_share": len(paired) / len(ready) if ready else 0.0,
             "partner_share_events": len(ev) / len(ev_ready) if ev_ready else 0.0,
+            "with_benchmark": len(theirs),
+            "our_share": len(paired) / len(theirs) if theirs else 0.0,
+            "our_share_events": len(ev) / len(ev_theirs) if ev_theirs else 0.0,
+            "neither_forecast": len([w for w in ws if w["ours_seen"] is None and w["bench"] is None]),
+            "lost_to_negatives": {k: len(v) for k, v in lost.items()},
+            "event_windows_lost_to_negatives": {k: len(hit(v)) for k, v in lost.items()},
             "event_windows": len(ev), "independent_events": independent_events(ev),
             "blocks": len({w["day"] // bd for w in paired}), "event_blocks": len({w["day"] // bd for w in ev}),
             "event_regions": len(reg), "top_region_share": max(reg.values()) / len(ev) if ev else 0.0,
@@ -358,7 +398,11 @@ def unmet(s: dict, p: dict) -> list[str]:
               (s["event_regions"] >= r["min_event_regions"], "events in too few regions"),
               (s["top_region_share"] <= r["max_region_event_share"], "one region holds too many events"),
               (s["partner_share"] >= m["min_partner_share"], "benchmark missing from too many windows"),
-              (s["partner_share_events"] >= m["min_partner_share"], "benchmark missing from too many event windows")]
+              (s["partner_share_events"] >= m["min_partner_share"], "benchmark missing from too many event windows"),
+              (s["our_share"] >= m["min_our_share"], "our forecast missing from too many windows"),
+              (s["our_share_events"] >= m["min_our_share"], "our forecast missing from too many event windows")]
+    checks += [(n <= m["max_negative_window_share"] * s["windows_with_truth"], f"negative amounts in the {role} file remove too many windows")
+               for role, n in s["lost_to_negatives"].items()]
     return [msg for ok, msg in checks if not ok]
 
 
@@ -389,6 +433,16 @@ def t_quantile(q: float, df: int) -> float:
     return hi
 
 
+def interval(pt: float, diffs: np.ndarray, undefined: float, k: int, conf: float, widened: bool, p: dict) -> tuple:
+    """(low, high) from the defined bootstrap differences, or (None, None) when too many draws are undefined."""
+    if undefined > p["independence"]["max_undefined_draw_share"]:
+        return None, None
+    a = (1 - conf) / 2
+    lo, hi = np.quantile(diffs, [a, 1 - a])
+    x = t_quantile(1 - a, k - 1) / NormalDist().inv_cdf(1 - a) * math.sqrt(k / (k - 1)) if widened else 1.0
+    return float(pt + (lo - pt) * x), float(pt + (hi - pt) * x)
+
+
 def block_range(ours: np.ndarray, bench: np.ndarray, o: np.ndarray, block: np.ndarray, conf: float, widened: bool, p: dict) -> dict:
     """CSI(ours) - CSI(bench) with one block-bootstrap range, and the difference with each block left out."""
     ind = p["independence"]
@@ -402,12 +456,8 @@ def block_range(ours: np.ndarray, bench: np.ndarray, o: np.ndarray, block: np.nd
     w = np.random.default_rng(ind["seed"]).multinomial(k, np.full(k, 1 / k), ind["draws"])   # times each block is drawn
     num, den = [w @ h for h in hits], [w @ u for u in used]
     ok = (den[0] > 0) & (den[1] > 0)
-    out = {"diff": pt, "low": None, "high": None, "blocks": k}
-    if 1 - ok.mean() <= ind["max_undefined_draw_share"]:
-        a = (1 - conf) / 2
-        lo, hi = np.quantile(num[0][ok] / den[0][ok] - num[1][ok] / den[1][ok], [a, 1 - a])
-        x = t_quantile(1 - a, k - 1) / NormalDist().inv_cdf(1 - a) * math.sqrt(k / (k - 1)) if widened else 1.0
-        out["low"], out["high"] = float(pt + (lo - pt) * x), float(pt + (hi - pt) * x)
+    low, high = interval(pt, num[0][ok] / den[0][ok] - num[1][ok] / den[1][ok], 1 - ok.mean(), k, conf, widened, p)
+    out = {"diff": pt, "low": low, "high": high, "blocks": k}
     loo = []
     for j in range(k):
         n0, n1 = used[0].sum() - used[0][j], used[1].sum() - used[1][j]
@@ -418,12 +468,60 @@ def block_range(ours: np.ndarray, bench: np.ndarray, o: np.ndarray, block: np.nd
 
 def csi_difference(ours: np.ndarray, bench: np.ndarray, o: np.ndarray, day: np.ndarray, conf: float, p: dict) -> dict:
     """The range that decides: the wider, on each side, of 7-day widened and 3-day plain blocks. 1-day shown beside."""
+    return widest(lambda n, widened: block_range(ours, bench, o, day // n, conf, widened, p), p)
+
+
+def widest(run, p: dict) -> dict:
     ind = p["independence"]
-    run = lambda n, widened: block_range(ours, bench, o, day // n, conf, widened, p)
     main, plan, one = run(ind["block_days"], True), run(ind["plan_block_days"], False), run(ind["beside_block_days"], False)
     ok = main["low"] is not None and plan["low"] is not None
     return {**main, "low": min(main["low"], plan["low"]) if ok else None, "high": max(main["high"], plan["high"]) if ok else None,
             "three_day_blocks": [plan["low"], plan["high"]], "one_day_blocks": [one["low"], one["high"]]}
+
+
+def matched_draws(f: np.ndarray, o: np.ndarray, b: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Rule A1, one source: bias-matched CSI once per row of w (times each block is drawn). nan where undefined.
+    E = observed events in the draw. The E largest forecasts are called events; windows tied at the cut share the
+    remaining calls equally. Matched CSI = H / (2E - H). Undefined when E is 0 or the cut falls at a forecast of 0."""
+    k = w.shape[1]
+    levels, g = np.unique(-np.round(f, 6), return_inverse=True)   # ascending -f, so the largest forecast first
+    cell, size = g * k + b, len(levels) * k
+    count = np.bincount(cell, minlength=size).reshape(-1, k).astype(float)
+    event = np.bincount(cell, o.astype(float), size).reshape(-1, k)
+    out = np.full(len(w), np.nan)
+    for a in range(0, len(w), 500):
+        part = w[a:a + 500].astype(float)
+        n, ev = part @ count.T, part @ event.T
+        cn, cev = n.cumsum(1), ev.cumsum(1)
+        e = cev[:, -1]
+        cut = (cn >= e[:, None]).argmax(1)
+        row = np.arange(len(part))
+        ok = (e > 0) & (-levels[cut] > 0)
+        nc, evc = n[row, cut][ok], ev[row, cut][ok]
+        hits = cev[row, cut][ok] - evc + (e[ok] - (cn[row, cut][ok] - nc)) * evc / nc
+        out[a:a + 500][ok] = hits / (2 * e[ok] - hits)
+    return out
+
+
+def matched_range(ours: np.ndarray, bench: np.ndarray, o: np.ndarray, block: np.ndarray, conf: float, widened: bool, p: dict) -> dict:
+    """Matched CSI(ours) - matched CSI(bench), with the same blocks, seed, draws and widening as block_range."""
+    ind = p["independence"]
+    _, b = np.unique(block, return_inverse=True)
+    k = int(b.max()) + 1 if len(b) else 0
+    out = {"ours": None, "bench": None, "diff": None, "low": None, "high": None, "blocks": k}
+    if not len(o):
+        return out
+    for name, f in (("ours", ours), ("bench", bench)):
+        v = matched_draws(f, o, b, np.ones((1, k)))[0]
+        out[name] = None if np.isnan(v) else float(v)
+    if k < 2 or out["ours"] is None or out["bench"] is None:
+        return out
+    out["diff"] = out["ours"] - out["bench"]
+    w = np.random.default_rng(ind["seed"]).multinomial(k, np.full(k, 1 / k), ind["draws"])
+    diffs = matched_draws(ours, o, b, w) - matched_draws(bench, o, b, w)
+    ok = ~np.isnan(diffs)
+    out["low"], out["high"] = interval(out["diff"], diffs[ok], 1 - ok.mean(), k, conf, widened, p)
+    return out
 
 
 def arr(rows: list[dict], key: str) -> np.ndarray:
@@ -446,18 +544,35 @@ def range_of(rows: list[dict], thr: float, conf: float, p: dict) -> dict:
     return csi_difference(*(arr(rows, k) >= thr - EPS for k in ("ours", "bench", "obs")), np.array([w["day"] for w in rows], dtype=int), conf, p)
 
 
-def decide(problems: list[str], d: dict, guard_high: float | None, checks: dict[str, float | None]) -> tuple[str, list[str]]:
-    """AHEAD, BEHIND or UNRESOLVED. There is no CLOSE: its margin is pending Brian's ruling. checks: CSI difference per check."""
+def matched_of(rows: list[dict], thr: float, conf: float, p: dict) -> dict:
+    rows = having(rows, "ours", "bench")
+    ours, bench, o = arr(rows, "ours"), arr(rows, "bench"), arr(rows, "obs") >= thr - EPS
+    day = np.array([w["day"] for w in rows], dtype=int)
+    return widest(lambda n, widened: matched_range(ours, bench, o, day // n, conf, widened, p), p)
+
+
+def decide(problems: list[str], d: dict, guard_high: float | None, checks: dict[str, float | None],
+           matched: dict | None) -> tuple[str, list[str]]:
+    """AHEAD, BEHIND or UNRESOLVED. There is no CLOSE: its margin is pending Brian's ruling. checks: CSI difference per check.
+    matched: the bias-matched range (A1). None leaves that check out, only to ask what the verdict would be without it."""
+    raw = d["low"] is not None
+    side = "ahead" if raw and d["low"] > 0 else "behind" if raw and d["high"] < 0 else None
+    bias = []
+    if side and matched is not None:
+        holds = matched["low"] is not None and (matched["low"] > 0 if side == "ahead" else matched["high"] < 0)
+        if not holds:
+            bias = [f"raw score {side}; may be bias, not skill"]
     if problems:
-        return "UNRESOLVED", problems
-    if d["low"] is None:
+        return "UNRESOLVED", problems + bias
+    if not raw:
         return "UNRESOLVED", ["the range could not be computed"]
-    if d["low"] <= 0 <= d["high"]:
+    if side is None:
         return "UNRESOLVED", ["the range includes 0"]
-    if d["high"] < 0:
+    if side == "behind":
         ok = checks["peak truth"] is not None and checks["peak truth"] < 0
-        return ("BEHIND", []) if ok else ("UNRESOLVED", ["does not hold with peak truth"])
-    why = [f"does not hold with {k}" for k, v in checks.items() if v is None or v <= 0]
+        why = bias + ([] if ok else ["does not hold with peak truth"])
+        return ("UNRESOLVED", why) if why else ("BEHIND", [])
+    why = bias + [f"does not hold with {k}" for k, v in checks.items() if v is None or v <= 0]
     if guard_high is None or guard_high < 0:
         why.append("worse at 2.5 cm, or not measurable there")
     if min(d["without_block"]) <= 0:
@@ -465,9 +580,9 @@ def decide(problems: list[str], d: dict, guard_high: float | None, checks: dict[
     return ("UNRESOLVED", why) if why else ("AHEAD", [])
 
 
-def overall(by_thr: dict[str, str], p: dict) -> str:
+def overall(by_thr: dict[str, str], without_bias_check: dict[str, str], p: dict) -> str:
     main = by_thr[str(p["headline"]["primary_threshold_cm"])]
-    return "UNRESOLVED" if main == "AHEAD" and "BEHIND" in by_thr.values() else main
+    return "UNRESOLVED" if main == "AHEAD" and "BEHIND" in without_bias_check.values() else main
 
 
 def score_threshold(ws: list[dict], two: list[dict], guard: dict, thr: float, conf: float, p: dict) -> dict:
@@ -477,10 +592,14 @@ def score_threshold(ws: list[dict], two: list[dict], guard: dict, thr: float, co
               "own-window truth": score_pair(use, thr, bench="bench_own", obs_bench="obs_own"),
               "two-day totals": score_pair(two, thr),
               "water-agreed windows": score_pair([w for w in use if water_agrees(w, thr, p)], thr)}
-    verdict, why = decide(unmet(s, p), d, guard["high"], {k: v["diff"] for k, v in checks.items()})
+    matched = matched_of(use, thr, conf, p)
+    problems, diffs = unmet(s, p), {k: v["diff"] for k, v in checks.items()}
+    verdict, why = decide(problems, d, guard["high"], diffs, matched)
+    unmatched = decide(problems, d, guard["high"], diffs, None)[0]
     split = lambda key: {str(k): score_pair([w for w in use if w[key] == k], thr) for k in sorted({w[key] for w in use}, key=str)}
     return {"threshold_cm": thr, "confidence": conf, "sample": s, "matched": score_pair(use, thr),
-            "as_seen": score_pair(use, thr, ours="ours_seen"), "csi_ours_minus_benchmark": d, "checks": checks, "verdict": verdict,
+            "as_seen": score_pair(use, thr, ours="ours_seen"), "csi_ours_minus_benchmark": d, "bias_matched": matched, "checks": checks,
+            "verdict": verdict, "verdict_without_bias_check": unmatched,
             "why": why, "by_region": split("region"), "by_version": split("version"), "before_after": split("period")}
 
 
@@ -570,6 +689,8 @@ def markdown(res: dict) -> str:
                 f"(1-day blocks: {f(d['one_day_blocks'][0])} to {f(d['one_day_blocks'][1])}). "
                 f"{n['independent_events']} independent events in {n['event_blocks']} blocks, {n['paired']} windows; "
                 f"{n['independent_events_latest_version']} events on the latest version.", "",
+                f"Bias-matched CSI: ours {f(s['bias_matched']['ours'])}, benchmark {f(s['bias_matched']['bench'])}, difference "
+                f"{f(s['bias_matched']['diff'])}, range {f(s['bias_matched']['low'])} to {f(s['bias_matched']['high'])}.", "",
                 "| | CSI | POD | FAR | freq bias | volume | Brier (0/1) |", "|---|---|---|---|---|---|---|"]
         for name, t in (("matched", s["matched"]), ("as seen", s["as_seen"]), *s["checks"].items(),
                         *((f"{k}", v) for g in ("by_region", "before_after", "by_version") for k, v in s[g].items())):
@@ -584,8 +705,12 @@ def markdown(res: dict) -> str:
 
 
 def negatives_line(neg: Counter, p: dict) -> str:
-    return (f"Negative amounts left out, all for days before {p['window']['first_valid_day']}, none scored: "
-            f"{neg['ours']} ours, {neg['benchmark']} benchmark.")
+    pre = {role: sum(neg[(role, v, "pre_sample")] for v in ("snow", "precip")) for role in ("ours", "benchmark")}
+    return (f"Negative amounts before the sample (ended by local midnight on {p['window']['first_valid_day']}; missing, none scored): "
+            f"{pre['ours']} ours, {pre['benchmark']} benchmark.\n"
+            "Negative amounts in the sample (missing): "
+            + "; ".join(f"{role} {neg[(role, 'snow', 'in_sample')]} snow, {neg[(role, 'precip', 'in_sample')]} water"
+                        for role in ("ours", "benchmark")) + ".")
 
 
 def public_counts(ws: list[dict], p: dict, title: str) -> str:
@@ -596,6 +721,11 @@ def public_counts(ws: list[dict], p: dict, title: str) -> str:
                    f"{s['paired']} paired ({s['partner_share']:.0%}; {s['partner_share_events']:.0%} of event windows), "
                    f"{s['independent_events']} independent events in {s['event_blocks']} blocks and {s['event_regions']} regions, "
                    f"{s['versions']} forecast versions ({s['independent_events_latest_version']} events on the latest).")
+        lost, ev_lost = s["lost_to_negatives"], s["event_windows_lost_to_negatives"]
+        out.append(f"  Our forecast is in {s['paired']} of {s['with_benchmark']} windows that have truth and a benchmark "
+                   f"({s['our_share']:.0%}; {s['our_share_events']:.0%} of event windows). Neither forecast: {s['neither_forecast']} windows. "
+                   f"Lost to negative amounts: ours {lost['ours']} windows ({ev_lost['ours']} event), "
+                   f"benchmark {lost['benchmark']} ({ev_lost['benchmark']} event).")
         miss = unmet(s, p)
         out.append("  Sample rules met." if not miss else "  Not enough yet: " + "; ".join(miss) + ".")
     return "\n".join(out)
@@ -621,12 +751,15 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     neg: Counter = Counter()
 
     if a.cmd == "counts":
-        issues = load_issues(a.issued, p, presence_only=True, negatives=neg)
+        issues = load_issues(a.issued, p, presence_only=True, negatives=neg, resorts=rs)
         truth = index_truth(load_truth(a.pairs, p["window"]["first_valid_day"]))
         last = min(max(d for _, d in truth), date.fromisoformat(p["looks"][-1]["last_valid_day"]))
         ws = build_windows(issues, truth, rs, p, last, first, n)
         print(public_counts(ws, p, f"Issued-forecast sample through {last} (prereg {sha[:12]})"))
         print(negatives_line(neg, p))
+        new = sum(n for k, n in neg.items() if k[2] == "in_sample")
+        if new:
+            print(f"::warning title=issued score::{new} negative forecast amounts in the sample; see the count by source and variable")
         for role in ("ours", "benchmark"):
             age = (now - issues[role][-1].committed_at).total_seconds() / 3600
             if age > 48:
@@ -649,7 +782,7 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
         if not early:
             raise Refused(f"station truth stops at {latest}, before this look's last day {last}")
         last = latest
-    issues = load_issues(a.issued, p, presence_only=False, negatives=neg)
+    issues = load_issues(a.issued, p, presence_only=False, negatives=neg, resorts=rs)
     ws = build_windows(issues, truth, rs, p, last, first, n)
     if not having(ws, "ours", "bench"):
         raise Refused("no paired windows to score")
@@ -665,10 +798,12 @@ def main(argv: list[str] | None = None, now: datetime | None = None, prereg: Pat
     later = [score_threshold(make(lf, n), make(lf, t2["days"]), guard, t, conf, p) for t in p["headline"]["thresholds_cm"]]
     for s in later + (head if early else []):
         s["verdict"], s["why"] = "NONE", ["early read" if early else "diagnostic window, never a verdict"]
+        s["verdict_without_bias_check"] = "NONE"
     res = {"look": a.look, "early": early, "scored_at": now.isoformat(), "last_valid_day": str(last), "prereg_sha256": sha,
            "inputs_sha256": inputs_hash(a.issued, a.pairs, hourly), "claim_scope": p["claim_scope"], "close": "pending, not evaluated",
-           "negatives_left_out_before_sample": {k: neg[k] for k in ("ours", "benchmark")},
-           "verdict": "NONE" if early else overall({str(s["threshold_cm"]): s["verdict"] for s in head}, p),
+           "negative_amounts": {f"{role} {var} {when}": n for (role, var, when), n in sorted(neg.items())},
+           "verdict": "NONE" if early else overall(*({str(s["threshold_cm"]): s[k] for s in head}
+                                                     for k in ("verdict", "verdict_without_bias_check")), p),
            "headline": head, "guard": guard, "days_3_to_5": later, "daily_snow": daily_snow(by_lead, p),
            "daily_water": daily_water(by_lead, load_public_water(a.pairs, p), p)}
     stem = f"issued-look{a.look}" + (f"-early-{early['date']}" if early else "") + f"-{res['inputs_sha256'][:8]}"
