@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -32,6 +32,8 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
   const cache = useRef(new Map());                // `${scene}|${j}|${q}|${totals}` -> { F, geo, totals, ms }
   const [tick, setTick] = useState(0);
   const [reloadN, setReloadN] = useState(0);      // bump = fetch the scene list and grids again
+  const held = useRef({});                        // sceneId -> { key: "nbm_cycle|built_at", entry } the last good fetch of that scene
+  const only = useRef(null);                      // a retry sets the scene ids to look at again; null = every scene
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -44,14 +46,23 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         setCfg(c);
         const base = `${B}terrain/regional/`;
         const got = {};
+        const scope = only.current; only.current = null;
         await Promise.all(openScenes(c, { preview }).map(async (s) => {
+          /* A retry looks again only at the scenes that were dropped: a scene already showing is not fetched again (the app coming
+             back to the front re-reads all of them). A dropped scene's small index is read again; its grids (the heavy part) are
+             fetched only when the run changed, never for the same run (terrainGrids.loadGrids also remembers them). */
+          if (scope && !scope.has(s.id) && held.current[s.id]) { got[s.id] = held.current[s.id].entry; return; }
           try {
             const r = await fetch(`${base}${s.id}.json`, { cache: "no-cache" });
             if (!r.ok) throw new Error(`${s.id}.json: HTTP ${r.status}`);
             const L = await r.json();
-            const grids = await loadGrids(base, L, `${L.nbm_cycle}|${L.built_at}`);
+            const key = `${L.nbm_cycle}|${L.built_at}`;
+            if (held.current[s.id]?.key === key) { got[s.id] = held.current[s.id].entry; return; }
+            const grids = await loadGrids(base, L, key);
             got[s.id] = { L, grids };
+            held.current[s.id] = { key, entry: got[s.id] };
           } catch (e) {
+            delete held.current[s.id];
             got[s.id] = { error: String(e.message || e) };
           }
         }));
@@ -89,7 +100,11 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (!enabled || !scenes) return undefined;
     if (!dropped) { retries.current = 0; return undefined; }
     if (retries.current >= 3) return undefined;
-    const t = setTimeout(() => { retries.current += 1; refresh.current?.(); setReloadN((n) => n + 1); }, 45000);
+    const t = setTimeout(() => {
+      retries.current += 1; refresh.current?.();
+      only.current = new Set(scenes.filter((s) => !s.win).map((s) => s.cfg.id));
+      setReloadN((n) => n + 1);
+    }, 45000);
     return () => clearTimeout(t);
   }, [enabled, scenes, dropped]);
   useEffect(() => {
@@ -170,7 +185,9 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
       const problems = mine.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
       const status = problems.length ? `${rg.title}: ${problems.join("; ")}` : null;
-      const still = good.find((s) => s.cfg.id === rg.still);
+      /* The still is the range's named scene; if that one is out (its own problem, logged and in status above), the range's first
+         open scene stands in, so one scene's fault does not take the others' maps with it. */
+      const still = pickStill(rg, good);
       if (!still) { regions[rid] = { state: "hidden", region: rg, status: status ?? `${rg.title}: the still's scene is not available` }; continue; }
       /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
       if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) { regions[rid] = { state: "quiet", region: rg, status: null }; continue; }
