@@ -738,48 +738,48 @@
    "pico": 2
   },
   "2026-12-21": {
-   "palisades": 5,
-   "heavenly": 3,
-   "kirkwood": 6,
-   "sugar-bowl": 4,
+   "palisades": 6,
+   "heavenly": 5,
+   "kirkwood": 9,
+   "sugar-bowl": 5,
    "northstar": 3,
-   "mt-rose": 1,
-   "sierra-at-tahoe": 6,
-   "homewood": 5,
-   "mammoth": 6,
-   "mt-baker": 1,
-   "crystal": 10,
-   "stevens-pass": 8,
+   "mt-rose": 2,
+   "sierra-at-tahoe": 8,
+   "homewood": 7,
+   "mammoth": 5,
+   "mt-baker": 2,
+   "crystal": 9,
+   "stevens-pass": 7,
    "mt-bachelor": 23,
-   "telluride": 10,
-   "crested-butte": 13,
-   "aspen-highlands": 11,
-   "steamboat": 7,
+   "telluride": 16,
+   "crested-butte": 11,
+   "aspen-highlands": 10,
+   "steamboat": 5,
    "vail": 8,
    "breckenridge": 3,
    "arapahoe-basin": 3,
    "snowbird": 10,
-   "alta": 9,
+   "alta": 8,
    "brighton": 10,
    "solitude": 10,
    "park-city": 9,
-   "snowbasin": 14,
-   "powder-mountain": 16,
-   "jackson-hole": 8,
-   "grand-targhee": 6,
-   "sun-valley": 1,
+   "snowbasin": 16,
+   "powder-mountain": 18,
+   "jackson-hole": 6,
+   "grand-targhee": 5,
+   "sun-valley": 0,
    "big-sky": 3,
    "taos": 0,
-   "wolf-creek": 11,
+   "wolf-creek": 9,
    "revelstoke": 5,
    "whistler": 0,
    "lake-louise": 2,
    "kicking-horse": 4,
-   "fernie": 8,
-   "red-mountain": 4,
-   "whitewater": 11,
+   "fernie": 10,
+   "red-mountain": 5,
+   "whitewater": 10,
    "panorama": 5,
-   "kimberley": 8,
+   "kimberley": 9,
    "big-white": 1,
    "silverstar": 2,
    "sun-peaks": 0,
@@ -788,24 +788,24 @@
    "marmot": 4,
    "cypress": 0,
    "whiteface": 5,
-   "stowe": 8,
-   "killington": 2,
+   "stowe": 9,
+   "killington": 1,
    "jay-peak": 11,
    "tremblant": 4,
    "le-massif": 0,
-   "mont-sainte-anne": 1,
+   "mont-sainte-anne": 0,
    "blue-mountain": 1,
-   "whitefish": 11,
+   "whitefish": 10,
    "ski-santa-fe": 0,
-   "stratton": 1,
+   "stratton": 0,
    "sugarbush": 5,
    "gore": 0,
-   "smugglers-notch": 6,
-   "mount-snow": 2,
-   "pico": 2,
-   "mt-hood-meadows": 35,
-   "timberline": 41,
-   "mt-hood-skibowl": 33
+   "smugglers-notch": 7,
+   "mount-snow": 1,
+   "pico": 1,
+   "mt-hood-meadows": 37,
+   "timberline": 44,
+   "mt-hood-skibowl": 34
   }
  },
  "parts": {
@@ -4933,23 +4933,23 @@
   "2026-12-21": {
    "palisades": {
     "am": 4,
-    "pm": 1,
+    "pm": 2,
     "night": 0
    },
    "heavenly": {
     "am": 3,
-    "pm": 0,
+    "pm": 2,
     "night": 0
    },
    "kirkwood": {
     "am": 6,
-    "pm": 0,
+    "pm": 3,
     "night": 0
    },
    "sugar-bowl": {
     "am": 3,
     "pm": 1,
-    "night": 0
+    "night": 1
    },
    "northstar": {
     "am": 2,
@@ -4958,63 +4958,63 @@
    },
    "mt-rose": {
     "am": 1,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "sierra-at-tahoe": {
     "am": 5,
-    "pm": 1,
+    "pm": 3,
     "night": 0
    },
    "homewood": {
     "am": 4,
-    "pm": 1,
+    "pm": 3,
     "night": 0
    },
    "mammoth": {
     "am": 4,
-    "pm": 2,
+    "pm": 1,
     "night": 0
    },
    "mt-baker": {
     "am": 0,
     "pm": 1,
-    "night": 0
+    "night": 1
    },
    "crystal": {
     "am": 9,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "stevens-pass": {
     "am": 6,
     "pm": 1,
-    "night": 1
+    "night": 0
    },
    "mt-bachelor": {
     "am": 9,
-    "pm": 8,
-    "night": 6
+    "pm": 6,
+    "night": 8
    },
    "telluride": {
     "am": 0,
     "pm": 0,
-    "night": 10
+    "night": 16
    },
    "crested-butte": {
     "am": 0,
     "pm": 1,
-    "night": 12
+    "night": 10
    },
    "aspen-highlands": {
     "am": 0,
     "pm": 2,
-    "night": 9
+    "night": 8
    },
    "steamboat": {
     "am": 0,
     "pm": 1,
-    "night": 6
+    "night": 4
    },
    "vail": {
     "am": 0,
@@ -5038,7 +5038,7 @@
    },
    "alta": {
     "am": 5,
-    "pm": 4,
+    "pm": 3,
     "night": 0
    },
    "brighton": {
@@ -5058,28 +5058,28 @@
    },
    "snowbasin": {
     "am": 12,
-    "pm": 1,
-    "night": 1
+    "pm": 2,
+    "night": 2
    },
    "powder-mountain": {
     "am": 14,
-    "pm": 1,
-    "night": 1
+    "pm": 2,
+    "night": 2
    },
    "jackson-hole": {
     "am": 4,
     "pm": 1,
-    "night": 3
+    "night": 1
    },
    "grand-targhee": {
     "am": 3,
     "pm": 1,
-    "night": 2
+    "night": 1
    },
    "sun-valley": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "big-sky": {
     "am": 2,
@@ -5094,7 +5094,7 @@
    "wolf-creek": {
     "am": 0,
     "pm": 0,
-    "night": 11
+    "night": 9
    },
    "revelstoke": {
     "am": 2,
@@ -5118,18 +5118,18 @@
    },
    "fernie": {
     "am": 3,
-    "pm": 3,
-    "night": 2
+    "pm": 4,
+    "night": 3
    },
    "red-mountain": {
     "am": 4,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "whitewater": {
     "am": 6,
     "pm": 3,
-    "night": 2
+    "night": 1
    },
    "panorama": {
     "am": 2,
@@ -5139,7 +5139,7 @@
    "kimberley": {
     "am": 3,
     "pm": 3,
-    "night": 2
+    "night": 3
    },
    "big-white": {
     "am": 1,
@@ -5184,11 +5184,11 @@
    "stowe": {
     "am": 5,
     "pm": 1,
-    "night": 2
+    "night": 3
    },
    "killington": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 1
    },
    "jay-peak": {
@@ -5209,7 +5209,7 @@
    "mont-sainte-anne": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "blue-mountain": {
     "am": 1,
@@ -5218,7 +5218,7 @@
    },
    "whitefish": {
     "am": 7,
-    "pm": 3,
+    "pm": 2,
     "night": 1
    },
    "ski-santa-fe": {
@@ -5228,7 +5228,7 @@
    },
    "stratton": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "sugarbush": {
@@ -5244,34 +5244,34 @@
    "smugglers-notch": {
     "am": 4,
     "pm": 1,
-    "night": 1
+    "night": 2
    },
    "mount-snow": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 1
    },
    "pico": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 1
    },
    "mt-hood-meadows": {
     "am": 12,
-    "pm": 18,
+    "pm": 20,
     "night": 5
    },
    "timberline": {
     "am": 14,
-    "pm": 20,
+    "pm": 23,
     "night": 7
    },
    "mt-hood-skibowl": {
     "am": 10,
-    "pm": 16,
-    "night": 7
+    "pm": 18,
+    "night": 6
    }
   }
  },
- "updatedAt": "2026-12-21T21:08:00.766Z"
+ "updatedAt": "2026-12-22T06:08:07.860Z"
 }
