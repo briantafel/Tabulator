@@ -66,7 +66,10 @@ test("wind climbs a six-rung ladder", () => {
   assert.equal(windWord(MPH(27)), "a little high");
   assert.equal(windWord(MPH(35)), "howling");
   assert.equal(windWord(MPH(50)), "absolutely howling");
-  assert.equal(windWord(null), "calm");
+  assert.equal(windWord(null), "unknown");
+  assert.equal(windWord(undefined), "unknown");
+  assert.equal(windWord(NaN), "unknown");
+  assert.equal(windWord(0), "calm", "a real zero is a real calm");
 });
 
 test("the closing line answers to the snow, not to nothing", () => {
@@ -189,4 +192,16 @@ test("the concern clause appears only when there is a concern", () => {
   assert.equal(c({ wind: MPH(50) }), "Wind is a deal breaker.");
   assert.equal(c({ hi: F(45) }), "Temps are a deal breaker.");
   assert.equal(c({ lo: F(-20) }), "Temps are a deal breaker.");
+});
+
+test("a window with no wind says unknown, never calm; a real low wind reads as before", () => {
+  const row = (windMax) => [{ name: "Alta", total: IN(24), win: win(3, { windMax }) }];
+  for (const none of [null, undefined]) {
+    const s = say(tripVerdict(row(none), false));
+    assert.match(s, /, and winds are unknown\./);
+    assert.ok(!/calm/.test(s), s);
+    assert.match(say(resortVerdict(row(none)[0], false)), /, and winds are unknown\.$/);
+  }
+  assert.match(say(tripVerdict(row(MPH(5)), false)), /, and winds are calm\./);
+  assert.match(say(tripVerdict(row(0), false)), /, and winds are calm\./);
 });

@@ -77,6 +77,8 @@ export function buildDay(series, date, blendSnowCm) {
     for (let j = 0; j <= k; j++) s += snow[j];
     return s;
   });
+  // day-level wind, daytime 9-16; null when no hour has it (missing is not 0 mph, or north)
+  const dayWind = wind.slice(9, 17).filter(num), dayDir = circMean(dir.slice(9, 17));
   let cum = 0;
   const cumToday = snow.map((x) => (cum += x));
   const nulls = [tempF, cloud, wind, dir].reduce((a, arr) => a + arr.filter((x) => !num(x)).length, 0);
@@ -92,8 +94,8 @@ export function buildDay(series, date, blendSnowCm) {
     snowCm: round1(snowCm), snowFrom, timingKnown, degraded,
     lowF: Math.round(Math.min(...tempF.filter(num))), highF: Math.round(Math.max(...tempF.filter(num))),
     // day-level fallbacks for the viewer's manual controls (daytime 9-16)
-    cloudPct: Math.round(mean(cloud.slice(9, 17))), windMph: Math.round(mean(wind.slice(9, 17))),
-    windFromDeg: Math.round(circMean(dir.slice(9, 17)) ?? 0),
+    cloudPct: Math.round(mean(cloud.slice(9, 17))), windMph: dayWind.length ? Math.round(mean(dayWind)) : null,
+    windFromDeg: dayDir == null ? null : Math.round(dayDir),
     snowStartHour: timingKnown ? (snow.findIndex((x) => x >= 0.05) >= 0 ? snow.findIndex((x) => x >= 0.05) : null) : null,
   };
 }

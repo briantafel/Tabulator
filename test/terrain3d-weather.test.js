@@ -44,3 +44,14 @@ test("48 h rolling snow includes the days before", () => {
   const d = buildDay(combineModels(resp((t) => (t.startsWith("2026-12-20") ? 0.2 : 0), (t) => (t.startsWith("2026-12-20") ? 0.2 : 0))), "2026-12-21", 0);
   assert.ok(Math.abs(d.hourly.snow48Cm[0] - 4.8) < 0.05);
 });
+
+test("no wind from any model is null, not 0 mph from the north; a real calm stays 0", () => {
+  const none = resp(() => 0, () => 0);
+  for (const k of Object.keys(none.hourly)) if (k.startsWith("wind_")) delete none.hourly[k];
+  const d = buildDay(combineModels(none), "2026-12-21", 0);
+  assert.equal(d.windMph, null); assert.equal(d.windFromDeg, null);
+  assert.equal(d.hourly.windMph[12], null);
+  const still = resp(() => 0, () => 0);
+  for (const k of Object.keys(still.hourly)) if (k.startsWith("wind_speed")) still.hourly[k] = col(() => 0);
+  assert.equal(buildDay(combineModels(still), "2026-12-21", 0).windMph, 0);
+});
