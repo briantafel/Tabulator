@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-22T02:36:12.756Z",
+ "generatedAt": "2026-12-22T03:19:43.290Z",
  "forecastGeneratedAt": "2026-12-21T21:08:00.766Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T02:36:08.941Z",
+ "blendGeneratedAt": "2026-12-22T03:19:40.136Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-22T01:43:44.576Z",
@@ -46,7 +46,7 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snowbird is forecast for about 15\". Alta and Brighton follow. Winter Weather Advisory at Snowbird from Monday."
+   "text": "Snowbird is forecast for about 14\", 7\" of it Friday. Alta and Solitude follow. Winter Weather Advisory at Snowbird from Monday."
   },
   {
    "key": "the Kootenays",
@@ -61,14 +61,14 @@
    "basis": "qstfag"
   },
   {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Ski Santa Fe is forecast for about 11\", 8\" of it Tuesday. Taos and Wolf Creek follow. Winter Storm Warning at Ski Santa Fe from Tuesday to Wednesday."
-  },
-  {
    "key": "the central Rockies",
    "title": "Central Rockies",
    "text": "Steamboat is forecast for about 12\". Arapahoe Basin and Vail follow."
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Ski Santa Fe is forecast for about 11\", 8\" of it Tuesday. Taos and Wolf Creek follow. The NWS is calling for more at Taos: 10 to 16 inches Tuesday through Wednesday. Winter Storm Warning at Ski Santa Fe from Tuesday to Wednesday."
   },
   {
    "key": "the Okanagan",
@@ -81,7 +81,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T02:36:08.941Z"
+   "issuedAt": "2026-12-22T03:19:40.136Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -120,14 +120,6 @@
    "issuedAt": "2026-12-21T23:46:00+00:00"
   },
   {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-22T00:35:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-21T23:24:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
    "issuedAt": "2026-12-21T23:52:00+00:00"
   },
@@ -136,8 +128,16 @@
    "issuedAt": "2026-12-22T00:13:00+00:00"
   },
   {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-22T00:35:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-21T23:24:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T02:36:12.756Z"
+   "issuedAt": "2026-12-22T03:19:43.290Z"
   }
  ],
  "api": {
