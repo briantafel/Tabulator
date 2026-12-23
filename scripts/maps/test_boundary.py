@@ -26,4 +26,5 @@ assert f[5, 5] and f[15, 15] and not f[18, 2]
 assert B.keep("big-sky") == {"One and Only"} and B.keep("no-such-resort") == set()
 kept, dropped = B.split([({"name": "out"}, [(50, 50), (60, 60)], 0)], RING, {"out"})
 assert len(kept) == 1 and not dropped
+assert B.drawn("One and Only", False, B.keep("big-sky")) and not B.drawn("x", False, set()) and B.drawn("x", True, set())
 print("boundary ok")

@@ -1083,6 +1083,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     LIFT_TOL_M = 120
     near_mask = distance_transform_edt(~mask) <= LIFT_TOL_M / m_px
     keep_l = []
+    wanted = bnd.keep(rid)
     for l in lifts:
         ok = True
         for la_, lo_ in (l[1][0], l[1][-1]):
@@ -1091,13 +1092,15 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
                 continue            # terminal outside the frame: the visible part still runs to the frame edge
             if not near_mask[int(y), int(x)]:
                 ok = False
-        if ok:
+        if bnd.drawn(l[0].get("name"), ok, wanted):
             keep_l.append(l)
         else:
             lifts_dropped.append({"name": l[0].get("name"), "type": l[0].get("liftType"), "reason": "terminal not on drawn skiable terrain"})
     del near_mask
     log(f"lifts: {len(keep_l)} drawn, {len(lifts_dropped)} dropped: " + "; ".join(f"{d['name']} ({d['reason']})" for d in lifts_dropped))
     lifts = keep_l
+    for name in sorted(wanted - {l[0].get("name") for l in lifts}):
+        log(f"WARNING: the boundary file keeps lift '{name}' but it is not drawn (renamed or removed in the lift data?)")
     if not lifts:
         sys.exit("no lift terminals on drawn terrain; refusing to draw base/top")
     import matplotlib

@@ -45,6 +45,11 @@ def share_inside(geom, ring):
     return float(_inside(np.interp(s, at, p[:, 0]), np.interp(s, at, p[:, 1]), ring).mean())
 
 
+def drawn(name, on_terrain, names):
+    """The terminal check (terrain_pilot.py): a kept name is drawn even with a terminal off the coloured terrain."""
+    return on_terrain or name in names
+
+
 def split(features, ring, names=()):
     """(kept, dropped) of the (props, geom, extra) tuples from resort_map.lifts_runs."""
     kept, dropped = [], []
