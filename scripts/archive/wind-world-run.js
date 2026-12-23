@@ -337,18 +337,9 @@ async function runStations({ nets, http, work }) {
       log(`  ${key} ${s.name}: ${checked.get(key) ? "has wind" : "dropped"}`);
     }
   }
-  // second source for the positions: ground height at each station's coordinates (Open-Meteo's 90 m elevation model)
-  const odd = [];
-  for (let i = 0; i < chosen.length; i += 100) {
-    const part = chosen.slice(i, i + 100);
-    try {
-      const j = await http.json(`https://api.open-meteo.com/v1/elevation?latitude=${part.map((s) => s.lat).join(",")}&longitude=${part.map((s) => s.lon).join(",")}`, { gapMs: 2000, saveRawCopy: false });
-      part.forEach((s, k) => { s.demElev = Math.round(j.elevation[k]); if (s.elev != null && Math.abs(s.elev - s.demElev) > 250) odd.push(`${stationId(s)} ${s.name}: listed ${s.elev} m, ground ${s.demElev} m`); });
-    } catch (e) { failures.push(`elevation check: ${e.message}`); }
-  }
   const twins = chosen.filter((s) => s.check);
   summary([`## position check`, `${twins.length} stations are also listed by a second network; disagreeing by over 100 m in height: ${twins.filter((s) => Math.abs(s.check.dElev ?? 0) > 100).map((s) => `${stationId(s)} vs ${s.check.by} (${s.check.dElev} m)`).join(", ") || "none"}`,
-    `listed height over 250 m from the ground height at its coordinates (${odd.length}): ${odd.join("; ") || "none"}`].join("\n"));
+    `not confirmed by a second listing: ${chosen.length - twins.length} of ${chosen.length}`].join("\n"));
   const file = `{"built":"${iso(Date.now()).slice(0, 10)}","stations":[\n${chosen.map((s) => JSON.stringify(s)).join(",\n")}\n]}\n`;
   writeFileSync(join(work, "wind-world-stations.json"), file);
   console.log(`BEGIN wind-world-stations.json\n${file}END wind-world-stations.json`);
