@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-23T04:41:46.078Z",
+ "generatedAt": "2026-12-23T05:38:26.684Z",
  "forecastGeneratedAt": "2026-12-22T21:08:04.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T04:41:42.434Z",
+ "blendGeneratedAt": "2026-12-23T05:38:23.014Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-23T04:41:46.078Z",
@@ -23,7 +23,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 61\". Mt. Hood Meadows and Timberline follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Watch at Mt. Baker from Wednesday to Friday."
+   "text": "Mt. Baker is forecast for about 62\". Mt. Hood Meadows and Timberline follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Watch at Mt. Baker from Wednesday to Friday."
   },
   {
    "key": "Tahoe",
@@ -55,7 +55,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 12\", all of it Friday. Stowe and Smugglers' Notch follow."
+   "text": "Jay Peak is forecast for about 12\", all of it Friday. Stowe and Sugarbush follow."
   },
   {
    "key": "the central Rockies",
@@ -83,7 +83,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-23T00:35:00+00:00",
+    "issuedAt": "2026-12-23T05:23:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -93,7 +93,7 @@
    },
    {
     "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-23T01:01:00+00:00",
+    "issuedAt": "2026-12-23T04:53:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
    },
    {
@@ -103,7 +103,7 @@
    },
    {
     "name": "NWS GJT Area Forecast Discussion",
-    "issuedAt": "2026-12-22T23:33:00+00:00",
+    "issuedAt": "2026-12-23T05:28:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
    },
    {
@@ -121,7 +121,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T04:41:42.434Z"
+   "issuedAt": "2026-12-23T05:38:23.014Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -141,7 +141,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T00:35:00+00:00"
+   "issuedAt": "2026-12-23T05:23:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -153,7 +153,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-23T01:01:00+00:00"
+   "issuedAt": "2026-12-23T04:53:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -161,11 +161,11 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-22T23:33:00+00:00"
+   "issuedAt": "2026-12-23T05:28:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T04:41:46.078Z"
+   "issuedAt": "2026-12-23T05:38:26.684Z"
   }
  ],
  "api": {
