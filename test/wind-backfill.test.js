@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -135,4 +135,35 @@ test("real sample rows from the 2026-11-23 dry runs (KTRK METAR, HLLC1 HADS)", (
   assert.equal(raw.cols.speed, "USIRGZZ");
   const { rows } = hadsRows(raw.records, { id: "HLLC1", elev: 1597 }, { ...ctx, unit: "mph", peakPeriod: "1h" });
   assert.deepEqual(rows.map((r) => [r.variable, r.value, r.period_label]), [["wind_speed_mean", 11.27, "obs"], ["wind_gust_max", 16.09, "1h"], ["wind_dir_mean", 261, "obs"]]);
+});
+
+test("a HADS error body is an error, not an empty answer", () => {
+  assert.equal(parseHadsRaw("Error, no results found for query!").empty, true);
+  assert.throws(() => parseHadsRaw("ERROR: server over capacity, please try later"), /hads error body/);
+  assert.throws(() => parseHadsRaw("Error, more than one station and more than 365 days requested"), /hads error body/);
+  assert.throws(() => parseHadsRaw("Oopsy, something failed on our end, but fear not."), /hads error body/);
+});
+
+test("only a whole, settled calendar month is complete", () => {
+  const now = Date.parse("2026-12-23T00:00:00Z");
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-12-01" }, now), true);
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-11-23" }, now), false);
+  assert.equal(isCompleteMonth({ month: "2026-12", from: "2026-12-01", to: "2027-01-01" }, now), false);
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-12-01" }, Date.parse("2026-12-03T00:00:00Z")), false);
+});
+
+test("markers: old ones stay valid unless written mid-month or an empty HADS one; new ones always count", () => {
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 900 }, "iem-asos"), true);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 0 }, "iem-asos"), true);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 0 }, "iem-hads"), false);
+  assert.equal(markerCounts({ month: "2026-12", at: "2026-12-23T18:00:00Z", rows: 900 }, "iem-asos"), false);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-12-24T00:00:00Z", rows: 0, from: "2024-01-01", to: "2024-02-01" }, "iem-hads"), true);
+});
+
+test("spans join adjacent months only; rows are filed by reading month (daily by its start)", () => {
+  const w = monthWindows("2024-01-01", "2024-05-31");
+  const spans = spansOf([w[0], w[1], w[3], w[4]]);
+  assert.deepEqual(spans.map((s) => [s.from, s.to, s.windows.length]), [["2024-01-01", "2024-03-01", 2], ["2024-04-01", "2024-06-01", 2]]);
+  assert.equal(rowMonth({ period_label: "daily", valid_start: "2024-01-31T08:00:00.000Z", valid_end: "2024-02-01T08:00:00.000Z" }), "2024-01");
+  assert.equal(rowMonth({ period_label: "1h", valid_start: "2024-01-31T23:00:00.000Z", valid_end: "2024-02-01T00:00:00.000Z" }), "2024-02");
 });

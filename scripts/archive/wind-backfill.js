@@ -3,7 +3,7 @@
  * Wind W2 backfill: public HISTORICAL wind observations into the archive as source=wind-obs, so the wind
  * veto model can be scored this season (claude/wind-model-plan-2026-11-23.md, W2).
  *
- *   node scripts/archive/wind-backfill.js <workDir>          (env: WB_SOURCE, WB_START, WB_END, WB_DRY, WB_STATION)
+ *   node scripts/archive/wind-backfill.js <workDir>          (env: WB_SOURCE, WB_START, WB_END, WB_DRY, WB_STATION, WB_REFETCH_MONTHS)
  *   WB_SOURCE=report node scripts/archive/wind-backfill.js <workDir>   (reads the done markers, prints the table)
  *
  * Sources (WB_SOURCE):
@@ -17,14 +17,16 @@
  * km/h and degrees (FROM), elevation_m of the STATION. Missing is no row, never 0. A blank METAR gust is not calm:
  * no gust row. Units are converted explicitly and an unknown unit is a loud error.
  *
- * RESUMABLE. The unit of work is one station for one UTC month. Each finished station-month gets a marker
- * backfill/done/wind-<source>-<yyyy-mm>-<station>.json in the bucket; a rerun skips those and retries the rest. All
- * stations finished in one month in one run go up together as ONE parquet,
- * archive/source=wind-obs/month=<yyyy-mm>/<runId>.parquet, runId = wind-hist-<source>-<yyyy-mm>-<github run>.
+ * RESUMABLE. The unit of record is one station for one UTC month. Each finished station-month gets a marker
+ * backfill/done/wind-<source>-<yyyy-mm>-<station>.json in the bucket; a rerun skips those and retries the rest. A month
+ * that has not ended (plus SETTLE_DAYS), or was only partly asked for, is uploaded WITHOUT a marker. One request covers
+ * up to spanMonths pending months of a station. Rows go up in batches (at least every 10 minutes), one parquet per month
+ * and batch: archive/source=wind-obs/month=<yyyy-mm>/<runId>-b<n>.parquet, runId = wind-hist-<source>-<yyyy-mm>-<github run>.
  * A failed station-month is printed, left without a marker, and the run ends red; the others stay uploaded.
  * WB_DRY=1 fetches and parses and writes the parquet locally but uploads and marks nothing.
  * ------------------------------------------------------------------ */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,7 +115,9 @@ export function parseIemAsos(text, station, { fetchedAt, runId, fromMs = -Infini
 export function parseHadsRaw(text) {
   const L = splitCsv(text);
   if (!L.length) return { records: [], cols: {} };
-  if (/^error/i.test(L[0])) return { records: [], cols: {}, empty: true };
+  // hads.py answers HTTP 200 with a text body for both "nothing in the database" and real errors. Only the first is an empty answer.
+  if (/^error, no results found/i.test(L[0])) return { records: [], cols: {}, empty: true };
+  if (/^(error|oops|can not)/i.test(L[0])) throw new Error(`IEM hads error body: ${L[0].slice(0, 160)}`);
   const H = L.shift().split(",");
   const iv = H.findIndex((h) => /valid/i.test(h));
   if (iv < 0) throw new Error(`IEM hads header unexpected: ${H.join(",").slice(0, 160)}`);
@@ -252,13 +256,52 @@ export function summaryTable(markers) {
   return lines.join("\n");
 }
 
+/** A month is finished for good only when the whole calendar month was asked for and it ended SETTLE_DAYS or more ago
+ *  (stations report late). Anything else is uploaded but gets no done marker, so a later run takes it again. */
+export const SETTLE_DAYS = 5;
+export function isCompleteMonth(win, nowMs = Date.now()) {
+  const [y, m] = win.month.split("-").map(Number), next = Date.UTC(y, m, 1);
+  return win.from === `${win.month}-01` && Date.parse(`${win.to}T00:00:00Z`) === next && next + SETTLE_DAYS * 864e5 <= nowMs;
+}
+/** Does this marker settle its station-month? Markers written before 2026-12-23 have no from/to: one written before its month
+ *  had ended is a partial month, and a HADS one with no rows may be an error body read as "no data". Both are taken again. */
+export function markerCounts(m, source) {
+  if (m.to) return true;
+  const [y, mo] = String(m.month ?? "").split("-").map(Number);
+  if (y && Date.parse(m.at) < Date.UTC(y, mo, 1)) return false;
+  return !(source === "iem-hads" && m.rows === 0);
+}
+/** Consecutive month windows -> the fewest requests: [{from, to, month, windows}]; a gap (already done) starts a new span. */
+export function spansOf(windows) {
+  const out = [];
+  for (const w of windows) {
+    const last = out.at(-1);
+    if (last && last.to === w.from) { last.to = w.to; last.windows.push(w); }
+    else out.push({ from: w.from, to: w.to, month: w.month, windows: [w] });
+  }
+  return out;
+}
+/** The month a row is filed under: a daily value by the day it starts, everything else by the time it was read. */
+export const rowMonth = (r) => (r.period_label === "daily" ? r.valid_start : r.valid_end).slice(0, 7);
+
 // ---- everything below talks to the network and the bucket -------------------------------------------------------
 
 const log = (s) => console.error(s);
 
-async function get(url, { accept = "*/*", tries = 4, timeout = 120000, okEmpty404 = false } = {}) {
+/** Minimum time between two requests, by URL. IEM's asos.py allows one request a second per address and blocks the next one with
+ *  a 429 (its cache expiry is whole seconds, so ask a little slower than that). The old code asked every 0.7 s and then waited a
+ *  silent 60 s: about one minute per station-month. */
+const MIN_GAP = [[/cgi-bin\/request\/asos\.py/, 2500], [/mesonet\.agron\.iastate\.edu/, 600]];
+const lastAsk = new Map();
+export const netStats = { requests: 0, waits: 0, waitedMs: 0 };
+async function get(url, { accept = "*/*", tries = 5, timeout = 300000, okEmpty404 = false } = {}) {
   let err = "";
+  const host = new URL(url).host, gap = MIN_GAP.find(([re]) => re.test(url))?.[1] ?? 0;
   for (let i = 0; i < tries; i++) {
+    const pause = (lastAsk.get(host) ?? 0) + gap - Date.now();
+    if (pause > 0) await sleep(pause);
+    lastAsk.set(host, Date.now());
+    netStats.requests++;
     try {
       const res = await fetch(url, { headers: { "User-Agent": UA, Accept: accept }, signal: AbortSignal.timeout(timeout) });
       const text = await res.text();
@@ -266,9 +309,12 @@ async function get(url, { accept = "*/*", tries = 4, timeout = 120000, okEmpty40
       if (res.status === 404 && okEmpty404) return null;
       err = `HTTP ${res.status} ${text.replace(/\s+/g, " ").slice(0, 160)}`;
       if (res.status < 500 && res.status !== 429) break;
-      if (res.status === 429) await sleep(60000);
     } catch (e) { err = `${e.message}${e.cause?.code ? ` (${e.cause.code})` : ""}`; }
-    await sleep(3000 * (i + 1) ** 2);
+    if (i === tries - 1) break;
+    const wait = /HTTP 429/.test(err) ? 10000 * (i + 1) : 3000 * (i + 1) ** 2;
+    netStats.waits++; netStats.waitedMs += wait;
+    log(`  . waiting ${wait / 1000} s before try ${i + 2}/${tries} of ${host}: ${err}`);
+    await sleep(wait);
   }
   throw new Error(`${url.slice(0, 200)} -> ${err}`);
 }
@@ -288,12 +334,16 @@ function upload(localPath, key, recursive = false) {
     catch (e) { if (attempt >= 3) throw e; log(`  . upload of ${key} failed (try ${attempt}/3), retrying`); execFileSync("sleep", [String(5 * attempt)]); }
   }
 }
-function doneKeys(prefix) {
-  if (LOCAL) { const d = join(LOCAL, "backfill/done"); return new Set(existsSync(d) ? readdirSync(d).filter((f) => f.startsWith(prefix)).map((f) => f.replace(/\.json$/, "")) : []); }
-  let out = "";
-  try { out = execFileSync("aws", ["s3", "ls", `s3://${BUCKET}/backfill/done/${prefix}`, "--endpoint-url", ENDPOINT], { encoding: "utf8", maxBuffer: 1 << 26 }); }
-  catch { /* ls exits non-zero when nothing matches */ }
-  return new Set(out.split("\n").map((l) => l.trim().split(/\s+/).pop()).filter((f) => f?.endsWith(".json")).map((f) => f.slice(0, -5)));
+/** Every marker under a prefix, read from the bucket. A failed listing or download throws: "could not look" must never
+ *  read as "nothing done yet". `aws s3 sync` exits 0 when nothing matches and non-zero on a real error. */
+function readMarkers(prefix, work) {
+  let dir = LOCAL ? join(LOCAL, "backfill/done") : join(work, `markers-${prefix}`);
+  if (!LOCAL) {
+    rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+    execFileSync("aws", ["s3", "sync", `s3://${BUCKET}/backfill/done/`, dir, "--exclude", "*", "--include", `${prefix}*`, "--endpoint-url", ENDPOINT, "--only-show-errors"], { stdio: ["ignore", "inherit", "inherit"] });
+  }
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith(".json")).map((f) => ({ ...JSON.parse(readFileSync(join(dir, f), "utf8")), key: f.slice(0, -5) }));
 }
 
 const resortsJson = () => JSON.parse(readFileSync(`${root}src/data/resorts.json`, "utf8")).resorts;
@@ -317,7 +367,7 @@ async function iemStation(id, netRe) {
 /** Source adapters. prepare() -> {stations, notes}; fetchChunk(station, win, ctx) -> {rows, raw, rejected}. */
 const ADAPTERS = {
   "iem-asos": {
-    model: "iem-asos", sleepMs: 700,
+    model: "iem-asos", spanMonths: 12,
     async prepare() {
       const stations = [], notes = [];
       for (const s of listedStations().filter((x) => /^K[A-Z]{3}$/.test(x.id))) {
@@ -339,7 +389,7 @@ const ADAPTERS = {
     },
   },
   "iem-hads": {
-    model: "iem-hads", sleepMs: 600,
+    model: "iem-hads", spanMonths: 6,
     async prepare(ctx) {
       const stations = [], notes = [];
       for (const s of listedStations().filter((x) => !/^K[A-Z]{3}$/.test(x.id))) {
@@ -361,7 +411,7 @@ const ADAPTERS = {
     },
   },
   "eccc-hourly": {
-    model: "eccc-climate-hourly", sleepMs: 250,
+    model: "eccc-climate-hourly", spanMonths: 6, sleepMs: 250,
     prepare: () => ecccStations("HLY"),
     async fetchChunk(st, win, ctx) {
       const a = new Date(Date.parse(`${win.from}T00:00:00Z`) - 864e5).toISOString().slice(0, 10), b = new Date(Date.parse(`${win.to}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
@@ -373,12 +423,13 @@ const ADAPTERS = {
         const feats = JSON.parse(text).features ?? [];
         for (const f of feats) { const r = eccchourlyRows(f, st, { fetchedAt: ctx.fetchedAt, runId: ctx.runId(win) }); if (r.t >= fromMs && r.t < toMs) { rows.push(...r.rows); rejected.push(...r.rejected); } }
         if (feats.length < 1000) break;
+        if (guard === 19) throw new Error(`ECCC ${st.id} ${win.from}..${win.to}: more than 20 pages, the answer would be cut short`);
       }
       return { rows, rejected, raw: raws.join("\n") };
     },
   },
   "eccc-daily": {
-    model: "eccc-climate-daily", sleepMs: 250,
+    model: "eccc-climate-daily", spanMonths: 12, sleepMs: 250,
     prepare: () => ecccStations("DLY"),
     async fetchChunk(st, win, ctx) {
       const text = await get(`https://api.weather.gc.ca/collections/climate-daily/items?f=json&limit=400&CLIMATE_IDENTIFIER=${st.id}&datetime=${win.from}T00:00:00Z/${new Date(Date.parse(`${win.to}T00:00:00Z`) - 864e5).toISOString().slice(0, 10)}T00:00:00Z`, { accept: "application/json" });
@@ -389,7 +440,7 @@ const ADAPTERS = {
     },
   },
   snotel: {
-    model: "snotel", sleepMs: 400,
+    model: "snotel", spanMonths: 12, sleepMs: 400,
     async prepare() {
       const API = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1";
       const all = await getJson(`${API}/stations?elements=WSPDV&networkCds=SNTL&activeOnly=true`);
@@ -467,22 +518,35 @@ async function checkHadsUnit(stations, notes) {
   return d.unit;
 }
 
-async function commit(ad, win, rows, raws, done, ctx) {
-  const dir = join(ctx.work, `${ctx.source}-${win.month}`);
+/** Upload order: rows, then raw, then markers, so a marker never exists without its rows. months: [{win, rows, done}]. */
+async function commit(months, raws, ctx, tag) {
+  const dir = join(ctx.work, `${ctx.source}-${tag}`);
   rmSync(dir, { recursive: true, force: true });
-  const sink = await rowSink(join(dir, "rows", "wind-obs.ndjson.gz"));
-  rows.forEach((r) => sink.write(r));
-  await sink.close();
-  if (rows.length) execFileSync("python3", [join(root, "scripts/archive/to_parquet.py"), join(dir, "rows"), join(dir, "pq"), ctx.runId(win), win.month], { stdio: ["ignore", "ignore", "inherit"] });
-  if (ctx.dry) { log(`  dry run: ${rows.length} rows for ${win.month}, parquet at ${dir}/pq (not uploaded, no markers)`); return; }
-  if (rows.length) upload(join(dir, "pq"), "archive", true);
-  for (const [name, text] of raws) { const p = join(dir, "raw", name); await saveRaw(p, text); upload(p, `raw/source=wind-obs/backfill/${name}`); }
-  for (const m of done) { const p = join(dir, `${m.key}.json`); writeFileSync(p, JSON.stringify(m)); upload(p, `backfill/done/${m.key}.json`); }
+  for (const { win, rows } of months) {
+    if (!rows.length) continue;
+    const sink = await rowSink(join(dir, win.month, "rows", "wind-obs.ndjson.gz"));
+    rows.forEach((r) => sink.write(r));
+    await sink.close();
+    execFileSync("python3", [join(root, "scripts/archive/to_parquet.py"), join(dir, win.month, "rows"), join(dir, "pq"), `${ctx.runId(win)}-${tag}`, win.month], { stdio: ["ignore", "ignore", "inherit"] });
+  }
+  const done = months.flatMap((m) => m.done);
+  if (ctx.dry) { log(`  dry run: ${months.reduce((n, m) => n + m.rows.length, 0)} rows, parquet at ${dir}/pq (not uploaded, no markers)`); return done; }
+  if (existsSync(join(dir, "pq"))) upload(join(dir, "pq"), "archive", true);
+  for (const [name, text] of raws) await saveRaw(join(dir, "raw", name), text);
+  if (raws.length) upload(join(dir, "raw"), "raw/source=wind-obs/backfill", true);
+  mkdirSync(join(dir, "done"), { recursive: true });
+  for (const m of done) writeFileSync(join(dir, "done", `${m.key}.json`), JSON.stringify(m));
+  if (done.length) upload(join(dir, "done"), "backfill/done", true);
   rmSync(dir, { recursive: true, force: true });
+  return done;
 }
 
+const FLUSH_ROWS = 250000, FLUSH_MS = 10 * 60e3;   // nothing is held longer than this before it is uploaded
+
 async function mappingChunk(ad, stations, ctx) {
-  const key = `wind-${ctx.source}-mapping`;
+  // keyed by the station set, so stations added to the list later get their mapping rows too
+  const set = stations.map((s) => `${s.station_id}:${(s.resorts ?? []).map((r) => r[0]).sort().join("+")}`).sort().join(",");
+  const key = `wind-${ctx.source}-mapping-${createHash("sha1").update(set).digest("hex").slice(0, 8)}`;
   if (ctx.doneSet.has(key)) return;
   const rows = [];
   for (const s of stations) for (const [resort, dist] of s.resorts ?? []) {
@@ -508,7 +572,7 @@ async function report(work) {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   if (LOCAL) cpSync(join(LOCAL, "backfill/done"), dir, { recursive: true });
   else execFileSync("aws", ["s3", "sync", `s3://${BUCKET}/backfill/done/`, dir, "--exclude", "*", "--include", "wind-*", "--endpoint-url", ENDPOINT, "--only-show-errors"], { stdio: ["ignore", "inherit", "inherit"] });
-  const markers = readdirSync(dir).filter((f) => f.startsWith("wind-") && !f.endsWith("-mapping.json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).filter((m) => m.station_id);
+  const markers = readdirSync(dir).filter((f) => f.startsWith("wind-") && !f.includes("-mapping")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).filter((m) => m.station_id);
   const txt = `## wind-backfill report (${markers.length} station-month markers)\n\n${summaryTable(markers)}\n`;
   console.log(txt);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, txt);
@@ -526,7 +590,7 @@ async function main() {
   if (source === "report") return report(work);
   const ad = ADAPTERS[source];
   if (!ad) { log(`WB_SOURCE must be one of ${Object.keys(ADAPTERS).join(", ")} or report (got "${source}")`); process.exit(2); }
-  const start = process.env.WB_START || "2023-10-01", end = process.env.WB_END || "2026-11-22";
+  const start = process.env.WB_START || "2023-10-01", end = process.env.WB_END || new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const dry = /^(1|true|yes)$/i.test(process.env.WB_DRY ?? "");
   const only = (process.env.WB_STATION ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   const fetchedAt = new Date().toISOString();
@@ -542,33 +606,62 @@ async function main() {
   prep.notes.forEach((n) => log(`  note: ${n}`));
   if (!stations.length) throw new Error("no stations to fetch");
   log(`${stations.length} stations: ${stations.map((s) => `${s.id}(${s.elev ?? "?"}m ${s.lat ?? "?"},${s.lon ?? "?"})`).join(" ")}`);
-  ctx.doneSet = dry ? new Set() : doneKeys(`wind-${source}-`);
+  const refetch = new Set((process.env.WB_REFETCH_MONTHS ?? "").split(",").map((m) => m.trim()).filter(Boolean));
+  const markers = dry ? [] : readMarkers(`wind-${source}-`, work);
+  ctx.doneSet = new Set(markers.filter((m) => m.key.startsWith(`wind-${source}-mapping`) || (markerCounts(m, source) && !refetch.has(m.month))).map((m) => m.key));
+  if (markers.length) log(`${ctx.doneSet.size} of ${markers.length} done markers count (${markers.length - ctx.doneSet.size} partial, empty or refetch: taken again)`);
   if (!only.length || dry) await mappingChunk(ad, stations, ctx);
 
-  for (const win of monthWindows(start, end)) {
-    if (Date.now() > deadline) { unrun.push(win.month); continue; }
-    const pending = stations.filter((s) => (!s.covers || s.covers(win)) && !ctx.doneSet.has(`wind-${source}-${win.month}-${s.key}`));
-    if (!pending.length) { log(`${win.month}: nothing to do`); continue; }
-    const rows = [], raws = [], done = [];
-    for (const st of pending) {
-      const key = `wind-${source}-${win.month}-${st.key}`;
+  const windows = monthWindows(start, end);
+  let commits = 0, noMarker = 0;
+  for (let at = 0; at < windows.length; at += ad.spanMonths) {
+    const block = windows.slice(at, at + ad.spanMonths);
+    let buffer, since;
+    const reset = () => { buffer = { months: new Map(block.map((w) => [w.month, { win: w, rows: [], done: [] }])), raws: [], rows: 0 }; since = Date.now(); };
+    const flush = async () => {
+      if (!buffer.raws.length) return;
+      const months = [...buffer.months.values()].filter((m) => m.rows.length || m.done.length);
       try {
-        const r = await ad.fetchChunk(st, win, ctx);
-        if (r.rejected?.length) { rejectedAll.push(...r.rejected); log(`  ! ${key}: rejected ${r.rejected.length} implausible reading(s), e.g. ${r.rejected[0]}`); }
-        rows.push(...r.rows);
-        raws.push([`${key}.gz`, r.raw ?? ""]);
-        if (!r.rows.length) emptyChunks.push(key);
-        done.push({ key, source: ad.model, station_id: st.station_id, month: win.month, elev: st.elev ?? null, at: new Date().toISOString(), run_id: ctx.runId(win), rejected: r.rejected?.length ?? 0, ...statsOf(r.rows) });
-        if (dry && done.length <= 2) log(`  sample ${key}: ${r.rows.slice(0, 3).map((x) => `${x.variable}=${x.value}@${x.valid_end}`).join(" ; ") || "no rows"}\n    raw head: ${String(r.raw ?? "").replace(/\s*\n\s*/g, " // ").slice(0, 420)}`);
-      } catch (e) { failures.push(`${key}: ${e.message}`); log(`  X ${key} FAILED: ${e.message}`); }
-      await sleep(ad.sleepMs);
+        const done = await commit(months, buffer.raws, ctx, `b${++commits}`);
+        madeMarkers.push(...done);
+        log(`${block[0].month}..${block.at(-1).month}: ${done.length} station-months, ${buffer.rows} rows${dry ? " (dry)" : " uploaded"}`);
+      } catch (e) { for (const m of months) for (const d of m.done) failures.push(`${d.key}: commit/upload failed: ${e.message}`); failures.push(`${block[0].month}..${block.at(-1).month} batch ${commits}: commit/upload failed: ${e.message}`); log(`  X commit failed: ${e.message}`); }
+      reset();
+    };
+    reset();
+    let pendingAny = false;
+    for (const st of stations) {
+      const pending = block.filter((w) => (!st.covers || st.covers(w)) && !ctx.doneSet.has(`wind-${source}-${w.month}-${st.key}`));
+      if (!pending.length) continue;
+      pendingAny = true;
+      if (Date.now() > deadline) { unrun.push(`${st.id} ${pending[0].month}..${pending.at(-1).month}`); continue; }
+      for (const span of spansOf(pending)) {
+        const tag = span.windows.length === 1 ? span.month : `${span.month}_${span.windows.at(-1).month}`;
+        try {
+          const r = await ad.fetchChunk(st, span, ctx);
+          if (r.rejected?.length) { rejectedAll.push(...r.rejected); log(`  ! ${st.id} ${tag}: rejected ${r.rejected.length} implausible reading(s), e.g. ${r.rejected[0]}`); }
+          buffer.raws.push([`wind-${source}-${tag}-${st.key}.gz`, r.raw ?? ""]);
+          const byMonth = new Map();
+          for (const row of r.rows) { const m = rowMonth(row); (byMonth.get(m) ?? byMonth.set(m, []).get(m)).push(row); }
+          for (const win of span.windows) {
+            const key = `wind-${source}-${win.month}-${st.key}`, rows = byMonth.get(win.month) ?? [], slot = buffer.months.get(win.month);
+            for (const row of rows) slot.rows.push(row);
+            buffer.rows += rows.length;
+            if (!rows.length) emptyChunks.push(key);
+            // no marker: a month still open, or a source that said it has nothing at all (asked again next time)
+            if (!isCompleteMonth(win, Date.parse(fetchedAt)) || r.empty) { noMarker++; continue; }
+            slot.done.push({ key, source: ad.model, station_id: st.station_id, month: win.month, from: win.from, to: win.to, elev: st.elev ?? null, at: new Date().toISOString(), run_id: ctx.runId(win), rejected: (r.rejected ?? []).filter((x) => x.includes(`${win.month}-`)).length, ...statsOf(rows) });
+          }
+          if (dry) log(`  sample ${st.id} ${tag}: ${r.rows.length} rows; ${r.rows.slice(0, 3).map((x) => `${x.variable}=${x.value}@${x.valid_end}`).join(" ; ") || "no rows"}\n    raw head: ${String(r.raw ?? "").replace(/\s*\n\s*/g, " // ").slice(0, 300)}`);
+        } catch (e) { for (const win of span.windows) failures.push(`wind-${source}-${win.month}-${st.key}: ${e.message}`); log(`  X ${st.id} ${tag} FAILED: ${e.message}`); }
+        if (ad.sleepMs) await sleep(ad.sleepMs);
+      }
+      if (buffer.rows >= FLUSH_ROWS || Date.now() - since >= FLUSH_MS) await flush();
     }
-    try {
-      await commit(ad, win, rows, raws, done, ctx);
-      madeMarkers.push(...done);
-      log(`${win.month}: ${done.length}/${pending.length} stations, ${rows.length} rows${dry ? " (dry)" : " uploaded"}`);
-    } catch (e) { for (const m of done) failures.push(`${m.key}: commit/upload failed: ${e.message}`); log(`  X ${win.month} commit failed: ${e.message}`); }
+    await flush();
+    if (!pendingAny) log(`${block[0].month}..${block.at(-1).month}: nothing to do`);
   }
+  log(`network: ${netStats.requests} requests, ${netStats.waits} retry waits totalling ${Math.round(netStats.waitedMs / 1000)} s`);
 
   const lines = [`## wind-backfill ${source} ${start}..${end}${dry ? " (DRY RUN)" : ""}`, "", ...prep.notes.map((n) => `- ${n}`)];
   if (ctx.units.size) lines.push(`- SNOTEL units in responses: ${[...ctx.units].join(", ")}`);
@@ -576,14 +669,16 @@ async function main() {
   if (ctx.noWind.size) lines.push(`- HADS stations with records but no speed or direction column: ${[...ctx.noWind].join(", ")}`);
   lines.push(`- station-months done this run: ${madeMarkers.length}; with zero rows: ${emptyChunks.length}${emptyChunks.length ? ` (${emptyChunks.slice(0, 40).join(", ")}${emptyChunks.length > 40 ? " ..." : ""})` : ""}`);
   lines.push(`- rejected implausible readings: ${rejectedAll.length}`);
-  if (unrun.length) lines.push(`- **NOT RUN (time limit): ${unrun.join(", ")}. Dispatch again; finished chunks are skipped.**`);
+  lines.push(`- station-months uploaded without a done marker (month still open, or the source had nothing): ${noMarker}`);
+  lines.push(`- network: ${netStats.requests} requests, ${netStats.waits} retry waits totalling ${Math.round(netStats.waitedMs / 1000)} s`);
+  if (unrun.length) lines.push(`- **NOT RUN (time limit): ${unrun.length} station spans, first ${unrun.slice(0, 10).join(", ")}. Dispatch again; finished chunks are skipped.**`);
   lines.push("", madeMarkers.length ? summaryTable(madeMarkers) : "(nothing new this run)");
   if (failures.length) lines.push("", `### FAILED chunks (${failures.length})`, ...failures.map((f) => `- ${f}`));
   const txt = lines.join("\n") + "\n";
   console.log(txt);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, txt);
   if (failures.length || unrun.length) {
-    console.log(`::error title=wind-backfill ${source}::${failures.length} failed chunk(s), ${unrun.length} month(s) not run. First: ${(failures[0] ?? "time limit").replace(/[\r\n]+/g, " ").slice(0, 300)}`);
+    console.log(`::error title=wind-backfill ${source}::${failures.length} failed chunk(s), ${unrun.length} station span(s) not run. First: ${(failures[0] ?? "time limit").replace(/[\r\n]+/g, " ").slice(0, 300)}`);
     process.exit(1);
   }
 }
