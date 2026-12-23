@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-23T18:35:21.201Z",
+ "generatedAt": "2026-12-23T19:36:34.810Z",
  "forecastGeneratedAt": "2026-12-23T06:08:02.709Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T18:35:15.285Z",
+ "blendGeneratedAt": "2026-12-23T19:36:29.024Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-23T18:35:21.201Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A strong front brings rain at times heavy and east winds gusting toward 70 km/h to western sections Wednesday night. Snow comes to higher terrain overnight and into Thursday. Cypress Mountain leads with 91\" across the week, most of it Wednesday and Thursday. Rain dominates the forecast through the weekend, with Whistler getting snow on and off.",
-   "basis": "1bbj0if"
+   "text": "Cypress Mountain is forecast for about 82\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A vigorous front arrives Wednesday evening, bringing mountain snow and strong southeast winds along the coast and interior. Snow levels rise Thursday, then fall again Thursday night. Mt. Baker leads at 61\", with the Winter Storm Watch running Wednesday through Friday. The NWS is calling for more, 14 to 28 inches Thursday night through Sunday, on Whistler-area terrain, not Baker. More systems follow over the weekend, with a brief lull Sunday.",
-   "basis": "ehxxf4"
+   "text": "Mt. Baker is forecast for about 60\". Mt. Hood Meadows and Timberline follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Watch at Mt. Baker from Wednesday to Friday."
   },
   {
    "key": "Tahoe",
@@ -54,8 +52,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Strong south winds bring gusts of 45 to 65 mph Wednesday night through Thursday, with a risk of power outages on the northern Adirondack and western Green Mountain slopes. Rain changes to snow late Thursday night into Friday. Jay Peak and Stowe are both forecast for about 11 to 12 inches on Christmas Day, with Stowe near 11\" and Jay Peak leading at 12\".",
-   "basis": "1y9g522"
+   "text": "Jay Peak is forecast for about 12\", all of it Friday. Smugglers' Notch and Stowe follow."
   },
   {
    "key": "the central Rockies",
@@ -91,7 +88,7 @@
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-23T18:00:00+00:00",
+    "issuedAt": "2026-12-23T18:35:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -101,7 +98,7 @@
    },
    {
     "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-23T17:41:00+00:00",
+    "issuedAt": "2026-12-23T19:09:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
@@ -134,7 +131,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T18:35:15.285Z"
+   "issuedAt": "2026-12-23T19:36:29.024Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -146,7 +143,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:48:00+00:00"
+   "issuedAt": "2026-12-23T18:54:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -154,7 +151,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T18:00:00+00:00"
+   "issuedAt": "2026-12-23T18:35:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -166,7 +163,7 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-23T17:41:00+00:00"
+   "issuedAt": "2026-12-23T19:09:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -182,7 +179,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T18:35:21.201Z"
+   "issuedAt": "2026-12-23T19:36:34.810Z"
   }
  ],
  "api": {
