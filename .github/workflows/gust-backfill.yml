@@ -6,8 +6,6 @@ name: Gust history backfill (HRRR, NBM)
 # stops at 50 minutes and starts the next until the log says BACKFILL COMPLETE. A failure stops the chain and opens an issue;
 # dispatch again to resume. Manual only. HRDPS has no public history.
 on:
-  push:   # TEMPORARY dry-run trigger
-    branches: [claude/gust-more]
   workflow_dispatch:
     inputs:
       model:
@@ -39,13 +37,6 @@ jobs:
   backfill:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy:   # TEMPORARY
-      fail-fast: false
-      matrix:
-        include:
-          - { model: hrrr, range: 20241101-20241101 }
-          - { model: hrrr, range: 20260115-20260115 }
-          - { model: nbm, range: "20241101-20241101,20260115-20260115" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,9 +55,9 @@ jobs:
           AWS_DEFAULT_REGION: auto
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-          MODEL: ${{ matrix.model }}
-          RANGE: ${{ matrix.range }}
-          DRY: "true"
+          MODEL: ${{ inputs.model }}
+          RANGE: ${{ inputs.range }}
+          DRY: ${{ inputs.dry_run }}
         run: |
           if [ "$MODEL" = "hrrr" ]; then
             args=(scripts/archive/extra_models.py work --only hrrr-gust --range "$RANGE")
@@ -76,7 +67,7 @@ jobs:
           [ "$DRY" = "true" ] && args+=(--dry-run)
           python3 "${args[@]}" 2>&1 | tee log.txt
       - name: Start the next chunk
-        if: false
+        if: success() && !inputs.dry_run
         env:
           GH_TOKEN: ${{ github.token }}
           MODEL: ${{ inputs.model }}
@@ -88,7 +79,7 @@ jobs:
           gh api -X POST repos/${{ github.repository }}/actions/workflows/gust-backfill.yml/dispatches -f ref=main \
             -f "inputs[model]=$MODEL" -f "inputs[range]=$RANGE"
       - name: Open an issue on failure
-        if: false
+        if: failure() && !inputs.dry_run
         uses: actions/github-script@v7
         with:
           script: |
