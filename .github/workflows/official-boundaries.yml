@@ -5,7 +5,7 @@ name: Official boundary layers (side branch)
 on:
   push:
     branches: [data-engineer/official-boundaries]
-    paths: [".github/workflows/official-boundaries.yml", "scripts/maps/official_boundaries_fetch.py"]
+    paths: [".github/workflows/official-boundaries.yml", "scripts/maps/official_boundaries_fetch.py", "scripts/maps/official_compare.py"]
 permissions:
   contents: write
 concurrency:
@@ -38,3 +38,24 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Official boundary layers, run ${{ github.run_id }}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" official-boundaries-data
+  compare-closed:
+    # BC and Pitkin County: fetched into memory only, numbers to this log, no geometry written or uploaded.
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Compare
+        run: |
+          pip install -q numpy scipy pillow rasterio ijson matplotlib
+          mkdir -p /tmp/in/data
+          git fetch -q --depth 1 origin boundary-check-data && git archive FETCH_HEAD | tar -x -C /tmp/in/data
+          git fetch -q --depth 1 origin product-ux/boundary-check
+          git show FETCH_HEAD:scripts/maps/boundary_check.py > scripts/maps/boundary_check.py
+          git show FETCH_HEAD:boundary-check/results.csv > /tmp/in/results.csv
+          python3 -u scripts/maps/official_compare.py /tmp/in/data /tmp/in/results.csv - closed

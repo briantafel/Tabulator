@@ -6,7 +6,7 @@ OUT_DIR holds what the branch official-boundaries-data already has; a source fet
 asked again. Files are saved as received. Geometry is saved only when the source's own licence text allows
 redistribution (the repo is public); otherwise only the metadata is kept. A source that fails is recorded in
 manifest.json under its name and the script exits 1. A 401/403 is reported, never worked around."""
-import datetime, hashlib, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
+import datetime, hashlib, html, io, json, re, sys, time, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 FRESH_DAYS = 30
@@ -97,6 +97,17 @@ def bc_search(out):
     return dict(url=BC_CKAN + "package_search", published=True, hits=len(found), files=[save(out, "bc/catalogue_search.json", list(found.values()))])
 
 
+def ut_attribution(out):
+    """CC BY 4.0 asks for credit and UGRC's disclaimer, unmodified, beside any republished copy."""
+    page = (out / "ut/licence_page.html").read_text(errors="replace")
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"(?s)<(script|style).*?</\1>", "", page))))
+    m = re.search(r"The data, including but not limited to.*?discontinue use of the data\.", text)
+    if not m:
+        raise RuntimeError("UGRC disclaimer text not found on the licence page")
+    return save(out, "ut/ATTRIBUTION.txt", ("Ski area boundaries: Utah Geospatial Resource Center (UGRC), SGID, licensed CC BY 4.0 "
+                "(https://creativecommons.org/licenses/by/4.0/). Saved as served; no changes.\n\n" + m.group(0) + "\n").encode())
+
+
 def utah(out):
     layer = getj(UT_LAYER, {"f": "json"})
     files = [save(out, "ut/layer.json", layer), save(out, "ut/licence_page.html", get(UT_LICENCE))]
@@ -108,17 +119,18 @@ def utah(out):
         return dict(url=UT_LAYER, licence=terms, published=False, files=files, why="CC BY 4.0 not confirmed on the UGRC licence page, or the item's own terms restrict: geometry not saved")
     fc = arcgis_geojson(UT_LAYER)
     files.append(save(out, "ut/ski_areas.geojson", fc))
+    files.append(ut_attribution(out))
     return dict(url=UT_LAYER, licence="CC BY 4.0 (UGRC default, " + UT_LICENCE + ")", item_terms=terms.strip(), item_modified=item.get("modified"),
                 data_edited=(layer.get("editingInfo") or {}).get("dataLastEditDate"), published=True, features=len(fc["features"]), files=files)
 
 
 def colorado_usfs_2009(out):
-    html = get(CO_PAGE)
-    files = [save(out, "co/usfs_r2_page.html", html)]
-    links = sorted({urllib.parse.urljoin(CO_PAGE, h) for h in re.findall(r'href="([^"]+\.zip)"', html.decode("latin-1"), re.I)})
+    page = get(CO_PAGE)
+    files = [save(out, "co/usfs_r2_page.html", page)]
+    links = sorted({urllib.parse.urljoin(CO_PAGE, h) for h in re.findall(r'href="([^"]+\.zip)"', page.decode("latin-1"), re.I)})
     if not links:
         raise RuntimeError(f"no .zip link on {CO_PAGE}")
-    out_files, terms = [], re.sub(r"<[^>]+>", " ", html.decode("latin-1"))
+    out_files, terms = [], re.sub(r"<[^>]+>", " ", page.decode("latin-1"))
     for url in links:
         data = get(url)
         z = zipfile.ZipFile(io.BytesIO(data))
@@ -151,8 +163,13 @@ def main(out_dir):
     path = out / "manifest.json"
     man = json.loads(path.read_text()) if path.exists() else {}
     failed = []
+    if (out / "ut/ski_areas.geojson").exists() and not (out / "ut/ATTRIBUTION.txt").exists():
+        ut_attribution(out)
     for name, fn in SOURCES.items():
         old = man.get(name, {})
+        if re.search(r"HTTP 40[13] ", old.get("error", "")):
+            print(f"::warning::{name}: refused on {old['at']} ({old['error']}); not asked again")
+            continue
         if old.get("ok") and time.time() - old["fetched"] < FRESH_DAYS * 86400:
             print(f"{name}: held copy from {old['at']} is under {FRESH_DAYS} days old, not asked again")
             continue
