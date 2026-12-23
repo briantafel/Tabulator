@@ -48,9 +48,10 @@ export function windCurrent(wind, now = Date.now()) {
 export function applyWind(feed, wind, now = Date.now()) {
   if (!feed?.resorts) return feed;
   if (wind && wind.units?.wind !== "km/h") console.warn(`wind.json is in ${JSON.stringify(wind.units?.wind)}, not km/h: not used`);
-  /* forecast.json newer than wind.json: the chain has not seen these numbers, so a stronger mid-mountain
-     wind there must not be hidden by the older value. An unreadable time counts as newer. */
-  const unseen = !(Date.parse(wind?.generatedAt) >= Date.parse(feed.generatedAt));
+  /* forecast.json newer than the one the build read: the chain has not seen these numbers, so a stronger
+     mid-mountain wind there must not be hidden by the older value. The file's own build time can't answer
+     this (a scrape is stamped when it starts and goes live minutes later). A missing stamp counts as unseen. */
+  const unseen = !(Date.parse(wind?.forecastGeneratedAt) >= Date.parse(feed.generatedAt));
   return {
     ...feed,
     resorts: feed.resorts.map((r) => {

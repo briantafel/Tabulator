@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { decide, parseArgs, run } from "../scripts/wind/build.js";
-import { SOURCES } from "../scripts/wind/chain.js";
+import { SOURCES, windDoc } from "../scripts/wind/chain.js";
 import { zonedToUtc } from "../scripts/archive/common.js";
 
 const NOW = Date.parse("2026-12-22T13:00:00Z");
@@ -169,4 +169,10 @@ test("no paid value, in km/h or mph, appears in the log, summary or annotations 
       assert.doesNotMatch(text, /snow-?forecast\.com|Snow-Forecast/, `${argv} ${mode}`);
     }
   }
+});
+
+test("the file carries the stamp of the forecast.json that was read", () => {
+  const result = { resorts: {} };
+  assert.equal(windDoc(result, NOW, FORECAST.generatedAt).forecastGeneratedAt, FORECAST.generatedAt);
+  assert.equal(windDoc(result, NOW).forecastGeneratedAt, null);
 });

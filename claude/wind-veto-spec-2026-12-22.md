@@ -123,6 +123,7 @@ The coordinating session reads this as: accept showing the value for now, in a n
 {
   "version": "wind-chain-1",
   "generatedAt": "2026-12-22T22:20:00.000Z",
+  "forecastGeneratedAt": "2026-12-22T21:07:00.000Z",
   "units": { "wind": "km/h" },
   "rule": "strongest forecast wind, 08:00-16:00 local",
   "resorts": {
@@ -134,6 +135,7 @@ The coordinating session reads this as: accept showing the value for now, in a n
 }
 ```
 
+- `forecastGeneratedAt` is the stamp of the `forecast.json` the build read, written even with `--paid=off`. When the app's `forecast.json` is newer than it, or it is missing, the app takes the higher of the file's value and the mid-mountain wind.
 - `null` is a gap. Its `until` is `generatedAt` + 6 h.
 - The file carries no source, step or label.
 

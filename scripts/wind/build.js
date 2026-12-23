@@ -213,7 +213,7 @@ export function run(argv, { now = Date.now(), paths = defaultPaths(), log = cons
   for (const w of warnings) log(w);
 
   if (plan.publish) {
-    writeFileSync(`${paths.live}.tmp`, `${JSON.stringify(windDoc(result, now))}\n`);
+    writeFileSync(`${paths.live}.tmp`, `${JSON.stringify(windDoc(result, now, forecast?.generatedAt ?? null))}\n`);
     renameSync(`${paths.live}.tmp`, paths.live);
     log("wind: wrote public/wind.json");
   } else log("wind: count only, nothing written");

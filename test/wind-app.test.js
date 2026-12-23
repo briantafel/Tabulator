@@ -116,13 +116,17 @@ test("the two-page list matches resorts.json", () => {
 
 test("forecast.json newer than wind.json: the higher of the two, so a fresh mid-mountain gale still vetoes", () => {
   const windy = (id, extra) => resort(id, DATES.map((d) => day(d, 97, { periods: [{ name: "am", wind: 97 }, { name: "pm", wind: 50 }], ...extra })));
-  const read = (r, made, got) => applyWind({ ...feed(r), generatedAt: got }, { ...all(r.id, 60), generatedAt: made }, NOW).resorts[0];
+  const read = (r, made, got) => applyWind({ ...feed(r), generatedAt: got }, { ...all(r.id, 60), generatedAt: "2026-12-23T23:00:00Z", forecastGeneratedAt: made }, NOW).resorts[0];
   const newer = scored(read(windy("alta"), "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z"));
   assert.equal(newer.win[0].windMax, 97);
   assert.equal(newer.wind, 97);
   assert.equal(newer.rank, 0);
   assert.equal(markers(newer).wind, "red");
-  // wind.json as new or newer: its number stands
+  // the build ran a minute after the new scrape was stamped but read the old one: still vetoed
+  assert.equal(read(windy("alta"), "2026-12-22T21:08:00Z", "2026-12-23T06:08:00Z").days[0].windMax, 97);
+  // no stamp: counts as unseen
+  assert.equal(read(windy("alta"), undefined, "2026-12-23T12:00:00Z").days[0].windMax, 97);
+  // the build read this forecast.json or a newer one: its number stands
   assert.equal(read(windy("alta"), "2026-12-23T12:00:00Z", "2026-12-23T12:00:00Z").days[0].windMax, 60);
   // never lowered, and night alone does not raise it
   assert.equal(read(resort("alta"), "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z").days[0].windMax, 60);

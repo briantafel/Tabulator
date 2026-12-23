@@ -244,10 +244,12 @@ export function runChain({ resorts, series, forecast = null, now, paidOff = fals
 }
 
 /** The published file (section 5): no source, step or label. */
-export function windDoc(result, now) {
+export function windDoc(result, now, forecastGeneratedAt = null) {
   return {
     version: VERSION,
     generatedAt: new Date(now).toISOString(),
+    // The stamp of the forecast.json this run read (a time, no wind value): the app compares it with the one it has.
+    forecastGeneratedAt,
     units: { wind: "km/h" },
     rule: RULE,
     resorts: Object.fromEntries(Object.entries(result.resorts).map(([id, days]) =>
