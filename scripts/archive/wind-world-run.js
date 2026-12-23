@@ -287,7 +287,7 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
             const rows = byStation.get(s.station_id) ?? [];
             const out = [], markers = [];
             for (const m of mine) {
-              let part = rows.filter((r) => monthOf(r.valid_end) === m.month && Date.parse(r.valid_end) <= since);
+              let part = rows.filter((r) => monthOf(r.valid_end) === m.month && Date.parse(r.valid_end) < since);   // the row AT `since` is the live collector's first one
               const share = rejectShare(rows, got.rejected, s.station_id, m.month);
               if (share > MAX_REJECT) { failures.push(`${n} ${s.id} ${m.month}: ${(100 * share).toFixed(0)}% of readings out of range: month not loaded, not marked`); continue; }
               const isDead = deadSensor(part);
@@ -367,7 +367,7 @@ async function main() {
   if (!work) throw new Error("usage: wind-world-run.js <workDir>");
   mkdirSync(work, { recursive: true });
   const mode = env.WW_MODE || "live", dry = env.WW_DRY === "true";
-  const now = Date.now(), runId = `windworld-${mode}-${iso(now).slice(0, 19).replace(/:/g, "")}Z`;
+  const now = Date.now(), runId = makeRunId(mode, now, env);
   const rawDir = join(work, "raw");
   const http = makeHttp({ cacheDir: join(work, "cache"), rawDir: mode === "stations" ? null : rawDir, log });
   const bucket = makeBucket(env);
