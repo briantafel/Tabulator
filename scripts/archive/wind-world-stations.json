@@ -246,5 +246,6 @@
 {"net":"ghcnh","id":"NON0SN84701","name":"NARVIK SENTRUM","lat":68.4372,"lon":17.4212,"elev":31,"years":[2021,2022,2023],"resorts":[["narvik",1.2,null],["riksgransen",28.6,-870]]},
 {"net":"ghcnh","id":"NON0SN84880","name":"KATTERAT","lat":68.3995,"lon":17.966,"elev":365,"years":[2021,2022,2023],"resorts":[["narvik",23.4,null],["riksgransen",7.2,-536]]},
 {"net":"ghcnh","id":"NON0SN84900","name":"BJRNFJELL","lat":68.4323,"lon":18.0767,"elev":512,"years":[2021,2022,2023],"resorts":[["narvik",27.7,null],["riksgransen",1.8,-389]]},
-{"net":"ghcnh","id":"SZM00006747","name":"MONTE ROSA","lat":45.95,"lon":7.8167,"elev":2885,"years":[2021,2022,2023],"resorts":[["zermatt",8.7,-1007],["cervinia",14.6,-1007]]}
+{"net":"ghcnh","id":"SZM00006747","name":"MONTE ROSA","lat":45.95,"lon":7.8167,"elev":2885,"years":[2021,2022,2023],"resorts":[["zermatt",8.7,-1007],["cervinia",14.6,-1007]]},
+{"net":"iem","id":"RJEC","name":"Asahikawa","lat":43.6708,"lon":142.4475,"elev":211,"check":{"by":"ghcnh:JAI0000RJEC","km":0,"dElev":9},"resorts":[["furano",38.7,-853],["asahidake",28.4,-1398]]}
 ]}

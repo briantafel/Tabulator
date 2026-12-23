@@ -332,13 +332,20 @@ export function parseJmaCsv(text, stations, ctx) {
 /** Priority when two networks list the same site: the first wins. Only networks WITH history suppress a METAR/GHCNh twin. */
 export const PRIORITY = ["mch", "slf", "gsa", "mf", "bz", "smhi", "frost", "lomb", "jma", "iem", "ghcnh"];
 const SUPPRESSES = new Set(["mch", "slf", "gsa", "mf", "bz", "smhi", "jma", "iem"]);
+/** JMA has no gust, so it drops only NOAA's copy of its own stations, never an airport's METARs (which have gusts). */
+const suppresses = (keeper, net) => SUPPRESSES.has(keeper) && !(keeper === "jma" && net === "iem");
 
 /** Listed heights known to be wrong: the height is treated as unknown (ranked last, elevation_m empty).
  *  UGMS Mestia is listed at 2700 m by IEM and GHCNh; the ground at its coordinates is about 1480 m (2026-12-23). */
 export const ELEV_UNKNOWN = new Set(["iem:UGMS", "ghcnh:GGI0000UGMS"]);
-/** GeoSphere lists some sites under two ids. Checked 2026-12-23 for these ten: speed identical in every hour of Oct 2020,
- *  Jan 2022, Jan 2024 and Nov 2026. The five-digit id is kept. old id -> kept id. */
-export const GSA_SAME_SITE = { 118: "12203", 119: "14302", 176: "12215", 83: "12302", 85: "12311", 47: "15105", 82: "15321", 28: "17002", 66: "17301", 184: "17315" };
+/** GeoSphere lists many sites under two ids. All 31 same-position pairs near a resort were compared hour by hour (2026-12-23,
+ *  Jan 2022 and Nov 2026): speed identical wherever both ids had data. dropped id -> kept id (the five-digit one, except
+ *  where that one holds less: 126, 146, 171). */
+export const GSA_SAME_SITE = {
+  ...Object.fromEntries(["28:17002", "38:14513", "47:15105", "50:14403", "66:17301", "82:15321", "83:12302", "85:12311", "113:12323", "118:12203", "119:14302", "121:17102", "129:9211", "133:11106", "136:14631",
+    "138:14521", "142:9016", "172:11203", "173:11301", "174:11311", "176:12215", "178:12351", "181:14103", "184:17315", "195:12231", "210:14622", "214:9019", "220:16906"].map((p) => p.split(":"))),
+  14604: "126", 11403: "146", 11114: "171",
+};
 /** candidates: [{net, id, name, lat, lon, elev}] -> the chosen ones, each with resorts: [[resortId, km, station minus top m]].
  *  Per resort: within RADIUS_KM, ranked by |station height - resort top| (unknown height last), then distance; the best
  *  PER_RESORT plus everything within NEAR_KM. */
@@ -348,7 +355,7 @@ export function selectStations(candidates, resorts, tops, { perResort = PER_RESO
   const unique = [];
   for (const s of sorted) {
     if (s.net === "iem" || s.net === "ghcnh") {
-      const twin = unique.find((u) => u.net !== s.net && SUPPRESSES.has(u.net) && km([u.lat, u.lon], [s.lat, s.lon]) <= DUP_KM);
+      const twin = unique.find((u) => u.net !== s.net && suppresses(u.net, s.net) && km([u.lat, u.lon], [s.lat, s.lon]) <= DUP_KM);
       if (twin) {
         // the dropped twin is a second, independent listing of the same site: keep what it says about the position
         twin.check ??= { by: `${s.net}:${s.id}`, km: Number(km([twin.lat, twin.lon], [s.lat, s.lon]).toFixed(2)), dElev: s.elev != null && twin.elev != null ? Math.round(s.elev - twin.elev) : null };

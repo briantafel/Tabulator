@@ -269,4 +269,5 @@ test("one id per GeoSphere site, and a NOAA copy of a JMA station is dropped", (
   const chosen = selectStations([at("gsa", "85"), at("gsa", "12311"), at("ghcnh", "J"), { ...at("jma", "1"), lat: 46.001 }], [{ id: "a", latlon: [46, 7] }], { a: 3000 });
   assert.deepEqual(chosen.map((s) => `${s.net}:${s.id}`), ["gsa:12311"]);
   assert.deepEqual(selectStations([at("ghcnh", "J"), at("jma", "1")], [{ id: "a", latlon: [46, 7] }], { a: 3000 }).map((s) => s.net), ["jma"]);
+  assert.deepEqual(selectStations([at("iem", "RJ"), at("jma", "1")], [{ id: "a", latlon: [46, 7] }], { a: 3000 }).map((s) => s.net), ["jma", "iem"]);
 });
