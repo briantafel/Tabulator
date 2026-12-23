@@ -361,7 +361,8 @@ def split(vals: dict[int, dict[str, np.ndarray]]):
 # ---------------------------------------------------------------- HRDPS (MSC Datamart)
 HRDPS_FILES = (("TMP", "AGL-2m", "t", lambda a: a - 273.15), ("WIND", "AGL-10m", "wind", lambda a: a),
                ("APCP", "Sfc", "precip", lambda a: a))
-# The central estimate, m/s. The Datamart also has GUST-Min / GUST-Max (and a WEonG GUST); not collected.
+# GUST is the central estimate (m/s) behind gust_max. GUST-Max is collected apart, as issued (window unknown, see the top).
+# GUST-Min and the WEonG GUST are not collected.
 HRDPS_GUST_FILES = (("GUST", "AGL-10m", "gust", lambda a: a * 3.6),)
 HRDPS_GUSTMAX_FILES = (("GUST-Max", "AGL-10m", "gustmax", lambda a: a * 3.6),)
 
