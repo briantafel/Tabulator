@@ -135,12 +135,14 @@ test("a Canadian region names Environment Canada, never the NWS", () => {
   assert.ok(g, "Kootenays region present");
   const rev = g.resorts[0];
   assert.equal(rev.forecaster, "Environment Canada");
-  assert.equal(rev.nwsHigher.by, "Environment Canada");
-  for (const p of rev.nws) assert.doesNotMatch(p.detail ?? "", /cm|amount/i, "amounts reach the writer only through nwsHigher");
+  // Environment Canada forecasts the town: labelled as that, and its amounts are never set against ours (2026-12-23).
+  assert.equal(rev.nws, undefined);
+  assert.equal(rev.nwsHigher, undefined);
+  assert.equal(rev.townForecast.town, "the nearest town");
+  for (const p of rev.townForecast.periods) assert.doesNotMatch(p.detail ?? "", /cm|amount/i, "town amounts never reach the writer");
   const t = templateReadout(facts);
   const text = t.regions.find((r) => r.key === "the Kootenays").text;
-  assert.match(text, /Environment Canada has heavy snow at Revelstoke Sunday/);
-  assert.match(text, /Environment Canada is calling for more at Revelstoke: 12 to 16 inches Sunday/);
-  assert.doesNotMatch(text, /NWS|National Weather Service/);
+  assert.match(text, /Heavy snow at Revelstoke Sunday/); // our 8", not the town's wording
+  assert.doesNotMatch(text, /NWS|National Weather Service|calling for more/);
   assert.deepEqual(validateReadout(t, facts), []);
 });
