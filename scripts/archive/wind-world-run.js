@@ -143,7 +143,7 @@ export function finishPending(bucket, done, work, say = log) {
   for (const j of bucket.pending(work)) {
     for (const m of j.markers) {
       if (done[`${m.key}.json`]) continue;
-      if (m.rows && !bucket.exists(j.files[m.month])) continue;   // its file never landed: it is loaded again
+      if (m.rows && !(m.months ?? [m.month]).every((x) => bucket.exists(j.files[x]))) continue;   // its file never landed: it is loaded again
       const p = join(work, "put.json"); writeFileSync(p, JSON.stringify(m)); bucket.upload(p, `backfill/done/${m.key}.json`);
       done[`${m.key}.json`] = m; n++;
     }
@@ -183,38 +183,44 @@ const onlyStations = (list, spec) => {
 
 // ---- live ---------------------------------------------------------------------------------------------------------
 
+const OVERLAP_H = 3, LATE_VAR_H = 24, SILENT_H = 48;
+const retentionH = (net) => net.retentionH ?? 7 * 24;
+/** Start of the window to ask for. `last` = {variable: iso}, the newest value archived per variable. Normally 3 h before the
+ *  newest one; further back (up to 24 h) when one variable is behind (a gust posted late); never past what the source keeps. */
 export const liveFrom = (net, last, now) => {
-  if (!last) return now - (net.firstH ?? 48) * HOUR;
-  return Math.max(Date.parse(last) - 3 * HOUR, now - (net.retentionH ?? 7 * 24) * HOUR);
+  const times = Object.values(last ?? {}).map((t) => Date.parse(t));
+  if (!times.length) return now - (net.firstH ?? 48) * HOUR;
+  const newest = Math.max(...times), oldest = Math.min(...times);
+  return Math.max(Math.min(newest - OVERLAP_H * HOUR, Math.max(oldest, newest - LATE_VAR_H * HOUR)), now - retentionH(net) * HOUR);
 };
 
+/** state: stations {id: newest archived}, last {id: {variable: newest}}, since {id: first row the live pull ever wrote},
+ *  gaps [{id, after, before}] = periods the live pull can no longer get (backfill refills them). */
 export async function runLive({ nets, stations, state, now, ctx, writer, say = log }) {
   const next = structuredClone(state), failures = [], notes = [];
-  next.stations ??= {};
-  next.since ??= {};
+  for (const k of ["stations", "last", "since"]) next[k] ??= {};
+  next.gaps ??= [];
   for (const n of nets) {
     const net = NETWORKS[n];
     const list = stations.filter((s) => s.net === n);
-    let streak = 0, rowsN = 0, okN = 0, skippedN = 0;
+    let streak = 0, rowsN = 0, okN = 0, skippedN = 0, askedN = 0, gotN = 0;
     for (const group of list.length ? net.groups(list, "live") : []) {
       const ids = group.map((s) => s.station_id);
       const due = group.filter((s) => !next.stations[s.station_id] || Date.parse(next.stations[s.station_id]) < now - HOUR);
       if (!due.length) { skippedN += group.length; continue; }
-      const from = Math.min(...group.map((s) => liveFrom(net, next.stations[s.station_id], now)));
-      for (const s of group) {
-        const last = next.stations[s.station_id];
-        if (last && Date.parse(last) - 3 * HOUR < now - (net.retentionH ?? 7 * 24) * HOUR) notes.push(`${s.station_id}: nothing archived since ${last}; only the last ${net.retentionH ?? 168} h are re-taken here (run a backfill for the rest)`);
-      }
+      const from = Math.min(...group.map((s) => liveFrom(net, next.last[s.station_id], now)));
       try {
         const key = `${n}:${ids[0]}`, stamp = net.stamp ? await net.stamp(group, ctx) : null;
         if (stamp && next.stamps?.[key] === stamp) { skippedN += group.length; say(`  ${n} ${ids.length} stations: source file unchanged since the last run (${stamp}), not downloaded`); continue; }
         const got = await net.fetch(group, { ...ctx, fromMs: from, toMs: now });
+        askedN += group.length; gotN += got.rows.length;
         const byStation = new Map();
         for (const r of got.rows) (byStation.get(r.station_id) ?? byStation.set(r.station_id, []).get(r.station_id)).push(r);
         for (const [id, rows] of byStation) {
-          // the 3 h overlap is asked for (late posts), but a period already archived is never written again
-          const last = state.stations?.[id];
-          const fresh = last ? rows.filter((r) => r.valid_end > last) : rows;
+          // the overlap is asked for (late posts), but a period already archived for that variable is never written again,
+          // and nothing from before the first live row is written (that side belongs to the backfill)
+          const last = next.last[id] ?? {}, since = next.since[id], newest = next.stations[id];
+          const fresh = rows.filter((r) => (!last[r.variable] || r.valid_end > last[r.variable]) && (!since || r.valid_end >= since));
           if (!fresh.length) continue;
           const bad = got.rejected.filter((x) => x.startsWith(`${id} `)).length, good = fresh.filter((r) => /^wind_(speed|gust)/.test(r.variable)).length;
           if (bad / (bad + good) > MAX_REJECT) { failures.push(`${n} ${id}: ${bad} of ${bad + good} readings out of range: not written`); continue; }
@@ -222,7 +228,14 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
           await writer.add(fresh);
           rowsN += fresh.length;
           const times = fresh.map((r) => r.valid_end).sort();
-          next.stations[id] = times.at(-1);
+          // the window could not reach back to what was archived last: that stretch is a gap for the backfill to refill
+          if (newest && Date.parse(newest) < from) {
+            next.gaps.push({ id, after: newest, before: times[0] });
+            notes.push(`${id}: GAP ${newest} to ${times[0]} is older than the live pull can reach; recorded, mode=backfill refills it`);
+          }
+          const seen = (next.last[id] = { ...last });
+          for (const r of fresh) if (!seen[r.variable] || r.valid_end > seen[r.variable]) seen[r.variable] = r.valid_end;
+          if (!newest || times.at(-1) > newest) next.stations[id] = times.at(-1);
           next.since[id] ??= times[0];
         }
         okN += group.length; streak = 0;
@@ -234,7 +247,13 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
         if (e instanceof Refused || ++streak >= 3) { failures.push(`${n}: stopped for this run (${e instanceof Refused ? "access refused" : "3 failures in a row"})`); break; }
       }
     }
-    say(`${n}: ${okN}/${list.length} stations fetched, ${skippedN} already current (under 1 h old, not asked), ${rowsN} rows`);
+    // empty answers are loud: a whole network with nothing, and every station with nothing new for two days
+    if (askedN && !gotN) failures.push(`${n}: ${askedN} stations asked, 0 rows returned by any of them`);
+    // never answered counts too: the first window is at least 48 h long
+    const silent = list.filter((s) => !next.stations[s.station_id] || now - Date.parse(next.stations[s.station_id]) > SILENT_H * HOUR);
+    if (silent.length) notes.unshift(`${n}: ${silent.length} of ${list.length} stations silent for over ${SILENT_H} h: ${silent.map((s) => `${s.station_id} (${next.stations[s.station_id] ? `last ${next.stations[s.station_id]}` : "never answered"})`).join(", ")}`);
+    if (list.length && silent.length === list.length && !failures.some((f) => f.startsWith(n))) failures.push(`${n}: every station has had nothing new for over ${SILENT_H} h${skippedN ? " (source file unchanged)" : ""}`);
+    say(`${n}: ${okN}/${list.length} stations fetched, ${skippedN} already current or unchanged, ${rowsN} rows`);
   }
   return { state: next, failures, notes };
 }
@@ -258,6 +277,34 @@ export function winters(fromMs, toMs) {
   return [...out.values()].reverse();
 }
 export const markerKey = (s, month) => `windworld-${stationKey(s)}-${month}`;
+
+export const gapKey = (s, g) => `windworld-gap-${stationKey(s)}-${g.after.slice(0, 16).replace(/[:T-]/g, "")}`;
+
+/** Refill the periods the live pull recorded as lost. They lie after `since`, so no month backfill ever writes them, and each
+ *  gap has its own marker: nothing is loaded twice. A gap with no rows yet is listed and left unmarked, to be asked again. */
+export async function runGaps({ nets, stations, gaps, done, deadline, ctx, writer, say = log, clock = Date.now }) {
+  const failures = [], notes = [];
+  let filled = 0;
+  for (const g of gaps) {
+    const s = stations.find((x) => x.station_id === g.id && nets.includes(x.net));
+    if (!s || done[`${gapKey(s, g)}.json`]) continue;
+    const net = NETWORKS[s.net], name = `gap ${s.station_id} ${g.after}..${g.before}`;
+    if (Date.parse(g.before) > clock() - (net.settleDays ?? SETTLE_DAYS) * DAY) { notes.push(`${name}: waits until it is ${net.settleDays ?? SETTLE_DAYS} days old`); continue; }
+    if (clock() > deadline) { failures.push(`${name}: not run (time budget), rerun`); continue; }
+    try {
+      const got = await net.fetch([s], { ...ctx, fromMs: Date.parse(g.after), toMs: Date.parse(g.before) - 1 });
+      const rows = got.rows.filter((r) => r.station_id === s.station_id && r.valid_end > g.after && r.valid_end < g.before);
+      const bad = got.rejected.filter((x) => x.startsWith(`${s.station_id} `)).length;
+      if (bad && bad / (bad + rows.length) > MAX_REJECT) { failures.push(`${name}: too many readings out of range, not loaded`); continue; }
+      if (!rows.length) { notes.push(`${name}: the source has no rows for it`); continue; }
+      const months = [...new Set(rows.map((r) => monthOf(r.valid_end)))];
+      await writer.add(rows, [{ key: gapKey(s, g), source: s.net, station_id: s.station_id, month: months[0], months, gap: true, rows: rows.length, run_id: ctx.runId, at: iso(clock()) }]);
+      filled++;
+      say(`  ${name}: ${rows.length} rows`);
+    } catch (e) { failures.push(`${name}: ${e.message}`); say(`  ✗ ${name}: ${e.message}`); }
+  }
+  return { filled, failures, notes };
+}
 
 /** liveSince: {station_id: iso} from the live state. Rows after it are the live collector's and are never written here. */
 export async function runBackfill({ nets, stations, from, to, done, deadline, ctx, writer, liveSince = {}, say = log, clock = Date.now }) {
@@ -409,13 +456,16 @@ async function main() {
   } else {
     const from = env.WW_FROM ? Date.parse(`${env.WW_FROM}T00:00:00Z`) : HISTORY_FROM, asked = env.WW_TO ? Date.parse(`${env.WW_TO}T00:00:00Z`) : now;
     const to = Math.min(asked, lastFinished(now));
-    if (!Number.isFinite(from) || !Number.isFinite(to) || !winters(from, to).length) throw new Error(`no finished month in ${env.WW_FROM || "2020-10-01"}..${env.WW_TO || "now"} (only whole months that ended ${SETTLE_DAYS} days ago are loaded)`);
-    const r = await runBackfill({ nets, stations, from, to, done, liveSince: state.since ?? {}, deadline: now + Number(env.WW_HOURS || 5.4) * HOUR, ctx, writer });
+    if (!Number.isFinite(from) || !Number.isFinite(to) || (!winters(from, to).length && !state.gaps?.length)) throw new Error(`no finished month in ${env.WW_FROM || "2020-10-01"}..${env.WW_TO || "now"} (only whole months that ended ${SETTLE_DAYS} days ago are loaded)`);
+    const deadline = now + Number(env.WW_HOURS || 5.4) * HOUR;
+    const g = await runGaps({ nets, stations, gaps: state.gaps ?? [], done, deadline, ctx, writer });
+    const r = await runBackfill({ nets, stations, from, to, done, liveSince: state.since ?? {}, deadline, ctx, writer });
     await writer.flush();
-    ({ failures, notes } = r);
+    failures = [...g.failures, ...r.failures];
+    notes = [...g.notes, ...r.notes];
     if (r.unrun.length) failures.push(`${r.unrun.length} units not run (rerun to continue): ${r.unrun.slice(0, 8).join("; ")}`);
     if (r.dead.length) notes.unshift(`${r.dead.length} station-months dropped as a dead sensor and marked dead: ${r.dead.slice(0, 40).join(", ")}`);
-    tail = `units run ${r.ran}, station-months already done ${r.skipped}, finished months up to ${iso(to).slice(0, 10)}`;
+    tail = `gaps refilled ${g.filled}, units run ${r.ran}, station-months already done ${r.skipped}, finished months up to ${iso(to).slice(0, 10)}`;
   }
   summary([`## wind-world ${mode}${dry ? " (dry run: nothing uploaded)" : ""}`, `networks: ${nets.join(", ")}`, ...skipped,
     `rows ${writer.totals.rows} (mapping rows included), parquet files ${writer.totals.files}, requests ${http.stats.requests}, retries ${http.stats.retries}, ${(http.stats.bytes / 1e6).toFixed(1)} MB downloaded`, tail,

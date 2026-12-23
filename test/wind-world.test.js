@@ -5,7 +5,7 @@ import {
   NETWORKS, PRIORITY, Refused, bzRows, bzTime, frostRows, gsaRows, jmaDir, jmaRows, lombRows, makeHttp, parseGhcnh, parseJmaCsv, parseMchCsv, parseMfCsv,
   parseSlfCsv, parseSmhiCsv, selectStations, slfApiRows, smhiRows, stationId, worldResorts, monthOf,
 } from "../scripts/archive/wind-world.js";
-import { chooseNets, finishPending, lastFinished, liveFrom, makeRunId, markerKey, runBackfill, runLive, winters } from "../scripts/archive/wind-world-run.js";
+import { chooseNets, finishPending, gapKey, lastFinished, liveFrom, makeRunId, markerKey, runBackfill, runGaps, runLive, winters } from "../scripts/archive/wind-world-run.js";
 
 const ctx = { fetchedAt: "f", runId: "r" };
 const st = { id: "X", station_id: "net:X", name: "Test", lat: 46, lon: 7, elev: 3000.4 };
@@ -170,14 +170,56 @@ test("live: overlap window, current stations skipped, state moves only for stati
   const asked = [];
   fake("t3", async ([s], c) => { asked.push([s.id, new Date(c.fromMs).toISOString()]); if (s.id === "bad") throw new Error("boom"); return { rows: [row(s, "2026-12-23T11:30:00.000Z")], rejected: [] }; });
   const st3 = (id) => mk("t3", id);
-  const state = { stations: { "t3:old": "2026-12-23T06:00:00.000Z", "t3:fresh": "2026-12-23T11:30:00.000Z", "t3:bad": "2026-12-23T06:00:00.000Z" } };
+  const at = (t) => ({ wind_speed_mean: t });
+  const state = { stations: { "t3:old": "2026-12-23T06:00:00.000Z", "t3:fresh": "2026-12-23T11:30:00.000Z", "t3:bad": "2026-12-23T06:00:00.000Z" }, last: { "t3:old": at("2026-12-23T06:00:00.000Z"), "t3:bad": at("2026-12-23T06:00:00.000Z") } };
   const r = await runLive({ nets: ["t3"], stations: [st3("old"), st3("fresh"), st3("bad"), st3("new")], state, now, ctx, writer: sink(), say: () => {} });
   assert.deepEqual(asked, [["old", "2026-12-23T03:00:00.000Z"], ["bad", "2026-12-23T03:00:00.000Z"], ["new", "2026-12-21T12:00:00.000Z"]]);
   assert.equal(r.state.stations["t3:old"], "2026-12-23T11:30:00.000Z");
   assert.equal(r.state.since["t3:new"], "2026-12-23T11:30:00.000Z");
   assert.equal(r.state.stations["t3:bad"], "2026-12-23T06:00:00.000Z");
   assert.equal(r.failures.length, 1);
-  assert.equal(liveFrom({ retentionH: 24 }, "2026-12-01T00:00:00Z", now), now - 24 * 3600e3);
+  assert.equal(liveFrom({ retentionH: 24 }, at("2026-12-01T00:00:00Z"), now), now - 24 * 3600e3);
+});
+
+test("live: a gust posted late is kept, and nothing archived is written again", async () => {
+  const now = Date.parse("2026-12-23T12:00:00Z"), s = mk("t6", "a");
+  const speed = (t) => row(s, t), gust = (t) => ({ ...row(s, t), variable: "wind_gust_max" });
+  let answer = [speed("2026-12-23T08:00:00Z"), speed("2026-12-23T09:00:00Z"), gust("2026-12-23T08:00:00Z")];
+  fake("t6", async () => ({ rows: answer, rejected: [] }));
+  const first = await runLive({ nets: ["t6"], stations: [s], state: {}, now, ctx, writer: sink(), say: () => {} });
+  answer = [...answer, gust("2026-12-23T09:00:00Z")];
+  const w = sink();
+  await runLive({ nets: ["t6"], stations: [s], state: first.state, now: now + 6 * 3600e3, ctx, writer: w, say: () => {} });
+  assert.deepEqual(w.got.rows.map((r) => [r.variable, r.valid_end]), [["wind_gust_max", "2026-12-23T09:00:00.000Z"]]);
+});
+
+test("a long live outage is recorded as a gap and the backfill refills exactly it, once", async () => {
+  const s = mk("t7", "a"), day = (d) => Date.UTC(2026, 11, d);
+  const all = Array.from({ length: 31 }, (_, i) => row(s, day(1 + i)));
+  fake("t7", async (_g, c) => ({ rows: all.filter((r) => Date.parse(r.valid_end) > c.fromMs && Date.parse(r.valid_end) <= c.toMs), rejected: [] }));
+  const loaded = sink();
+  const run = async (state, d) => (await runLive({ nets: ["t7"], stations: [s], state, now: day(d) + 1, ctx, writer: loaded, say: () => {} })).state;
+  const after = await run(await run({}, 8), 31);   // 23 days apart; this source keeps 7
+  assert.deepEqual(after.gaps, [{ id: "t7:a", after: "2026-12-08T00:00:00.000Z", before: "2026-12-25T00:00:00.000Z" }]);
+  const later = () => Date.parse("2027-01-10");
+  const g = await runGaps({ nets: ["t7"], stations: [s], gaps: after.gaps, done: {}, deadline: Infinity, ctx, writer: loaded, say: () => {}, clock: later });
+  assert.equal(g.filled, 1);
+  await runBackfill({ ...bf, from: Date.parse("2026-12-01"), to: Date.parse("2027-01-01"), nets: ["t7"], stations: [s], done: {}, liveSince: after.since, writer: loaded, clock: later });
+  const ends = loaded.got.rows.map((r) => r.valid_end).sort();
+  assert.deepEqual(ends, all.slice(1).map((r) => r.valid_end), "every December day exactly once (1 Dec 00:00 closes November)");
+  const again = await runGaps({ nets: ["t7"], stations: [s], gaps: after.gaps, done: { [`${gapKey(s, after.gaps[0])}.json`]: {} }, deadline: Infinity, ctx, writer: sink(), say: () => {}, clock: later });
+  assert.equal(again.filled, 0);
+});
+
+test("live: a whole network answering nothing fails, and silent stations are named", async () => {
+  fake("t8", async () => ({ rows: [], rejected: [] }));
+  const args = { nets: ["t8"], stations: [mk("t8", "a"), mk("t8", "b")], now: Date.parse("2026-12-23T12:00:00Z"), ctx, writer: sink(), say: () => {} };
+  const r = await runLive({ ...args, state: {} });
+  assert.match(r.failures.join(), /0 rows returned/);
+  assert.match(r.notes.join(), /2 of 2 stations silent.*t8:a \(never answered\)/);
+  NETWORKS.t8.stamp = async () => "same";
+  const unchanged = await runLive({ ...args, state: { stations: { "t8:a": "2026-12-20T00:00:00.000Z", "t8:b": "2026-12-20T00:00:00.000Z" }, stamps: { "t8:t8:a": "same", "t8:t8:b": "same" } } });
+  assert.match(unchanged.failures.join(), /nothing new for over 48 h \(source file unchanged\)/);
 });
 
 test("a network that needs a key is skipped with a note when asked for all, and fails when asked for by name", () => {
