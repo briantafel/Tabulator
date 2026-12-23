@@ -1,3 +1,2 @@
-echo "@@ CHECK"; node scripts/archive/wind-world-tmp-check.js
-# automatic stations
-# airports
+# final station discovery (Météo-France rule changed)
+WW_MODE=stations node scripts/archive/wind-world-run.js work

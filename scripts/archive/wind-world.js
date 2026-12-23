@@ -29,7 +29,7 @@ import { Readable } from "node:stream";
 import { createGunzip, gzipSync } from "node:zlib";
 import { UA, coordsOf, sleep } from "./common.js";
 import { km } from "./wind-obs.js";
-import { RADIUS_KM, parseIemAsos, speedToKmh } from "./wind-backfill.js";
+import { RADIUS_KM, deadSensor, parseIemAsos, speedToKmh } from "./wind-backfill.js";
 
 export const PARSER_VERSION = "wind-world-1";
 export const PER_RESORT = 12;   // stations kept per resort, best height match first
@@ -70,13 +70,8 @@ export function collector(st, { fetchedAt, runId, model, fromMs = -Infinity, toM
 }
 const P10 = [600, "10min"], P30 = [1800, "30min"], P1H = [3600, "1h"];
 
-/** A dead or missing anemometer is often reported as 0 for ever. A station-month with DEAD_MIN or more speed readings, every
- *  one 0, and no gust, is not a calm month (same rule as the North American backfill). */
-export const DEAD_MIN = 48;
-export function deadSensor(rows) {
-  const sp = rows.filter((r) => r.variable === "wind_speed_mean");
-  return sp.length >= DEAD_MIN && sp.every((r) => r.value === 0) && !rows.some((r) => r.variable === "wind_gust_max");
-}
+// a month of nothing but zeros and no gust is a dead anemometer: the same rule as the North American backfill
+export { deadSensor };
 /** A station-month in which more than MAX_REJECT of the speed and gust readings are out of range is failed, not loaded. */
 export const MAX_REJECT = 0.05;
 /** The calendar month (UTC) a period ENDING at `end` belongs to: midnight on the 1st closes the month before. */
