@@ -14,6 +14,8 @@
  *   backfill/done/windworld-<net>-<station>-<yyyy-mm>.json per station-month, written after its rows are uploaded; a journal
  *   (backfill/pending/) lets a killed run be completed without loading anything twice. A failed month has no marker and is
  *   listed; the run exits 1. A month with over 5 % of readings out of range fails; an all-zero month is marked dead.
+ *   A month with no rows is marked `empty` and listed (WW_RETRY_EMPTY=true asks again); a network-winter with no rows at all
+ *   fails and marks nothing.
  * ------------------------------------------------------------------ */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -48,6 +50,13 @@ export function makeBucket(env = process.env) {
     upload(path, key, recursive = false) {
       if (local) { const d = join(local, key); mkdirSync(recursive ? d : dirname(d), { recursive: true }); cpSync(path, d, { recursive }); return; }
       retry(`upload of ${key}`, () => aws("s3", "cp", path, `${base}/${key}`, "--only-show-errors", ...(recursive ? ["--recursive"] : [])));
+    },
+    /** Many markers in one call (the CLI uploads them in parallel): one call each would take hours. */
+    uploadMarkers(markers, work) {
+      const dir = join(work, "marker-batch");
+      rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+      for (const m of markers) writeFileSync(join(dir, `${m.key}.json`), JSON.stringify(m));
+      this.upload(dir, "backfill/done", true);
     },
     /** File names under backfill/done/ that start with `prefix`. An empty listing is fine; a failed one throws. */
     list(prefix) {
@@ -117,7 +126,7 @@ export function makeWriter({ work, runId, bucket, dry, rawDir }) {
       // raw first: a marker must never exist without the raw copy behind its rows
       if (existsSync(rawDir)) { bucket.upload(rawDir, `raw/source=wind-obs/world/${runId}/p${part}`, true); rmSync(rawDir, { recursive: true, force: true }); }
       if (months.size) bucket.upload(join(dir, "pq"), "archive", true);
-      for (const m of markers) put(m, `backfill/done/${m.key}.json`);
+      if (markers.length) bucket.uploadMarkers(markers, work);
       rmSync(dir, { recursive: true, force: true });
     }
     months = new Map(); pending = 0; markers = [];
@@ -139,17 +148,17 @@ export function makeWriter({ work, runId, bucket, dry, rawDir }) {
 
 /** Write the markers an interrupted flush did not get to, for the files that are really there. Returns how many. */
 export function finishPending(bucket, done, work, say = log) {
-  let n = 0;
+  const late = [], there = new Map();
+  const landed = (key) => there.get(key) ?? there.set(key, bucket.exists(key)).get(key);
   for (const j of bucket.pending(work)) {
     for (const m of j.markers) {
       if (done[`${m.key}.json`]) continue;
-      if (m.rows && !(m.months ?? [m.month]).every((x) => bucket.exists(j.files[x]))) continue;   // its file never landed: it is loaded again
-      const p = join(work, "put.json"); writeFileSync(p, JSON.stringify(m)); bucket.upload(p, `backfill/done/${m.key}.json`);
-      done[`${m.key}.json`] = m; n++;
+      if (m.rows && !(m.months ?? [m.month]).every((x) => landed(j.files[x]))) continue;   // its file never landed: it is loaded again
+      done[`${m.key}.json`] = m; late.push(m);
     }
   }
-  if (n) say(`finished ${n} markers left over from an interrupted run`);
-  return n;
+  if (late.length) { bucket.uploadMarkers(late, work); say(`finished ${late.length} markers left over from an interrupted run`); }
+  return late.length;
 }
 
 function mappingRows(stations, fetchedAt, runId) {
@@ -307,8 +316,9 @@ export async function runGaps({ nets, stations, gaps, done, deadline, ctx, write
 }
 
 /** liveSince: {station_id: iso} from the live state. Rows after it are the live collector's and are never written here. */
-export async function runBackfill({ nets, stations, from, to, done, deadline, ctx, writer, liveSince = {}, say = log, clock = Date.now }) {
-  const failures = [], unrun = [], notes = [], dead = [], stopped = new Map();
+export async function runBackfill({ nets, stations, from, to, done, deadline, ctx, writer, liveSince = {}, retryEmpty = false, say = log, clock = Date.now }) {
+  const failures = [], unrun = [], notes = [], dead = [], empty = [], stopped = new Map();
+  const isDone = (key) => { const m = done[`${key}.json`]; return !!m && !(retryEmpty && m.empty); };
   let ran = 0, skipped = 0;
   for (const w of winters(from, to)) {
     for (const n of nets) {
@@ -317,8 +327,11 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
       const months = w.months.filter((m) => m.to > (net.historyFrom ?? 0) && m.to <= monthStart(clock() - (net.settleDays ?? SETTLE_DAYS) * DAY));
       const list = stations.filter((s) => s.net === n);
       if (!list.length || !months.length) continue;
+      // markers of months with no rows wait until the whole network-winter is known to have answered at all
+      const held = [];
+      let answered = list.some((s) => months.some((m) => { const d = done[`${markerKey(s, m.month)}.json`]; return d && (d.rows > 0 || d.dead); }));
       for (const group of net.groups(list, "backfill")) {
-        const todo = group.map((s) => ({ s, months: months.filter((m) => !done[`${markerKey(s, m.month)}.json`]) }));
+        const todo = group.map((s) => ({ s, months: months.filter((m) => !isDone(markerKey(s, m.month))) }));
         skipped += todo.reduce((a, t) => a + months.length - t.months.length, 0);
         const open = todo.filter((t) => t.months.length);
         if (!open.length) continue;
@@ -340,11 +353,13 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
               const isDead = deadSensor(part);
               if (isDead) { dead.push(`${s.station_id} ${m.month}`); say(`  ! ${s.station_id} ${m.month}: dead sensor (only zeros, no gust), dropped and marked dead`); part = []; }
               const st = statsOf(part);
-              markers.push({ key: markerKey(s, m.month), source: n, station_id: s.station_id, elev: s.elev ?? null, month: m.month, rows: part.length, ...(isDead ? { dead: true } : {}), by_var: st.by_var, speed_hours: st.speed_hours, gust_hours: st.gust_hours, run_id: ctx.runId, at: iso(clock()) });
+              const none = !part.length && !isDead;
+              if (none) empty.push(`${s.station_id} ${m.month}`); else answered = true;
+              (none ? held : markers).push({ key: markerKey(s, m.month), source: n, station_id: s.station_id, elev: s.elev ?? null, month: m.month, rows: part.length, ...(isDead ? { dead: true } : {}), ...(none ? { empty: true } : {}), by_var: st.by_var, speed_hours: st.speed_hours, gust_hours: st.gust_hours, run_id: ctx.runId, at: iso(clock()) });
               for (const r of part) out.push(r);
             }
             await writer.add(out, markers);
-            say(`  ${n} ${w.label} ${s.id}: ${out.length} rows, ${markers.length} months`);
+            say(`  ${n} ${w.label} ${s.id}: ${out.length} rows, ${mine.length} months`);
           }
           if (got.rejected.length) notes.push(`${name}: ${got.rejected.length} values out of range not written, e.g. ${got.rejected[0]}`);
           ran++;
@@ -357,9 +372,12 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
           if (e instanceof Refused || streak >= 3) stopped.set(n, { why: e instanceof Refused ? "access refused" : "3 failures in a row" });
         }
       }
+      if (!held.length) continue;
+      if (answered) await writer.add([], held);
+      else failures.push(`${n} ${w.label}: the whole network-winter came back empty (${held.length} station-months): nothing marked done`);
     }
   }
-  return { ran, skipped, failures, unrun, notes, dead };
+  return { ran, skipped, failures, unrun, notes, dead, empty };
 }
 
 // ---- station discovery --------------------------------------------------------------------------------------------
@@ -421,8 +439,9 @@ async function main() {
   if (mode === "report") {
     if (!bucket) throw new Error("report needs the R2 secrets");
     const ms = Object.values(bucket.markers("windworld-", work)).filter((m) => m.station_id);
-    const dead = ms.filter((m) => m.dead).map((m) => `${m.station_id} ${m.month}`);
-    summary(`## wind-world backfill (${ms.length} station-month markers, ${dead.length} dead)\n\n${summaryTable(ms)}\n${dead.length ? `\ndead: ${dead.join(", ")}` : ""}`);
+    const list = (f) => ms.filter(f).map((m) => `${m.station_id} ${m.month}`);
+    const dead = list((m) => m.dead), empty = list((m) => m.empty);
+    summary(`## wind-world backfill (${ms.length} station-month markers, ${dead.length} dead, ${empty.length} with no rows)\n\n${summaryTable(ms)}\n${dead.length ? `\ndead: ${dead.join(", ")}` : ""}${empty.length ? `\nno rows: ${empty.join(", ")}` : ""}`);
     return;
   }
   if (mode === "stations") {
@@ -442,8 +461,9 @@ async function main() {
 
   // the station-to-resort table, once per version of the station list
   const mapKey = `windworld-mapping-${listHash(all)}`;
-  const done = bucket ? bucket.markers("windworld-", work) : {};
-  if (bucket && !dry) finishPending(bucket, done, work);
+  // a live run needs one marker only; the backfill needs them all
+  const done = bucket ? bucket.markers(mode === "live" ? mapKey : "windworld-", work) : {};
+  if (mode === "backfill" && bucket && !dry) finishPending(bucket, done, work);
   if (!done[`${mapKey}.json`]) { const rows = mappingRows(all, ctx.fetchedAt, runId); await writer.add(rows, [{ key: mapKey, month: ctx.fetchedAt.slice(0, 7), rows: rows.length, at: ctx.fetchedAt }]); }
   const state = bucket ? bucket.readJson("wind-world-state/live.json", work) ?? {} : {};
 
@@ -459,11 +479,12 @@ async function main() {
     if (!Number.isFinite(from) || !Number.isFinite(to) || (!winters(from, to).length && !state.gaps?.length)) throw new Error(`no finished month in ${env.WW_FROM || "2020-10-01"}..${env.WW_TO || "now"} (only whole months that ended ${SETTLE_DAYS} days ago are loaded)`);
     const deadline = now + Number(env.WW_HOURS || 5.4) * HOUR;
     const g = await runGaps({ nets, stations, gaps: state.gaps ?? [], done, deadline, ctx, writer });
-    const r = await runBackfill({ nets, stations, from, to, done, liveSince: state.since ?? {}, deadline, ctx, writer });
+    const r = await runBackfill({ nets, stations, from, to, done, liveSince: state.since ?? {}, retryEmpty: env.WW_RETRY_EMPTY === "true", deadline, ctx, writer });
     await writer.flush();
     failures = [...g.failures, ...r.failures];
     notes = [...g.notes, ...r.notes];
     if (r.unrun.length) failures.push(`${r.unrun.length} units not run (rerun to continue): ${r.unrun.slice(0, 8).join("; ")}`);
+    if (r.empty.length) notes.unshift(`${r.empty.length} station-months came back with no rows (WW_RETRY_EMPTY=true asks them again): ${r.empty.slice(0, 60).join(", ")}${r.empty.length > 60 ? " ..." : ""}`);
     if (r.dead.length) notes.unshift(`${r.dead.length} station-months dropped as a dead sensor and marked dead: ${r.dead.slice(0, 40).join(", ")}`);
     tail = `gaps refilled ${g.filled}, units run ${r.ran}, station-months already done ${r.skipped}, finished months up to ${iso(to).slice(0, 10)}`;
   }

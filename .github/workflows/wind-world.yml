@@ -31,6 +31,10 @@ on:
         description: "optional: only these station ids, comma separated (for a small dry run)"
         type: string
         default: ""
+      retry_empty:
+        description: "backfill: ask again for station-months that came back with no rows"
+        type: boolean
+        default: false
       dry_run:
         description: "fetch and parse only: nothing uploaded, no markers, no state"
         type: boolean
@@ -70,6 +74,7 @@ jobs:
           WW_FROM: ${{ inputs.from }}
           WW_TO: ${{ inputs.to }}
           WW_STATION: ${{ inputs.station }}
+          WW_RETRY_EMPTY: ${{ inputs.retry_empty }}
           # a scheduled run has no inputs: it is a real run
           WW_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: node scripts/archive/wind-world-run.js work

@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
+import { mkdtempSync } from "node:fs";
+import { join } from "node:path";
 import {
   NETWORKS, PRIORITY, Refused, bzRows, bzTime, frostRows, gsaRows, jmaDir, jmaRows, lombRows, makeHttp, parseGhcnh, parseJmaCsv, parseMchCsv, parseMfCsv,
   parseSlfCsv, parseSmhiCsv, selectStations, slfApiRows, smhiRows, stationId, worldResorts, monthOf,
 } from "../scripts/archive/wind-world.js";
-import { chooseNets, finishPending, gapKey, lastFinished, liveFrom, makeRunId, markerKey, runBackfill, runGaps, runLive, winters } from "../scripts/archive/wind-world-run.js";
+import { chooseNets, finishPending, gapKey, lastFinished, liveFrom, makeBucket, makeRunId, markerKey, runBackfill, runGaps, runLive, winters } from "../scripts/archive/wind-world-run.js";
 
 const ctx = { fetchedAt: "f", runId: "r" };
 const st = { id: "X", station_id: "net:X", name: "Test", lat: 46, lon: 7, elev: 3000.4 };
@@ -159,10 +161,10 @@ test("backfill: dead month dropped and marked; over 5 % rejected fails the month
 
 test("a killed run is completed from the journal: only markers whose file landed", () => {
   const up = [];
-  const bucket = { pending: () => [{ files: { "2024-10": "a", "2024-11": "b" }, markers: [{ key: "k1", month: "2024-10", rows: 5 }, { key: "k2", month: "2024-11", rows: 5 }, { key: "k3", month: "2024-12", rows: 0 }, { key: "k4", month: "2024-10", rows: 1 }] }], exists: (k) => k === "a", upload: (_p, key) => up.push(key) };
+  const bucket = { pending: () => [{ files: { "2024-10": "a", "2024-11": "b" }, markers: [{ key: "k1", month: "2024-10", rows: 5 }, { key: "k2", month: "2024-11", rows: 5 }, { key: "k3", month: "2024-12", rows: 0 }, { key: "k4", month: "2024-10", rows: 1 }] }], exists: (k) => k === "a", uploadMarkers: (ms) => up.push(...ms.map((m) => m.key)) };
   const done = { "k4.json": {} };
   assert.equal(finishPending(bucket, done, tmpdir(), () => {}), 2);
-  assert.deepEqual(up, ["backfill/done/k1.json", "backfill/done/k3.json"]);
+  assert.deepEqual(up, ["k1", "k3"]);
 });
 
 test("live: overlap window, current stations skipped, state moves only for stations that succeeded", async () => {
@@ -237,4 +239,27 @@ test("live: a source whose file has not changed is not downloaded again", async 
   const first = await runLive({ ...args, state: {} });
   await runLive({ ...args, state: first.state });
   assert.equal(fetched, 1);
+});
+
+test("backfill: an empty network-winter fails and marks nothing; a single empty station is listed and can be retried", async () => {
+  fake("t9", async ([s]) => ({ rows: s.id === "ok" ? [row(s, "2024-10-05T00:00:00Z"), row(s, "2024-11-05T00:00:00Z")] : [], rejected: [] }));
+  const none = sink();
+  const r = await runBackfill({ ...bf, nets: ["t9"], stations: [mk("t9", "a"), mk("t9", "b")], done: {}, writer: none });
+  assert.equal(none.got.markers.length, 0);
+  assert.match(r.failures.join(), /whole network-winter came back empty \(4 station-months\)/);
+  const some = sink();
+  const two = await runBackfill({ ...bf, nets: ["t9"], stations: [mk("t9", "a"), mk("t9", "ok")], done: {}, writer: some });
+  assert.equal(two.failures.length, 0);
+  assert.deepEqual(two.empty, ["t9:a 2024-10", "t9:a 2024-11"]);
+  const done = Object.fromEntries(some.got.markers.map((m) => [`${m.key}.json`, m]));
+  assert.equal(done["windworld-t9-a-2024-10.json"].empty, true);
+  assert.equal((await runBackfill({ ...bf, nets: ["t9"], stations: [mk("t9", "a"), mk("t9", "ok")], done, writer: sink() })).empty.length, 0);
+  assert.equal((await runBackfill({ ...bf, nets: ["t9"], stations: [mk("t9", "a"), mk("t9", "ok")], done, retryEmpty: true, writer: sink() })).empty.length, 2);
+});
+
+test("a flush writes the journal, then the data, then all markers in one batch (local bucket)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "ww-")), bucket = makeBucket({ WW_LOCAL_BUCKET: join(dir, "b") });
+  bucket.uploadMarkers([{ key: "windworld-a", rows: 0 }, { key: "windworld-b", rows: 0 }], dir);
+  assert.deepEqual(Object.keys(bucket.markers("windworld-", dir)).sort(), ["windworld-a.json", "windworld-b.json"]);
+  assert.deepEqual(Object.keys(bucket.markers("windworld-b", dir)), ["windworld-b.json"]);
 });
