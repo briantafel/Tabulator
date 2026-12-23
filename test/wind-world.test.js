@@ -186,3 +186,13 @@ test("a network that needs a key is skipped with a note when asked for all, and 
   assert.throws(() => chooseNets("frost", {}), /FROST_CLIENT_ID/);
   assert.ok(PRIORITY.every((n) => NETWORKS[n]));
 });
+
+test("live: a source whose file has not changed is not downloaded again", async () => {
+  let fetched = 0;
+  fake("t5", async ([s]) => { fetched++; return { rows: [row(s, "2026-12-23T00:00:00Z")], rejected: [] }; });
+  NETWORKS.t5.stamp = async () => "v1";
+  const args = { nets: ["t5"], stations: [mk("t5", "a")], now: Date.parse("2026-12-23T12:00:00Z"), ctx, writer: sink(), say: () => {} };
+  const first = await runLive({ ...args, state: {} });
+  await runLive({ ...args, state: first.state });
+  assert.equal(fetched, 1);
+});

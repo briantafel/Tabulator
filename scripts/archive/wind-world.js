@@ -530,7 +530,7 @@ export const NETWORKS = {
       const rows = [], rejected = [], seen = new Set();
       for (const f of files) {
         const t = await ctx.http.text(f, { encoding: "latin1", cache: true, gapMs: 300 });
-        if (t === null) continue;
+        if (t === null) throw new Error(`MeteoSwiss file is missing: ${f}`);
         const o = parseMchCsv(t, st, ctx);
         for (const r of o.rows) { const k = `${r.variable}|${r.valid_end}`; if (!seen.has(k)) { seen.add(k); rows.push(r); } }
         rejected.push(...o.rejected);
@@ -579,6 +579,11 @@ export const NETWORKS = {
   },
   mf: {
     history: true, live: true,
+    /** The files change once a day: a live run with the same stamp as the last one has nothing to fetch. */
+    async stamp(group, ctx) {
+      const dept = String(group[0].id).slice(0, 2), year = new Date(ctx.now).getUTCFullYear();
+      return (await mfResources(ctx.http)).filter((r) => r.dept === dept && r.y1 >= year).map((r) => r.modified).join(",");
+    },
     groups: (list) => Object.values(Object.groupBy(list, (s) => String(s.id).slice(0, 2))),
     async discover({ http, resorts }) {
       const out = [];
@@ -632,7 +637,7 @@ export const NETWORKS = {
     async fetch([st], ctx) {
       const d = (ms) => ymd(ms).replace(/-/g, "");
       const lists = {};
-      for (const code of st.sensors) lists[code] = await ctx.http.json(`${BZ}/timeseries?station_code=${st.id}&sensor_code=${code}&date_from=${d(ctx.fromMs - DAY)}&date_to=${d(ctx.toMs + DAY)}`, { gapMs: 1000 }) ?? [];
+      for (const code of st.sensors) lists[code] = await ctx.http.json(`${BZ}/timeseries?station_code=${st.id}&sensor_code=${code}&date_from=${d(ctx.fromMs - DAY)}&date_to=${d(ctx.toMs + DAY)}`, { gapMs: 1000, okMissing: [] });
       return bzRows(lists, st, ctx);
     },
   },
@@ -692,7 +697,8 @@ export const NETWORKS = {
       if (ctx.fromMs >= ctx.now - 9 * DAY) return jmaRecent(group, ctx);
       const coded = group.filter((s) => s.stid);
       const rows = [], rejected = [];
-      if (!coded.length) return { rows, rejected };
+      // a station with no download-page code must not be marked done with nothing
+      if (coded.length !== group.length) throw new Error(`JMA: no download-page code for ${group.filter((s) => !s.stid).map((s) => s.id).join(",")}: history not available`);
       // dates on the page are Japanese days; ask a day either side and let the window trim
       for (let a = ctx.fromMs; a < ctx.toMs; a += 122 * DAY) {
         const b = Math.min(a + 122 * DAY, ctx.toMs);
@@ -757,14 +763,15 @@ export const NETWORKS = {
       const q = new URLSearchParams({ station: st.id, year1: a.getUTCFullYear(), month1: a.getUTCMonth() + 1, day1: a.getUTCDate(), year2: b.getUTCFullYear(), month2: b.getUTCMonth() + 1, day2: b.getUTCDate(), tz: "Etc/UTC", format: "onlycomma", latlon: "no", missing: "M", trace: "T", direct: "no" });
       for (const d of ["sknt", "gust", "drct"]) q.append("data", d);
       for (const t of ["3", "4"]) q.append("report_type", t);
-      const text = await ctx.http.text(`${IEM}/cgi-bin/request/asos.py?${q}`, { gapMs: 1500 });
+      // IEM answered 429 to requests 1.5 s apart (2026-12-23)
+      const text = await ctx.http.text(`${IEM}/cgi-bin/request/asos.py?${q}`, { gapMs: 5000, timeoutMs: 60000 });
       const r = parseIemAsos(text, st, { fetchedAt: ctx.fetchedAt, runId: ctx.runId, fromMs: ctx.fromMs + 1, toMs: ctx.toMs + 1 });
       // the shared parser keys on "iem:<id>" and labels rows with the wind-backfill parser version
       return { rows: r.rows.map((x) => ({ ...x, parser_version: PARSER_VERSION })), rejected: r.rejected };
     },
   },
   ghcnh: {
-    history: true, live: false, groups: each,
+    history: true, live: false, groups: each, settleDays: 60,   // the yearly files fill in late
     async discover({ http, resorts }) {
       const near = new Map();
       for (const l of (await http.text(`${GHCNH}/doc/ghcnh-station-list.txt`)).split("\n")) {

@@ -2,9 +2,7 @@
 import { NETWORKS, loadStations, makeHttp } from "./wind-world.js";
 const list = loadStations(), http = makeHttp({ cacheDir: "/tmp/cache" });
 const ctx = { http, now: Date.now(), fetchedAt: new Date().toISOString(), runId: "check", fromMs: Date.parse("2025-01-01"), toMs: Date.parse("2025-02-01") };
-const pairs = [["mch", "gor", "ghcnh", "SZM00006749"], ["mch", "att", "ghcnh", "SZM00006723"], ["gsa", "14305", "ghcnh", "AUM00011110"], ["mf", "73257003", "ghcnh", "FRU73257003"], ["smhi", "188850", "ghcnh", "SWM00002019"], ["iem", "LIMH", "ghcnh", "ITMU0016052"], ["iem", "RJEC", "ghcnh", "JAI0000RJEC"]];
-const kutchan = list.find((s) => s.net === "jma" && s.name === "Kutchan");
-if (kutchan) pairs.push(["jma", kutchan.id, "ghcnh", "JAM00047433"]);
+const pairs = [["mf", "73257400", "ghcnh", "FRM00007889"], ["mf", "74056417", "ghcnh", "FRM00007470"]];
 for (const [na, ia, nb, ib] of pairs) {
   try {
     const a = list.find((s) => s.net === na && s.id === ia), b = { net: nb, id: ib, station_id: `${nb}:${ib}` };

@@ -206,6 +206,8 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
         if (last && Date.parse(last) - 3 * HOUR < now - (net.retentionH ?? 7 * 24) * HOUR) notes.push(`${s.station_id}: nothing archived since ${last}; only the last ${net.retentionH ?? 168} h are re-taken here (run a backfill for the rest)`);
       }
       try {
+        const key = `${n}:${ids[0]}`, stamp = net.stamp ? await net.stamp(group, ctx) : null;
+        if (stamp && next.stamps?.[key] === stamp) { skippedN += group.length; say(`  ${n} ${ids.length} stations: source file unchanged since the last run (${stamp}), not downloaded`); continue; }
         const got = await net.fetch(group, { ...ctx, fromMs: from, toMs: now });
         const byStation = new Map();
         for (const r of got.rows) (byStation.get(r.station_id) ?? byStation.set(r.station_id, []).get(r.station_id)).push(r);
@@ -224,6 +226,7 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
           next.since[id] ??= times[0];
         }
         okN += group.length; streak = 0;
+        if (stamp) (next.stamps ??= {})[key] = stamp;
         if (got.rejected.length) notes.push(`${n}: ${got.rejected.length} values out of range not written, e.g. ${got.rejected[0]}`);
       } catch (e) {
         failures.push(`${n} ${ids.join(",")}: ${e.message}`);
@@ -263,7 +266,8 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
   for (const w of winters(from, to)) {
     for (const n of nets) {
       const net = NETWORKS[n];
-      const months = w.months.filter((m) => m.to > (net.historyFrom ?? 0));
+      // a month counts as finished later for sources that post late
+      const months = w.months.filter((m) => m.to > (net.historyFrom ?? 0) && m.to <= monthStart(clock() - (net.settleDays ?? SETTLE_DAYS) * DAY));
       const list = stations.filter((s) => s.net === n);
       if (!list.length || !months.length) continue;
       for (const group of net.groups(list, "backfill")) {
