@@ -1,3 +1,13 @@
 {
-  "_note": "Resorts the terrain refresh deliberately leaves out. Each is printed, annotated and written to the job summary on every run. Remove an entry once its map redraws. Any resort not listed here that fails still fails the run."
+  "_note": "Resorts the terrain refresh deliberately leaves out. Each is printed, annotated and written to the job summary on every run. Remove an entry once its map redraws. Any resort not listed here that fails still fails the run.",
+  "june-mountain": {
+    "reason": "new resort: no cached relief and not yet anchored to the sheet, so no map at all (steps: comment above ANCHOR_RESORTS in terrain-refresh.yml)",
+    "since": "2026-12-23",
+    "needs_anchor": true
+  },
+  "bear-valley": {
+    "reason": "new resort: no cached relief and not yet anchored to the sheet, so no map at all (steps: comment above ANCHOR_RESORTS in terrain-refresh.yml)",
+    "since": "2026-12-23",
+    "needs_anchor": true
+  }
 }

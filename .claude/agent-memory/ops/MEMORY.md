@@ -17,3 +17,5 @@
 - A new regional scene needs regional-map.yml dispatched after the merge (pushes do not start it). Its relief must already be committed (regional-scenes.yml).
 - Cloud sessions cannot reach briantafel.github.io (proxy 403): confirm publishes from the pages.yml log line "regional grids from regional-live: N scenes" and the regional-live branch.
 - Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
+- New app resort: do not put it straight into ANCHOR_RESORTS (anchoring fails until forecast.json has it, after Blender, and publish-first waits for the whole wave). Hold it in terrain-skip.json with needs_anchor, render the relief with terrain-pilot.yml app=true (no shared queue; terrain-refresh.yml seeds from its release), then anchor and unskip in one commit. June Mountain and Bear Valley are held this way (branch add-bear-june, 2026-12-23, unmerged).
+- 2026-12-23 found: 11 app resorts (the three Mt Hood, Stratton/Sugarbush/Mount Snow/Smugglers/Pico, Gore, Whitefish, Ski Santa Fe) are missing from ANCHOR_RESORTS, so their live maps are unanchored. Pre-existing on main; Brian to decide. Not changed.
