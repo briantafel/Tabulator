@@ -1,9 +1,10 @@
 import { depthText } from "../lib/terrainLabels.js";
+import { legendEdges } from "../lib/terrainLegend.js";
 import { snowTxt, snowUnit, snowWithUnit } from "../lib/units.js";
 
 /* Legend for the full-screen Snow by terrain map (Brian, 2026-11-20): a floating
    card, inset from the screen edges, that lives outside the pan/zoom layer so it
-   never moves with the map. Gradient runs lowest -> highest snow on this map; the
+   never moves with the map. Five steps run lowest -> highest snow on this map; the
    two end values are this map's real minimum and maximum (public/terrain/index.json
    `range_in`), in the viewer's unit. */
 export default function TerrainLegend({ range, label, day, metric, nosnow = false, low = false, anchored = false, midCm = null }) {
@@ -19,6 +20,7 @@ export default function TerrainLegend({ range, label, day, metric, nosnow = fals
       </div>
     );
   }
+  const edges = legendEdges(range, metric);
   return (
     <div className={`tmf-legend${midCm != null ? " has-mid" : ""}`} role="group" aria-label="Snow by terrain legend">
       <div className="tmf-lg-h"><b>{what}</b><span>{when}</span></div>
@@ -32,11 +34,18 @@ export default function TerrainLegend({ range, label, day, metric, nosnow = fals
         );
       })()}
       <div className="tmf-lg-bar" aria-hidden="true" />
-      <div className="tmf-lg-f">
-        <b>{depthText(range[0], metric)}</b>
-        <span>{label}</span>
-        <b>{depthText(range[1], metric)}</b>
-      </div>
+      {edges ? (
+        <>
+          <div className="tmf-lg-edges">{edges.map((e, i) => <b key={i}>{e}</b>)}</div>
+          <span className="tmf-lg-cap">{label}</span>
+        </>
+      ) : (
+        <div className="tmf-lg-f">
+          <b>{depthText(range[0], metric)}</b>
+          <span>{label}</span>
+          <b>{depthText(range[1], metric)}</b>
+        </div>
+      )}
     </div>
   );
 }

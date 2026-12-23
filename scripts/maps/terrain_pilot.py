@@ -51,9 +51,9 @@ HIRES_HM = 4096               # heightmap samples per side in hires mode (= the 
 EXPOSURE = -0.9
 LIGHTS = [["even", 315, 45, 2.3, 18, 0.42, [135, 40, 0.9]]]      # settled 2026-11-19
 LEVELS = dict(p_lo=0.5, p_hi=99.7, out_lo=0.52, out_hi=0.975, gamma=0.85)   # settled levels step
-# The app legend's ramp, lowest to highest snow inside the outline. Twin of src/lib/terrainLive.js RAMP / rampColor().
-RAMP = ["#d0dded", "#acc3df", "#6f99d9", "#5781cf", "#425797"]
-SHADES = 32
+# Five equal steps, lowest to highest snow inside the outline (Brian 2026-12-23). Twin of src/lib/terrainLive.js RAMP / rampColor().
+RAMP = ["#d4ecff", "#8fcaff", "#3d93f5", "#2a55d6", "#3a1f9e"]
+SHADES = 5
 
 
 def ramp_color(t):
