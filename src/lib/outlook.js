@@ -28,7 +28,8 @@ import { cmToIn } from "./units.js";
 /* Ranges, as Brian drew the lines: the Wasatch apart from the Rockies, the
    Canadian Rockies apart from both, and the coast — Whistler — on its own.
    The Rockies split into northern, central and southern; the Sierra into
-   Tahoe and the Eastern Sierra (Mammoth) — a different trip, a different
+   Tahoe, the Central Sierra (Bear Valley) and the Eastern Sierra (Mammoth,
+   June) — a different trip, a different
    airport, and often a different storm. Splits only ever name the best bet;
    the "moving through" list stays at range level.
    Canada, 2026-10-31 (Brian approved): the Columbia Mountains resorts move
@@ -57,6 +58,8 @@ export const RANGES = {
   heavenly: { range: "the Sierra", sub: "Tahoe", state: "California", warnIn: 12 },
   kirkwood: { range: "the Sierra", sub: "Tahoe", state: "California", warnIn: 12 },
   mammoth: { range: "the Sierra", sub: "the Eastern Sierra", state: "California", warnIn: 12 },
+  "june-mountain": { range: "the Sierra", sub: "the Eastern Sierra", state: "California", warnIn: 12 },
+  "bear-valley": { range: "the Sierra", sub: "the Central Sierra", state: "California", warnIn: 12 },
   "sugar-bowl": { range: "the Sierra", sub: "Tahoe", state: "California", warnIn: 12 },
   northstar: { range: "the Sierra", sub: "Tahoe", state: "California", warnIn: 12 },
   "mt-rose": { range: "the Sierra", sub: "Tahoe", state: "Nevada", warnIn: 12 },
