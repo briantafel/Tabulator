@@ -87,6 +87,7 @@
 {"net":"gsa","id":"12231","name":"Mittersill","lat":47.279167,"lon":12.495833,"elev":783,"resorts":[["kitzbuhel",19.3,-1209]]},
 {"net":"gsa","id":"12302","name":"Saalbach","lat":47.38789,"lon":12.64844,"elev":974.6,"check":{"by":"ghcnh:AUM00011366","km":0.52,"dElev":6},"resorts":[["kitzbuhel",21.5,-1017]]},
 {"net":"gsa","id":"12311","name":"Schmittenhöhe","lat":47.32872,"lon":12.73794,"elev":1955.6,"check":{"by":"ghcnh:AUM00011340","km":0.62,"dElev":-1},"resorts":[["kitzbuhel",29.9,-36]]},
+{"net":"gsa","id":"12323","name":"Zell am See","lat":47.29,"lon":12.78639,"elev":754,"resorts":[["kitzbuhel",35,-1238]]},
 {"net":"gsa","id":"12351","name":"Hochfilzen","lat":47.47,"lon":12.625,"elev":971,"resorts":[["kitzbuhel",19.7,-1021]]},
 {"net":"gsa","id":"14302","name":"St. Anton am Arlberg","lat":47.13139,"lon":10.26667,"elev":1304.1,"resorts":[["st-anton",1.3,-1501],["lech-zurs",13,-1137]]},
 {"net":"gsa","id":"14305","name":"Galzig","lat":47.12972,"lon":10.23028,"elev":2079,"check":{"by":"ghcnh:AUM00011110","km":0.46,"dElev":1},"resorts":[["st-anton",1.5,-726],["lech-zurs",11.2,-362]]},
@@ -98,8 +99,7 @@
 {"net":"gsa","id":"17301","name":"Obergurgl","lat":46.86694,"lon":11.02444,"elev":1941,"check":{"by":"ghcnh:AUM00011127","km":0.67,"dElev":-4},"resorts":[["solden",9.8,-1308],["obergurgl",0.9,-1083]]},
 {"net":"gsa","id":"17315","name":"Pitztaler Gletscher","lat":46.92706,"lon":10.87914,"elev":2863.9,"check":{"by":"ghcnh:AUM00011318","km":1.49,"dElev":566},"resorts":[["solden",8.1,-385],["obergurgl",13.7,-160]]},
 {"net":"gsa","id":"17320","name":"Brunnenkogel","lat":46.91278,"lon":10.86167,"elev":3437,"resorts":[["solden",9.9,188],["obergurgl",14.1,413]]},
-{"net":"gsa","id":"178","name":"Hochfilzen","lat":47.47,"lon":12.625,"elev":971,"resorts":[["kitzbuhel",19.7,-1021]]},
-{"net":"gsa","id":"195","name":"Mittersill","lat":47.279167,"lon":12.495833,"elev":783,"resorts":[["kitzbuhel",19.3,-1209]]},
+{"net":"gsa","id":"9019","name":"Söll","lat":47.50306,"lon":12.20028,"elev":697,"resorts":[["kitzbuhel",15.1,-1295]]},
 {"net":"gsa","id":"9215","name":"Loferer Alm","lat":47.59778,"lon":12.64611,"elev":1619,"check":{"by":"ghcnh:AUM00011337","km":0.38,"dElev":7},"resorts":[["kitzbuhel",27.9,-373]]},
 {"net":"mf","id":"05063402","name":"LA MEIJE-NIVOSE","lat":45.012333,"lon":6.265167,"elev":3093,"check":{"by":"ghcnh:FRU05063402","km":0.04,"dElev":0},"resorts":[["la-grave",5,-450],["alpe-dhuez",17.6,-221]]},
 {"net":"mf","id":"05079402","name":"GALIBIER-NIVOSE","lat":45.056833,"lon":6.377167,"elev":2559,"check":{"by":"ghcnh:FRU05079402","km":0.02,"dElev":0},"resorts":[["val-thorens",31.4,-622],["la-grave",6.1,-984],["alpe-dhuez",24.4,-755]]},
@@ -162,7 +162,7 @@
 {"net":"jma","id":"12411","name":"Kamikawa","jaName":"上川","lat":43.8467,"lon":142.7533,"elev":327,"stid":"a0015","resorts":[["asahidake",21.1,-1282]]},
 {"net":"jma","id":"12442","name":"Asahikawa","jaName":"旭川","lat":43.7567,"lon":142.3717,"elev":120,"stid":"s47407","check":{"by":"ghcnh:JAM00047407","km":0.85,"dElev":20},"resorts":[["asahidake",36.1,-1489]]},
 {"net":"jma","id":"12451","name":"Higashikawa","jaName":"東川","lat":43.7017,"lon":142.5083,"elev":211,"stid":"a1184","resorts":[["asahidake",23.9,-1398]]},
-{"net":"jma","id":"12501","name":"Higashi-Kagura","jaName":"東神楽","lat":43.67,"lon":142.4467,"elev":211,"stid":"a1458","check":{"by":"iem:RJEC","km":0.11,"dElev":0},"resorts":[["furano",38.6,-853],["asahidake",28.4,-1398]]},
+{"net":"jma","id":"12501","name":"Higashi-Kagura","jaName":"東神楽","lat":43.67,"lon":142.4467,"elev":211,"stid":"a1458","check":{"by":"ghcnh:JAI0000RJEC","km":0.11,"dElev":9},"resorts":[["furano",38.6,-853],["asahidake",28.4,-1398]]},
 {"net":"jma","id":"12512","name":"Shibinai","jaName":"志比内","lat":43.6433,"lon":142.5817,"elev":309,"stid":"a1185","resorts":[["furano",39.5,-755],["asahidake",17.7,-1300]]},
 {"net":"jma","id":"12551","name":"Biei","jaName":"美瑛","lat":43.5883,"lon":142.4933,"elev":256,"stid":"a1052","resorts":[["furano",31,-808],["asahidake",25.9,-1353]]},
 {"net":"jma","id":"12596","name":"Kami-Furano","jaName":"上富良野","lat":43.455,"lon":142.465,"elev":210,"stid":"a1190","resorts":[["furano",16.7,-854],["asahidake",35.3,-1399]]},
@@ -221,6 +221,7 @@
 {"net":"iem","id":"LIVR","name":"ROLLE PASS","lat":46.2978,"lon":11.7867,"elev":2006,"resorts":[["val-gardena",29.5,-501]]},
 {"net":"iem","id":"RJCA","name":"ASAHIKAWA","lat":43.7944,"lon":142.365,"elev":118,"check":{"by":"ghcnh:JAI0000RJCA","km":0.18,"dElev":-3},"resorts":[["asahidake",38,-1491]]},
 {"net":"iem","id":"RJCO","name":"Sapporo","lat":43.1175,"lon":141.3814,"elev":11,"check":{"by":"ghcnh:JAI0000RJCO","km":0.18,"dElev":-3},"resorts":[["kiroro",31.9,-1170]]},
+{"net":"iem","id":"RJEC","name":"Asahikawa","lat":43.6708,"lon":142.4475,"elev":211,"check":{"by":"ghcnh:JAI0000RJEC","km":0,"dElev":9},"resorts":[["furano",38.7,-853],["asahidake",28.4,-1398]]},
 {"net":"iem","id":"SAWH","name":"Ushuaia","lat":-54.8,"lon":-68.3167,"elev":14,"resorts":[["cerro-castor",22.2,-972]]},
 {"net":"iem","id":"SAZS","name":"San Carlos De Bariloche","lat":-41.1512,"lon":-71.1575,"elev":840,"check":{"by":"ghcnh:ARI0000SAZS","km":0,"dElev":6},"resorts":[["cerro-catedral",23.7,-1252]]},
 {"net":"iem","id":"SAZY","name":"S. M. De Los Andes","lat":-40.075,"lon":-71.137,"elev":781,"check":{"by":"ghcnh:ARI0000SAZY","km":0.05,"dElev":2},"resorts":[["chapelco",11.3,-1193]]},
@@ -246,6 +247,5 @@
 {"net":"ghcnh","id":"NON0SN84701","name":"NARVIK SENTRUM","lat":68.4372,"lon":17.4212,"elev":31,"years":[2021,2022,2023],"resorts":[["narvik",1.2,null],["riksgransen",28.6,-870]]},
 {"net":"ghcnh","id":"NON0SN84880","name":"KATTERAT","lat":68.3995,"lon":17.966,"elev":365,"years":[2021,2022,2023],"resorts":[["narvik",23.4,null],["riksgransen",7.2,-536]]},
 {"net":"ghcnh","id":"NON0SN84900","name":"BJRNFJELL","lat":68.4323,"lon":18.0767,"elev":512,"years":[2021,2022,2023],"resorts":[["narvik",27.7,null],["riksgransen",1.8,-389]]},
-{"net":"ghcnh","id":"SZM00006747","name":"MONTE ROSA","lat":45.95,"lon":7.8167,"elev":2885,"years":[2021,2022,2023],"resorts":[["zermatt",8.7,-1007],["cervinia",14.6,-1007]]},
-{"net":"iem","id":"RJEC","name":"Asahikawa","lat":43.6708,"lon":142.4475,"elev":211,"check":{"by":"ghcnh:JAI0000RJEC","km":0,"dElev":9},"resorts":[["furano",38.7,-853],["asahidake",28.4,-1398]]}
+{"net":"ghcnh","id":"SZM00006747","name":"MONTE ROSA","lat":45.95,"lon":7.8167,"elev":2885,"years":[2021,2022,2023],"resorts":[["zermatt",8.7,-1007],["cervinia",14.6,-1007]]}
 ]}
