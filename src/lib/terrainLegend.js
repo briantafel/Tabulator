@@ -9,6 +9,8 @@ export function legendEdges(range, metric) {
   if (!(step > 0)) return null;
   const out = Array.from({ length: 6 }, (_, i) => (lo + i * step).toFixed(step < 2 ? 1 : 0));
   if (new Set(out).size !== 6) return null;
-  // the two ends read exactly like every other depth in the app (Base / Top tags), never rounded to a whole "0"
+  const unit = metric ? "cm" : '"';
+  // small steps: the ends keep the same decimal as the rest, or "17.9 ... 18cm" would repeat or run backwards
+  if (step < 2) return out.map((v, i) => (i === 0 || i === 5 ? v + unit : v));
   return [depthText(range[0], metric), ...out.slice(1, 5), depthText(range[1], metric)];
 }
