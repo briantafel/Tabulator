@@ -34,7 +34,7 @@ on:
         default: ""
 permissions: { contents: read }
 concurrency:
-  group: wind-backfill-na-dry-${{ inputs.source }}
+  group: wind-backfill
   cancel-in-progress: false
 jobs:
   backfill:
