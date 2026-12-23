@@ -16,9 +16,6 @@ on:
         description: "fetch, de-duplicate and print what would be written; upload nothing"
         type: boolean
         default: true
-  push:   # TEMPORARY, for the branch dry run only (never uploads: see the Upload step)
-    branches: [claude/summit-live]
-    paths: [.github/workflows/wind-nws-recover.yml]
 permissions: { contents: read }
 defaults:
   run:
@@ -75,8 +72,8 @@ jobs:
           [ -d out/raw/wind-obs ] && tar -cf "up/raw/source=wind-obs/date=$DATE/$RUN_ID.tar" -C out/raw/wind-obs .
           cp out/manifest.json "up/runs/$RUN_ID.json"
           find up -type f -printf '%p %s bytes\n' | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Upload (dispatched live runs only)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
+      - name: Upload (live runs only)
+        if: ${{ inputs.dry_run == false }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
