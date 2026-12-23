@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
 import {
   NETWORKS, PRIORITY, Refused, bzRows, bzTime, frostRows, gsaRows, jmaDir, jmaRows, lombRows, makeHttp, parseGhcnh, parseJmaCsv, parseMchCsv, parseMfCsv,
-  parseSlfCsv, parseSmhiCsv, selectStations, slfApiRows, smhiRows, stationId, worldResorts,
+  parseSlfCsv, parseSmhiCsv, selectStations, slfApiRows, smhiRows, stationId, worldResorts, monthOf,
 } from "../scripts/archive/wind-world.js";
-import { chooseNets, covered, liveFrom, markerKey, runBackfill, runLive, winters } from "../scripts/archive/wind-world-run.js";
+import { chooseNets, finishPending, lastFinished, liveFrom, makeRunId, markerKey, runBackfill, runLive, winters } from "../scripts/archive/wind-world-run.js";
 
 const ctx = { fetchedAt: "f", runId: "r" };
 const st = { id: "X", station_id: "net:X", name: "Test", lat: 46, lon: 7, elev: 3000.4 };
@@ -109,44 +110,71 @@ test("HTTP: 403 is not retried, 500 is retried visibly then fails", async () => 
   assert.equal(await makeHttp({ fetchImpl: res(404), sleepFn: async () => {} }).get("https://x/y"), null);
 });
 
-test("winters run newest first; a marker covers only what it says", () => {
-  const w = winters(Date.parse("2020-10-01"), Date.parse("2026-12-23"));
+test("only finished months, newest winter first; month boundaries belong to the month they close", () => {
+  const w = winters(Date.parse("2020-10-01"), lastFinished(Date.parse("2026-12-23")));
   assert.equal(w.length, 7);
-  assert.equal(new Date(w[0].from).toISOString(), "2026-10-01T00:00:00.000Z");
-  assert.equal(new Date(w.at(-1).from).toISOString(), "2020-10-01T00:00:00.000Z");
-  assert.ok(covered({ from: "2020-10-01T00:00:00Z", to: "2021-10-01T00:00:00Z" }, w.at(-1)));
-  assert.ok(!covered({ from: "2021-01-01T00:00:00Z", to: "2021-10-01T00:00:00Z" }, w.at(-1)));
-  assert.equal(markerKey({ net: "slf", id: "ZER1" }, "2020-21"), "windworld-slf-ZER1-2020-21");
+  assert.deepEqual(w[0].months.map((m) => m.month), ["2026-10", "2026-11"]);
+  assert.equal(w.at(-1).months.length, 12);
+  assert.equal(new Date(lastFinished(Date.parse("2026-12-03"))).toISOString().slice(0, 10), "2026-11-01");
+  assert.equal(monthOf("2021-01-01T00:00:00.000Z"), "2020-12");
+  assert.equal(markerKey({ net: "slf", id: "ZER1" }, "2021-01"), "windworld-slf-ZER1-2021-01");
+  assert.match(makeRunId("backfill", 0, { GITHUB_RUN_ID: "9", GITHUB_RUN_ATTEMPT: "2" }), /-9-a2$/);
 });
 
 function fake(name, fetch) { NETWORKS[name] = { history: true, live: true, groups: (l) => l.map((s) => [s]), fetch }; }
-const sink = () => { const got = { rows: [], markers: [] }; return { got, add: async (rows, m) => { got.rows.push(...rows); if (m) got.markers.push(m); } }; };
+const sink = () => { const got = { rows: [], markers: [] }; return { got, add: async (rows, m = []) => { got.rows.push(...rows); got.markers.push(...m); } }; };
+const row = (s, t, value = 1) => ({ station_id: s.station_id, variable: "wind_speed_mean", value, valid_end: new Date(t).toISOString() });
+const mk = (net, id) => ({ net, id, station_id: `${net}:${id}` });
+const bf = { from: Date.parse("2024-10-01"), to: Date.parse("2024-12-01"), deadline: Infinity, ctx, say: () => {} };
 
-test("backfill: a failed unit gets no marker and is reported; refusal stops the network; done units are skipped", async () => {
-  const day = (ms) => new Date(ms).toISOString();
-  fake("t1", async ([s], c) => { if (s.id === "bad") throw new Error("boom"); return { rows: [{ station_id: s.station_id, variable: "wind_speed_mean", value: 1, valid_end: day(c.fromMs + 3600e3) }], rejected: [] }; });
+test("backfill: a failed unit gets no marker and is reported; refusal stops the network; done months are skipped", async () => {
+  fake("t1", async ([s], c) => { if (s.id === "bad") throw new Error("boom"); assert.ok(c.fromMs >= Date.parse("2024-10-01")); return { rows: [row(s, "2024-10-05T00:00:00Z")], rejected: [] }; });
   fake("t2", async () => { throw new Refused("403"); });
-  const mk = (net, id) => ({ net, id, station_id: `${net}:${id}` });
-  const args = { nets: ["t1", "t2"], stations: [mk("t1", "ok"), mk("t1", "bad"), mk("t2", "a"), mk("t2", "b")], from: Date.parse("2023-10-01"), to: Date.parse("2025-10-01"), deadline: Infinity, ctx, say: () => {}, clock: () => Date.parse("2026-12-23") };
+  const args = { ...bf, nets: ["t1", "t2"], stations: [mk("t1", "ok"), mk("t1", "bad"), mk("t2", "a"), mk("t2", "b")] };
   const w = sink();
   const r = await runBackfill({ ...args, done: {}, writer: w });
-  assert.deepEqual(w.got.markers.map((m) => m.key), ["windworld-t1-ok-2024-25", "windworld-t1-ok-2023-24"]);
+  assert.deepEqual(w.got.markers.map((m) => [m.key, m.rows]), [["windworld-t1-ok-2024-10", 1], ["windworld-t1-ok-2024-11", 0]]);
   assert.equal(r.failures.filter((f) => f.startsWith("t2")).length, 1);
-  assert.equal(r.unrun.length, 3);
-  assert.equal(r.failures.filter((f) => f.startsWith("t1")).length, 2);
-  const again = await runBackfill({ ...args, nets: ["t1"], done: Object.fromEntries(w.got.markers.map((m) => [`${m.key}.json`, m])), writer: sink() });
-  assert.equal(again.skipped, 2);
+  assert.equal(r.unrun.length, 1);
+  assert.equal(r.failures.filter((f) => f.startsWith("t1")).length, 1);
+  const second = sink();
+  const again = await runBackfill({ ...args, nets: ["t1"], done: { "windworld-t1-ok-2024-10.json": w.got.markers[0] }, writer: second });
+  assert.equal(again.skipped, 1);
+  assert.deepEqual(second.got.markers.map((m) => m.month), ["2024-11"]);
+  assert.equal(second.got.rows.length, 0, "rows of the month already done are not written again");
+});
+
+test("backfill: dead month dropped and marked; over 5 % rejected fails the month; rows the live pull owns are left alone", async () => {
+  const at = (d, h) => Date.UTC(2024, 9, d, h);
+  fake("t4", async ([s]) => ({
+    rows: s.id === "dead" ? Array.from({ length: 60 }, (_, i) => row(s, at(2, i), 0)) : s.id === "noisy" ? Array.from({ length: 10 }, (_, i) => row(s, at(2, i))) : [row(s, at(2, 0)), row(s, at(20, 0))],
+    rejected: s.id === "noisy" ? [`t4:noisy ${new Date(at(3, 0)).toISOString()} 999 km/h`] : [],
+  }));
+  const w = sink();
+  const r = await runBackfill({ ...bf, to: Date.parse("2024-11-01"), nets: ["t4"], stations: [mk("t4", "dead"), mk("t4", "noisy"), mk("t4", "live")], done: {}, liveSince: { "t4:live": "2024-10-10T00:00:00.000Z" }, writer: w });
+  assert.deepEqual(w.got.markers.map((m) => [m.station_id, m.rows, !!m.dead]), [["t4:dead", 0, true], ["t4:live", 1, false]]);
+  assert.deepEqual(r.dead, ["t4:dead 2024-10"]);
+  assert.match(r.failures[0], /noisy 2024-10/);
+});
+
+test("a killed run is completed from the journal: only markers whose file landed", () => {
+  const up = [];
+  const bucket = { pending: () => [{ files: { "2024-10": "a", "2024-11": "b" }, markers: [{ key: "k1", month: "2024-10", rows: 5 }, { key: "k2", month: "2024-11", rows: 5 }, { key: "k3", month: "2024-12", rows: 0 }, { key: "k4", month: "2024-10", rows: 1 }] }], exists: (k) => k === "a", upload: (_p, key) => up.push(key) };
+  const done = { "k4.json": {} };
+  assert.equal(finishPending(bucket, done, tmpdir(), () => {}), 2);
+  assert.deepEqual(up, ["backfill/done/k1.json", "backfill/done/k3.json"]);
 });
 
 test("live: overlap window, current stations skipped, state moves only for stations that succeeded", async () => {
   const now = Date.parse("2026-12-23T12:00:00Z");
   const asked = [];
-  fake("t3", async ([s], c) => { asked.push([s.id, new Date(c.fromMs).toISOString()]); if (s.id === "bad") throw new Error("boom"); return { rows: [{ station_id: s.station_id, valid_end: "2026-12-23T11:30:00.000Z" }], rejected: [] }; });
-  const mk = (id) => ({ net: "t3", id, station_id: `t3:${id}` });
+  fake("t3", async ([s], c) => { asked.push([s.id, new Date(c.fromMs).toISOString()]); if (s.id === "bad") throw new Error("boom"); return { rows: [row(s, "2026-12-23T11:30:00.000Z")], rejected: [] }; });
+  const st3 = (id) => mk("t3", id);
   const state = { stations: { "t3:old": "2026-12-23T06:00:00.000Z", "t3:fresh": "2026-12-23T11:30:00.000Z", "t3:bad": "2026-12-23T06:00:00.000Z" } };
-  const r = await runLive({ nets: ["t3"], stations: [mk("old"), mk("fresh"), mk("bad"), mk("new")], state, now, ctx, writer: sink(), say: () => {} });
+  const r = await runLive({ nets: ["t3"], stations: [st3("old"), st3("fresh"), st3("bad"), st3("new")], state, now, ctx, writer: sink(), say: () => {} });
   assert.deepEqual(asked, [["old", "2026-12-23T03:00:00.000Z"], ["bad", "2026-12-23T03:00:00.000Z"], ["new", "2026-12-21T12:00:00.000Z"]]);
   assert.equal(r.state.stations["t3:old"], "2026-12-23T11:30:00.000Z");
+  assert.equal(r.state.since["t3:new"], "2026-12-23T11:30:00.000Z");
   assert.equal(r.state.stations["t3:bad"], "2026-12-23T06:00:00.000Z");
   assert.equal(r.failures.length, 1);
   assert.equal(liveFrom({ retentionH: 24 }, "2026-12-01T00:00:00Z", now), now - 24 * 3600e3);

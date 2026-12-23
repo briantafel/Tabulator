@@ -10,15 +10,17 @@
  *
  * live: each station from 3 h before its last archived value (first run 48 h; a longer gap is re-taken as far as the
  *   source keeps it and reported). State (wind-world-state/live.json) advances only after the rows are uploaded.
- * backfill: newest winter first (Oct-Sep), a marker backfill/done/windworld-<net>-<station>-<winter>.json per finished unit,
- *   written only after its rows are uploaded. A failed unit has no marker and is listed; the run exits 1.
+ * backfill: newest winter first (Oct-Sep), only whole calendar months that have ended. A marker
+ *   backfill/done/windworld-<net>-<station>-<yyyy-mm>.json per station-month, written after its rows are uploaded; a journal
+ *   (backfill/pending/) lets a killed run be completed without loading anything twice. A failed month has no marker and is
+ *   listed; the run exits 1. A month with over 5 % of readings out of range fails; an all-zero month is marked dead.
  * ------------------------------------------------------------------ */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { rowSink, sleep } from "./common.js";
 import { statsOf, summaryTable, winterOf } from "./wind-backfill.js";
-import { HISTORY_FROM, NETWORKS, PARSER_VERSION, PRIORITY, Refused, listHash, loadStations, makeHttp, selectStations, stationId, stationKey, topHeights, worldResorts } from "./wind-world.js";
+import { HISTORY_FROM, MAX_REJECT, NETWORKS, PARSER_VERSION, PRIORITY, Refused, deadSensor, listHash, loadStations, makeHttp, monthOf, rejectShare, selectStations, stationId, stationKey, topHeights, worldResorts } from "./wind-world.js";
 
 const root = new URL("../..", import.meta.url).pathname;
 const HOUR = 3600e3, DAY = 864e5;
@@ -26,6 +28,9 @@ const FLUSH_ROWS = 600000;
 const log = (s) => console.error(s);
 const iso = (t) => new Date(t).toISOString();
 const summary = (s) => { console.log(s); if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${s}\n`); };
+
+/** Unique per run AND per re-run of the same run, so a re-run can never overwrite a file already loaded. */
+export const makeRunId = (mode, now, env) => `windworld-${mode}-${iso(now).slice(0, 19).replace(/:/g, "")}Z-${env.GITHUB_RUN_ID ?? "local"}-a${env.GITHUB_RUN_ATTEMPT ?? "1"}`;
 
 // ---- bucket -------------------------------------------------------------------------------------------------------
 
@@ -52,6 +57,19 @@ export function makeBucket(env = process.env) {
         catch (e) { if (e.status === 1 && !String(e.stderr ?? "").trim()) return []; throw e; }   // `s3 ls` exits 1, silently, when nothing matches
       });
     },
+    exists(key) {
+      if (local) return existsSync(join(local, key));
+      try { aws("s3api", "head-object", "--bucket", env.R2_BUCKET, "--key", key); return true; }
+      catch (e) { if (/\(404\)|Not Found/i.test(String(e.stderr))) return false; throw new Error(`cannot check ${key}: ${String(e.stderr || e.message).slice(0, 300)}`); }
+    },
+    /** Journals of flushes (backfill/pending/): {files: {month: key}, markers: [...]}. */
+    pending(work) {
+      const dir = join(work, "pending");
+      rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+      if (local) { if (existsSync(join(local, "backfill/pending"))) cpSync(join(local, "backfill/pending"), dir, { recursive: true }); }
+      else retry("journal download", () => aws("s3", "sync", `${base}/backfill/pending/`, dir, "--exclude", "*", "--include", "windworld-*", "--only-show-errors"));
+      return readdirSync(dir).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+    },
     /** All markers with the prefix, downloaded at once: {fileName: object}. */
     markers(prefix, work) {
       const dir = join(work, "markers");
@@ -73,42 +91,65 @@ export function makeBucket(env = process.env) {
 
 // ---- writing ------------------------------------------------------------------------------------------------------
 
-/** Buffers rows, writes one parquet file per month, then the markers of the units whose rows are in it. */
-function makeWriter({ work, runId, bucket, dry, rawDir }) {
+const fileKey = (month, name) => `archive/source=wind-obs/month=${month}/${name}.parquet`;
+
+/** Buffers rows and writes one parquet file per month. For a backfill, a journal of the files and markers goes up BEFORE the
+ *  data and the done markers after it: a run killed in between is completed from the journal (finishPending), so a
+ *  station-month whose file landed is never loaded a second time. */
+export function makeWriter({ work, runId, bucket, dry, rawDir }) {
   let months = new Map(), pending = 0, markers = [], part = 0;
   const totals = { rows: 0, files: 0 };
+  const put = (obj, key) => { const p = join(work, "put.json"); writeFileSync(p, JSON.stringify(obj)); bucket.upload(p, key); };
   async function flush() {
     part++;
-    const dir = join(work, "flush");
+    const dir = join(work, "flush"), name = `${runId}-p${part}`;
     rmSync(dir, { recursive: true, force: true });
     for (const [month, rows] of months) {
       const d = join(dir, month);
       const sink = await rowSink(join(d, "rows", "wind-obs.ndjson.gz"));
       for (const r of rows) sink.write(r);
       await sink.close();
-      execFileSync("python3", [join(root, "scripts/archive/to_parquet.py"), join(d, "rows"), join(dir, "pq"), `${runId}-p${part}`, month], { stdio: ["ignore", "ignore", "inherit"] });
+      execFileSync("python3", [join(root, "scripts/archive/to_parquet.py"), join(d, "rows"), join(dir, "pq"), name, month], { stdio: ["ignore", "ignore", "inherit"] });
       totals.files++;
     }
     if (!dry) {
-      if (months.size) bucket.upload(join(dir, "pq"), "archive", true);
+      if (markers.length) put({ files: Object.fromEntries([...months.keys()].map((m) => [m, fileKey(m, name)])), markers }, `backfill/pending/${name}.json`);
+      // raw first: a marker must never exist without the raw copy behind its rows
       if (existsSync(rawDir)) { bucket.upload(rawDir, `raw/source=wind-obs/world/${runId}/p${part}`, true); rmSync(rawDir, { recursive: true, force: true }); }
-      for (const m of markers) { const p = join(work, "marker.json"); writeFileSync(p, JSON.stringify(m)); bucket.upload(p, `backfill/done/${m.key}.json`); }
+      if (months.size) bucket.upload(join(dir, "pq"), "archive", true);
+      for (const m of markers) put(m, `backfill/done/${m.key}.json`);
       rmSync(dir, { recursive: true, force: true });
     }
     months = new Map(); pending = 0; markers = [];
   }
   return {
     totals, flush,
-    async add(rows, marker = null) {
+    /** rows and the markers they complete arrive together, so both are in the same flush. */
+    async add(rows, done = []) {
       for (const r of rows) {
-        const m = r.valid_end.slice(0, 7);
+        const m = monthOf(r.valid_end ?? r.fetched_at);
         (months.get(m) ?? months.set(m, []).get(m)).push(r);
       }
       pending += rows.length; totals.rows += rows.length;
-      if (marker) markers.push(marker);
+      markers.push(...done);
       if (pending >= FLUSH_ROWS) await flush();
     },
   };
+}
+
+/** Write the markers an interrupted flush did not get to, for the files that are really there. Returns how many. */
+export function finishPending(bucket, done, work, say = log) {
+  let n = 0;
+  for (const j of bucket.pending(work)) {
+    for (const m of j.markers) {
+      if (done[`${m.key}.json`]) continue;
+      if (m.rows && !bucket.exists(j.files[m.month])) continue;   // its file never landed: it is loaded again
+      const p = join(work, "put.json"); writeFileSync(p, JSON.stringify(m)); bucket.upload(p, `backfill/done/${m.key}.json`);
+      done[`${m.key}.json`] = m; n++;
+    }
+  }
+  if (n) say(`finished ${n} markers left over from an interrupted run`);
+  return n;
 }
 
 function mappingRows(stations, fetchedAt, runId) {
@@ -150,6 +191,7 @@ export const liveFrom = (net, last, now) => {
 export async function runLive({ nets, stations, state, now, ctx, writer, say = log }) {
   const next = structuredClone(state), failures = [], notes = [];
   next.stations ??= {};
+  next.since ??= {};
   for (const n of nets) {
     const net = NETWORKS[n];
     const list = stations.filter((s) => s.net === n);
@@ -165,10 +207,23 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
       }
       try {
         const got = await net.fetch(group, { ...ctx, fromMs: from, toMs: now });
-        // only what is new or inside the 3 h overlap is written, whatever the file held
-        await writer.add(got.rows);
-        rowsN += got.rows.length; okN += group.length; streak = 0;
-        for (const r of got.rows) if (!next.stations[r.station_id] || r.valid_end > next.stations[r.station_id]) next.stations[r.station_id] = r.valid_end;
+        const byStation = new Map();
+        for (const r of got.rows) (byStation.get(r.station_id) ?? byStation.set(r.station_id, []).get(r.station_id)).push(r);
+        for (const [id, rows] of byStation) {
+          // the 3 h overlap is asked for (late posts), but a period already archived is never written again
+          const last = state.stations?.[id];
+          const fresh = last ? rows.filter((r) => r.valid_end > last) : rows;
+          if (!fresh.length) continue;
+          const bad = got.rejected.filter((x) => x.startsWith(`${id} `)).length, good = fresh.filter((r) => /^wind_(speed|gust)/.test(r.variable)).length;
+          if (bad / (bad + good) > MAX_REJECT) { failures.push(`${n} ${id}: ${bad} of ${bad + good} readings out of range: not written`); continue; }
+          if (deadSensor(fresh)) { notes.push(`${id}: only zeros and no gust in this pull (dead sensor?): not written`); continue; }
+          await writer.add(fresh);
+          rowsN += fresh.length;
+          const times = fresh.map((r) => r.valid_end).sort();
+          next.stations[id] = times.at(-1);
+          next.since[id] ??= times[0];
+        }
+        okN += group.length; streak = 0;
         if (got.rejected.length) notes.push(`${n}: ${got.rejected.length} values out of range not written, e.g. ${got.rejected[0]}`);
       } catch (e) {
         failures.push(`${n} ${ids.join(",")}: ${e.message}`);
@@ -183,52 +238,66 @@ export async function runLive({ nets, stations, state, now, ctx, writer, say = l
 
 // ---- backfill -----------------------------------------------------------------------------------------------------
 
-/** Oct-Sep winters that touch [from, to], newest first. */
-export function winters(fromMs, toMs) {
-  const out = [];
-  for (let y = new Date(toMs).getUTCFullYear(); y >= new Date(fromMs).getUTCFullYear() - 1; y--) {
-    const a = Date.UTC(y, 9, 1), b = Date.UTC(y + 1, 9, 1);
-    if (b <= fromMs || a >= toMs) continue;
-    out.push({ label: winterOf(`${y}-10`), from: Math.max(a, fromMs), to: Math.min(b, toMs) });
-  }
-  return out;
-}
-export const markerKey = (s, label) => `windworld-${stationKey(s)}-${String(label).replace(/[^0-9A-Za-z-]/g, "-")}`;
-export const covered = (m, w) => !!m && Date.parse(m.from) <= w.from && Date.parse(m.to) >= w.to;
+const monthStart = (t) => Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth(), 1);
+const nextMonth = (t) => Date.UTC(new Date(t).getUTCFullYear(), new Date(t).getUTCMonth() + 1, 1);
+/** Days after a month ends before it counts as finished: the slow sources post late. */
+export const SETTLE_DAYS = 5;
+/** The end of the last month that may be backfilled (and marked done) at `now`. */
+export const lastFinished = (now) => monthStart(now - SETTLE_DAYS * DAY);
 
-export async function runBackfill({ nets, stations, from, to, done, deadline, ctx, writer, say = log, clock = Date.now }) {
-  const failures = [], unrun = [], notes = [], stopped = new Map();
+/** Whole calendar months in [from, to), grouped into Oct-Sep winters, newest winter first. */
+export function winters(fromMs, toMs) {
+  const out = new Map();
+  for (let a = monthStart(fromMs); nextMonth(a) <= toMs; a = nextMonth(a)) {
+    const month = iso(a).slice(0, 7), label = winterOf(month);
+    (out.get(label) ?? out.set(label, { label, months: [] }).get(label)).months.push({ month, from: a, to: nextMonth(a) });
+  }
+  return [...out.values()].reverse();
+}
+export const markerKey = (s, month) => `windworld-${stationKey(s)}-${month}`;
+
+/** liveSince: {station_id: iso} from the live state. Rows after it are the live collector's and are never written here. */
+export async function runBackfill({ nets, stations, from, to, done, deadline, ctx, writer, liveSince = {}, say = log, clock = Date.now }) {
+  const failures = [], unrun = [], notes = [], dead = [], stopped = new Map();
   let ran = 0, skipped = 0;
   for (const w of winters(from, to)) {
     for (const n of nets) {
       const net = NETWORKS[n];
-      const wFrom = Math.max(w.from, net.historyFrom ?? 0);
-      if (wFrom >= w.to) continue;
-      const win = { from: wFrom, to: w.to };
+      const months = w.months.filter((m) => m.to > (net.historyFrom ?? 0));
       const list = stations.filter((s) => s.net === n);
-      if (!list.length) continue;
+      if (!list.length || !months.length) continue;
       for (const group of net.groups(list, "backfill")) {
-        const todo = group.filter((s) => !covered(done[`${markerKey(s, w.label)}.json`], win));
-        skipped += group.length - todo.length;
-        if (!todo.length) continue;
-        const name = `${n} ${w.label} ${todo.map((s) => s.id).join(",")}`;
+        const todo = group.map((s) => ({ s, months: months.filter((m) => !done[`${markerKey(s, m.month)}.json`]) }));
+        skipped += todo.reduce((a, t) => a + months.length - t.months.length, 0);
+        const open = todo.filter((t) => t.months.length);
+        if (!open.length) continue;
+        const name = `${n} ${w.label} ${open.map((t) => t.s.id).join(",")}`;
         if (stopped.has(n)) { unrun.push(`${name} (${stopped.get(n).why})`); continue; }
         if (clock() > deadline) { unrun.push(`${name} (time budget)`); continue; }
         try {
-          const got = await net.fetch(todo, { ...ctx, fromMs: win.from, toMs: win.to });
-          for (const s of todo) {
-            const rows = got.rows.filter((r) => r.station_id === s.station_id);
-            // a window that reaches into the last week is only done up to what was actually there
-            const recent = win.to > clock() - 7 * DAY;
-            const end = recent ? rows.reduce((a, r) => Math.max(a, Date.parse(r.valid_end)), win.from) : win.to;
-            const st = statsOf(rows);
-            const key = markerKey(s, w.label);
-            await writer.add(rows, { key, source: n, station_id: s.station_id, elev: s.elev ?? null, month: `${w.label.slice(0, 4)}-10`, winter: w.label, from: iso(win.from), to: iso(end), rows: rows.length, by_var: st.by_var, speed_hours: st.speed_hours, gust_hours: st.gust_hours, at: iso(clock()) });
-            say(`  ${n} ${w.label} ${s.id}: ${rows.length} rows`);
+          const got = await net.fetch(open.map((t) => t.s), { ...ctx, fromMs: Math.min(...open.map((t) => t.months[0].from)), toMs: Math.max(...open.map((t) => t.months.at(-1).to)) });
+          const byStation = new Map();
+          for (const r of got.rows) (byStation.get(r.station_id) ?? byStation.set(r.station_id, []).get(r.station_id)).push(r);
+          for (const { s, months: mine } of open) {
+            const since = liveSince[s.station_id] ? Date.parse(liveSince[s.station_id]) : Infinity;
+            const rows = byStation.get(s.station_id) ?? [];
+            const out = [], markers = [];
+            for (const m of mine) {
+              let part = rows.filter((r) => monthOf(r.valid_end) === m.month && Date.parse(r.valid_end) <= since);
+              const share = rejectShare(rows, got.rejected, s.station_id, m.month);
+              if (share > MAX_REJECT) { failures.push(`${n} ${s.id} ${m.month}: ${(100 * share).toFixed(0)}% of readings out of range: month not loaded, not marked`); continue; }
+              const isDead = deadSensor(part);
+              if (isDead) { dead.push(`${s.station_id} ${m.month}`); say(`  ! ${s.station_id} ${m.month}: dead sensor (only zeros, no gust), dropped and marked dead`); part = []; }
+              const st = statsOf(part);
+              markers.push({ key: markerKey(s, m.month), source: n, station_id: s.station_id, elev: s.elev ?? null, month: m.month, rows: part.length, ...(isDead ? { dead: true } : {}), by_var: st.by_var, speed_hours: st.speed_hours, gust_hours: st.gust_hours, run_id: ctx.runId, at: iso(clock()) });
+              for (const r of part) out.push(r);
+            }
+            await writer.add(out, markers);
+            say(`  ${n} ${w.label} ${s.id}: ${out.length} rows, ${markers.length} months`);
           }
           if (got.rejected.length) notes.push(`${name}: ${got.rejected.length} values out of range not written, e.g. ${got.rejected[0]}`);
           ran++;
-          if (stopped.get(`${n}#`)) stopped.delete(`${n}#`);
+          stopped.delete(`${n}#`);
         } catch (e) {
           failures.push(`${name}: ${e.message}`);
           say(`  ✗ ${name}: ${e.message}`);
@@ -239,7 +308,7 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
       }
     }
   }
-  return { ran, skipped, failures, unrun, notes };
+  return { ran, skipped, failures, unrun, notes, dead };
 }
 
 // ---- station discovery --------------------------------------------------------------------------------------------
@@ -268,6 +337,18 @@ async function runStations({ nets, http, work }) {
       log(`  ${key} ${s.name}: ${checked.get(key) ? "has wind" : "dropped"}`);
     }
   }
+  // second source for the positions: ground height at each station's coordinates (Open-Meteo's 90 m elevation model)
+  const odd = [];
+  for (let i = 0; i < chosen.length; i += 100) {
+    const part = chosen.slice(i, i + 100);
+    try {
+      const j = await http.json(`https://api.open-meteo.com/v1/elevation?latitude=${part.map((s) => s.lat).join(",")}&longitude=${part.map((s) => s.lon).join(",")}`, { gapMs: 2000, saveRawCopy: false });
+      part.forEach((s, k) => { s.demElev = Math.round(j.elevation[k]); if (s.elev != null && Math.abs(s.elev - s.demElev) > 250) odd.push(`${stationId(s)} ${s.name}: listed ${s.elev} m, ground ${s.demElev} m`); });
+    } catch (e) { failures.push(`elevation check: ${e.message}`); }
+  }
+  const twins = chosen.filter((s) => s.check);
+  summary([`## position check`, `${twins.length} stations are also listed by a second network; disagreeing by over 100 m in height: ${twins.filter((s) => Math.abs(s.check.dElev ?? 0) > 100).map((s) => `${stationId(s)} vs ${s.check.by} (${s.check.dElev} m)`).join(", ") || "none"}`,
+    `listed height over 250 m from the ground height at its coordinates (${odd.length}): ${odd.join("; ") || "none"}`].join("\n"));
   const file = `{"built":"${iso(Date.now()).slice(0, 10)}","stations":[\n${chosen.map((s) => JSON.stringify(s)).join(",\n")}\n]}\n`;
   writeFileSync(join(work, "wind-world-stations.json"), file);
   console.log(`BEGIN wind-world-stations.json\n${file}END wind-world-stations.json`);
@@ -298,7 +379,8 @@ async function main() {
   if (mode === "report") {
     if (!bucket) throw new Error("report needs the R2 secrets");
     const ms = Object.values(bucket.markers("windworld-", work)).filter((m) => m.station_id);
-    summary(`## wind-world backfill (${ms.length} station-winter markers)\n\n${summaryTable(ms)}`);
+    const dead = ms.filter((m) => m.dead).map((m) => `${m.station_id} ${m.month}`);
+    summary(`## wind-world backfill (${ms.length} station-month markers, ${dead.length} dead)\n\n${summaryTable(ms)}\n${dead.length ? `\ndead: ${dead.join(", ")}` : ""}`);
     return;
   }
   if (mode === "stations") {
@@ -318,24 +400,27 @@ async function main() {
 
   // the station-to-resort table, once per version of the station list
   const mapKey = `windworld-mapping-${listHash(all)}`;
-  if (dry || !bucket.list(mapKey).length) await writer.add(mappingRows(all, ctx.fetchedAt, runId), { key: mapKey, at: ctx.fetchedAt });
+  const done = bucket ? bucket.markers("windworld-", work) : {};
+  if (bucket && !dry) finishPending(bucket, done, work);
+  if (!done[`${mapKey}.json`]) { const rows = mappingRows(all, ctx.fetchedAt, runId); await writer.add(rows, [{ key: mapKey, month: ctx.fetchedAt.slice(0, 7), rows: rows.length, at: ctx.fetchedAt }]); }
+  const state = bucket ? bucket.readJson("wind-world-state/live.json", work) ?? {} : {};
 
   let failures, notes, tail = "";
   if (mode === "live") {
-    const state = bucket ? bucket.readJson("wind-world-state/live.json", work) ?? {} : {};
     const r = await runLive({ nets, stations: stations.filter((s) => NETWORKS[s.net].live), state, now, ctx, writer });
     await writer.flush();
     if (!dry) { const p = join(work, "live.json"); writeFileSync(p, JSON.stringify(r.state)); bucket.upload(p, "wind-world-state/live.json"); }
     ({ failures, notes } = r);
   } else {
-    const from = env.WW_FROM ? Date.parse(`${env.WW_FROM}T00:00:00Z`) : HISTORY_FROM, to = env.WW_TO ? Date.parse(`${env.WW_TO}T00:00:00Z`) : now;
-    if (!Number.isFinite(from) || !Number.isFinite(to) || from >= to) throw new Error(`bad window ${env.WW_FROM}..${env.WW_TO}`);
-    const done = bucket ? bucket.markers("windworld-", work) : {};
-    const r = await runBackfill({ nets, stations, from, to, done, deadline: now + Number(env.WW_HOURS || 5.4) * HOUR, ctx, writer });
+    const from = env.WW_FROM ? Date.parse(`${env.WW_FROM}T00:00:00Z`) : HISTORY_FROM, asked = env.WW_TO ? Date.parse(`${env.WW_TO}T00:00:00Z`) : now;
+    const to = Math.min(asked, lastFinished(now));
+    if (!Number.isFinite(from) || !Number.isFinite(to) || !winters(from, to).length) throw new Error(`no finished month in ${env.WW_FROM || "2020-10-01"}..${env.WW_TO || "now"} (only whole months that ended ${SETTLE_DAYS} days ago are loaded)`);
+    const r = await runBackfill({ nets, stations, from, to, done, liveSince: state.since ?? {}, deadline: now + Number(env.WW_HOURS || 5.4) * HOUR, ctx, writer });
     await writer.flush();
     ({ failures, notes } = r);
     if (r.unrun.length) failures.push(`${r.unrun.length} units not run (rerun to continue): ${r.unrun.slice(0, 8).join("; ")}`);
-    tail = `units run ${r.ran}, station-winters already done ${r.skipped}`;
+    if (r.dead.length) notes.unshift(`${r.dead.length} station-months dropped as a dead sensor and marked dead: ${r.dead.slice(0, 40).join(", ")}`);
+    tail = `units run ${r.ran}, station-months already done ${r.skipped}, finished months up to ${iso(to).slice(0, 10)}`;
   }
   summary([`## wind-world ${mode}${dry ? " (dry run: nothing uploaded)" : ""}`, `networks: ${nets.join(", ")}`, ...skipped,
     `rows ${writer.totals.rows} (mapping rows included), parquet files ${writer.totals.files}, requests ${http.stats.requests}, retries ${http.stats.retries}, ${(http.stats.bytes / 1e6).toFixed(1)} MB downloaded`, tail,

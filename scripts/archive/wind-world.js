@@ -70,6 +70,23 @@ export function collector(st, { fetchedAt, runId, model, fromMs = -Infinity, toM
 }
 const P10 = [600, "10min"], P30 = [1800, "30min"], P1H = [3600, "1h"];
 
+/** A dead or missing anemometer is often reported as 0 for ever. A station-month with DEAD_MIN or more speed readings, every
+ *  one 0, and no gust, is not a calm month (same rule as the North American backfill). */
+export const DEAD_MIN = 48;
+export function deadSensor(rows) {
+  const sp = rows.filter((r) => r.variable === "wind_speed_mean");
+  return sp.length >= DEAD_MIN && sp.every((r) => r.value === 0) && !rows.some((r) => r.variable === "wind_gust_max");
+}
+/** A station-month in which more than MAX_REJECT of the speed and gust readings are out of range is failed, not loaded. */
+export const MAX_REJECT = 0.05;
+/** The calendar month (UTC) a period ENDING at `end` belongs to: midnight on the 1st closes the month before. */
+export const monthOf = (end) => new Date(Date.parse(end) - 1).toISOString().slice(0, 7);
+export function rejectShare(rows, rejected, stationId_, month) {
+  const bad = rejected.filter((x) => { const [id, t] = x.split(" "); return id === stationId_ && monthOf(t) === month; }).length;
+  const good = rows.filter((r) => r.station_id === stationId_ && /^wind_(speed|gust)/.test(r.variable) && monthOf(r.valid_end) === month).length;
+  return bad ? bad / (bad + good) : 0;
+}
+
 // ---- parsers (pure; unit-tested in test/wind-world.test.js) ---------------------------------------------------------
 
 /** SLF IMIS by_station CSV (measurement-data.slf.ch): m/s, half hourly, measure_date is UTC. */
@@ -328,8 +345,15 @@ export function selectStations(candidates, resorts, tops, { perResort = PER_RESO
   const sorted = [...candidates].filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon)).sort((a, b) => PRIORITY.indexOf(a.net) - PRIORITY.indexOf(b.net));
   const unique = [];
   for (const s of sorted) {
-    if ((s.net === "iem" || s.net === "ghcnh") && unique.some((u) => u.net !== s.net && SUPPRESSES.has(u.net) && km([u.lat, u.lon], [s.lat, s.lon]) <= DUP_KM)) continue;
-    unique.push(s);
+    if (s.net === "iem" || s.net === "ghcnh") {
+      const twin = unique.find((u) => u.net !== s.net && SUPPRESSES.has(u.net) && km([u.lat, u.lon], [s.lat, s.lon]) <= DUP_KM);
+      if (twin) {
+        // the dropped twin is a second, independent listing of the same site: keep what it says about the position
+        twin.check ??= { by: `${s.net}:${s.id}`, km: Number(km([twin.lat, twin.lon], [s.lat, s.lon]).toFixed(2)), dElev: s.elev != null && twin.elev != null ? Math.round(s.elev - twin.elev) : null };
+        continue;
+      }
+    }
+    unique.push({ ...s });
   }
   const chosen = new Map();
   for (const r of resorts) {
