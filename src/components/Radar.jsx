@@ -165,7 +165,9 @@ export default function Radar({
               <p className="rd-read-p">{g.text}</p>
               {(() => {
                 const rm = regional?.byKey(g.key);
-                return rm && <RegionalStill rm={rm} onOpen={() => onRegional?.(rm.id, rm.still.cfg.id)} />;
+                /* Only the first range in the read-out that has a ready map plays by itself (Brian, 2026-12-23). */
+                const first = rm && editorial.regions.find((x) => regional.byKey(x.key))?.key === g.key;
+                return rm && <RegionalStill rm={rm} loop={first} onOpen={() => onRegional?.(rm.id, rm.still.cfg.id)} />;
               })()}
             </div>
           ))}

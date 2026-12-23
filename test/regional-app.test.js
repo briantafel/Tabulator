@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, dataLevels, bandFill, BAND, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -211,4 +211,18 @@ test("window: fails closed when the sheet has a snow line and the map was built 
   assert.match(r.problem, /sheet has a snow line.*built without one/);
   assert.match(sceneWindow(L, sheetsWithLines(L, { src: "2c" , line: 826 }), NOW).problem, /built without one/, "a 2c sheet line too");
   assert.ok(!sceneWindow(L, sheetsFrom(L), NOW).problem, "Wasatch style: no line on either side, unchanged");
+});
+
+test("levels from the data, at most seven, round steps, lightest to deepest blue; the fixed scale is unchanged", () => {
+  assert.deepEqual(dataLevels(51), [2, 8, 16, 24, 32, 40, 48]);
+  assert.deepEqual(dataLevels(32), [2, 5, 10, 15, 20, 25, 30]);
+  assert.deepEqual(dataLevels(5), [1, 2, 3, 4]);
+  for (let m = 1.5; m < 600; m += 0.7) {
+    const lv = dataLevels(m);
+    assert.ok(lv.length >= 1 && lv.length <= BAND.length && lv.at(-1) < m, `${m}: ${lv}`);
+    assert.equal(bandFill(lv, lv[0]), BAND[0]);
+    if (lv.length > 1) assert.equal(bandFill(lv, lv.at(-1)), BAND.at(-1));
+  }
+  assert.equal(dataLevels(NaN), LEVELS_IN);
+  LEVELS_IN.forEach((t, i) => assert.equal(bandFill(LEVELS_IN, t), BAND[i]));
 });

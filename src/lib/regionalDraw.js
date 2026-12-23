@@ -13,6 +13,22 @@ export const LEVELS_IN = [2, 4, 8, 12, 18, 24, 32];
 /* Band fills: Figma 4271:517-520 (2, 4, 8, 12 in) and the pilot ramp above that (18, 24, 32 in: deeper than any Figma frame),
    drawn as one group, multiply at 85 % (Figma group "bands": MULTIPLY, opacity 0.85). */
 export const BAND = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"];
+/* Brian, 2026-12-23: "The scale shouldn't be fixed". Levels from the biggest value a range draws. The smallest
+   round step that needs at most seven levels below that maximum; with a step of 4 in or more, 2 in stays as the first level so light
+   snow still shows. Python's LEVELS_IN (scripts/maps/regional_app.py) stays fixed: the app does not read the levels the build writes. */
+export const NICE_STEPS = [1, 2, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+export function dataLevels(maxIn) {
+  if (!(maxIn > 1) || !Number.isFinite(maxIn)) return LEVELS_IN;
+  for (const s of NICE_STEPS) {
+    const lv = s >= 4 && maxIn > 2 ? [2] : [];
+    for (let v = s; v < maxIn && lv.length <= BAND.length; v += s) lv.push(v);
+    if (lv.length <= BAND.length) return lv;
+  }
+  return LEVELS_IN;
+}
+/** The fill for level t of a scale: the same seven blues, lightest to deepest, spread over however many levels the scale has. LEVELS_IN itself (the twin tests) maps one to one. */
+export const bandFill = (scale, t) => (scale === LEVELS_IN ? BAND[LEVELS_IN.indexOf(t)]
+  : BAND[Math.round((scale.indexOf(t) * (BAND.length - 1)) / Math.max(1, scale.length - 1))]);
 export const LINE = "#0d3fb0";                 // contours: stroke #0d3fb0 at 75 %, 0.77 px (Figma 4271:522)
 /* The legend ramp, Brian's own stops (Figma 4261:529 "note the color change across this bar"). */
 export const LEGEND_RAMP = "linear-gradient(90deg, #d0dded 0%, #acc3df 25%, #6f99d9 50%, #5781cf 75%, #425797 100%)";
@@ -67,10 +83,10 @@ export const estWidth = (text, fs) => CHIP_CHAR * fs * text.length;
 const hit = (a, b, pad) => !(a[2] + pad <= b[0] || a[0] - pad >= b[2] || a[3] + pad <= b[1] || a[1] - pad >= b[3]);
 
 /** Bands and lines in screen px (k = screen px per field cell). */
-export function drawGeometry(F, gw, gh, k) {
+export function drawGeometry(F, gw, gh, k, scale = LEVELS_IN) {
   let mx = -Infinity;
   for (let p = 0; p < F.length; p++) if (F[p] > mx) mx = F[p];
-  const levels = LEVELS_IN.filter((l) => l < mx);
+  const levels = scale.filter((l) => l < mx);
   const ws = workspace(gw, gh);
   const bands = {}, lines = {};
   for (const t of levels) {
@@ -78,7 +94,7 @@ export function drawGeometry(F, gw, gh, k) {
     bands[t] = rings.map((r) => simplify(r).map((v) => v * k));
     lines[t] = rings.flatMap((r) => splitAtFrame(r, gw, gh)).filter((p) => p.length >= 8).map((p) => simplify(p).map((v) => v * k));
   }
-  return { levels, bands, lines, maxIn: mx };
+  return { levels, bands, lines, maxIn: mx, scale };
 }
 
 /** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
@@ -170,7 +186,7 @@ export function pathData(polys, close) {
 export function bandPaths(geo) {
   return geo.levels.map((t, i) => {
     const next = geo.levels[i + 1];
-    return { level: t, fill: BAND[LEVELS_IN.indexOf(t)], d: pathData([...geo.bands[t], ...(next != null ? geo.bands[next] : [])], true) };
+    return { level: t, fill: bandFill(geo.scale ?? LEVELS_IN, t), d: pathData([...geo.bands[t], ...(next != null ? geo.bands[next] : [])], true) };
   }).filter((b) => b.d);
 }
 
