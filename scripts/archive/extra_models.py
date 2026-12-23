@@ -48,7 +48,8 @@ It is never filled from wind, nor wind from it.
 per forecast hour, variable gust_hrdps_max, valid_start = valid_end. The GRIB
 header says "maximum" over a time range of length 0, so the window it covers is
 NOT known; it is not a block maximum and is never mixed with gust_max. --only hrrr / hrdps includes the
-model's gusts; --range does not (HRRR stays on AWS; no gust backfill yet).
+model's gusts; --range does not, except --only hrrr-gust --range (the gust
+history backfill, workflow gust-backfill.yml; same markers as live).
 """
 from __future__ import annotations
 
@@ -761,9 +762,9 @@ def main() -> int:
         if only and only not in (model, cfg.get("base")):
             continue
         if "--range" in a:
-            if "base" in cfg:
-                continue   # no gust backfill yet
-            if model != "hrrr":
+            if "base" in cfg and only != model:
+                continue   # gust history only when asked for by name (--only hrrr-gust)
+            if cfg.get("base", model) != "hrrr":
                 raise SystemExit(f"--range is for hrrr only ({model} has no history to backfill)")
             cands = range_cycles(a[a.index("--range") + 1], cfg["cycles"])
         elif "--cycle" in a:
