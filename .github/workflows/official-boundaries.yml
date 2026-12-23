@@ -1,0 +1,40 @@
+name: Official boundary layers (side branch)
+# Runs on a push to data-engineer/official-boundaries only (not on main, never merged). The sources are blocked from
+# Claude's cloud sessions. Publishes to the orphan branch official-boundaries-data; a source held there for under
+# 30 days is not asked again (scripts/maps/official_boundaries_fetch.py).
+on:
+  push:
+    branches: [data-engineer/official-boundaries]
+    paths: [".github/workflows/official-boundaries.yml", "scripts/maps/official_boundaries_fetch.py"]
+permissions:
+  contents: write
+concurrency:
+  group: official-boundaries
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Take what the data branch already holds
+        run: |
+          mkdir -p data
+          rc=0; git ls-remote --exit-code origin refs/heads/official-boundaries-data >/dev/null || rc=$?
+          if [ "$rc" = 0 ]; then
+            git fetch -q --depth 1 origin official-boundaries-data
+            git archive FETCH_HEAD | tar -x -C data
+          elif [ "$rc" != 2 ]; then
+            echo "::error::could not ask origin for official-boundaries-data (exit $rc)"; exit 1
+          fi
+      - name: Fetch
+        id: fetch
+        run: python3 -u scripts/maps/official_boundaries_fetch.py data
+      - name: Publish (also after a failed source, so what arrived is kept)
+        if: always() && steps.fetch.outcome != 'skipped'
+        run: |
+          cd data && git init -q -b official-boundaries-data
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Official boundary layers, run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" official-boundaries-data
