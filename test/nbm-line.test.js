@@ -131,6 +131,7 @@ async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null, switc
   await mkdir(`${out}/raw/open-meteo-forecast`, { recursive: true });
   await mkdir(pub, { recursive: true });
   await cp(`${root}public/blend.json`, `${pub}/blend.json`);
+  await cp(`${root}public/blend-factor-overrides.json`, `${pub}/blend-factor-overrides.json`);
   await cp(`${root}public/slr.json`, `${pub}/slr.json`);
   if (slrDoc) await writeFile(`${pub}/slr.json`, JSON.stringify(slrDoc));
   if (snowLine !== undefined) await writeFile(`${pub}/snow-line.json`, typeof snowLine === "string" ? snowLine : JSON.stringify(snowLine));

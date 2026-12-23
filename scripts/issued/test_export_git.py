@@ -190,3 +190,13 @@ def test_rain_snow_switches_off_keep_the_version_and_on_change_it(repo, tmp_path
     commit(repo, {"public/snow-line.json": {"version": "snow-line-1", "ranges": [{"range": "x"}]}}, "2026-11-20T15:00:00Z")
     g = ex.Git(repo)
     assert ex.Params(g).hash_at(g.commits()[-1][0], False, False) != one
+
+
+def test_factor_override_file_is_part_of_the_version(repo):
+    g = ex.Git(repo)
+    base = ex.Params(g).hash_at(g.commits()[-1][0], False, False)
+    commit(repo, {"public/blend-factor-overrides.json": {"waterFactorOne": ["alpha"]}}, "2026-11-20T12:00:00Z")
+    g = ex.Git(repo)
+    p = ex.Params(g)
+    h = p.hash_at(g.commits()[-1][0], False, False)
+    assert h != base and "blend-factor-overrides.json" in p.docs[h]
