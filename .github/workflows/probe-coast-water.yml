@@ -1,0 +1,35 @@
+name: TEMP probe coast water (read-only)
+on:
+  push:
+    branches: [probe-coast-water]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Read R2 and print (no writes)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          EP="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-23/" --endpoint-url "$EP" > list.txt
+          cat list.txt
+          while read -r day time size name; do
+            id="${name%.tar}"; mkdir -p "work/$id"
+            aws s3 cp "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-23/$name" t.tar --endpoint-url "$EP" --only-show-errors
+            tar -xf t.tar -C "work/$id"
+            echo "$day $time UTC" > "work/$id/lastmodified"
+            aws s3 cp "s3://$R2_BUCKET/runs/$id.json" "work/$id/run.json" --endpoint-url "$EP" --only-show-errors || echo "::warning::no runs/$id.json"
+          done < list.txt
+          node scripts/diag/coast_water_probe.mjs work
