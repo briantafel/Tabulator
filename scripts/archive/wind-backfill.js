@@ -433,6 +433,12 @@ export function listStations(file) {
   return [...m.values()];
 }
 const listedStations = () => listStations(JSON.parse(readFileSync(`${root}src/data/wind-stations.json`, "utf8")));
+/** The listed stations an IEM adapter looks up; WB_STATION limits the lookups too (not HADS: its unit check needs its reference stations). */
+export function lookups(stations, kind, only = onlyIds()) {
+  const pre = { ASOS: "iem", DCP: "hads", RWIS: "rwis" }[kind];
+  return stations.filter((s) => routes(s, kind) && (!only.length || [s.id, s.iem, `${pre}:${s.id}`, `${pre}:${s.iem}`].some((x) => x && only.includes(x))));
+}
+const onlyIds = () => (process.env.WB_STATION ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const noIemNotes = () => listedStations().filter((s) => s.noIem).map((s) => `${s.id}: ${s.noIem}`);
 /** Which adapter(s) look a listed station up: by recorded network, else airports (K + 3) to ASOS and the rest to HADS and RWIS. */
 export function routes(s, kind) {
@@ -442,7 +448,10 @@ export function routes(s, kind) {
   return kind === "ASOS" ? airport : !airport;
 }
 async function iemStation(id, netRe) {
-  const j = await getJson(`https://mesonet.agron.iastate.edu/api/1/station/${id}.json`, { okEmpty404: true, tries: 3 });
+  let j;
+  // IEM often refuses a connection for a while: one unanswered lookup leaves that station out (loudly), not the whole load
+  try { j = await getJson(`https://mesonet.agron.iastate.edu/api/1/station/${id}.json`, { okEmpty404: true, tries: 5, timeout: 60000 }); }
+  catch (e) { return { error: `IEM station lookup failed: ${e.message}` }; }
   const hit = (j?.data ?? []).find((x) => netRe.test(x.network));
   return hit ? { network: hit.network, lat: num(hit.latitude ?? hit.lat), lon: num(hit.longitude ?? hit.lon), elev: num(hit.elevation), begin: hit.archive_begin } : null;
 }
@@ -464,10 +473,11 @@ const ADAPTERS = {
     async prepare() {
       const stations = [], notes = [], failures = [];
       notes.push(...noIemNotes());
-      for (const s of listedStations().filter((x) => routes(x, "ASOS"))) {
+      for (const s of lookups(listedStations(), "ASOS")) {
         const iem = s.iem ?? s.id.slice(1);
         const meta = await iemStation(iem, /_(ASOS|AWOS)$/);
         await sleep(150);
+        if (meta?.error) { failures.push(`${s.id}: ${meta.error} (station left out of this run, dispatch again)`); continue; }
         if (!meta) { notes.push(`${s.id}: no IEM ASOS/AWOS station (skipped)`); continue; }
         const wrong = await placeError(s.id, meta);
         if (wrong) { failures.push(`${s.id}: ${wrong} (station left out)`); continue; }
@@ -490,9 +500,10 @@ const ADAPTERS = {
     async prepare(ctx) {
       const stations = [], notes = [], failures = [];
       notes.push(...noIemNotes());
-      for (const s of listedStations().filter((x) => routes(x, "DCP"))) {
+      for (const s of lookups(listedStations(), "DCP", [])) {
         const meta = await iemStation(s.iem ?? s.id, /_DCP$/);
         await sleep(150);
+        if (meta?.error) { failures.push(`${s.id}: ${meta.error} (station left out of this run, dispatch again)`); continue; }
         if (!meta) { notes.push(`${s.id}: not a DCP station in IEM (skipped; not in IEM's HADS archive)`); continue; }
         const wrong = await placeError(s.id, meta);
         if (wrong) { failures.push(`${s.id}: ${wrong} (station left out)`); continue; }
@@ -515,9 +526,10 @@ const ADAPTERS = {
     async prepare() {
       const stations = [], notes = [], failures = [];
       notes.push(...noIemNotes());
-      for (const s of listedStations().filter((x) => routes(x, "RWIS"))) {
+      for (const s of lookups(listedStations(), "RWIS")) {
         const meta = await iemStation(s.iem ?? s.id, /_RWIS$/);
         await sleep(150);
+        if (meta?.error) { failures.push(`${s.id}: ${meta.error} (station left out of this run, dispatch again)`); continue; }
         if (!meta) { if (s.net) notes.push(`${s.id}: no IEM RWIS station (skipped)`); continue; }   // an unrecorded id is normally a HADS station
         const wrong = await placeError(s.id, meta);
         if (wrong) { failures.push(`${s.id}: ${wrong} (station left out)`); continue; }
@@ -722,7 +734,7 @@ async function main() {
     if (r.start !== start || r.end !== end) capNote = `asked ${start}..${end}, loading ${r.start}..${r.end}: whole finished months only (a month without a done marker is written again by every run)`;
     ({ start, end } = r);
   }
-  const only = (process.env.WB_STATION ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const only = onlyIds();
   const fetchedAt = new Date().toISOString();
   const ghRun = runStamp();
   const ctx = { work, source, dry, fetchedAt, runId: (w) => runIdFor(source, w.month), hadsUnit: null, hadsCols: new Map(), noWind: new Set(), units: new Set() };

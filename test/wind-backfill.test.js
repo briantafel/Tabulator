@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced, lookups } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -249,4 +249,12 @@ test("station list: held and unconfirmed stations are out, listed positions back
   assert.ok(all.filter((s) => s.noElev).every((s) => s.elev === null));
   assert.equal(routes({ id: "STUC1", noIem: "23.8 km" }, "DCP"), false);
   assert.ok(Object.values(f.nws).flat().some((s) => typeof s.lat === "number" && typeof s.lon === "number"));
+});
+
+test("lookups: a run limited to one station asks IEM about that station only", () => {
+  const l = [{ id: "KJAC", iem: null, net: null }, { id: "K0CO", iem: "0CO", net: "CO_ASOS" }, { id: "RSMNV", iem: null, net: null }];
+  assert.deepEqual(lookups(l, "ASOS", []).map((s) => s.id), ["KJAC", "K0CO"]);
+  assert.deepEqual(lookups(l, "ASOS", ["K0CO"]).map((s) => s.id), ["K0CO"]);
+  assert.deepEqual(lookups(l, "ASOS", ["iem:K0CO"]).map((s) => s.id), ["K0CO"]);
+  assert.deepEqual(lookups(l, "DCP", ["hads:RSMNV"]).map((s) => s.id), ["RSMNV"]);
 });
