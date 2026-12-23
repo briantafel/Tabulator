@@ -1,0 +1,46 @@
+name: Boundary check inputs (side branch)
+# Runs on a push to product-ux/boundary-check only (not on main, never merged). Downloads the OpenSkiMap exports
+# (blocked from Claude's cloud sessions), cuts them to the mapped resorts and pushes the cut to the orphan branch
+# boundary-check-data. Skips when that branch already holds a cut under 7 days old from the same script.
+on:
+  push:
+    branches: [product-ux/boundary-check]
+    paths: [".github/workflows/boundary-check.yml", "scripts/maps/boundary_subset.py"]
+permissions:
+  contents: write
+jobs:
+  subset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if a current cut exists
+        id: have
+        run: |
+          want=$(sha256sum scripts/maps/boundary_subset.py | cut -c1-16)
+          if git fetch -q --depth 1 origin boundary-check-data 2>/dev/null; then
+            meta=$(git show FETCH_HEAD:meta.json 2>/dev/null || true)
+            when=$(echo "$meta" | jq -r '.fetched // 0'); code=$(echo "$meta" | jq -r '.code // ""')
+            if [ "$code" = "$want" ] && [ $(( $(date +%s) - when )) -lt 604800 ]; then
+              echo "A cut under 7 days old from this script is already on boundary-check-data: nothing downloaded."
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          echo "code=$want" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        if: steps.have.outputs.skip != '1'
+        with: {python-version: "3.12"}
+      - name: Download and cut
+        if: steps.have.outputs.skip != '1'
+        run: |
+          pip install -q ijson
+          python3 scripts/maps/fetch_osm.py osm
+          python3 scripts/maps/boundary_subset.py osm cut
+          echo "{\"fetched\": $(date +%s), \"code\": \"${{ steps.have.outputs.code }}\", \"run\": \"${{ github.run_id }}\"}" > cut/meta.json
+      - name: Publish to branch boundary-check-data
+        if: steps.have.outputs.skip != '1'
+        run: |
+          cd cut && git init -q -b boundary-check-data
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Boundary check inputs, run ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" boundary-check-data
