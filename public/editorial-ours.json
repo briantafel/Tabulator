@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-23T06:40:30.458Z",
+ "generatedAt": "2026-12-23T07:41:46.794Z",
  "forecastGeneratedAt": "2026-12-23T06:08:02.709Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T06:40:26.778Z",
+ "blendGeneratedAt": "2026-12-23T07:41:42.792Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-23T06:40:30.458Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Warm, wet systems bring rain to the coast and heavy snow above the freezing level. Wednesday evening into Thursday is the wettest stretch, with winds gusting to 70 km/h over western sections. Cypress has the biggest snow day, 34\" on Wednesday, but it sits in rain much of the rest of the week. Whistler gets steadier snow and the better chance of snow over the weekend.",
-   "basis": "jv5a6q"
+   "text": "Cypress Mountain is forecast for about 81\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night."
   },
   {
    "key": "the Cascades",
@@ -33,16 +32,14 @@
    "text": "Palisades is forecast for about 46\", 33\" of it Saturday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Saturday and Saturday night. Winter Storm Watch at Palisades from Thursday to Sunday."
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Cold air settles in before the holiday, with the coldest mornings Wednesday and Thursday. Snow showers stay light until a storm brings snow showers across the Wyoming and Montana ranges from Christmas Eve into Christmas Day. Grand Targhee has the most snow, 25\" across the week, with 12\" on Friday. Jackson Hole is forecast for 10 to 21 inches from Thursday night through Sunday, according to the NWS.",
-   "basis": "313bbx"
-  },
-  {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Wednesday night and peaks Thursday, when Whitewater and RED Mountain each get about 9 to 10 inches. More snow follows Saturday. Whitewater reaches 17\" over the week and RED 16\".",
-   "basis": "eu5xa"
+   "text": "Whitewater is forecast for about 17\", 10\" of it Thursday. RED Mountain and Fernie follow."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Grand Targhee is forecast for about 20\". Whitefish and Jackson Hole follow."
   },
   {
    "key": "the Eastern Sierra",
@@ -51,35 +48,32 @@
    "basis": "lsy05q"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Very cold, dry weather holds through Thursday morning with wind chills of minus 20 to minus 30 degrees in the mountains. Temperatures warm for Christmas Eve, then a weak cold front brings light snow to northern Utah on Christmas Day. Alta and Snowbird are each forecast for 4 inches on Christmas Day and 6 inches on Sunday. Alta has 12\" across the week.",
-   "basis": "1b141e"
-  },
-  {
    "key": "the Northeast",
    "title": "Northeast",
    "text": "A strong low brings gusty winds and rain to the Vermont mountains Wednesday night through Thursday, then rain changes to snow late Thursday night. Winds gust to 74 mph at Jay Peak. Christmas Day brings light snow and Friday is mostly cloudy. Stowe and Jay Peak each show 10\" on Friday.",
    "basis": "1hiwhx5"
   },
   {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Alta is forecast for about 9\", 5\" of it Sunday. Snowbird and Powder Mountain follow."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "The coldest air of the season arrives, with temperatures below zero in the high valleys early Thursday. Light snow fades Wednesday night. Holiday weekend storms are quick, bringing light snow to the mountains Friday night through Monday. Steamboat has the most snow, 13\" across the week, and Vail gets 6\".",
-   "basis": "185ea4r"
+   "text": "Steamboat is forecast for about 11\". Vail and Arapahoe Basin follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly cloudy skies bring chances of light flurries through the week. Wind chill falls near minus 12 Wednesday, and flurries peak Thursday. Big White has the most snow, with 7\" across the week, including 4\" Thursday.",
-   "basis": "12hhtc9"
+   "text": "Big White is forecast for about 7\", 4\" of it Thursday. Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T06:40:26.778Z"
+   "issuedAt": "2026-12-23T07:41:42.792Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -91,7 +85,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-22T23:08:00+00:00"
+   "issuedAt": "2026-12-23T06:50:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -110,12 +104,12 @@
    "issuedAt": "2026-12-22T21:55:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-23T05:57:00+00:00"
-  },
-  {
    "name": "NWS BTV Area Forecast Discussion",
    "issuedAt": "2026-12-23T00:50:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-23T05:57:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -127,7 +121,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T06:40:30.458Z"
+   "issuedAt": "2026-12-23T07:41:46.794Z"
   }
  ],
  "api": {
