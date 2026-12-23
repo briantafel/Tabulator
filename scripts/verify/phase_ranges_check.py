@@ -57,21 +57,56 @@ def winter_part(d) -> str | None:
 
 
 # ============================================================ snow boards (CoCoRaHS)
-def load_boards(con, base, ids):
-    """-> (mapping: station_id, resort_id (the nearest), km, z ; observations)."""
+def assign_boards(mp, eligible):
+    """mp: mapping rows (resort_id, station_id, km, z). The boards are the nearest 5 of each resort within 30 km, as before; each is
+    then given to its nearest ELIGIBLE resort (amendment 1: one with both past-winter lines), or dropped if none is within 30 km.
+    -> (assigned rows; every chosen board with `nearest`, its resort before the amendment, and `assigned`, NaN if dropped)."""
+    mp = mp[mp.km <= 30].sort_values(["km", "resort_id", "station_id"])
+    top = mp.groupby("resort_id").head(BOARDS_PER_RESORT)
+    nearest = top.drop_duplicates("station_id")[["station_id", "resort_id"]].rename(columns={"resort_id": "nearest"})
+    got = mp[mp.station_id.isin(nearest.station_id) & mp.resort_id.isin(eligible)].drop_duplicates("station_id").reset_index(drop=True)
+    moves = nearest.merge(got[["station_id", "resort_id"]].rename(columns={"resort_id": "assigned"}), on="station_id", how="left")
+    return got, moves.reset_index(drop=True)
+
+
+def eligible_resorts(om, nbm, meta) -> set:
+    """Resorts with a lead-1 line of BOTH kinds on at least one past-winter day. Looks only at whether forecasts exist."""
+    ours, theirs = SL.om_days(om, meta), nbm_resort_days(nbm, meta, 1)
+    past = [{r for r, d in zip(x.resort_id, x.local_date) if winter_part(d) == "past"} for x in (ours, theirs)]
+    return past[0] & past[1]
+
+
+def board_losses(moves, obs, before, meta) -> list[dict]:
+    """By the board's resort before the amendment: boards and past-winter board-days kept, moved and lost."""
+    days = board_days(obs, before, meta)
+    days = days[np.array([winter_part(d) == "past" for d in days.local_date], dtype=bool)]
+    n = days.groupby("station_id").size().to_dict()
+    rows = []
+    for rid, g in moves.groupby("nearest"):
+        parts = {"kept": g[g.assigned == rid], "moved": g[g.assigned.notna() & (g.assigned != rid)], "lost": g[g.assigned.isna()]}
+        rows.append({"resort": rid, **{f"boards_{k}": int(len(x)) for k, x in parts.items()},
+                     **{f"days_{k}": int(sum(n.get(v, 0) for v in x.station_id)) for k, x in parts.items()},
+                     "moved_to": sorted(parts["moved"].assigned.unique().tolist())})
+    return rows
+
+
+def load_boards(con, base, ids, eligible, meta):
+    """-> (assigned mapping: station_id, resort_id, km, z ; observations ; losses by resort)."""
     src = SL.src(base, "cocorahs")
     mp = con.execute(f"""
       SELECT resort_id, station_id, arg_max(value, fetched_at) AS km, arg_max(elevation_m, fetched_at) AS z FROM {src}
       WHERE kind = 'mapping' AND variable = 'candidate_distance' AND resort_id IN {SL.lit(ids)} GROUP BY ALL""").df()
-    mp = mp[mp.km <= 30].sort_values(["km", "resort_id", "station_id"]).groupby("resort_id").head(BOARDS_PER_RESORT)   # nearest 5 per resort,
-    mp = mp.drop_duplicates("station_id").reset_index(drop=True)                                   # then each station once, with its nearest resort
-    sid = SL.lit(mp.station_id) if len(mp) else "('')"
+    every = mp
+    mp, moves = assign_boards(every, eligible)
+    before = moves.rename(columns={"nearest": "resort_id"}).merge(every[["station_id", "resort_id", "z"]], on=["station_id", "resort_id"])
+    sid = SL.lit(moves.station_id) if len(moves) else "('')"
     obs = con.execute(f"""
       SELECT station_id, variable, valid_start, valid_end, value FROM {src}
       WHERE kind = 'observation' AND variable IN ('precip_24h', 'new_snow_24h') AND value IS NOT NULL AND station_id IN {sid}
         AND abs(epoch(valid_end - valid_start) / 3600 - 24) < 0.5
       QUALIFY row_number() OVER (PARTITION BY station_id, variable, valid_start, valid_end ORDER BY fetched_at DESC) = 1""").df()
-    return mp, obs
+    losses = board_losses(moves, obs, before, meta)
+    return mp, obs[obs.station_id.isin(mp.station_id)], losses
 
 
 def classify_board(P, S):
@@ -179,7 +214,9 @@ def load_range(con, base, name, ids, meta) -> dict:
            "align": sn[1] if isinstance(sn, tuple) else "n/a", "tday": SL.station_tday(D["temps"], mp, meta)}
     if name == NE:
         truth = truth[(truth.network == "eccc") & truth["S"].notna()] if "S" in truth else truth.iloc[:0]
-        bmp, bobs = load_boards(con, base, list(ids))
+        elig = eligible_resorts(D["om"], D["nbm"], meta)
+        bmp, bobs, out["board_losses"] = load_boards(con, base, list(ids), elig, meta)
+        out["not_eligible"] = sorted(set(ids) - elig)
         out["boards"] = board_days(bobs, bmp, meta)
         out["log"] = D["log"] + [f"snow boards: {len(bmp)} mapped stations, {len(out['boards'])} station-days with P and S"]
     out["truth"] = truth
@@ -378,11 +415,20 @@ def run_score(con, base, out, table, meta, names):
             data["om"][lead] = om_lead(con, base, table[name], lead)
         leads = {lead: measure_phase(station_scores(data, meta, lead)) for lead in LEADS}
         res[name] = {"verdict": phase_verdict(leads[1]), "stage1": c, "leads": leads}
+        if data.get("board_losses") is not None:
+            res[name] |= {"board_losses": data["board_losses"], "not_eligible": data["not_eligible"]}
         for lead, m in leads.items():
             r, a, b = m["hss_nbm_minus_ours"], m["nbm"], m["ours"]
             L.append(f"| {name} | {lead} | {res[name]['verdict'] if lead == 1 else 'not gated'} | {m['rain']} / {m['snow']} ({m['dates']}) | "
                      f"{fmt(a['far'])} / {fmt(a['pod'])} | {fmt(b['far'])} / {fmt(b['pod'])} | {fmt(r['diff'])} [{fmt(r['low'])}, {fmt(r['high'])}] |")
         print(f"scored {name}", flush=True)
+    for name, x in res.items():
+        if "board_losses" in x:
+            L += ["", f"## Snow boards by nearest resort, past winters ({name}; prereg amendment 1)", "",
+                  f"Resorts without both past-winter lines: {', '.join(x['not_eligible']) or 'none'}", "",
+                  "| nearest resort | boards kept / moved / lost | board-days kept / moved / lost | moved to |", "|---|---|---|---|"]
+            L += [f"| {r['resort']} | {r['boards_kept']} / {r['boards_moved']} / {r['boards_lost']} | "
+                  f"{r['days_kept']} / {r['days_moved']} / {r['days_lost']} | {', '.join(r['moved_to']) or '-'} |" for r in x["board_losses"]]
     write(out, "phase_score", L, res)
     return res
 

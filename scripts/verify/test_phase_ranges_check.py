@@ -183,8 +183,16 @@ more = os.path.join(root, "more")
 arch0, arch = arch, more
 write("cocorahs", [dict(boards[0], station_id=f"S{i}", value=float(i)) for i in range(1, 8)] + [dict(boards[0], resort_id="jay-peak", station_id="S2", value=0.5)])
 arch = arch0
-mp7, _ = C.load_boards(*SL.connect("local", [more]), ["stowe", "jay-peak"])
+mp7, _, _ = C.load_boards(*SL.connect("local", [more]), ["stowe", "jay-peak"], {"stowe", "jay-peak"}, meta)
 assert dict(zip(mp7.station_id, mp7.resort_id)) == {"S2": "jay-peak", "S1": "stowe", "S3": "stowe", "S4": "stowe", "S5": "stowe"}, mp7
+
+
+# amendment 1: same boards, each given to its nearest resort that has both lines; none within 30 km = dropped
+_mp = C.pd.DataFrame([("new", "A", 1.0, 1.0), ("old", "A", 5.0, 1.0), ("new", "B", 2.0, 1.0), ("old", "C", 3.0, 1.0),
+                      ("far", "B", 31.0, 1.0)], columns=["resort_id", "station_id", "km", "z"])
+_got, _mv = C.assign_boards(_mp, {"old", "far"})
+assert dict(zip(_got.station_id, _got.resort_id)) == {"A": "old", "C": "old"}, _got
+assert dict(zip(_mv.station_id, _mv.nearest)) == {"A": "new", "B": "new", "C": "old"} and _mv.assigned.isna().sum() == 1, _mv
 
 
 def refuse(*a, **k):
@@ -213,6 +221,7 @@ assert "NOT ENOUGH DATA" in (out / "phase_count.md").read_text()
 print("OK stage 1")
 
 res = C.main(["x", "score", "local", arch, str(out), "the Northeast"])
+assert "Snow boards by nearest resort" in (out / "phase_score.md").read_text()
 ne = res[C.NE]
 assert ne["verdict"] == "PASS", (ne["verdict"], ne["leads"][1])
 assert ne["leads"][1]["nbm"]["far"] == 0 and ne["leads"][1]["ours"]["far"] > 0.4 and set(ne["leads"]) == {1, 2, 3}
