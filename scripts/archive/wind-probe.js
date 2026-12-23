@@ -10,8 +10,17 @@
 import { readFileSync } from "node:fs";
 import { UA, sleep } from "./common.js";
 
-const app = JSON.parse(readFileSync("public/forecast.json", "utf8")).resorts;
+const sheet = JSON.parse(readFileSync("public/forecast.json", "utf8")).resorts;
 const meta = JSON.parse(readFileSync("src/data/resorts.json", "utf8")).resorts;
+/* The app's resorts from resorts.json, not from forecast.json, so a resort can be probed before its first forecast run
+   (its tier elevations are then unknown). PROBE_RESORTS (space-separated ids) limits the run to those. */
+const only = (process.env.PROBE_RESORTS ?? "").split(/\s+/).filter(Boolean);
+const unknown = only.filter((id) => !meta.some((r) => r.id === id && !r.archiveOnly));
+if (unknown.length) { console.error(`PROBE_RESORTS names no app resort: ${unknown.join(", ")}`); process.exit(1); }
+const app = meta.filter((r) => !r.archiveOnly && (!only.length || only.includes(r.id)))
+  .map((r) => sheet.find((x) => x.id === r.id) ?? { id: r.id });
+const probeCanada = !only.length || only.some((id) => meta.find((r) => r.id === id).region === "Canada");
+const probeUs = !only.length || only.some((id) => meta.find((r) => r.id === id).region !== "Canada");
 const byId = new Map(meta.map((r) => [r.id, r]));
 const RADIUS_KM = 40;
 const km = ([a, b], [c, d]) => { const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2), y = Math.sin(((d - b) * r) / 2); return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y)); };
@@ -37,7 +46,7 @@ const tiers = (id) => app.find((x) => x.id === id)?.elevation ?? {};
 // ------------------------------------------------------------------ A. ECCC SWOB-ML
 let failed = 0;
 say("## A. ECCC SWOB-ML real time (Canadian app resorts)\n");
-try {
+if (probeCanada) try {
   const cols = await getJson("https://api.weather.gc.ca/collections?f=json");
   const sw = (cols.collections ?? []).filter((c) => /swob/i.test(c.id)).map((c) => c.id);
   say(`SWOB collections: ${sw.join(", ") || "NONE FOUND"}`);
@@ -117,6 +126,6 @@ for (const r of app) {
   } catch (e) { say(`| ${r.id} | ERROR ${e.message.slice(0, 80)} | | | | | | |`); failed++; }
   await sleep(250);
 }
-if (!usSeen) { say("NWS returned no stations for any US resort."); failed++; }
+if (probeUs && !usSeen) { say("NWS returned no stations for any US resort."); failed++; }
 if (process.env.GITHUB_STEP_SUMMARY) (await import("node:fs")).appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
 if (failed) { console.error(`${failed} probe step(s) failed`); process.exit(1); }

@@ -62,5 +62,36 @@ assert f4 == ["new-nbm"] and "old-nbm" not in d4 and "old-ifs" in d4, (f4, d4)
 sk = rp.load_skips()
 assert all(e["reason"] and e["since"] for e in sk.values()), sk   # the list may be empty; an entry always says why and since when
 real = rp.app_resorts()
-assert "jackson-hole" in real and "chamonix" not in real and len(real) == 68, len(real)
+assert "jackson-hole" in real and "chamonix" not in real and len(real) == 70, len(real)
+# --- June and Bear are either anchored or held, never neither (unanchored) or both (never drawn)
+wf = (Path(__file__).parents[2] / ".github/workflows/terrain-refresh.yml").read_text()
+listed = set(wf.split("ANCHOR_RESORTS: ${{ inputs.anchor || '")[1].split("'")[0].split())
+for r in ("june-mountain", "bear-valley"):
+    assert (r in listed) != bool(sk.get(r, {}).get("needs_anchor")), f"{r} must be exactly one of anchored / held"
+
+# --- main(): naming a held resort without an anchor is refused; with the anchor input it is planned (and only it)
+import json, os, tempfile  # noqa: E401,E402
+with tempfile.TemporaryDirectory() as t:
+    index, outp = Path(t) / "index.json", Path(t) / "out"
+    index.write_text("{}")
+    os.environ.update(GITHUB_OUTPUT=str(outp), GITHUB_STEP_SUMMARY=str(Path(t) / "summary"))
+    rp.newest_nbm = lambda now: nbm_c
+    rp.load_skips = lambda: {"june-mountain": {"reason": "x", "since": "2026-12-23", "needs_anchor": True}}
+
+    def run(anchor, *only):
+        os.environ["ANCHOR_RESORTS"] = anchor
+        sys.argv = ["refresh_plan.py", str(index), *(["--only", *only] if only else [])]
+        outp.write_text("")
+        rp.main()
+        return dict(x.split("=", 1) for x in outp.read_text().splitlines())
+
+    try:
+        run("alta", "june-mountain")
+        raise AssertionError("a held resort must not be planned without its anchor")
+    except SystemExit as e:
+        assert "unanchored" in str(e.code), e.code
+    o = run("june-mountain", "june-mountain")
+    assert o["matrix_first"] == '["june-mountain"]' and o["count_rest"] == "0", o
+    o = run("alta")
+    assert "june-mountain" not in o["matrix_first"] + o["matrix_rest"], o
 print("refresh plan tests passed")
