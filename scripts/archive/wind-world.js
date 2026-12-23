@@ -738,7 +738,7 @@ export const NETWORKS = {
   },
   ghcnh: {
     history: true, live: false, groups: each,
-    async discover({ http, resorts, log }) {
+    async discover({ http, resorts }) {
       const near = new Map();
       for (const l of (await http.text(`${GHCNH}/doc/ghcnh-station-list.txt`)).split("\n")) {
         const id = l.slice(0, 11).trim(), lat = Number(l.slice(12, 20)), lon = Number(l.slice(21, 30)), elev = num(l.slice(31, 37));
