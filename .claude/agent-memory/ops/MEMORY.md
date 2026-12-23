@@ -17,3 +17,6 @@
 - A new regional scene needs regional-map.yml dispatched after the merge (pushes do not start it). Its relief must already be committed (regional-scenes.yml).
 - Cloud sessions cannot reach briantafel.github.io (proxy 403): confirm publishes from the pages.yml log line "regional grids from regional-live: N scenes" and the regional-live branch.
 - Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
+- 2026-12-23: Bear Valley / June merge (approved for 12:45 MT, push by 20:00Z) NOT done: CI-env `npm test` finished about 20:00:50Z. Tested merge d6fd432 is on branch add-bear-june-merged (not main). main moved since (wind-na, d83b94e): one conflict (data-engineer MEMORY, keep both), re-test, ask Brian for a new window. No temps/blend/forecast/backfill dispatched. That merge triggers verify (~45 min; it touches scripts/verify/).
+- Timing: in a 2-core cloud session `npm test` takes ~5.5 min alone, ~8 min beside Python tests (CI does it in ~40 s). Allow 15 min for the run-twice rule; never run other heavy tests alongside. actionlint: `pip install actionlint-py` works (Go proxy does not).
+- 2026-12-23 17:07Z temps.yml hit its 15 min limit (normal run ~40 s), issue 55; temps.json stayed at 11:08Z. Cause not looked into.
