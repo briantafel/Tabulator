@@ -35,3 +35,14 @@ test("the template read-out passes its check for the one-resort group and for Ju
   assert.deepEqual(validateReadout(t, facts), []);
   assert.match(t.regions.find((r) => r.key === "the Central Sierra").text, /^Bear Valley is forecast for about 20"/);
 });
+
+test('a forecaster\'s "central Sierra" is not an off-limits place in a Tahoe read-out, but Bear Valley still is', () => {
+  const facts = readoutFacts({ resorts: feed({ kirkwood: [0, 30, 20, 0, 0, 0] }), now: NOW });
+  assert.ok(!facts.offLimits.includes("Central Sierra"));
+  assert.ok(facts.offLimits.includes("Bear Valley"));
+});
+
+test('with no Sierra region at all, "central Sierra" is still caught, by "Sierra"', () => {
+  const facts = readoutFacts({ resorts: feed({ alta: [0, 30, 20, 0, 0, 0] }), now: NOW });
+  assert.ok(facts.offLimits.includes("Sierra"));
+});
