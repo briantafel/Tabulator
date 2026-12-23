@@ -338,11 +338,14 @@ export function parseJmaCsv(text, stations, ctx) {
 export const PRIORITY = ["mch", "slf", "gsa", "mf", "bz", "smhi", "frost", "lomb", "jma", "iem", "ghcnh"];
 const SUPPRESSES = new Set(["mch", "slf", "gsa", "mf", "bz", "smhi", "iem"]);
 
+/** Listed heights known to be wrong: the height is treated as unknown (ranked last, elevation_m empty).
+ *  UGMS Mestia is listed at 2700 m by IEM and GHCNh; the ground at its coordinates is about 1480 m (2026-12-23). */
+export const ELEV_UNKNOWN = new Set(["iem:UGMS", "ghcnh:GGI0000UGMS"]);
 /** candidates: [{net, id, name, lat, lon, elev}] -> the chosen ones, each with resorts: [[resortId, km, station minus top m]].
  *  Per resort: within RADIUS_KM, ranked by |station height - resort top| (unknown height last), then distance; the best
  *  PER_RESORT plus everything within NEAR_KM. */
 export function selectStations(candidates, resorts, tops, { perResort = PER_RESORT, nearKm = NEAR_KM, radiusKm = RADIUS_KM } = {}) {
-  const sorted = [...candidates].filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon)).sort((a, b) => PRIORITY.indexOf(a.net) - PRIORITY.indexOf(b.net));
+  const sorted = candidates.map((s) => (ELEV_UNKNOWN.has(`${s.net}:${s.id}`) ? { ...s, elev: null } : s)).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon)).sort((a, b) => PRIORITY.indexOf(a.net) - PRIORITY.indexOf(b.net));
   const unique = [];
   for (const s of sorted) {
     if (s.net === "iem" || s.net === "ghcnh") {
