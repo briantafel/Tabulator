@@ -39,6 +39,7 @@ from scipy.ndimage import (binary_fill_holes, distance_transform_edt, gaussian_f
 sys.path.insert(0, os.path.dirname(__file__))
 import sketch as sk  # noqa: E402
 import resort_map as rm  # noqa: E402
+import boundary as bnd  # noqa: E402
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = rm.ROOT
@@ -50,7 +51,16 @@ HIRES_HM = 4096               # heightmap samples per side in hires mode (= the 
 EXPOSURE = -0.9
 LIGHTS = [["even", 315, 45, 2.3, 18, 0.42, [135, 40, 0.9]]]      # settled 2026-11-19
 LEVELS = dict(p_lo=0.5, p_hi=99.7, out_lo=0.52, out_hi=0.975, gamma=0.85)   # settled levels step
-RAMP = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"]
+# The app legend's ramp, lowest to highest snow inside the outline. Twin of src/lib/terrainLive.js RAMP / rampColor().
+RAMP = ["#d0dded", "#acc3df", "#6f99d9", "#5781cf", "#425797"]
+SHADES = 32
+
+
+def ramp_color(t):
+    u = min(1.0, max(0.0, t)) * (len(RAMP) - 1)
+    i = min(len(RAMP) - 2, int(u))
+    a, b = (bytes.fromhex(c[1:]) for c in RAMP[i:i + 2])
+    return "#" + "".join(f"{int(x + (y - x) * (u - i) + 0.5):02x}" for x, y in zip(a, b))
 SLR_IFS = 12.0                # placeholder snow-to-liquid ratio for IFS (same as sketch.SLR)
 CAPTION = {"nbm": "NOAA NBM • Tabulator terrain-adjusted", "ifs": "ECMWF IFS • Tabulator terrain-adjusted"}
 FT = 3.28084
@@ -929,16 +939,25 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
         else:
             lifts_dropped.append({"name": l[0].get("name"), "type": l[0].get("liftType"), "reason": f"status {st_}"})
     lifts = keep_l
+    # a resort with a real boundary file: only what lies inside it is the resort's (scripts/maps/boundary.py)
+    ring = bnd.load(rid)
+    if ring:
+        lifts, out_l = bnd.split(lifts, ring)
+        runs, out_r = bnd.split(runs, ring)
+        lifts_dropped += [{"name": l[0].get("name"), "type": l[0].get("liftType"), "reason": "outside the ski-area boundary"} for l in out_l]
+        log(f"ski-area boundary: {len(out_r)} runs and {len(out_l)} lifts outside it dropped")
 
     # --- frame: pass 1 on the old 1800 px crop grid (so the frame rule is exactly the settled one)
     lat0c = (crop[1] + crop[3]) / 2
     h_old = int(round(OLD_PX * (crop[3] - crop[1]) / ((crop[2] - crop[0]) * math.cos(math.radians(lat0c)))))
     g_old = Grid(crop, OLD_PX, h_old)
     m_old = (crop[3] - crop[1]) * 111320.0 / h_old
-    runs, runs_dropped = prune_runs(runs, lifts, g_old, m_old)
+    runs, runs_dropped = (runs, []) if ring else prune_runs(runs, lifts, g_old, m_old)
     if runs_dropped:
         log(f"runs dropped, no operating lift within {LIFT_NEAR_M:.0f} m of their cluster: {len(runs_dropped)}: " + "; ".join(f"{d['name'] or '(unnamed)'} ({d['cluster_acres']} ac)" for d in runs_dropped[:12]))
     mask1, trimmed1 = trace_outline(runs, g_old, m_old)
+    if ring:
+        mask1 = bnd.fill(mask1, ring, g_old)
     rr, cc = np.where(mask1)
     pad = PAD_M / m_old
     x0, x1, y0, y1 = cc.min() - pad, cc.max() + pad, rr.min() - pad, rr.max() + pad
@@ -1055,6 +1074,8 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     t0 = time.time()
     g4 = Grid(fbox, px, px)
     mask, trimmed = trace_outline(runs, g4, m_px)
+    if ring:
+        mask = bnd.fill(mask, ring, g4)
     acres = float(mask.sum() * m_px * m_px / 4046.86)
     log(f"skiable-terrain outline: {acres:,.0f} acres from {len(runs)} runs (trimmed {trimmed:,.0f} acres)")
     # a lift is drawn only if both terminals are on drawn skiable terrain (within LIFT_TOL_M of the outline):
@@ -1105,10 +1126,12 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     sc_ = px / sn
     sig2 = 0.01
     if nosnow:
-        levels, lines, fill = [], [], []
+        levels, lines, shade_at = [], [], []
     else:
         lines, _ = contours(snow, levels, sig2, sc_)
-        _, fill = contours(snow, [float(math.floor(lo_in))] + levels, sig2, sc_)
+        lo1, hi1 = round(float(inside.min()), 1), round(float(inside.max()), 1)   # the legend's two end values
+        steps = SHADES if hi1 > lo1 else 1
+        shade_at = [float(math.floor(lo_in))] + [lo1 + i * (hi1 - lo1) / steps for i in range(1, steps)]
 
     def Pf(la, lo):
         return g4.P(la, lo)
@@ -1135,9 +1158,13 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
 
     def layer(name, body):
         return [f'<g id="{name}" inkscape:groupmode="layer" inkscape:label="{name}">'] + body + ["</g>"]
-    n = max(1, len(fill))
-    fill_paths = [f'<path d="{d}" fill="{RAMP[min(len(RAMP) - 1, int(i * (len(RAMP) - 1) / max(1, n - 1)))]}" '
-                  f'fill-rule="evenodd" clip-path="url(#area)"/>' for i, (lv_, d) in enumerate(fill) if d]
+    # nested regions, each ">= t" painted over the one before: no seams between neighbouring shades
+    fill_paths = []
+    for i, t in enumerate(shade_at):
+        _, one = contours(snow, [t], sig2, sc_)
+        if one and one[0][1]:
+            col = ramp_color(i / (len(shade_at) - 1) if len(shade_at) > 1 else 0.0)
+            fill_paths.append(f'<path d="{one[0][1]}" fill="{col}" fill-rule="evenodd" clip-path="url(#area)"/>')
     fill_layer = layer("snow fill (multiply)", ['<g style="mix-blend-mode:multiply" opacity="0.85">'] + fill_paths + ["</g>"])
     over = []
     over += layer("snow lines", [f'<path d="{" ".join(ds)}" fill="none" stroke="#0d3fb0" stroke-opacity="0.75" stroke-width="{sw(1.6):.2f}" '
@@ -1282,7 +1309,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
         "levels_in": [float(x) for x in levels],
         "base": [round(marks[0][1][0], 1), round(marks[0][1][3], 1)] if marks else None,
         "top": [round(marks[1][1][0], 1), round(marks[1][1][3], 1)] if marks else None,
-        "lifts": len(lifts), "lifts_dropped": lifts_dropped, "runs_dropped": runs_dropped, "runs": len(runs), "outline": "skiable terrain from runs", "outline_acres": round(acres),
+        "lifts": len(lifts), "lifts_dropped": lifts_dropped, "runs_dropped": runs_dropped, "runs": len(runs), "outline": "ski-area boundary" if ring else "skiable terrain from runs", "outline_acres": round(acres),
         "app": app_info,
         "busiest_crop_xy": [bx, by, csz], "timing_s": {**timing, "total_s": round(time.time() - t_start)},
         "files": sorted(p.name for p in out.iterdir() if p.is_file()),
