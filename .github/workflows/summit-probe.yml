@@ -5,7 +5,7 @@ name: Summit station probe (one-off, read-only)
 on:
   push:
     branches: [claude/summit-stations]
-    paths: [scripts/archive/summit-probe.js]
+    paths: [scripts/archive/summit-probe2.js]
 permissions: { contents: read }
 concurrency:
   group: summit-probe
@@ -18,4 +18,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/archive/summit-probe.js
+      - run: node scripts/archive/summit-probe2.js
