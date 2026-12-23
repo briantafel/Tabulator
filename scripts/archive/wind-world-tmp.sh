@@ -1,3 +1,1 @@
-node scripts/archive/wind-world-tmp-check.js
-# second pass: no IEM requests
-# third pass: LIVE from the NOAA copy
+WW_MODE=stations WW_REUSE=iem node scripts/archive/wind-world-run.js work
