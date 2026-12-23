@@ -212,6 +212,13 @@ export function snotelWindRows(json, station, { fetchedAt, runId, fromMs = -Infi
   return { rows, rejected: rej, units };
 }
 
+/** AWDB request for one month. AWDB dates are station local time and the month filter is UTC, so ask a day wider on each
+ *  side; without it the first 7-8 UTC hours of every month are fetched by neither month. */
+export function snotelQuery(id, win) {
+  const day = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  return { stationTriplets: id, elements: "WSPDV,WSPDX,WDIRV", duration: "HOURLY", beginDate: `${day(win.from, -1)} 00:00`, endDate: `${day(win.to, 0)} 23:00` };
+}
+
 /** Chunk statistics for the marker and the run summary. */
 export function statsOf(rows) {
   const by = {}, sh = new Set(), gh = new Set();
@@ -403,8 +410,7 @@ const ADAPTERS = {
       return { stations: [...stations.values()], notes };
     },
     async fetchChunk(st, win, ctx) {
-      const last = new Date(Date.parse(`${win.to}T00:00:00Z`) - 864e5).toISOString().slice(0, 10);
-      const q = new URLSearchParams({ stationTriplets: st.id, elements: "WSPDV,WSPDX,WDIRV", duration: "HOURLY", beginDate: `${win.from} 00:00`, endDate: `${last} 23:00` });
+      const q = new URLSearchParams(snotelQuery(st.id, win));
       const text = await get(`https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?${q}`, { accept: "application/json" });
       const r = snotelWindRows(JSON.parse(text), st, { fetchedAt: ctx.fetchedAt, runId: ctx.runId(win), fromMs: Date.parse(`${win.from}T00:00:00Z`), toMs: Date.parse(`${win.to}T00:00:00Z`) });
       for (const [k, u] of Object.entries(r.units)) ctx.units.add(`${k}=${u}`);
