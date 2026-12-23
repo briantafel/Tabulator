@@ -114,6 +114,15 @@ def test_gust_rows_match_wind_tagging_and_never_carry_wind():
 
 
 def test_gust_entries_are_separate_from_the_core_models():
-    assert list(em.MODELS) == ["hrrr", "hrdps", "hrdps-gust", "hrrr-gust", "aigefs"]
+    assert list(em.MODELS) == ["hrrr", "hrdps", "hrdps-gust", "hrdps-gustmax", "hrrr-gust", "aigefs"]
     assert "require" not in em.MODELS["hrdps"] and "files" not in em.MODELS["hrdps"]
     assert em.MODELS["hrdps-gust"]["files"] == em.HRDPS_GUST_FILES and set(em.COLLECT) == set(em.MODELS)
+
+
+def test_gust_max_field_is_kept_hourly_as_issued_and_apart_from_gust_max():
+    cfg = {**em.MODELS["hrdps-gustmax"], "last": 6}
+    vals = {h: {"gustmax": np.array([10.0 * h])} for h in (1, 2, 4)}   # hour 3 missing → no row, not 0
+    rows = em.to_rows("hrdps-gustmax", cfg, C, ["whistler"], {"whistler": (0, 50.1, -122.9)}, {None: vals}, "f", "rid")
+    assert [(r["variable"], r["model"], r["value"], r["valid_start"], r["valid_end"], r["period_label"]) for r in rows] == [
+        ("gust_hrdps_max", "hrdps", v, t, t, "window-unstated")
+        for v, t in ((10.0, "2026-11-18T13:00:00Z"), (20.0, "2026-11-18T14:00:00Z"), (40.0, "2026-11-18T16:00:00Z"))]

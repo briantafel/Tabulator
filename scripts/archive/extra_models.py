@@ -43,7 +43,11 @@ own done markers, files (run_id …-<model>-gust-sfc-…) and retries, so a gust
 failure never costs or repeats the precip/temp/wind rows. Same source, model,
 tier and parser_version as those rows; variable gust_max (km/h) = the highest
 hourly gust in the block (HRRR GUST:surface, HRDPS GUST_AGL-10m), ≥ 5 of 6 hours.
-It is never filled from wind, nor wind from it. --only hrrr / hrdps includes the
+It is never filled from wind, nor wind from it.
+"hrdps-gustmax" (its own entry again) archives HRDPS GUST-Max as issued: one row
+per forecast hour, variable gust_hrdps_max, valid_start = valid_end. The GRIB
+header says "maximum" over a time range of length 0, so the window it covers is
+NOT known; it is not a block maximum and is never mixed with gust_max. --only hrrr / hrdps includes the
 model's gusts; --range does not (HRRR stays on AWS; no gust backfill yet).
 """
 from __future__ import annotations
@@ -115,7 +119,7 @@ def _gust_entry(base: str) -> dict:
 
 # Order matters: HRDPS gusts go straight after HRDPS (both are deleted within a day), ahead of the slow AIGEFS.
 MODELS = {"hrrr": MODELS["hrrr"], "hrdps": MODELS["hrdps"], "hrdps-gust": _gust_entry("hrdps"),
-          "hrrr-gust": _gust_entry("hrrr"), "aigefs": MODELS["aigefs"]}
+          "hrdps-gustmax": {**_gust_entry("hrdps"), "require": "gust_hrdps_max"}, "hrrr-gust": _gust_entry("hrrr"), "aigefs": MODELS["aigefs"]}
 
 
 class NotOnSource(FileNotFoundError):
@@ -150,7 +154,7 @@ def loud_after_h(cfg) -> float:
 
 
 PLAUSIBLE = {"precip": (0, 300), "snow": (0, 400), "temp_min": (-60, 45), "temp_max": (-60, 45),
-             "wind_speed_max": (0, 400), "gust_max": (0, 500)}
+             "wind_speed_max": (0, 400), "gust_max": (0, 500), "gust_hrdps_max": (0, 500)}
 
 
 # ---------------------------------------------------------------- blocks
@@ -258,6 +262,12 @@ def collect_hrrr(cfg, cycle, resorts, deadline):
     return ids, pts, {None: vals}
 
 
+def hourly_as_issued(cycle: datetime, inst: dict[int, dict[str, np.ndarray]], name: str, variable: str):
+    """One (time, time, variable, km/h) per forecast hour that has the field: no blocking, no window assumed."""
+    return [(t, t, variable, "km/h", inst[l][name]) for l in sorted(inst) if name in inst[l]
+            for t in [cycle + timedelta(hours=l)]]
+
+
 def hrrr_gust_picks(idx: list[dict], lead: int) -> list[tuple[dict, str, str, object]]:
     return [(e, "gust", "km/h", lambda a: a * 3.6) for e in idx
             if (e["var"], e["level"], e["fcst"]) == ("GUST", "surface", f"{lead} hour fcst")]
@@ -352,6 +362,7 @@ HRDPS_FILES = (("TMP", "AGL-2m", "t", lambda a: a - 273.15), ("WIND", "AGL-10m",
                ("APCP", "Sfc", "precip", lambda a: a))
 # The central estimate, m/s. The Datamart also has GUST-Min / GUST-Max (and a WEonG GUST); not collected.
 HRDPS_GUST_FILES = (("GUST", "AGL-10m", "gust", lambda a: a * 3.6),)
+HRDPS_GUSTMAX_FILES = (("GUST-Max", "AGL-10m", "gustmax", lambda a: a * 3.6),)
 
 
 def hrdps_url(root: str, cycle: datetime, lead: int, var: str, level: str) -> str:
@@ -399,7 +410,7 @@ def hrdps_checked(url: str, breaker: Breaker, sizes: dict) -> bytes:
 def hrdps_pick_root(cycle: datetime, cfg, salvage: bool):
     """The one host+path this cycle is read from: (root, breaker). dd.weather.gc.ca first. Only if dd is UNREACHABLE
     (transient FetchError) is hpfx tried; dd answering 404 means 'not published yet' and is never a reason to switch."""
-    last_probe, first_probe = (("APCP", "Sfc"), ("TMP", "AGL-2m")) if "base" not in cfg else (("GUST", "AGL-10m"),) * 2
+    last_probe, first_probe = (("APCP", "Sfc"), ("TMP", "AGL-2m")) if "base" not in cfg else (cfg["files"][0][:2],) * 2
     probes = [(cfg["last"], *last_probe)] + ([(1, *first_probe)] if salvage else [])
     down = None
     breaker = Breaker(HRDPS_BREAKER)
@@ -616,8 +627,9 @@ def collect_aigefs(cfg, cycle, resorts, deadline):
 
 
 MODELS["hrdps-gust"]["files"] = HRDPS_GUST_FILES
+MODELS["hrdps-gustmax"]["files"] = HRDPS_GUSTMAX_FILES
 COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigefs,
-           "hrdps-gust": collect_hrdps, "hrrr-gust": collect_hrrr_gust}
+           "hrdps-gust": collect_hrdps, "hrdps-gustmax": collect_hrdps, "hrrr-gust": collect_hrrr_gust}
 
 
 # ---------------------------------------------------------------- rows
@@ -627,6 +639,8 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     for member, vals in members.items():
         if cfg.get("require") == "gust_max":
             built = build_gust_blocks(cycle, vals, cfg["last"])
+        elif cfg.get("require") == "gust_hrdps_max":
+            built = hourly_as_issued(cycle, vals, "gustmax", "gust_hrdps_max")
         else:
             acc, inst = split(vals)
             built = build_blocks(cycle, acc, inst, cfg["last"])
@@ -646,7 +660,7 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
                 "source": cfg["source"], "kind": "forecast", "resort_id": rid, "tier": "mid", "elevation_m": None,
                 "lat": round(pts[rid][1], 4), "lon": round(pts[rid][2], 4), "station_id": None,
                 "issued_at": iso(cycle), "fetched_at": fetched_at, "valid_start": iso(start), "valid_end": iso(end),
-                "period_label": None, "variable": var, "value": round(v, 2), "value_text": None, "unit": unit,
+                "period_label": "window-unstated" if var == "gust_hrdps_max" else None, "variable": var, "value": round(v, 2), "value_text": None, "unit": unit,
                 "model": model, "member": member, "run_id": run_id, "parser_version": PARSER_VERSION,
             })
     if bad:

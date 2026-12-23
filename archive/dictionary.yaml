@@ -185,7 +185,7 @@ sources:
     since: 2026-11-18
     raw: not kept. The Datamart keeps about a day, so a cycle not collected within ~24 h is lost (history 2017+ only via CaSPAr, which needs an account).
     notes:
-      - "Same 6 h block rows as noaa-hrrr's surface rows: precip (difference of run-total APCP_Sfc), temp_min/temp_max (TMP_AGL-2m hourly), wind_speed_max (WIND_AGL-10m hourly, m/s → km/h). No snow variable. Gusts from the 2026-12-23 06z cycle: gust_max (km/h; hourly GUST_AGL-10m, the central estimate, m/s → km/h, needs ≥ 5 of 6 hours), separate files (run_id …-hrdps-gust-sfc-…) and markers extra-models/done/hrdps-gust-<cycle>.json; GUST-Min / GUST-Max are not collected and earlier cycles are gone. Nearest cell within 3 km on the rotated 0.0225° grid: 32 resorts (Canada + northern US). Whole files per variable and lead (~293 MB per cycle, plus ~105 MB for gusts)."
+      - "Same 6 h block rows as noaa-hrrr's surface rows: precip (difference of run-total APCP_Sfc), temp_min/temp_max (TMP_AGL-2m hourly), wind_speed_max (WIND_AGL-10m hourly, m/s → km/h). No snow variable. Gusts from the 2026-12-23 06z cycle: gust_max (km/h; hourly GUST_AGL-10m, the central estimate, m/s → km/h, needs ≥ 5 of 6 hours), separate files (run_id …-hrdps-gust-sfc-…) and markers extra-models/done/hrdps-gust-<cycle>.json; GUST-Max is collected separately (variable gust_hrdps_max, hourly, run_id …-hrdps-gustmax-sfc-…, markers extra-models/done/hrdps-gustmax-<cycle>.json); GUST-Min is not collected. Earlier cycles are gone. Nearest cell within 3 km on the rotated 0.0225° grid: 32 resorts (Canada + northern US). Whole files per variable and lead (~293 MB per cycle, plus ~119 MB for GUST and about as much for GUST-Max)."
       - "Licence: Open Government Licence – Canada; attribution \"Contains information licensed under the Open Government Licence – Canada\" / Source: Environment and Climate Change Canada. MSC asks for a meaningful User-Agent and moderate load (8 parallel requests)."
   noaa-aigefs:
     name: NOAA AI GEFS (AIGEFS v1, operational Dec 2025), NOMADS
@@ -481,6 +481,7 @@ variables:
   "z_<p>hpa": { unit: m, meaning: Geopotential height of pressure level p (instant). }
   snow_level: { unit: m, meaning: NWS snow level — the height above which precipitation falls as snow. }
   wind_gust: { unit: km/h, meaning: NWS forecast wind gust. }
+  gust_hrdps_max: { unit: km/h, meaning: "HRDPS GUST-Max at 10 m, as issued, one row per forecast hour (valid_start = valid_end, period_label window-unstated). The GRIB header says statistical maximum (product template 4.8) over a time range of length 0, so the window it covers is UNKNOWN. In one cycle (2026-12-23 00z, hours 1-8) it was never below the same hour's GUST, often below the previous hour's, and not rising with lead, so it does not look like a previous-hour or run-total maximum; it may be an upper bound at the instant. Do not treat it as a period peak or mix it with gust_max." }
   gust_max: { unit: km/h, meaning: "Highest forecast 10 m wind gust among the model's instants in the 6-hour block (nbm, noaa-hrrr surface, msc-hrdps, dynamical-ens ECMWF IFS). Never filled from wind speed. Not comparable with the observed wind_gust_max without calibration." }
   precip_probability: { unit: "%", meaning: NWS probability of precipitation for the window. }
   sky_cover: { unit: "%", meaning: NWS sky cover. }
