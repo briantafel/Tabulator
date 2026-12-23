@@ -9,7 +9,7 @@ Branch `claude/wind-veto`, local commits only. Not pushed, not merged. Spec: `cl
 - Checks: 1,234 JS tests pass plain and CI, lint clean. Switch off matched main in 39,198 comparisons (verifier, at 0285cff).
 
 ## What's open
-- The last fix (the forecast.json stamp) was made after the verifier's last pass and has no independent check.
+- Verifier passed the final code (691e1e3). `--paid=off` alone does not make the app's wind free of paid data: a newer mid scrape can still raise it. Removal work must cover this.
 - actionlint not run on the four changed workflows. Required before merge.
 - Nothing has run on the real archive. First `count=true` run after merge (forecasting, Opus 5.6, reads it).
 - Before "preview": Brian's explicit yes. It puts Snow-Forecast summit wind in the public repo and site, permanently in git history.
