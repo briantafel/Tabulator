@@ -113,3 +113,22 @@ test("the radar skips vetoed and held resorts, whatever the deal breaker", () =>
 test("the two-page list matches resorts.json", () => {
   assert.deepEqual([...TWO_PAGE].sort(), resortData.resorts.filter((r) => !r.archiveOnly && r.slugs?.length > 1).map((r) => r.id).sort());
 });
+
+test("forecast.json newer than wind.json: the higher of the two, so a fresh mid-mountain gale still vetoes", () => {
+  const windy = (id, extra) => resort(id, DATES.map((d) => day(d, 97, { periods: [{ name: "am", wind: 97 }, { name: "pm", wind: 50 }], ...extra })));
+  const read = (r, made, got) => applyWind({ ...feed(r), generatedAt: got }, { ...all(r.id, 60), generatedAt: made }, NOW).resorts[0];
+  const newer = scored(read(windy("alta"), "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z"));
+  assert.equal(newer.win[0].windMax, 97);
+  assert.equal(newer.wind, 97);
+  assert.equal(newer.rank, 0);
+  assert.equal(markers(newer).wind, "red");
+  // wind.json as new or newer: its number stands
+  assert.equal(read(windy("alta"), "2026-12-23T12:00:00Z", "2026-12-23T12:00:00Z").days[0].windMax, 60);
+  // never lowered, and night alone does not raise it
+  assert.equal(read(resort("alta"), "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z").days[0].windMax, 60);
+  // two-page resorts: the merged windMax counts
+  assert.equal(read(windy("park-city", { periods: [] }), "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z").days[0].windMax, 97);
+  // 73 km/h is 45.4 mph: vetoed, so it reads 46
+  const edge = resort("alta", DATES.map((d) => day(d, 73, { periods: [{ name: "am", wind: 73 }] })));
+  assert.equal(windTxt(scored(read(edge, "2026-12-23T06:00:00Z", "2026-12-23T12:00:00Z")).wind, false), "46");
+});

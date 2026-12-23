@@ -23,6 +23,10 @@ function midWind(id, day) {
   return known.length ? Math.max(...known) : null;
 }
 
+/* Just over the deal breaker would print as "45" beside a veto: round it up to 46, as the chain does (spec 3.10). */
+const MPH46 = 46 * 1.60934;
+const shown = (w) => (w > VETO_WIND && w < MPH46 ? MPH46 : w);
+
 /** The file's days for one resort, by date. A file in any other unit is not read at all, loudly. */
 function entriesOf(wind, id) {
   if (!wind) return null;
@@ -44,6 +48,9 @@ export function windCurrent(wind, now = Date.now()) {
 export function applyWind(feed, wind, now = Date.now()) {
   if (!feed?.resorts) return feed;
   if (wind && wind.units?.wind !== "km/h") console.warn(`wind.json is in ${JSON.stringify(wind.units?.wind)}, not km/h: not used`);
+  /* forecast.json newer than wind.json: the chain has not seen these numbers, so a stronger mid-mountain
+     wind there must not be hidden by the older value. An unreadable time counts as newer. */
+  const unseen = !(Date.parse(wind?.generatedAt) >= Date.parse(feed.generatedAt));
   return {
     ...feed,
     resorts: feed.resorts.map((r) => {
@@ -54,9 +61,13 @@ export function applyWind(feed, wind, now = Date.now()) {
           if (d.projected) return d;
           const e = entries?.get(d.date);
           let w;
-          if (live(e, now)) w = e.windMax ?? midWind(r.id, d);
-          else w = num(d.windMax) ? d.windMax : null;
-          return w == null ? { ...d, windMax: null, windGap: true } : { ...d, windMax: w };
+          if (!live(e, now)) w = num(d.windMax) ? d.windMax : null;
+          else if (e.windMax === null) w = midWind(r.id, d);
+          else {
+            const mid = unseen ? midWind(r.id, d) : null;
+            w = mid == null ? e.windMax : Math.max(e.windMax, mid);
+          }
+          return w == null ? { ...d, windMax: null, windGap: true } : { ...d, windMax: shown(w) };
         }),
       };
     }),

@@ -193,8 +193,10 @@ export function run(argv, { now = Date.now(), paths = defaultPaths(), log = cons
 
   for (const [name, r] of Object.entries(input.reads ?? {})) {
     if (r.ok) continue;
-    const codes = SOURCES.filter((s) => s.source === name).map((s) => s.code).join(", ");
-    log(`::warning title=wind read failed::${codes} could not be read and count as missing`);
+    const hit = SOURCES.filter((s) => s.source === name);
+    // Annotations are public: a paid source is not named there, not even by its codes.
+    const who = hit.some((s) => s.paid) ? "a paid source" : hit.map((s) => s.code).join(", ");
+    log(`::warning title=wind read failed::${who} could not be read and counts as missing`);
   }
 
   let result, lines, warnings;

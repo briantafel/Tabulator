@@ -190,3 +190,17 @@ def test_rain_snow_switches_off_keep_the_version_and_on_change_it(repo, tmp_path
     commit(repo, {"public/snow-line.json": {"version": "snow-line-1", "ranges": [{"range": "x"}]}}, "2026-11-20T15:00:00Z")
     g = ex.Git(repo)
     assert ex.Params(g).hash_at(g.commits()[-1][0], False, False) != one
+
+
+def test_the_wind_switch_is_not_part_of_the_forecast_version(repo, tmp_path):
+    """forecast.summitWind never feeds the blend: missing, off, preview and on all hash the same."""
+    base = {"forecast.blendRefit": "off", "other": 1}
+    states = [base] + [{**base, "forecast.summitWind": v} for v in ("off", "preview", "on", True, False)]
+    shas = []
+    for i, flags in enumerate(states):
+        commit(repo, {"public/flags.json": {**flags, "other": i}}, f"2026-11-20T11:{i:02d}:00Z")
+        shas.append(subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip())
+    p = ex.Params(ex.Git(repo))
+    hashes = [p.hash_at(sha, False, False) for sha in shas]
+    assert hashes[0] is not None and len(set(hashes)) == 1
+    assert "forecast.summitWind" not in p.docs[hashes[0]]["flags.forecast"]

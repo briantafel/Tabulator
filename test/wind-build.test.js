@@ -134,10 +134,11 @@ test("nothing readable, a missing or garbled read, or a wrong unit writes nothin
   }
 });
 
-test("one unreadable source is a warning by code and the build goes on", () => {
+test("one unreadable source is a warning, a paid one unnamed, and the build goes on", () => {
   const r = go([], { sources: { reads: { "snow-forecast": { ok: false } }, series: [gust(50)] } });
   assert.equal(r.code, 0);
-  assert.match(r.log, /::warning title=wind read failed::paid-top, paid-mid could not be read/);
+  assert.match(r.log, /::warning title=wind read failed::a paid source could not be read/);
+  assert.doesNotMatch(r.log, /::warning[^\n]*paid-(top|mid)/);
 });
 
 test("--paid=off publishes and no paid row or forecast.json reaches the result", () => {
