@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -24,7 +24,7 @@ function loud(msg, err) {
 
 /* preview (radar.regionalPreview, this phone only): "pending" ranges are fetched and drawn like open ones, under every other rule, and
    each such range is marked `preview: true` (the components add the "Preview, not scored" caption). false: exactly as before. */
-export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets, preview = false }) {
+export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets, preview = false, wide = false }) {
   const B = import.meta.env.BASE_URL;
   const [cfg, setCfg] = useState(null);
   const [live, setLive] = useState(null);         // { [sceneId]: { L, grids } | { error } }
@@ -44,7 +44,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         setCfg(c);
         const base = `${B}terrain/regional/`;
         const got = {};
-        await Promise.all(openScenes(c, { preview }).map(async (s) => {
+        await Promise.all(openScenes(c, { preview, wide }).map(async (s) => {
           try {
             const r = await fetch(`${base}${s.id}.json`, { cache: "no-cache" });
             if (!r.ok) throw new Error(`${s.id}.json: HTTP ${r.status}`);
@@ -59,12 +59,12 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       })
       .catch((e) => { loud("could not load the scene list", e); if (alive) setFailed(String(e.message || e)); });
     return () => { alive = false; };
-  }, [enabled, B, reloadN, preview]);
+  }, [enabled, B, reloadN, preview, wide]);
 
   /* Per scene: the window the phone shows, or why not. */
   const scenes = useMemo(() => {
     if (!cfg || !live) return null;
-    return openScenes(cfg, { preview }).map((s) => {
+    return openScenes(cfg, { preview, wide }).map((s) => {
       const shape = sceneShapeProblem(s);
       if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
@@ -75,7 +75,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     });
     // `now` moves every render; the window only changes with the data or the sheets (and the 30 h rule is re-read on reload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg, live, sheets, preview]);
+  }, [cfg, live, sheets, preview, wide]);
 
   /* The sheet the phone holds and the map's grids are published a minute or so apart, and a phone keeps the app open for hours, so
      one can be a run behind the other. The strict match then drops a scene (it never shows a number that disagrees with the sheet).
@@ -134,7 +134,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (!scenes) return undefined;
     let alive = true, h = 0;
     const order = [];
-    const stills = new Set(cfg ? Object.values(cfg.regions).map((r) => r.still) : []);
+    const stills = new Set(cfg ? Object.values(cfg.regions).flatMap((r) => [r.still, r.wideStill]) : []);
     for (const s of scenes) if (s.win) {
       const n = s.win.dates.length;
       if (stills.has(s.cfg.id)) order.unshift([s.cfg.id, n - 1]);
@@ -169,7 +169,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       const good = mine.filter((s) => s.win && !bad[s.cfg.id]);
       for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
       const problems = mine.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
-      const status = problems.length ? `${rg.title}: ${problems.join("; ")}` : null;
+      let status = problems.length ? `${rg.title}: ${problems.join("; ")}` : null;
       /* The still is the range's named scene; if that one is out (its own problem, logged and in status above), the range's first
          open scene stands in, so one scene's fault does not take the others' maps with it. */
       const still = pickStill(rg, good);
@@ -178,8 +178,17 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) { regions[rid] = { state: "quiet", region: rg, status: null }; continue; }
       const stillDay = day(still.cfg.id, still.win.dates.length - 1);
       if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
+      /* The one editorial picture with every mountain (radar.regionalWideStill). It is only ever the picture: fullscreen still opens on
+         `still`. Anything wrong with it: said here and in Settings, and the picture stays the range's own still. */
+      const w = wide ? pickWideStill(rg, scenes, still, bad) : null;
+      let poster = w?.scene ?? null, posterDay = null, why = w?.problem ?? null;
+      if (poster) {
+        posterDay = day(poster.cfg.id, poster.win.dates.length - 1);
+        if (!posterDay || posterDay.hidden) { why = `${poster.cfg.tab}: ${posterDay?.hidden ?? "not drawn"}`; poster = null; posterDay = null; }
+      }
+      if (why) { loud(`${rg.wideStill} not shown: ${why}`); status = status ? `${status}; ${why}` : `${rg.title}: ${why}`; }
       regions[rid] = {
-        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day, captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
+        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day, ...(poster ? { poster, posterDay } : {}), captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
         relief: (s) => `${B}regional/${s.cfg.relief}`,
       };
     }
@@ -196,7 +205,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
     return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms), ...(previewed.length ? { previewed } : {}) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, failed, scenes, bad, cfg, day, tick, B, preview]);
+  }, [enabled, failed, scenes, bad, cfg, day, tick, B, preview, wide]);
   /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
   useEffect(() => {
     if (typeof window === "undefined") return;

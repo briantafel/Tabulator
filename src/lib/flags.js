@@ -133,6 +133,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
  *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
  *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
+ *   radar.regionalWideStill (2026-12-23, Brian) the one editorial picture of a range shows every mountain: a square still-only scene
+ *     (scenes.json region "wideStill"; Tahoe's is tahoe-all) in the read-out and the range sheet. Fullscreen is unchanged. A Settings
+ *     row. Off, or when that scene fails any check: the range's own still, as before. Child of radar.regionalMap.
  *   ops.ifsHresArchive (2026-12-22, Brian) the ECMWF 9 km archive collector (scripts/archive/om-ifs9.js, om-ifs9.yml) fetches only
  *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
@@ -177,6 +180,7 @@ export const FLAGS = Object.freeze([
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
+  F("radar.regionalWideStill", "row", null, { storage: "regionalWideStill", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
 ]);

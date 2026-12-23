@@ -57,6 +57,20 @@ assert sj["regions"]["wasatch"]["snowLevel"] == "n/a" and sj["regions"]["coast"]
 assert sj["regions"]["coast"]["scenes"] == ["coast-whistler"] and sj["regions"]["coast"]["still"] == "coast-whistler"
 assert sj["regions"]["coast"]["readoutKey"] == "the Coast Mountains" and sj["regions"]["cascades"]["title"] == "Cascades"
 assert [s for s in sj["scenes"] if s["id"] == "cascades-baker"][0]["dem"] == "copernicus"
+# the all-mountain still: square, every resort, never a tab, never changes the region's switch or its own still
+T = D["tahoe-all"]
+assert T["still_only"] and sorted(T["resorts"]) == sorted(D["tahoe-n"]["resorts"] + D["tahoe-s"]["resorts"])
+sq = [{"id": "a", "name": "A", "dot_css": [100.0, 40.0]}, {"id": "b", "name": "B", "dot_css": [220.0, 362.0]}]
+assert B.still_problem([90000.0, 90000.0], sq) is None
+assert "square" in B.still_problem([90000.0, 96000.0], sq)
+assert "31 css px from the edge" in B.still_problem([90000.0, 90000.0], [sq[0], {"id": "b", "name": "B", "dot_css": [371.0, 200.0]}])
+assert "over the 100 km" in B.still_problem([101000.0, 101000.0], sq)
+ts = {"regions": {"tahoe": {"snowLevel": "unscored", "scenes": ["tahoe-n"], "still": "tahoe-n"}}, "scenes": [{"id": "tahoe-n", "region": "tahoe"}]}
+w = B.scene_entry("tahoe-all", T, (-120.6, 38.6, -119.6, 39.4), (90000.0, 90000.0), sq)
+assert w["stillOnly"] is True and w["css"] == [402, 402]
+B.merge([w], ts, D)
+assert ts["regions"]["tahoe"] == {"snowLevel": "unscored", "scenes": ["tahoe-n"], "still": "tahoe-n", "wideStill": "tahoe-all"}
+
 sj["regions"]["coast"]["snowLevel"] = "passed"
 B.merge(frag[:1], sj, D)                                                     # again: replaced, not duplicated; the switch stays
 assert [s["id"] for s in sj["scenes"]].count("coast-whistler") == 1 and sj["regions"]["coast"]["snowLevel"] == "passed"

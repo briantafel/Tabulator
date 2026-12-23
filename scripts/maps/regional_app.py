@@ -502,8 +502,10 @@ def load_scenes():
     return json.loads(SCENES.read_text())
 
 
-def grid_dims(cfg):
-    pw, ph = cfg["css"][0] * cfg["dpr"], cfg["css"][1] * cfg["dpr"]
+def grid_dims(cfg, scene=None):
+    """The scene's own css frame when it has one (the square all-mountain still), else the file's portrait frame."""
+    css = (scene or {}).get("css") or cfg["css"]
+    pw, ph = css[0] * cfg["dpr"], css[1] * cfg["dpr"]
     return math.ceil(pw / CELL), math.ceil(ph / CELL), math.ceil(pw / CCELL), math.ceil(ph / CCELL)
 
 
@@ -590,7 +592,7 @@ def build_scene(scene, cfg, out, pub, resorts_meta, now):
     fc = json.loads((pub / "forecast.json").read_text())
     bl = json.loads((pub / "blend-forecast.json").read_text())
     slr = json.loads((pub / "slr.json").read_text())
-    gw, gh, cw, ch = grid_dims(cfg)
+    gw, gh, cw, ch = grid_dims(cfg, scene)
     W_, S_, E_, N_ = scene["bbox_lonlat"]
     cell_m = scene["frame_m"][0] / gw
     tzs = {resorts_meta[c["id"]]["tz"] for c in scene["chips"]}
