@@ -758,22 +758,22 @@
    "crested-butte": 2,
    "aspen-highlands": 4,
    "steamboat": 1,
-   "vail": 4,
+   "vail": 5,
    "breckenridge": 6,
    "arapahoe-basin": 6,
-   "snowbird": 12,
-   "alta": 11,
-   "brighton": 13,
-   "solitude": 14,
-   "park-city": 13,
+   "snowbird": 11,
+   "alta": 9,
+   "brighton": 11,
+   "solitude": 11,
+   "park-city": 11,
    "snowbasin": 3,
    "powder-mountain": 3,
    "jackson-hole": 4,
    "grand-targhee": 4,
    "sun-valley": 0,
-   "big-sky": 4,
-   "taos": 18,
-   "wolf-creek": 7,
+   "big-sky": 3,
+   "taos": 12,
+   "wolf-creek": 8,
    "revelstoke": 0,
    "whistler": 0,
    "lake-louise": 0,
@@ -794,19 +794,19 @@
    "stowe": 0,
    "killington": 0,
    "jay-peak": 0,
-   "tremblant": 1,
+   "tremblant": 0,
    "le-massif": 0,
    "mont-sainte-anne": 0,
    "blue-mountain": 0,
    "whitefish": 1,
-   "ski-santa-fe": 4,
+   "ski-santa-fe": 3,
    "stratton": 0,
    "sugarbush": 0,
    "gore": 0,
    "smugglers-notch": 0,
    "mount-snow": 0,
    "pico": 0,
-   "mt-hood-meadows": 5,
+   "mt-hood-meadows": 3,
    "timberline": 6,
    "mt-hood-skibowl": 6
   }
@@ -5037,7 +5037,7 @@
    "vail": {
     "am": 1,
     "pm": 2,
-    "night": 1
+    "night": 2
    },
    "breckenridge": {
     "am": 3,
@@ -5052,27 +5052,27 @@
    "snowbird": {
     "am": 2,
     "pm": 4,
-    "night": 6
+    "night": 5
    },
    "alta": {
     "am": 2,
-    "pm": 4,
-    "night": 5
+    "pm": 3,
+    "night": 4
    },
    "brighton": {
     "am": 3,
-    "pm": 5,
-    "night": 5
+    "pm": 4,
+    "night": 4
    },
    "solitude": {
     "am": 3,
-    "pm": 5,
-    "night": 6
+    "pm": 4,
+    "night": 4
    },
    "park-city": {
     "am": 3,
-    "pm": 5,
-    "night": 5
+    "pm": 4,
+    "night": 4
    },
    "snowbasin": {
     "am": 1,
@@ -5102,17 +5102,17 @@
    "big-sky": {
     "am": 0,
     "pm": 2,
-    "night": 2
+    "night": 1
    },
    "taos": {
     "am": 7,
-    "pm": 8,
-    "night": 3
+    "pm": 4,
+    "night": 1
    },
    "wolf-creek": {
     "am": 3,
     "pm": 2,
-    "night": 2
+    "night": 3
    },
    "revelstoke": {
     "am": 0,
@@ -5217,7 +5217,7 @@
    "tremblant": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "le-massif": {
     "am": 0,
@@ -5241,7 +5241,7 @@
    },
    "ski-santa-fe": {
     "am": 2,
-    "pm": 2,
+    "pm": 1,
     "night": 0
    },
    "stratton": {
@@ -5276,8 +5276,8 @@
    },
    "mt-hood-meadows": {
     "am": 3,
-    "pm": 1,
-    "night": 1
+    "pm": 0,
+    "night": 0
    },
    "timberline": {
     "am": 4,
@@ -5291,5 +5291,5 @@
    }
   }
  },
- "updatedAt": "2026-12-22T21:08:04.753Z"
+ "updatedAt": "2026-12-23T06:08:02.709Z"
 }
