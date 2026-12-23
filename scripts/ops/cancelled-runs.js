@@ -29,6 +29,7 @@ export const WATCHED = [
   W("ensembles-om.yml", "ensembles-om-failure", "Open-Meteo ensemble pass run cancelled", "Open-Meteo ensemble pass and projections (one paced pass a day)"),
   W("temps.yml", "temps-failure", "Temperature build failed", "temperature build"),
   W("wind-obs.yml", "wind-obs-failure", "Wind observation collection failed", "wind observation collection (ECCC keeps ~28 days; the last 6 h are re-taken next hour)"),
+  W("wind-world.yml", "wind-world-failure", "Wind observations outside North America failed", "wind collection outside North America (the sources keep at least 7 days; the next run re-takes them)"),
   W("extra-models.yml", "extra-models-failure", "Extra model collection failed (HRRR precip, HRDPS, AIGEFS)", "extra-model collection (HRRR precip, HRDPS, AIGEFS; some are kept only about a day upstream)"),
   W("dynamical-ens.yml", "dynamical-failure", "dynamical.org ensemble collection failed", "dynamical.org ensemble collection"),
   W("dynamical-history.yml", "dynamical-history-failure", "Dynamical history load failed", "dynamical.org history load"),
