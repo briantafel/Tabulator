@@ -30,6 +30,15 @@ bucket is unreachable there), so they are matched by pattern (SNOW_LEVEL_RE,
 SLR_RE). If a cycle has no snow level, its other rows are still archived, the
 inventory lines that look related are printed, and the run FAILS so it is
 seen (missing is not zero, and failures are loud).
+GUSTS (2026-12-23): a second pass, after the rows above, archives gust_max
+(km/h) = the highest of the 10 m GUST instants inside the block (same instants
+as wind_speed_max; the ens std dev line is skipped). Own files (run_id
+…-nbmgust-…, which nbm_snowline.py's "-nbm-" glob does not match) and own
+markers nbm/done/gust-nbm-<cycle>.json, so a gust failure never costs or repeats
+the other rows; it fails the run and is retried. Same source, model, tier and
+parser_version as the other rows. Live cycles from GUST_SINCE; no backfill yet
+(NOAA keeps NBM on AWS).
+
 issued_at is the exact cycle time. A block without its 6 h APCP is not
 written: missing is not zero. Done markers in the bucket (nbm/done/) make
 each run collect only new cycles. NBM history on AWS goes back to 2020, so
@@ -74,6 +83,7 @@ BUCKET_URL = "https://noaa-nbm-grib2-pds.s3.amazonaws.com"
 UA = "tabulator-archive/1.0 (+https://github.com/briantafel/tabulator)"
 PARSER_VERSION = "nbm-3"  # 2: snow level, SLR. 3: odd grid rows read in the right order (nbm-1/2 wrong for ~half the resorts)
 SOURCE = "nbm"
+GUST_SINCE = datetime(2026, 12, 23, 0, tzinfo=timezone.utc)  # first cycle whose gusts are archived
 # All four cycles (2026-11-23, plan-near-term-models step 3): 06z and 18z reach f264 like 00z/12z (probe 11-23), and their
 # 6-hour accumulations also end on 00/06/12/18 UTC. A row's cycle is its issued_at (and run_id), so scoring can split by cycle;
 # parser version rules are unchanged. The log reports each cycle's last lead (extended range check).
@@ -101,7 +111,7 @@ BLOCK_H = 6
 TIME_LIMIT_S = 50 * 60
 PLAUSIBLE = {"precip": (0, 300), "snow": (0, 400), "temp_min": (-60, 45), "temp_max": (-60, 45),
              "wind_speed_max": (0, 400), "snow_level_min": (-500, 6500), "snow_level_max": (-500, 6500),
-             "slr_mean": (0, 60)}
+             "slr_mean": (0, 60), "gust_max": (0, 500)}
 SNOW_LEVEL_RE = re.compile(r"SNOWLVL|SNOLVL|snow level", re.I)
 SLR_RE = re.compile(r"^(SNOWLR|SLR|SNOWLIQR)$", re.I)
 DISCOVER_RE = re.compile(r"SNOW|LVL|SLR|RATIO|WBZ|0C|isotherm", re.I)
@@ -389,6 +399,86 @@ class MissingSnowLevel(Exception):
         self.rows = rows
 
 
+def gust_blocks(cycle: datetime, vals: dict[int, np.ndarray]):
+    """lead → gust in m/s at the resorts. → (start, end, gust_max km/h) per 6 h block ending at a lead we have."""
+    out = []
+    for lead in sorted(vals):
+        end = cycle + timedelta(hours=lead)
+        start = end - timedelta(hours=BLOCK_H)
+        if lead % BLOCK_H or start.hour % BLOCK_H:
+            continue
+        inst = np.asarray([vals[l] for l in vals if lead - BLOCK_H < l <= lead], dtype=float)
+        inst = np.where(np.abs(inst) > 1e19, np.nan, inst) * 3.6
+        top = np.where(np.isfinite(inst).all(axis=0), np.max(inst, axis=0), np.nan)  # one instant missing → no value
+        out.append((start, end, top))
+    return out
+
+
+def collect_gust(cycle: datetime, resorts: list[dict], fetched_at: str, run_id: str) -> list[dict]:
+    leads = list_leads(cycle)
+    if not leads:
+        raise FileNotFoundError("cycle not on the bucket yet")
+    want = [l for l in sorted(leads) if l >= 1 and l % 3 == 0]  # the same instants as temp and wind
+
+    def job(lead):
+        key = leads[lead]
+        return lead, key, pick(parse_idx(http(f"{BUCKET_URL}/{key}.idx").decode()), "GUST", "10 m above ground", f"{lead} hour fcst")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(job, want))
+    lacking = [l for l, _, rng in found if not rng]
+    if lacking or not found:
+        raise RuntimeError(f"no 10 m GUST line in the .idx at {', '.join(f'f{l:03d}' for l in lacking[:8]) or 'any lead'} "
+                           f"({len(lacking)} of {len(found)} leads); nothing archived")
+    pts = grid_points(found[0][1], found[0][2], resorts)
+    if not pts:
+        raise RuntimeError("no resort inside the NBM CONUS grid")
+    ids = list(pts)
+    cells = np.array([pts[i][0] for i in ids])
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        vals = dict(pool.map(lambda f: (f[0], fetch_field(f[1], f[2])[cells]), found))
+    rows = []
+    for start, end, top in gust_blocks(cycle, vals):
+        for k, rid in enumerate(ids):
+            v = float(top[k])
+            if not math.isfinite(v):
+                continue
+            rows.append({
+                "source": SOURCE, "kind": "forecast", "resort_id": rid, "tier": "mid", "elevation_m": None,
+                "lat": round(pts[rid][1], 4), "lon": round(pts[rid][2], 4), "station_id": None,
+                "issued_at": iso(cycle), "fetched_at": fetched_at, "valid_start": iso(start), "valid_end": iso(end),
+                "period_label": None, "variable": "gust_max", "value": round(v, 2), "value_text": None, "unit": "km/h",
+                "model": "nbm", "member": None, "run_id": run_id, "parser_version": PARSER_VERSION,
+            })
+    if not rows:
+        raise RuntimeError("no gust rows built")
+    return rows
+
+
+def archive_gust(cycle: datetime, resorts: list[dict], fetched_at: str, gh: str, work: Path, dry: bool) -> int:
+    """Collect, convert, upload, then mark. Returns the row count; any failure raises and leaves no marker."""
+    run_id = f"{cycle:%Y-%m-%dT%H%M}Z-nbmgust-{gh}"
+    rows = collect_gust(cycle, resorts, fetched_at, run_id)
+    check_plausible(rows)
+    d = work / run_id
+    (d / "rows").mkdir(parents=True, exist_ok=True)
+    with gzip.open(d / "rows" / f"{SOURCE}.ndjson.gz", "wt") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    subprocess.run([sys.executable, str(ROOT / "scripts/archive/to_parquet.py"), str(d / "rows"), str(d / "up/archive"),
+                    run_id, cycle.strftime("%Y-%m")], check=True)
+    if not dry:
+        b = os.environ["R2_BUCKET"]
+        r = bucket("cp", str(d / "up"), f"s3://{b}/", "--recursive")
+        if r.returncode:
+            raise RuntimeError(f"upload failed: {r.stderr[-300:]}")
+        (d / "done.json").write_text(json.dumps({"cycle": iso(cycle), "rows": len(rows), "run_id": run_id}))
+        r = bucket("cp", str(d / "done.json"), f"s3://{b}/nbm/done/gust-nbm-{cycle:%Y%m%d%H}.json")
+        if r.returncode:
+            raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
+    return len(rows)
+
+
 def check_plausible(rows: list[dict]) -> None:
     by: dict[str, list[float]] = {}
     for r in rows:
@@ -445,6 +535,7 @@ def main() -> int:
     fetched_at = iso(now)
     ok, waiting, failures, gaps, no_snowlvl = [], [], [], [], []
     done_rows: dict[str, int] = {}
+    collected: set[str] = set()   # cycles whose main rows were built in this run (a dry run marks nothing)
     for cycle in cands:
         key = f"nbm-{cycle:%Y%m%d%H}"
         if key in done:
@@ -482,6 +573,7 @@ def main() -> int:
                 if r.returncode:
                     raise RuntimeError(f"marker upload failed: {r.stderr[-300:]}")
             ok.append(f"{key}: {len(rows)} rows" + (" (dry run)" if dry else ""))
+            collected.add(key)
             if not dry:
                 done.add(key)
                 done_rows[key] = len(rows)
@@ -510,6 +602,22 @@ def main() -> int:
         except Exception as e:
             failures.append(f"{key}: {e}")
             log(f"  ✗ {key}: {e}")
+    # Gusts, after the main rows so they never delay them. Only for cycles whose main rows exist.
+    for cycle in [] if backfill else cands:
+        key = f"nbm-{cycle:%Y%m%d%H}"
+        if f"gust-{key}" in done or not (key in done or key in collected) or (cycle < GUST_SINCE and "--cycle" not in a):
+            continue
+        if time.time() - started > TIME_LIMIT_S:
+            waiting.append(f"gust-{key}: time limit")
+            continue
+        t = time.time()
+        try:
+            n = archive_gust(cycle, resorts, fetched_at, gh, work, dry)
+            ok.append(f"gust-{key}: {n} rows" + (" (dry run)" if dry else ""))
+            log(f"  ✓ gust-{key}: {n} rows in {time.time() - t:.0f} s")
+        except Exception as e:
+            failures.append(f"gust-{key}: {e}")
+            log(f"  ✗ gust-{key}: {e}")
     months_done = []
     if backfill and not dry:
         # One marker per month once every wanted cycle of the whole month is marked (a cycle, or a recorded gap).

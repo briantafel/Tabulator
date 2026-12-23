@@ -91,3 +91,17 @@ def test_month_marker_needs_every_cycle_marked():
     done = {f"nbm-{c:%Y%m%d%H}" for c in wanted}
     assert nbm.month_marker_check(done, wanted) == {"2026-01": wanted}
     assert nbm.month_marker_check(done - {"nbm-2026010112"}, wanted) == {}
+
+
+def test_gust_blocks_in_kmh_drop_a_resort_missing_an_instant():
+    import numpy as np
+    c = _D("2026-12-23T12:00:00")
+    out = nbm.gust_blocks(c, {3: np.array([10.0, 9999e20]), 6: np.array([5.0, 7.0]), 9: np.array([1.0, 1.0]), 12: np.array([2.0, 3.0])})
+    assert [(s.hour, e.hour) for s, e, _ in out] == [(12, 18), (18, 0)]
+    assert out[0][2][0] == 36.0 and np.isnan(out[0][2][1])
+    assert list(out[1][2]) == [7.2, 10.8]
+
+
+def test_gust_line_is_the_deterministic_10m_one():
+    idx = nbm.parse_idx("1:0:d=x:GUST:10 m above ground:6 hour fcst:\n2:100:d=x:GUST:10 m above ground:6 hour fcst:ens std dev\n3:200:d=x:TMP:2 m above ground:6 hour fcst:\n")
+    assert nbm.pick(idx, "GUST", "10 m above ground", "6 hour fcst") == (0, 99)
