@@ -260,6 +260,22 @@ sources:
       - "HISTORY (one-time backfill, scripts/archive/wind-backfill.js, workflow wind-backfill.yml, parser wind-backfill-1, run_id wind-hist-<source>-<yyyy-mm>-<github run>, markers backfill/done/wind-*): same variables, units and row shape, winters from 2023-10-01. station_id prefixes and model: iem:<Kxxx> / iem-asos (ASOS and AWOS METARs through the Iowa Environmental Mesonet; knots converted to km/h), hads:<id> / iem-hads (RAWS and other platforms through IEM HADS; unit checked against the NWS API reading of the same station before the run, mph expected), eccc:<climate id> / eccc-climate-hourly and eccc-climate-daily (ECCC climate stations, which are NOT the SWOB msc_id of the live rows; mapping rows tie them to resorts), snotel:<triplet> / snotel (NRCS AWDB hourly, unit taken from the response)."
       - "HISTORY gust semantics. METAR/ASOS: wind_gust_max exists only in hours the METAR reported a gust group; a blank gust is NOT calm and writes no row, so absence of a gust row is not evidence of no gust (the share of hours with a gust row is low in many winters). HADS: the gust is the platform's peak wind (UG when sent, else UP, which RAWS send as the highest wind of the last hour: period_label 1h, valid_start one hour before valid_end), not a 3-second gust; HADS speed and direction are the platform's own reading (period_label obs). SNOTEL: WSPDX, the hourly maximum. ECCC hourly has NO gust. ECCC daily: SPEED_MAX_GUST as wind_gust_max with period_label daily (valid_start = local standard midnight, 24 h); ECCC publishes it only for gusts of about 30 km/h or more, so an empty or '<'-flagged day writes no row and a missing daily gust is NOT a calm day. Daily rows are never to be mixed with hourly ones."
       - "HISTORY period_label is obs for METAR, HADS, ECCC hourly and SNOTEL (the exact averaging window is not stated by the source; METAR speed is a 2-minute or 10-minute mean depending on the station). ECCC hourly WIND_DIRECTION is published in tens of degrees (0 = calm) and is stored as degrees (x10, calm writes no direction). Calm (speed 0) writes a speed row of 0 and no direction row. Out-of-range readings (over 400 km/h) are rejected, counted and printed in the run summary, never written. Stations IEM does not hold (for example SLIDE, STORM, the LIB*/NV* mesonet ids) and Synoptic, NWAC, NWS history and BCWS are not in the backfill."
+      - >
+        OUTSIDE NORTH AMERICA (2026-12-23, wind for the archive-only resorts; scripts/archive/wind-world.js, workflow wind-world.yml, parser wind-world-1,
+        run_id windworld-<live|backfill>-..., markers backfill/done/windworld-*): same variables and row shape, elevation_m is the STATION's. station_id prefix
+        and model: mch: / meteoswiss-smn (MeteoSwiss SwissMetNet), imis: / slf-imis (SLF), gsa: / geosphere-klima-1h (GeoSphere Austria), mf: / meteofrance-hor
+        (Meteo-France), bz: / bz-meteo (South Tyrol), lomb: / arpa-lombardia (open data from May 2026 only), jma: / jma-amedas (live) or jma-obsdl (history),
+        smhi: / smhi-metobs, iem: / iem-asos (METARs), ghcnh: / noaa-ghcnh (history only), frost: / metno-frost (needs a key, never run).
+      - >
+        NEVER POOL the same station from two sources. SLF IMIS wind is also in source=slf (same imis:<code> station_id), and Japanese AMeDAS wind is also in
+        source=amedas (station_id without the jma: prefix). Use one of them for a given question, or de-duplicate on station and time first.
+      - >
+        period_label says what the mean covers: 10min (Meteo-France, South Tyrol, Lombardy, SMHI, JMA, METAR-like GHCNh and Frost), 30min (SLF), 1h (MeteoSwiss,
+        GeoSphere: an hourly mean), obs (airport METARs). valid_end is the end of the period, UTC. A gust can cover a different period from the mean (1h for
+        Meteo-France, SMHI and Frost). Gusts are not comparable across networks: MeteoSwiss 3 s (wind_gust_1s is the 1 s), SLF the strongest 5 s in 30 min,
+        GeoSphere the hourly maximum, Meteo-France instantaneous, METAR a reported gust group only; JMA has none.
+      - "Licences: MeteoSwiss, SLF, GeoSphere, SMHI, Frost CC BY 4.0; Meteo-France Licence Ouverte; South Tyrol and Lombardy CC0; JMA PDL 1.0; IEM and NOAA public. Credit the source."
+
   slf:
     name: SLF Measurement API (WSL Institute for Snow and Avalanche Research), Switzerland
     kind: observation (ground truth for Swiss and nearby Alpine resorts) and mapping
@@ -286,6 +302,7 @@ sources:
     notes:
       - Only quality flag 0 is kept. Stations within 30 km that report snow depth; up to 3 per resort as mapping rows.
       - Stations are in valleys and towns, often far below the slopes; elevation_m is the station's.
+      - "From parser amedas-2 (2026-12-23): wind_speed_mean (km/h, ten-minute mean) and wind_dir_mean (16-point, deg) for the picked stations. The same stations are also in source=wind-obs as jma:<code>; never pool the two."
   cocorahs:
     name: CoCoRaHS (Community Collaborative Rain, Hail and Snow Network)
     kind: observation (volunteer daily reports, US and Canada) and mapping
@@ -481,6 +498,11 @@ variables:
   "z_<p>hpa": { unit: m, meaning: Geopotential height of pressure level p (instant). }
   snow_level: { unit: m, meaning: NWS snow level — the height above which precipitation falls as snow. }
   wind_gust: { unit: km/h, meaning: NWS forecast wind gust. }
+  wind_speed_mean: { unit: km/h, meaning: "OBSERVED mean wind at a station. The averaging period is in period_label (10min, 30min, 1h, obs); do not mix periods without thinking." }
+  wind_gust_max: { unit: km/h, meaning: "OBSERVED strongest gust in the period. Definitions differ by network (see sources.wind-obs)." }
+  wind_dir_mean: { unit: deg, meaning: "OBSERVED mean wind direction, the way it blows FROM, clockwise from north. No row when calm." }
+  wind_gust_1s: { unit: km/h, meaning: "MeteoSwiss 1-second gust (fkl010h1). Higher than the 3-second gust by definition; never pooled with wind_gust_max." }
+  candidate_elev_vs_top: { unit: m, meaning: "Station height minus the resort's top height (kind mapping, wind-obs outside North America). No row where either is unknown." }
   gust_hrdps_max: { unit: km/h, meaning: "HRDPS GUST-Max at 10 m, as issued, one row per forecast hour (valid_start = valid_end, period_label window-unstated). The GRIB header says statistical maximum (product template 4.8) over a time range of length 0, so the window it covers is UNKNOWN. In one cycle (2026-12-23 00z, hours 1-8) it was never below the same hour's GUST, often below the previous hour's, and not steadily rising at each cell, so it does not look like a previous-hour or run-total maximum; it may be an upper bound at the instant. Do not treat it as a period peak or mix it with gust_max." }
   gust_max: { unit: km/h, meaning: "Highest forecast 10 m wind gust among the model's instants in the 6-hour block (nbm, noaa-hrrr surface, msc-hrdps, dynamical-ens ECMWF IFS). Never filled from wind speed. Not comparable with the observed wind_gust_max without calibration." }
   precip_probability: { unit: "%", meaning: NWS probability of precipitation for the window. }
