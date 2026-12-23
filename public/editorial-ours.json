@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-23T19:36:34.810Z",
+ "generatedAt": "2026-12-23T20:36:12.368Z",
  "forecastGeneratedAt": "2026-12-23T06:08:02.709Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T19:36:29.024Z",
+ "blendGeneratedAt": "2026-12-23T20:36:08.968Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-23T18:35:21.201Z",
@@ -18,7 +18,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 82\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night."
+   "text": "Cypress Mountain is forecast for about 79\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night."
   },
   {
    "key": "the Cascades",
@@ -28,20 +28,17 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A Christmas Eve and Christmas Day storm brings heavy mountain snow and very difficult travel, with rain in the Valley and foothills. A brief lull comes Friday night, then a stronger weekend system brings heavy snow Saturday. Winter Storm Watch runs Thursday through Sunday morning above 4,000 feet. Kirkwood leads with 43\", most of it Saturday.",
-   "basis": "cfnppx"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow falls through Thursday and Thursday night, with lighter flurries Friday. Another round of snow arrives Saturday and Saturday night. Whitewater leads at 18\" across the week, most of it Thursday.",
-   "basis": "1bgsqak"
+   "text": "Kirkwood is forecast for about 44\", 28\" of it Saturday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Thursday night, Christmas Day, Saturday and Saturday night. Winter Storm Watch at Kirkwood from Thursday to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow returns to the Tetons Christmas Eve night, continuing into Christmas Day, with the NWS calling for more, 14 to 28 inches Thursday night through Sunday on Grand Targhee. Gusts of 60 to 70 mph are expected near Casper Christmas Eve night. Whitefish has a Winter Weather Advisory Thursday and Friday. Grand Targhee leads at 16\".",
-   "basis": "1m9cmo3"
+   "text": "Whitefish is forecast for about 18\", 10\" of it Thursday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 14 to 28 inches Thursday night through Sunday. Winter Weather Advisory at Whitefish from Thursday to Friday."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater is forecast for about 18\", 12\" of it Thursday. RED Mountain and Revelstoke follow."
   },
   {
    "key": "the Eastern Sierra",
@@ -52,7 +49,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 12\", all of it Friday. Smugglers' Notch and Stowe follow."
+   "text": "Jay Peak is forecast for about 11\", all of it Friday. Smugglers' Notch and Stowe follow."
   },
   {
    "key": "the central Rockies",
@@ -108,7 +105,7 @@
    },
    {
     "name": "NWS BOU Area Forecast Discussion",
-    "issuedAt": "2026-12-23T18:14:00+00:00",
+    "issuedAt": "2026-12-23T20:11:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=BOU&issuedby=BOU&product=AFD"
    },
    {
@@ -118,12 +115,12 @@
    },
    {
     "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-23T06:22:00.000Z",
+    "issuedAt": "2026-12-23T19:59:00.000Z",
     "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
    },
    {
     "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-22T20:00:00.000Z",
+    "issuedAt": "2026-12-23T20:00:00.000Z",
     "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
    }
   ]
@@ -131,7 +128,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T19:36:29.024Z"
+   "issuedAt": "2026-12-23T20:36:08.968Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -150,12 +147,12 @@
    "issuedAt": "2026-12-23T13:18:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T18:35:00+00:00"
-  },
-  {
    "name": "NWS MSO Area Forecast Discussion",
    "issuedAt": "2026-12-23T09:40:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-23T18:35:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -171,7 +168,7 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-23T18:14:00+00:00"
+   "issuedAt": "2026-12-23T20:11:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -179,7 +176,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T19:36:34.810Z"
+   "issuedAt": "2026-12-23T20:36:12.368Z"
   }
  ],
  "api": {
