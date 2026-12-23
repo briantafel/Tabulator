@@ -8,11 +8,11 @@ import { CM_PER_IN, computeField, levelsFor, sampleAt, windowLabel } from "./ter
 import { contourRings, splitAtFrame, workspace } from "./terrainContours.js";
 import { FULL, SHEET, layoutMark, layoutMid, layoutDepth } from "./terrainLabels.js";
 
-/* The legend's own ramp (.tmf-lg-bar in styles.css; same stops as regionalDraw.LEGEND_RAMP), evenly spaced from the
-   map's lowest to highest snow inside the outline, so a colour means the same number on the map and on the bar
-   (Brian 2026-12-22, "smooth min to max"). Python twin: scripts/maps/terrain_pilot.py ramp_color(). */
-export const RAMP = ["#d0dded", "#acc3df", "#6f99d9", "#5781cf", "#425797"];
-export const SHADES = 32;                                     // thin enough to read as a smooth gradient
+/* Five steps in richer blues (Brian 2026-12-23, option D): equal steps from this map's low to its high, no minimum step
+   size. The legend bar (.tmf-lg-bar in styles.css) shows the same five. Python twin: scripts/maps/terrain_pilot.py.
+   The regional maps keep their own ramp (regionalDraw.LEGEND_RAMP). */
+export const RAMP = ["#d4ecff", "#8fcaff", "#3d93f5", "#2a55d6", "#3a1f9e"];
+export const SHADES = 5;                                      // one per RAMP colour
 export function rampColor(t) {
   const u = Math.min(1, Math.max(0, t)) * (RAMP.length - 1);
   const i = Math.min(RAMP.length - 2, Math.floor(u));

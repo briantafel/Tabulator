@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, statsOf, summaryTable } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -110,6 +110,12 @@ test("snotelWindRows: mph from the response's own unit, local standard time to U
   assert.equal(rows[0].valid_end, "2025-01-10T08:00:00.000Z");
   assert.equal(rows[0].station_id, "snotel:784:CA:SNTL");
   assert.throws(() => snotelWindRows([{ data: [el("WSPDV", "furlongs", [{ date: "2025-01-10 00:00", value: 1 }])] }], st, ctx), /unknown wind unit/);
+});
+
+test("snotelQuery: asks a day wider than the UTC month on each side", () => {
+  const q = snotelQuery("784:CA:SNTL", { from: "2025-01-01", to: "2025-02-01" });
+  assert.equal(q.beginDate, "2024-12-31 00:00");
+  assert.equal(q.endDate, "2025-02-01 23:00");
 });
 
 test("statsOf and summaryTable: gust share of speed hours", () => {
