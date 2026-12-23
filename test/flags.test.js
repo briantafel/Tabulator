@@ -154,9 +154,9 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   }
   // Rows keep the storage keys App.jsx has always used (no localStorage migration).
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
-  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview" });
+  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "forecast.summitWind": "summitWind" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 25);
+  assert.equal(FLAGS.length, 26);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -237,6 +237,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "forecast.blendRefit": false, // file-only, off; read by scripts/blend/build.js only
       "forecast.blendRefitNear": false, // not in today's file: off; read by scripts/blend/build.js only
       "forecast.blendRefitFar": false, // not in today's file: off; read by scripts/blend/build.js only
+      "forecast.summitWind": false, // not in today's file: off
       "forecast.nbmSnowLine": false, // file-only; not in this fixture, so off (the live file turns it on); read by scripts/blend/build.js only
       "radar.regionalMap": false,   // not in today's file: off
       "season.staleReports": false, // not in today's file: off

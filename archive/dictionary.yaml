@@ -433,6 +433,16 @@ sources:
       - "params_hash is inferred from the commit the build would have checked out at fetched_at; the build does not record it."
       - "Our blend days are local calendar days; the paid source's days run 06:00 to 06:00. Never compare them on one shared window without saying so."
 
+  wind-chain:
+    name: "Derived file public/wind.json: one wind per app resort and lift day (claude/wind-veto-spec-2026-12-22.md). Not stored under archive/source=."
+    kind: derived from forecasts already in the archive (no request to any site)
+    url: public/wind.json
+    cadence: workflow wind.yml; writes only when the switch forecast.summitWind is preview or on
+    raw: the source rows listed in the spec, section 2
+    notes:
+      - "PAID: the file can hold paid values (Snow-Forecast's summit or mid wind), and it is in a public repo. Known debt, to be removed."
+      - "windMax is km/h, the strongest forecast wind 08:00-16:00 local, unrounded (over 45 and under 46 mph is stored as 46 mph). null is a gap, never 0. until is when the value expires. The file names no source."
+
 variables:
   snow: { unit: cm, meaning: New snowfall over the valid period. Snow-Forecast prints an em-dash for none; stored as 0. NWS gives it in mm and is converted. }
   rain: { unit: mm, meaning: Rain over the valid period (Snow-Forecast). }

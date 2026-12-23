@@ -392,12 +392,24 @@ jobs:
             && echo "::warning::Snow-Forecast pass was $st: retry $NEXT started (it waits first)." \
             || echo "::error::Snow-Forecast pass was $st AND the retry could not be started."
 
+      # 2026-12-22: rebuild the summit-wind file from what was just uploaded (also after a Snow-Forecast retry). force=true
+      # skips wind.yml's "file is fresh" check; while flags.json forecast.summitWind is off that run does nothing. After the
+      # upload and the retry, so it can delay neither; a failed start turns this run red below.
+      - name: Start the wind build
+        id: windstart
+        if: always() && steps.upload.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run wind.yml --ref main -f force=true
+
       - name: Fail the run if any source or one-time job fell short
-        if: always() && (steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure' || steps.manifest.outcome == 'failure' || steps.projcommit.outcome == 'failure')
+        if: always() && (steps.collect.outcome == 'failure' || steps.hindcast.outcome == 'failure' || steps.manifest.outcome == 'failure' || steps.projcommit.outcome == 'failure' || steps.windstart.outcome == 'failure')
         run: |
           [ "${{ steps.projcommit.outcome }}" = "failure" ] && echo "::error::The push of src/data/sf-elevations.json to main failed — see the Commit projections step. No archive data is lost; the next run pushes it."
           [ "${{ steps.manifest.outcome }}" = "failure" ] && echo "::error::The run manifest could not be uploaded to R2 — the attempt is NOT recorded in runs/. See the Upload the run manifest step."
           [ "${{ steps.hindcast.outcome }}" = "failure" ] && echo "::error::The hindcast import failed — see its step. The files stay in imports/ to retry."
+          [ "${{ steps.windstart.outcome }}" = "failure" ] && echo "::error::The wind build (wind.yml) could not be started — no archive data is lost; the next 3-hourly start rebuilds the wind file."
           [ "${{ steps.collect.outcome }}" = "failure" ] || exit 1
           jq -r 'select(.collect.complete == false) | "Collect did NOT finish: it was stopped while running " + (.collect.running // "?") + " (only the sources below completed)"' out/manifest.json || true
           jq -r '.sources | to_entries[] | "\(.key): ok=\(.value.ok) rows=\(.value.rows) \(.value.error // "")"' out/manifest.json
@@ -420,6 +432,7 @@ jobs:
           PROJCOMMIT_OUTCOME: ${{ steps.projcommit.outcome }}
           PACKAGE_OUTCOME: ${{ steps.package.outcome }}
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
+          WINDSTART_OUTCOME: ${{ steps.windstart.outcome }}
         shell: bash
         run: node scripts/archive/alert-text.js out/manifest.json > "$RUNNER_TEMP/archive-alert.md"
 

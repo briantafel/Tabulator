@@ -46,6 +46,7 @@ export const WATCHED = [
   W("hrrr-backfill.yml", "hrrr-backfill-failure", "HRRR backfill run cancelled", "HRRR precipitation backfill (disabled since 2026-11-19; listed so a re-enable is watched)"),
   W("normals.yml", "normals-failure", "Station history (normals) run cancelled", "monthly station-history build"),
   W("enso-history.yml", "enso-history-failure", "El Nino history run cancelled", "yearly El Nino history build"),
+  W("wind.yml", "wind-failure", "Wind build failed", "wind build (the app keeps the last wind file; its values expire and the app falls back to mid-mountain wind)"),
   W("buoy-study.yml", "buoy-study-failure", "Buoy study run cancelled", "one-off buoy study"),
 ];
 /* Scheduled on purpose NOT watched. watchdog.yml: it runs this very script, a cancelled one is a displaced duplicate of another

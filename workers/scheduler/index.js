@@ -70,6 +70,9 @@ export const SCHEDULE = [
   { file: "refit-blend.yml", every: 24, offset: 14, dow: 2 },
   // 2026-12-22 (Brian): issued-forecast export and sample counts, no scores. Wednesday, after that day's Verify (09:07, up to 2 h).
   { file: "issued-score.yml", every: 24, offset: 13, dow: 3 },
+  // 2026-12-22 (Brian): summit lift-hours wind (claude/wind-veto-spec-2026-12-22.md). Does nothing while flags.json
+  // forecast.summitWind is off; archive.yml also starts it after each upload. The watchdog alerts after 7 h without one.
+  { file: "wind.yml", every: 3, offset: 0 },
 ];
 
 // An entry without `minute` starts at :07 (the hourly trigger). `minute: 45` needs its own cron trigger in

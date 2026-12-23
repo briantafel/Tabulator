@@ -166,6 +166,9 @@ export async function loadForecast() {
      the numbers. */
   const blend = preset ? null : await getJson("blend-forecast.json", null);
 
+  /* Summit wind (scripts/wind → lib/wind.js). A missing file is not an error: the app falls back to forecast.json. */
+  const wind = flags["forecast.summitWind"] === "off" || preset ? null : await getJson("wind.json", null);
+
   /* Season to date (scripts/season → lib/season.js), same rule. */
   const season = (flags["season.shapingUp"] === "off" && flags["season.observedDepth"] === "off") || preset ? null : await getJson("season.json", null);
 
@@ -195,6 +198,7 @@ export async function loadForecast() {
     blend,
     season,
     longrange,
+    ...(wind ? { wind } : {}),
   };
 }
 

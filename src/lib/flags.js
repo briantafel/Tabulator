@@ -139,6 +139,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     server, not in a phone. Read by scripts/ops, not by the app.
  *   terrain.onMountain (2026-12-18) the On Mountain tab: a 3D terrain view of Big Sky (public/terrain3d/) in a fourth tab. A Settings row;
  *     "preview" (the default) is off on every phone until that phone turns it on.
+ *   forecast.summitWind (2026-12-22, Brian) the wind on the six forecast days is the wind chain's summit, lift-hours value
+ *     (public/wind.json, lib/wind.js) instead of the mid-mountain one in forecast.json, and a day with no wind at all holds the
+ *     resort back from the pick. A Settings row ("Wind"). "off" (the default) is today's behaviour exactly and fetches nothing.
+ *     Read by the app, scripts/wind and the scheduler. "preview" also publishes summit values: needs Brian's explicit yes.
  *   forecast.longRange (2026-11-22) odds, not inches, for the days past the sheet's last day
  *     (components/LongRange.jsx, public/longrange.json). No parent yet: the plan gives it forecast.projections
  *     in step 6, together with the day-11 floor. Adding the parent here would hide today's odds on every phone
@@ -170,6 +174,7 @@ export const FLAGS = Object.freeze([
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
+  F("forecast.summitWind", "row", null, { storage: "summitWind" }),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

@@ -1,0 +1,160 @@
+name: Wind build
+
+# A count run writes nothing; its title lets the watchdog (scripts/ops/wind-stall.js) ignore it.
+run-name: ${{ inputs.count && 'Wind build (count)' || 'Wind build' }}
+
+# 2026-12-22, claude/wind-veto-spec-2026-12-22.md: summit wind in lift hours, one value per resort and day, written to
+# public/wind.json from rows already in R2 (no new request to any forecast site). Does nothing while public/flags.json
+# forecast.summitWind is off. `build.js --plan` decides go or skip before anything is read.
+# SCHEDULE: workers/scheduler (every 3 h), and archive.yml starts it with force=true after each upload.
+# The file can hold paid values: never upload out/ as an artifact (the repo is public) and never print its contents.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Build even if the live file is under 2.5 h old (still nothing when the switch is off)"
+        type: boolean
+        default: false
+      count:
+        description: "Read and log the counts only: writes and publishes nothing"
+        type: boolean
+        default: false
+      paid:
+        description: "off = public sources only, for this run"
+        type: choice
+        options: ["on", "off"]
+        default: "on"
+
+permissions:
+  contents: write  # commits public/wind.json (only)
+  issues: write    # the failure issue here and the "Wind missing" issue (scripts/wind/alert.js)
+  actions: write   # to redeploy the site after that commit
+
+concurrency:
+  # a count run writes nothing and must not replace a pending live run
+  group: ${{ inputs.count && 'wind-count' || 'wind' }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COUNT: ${{ inputs.count }}
+      FORCE: ${{ inputs.force }}
+      PAID: ${{ inputs.paid }}
+    steps:
+      # This job reads the production bucket and pushes to main, so only main's code may run it.
+      - name: Main only
+        id: ref
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::warning::Wind build SKIPPED: started on $REF, it only runs from refs/heads/main. Nothing was read or written." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "main=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.ref.outputs.main == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.ref.outputs.main == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install packages
+        if: steps.ref.outputs.main == 'true'
+        run: npm ci
+
+      - name: Go or skip
+        id: plan
+        if: steps.ref.outputs.main == 'true'
+        run: |
+          set -euo pipefail
+          args=(--plan)
+          if [ "$COUNT" = "true" ]; then args+=(--count); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          if [ "$PAID" = "off" ]; then args+=(--paid=off); fi
+          out=$(node scripts/wind/build.js "${args[@]}")
+          printf '%s\n' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
+          verdict=$(printf '%s\n' "$out" | grep -oE '^(go|skip)\b' || true)
+          case "$verdict" in
+            go|skip) echo "verdict=$verdict" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::build.js --plan did not print exactly one go or skip line"; exit 1 ;;
+          esac
+
+      - uses: actions/setup-python@v5
+        if: steps.plan.outputs.verdict == 'go'
+        with:
+          python-version: "3.12"
+
+      - name: Install DuckDB
+        if: steps.plan.outputs.verdict == 'go'
+        run: pip install duckdb==2.0.0
+
+      - name: Read the wind rows from the archive
+        if: steps.plan.outputs.verdict == 'go'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python3 scripts/wind/chain_read.py out
+
+      - name: Build the wind file
+        id: build
+        if: steps.plan.outputs.verdict == 'go'
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$COUNT" = "true" ]; then args+=(--count); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          if [ "$PAID" = "off" ]; then args+=(--paid=off); fi
+          node scripts/wind/build.js "${args[@]}"
+
+      # The switch is checked again here: publishing is what makes summit values public.
+      - name: Publish public/wind.json
+        id: publish
+        if: steps.build.outcome == 'success' && !inputs.count
+        run: |
+          set -euo pipefail
+          mode=$(node -e "import('./scripts/wind/build.js').then((m) => console.log(m.switchMode('public/flags.json')))")
+          if [ "$mode" != "preview" ] && [ "$mode" != "on" ]; then echo "forecast.summitWind is $mode: nothing is published"; exit 0; fi
+          git config user.name  "tabulator-bot"
+          git config user.email "actions@github.com"
+          node scripts/ops/publish-whole-file.js --message "wind: $(date -u +%Y-%m-%dT%H:%MZ)" \
+            --what " — the new wind file is NOT live" public/wind.json
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Redeploy the site
+        if: steps.publish.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+      # After the redeploy and not tied to it: a failed alert script turns the run red, the file stays published.
+      - name: Open, update or close the "Wind missing" issue
+        if: ${{ !cancelled() && steps.publish.outputs.published == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/wind/alert.js
+
+      - name: Open an issue on failure
+        if: failure() || cancelled()   # cancelled(): the job limit ends grey, which failure() alone ignores
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe wind build failed (or ran out of time). If nothing was published, the app keeps the last public/wind.json until its values expire, then shows mid-mountain wind. The next 3-hourly run retries.`;
+            const { data: existing } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: "wind-failure" });
+            if (existing.length) await github.rest.issues.createComment({ ...context.repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ ...context.repo, title: "Wind build failed", body, labels: ["wind-failure"] });

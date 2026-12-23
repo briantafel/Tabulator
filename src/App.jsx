@@ -28,8 +28,9 @@ import { extendFeed, MAX_DAYS } from "./lib/projections.js";
 import { applyTemps } from "./lib/temps.js";
 import { applyOurs, applySnowfall, blendFresh } from "./lib/ours.js";
 import { bySnow } from "./lib/rank.js";
+import { applyWind, windCurrent } from "./lib/wind.js";
 import { addResort, addPlace, removeResort, removePlace, toWatchlist, withDates, tripWindow, tripCountdown, sheetWindow } from "./lib/trips.js";
-import { membersOf, titleOf } from "./lib/outlook.js";
+import { membersOf, titleOf, bestBetSkips } from "./lib/outlook.js";
 import { HORIZON_DAYS } from "./lib/constants.js";
 import { CAL_FRAME, CAL_PLUS } from "./components/tripIcons.js";
 import { fromIso, monthName, shortDate, localToday, rangeLabel } from "./lib/dates.js";
@@ -103,6 +104,8 @@ export default function Tabulator() {
   const [regionalOverride, setRegionalOverride] = useState(() => loadSaved("regionalMap", null));
   /* And for the pending-range preview of that map (radar.regionalPreview, 2026-12-21). */
   const [rPreviewOverride, setRPreviewOverride] = useState(() => loadSaved("regionalPreview", null));
+  /* And for summit wind (forecast.summitWind, 2026-12-22). */
+  const [summitOverride, setSummitOverride] = useState(() => loadSaved("summitWind", null));
   /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
   const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
   /* The regional map's fullscreen player: { scene } while open. */
@@ -167,6 +170,7 @@ export default function Tabulator() {
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
     "terrain.onMountain": view3dOverride,
+    "forecast.summitWind": summitOverride,
   });
   const projMode = modes["forecast.projections"];
   const projections = flags["forecast.projections"];
@@ -229,6 +233,11 @@ export default function Tabulator() {
   const rPreviewOn = flags["radar.regionalPreview"];
   const chooseRPreview = (on) => setRPreviewOverride(nextOverride(on, rPreviewMode));
   const snowStale = snowOn && !blendFresh(feedRaw.blend);
+  /* Summit, lift-hours wind (lib/wind.js). Applied last to both feeds, file or no file. */
+  const summitMode = modes["forecast.summitWind"];
+  const summitOn = flags["forecast.summitWind"];
+  const chooseSummit = (on) => setSummitOverride(nextOverride(on, summitMode));
+  const summitStale = summitOn && !!feedRaw && !windCurrent(feedRaw.wind);
   const skyMode = modes["weather.skyOurs"];
   const skyOn = flags["weather.skyOurs"] && snowOn;
   const chooseSky = (on) => setSkyOverride(nextOverride(on, skyMode));
@@ -256,8 +265,11 @@ export default function Tabulator() {
        unless ours covers every one of its days, and a file that still begins
        yesterday has a day the blend never carries (2026-11-22: all 57 resorts
        ranked on Snow-Forecast's snow). */
-    return dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
-  }, [tempsOn, snowOn, bandsOn, feedRaw, source]);
+    const s = dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
+    return summitOn ? applyWind(s, feedRaw?.wind) : s;
+  }, [tempsOn, snowOn, bandsOn, summitOn, feedRaw, source]);
+  /* What the radar's "best bet" must not name: only with summit wind on. */
+  const betSkip = useMemo(() => (summitOn && base?.resorts ? bestBetSkips(base.resorts, base.history) : null), [summitOn, base]);
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
   const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn });
@@ -269,8 +281,9 @@ export default function Tabulator() {
        Radar search). */
     const f = projections && source ? extendFeed(dropPast(source), Date.now(), { slr: slrOn }) : source;
     const g = tempsOn ? applyTemps(f, feedRaw.temps) : f;
-    return dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
-  }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source]);
+    const s = dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
+    return summitOn ? applyWind(s, feedRaw?.wind) : s;
+  }, [projections, tempsOn, slrOn, snowOn, bandsOn, summitOn, feedRaw, source]);
   const dates = feed?.dates ?? [];
   const sfDates = feed?.sfDates ?? dates;
   /* Switching projections off with a 7–10 day window picked: back to six,
@@ -312,6 +325,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
+  useEffect(() => { saveLocal("summitWind", summitOverride); }, [summitOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
     const m = document.querySelector('meta[name="theme-color"]');
@@ -516,6 +530,14 @@ export default function Tabulator() {
                 <button className={snowOn ? "on" : ""} onClick={() => chooseSnow(true)}>Tabulator model</button>
               </span>
               {snowStale && <span className="stamp warn">Tabulator snowfall is out of date. Showing Snow-Forecast.</span>}
+            </div>}
+            {canChoose(summitMode) && <div className="set">
+              <span className="set-label">Wind</span>
+              <span className="pill sm">
+                <button className={!summitOn ? "on" : ""} onClick={() => chooseSummit(false)}>Mid-mountain</button>
+                <button className={summitOn ? "on" : ""} onClick={() => chooseSummit(true)}>Summit, lift hours</button>
+              </span>
+              {summitStale && <span className="stamp warn">Summit wind is not current. Showing mid-mountain wind where there is any.</span>}
             </div>}
             {canChoose(skyMode) && snowOn && <div className="set">
               <span className="set-label">Sky words match our snow</span>
@@ -736,7 +758,7 @@ export default function Tabulator() {
           {onMtnSeen && flags["terrain.onMountain"] && <Terrain3D hidden={tab !== TAB_ONMTN} />}
 
           {feed && tab === "radar" && (
-            <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn}
+            <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn} skip={betSkip}
               gridResorts={projections ? feed.resorts : base.resorts}
               gridDates={projections ? dates.slice(0, MAX_DAYS) : sfDates}
               editorial={feed.snowfall

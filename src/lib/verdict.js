@@ -31,6 +31,7 @@ import { tempSeverity, windSeverity, rainRisk } from "./scoring.js";
 import { snowWithUnit } from "./units.js";
 import { rank, bestOf, vetoOf, inSpring, cornDay } from "./rank.js";
 import { coldLow } from "./temps.js";
+import { windowWind } from "./wind.js";
 import {
   COLD_RED, COLD_DEEP, COLD_AMBER_HI,
   WARM_AMBER_LO, WARM_RED, TOO_WARM, WARM_SPRING, PLEASANT_LO,
@@ -216,12 +217,13 @@ function extremes(win) {
   const night = nums("tempMin");
   // Lift-hours low where our temperature model supplied one (lib/temps.js).
   const lo = forecastDays(win).map(coldLow).filter((x) => typeof x === "number" && Number.isFinite(x));
-  const w = nums("windMax");
+  const { wind, windHeld } = windowWind(forecastDays(win));
   return {
     hi: hi.length ? Math.max(...hi) : null,
     lo: lo.length ? Math.min(...lo) : null,
     loNight: night.length ? Math.min(...night) : null,
-    wind: w.length ? Math.max(...w) : null,
+    wind,
+    ...(windHeld ? { windHeld: true } : {}),
   };
 }
 
@@ -240,6 +242,7 @@ export function tripVerdict(rows, metric) {
      sentence name the same resort by construction rather than by two files
      agreeing to. They did not, once. */
   const best = bestOf(ranked);
+  if (!best) return null; // every resort is held for missing wind: nothing to recommend
   const days = forecastDays(best.win).length;
   const { hi, lo, loNight, wind } = extremes(best.win);
   const spring = inSpring(best);
