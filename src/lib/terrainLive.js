@@ -1,6 +1,6 @@
 /* The app-drawn Snow by terrain map (Brian 2026-11-22): bands, contours, depth labels and Base / Top for the days
    the sheet shows, from the per-day grids (lib/terrainField.js). Same rules as scripts/maps/terrain_pilot.py:
-   levels from the range inside the skiable outline, the 7-step blue ramp multiplied over the relief, one contour
+   contour levels and the legend's blue ramp from the range inside the skiable outline, multiplied over the relief, one contour
    label per level on its longest stretch inside the outline, Base / Top at the lowest and highest lift terminals,
    "no snow" under an inch. Output is SVG markup in the full-screen picture's pixels plus label data in the shape
    TerrainLabels reads. */
@@ -8,7 +8,17 @@ import { CM_PER_IN, computeField, levelsFor, sampleAt, windowLabel } from "./ter
 import { contourRings, splitAtFrame, workspace } from "./terrainContours.js";
 import { FULL, SHEET, layoutMark, layoutMid, layoutDepth } from "./terrainLabels.js";
 
-export const RAMP = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"];
+/* The legend's own ramp (.tmf-lg-bar in styles.css; same stops as regionalDraw.LEGEND_RAMP), evenly spaced from the
+   map's lowest to highest snow inside the outline, so a colour means the same number on the map and on the bar
+   (Brian 2026-12-22, "smooth min to max"). Python twin: scripts/maps/terrain_pilot.py ramp_color(). */
+export const RAMP = ["#d0dded", "#acc3df", "#6f99d9", "#5781cf", "#425797"];
+export const SHADES = 32;                                     // thin enough to read as a smooth gradient
+export function rampColor(t) {
+  const u = Math.min(1, Math.max(0, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(u));
+  const ch = (hex, c) => parseInt(hex.slice(1 + 2 * c, 3 + 2 * c), 16);
+  return `#${[0, 1, 2].map((c) => Math.round(ch(RAMP[i], c) + (ch(RAMP[i + 1], c) - ch(RAMP[i], c)) * (u - i)).toString(16).padStart(2, "0")).join("")}`;
+}
 const r1 = (v) => Math.round(v * 10) / 10;
 
 /** The sheet's forecast days and total, or null when they cannot be ours (the map must equal the sheet). */
@@ -70,19 +80,21 @@ export function drawLive(live, grids, win) {
   const low = nosnow && win.totalCm > 0;                      // the sheet has snow, just under 1 in: say "Under 1 in", never "No snow" or a 0"
   const { levels, floor } = levelsFor(lo, hi);
   const lv = nosnow ? [] : levels.filter((l) => l < mx);
-  const fl = nosnow ? [] : [floor, ...levels].filter((l) => l < mx);
   const ringsAt = new Map();
   const ws = workspace(gw, gh);
   const rings = (t) => { if (!ringsAt.has(t)) ringsAt.set(t, contourRings(F, gw, gh, t, ws)); return ringsAt.get(t); };
 
-  // bands: region >= level i minus region >= level i+1 (evenodd), coloured along the ramp
-  const n = Math.max(1, fl.length);
-  const fill = fl.map((t, i) => {
-    const d = [...rings(t), ...(i + 1 < fl.length ? rings(fl[i + 1]) : [])].map((r) => pathOf(r, cell, true)).join(" ");
-    const col = RAMP[Math.min(RAMP.length - 1, Math.floor((i * (RAMP.length - 1)) / Math.max(1, n - 1)))];
+  // shading: nested regions, each ">= t" painted over the one before (no seams between neighbours), coloured along the
+  // legend's ramp from the legend's two end values
+  const lo1 = r1(lo), hi1 = r1(hi);
+  const steps = nosnow ? 0 : hi1 > lo1 ? SHADES : 1;
+  const fill = Array.from({ length: steps }, (_, i) => {
+    const t = i ? lo1 + (i * (hi1 - lo1)) / steps : floor;
+    if (t >= mx) return "";
+    const d = rings(t).map((r) => pathOf(r, cell, true)).join(" ");
+    const col = rampColor(steps > 1 ? i / (steps - 1) : 0);
     return d ? `<path d="${d}" fill="${col}" fill-rule="evenodd" clip-path="url(#area)"/>` : "";
   }).join("");
-
   // contour lines (never along the frame) and one label per level, on its longest stretch inside the outline
   const inside = (x, y) => {
     const i = Math.min(gw - 1, Math.max(0, Math.floor(x))), j = Math.min(gh - 1, Math.max(0, Math.floor(y)));
