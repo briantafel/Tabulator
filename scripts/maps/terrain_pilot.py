@@ -942,7 +942,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     # a resort with a real boundary file: only what lies inside it is the resort's (scripts/maps/boundary.py)
     ring = bnd.load(rid)
     if ring:
-        lifts, out_l = bnd.split(lifts, ring)
+        lifts, out_l = bnd.split(lifts, ring, bnd.keep(rid))
         runs, out_r = bnd.split(runs, ring)
         lifts_dropped += [{"name": l[0].get("name"), "type": l[0].get("liftType"), "reason": "outside the ski-area boundary"} for l in out_l]
         log(f"ski-area boundary: {len(out_r)} runs and {len(out_l)} lifts outside it dropped")

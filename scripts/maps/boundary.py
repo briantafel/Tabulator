@@ -2,7 +2,8 @@
 
 A resort with scripts/maps/boundaries/<id>.json ({"ring": [[lat, lon], ...]}) is drawn to that line: runs and lifts
 mostly outside it are not the resort's (at Big Sky, the private club next door) and are dropped, and everything inside
-it is terrain. A resort without a file is unchanged (outline traced from its runs). Check each new ring by eye first."""
+it is terrain. "keep" names a lift to draw although it is mostly outside (Big Sky's One and Only gondola, Brian
+2026-12-23); the colouring still stops at the ring. A resort without a file is unchanged (outline traced from its runs). Check each new ring by eye first."""
 import json
 from pathlib import Path
 
@@ -16,6 +17,12 @@ MIN_INSIDE = 0.5      # share of a run's or lift's length that must lie inside
 def load(rid):
     p = DIR / f"{rid}.json"
     return [tuple(q) for q in json.loads(p.read_text())["ring"]] if p.exists() else None
+
+
+def keep(rid):
+    """Names drawn even though mostly outside the ring (the file's "keep" list)."""
+    p = DIR / f"{rid}.json"
+    return set(json.loads(p.read_text()).get("keep", [])) if p.exists() else set()
 
 
 def _inside(la, lo, ring):
@@ -38,11 +45,11 @@ def share_inside(geom, ring):
     return float(_inside(np.interp(s, at, p[:, 0]), np.interp(s, at, p[:, 1]), ring).mean())
 
 
-def split(features, ring):
+def split(features, ring, names=()):
     """(kept, dropped) of the (props, geom, extra) tuples from resort_map.lifts_runs."""
     kept, dropped = [], []
     for f in features:
-        (kept if share_inside(f[1], ring) >= MIN_INSIDE else dropped).append(f)
+        (kept if f[0].get("name") in names or share_inside(f[1], ring) >= MIN_INSIDE else dropped).append(f)
     return kept, dropped
 
 
