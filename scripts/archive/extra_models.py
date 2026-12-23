@@ -620,6 +620,48 @@ COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigef
            "hrdps-gust": collect_hrdps, "hrrr-gust": collect_hrrr_gust}
 
 
+def probe_gmax() -> None:
+    """TEMPORARY: which time window HRDPS GUST-Max covers."""
+    import eccodes, tempfile
+    day = f"{datetime.now(timezone.utc) - timedelta(hours=12):%Y%m%d}"
+    c = datetime.strptime(day + "00", "%Y%m%d%H").replace(tzinfo=timezone.utc)
+
+    def get(var, lead, show=False):
+        raw = hrdps_get(hrdps_url(MSC_ROOTS[0], c, lead, var, "AGL-10m"), Breaker(9))
+        with tempfile.NamedTemporaryFile() as f:
+            f.write(raw); f.flush()
+            with open(f.name, "rb") as fh:
+                g = eccodes.codes_grib_new_from_file(fh)
+                if show:
+                    out = {}
+                    for k in ("productDefinitionTemplateNumber", "stepType", "forecastTime", "startStep", "endStep", "stepRange",
+                              "indicatorOfUnitOfTimeRange", "typeOfStatisticalProcessing", "typeOfTimeIncrement",
+                              "indicatorOfUnitForTimeRange", "lengthOfTimeRange", "indicatorOfUnitForTimeIncrement", "timeIncrement",
+                              "dataDate", "dataTime", "validityDate", "validityTime", "hourOfEndOfOverallTimeInterval"):
+                        try:
+                            out[k] = eccodes.codes_get(g, k)
+                        except Exception:
+                            out[k] = "absent"
+                    log(f"{var} f{lead:03d}: {out}")
+                v = np.asarray(eccodes.codes_get_values(g))
+                eccodes.codes_release(g)
+        return v
+
+    mx, ins = {}, {}
+    for l in range(1, 9):
+        mx[l] = get("GUST-Max", l, show=True)
+    for l in range(0, 9):
+        try:
+            ins[l] = get("GUST", l, show=l in (1, 6))
+        except Exception as e:
+            log(f"GUST f{l:03d}: {e}")
+    get("GUST-Max", 48, show=True)
+    for l in range(2, 9):
+        log(f"f{l}: GUSTMax(l)>=GUSTMax(l-1) at {np.mean(mx[l] >= mx[l-1] - 0.01):.3f} of cells; "
+            f">=GUST(l) {np.mean(mx[l] >= ins[l] - 0.05):.3f}; >=GUST(l-1) {np.mean(mx[l] >= ins[l-1] - 0.05):.3f}; "
+            f">=GUST(l-2) {np.mean(mx[l] >= ins.get(l-2, ins[l-1]) - 0.05):.3f}; mean max {mx[l].mean():.2f} inst {ins[l].mean():.2f}")
+
+
 # ---------------------------------------------------------------- rows
 def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     """members: {member (None for deterministic): {lead: fields}}."""
@@ -719,7 +761,7 @@ def range_cycles(spec: str, hours) -> list[datetime]:
 def main() -> int:
     a = sys.argv[1:]
     if "--probe" in a:
-        probe_aigefs()
+        probe_gmax()
         return 0
     if not a:
         print(__doc__)
