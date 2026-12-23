@@ -263,3 +263,10 @@ test("a flush writes the journal, then the data, then all markers in one batch (
   assert.deepEqual(Object.keys(bucket.markers("windworld-", dir)).sort(), ["windworld-a.json", "windworld-b.json"]);
   assert.deepEqual(Object.keys(bucket.markers("windworld-b", dir)), ["windworld-b.json"]);
 });
+
+test("one id per GeoSphere site, and a NOAA copy of a JMA station is dropped", () => {
+  const at = (net, id) => ({ net, id, name: id, lat: 46, lon: 7, elev: 3000 });
+  const chosen = selectStations([at("gsa", "85"), at("gsa", "12311"), at("ghcnh", "J"), { ...at("jma", "1"), lat: 46.001 }], [{ id: "a", latlon: [46, 7] }], { a: 3000 });
+  assert.deepEqual(chosen.map((s) => `${s.net}:${s.id}`), ["gsa:12311"]);
+  assert.deepEqual(selectStations([at("ghcnh", "J"), at("jma", "1")], [{ id: "a", latlon: [46, 7] }], { a: 3000 }).map((s) => s.net), ["jma"]);
+});

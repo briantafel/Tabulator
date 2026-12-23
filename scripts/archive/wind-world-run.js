@@ -384,7 +384,10 @@ export async function runBackfill({ nets, stations, from, to, done, deadline, ct
 
 async function runStations({ nets, http, work }) {
   const resorts = worldResorts(), tops = topHeights(), found = [], failures = [];
-  for (const n of nets) {
+  // WW_REUSE: take these networks' stations from the committed list instead of asking the source again
+  const reuse = (process.env.WW_REUSE ?? "").split(",").filter(Boolean);
+  if (reuse.length) for (const s of loadStations().filter((x) => reuse.includes(x.net))) { const c = { ...s }; delete c.resorts; delete c.station_id; found.push(c); }
+  for (const n of nets.filter((x) => !reuse.includes(x))) {
     try {
       const got = await NETWORKS[n].discover({ http, resorts, log });
       log(`${n}: ${got.length} candidate stations within 40 km`);

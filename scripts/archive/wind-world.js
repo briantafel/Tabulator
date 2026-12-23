@@ -331,16 +331,20 @@ export function parseJmaCsv(text, stations, ctx) {
 
 /** Priority when two networks list the same site: the first wins. Only networks WITH history suppress a METAR/GHCNh twin. */
 export const PRIORITY = ["mch", "slf", "gsa", "mf", "bz", "smhi", "frost", "lomb", "jma", "iem", "ghcnh"];
-const SUPPRESSES = new Set(["mch", "slf", "gsa", "mf", "bz", "smhi", "iem"]);
+const SUPPRESSES = new Set(["mch", "slf", "gsa", "mf", "bz", "smhi", "jma", "iem"]);
 
 /** Listed heights known to be wrong: the height is treated as unknown (ranked last, elevation_m empty).
  *  UGMS Mestia is listed at 2700 m by IEM and GHCNh; the ground at its coordinates is about 1480 m (2026-12-23). */
 export const ELEV_UNKNOWN = new Set(["iem:UGMS", "ghcnh:GGI0000UGMS"]);
+/** GeoSphere lists some sites under two ids. Checked 2026-12-23 for these ten: speed identical in every hour of Oct 2020,
+ *  Jan 2022, Jan 2024 and Nov 2026. The five-digit id is kept. old id -> kept id. */
+export const GSA_SAME_SITE = { 118: "12203", 119: "14302", 176: "12215", 83: "12302", 85: "12311", 47: "15105", 82: "15321", 28: "17002", 66: "17301", 184: "17315" };
 /** candidates: [{net, id, name, lat, lon, elev}] -> the chosen ones, each with resorts: [[resortId, km, station minus top m]].
  *  Per resort: within RADIUS_KM, ranked by |station height - resort top| (unknown height last), then distance; the best
  *  PER_RESORT plus everything within NEAR_KM. */
 export function selectStations(candidates, resorts, tops, { perResort = PER_RESORT, nearKm = NEAR_KM, radiusKm = RADIUS_KM } = {}) {
-  const sorted = candidates.map((s) => (ELEV_UNKNOWN.has(`${s.net}:${s.id}`) ? { ...s, elev: null } : s)).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon)).sort((a, b) => PRIORITY.indexOf(a.net) - PRIORITY.indexOf(b.net));
+  const ids = new Set(candidates.filter((s) => s.net === "gsa").map((s) => s.id));
+  const sorted = candidates.filter((s) => !(s.net === "gsa" && ids.has(GSA_SAME_SITE[s.id]))).map((s) => (ELEV_UNKNOWN.has(`${s.net}:${s.id}`) ? { ...s, elev: null } : s)).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lon)).sort((a, b) => PRIORITY.indexOf(a.net) - PRIORITY.indexOf(b.net));
   const unique = [];
   for (const s of sorted) {
     if (s.net === "iem" || s.net === "ghcnh") {
@@ -539,6 +543,11 @@ export const NETWORKS = {
       return csvRows(await http.text(`${SLF_FILES}/stations.csv`), ",")
         .filter((s) => ["WIND", "SNOW_FLAT"].includes(s.station_type) && s.active === "True" && nearAny(resorts, Number(s.lat), Number(s.lon)))
         .map((s) => ({ net: "slf", id: s.station_code, name: `${s.label} (${s.station_type})`, lat: Number(s.lat), lon: Number(s.lon), elev: num(s.elevation) }));
+    },
+    /** Some snow-field stations have no anemometer: a chosen station is kept only if the last week has wind. */
+    async verify(s, { http }) {
+      const t = await http.text(`${SLF_API}/imis/station/${s.id}/measurements?period_in_days=7`, { saveRawCopy: false, gapMs: 1000 });
+      return t !== null && JSON.parse(t).some((m) => num(m.VW_30MIN_MEAN) !== null);
     },
     async fetch([st], ctx) {
       if (ctx.fromMs >= ctx.now - 6.5 * DAY) {
