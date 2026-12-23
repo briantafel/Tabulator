@@ -309,6 +309,15 @@ export function spansOf(windows) {
 /** The month a row is filed under: a daily value by the day it starts, everything else by the time it was read. */
 export const rowMonth = (r) => (r.period_label === "daily" ? r.valid_start : r.valid_end).slice(0, 7);
 
+/** A missing or dead anemometer is often reported as 0 for ever (seen at IEM RWIS OD160 and CO123: 12 months of 0 with no
+ *  direction). A station-month with DEAD_MIN or more speed readings, every one 0, and not one gust, is not a calm month:
+ *  no rows (missing is never zero). The raw response is archived as usual. */
+export const DEAD_MIN = 48;
+export function deadSensor(rows) {
+  const sp = rows.filter((r) => r.variable === "wind_speed_mean");
+  return sp.length >= DEAD_MIN && sp.every((r) => r.value === 0) && !rows.some((r) => r.variable === "wind_gust_max");
+}
+
 // ---- everything below talks to the network and the bucket -------------------------------------------------------
 
 const log = (s) => console.error(s);
@@ -651,7 +660,7 @@ async function main() {
   const ghRun = process.env.GITHUB_RUN_ID ?? "local";
   const ctx = { work, source, dry, fetchedAt, runId: (w) => `wind-hist-${source}-${w.month}-${ghRun}`, hadsUnit: null, hadsCols: new Map(), noWind: new Set(), units: new Set() };
   const deadline = Date.now() + 5.4 * 3600e3;
-  const failures = [], rejectedAll = [], emptyChunks = [], madeMarkers = [], unrun = [];
+  const failures = [], rejectedAll = [], emptyChunks = [], madeMarkers = [], unrun = [], deadChunks = [];
   log(`wind-backfill ${source} ${start}..${end}${dry ? " (DRY RUN)" : ""}${only.length ? ` stations ${only.join(",")}` : ""}, run ${ghRun}`);
 
   const prep = await ad.prepare(ctx);
@@ -698,7 +707,9 @@ async function main() {
           const byMonth = new Map();
           for (const row of r.rows) { const m = rowMonth(row); (byMonth.get(m) ?? byMonth.set(m, []).get(m)).push(row); }
           for (const win of span.windows) {
-            const key = `wind-${source}-${win.month}-${st.key}`, rows = byMonth.get(win.month) ?? [], slot = buffer.months.get(win.month);
+            const key = `wind-${source}-${win.month}-${st.key}`, slot = buffer.months.get(win.month);
+            let rows = byMonth.get(win.month) ?? [];
+            if (deadSensor(rows)) { deadChunks.push(key); rows = []; }
             for (const row of rows) slot.rows.push(row);
             buffer.rows += rows.length;
             if (!rows.length) emptyChunks.push(key);
@@ -723,6 +734,7 @@ async function main() {
   if (ctx.noWind.size) lines.push(`- HADS stations with records but no speed or direction column: ${[...ctx.noWind].join(", ")}`);
   lines.push(`- station-months done this run: ${madeMarkers.length}; with zero rows: ${emptyChunks.length}${emptyChunks.length ? ` (${emptyChunks.slice(0, 40).join(", ")}${emptyChunks.length > 40 ? " ..." : ""})` : ""}`);
   lines.push(`- rejected implausible readings: ${rejectedAll.length}`);
+  if (deadChunks.length) lines.push(`- station-months dropped as a dead sensor (only zeros, no gust): ${deadChunks.length} (${deadChunks.slice(0, 40).join(", ")}${deadChunks.length > 40 ? " ..." : ""})`);
   lines.push(`- station-months uploaded without a done marker (month still open, or the source had nothing): ${noMarker}`);
   lines.push(`- network: ${netStats.requests} requests, ${netStats.waits} retry waits totalling ${Math.round(netStats.waitedMs / 1000)} s`);
   if (unrun.length) lines.push(`- **NOT RUN (time limit): ${unrun.length} station spans, first ${unrun.slice(0, 10).join(", ")}. Dispatch again; finished chunks are skipped.**`);

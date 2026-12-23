@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -191,4 +191,12 @@ test("the station list leaves NWAC's Mt. Hood stations out and records where eac
   const all = listStations(file);
   assert.deepEqual(all.filter((s) => /^(MHM|TIM|GVT)\d/.test(s.id)).map((s) => s.id), []);
   for (const l of Object.values(file.iem)) for (const s of l) assert.ok(s.iem && /_(ASOS|DCP|RWIS)$/.test(s.net), s.id);
+});
+
+test("a month of nothing but zeros is a dead sensor, not a calm month", () => {
+  const z = (value, variable = "wind_speed_mean") => ({ variable, value });
+  assert.equal(deadSensor(Array(48).fill(z(0))), true);
+  assert.equal(deadSensor(Array(47).fill(z(0))), false);
+  assert.equal(deadSensor([...Array(48).fill(z(0)), z(3)]), false);
+  assert.equal(deadSensor([...Array(48).fill(z(0)), z(9, "wind_gust_max")]), false);
 });
