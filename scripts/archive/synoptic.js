@@ -34,10 +34,9 @@ export const LIVE_HOURS = 72;
 export const DEFAULT_SINCE = "2022-11-01";
 export const HISTORY_AGES_DAYS = [1, 3, 6, 6.9, 8, 13, 30, 90, 365, 730, 1095, 1460];
 const HOUR = 3600e3, DAY = 24 * HOUR;
+const SHORT_BY = 6 * HOUR;
 const BACKOFF_S = [30, 60, 120, 240];
 const FAIL_LIMIT = 5;               // resorts in a row without an answer before the station list is given up
-export const SPLIT_PATIENCE = 15;   // failed requests in a row after which a batch is no longer split further
-const COLD_AFTER = 3;               // batches of one kind with nothing before they are only halved once
 const BROKEN_LIMIT = 40;            // unanswered requests in a row that end the run
 
 /* ------------------------------------------------------------ storage */
@@ -244,7 +243,7 @@ export async function probe(ctx) {
       if (r.kind === "refused") await alive(ctx);
       return { ...r, withData: r.stations?.filter(hasObs).map((s) => s.STID) ?? [] };
     };
-    const out = { sampleStations: 0, days: 0, firstRefusedDays: null, why: null };
+    const out = { sampleStations: 0, days: 0, firstRefusedDays: null, why: null, failedAges: [] };
     const youngest = HISTORY_AGES_DAYS[0];
     let sample = [], last = null;
     for (const list of [ids.slice(0, 10), ids.slice(10, 20), ids.slice(-10)]) {
@@ -265,13 +264,17 @@ export async function probe(ctx) {
     for (const age of HISTORY_AGES_DAYS) {
       const r = sample.length ? (age === youngest ? { withData: sample } : await ask(sample, age)) : last;
       if (r.withData?.length) { out.days = age; continue; }
+      // A request that failed says nothing about how far back the token reaches: go on to the next age.
+      if (r.kind === "failed" || r.kind === "rejected") { out.failedAges.push(age); out.why = r.why; continue; }
       out.firstRefusedDays = age; out.why = r.why;
       ctx.note({ kind: "history", country, age, why: r.why, message: r.message });
       break;
     }
     history[country] = out;
   }
-  const result = { at: new Date(now).toISOString(), history, stations: Object.keys(roster.stations).length };
+  const incomplete = Object.values(history).some((h) => h.failedAges.length);
+  if (incomplete) ctx.count.probeFailed++;
+  const result = { at: new Date(now).toISOString(), history, incomplete, stations: Object.keys(roster.stations).length };
   putJson(store, `${PREFIX}probe.json`, result);
   ctx.say(`stations within ${RADIUS_MILES} miles of a resort: ${result.stations}`);
   for (const [c, h] of Object.entries(history)) {
@@ -282,7 +285,7 @@ export async function probe(ctx) {
   if (roster.missingResorts.length) ctx.say(`resorts with NO station list (refused, empty or failed): ${roster.missingResorts.join(", ")}`);
   ctx.say("stations per resort (all / with a snow sensor / restricted):");
   for (const [id, c] of Object.entries(roster.counts)) ctx.say(`  ${id}: ${c.stations} / ${c.snowSensor} / ${c.restricted}`);
-  if (!Object.values(history).some((h) => h.days)) throw new RunStop("no observations were returned for any station at any age: the token gives metadata only");
+  if (!Object.values(history).some((h) => h.days)) throw new RunStop(incomplete ? "the probe's data requests failed: how far back the token reaches is unknown; run it again" : "no observations were returned for any station at any age: the token gives metadata only");
   return result;
 }
 
@@ -302,16 +305,16 @@ export const covers = (spans = [], from, to) => spans.some(([a, b]) => a <= from
 
 const saveCoverage = (ctx) => { if (ctx.unsaved) { putJson(ctx.store, `${PREFIX}coverage.json`, ctx.coverage); ctx.unsaved = 0; } };
 
-/** Ask for one batch of stations over one span. What comes is stored; a refused, rejected or unanswered request is halved
- *  until the stations that break it are cornered, so one bad station costs only itself. */
+/** Ask for one batch of stations over one span. What comes is stored; a refused, rejected or unanswered request (and, in
+ *  the daily pull, an empty one) is halved down to single stations, so one bad station costs only itself. Only the run's
+ *  time limit stops the splitting. */
 async function fetchBatch(ctx, group, ids, from, to, { prefix, live }) {
-  const cls = `${group.country} ${group.restricted ? "restricted" : "open"}`;
-  const c = (ctx.classes[cls] ??= { emptyBatches: 0 });
-  let run = 0, got = 0;              // requests in a row that failed; stations stored
+  let got = 0;
   const gap = (what, stations, r) => {
     ctx.gap({ what, country: group.country, from: stamp(from), to: stamp(to), stations, why: r.why, message: r.message });
     for (const id of stations) ctx.gapped.add(id);
     if (what === "refused" || what === "left out") for (const id of stations) ctx.lost.add(id);
+    if (what === "no data" && live) for (const id of stations) ctx.silent.add(id);
     if (what === "request failed") ctx.count.broken += stations.length;
     ctx.count[what] = (ctx.count[what] ?? 0) + stations.length;
   };
@@ -320,23 +323,27 @@ async function fetchBatch(ctx, group, ids, from, to, { prefix, live }) {
     const r = await timeseries(ctx, part, from, to, depth ? { tries: 2 } : undefined);
     if (r.kind === "late") return void (ctx.count.notReached += part.length);
     for (const id of part) ctx.asked.add(id);
-    if (r.kind === "ok" || r.kind === "empty") {
+    if (r.kind === "ok" || (r.kind === "empty" && !(live && part.length > 1))) {
       ctx.brokenRow = 0;
-      if (r.kind === "ok") { run = 0; c.emptyBatches = 0; }
-      const stored = r.stations.filter(hasObs).map((s) => s.STID);
+      const stored = r.stations.filter(hasObs);
       if (stored.length) {
         ctx.store.put(`${prefix}${ctx.seq++}.json.gz`, gzipSync(r.raw));
         got += stored.length;
         ctx.count.stored++;
-        for (const id of stored) ctx.got.add(id);
+        for (const s of stored) {
+          ctx.got.add(s.STID);
+          // Counted only: does the data start late or end early compared with what was asked for?
+          const times = s.OBSERVATIONS.date_time;
+          if (Date.parse(times[0]) > from + SHORT_BY || Date.parse(times.at(-1)) < to - SHORT_BY) ctx.count.short++;
+        }
         if (!live) {
-          for (const id of stored) ctx.coverage[id] = addSpan(ctx.coverage[id] ?? [], from, to);
+          for (const s of stored) ctx.coverage[s.STID] = addSpan(ctx.coverage[s.STID] ?? [], from, to);
           if (++ctx.unsaved >= 10) saveCoverage(ctx);
         }
       }
       const back = new Set(r.stations.map((s) => s.STID));
       const left = part.filter((id) => !back.has(id));
-      const silent = part.filter((id) => back.has(id) && !stored.includes(id));
+      const silent = part.filter((id) => back.has(id) && !stored.some((s) => s.STID === id));
       if (r.kind === "empty") gap("no data", part, r);
       else {
         if (left.length) gap("left out", left, r);
@@ -345,19 +352,24 @@ async function fetchBatch(ctx, group, ids, from, to, { prefix, live }) {
       return;
     }
     if (r.kind === "refused") await alive(ctx);
-    else if (r.kind === "failed" && ++ctx.brokenRow >= BROKEN_LIMIT) throw new RunStop(`the service keeps failing (${r.why})`);
-    run++;
-    // Splitting is capped: in one batch after SPLIT_PATIENCE failures in a row, and after COLD_AFTER batches of a kind that
-    // gave nothing (a whole country refused) to one halving, which is enough to notice if data comes again.
-    const split = part.length > 1 && (c.emptyBatches >= COLD_AFTER && !got ? depth < 1 : run < SPLIT_PATIENCE);
-    if (!split) return void gap(r.kind === "refused" ? "refused" : "request failed", part, r);
+    if (r.kind !== "failed") ctx.brokenRow = 0;
+    else if (++ctx.brokenRow >= BROKEN_LIMIT) throw new RunStop(`the service keeps failing (${r.why})`);
+    if (part.length === 1) {
+      if (r.kind === "refused") ctx.refusedNow.add(part[0]);
+      return void gap(r.kind === "refused" ? "refused" : "request failed", part, r);
+    }
     await get(part.slice(0, part.length >> 1), depth + 1);
     await get(part.slice(part.length >> 1), depth + 1);
   }
   await get(ids, 0);
-  if (!got && ctx.clock() <= ctx.deadline) c.emptyBatches++;
+  if (!got) for (const id of ids) ctx.blank.add(id);
 }
 
+/** A different order each run, so that neighbours in the alphabet do not share a request (or a cut-off) every time. */
+const shuffled = (ctx, ids) => ids.map((id) => [createHash("sha256").update(`${ctx.runId} ${id}`).digest("hex"), id]).sort().map((x) => x[1]);
+/** Stations refused on their own before are asked apart, and after everything else: they cannot take good ones with them. */
+const PASSES = [false, true];
+const inPass = (ctx, ids, refused) => shuffled(ctx, ids.filter((id) => ctx.refusedBefore.has(id) === refused));
 const batchesOf = (ids) => Array.from({ length: Math.ceil(ids.length / BATCH) }, (_, i) => ids.slice(i * BATCH, (i + 1) * BATCH));
 
 export async function daily(ctx) {
@@ -375,10 +387,12 @@ export async function daily(ctx) {
   ctx.liveRan = true;
   const had = ctx.count.stored, missed = ctx.count.notReached;
   let total = 0;
-  for (const group of groups(roster)) {
-    for (const ids of batchesOf(group.ids)) {
-      total += ids.length;
-      await fetchBatch(ctx, group, ids, from, minute(now), { prefix: `${PREFIX}raw/live/${ctx.runId}/`, live: true });
+  for (const refused of PASSES) {
+    for (const group of groups(roster)) {
+      for (const ids of batchesOf(inPass(ctx, group.ids, refused))) {
+        total += ids.length;
+        await fetchBatch(ctx, group, ids, from, minute(now), { prefix: `${PREFIX}raw/live/${ctx.runId}/`, live: true });
+      }
     }
   }
   const cut = ctx.count.notReached - missed;
@@ -421,7 +435,7 @@ export async function backfill(ctx, { since, deadline }) {
   const { store, now } = ctx;
   await daily(ctx);                                   // the newest data first
   let found = getJson(store, `${PREFIX}probe.json`);
-  if (!found || now - Date.parse(found.at) > DAY) found = await probe(ctx);
+  if (!found || found.incomplete || now - Date.parse(found.at) > DAY) found = await probe(ctx);
   const roster = await refreshRoster(ctx);
   const items = plan(roster, found.history, now, since);
   if (!items.length) throw new RunStop("backfill has nothing it can ask for: the probe found no history");
@@ -430,11 +444,13 @@ export async function backfill(ctx, { since, deadline }) {
   const total = items.reduce((n, i) => n + i.group.ids.length, 0);
   ctx.say(`backfill: ${total} station-weeks in reach, ${total - count()} already stored`);
   const before = ctx.count.notReached;
-  for (const item of items) {
-    for (const ids of batchesOf(need(item))) {
-      await fetchBatch(ctx, item.group, ids, item.from, item.to, { prefix: `${PREFIX}raw/history/${stamp(item.from)}_${stamp(item.to)}/${ctx.runId}-`, live: false });
+  for (const refused of PASSES) {
+    for (const item of items) {
+      for (const ids of batchesOf(inPass(ctx, need(item), refused))) {
+        await fetchBatch(ctx, item.group, ids, item.from, item.to, { prefix: `${PREFIX}raw/history/${stamp(item.from)}_${stamp(item.to)}/${ctx.runId}-`, live: false });
+      }
+      if (ctx.clock() > deadline) break;
     }
-    if (ctx.clock() > deadline) break;
   }
   const left = count(), skipped = ctx.count.notReached - before;
   ctx.say(ctx.clock() > deadline || skipped ? `backfill: time limit reached; ${left} station-weeks not stored yet, run backfill again`
@@ -465,16 +481,18 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
   const runId = `${stamp(now)}-${env.GITHUB_RUN_ID ?? "local"}-${mode}`;
   const notes = [], gaps = [];
   const ctx = { api, store, resorts, runId, now, clock, deadline, say, note: (x) => notes.push(x), gap: (x) => gaps.push(x),
-    count: { stored: 0, broken: 0, notReached: 0, liveCut: 0, newMissing: 0 },
-    asked: new Set(), got: new Set(), gapped: new Set(), lost: new Set(),
-    classes: {}, brokenRow: 0, seq: 0, coverage: {}, unsaved: 0, canary: new Set() };
+    count: { stored: 0, broken: 0, notReached: 0, liveCut: 0, newMissing: 0, probeFailed: 0, short: 0 },
+    asked: new Set(), got: new Set(), gapped: new Set(), lost: new Set(), silent: new Set(), blank: new Set(), refusedNow: new Set(), refusedBefore: new Set(),
+    brokenRow: 0, seq: 0, coverage: {}, unsaved: 0, canary: new Set() };
   const fingerprint = createHash("sha256").update(token).digest("hex").slice(0, 12);
   const readState = () => getJson(store, `${PREFIX}state.json`) ?? {};
-  let code = 0, error = null, known = new Set(), newLost = 0;
+  let code = 0, error = null, known = new Set(), newLost = 0, newSilent = 0;
   try {
     const state = readState();
     known = new Set(state.knownGaps ?? []);
     ctx.canary = new Set(state.canary ?? []);
+    ctx.refusedBefore = new Set(state.refusedStations ?? []);
+    const delivered = new Set(state.delivered ?? []), silentBefore = new Set(state.silent ?? []);
     ctx.coverage = getJson(store, `${PREFIX}coverage.json`) ?? {};
     // A token found dead is checked again by every run; while the answer is no, the daily schedule stays green.
     if (state.refused?.token === fingerprint) await alive(ctx, { fresh: true });
@@ -482,6 +500,8 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
     else if (mode === "daily") await daily(ctx);
     else await backfill(ctx, { since: Date.parse(since), deadline });
     newLost = [...ctx.lost].filter((id) => !known.has(id)).length;
+    // Nothing from a station that delivered before, or from a whole batch, is news the first time.
+    newSilent = [...ctx.silent].filter((id) => !silentBefore.has(id) && (delivered.has(id) || ctx.blank.has(id))).length;
     // Asked for data and stored none: either the token is dead (alive throws) or something is wrong. Never a quiet green,
     // except a backfill (with no daily pull in it) that only asked again for gaps already reported.
     if (ctx.asked.size && !ctx.count.stored) {
@@ -493,7 +513,9 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
     const after = readState();
     delete after.refused;
     const knownGaps = [...new Set([...[...known].filter((id) => !ctx.got.has(id)), ...ctx.gapped])].sort();
-    putJson(store, `${PREFIX}state.json`, { ...after, knownGaps, worked: after.worked ?? new Date(now).toISOString(), canary: [...ctx.canary] });
+    const without = (ids) => [...new Set(ids)].filter((id) => !ctx.got.has(id)).sort();
+    putJson(store, `${PREFIX}state.json`, { ...after, knownGaps, refusedStations: without([...ctx.refusedBefore, ...ctx.refusedNow]),
+      silent: without([...silentBefore, ...ctx.silent]), delivered: [...new Set([...delivered, ...ctx.got])].sort(), worked: after.worked ?? new Date(now).toISOString(), canary: [...ctx.canary] });
   } catch (e) {
     code = 1;
     const state = readState();
@@ -515,9 +537,12 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
   // Everything below runs after a stop too; the time limit leaves room for it before GitHub ends the job.
   saveCoverage(ctx);
   const c = ctx.count;
-  if (c.broken) { code = 1; say(`::error title=Synoptic requests failed::${c.broken} station request(s) failed even after splitting. Anything else was stored; run again.`); }
-  if (c.liveCut) { code = 1; say(`::error title=Synoptic daily pull cut short::time limit reached with ${c.liveCut} station(s) not asked`); }
+  if (c.broken) { code = 1; say(`::error title=Synoptic requests failed::${c.broken} station request(s) failed even after splitting. Anything else was stored; run backfill to fetch them (another daily pull within 20 h is skipped).`); }
+  if (c.liveCut) { code = 1; say(`::error title=Synoptic daily pull cut short::time limit reached with ${c.liveCut} station(s) not asked; run backfill`); }
   if (!error && (newLost || c.newMissing)) { code = 1; say(`::error title=Synoptic refused or incomplete::${newLost} station(s) newly refused or left out, ${c.newMissing} resort(s) newly without a station list. The same gap next time is a warning, not a failure.`); }
+  if (newSilent) { code = 1; say(`::error title=Synoptic stations went quiet::${newSilent} station(s) that delivered before, or a whole batch, newly returned nothing. The same gap next time is a warning.`); }
+  if (c.probeFailed) { code = 1; say("::error title=Synoptic probe incomplete::some history-depth requests failed, so the depth may be underestimated; the next backfill probes again."); }
+  if (c.short) say(`::warning title=Synoptic short series::${c.short} stored station span(s) start late or end early by more than 6 h`);
   if (ctx.gapped.size) say(`::warning title=Synoptic gaps::stations refused ${c.refused ?? 0}, left out ${c["left out"] ?? 0}, no data ${c["no data"] ?? 0} (counted per request; details in the private gap record)`);
   if (ctx.roster?.missingResorts.length) say(`::warning title=Synoptic::no station list for ${ctx.roster.missingResorts.length} resort(s); asked again every run`);
   if (ctx.noPrecip) say("::warning title=Synoptic::this account has no derived precipitation: asked without it");

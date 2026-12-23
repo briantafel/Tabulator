@@ -294,15 +294,77 @@ test("restricted stations are asked for apart from the others", async () => {
   assert.deepEqual([...stored(r.store)].sort(), rosterIds(r.store).filter((id) => !restricted.has(id)).sort());
 });
 
-test("a whole country refused across many batches: splitting is capped, nothing is marked, the others are stored", async () => {
-  const store = bucket(), fake = part((u) => asksCA(u) && [403, 403], { n: 600 });
+test("a whole country refused: the others are stored first, and next time it is asked apart and last", async () => {
+  const store = bucket(), fake = part((u) => asksCA(u) && [403, 403], { n: 200 });
   const r = await go("daily", { store, fake, env: sched });
   assert.equal(r.code, 1, r.out);
-  assert.equal(us(stored(store)).length, 600);
-  const ca = fake.calls.filter((u) => asksCA(new URL(u))).length;
-  assert.ok(ca < 110, `${ca} requests for a refused country of 13 batches`);
+  assert.equal(us(stored(store)).length, 200);
+  assert.equal(json(store, "state.json").refusedStations.length, 200);
+  const before = fake.calls.length;
   const next = await go("daily", { store, fake, env: sched, now: NOW + 864e5 });
   assert.equal(next.code, 0, next.out);
+  // (the single-station requests are the token check that follows a refusal)
+  const later = fake.calls.slice(before).filter((u) => stids(new URL(u)).length !== 1).map((u) => asksCA(new URL(u)));
+  assert.ok(later.lastIndexOf(false) < later.indexOf(true), "refused stations come after all the others");
+});
+
+test("refused stations that cluster in the alphabet do not take good ones with them", async () => {
+  // every US station from 1 to 199 whose number starts with 1 (a solid block of over 100 in ID order) is refused
+  const bad = (id) => new RegExp(`${SECRET_STATION}US1`).test(id);
+  const fake = part((u) => stids(u).some(bad) && [403, 403], { n: 200 }), store = bucket();
+  await go("backfill", { store, fake });
+  const good = rosterIds(store).filter((id) => !bad(id)).sort();
+  assert.deepEqual([...stored(store)].sort(), good);
+  assert.deepEqual([...stored(store, "raw/history/")].sort(), good);
+  const before = fake.calls.length;
+  await go("backfill", { store, fake, now: NOW + 864e5 });
+  for (const u of fake.calls.slice(before)) {
+    const ids = stids(new URL(u)).filter((id) => id.includes("US"));
+    if (ids.length > 1) assert.ok(ids.every(bad) || !ids.some(bad), "known-refused stations are batched apart");
+  }
+});
+
+test("every US station answering code 2 after a good pull is red once, even while Canada still delivers", async () => {
+  const store = bucket();
+  await go("daily", { store, fake: api({ n: 4 }) });
+  const quiet = part((u) => stids(u).length > 0 && stids(u).every((id) => id.includes("US")) && [200, 2], { n: 4 });
+  const first = await go("daily", { store, fake: quiet, env: sched, now: NOW + 864e5 });
+  assert.equal(first.code, 1, first.out);
+  const next = await go("daily", { store, fake: quiet, env: sched, now: NOW + 2 * 864e5 });
+  assert.equal(next.code, 0, next.out);
+});
+
+test("daily: an empty batch is split, so one station that empties a request does not hide the rest", async () => {
+  const poison = `${SECRET_STATION}US2`;
+  const r = await go("daily", { fake: part((u) => stids(u).includes(poison) && [200, 2], { n: 6 }) });
+  assert.equal(us(stored(r.store)).length, 5);
+  assert.equal(r.code, 0, r.out);                       // never delivered before and not a whole batch: a warning
+  assert.match(r.out, /no data 1/);
+});
+
+test("probe: a failed depth question is not the limit; the run is red and the probe is not reused", async () => {
+  const at3 = (u) => u.searchParams.has("start") && u.searchParams.get("start") === "202612201200" && [503, 2];
+  const store = bucket();
+  const r = await go("probe", { store, fake: part(at3) });
+  assert.equal(r.code, 1, r.out);
+  assert.equal(json(store, "probe.json").history.US.days, 6.9);
+  assert.equal(json(store, "probe.json").incomplete, true);
+  const good = api();
+  const again = await go("backfill", { store, fake: good, now: NOW + 3600e3 });
+  assert.equal(again.code, 0, again.out);
+  assert.equal(json(store, "probe.json").incomplete, false);
+});
+
+test("short series are counted", async () => {
+  const good = api();
+  const fake = async (u) => {
+    const r = await good(u);
+    if (!u.includes("timeseries")) return r;
+    const j = JSON.parse(await r.text());
+    for (const s of j.STATION ?? []) s.OBSERVATIONS.date_time = ["2026-12-23T11:00:00Z"];
+    return { status: 200, text: async () => JSON.stringify(j) };
+  };
+  assert.match((await go("daily", { fake })).out, /start late or end early/);
 });
 
 test("one remembered station that is refused does not make the token dead", async () => {
