@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -166,4 +166,29 @@ test("spans join adjacent months only; rows are filed by reading month (daily by
   assert.deepEqual(spans.map((s) => [s.from, s.to, s.windows.length]), [["2024-01-01", "2024-03-01", 2], ["2024-04-01", "2024-06-01", 2]]);
   assert.equal(rowMonth({ period_label: "daily", valid_start: "2024-01-31T08:00:00.000Z", valid_end: "2024-02-01T08:00:00.000Z" }), "2024-01");
   assert.equal(rowMonth({ period_label: "1h", valid_start: "2024-01-31T23:00:00.000Z", valid_end: "2024-02-01T00:00:00.000Z" }), "2024-02");
+});
+
+test("parseIemRwis: knots to km/h, None is missing, a missing gust writes no gust row", () => {
+  const st = { id: "OD160", lat: 45.3, lon: -121.8, elev: 1205, name: "Government Camp" };
+  const csv = "station,obtime,drct,sknt,gust\nOD160,2025-01-10 00:00:00,270,10,None\nOD160,2025-01-10 01:00:00,,,\nOD160,2025-01-10 02:00:00,90,0,5";
+  const r = parseIemRwis(csv, st, ctx);
+  assert.deepEqual(r.rows.map((x) => [x.variable, x.value, x.valid_end.slice(11, 13)]), [["wind_speed_mean", 18.52, "00"], ["wind_dir_mean", 270, "00"], ["wind_speed_mean", 0, "02"], ["wind_gust_max", 9.26, "02"]]);
+  assert.equal(parseIemRwis("Sorry,no results found for query!", st, ctx).empty, true);
+  assert.throws(() => parseIemRwis("ERROR: server over capacity", st, ctx), /header unexpected/);
+});
+
+test("station list: both lists are read, a station is routed by its recorded network, else by the shape of its id", () => {
+  const all = listStations({ nws: { a: [{ id: "K0CO", name: "Berthoud", km: 20, elev: 3792, iem: "0CO", net: "CO_ASOS" }, { id: "KTRK", name: "T", km: 5 }] },
+    iem: { a: [{ id: "OD160", name: "G", km: 2, net: "OR_RWIS", iem: "OD160" }], b: [{ id: "KTRK", name: "T", km: 9 }] } });
+  assert.deepEqual(all.map((s) => s.id), ["K0CO", "KTRK", "OD160"]);
+  assert.deepEqual(all[1].resorts, [["a", 5], ["b", 9]]);
+  assert.deepEqual(["ASOS", "DCP", "RWIS"].map((k) => all.filter((s) => routes(s, k)).map((s) => s.id)), [["K0CO", "KTRK"], [], ["OD160"]]);
+  assert.deepEqual(["ASOS", "DCP", "RWIS"].map((k) => routes({ id: "CO100" }, k)), [false, true, true]);
+});
+
+test("the station list leaves NWAC's Mt. Hood stations out and records where each history-only station is found", async () => {
+  const file = JSON.parse((await import("node:fs")).readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  const all = listStations(file);
+  assert.deepEqual(all.filter((s) => /^(MHM|TIM|GVT)\d/.test(s.id)).map((s) => s.id), []);
+  for (const l of Object.values(file.iem)) for (const s of l) assert.ok(s.iem && /_(ASOS|DCP|RWIS)$/.test(s.net), s.id);
 });

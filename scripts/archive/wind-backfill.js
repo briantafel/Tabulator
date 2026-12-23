@@ -9,6 +9,7 @@
  * Sources (WB_SOURCE):
  *   iem-asos     Iowa Environmental Mesonet ASOS/AWOS METARs for the K-stations of src/data/wind-stations.json
  *   iem-hads     IEM HADS (RAWS and other data-collection platforms) for the other stations of that file
+ *   iem-rwis     IEM RWIS (state highway weather stations) for the stations of that file that are road stations
  *   eccc-hourly  ECCC climate-hourly, climate stations within 40 km of each Canadian app resort
  *   eccc-daily   ECCC climate-daily SPEED_MAX_GUST (own rows, period_label "daily", never mixed with hourly)
  *   snotel       NRCS AWDB hourly wind (WSPDV, WSPDX, WDIRV), stations within 40 km of US app resorts
@@ -105,6 +106,30 @@ export function parseIemAsos(text, station, { fetchedAt, runId, fromMs = -Infini
     pushReading(rows, rej, base, t, {
       speedKmh: sk == null ? null : speedToKmh(sk, "kt"), gustKmh: g == null ? null : speedToKmh(g, "kt"), dir: d,
     });
+  }
+  return { rows, rejected: rej, records: n };
+}
+
+/** IEM rwis.py (road weather stations), vars=sknt,gust,drct: station,obtime,drct,sknt,gust in any order, knots and degrees as
+ *  the column names say. Empty or "None" = missing. A road sensor is near the ground: its wind is stored as published. */
+export function parseIemRwis(text, station, { fetchedAt, runId, fromMs = -Infinity, toMs = Infinity }) {
+  const L = splitCsv(text);
+  if (/^sorry, ?no results found/i.test(L[0] ?? "")) return { rows: [], rejected: [], records: 0, empty: true };
+  const H = (L.shift() ?? "").split(",").map((h) => h.trim());
+  const ix = Object.fromEntries(["station", "obtime", "sknt", "gust", "drct"].map((k) => [k, H.indexOf(k)]));
+  if (Object.values(ix).some((i) => i < 0)) throw new Error(`IEM rwis header unexpected: ${H.join(",").slice(0, 200)}`);
+  const base = { station_id: `rwis:${station.id}`, lat: station.lat ?? null, lon: station.lon ?? null, elevation_m: station.elev != null ? Math.round(station.elev) : null,
+    fetched_at: fetchedAt, model: "iem-rwis", value_text: station.name ?? null, run_id: runId, parser_version: PARSER_VERSION };
+  const val = (v) => (v === "None" ? null : num(v));
+  const rows = [], rej = [];
+  let n = 0;
+  for (const line of L) {
+    const c = line.split(",");
+    const t = utc(c[ix.obtime].replace(/(\.\d+)?\+00(:00)?$/, ""));
+    if (t < fromMs || t >= toMs) continue;
+    n++;
+    const sk = val(c[ix.sknt]), g = val(c[ix.gust]);
+    pushReading(rows, rej, base, t, { speedKmh: sk == null ? null : speedToKmh(sk, "kt"), gustKmh: g == null ? null : speedToKmh(g, "kt"), dir: val(c[ix.drct]) });
   }
   return { rows, rejected: rej, records: n };
 }
@@ -347,16 +372,25 @@ function readMarkers(prefix, work) {
 }
 
 const resortsJson = () => JSON.parse(readFileSync(`${root}src/data/resorts.json`, "utf8")).resorts;
-const windStations = () => JSON.parse(readFileSync(`${root}src/data/wind-stations.json`, "utf8")).nws;
 
-/** The stations of wind-stations.json as {id, name, elev, resorts:[[resort, km]]}. */
-function listedStations() {
+/** wind-stations.json as [{id, name, elev, iem, net, resorts:[[resort, km]]}]. Two lists: "nws" (NWS serves them, the live
+ *  collector reads only this one) and "iem" (history from the Iowa Mesonet only). `iem`/`net` name the station there when the
+ *  2026-12-23 probe recorded them; older entries are routed by the shape of their id. */
+export function listStations(file) {
   const m = new Map();
-  for (const [resort, ss] of Object.entries(windStations())) for (const s of ss) {
-    const e = m.get(s.id) ?? { id: s.id, name: s.name, elev: s.elev ?? null, resorts: [] };
-    e.resorts.push([resort, s.km]); m.set(s.id, e);
+  for (const list of [file.nws ?? {}, file.iem ?? {}]) for (const [resort, ss] of Object.entries(list)) for (const s of ss) {
+    const e = m.get(s.id) ?? { id: s.id, name: s.name, elev: s.elev ?? null, iem: s.iem ?? null, net: s.net ?? null, resorts: [] };
+    if (!e.resorts.some(([r]) => r === resort)) e.resorts.push([resort, s.km]);
+    m.set(s.id, e);
   }
   return [...m.values()];
+}
+const listedStations = () => listStations(JSON.parse(readFileSync(`${root}src/data/wind-stations.json`, "utf8")));
+/** Which adapter(s) look a listed station up: by recorded network, else airports (K + 3) to ASOS and the rest to HADS and RWIS. */
+export function routes(s, kind) {
+  if (s.net) return s.net.endsWith(`_${kind}`);
+  const airport = /^K[A-Z]{3}$/.test(s.id);
+  return kind === "ASOS" ? airport : !airport;
 }
 async function iemStation(id, netRe) {
   const j = await getJson(`https://mesonet.agron.iastate.edu/api/1/station/${id}.json`, { okEmpty404: true, tries: 3 });
@@ -370,17 +404,18 @@ const ADAPTERS = {
     model: "iem-asos", spanMonths: 12,
     async prepare() {
       const stations = [], notes = [];
-      for (const s of listedStations().filter((x) => /^K[A-Z]{3}$/.test(x.id))) {
-        const meta = await iemStation(s.id.slice(1), /_(ASOS|AWOS)$/);
+      for (const s of listedStations().filter((x) => routes(x, "ASOS"))) {
+        const iem = s.iem ?? s.id.slice(1);
+        const meta = await iemStation(iem, /_(ASOS|AWOS)$/);
         await sleep(150);
         if (!meta) { notes.push(`${s.id}: no IEM ASOS/AWOS station (skipped)`); continue; }
-        stations.push({ ...s, key: s.id, station_id: `iem:${s.id}`, lat: meta.lat, lon: meta.lon, elev: s.elev ?? meta.elev, network: meta.network });
+        stations.push({ ...s, iem, key: s.id, station_id: `iem:${s.id}`, lat: meta.lat, lon: meta.lon, elev: s.elev ?? meta.elev, network: meta.network });
       }
       return { stations, notes };
     },
     async fetchChunk(st, win, ctx) {
       const [y1, m1, d1] = win.from.split("-").map(Number), [y2, m2, d2] = win.to.split("-").map(Number);
-      const q = new URLSearchParams({ station: st.id.slice(1), year1: y1, month1: m1, day1: d1, year2: y2, month2: m2, day2: d2, tz: "Etc/UTC", format: "onlycomma", latlon: "no", missing: "M", trace: "T", direct: "no" });
+      const q = new URLSearchParams({ station: st.iem, year1: y1, month1: m1, day1: d1, year2: y2, month2: m2, day2: d2, tz: "Etc/UTC", format: "onlycomma", latlon: "no", missing: "M", trace: "T", direct: "no" });
       for (const d of ["sknt", "gust", "drct"]) q.append("data", d);
       for (const t of ["3", "4"]) q.append("report_type", t);
       const text = await get(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?${q}`);
@@ -392,11 +427,11 @@ const ADAPTERS = {
     model: "iem-hads", spanMonths: 6,
     async prepare(ctx) {
       const stations = [], notes = [];
-      for (const s of listedStations().filter((x) => !/^K[A-Z]{3}$/.test(x.id))) {
-        const meta = await iemStation(s.id, /_DCP$/);
+      for (const s of listedStations().filter((x) => routes(x, "DCP"))) {
+        const meta = await iemStation(s.iem ?? s.id, /_DCP$/);
         await sleep(150);
         if (!meta) { notes.push(`${s.id}: not a DCP station in IEM (skipped; not in IEM's HADS archive)`); continue; }
-        stations.push({ ...s, key: s.id, station_id: `hads:${s.id}`, lat: meta.lat, lon: meta.lon, elev: s.elev ?? meta.elev, network: meta.network });
+        stations.push({ ...s, id: s.iem ?? s.id, key: s.id, station_id: `hads:${s.iem ?? s.id}`, lat: meta.lat, lon: meta.lon, elev: s.elev ?? meta.elev, network: meta.network });
       }
       ctx.hadsUnit = await checkHadsUnit(stations, notes);
       return { stations, notes };
@@ -408,6 +443,25 @@ const ADAPTERS = {
       if (!raw.empty && raw.records.length && !raw.cols.speed && !raw.cols.dir) ctx.noWind.add(st.id);
       if (ctx.hadsCols && !ctx.hadsCols.has(st.id) && raw.cols.speed !== undefined) { ctx.hadsCols.set(st.id, raw.cols); }
       return { ...r, raw: text, empty: raw.empty };
+    },
+  },
+  "iem-rwis": {
+    model: "iem-rwis", spanMonths: 12, sleepMs: 600,
+    async prepare() {
+      const stations = [], notes = [];
+      for (const s of listedStations().filter((x) => routes(x, "RWIS"))) {
+        const meta = await iemStation(s.iem ?? s.id, /_RWIS$/);
+        await sleep(150);
+        if (!meta) { if (s.net) notes.push(`${s.id}: no IEM RWIS station (skipped)`); continue; }   // an unrecorded id is normally a HADS station
+        stations.push({ ...s, id: s.iem ?? s.id, key: s.id, station_id: `rwis:${s.iem ?? s.id}`, lat: meta.lat, lon: meta.lon, elev: s.elev ?? meta.elev, network: meta.network });
+      }
+      return { stations, notes };
+    },
+    async fetchChunk(st, win, ctx) {
+      const q = new URLSearchParams({ network: st.network, stations: st.id, src: "atmos", vars: "sknt,gust,drct", what: "txt", delim: "comma", tz: "UTC", sts: `${win.from}T00:00`, ets: `${win.to}T00:00` });
+      const text = await get(`https://mesonet.agron.iastate.edu/cgi-bin/request/rwis.py?${q}`);
+      const r = parseIemRwis(text, st, { fetchedAt: ctx.fetchedAt, runId: ctx.runId(win), fromMs: Date.parse(`${win.from}T00:00:00Z`), toMs: Date.parse(`${win.to}T00:00:00Z`) });
+      return { ...r, raw: text };
     },
   },
   "eccc-hourly": {

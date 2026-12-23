@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "iem-asos, iem-hads, eccc-hourly, eccc-daily, snotel, or report (prints the table from the done markers)"
+        description: "iem-asos, iem-hads, iem-rwis, eccc-hourly, eccc-daily, snotel, or report (prints the table from the done markers)"
         type: string
         default: iem-asos
       start:
