@@ -1,36 +1,51 @@
 {
- "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out. \"held\" lists stations left out of both lists and why. lat/lon is IEM's position: the live collector rejects a station NWS puts over 5 km from it. noElev: IEM and NWS heights disagree, so none is stored. noIem: no IEM history for this id. CO057's height is NWS's (IEM says 2736 m).",
+ "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out. \"held\" lists stations left out of both lists and why. lat/lon is IEM's position: the live collector rejects a station NWS puts over 5 km from it. noElev: IEM and NWS heights disagree, so none is stored. noIem: no IEM history for this id. CO057's height is NWS's (IEM says 2736 m). For summit stations found by id on 2026-12-23 lat/lon is NWS's own position.",
  "nws": {
   "palisades": [
    {
     "id": "BMTSV",
     "name": "OV-Belmont 8000'",
     "km": 0.8,
-    "elev": 2438
+    "elev": 2438,
+    "lat": 39.1922,
+    "lon": -120.2638,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SIBSV",
     "name": "OV-Siberia 8700'",
     "km": 1.8,
-    "elev": 2652
+    "elev": 2652,
+    "lat": 39.1822,
+    "lon": -120.2719,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SCTAM",
     "name": "AM-Scott Top 8120'",
     "km": 4.3,
-    "elev": 2475
+    "elev": 2475,
+    "lat": 39.1598,
+    "lon": -120.2276,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "RHTAM",
     "name": "AM-Roundhouse Top 7880'",
     "km": 4.4,
-    "elev": 2402
+    "elev": 2402,
+    "lat": 39.154,
+    "lon": -120.2423,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SUMAM",
     "name": "AM-Summit 8643' (Ward Mt.)",
     "km": 4.7,
-    "elev": 2560
+    "elev": 2560,
+    "lat": 39.1499,
+    "lon": -120.2494,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "ONCC1",
@@ -320,7 +335,10 @@
     "id": "PG959",
     "name": "Donner Pass Road",
     "km": 2.9,
-    "elev": 2327
+    "elev": 2327,
+    "lat": 39.3202,
+    "lon": -120.3385,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTSC1",
@@ -831,55 +849,82 @@
     "id": "MTH01",
     "name": "Chair 1 Top - 9,875ft",
     "km": 0.6,
-    "elev": 3019
+    "elev": 3019,
+    "lat": 37.642,
+    "lon": -119.0361,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH11",
     "name": "Gondola2 Twr8 - 10,506ft",
     "km": 0.8,
-    "elev": 3197
+    "elev": 3197,
+    "lat": 37.6347,
+    "lon": -119.0323,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH20",
     "name": "McCoy Stn - 9,630ft",
     "km": 0.8,
-    "elev": 2936
+    "elev": 2936,
+    "lat": 37.6415,
+    "lon": -119.0317,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH03",
     "name": "Top Stn/Summit - 11,053ft",
     "km": 1.0,
-    "elev": 3363
+    "elev": 3363,
+    "lat": 37.6306,
+    "lon": -119.0328,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH12",
     "name": "Gondola2 Twr10 - 10,999ft",
     "km": 1.0,
-    "elev": 3347
+    "elev": 3347,
+    "lat": 37.6311,
+    "lon": -119.0332,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH08",
     "name": "Chair 10 Twr20 - 9,875ft",
     "km": 1.6,
-    "elev": 3007
+    "elev": 3007,
+    "lat": 37.6364,
+    "lon": -119.0217,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH07",
     "name": "Chair 10 Twr17 - 9,601ft",
     "km": 1.6,
-    "elev": 2923
+    "elev": 2923,
+    "lat": 37.638,
+    "lon": -119.0223,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH16",
     "name": "Chair 9 Twr15 - 9,846ft",
     "km": 1.9,
-    "elev": 2998
+    "elev": 2998,
+    "lat": 37.6289,
+    "lon": -119.0221,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "MTH02",
     "name": "Top of 22 - 10,067ft",
     "km": 2.0,
-    "elev": 3078
+    "elev": 3078,
+    "lat": 37.6371,
+    "lon": -119.0174,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "DPPC1",
@@ -1290,12 +1335,6 @@
     "lon": -106.4517
    },
    {
-    "id": "CAVLP",
-    "name": "VAIL PASS CDOT YARD",
-    "km": 11.3,
-    "elev": 3124
-   },
-   {
     "id": "CO070",
     "name": "Vail Pass Summit",
     "km": 16.2,
@@ -1467,19 +1506,28 @@
     "id": "IFF",
     "name": "CARDIFF PEAK",
     "km": 1.5,
-    "elev": 3066
+    "elev": 3066,
+    "lat": 40.595,
+    "lon": -111.6519,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "CLN",
     "name": "ALTA - COLLINS",
     "km": 1.6,
-    "elev": 2945
+    "elev": 2945,
+    "lat": 40.5763,
+    "lon": -111.6383,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "AMB",
     "name": "ALTA - MT BALDY",
     "km": 2.2,
-    "elev": 3373
+    "elev": 3373,
+    "lat": 40.5677,
+    "lon": -111.6374,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTWLC",
@@ -1495,13 +1543,19 @@
     "id": "HDP",
     "name": "Hidden Peak",
     "km": 2.5,
-    "elev": 3353
+    "elev": 3353,
+    "lat": 40.5611,
+    "lon": -111.6452,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "ALT",
     "name": "ALTA - TOP OF COLLINS",
     "km": 2.5,
-    "elev": 3183
+    "elev": 3183,
+    "lat": 40.571,
+    "lon": -111.631,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTBTN",
@@ -1591,31 +1645,46 @@
     "id": "CLN",
     "name": "ALTA - COLLINS",
     "km": 0.8,
-    "elev": 2945
+    "elev": 2945,
+    "lat": 40.5763,
+    "lon": -111.6383,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "ALT",
     "name": "ALTA - TOP OF COLLINS",
     "km": 1.0,
-    "elev": 3183
+    "elev": 3183,
+    "lat": 40.571,
+    "lon": -111.631,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "AMB",
     "name": "ALTA - MT BALDY",
     "km": 1.5,
-    "elev": 3373
+    "elev": 3373,
+    "lat": 40.5677,
+    "lon": -111.6374,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "HDP",
     "name": "Hidden Peak",
     "km": 2.5,
-    "elev": 3353
+    "elev": 3353,
+    "lat": 40.5611,
+    "lon": -111.6452,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "IFF",
     "name": "CARDIFF PEAK",
     "km": 2.5,
-    "elev": 3066
+    "elev": 3066,
+    "lat": 40.595,
+    "lon": -111.6519,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTWLC",
@@ -1725,19 +1794,28 @@
     "id": "BRW",
     "name": "BRIGHTON GREAT WESTERN",
     "km": 2.0,
-    "elev": 3220
+    "elev": 3220,
+    "lat": 40.5923,
+    "lon": -111.5616,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "PC056",
     "name": "Brighton",
     "km": 2.1,
-    "elev": 2650
+    "elev": 2650,
+    "lat": 40.6107,
+    "lon": -111.579,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "PKC",
     "name": "PC - Jupiter",
     "km": 3.3,
-    "elev": 3053
+    "elev": 3053,
+    "lat": 40.6093,
+    "lon": -111.553,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTONM",
@@ -1837,19 +1915,28 @@
     "id": "PC056",
     "name": "Brighton",
     "km": 1.6,
-    "elev": 2650
+    "elev": 2650,
+    "lat": 40.6107,
+    "lon": -111.579,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "BRW",
     "name": "BRIGHTON GREAT WESTERN",
     "km": 3.8,
-    "elev": 3220
+    "elev": 3220,
+    "lat": 40.5923,
+    "lon": -111.5616,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "PKC",
     "name": "PC - Jupiter",
     "km": 3.8,
-    "elev": 3053
+    "elev": 3053,
+    "lat": 40.6093,
+    "lon": -111.553,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTCDF",
@@ -1939,19 +2026,28 @@
     "id": "PCT",
     "name": "PC - Summit",
     "km": 1.5,
-    "elev": 2835
+    "elev": 2835,
+    "lat": 40.625,
+    "lon": -111.53,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "PCLML",
     "name": "PC - Limelite",
     "km": 1.5,
-    "elev": 2755
+    "elev": 2755,
+    "lat": 40.6447,
+    "lon": -111.5432,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "EMPUT",
     "name": "DV - EMPIRE PK",
     "km": 2.9,
-    "elev": 2917
+    "elev": 2917,
+    "lat": 40.6119,
+    "lon": -111.5272,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTONM",
@@ -1967,13 +2063,19 @@
     "id": "PCM06",
     "name": "PC - Daybreak",
     "km": 4.1,
-    "elev": 2816
+    "elev": 2816,
+    "lat": 40.6467,
+    "lon": -111.5757,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "DVO",
     "name": "DV - Ontario",
     "km": 4.1,
-    "elev": 2774
+    "elev": 2774,
+    "lat": 40.6091,
+    "lon": -111.4974,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UT224",
@@ -1987,19 +2089,28 @@
     "id": "MBY",
     "name": "DV - MOUNT BALDY",
     "km": 5.2,
-    "elev": 2849
+    "elev": 2849,
+    "lat": 40.6089,
+    "lon": -111.4802,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "PCM05",
     "name": "PC - Tombstone",
     "km": 5.6,
-    "elev": 2721
+    "elev": 2721,
+    "lat": 40.6693,
+    "lon": -111.5807,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "DVP",
     "name": "DV - Park Peak",
     "km": 5.8,
-    "elev": 2703
+    "elev": 2703,
+    "lat": 40.593,
+    "lon": -111.4927,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTBTN",
@@ -2081,31 +2192,46 @@
     "id": "SBBWK",
     "name": "SNOWBASIN - BOARDWALK",
     "km": 0.8,
-    "elev": 2436
+    "elev": 2436,
+    "lat": 41.1981,
+    "lon": -111.867,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "OGP",
     "name": "SNOWBASIN - MOUNT OGDEN",
     "km": 1.1,
-    "elev": 2917
+    "elev": 2917,
+    "lat": 41.2,
+    "lon": -111.881,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SNI",
     "name": "SNOWBASIN - MID  BOWL",
     "km": 1.1,
-    "elev": 2256
+    "elev": 2256,
+    "lat": 41.1995,
+    "lon": -111.859,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SBT15",
     "name": "SNOWBASIN - STRAWBERRY TOWER 15",
     "km": 1.9,
-    "elev": 2552
+    "elev": 2552,
+    "lat": 41.1884,
+    "lon": -111.8641,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "SB2",
     "name": "SNOWBASIN - STRAW TOP",
     "km": 2.1,
-    "elev": 2805
+    "elev": 2805,
+    "lat": 41.1861,
+    "lon": -111.8722,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "TPR",
@@ -2171,13 +2297,19 @@
     "id": "UTPWD",
     "name": "Powder Mountain",
     "km": 1.1,
-    "elev": 2712
+    "elev": 2712,
+    "lat": 41.3699,
+    "lon": -111.764,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "UTPW3",
     "name": "James Peak",
     "km": 2.3,
-    "elev": 2873
+    "elev": 2873,
+    "lat": 41.3913,
+    "lon": -111.7929,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "TPR",
@@ -2241,19 +2373,28 @@
     "id": "JHBRG",
     "name": "Bridger",
     "km": 1.1,
-    "elev": 2768
+    "elev": 2768,
+    "lat": 43.601,
+    "lon": -110.854,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "JHR",
     "name": "JACKSON HOLE-RAYMER",
     "km": 1.4,
-    "elev": 2943
+    "elev": 2943,
+    "lat": 43.6038,
+    "lon": -110.8559,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "JHS",
     "name": "JACKSON HOLE-SUMMIT",
     "km": 1.6,
-    "elev": 3148
+    "elev": 3148,
+    "lat": 43.5965,
+    "lon": -110.8691,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "KJAC",
@@ -2285,7 +2426,10 @@
     "id": "GTFM",
     "name": "Freds Mountain Summit",
     "km": 1.0,
-    "elev": 3003
+    "elev": 3003,
+    "lat": 43.7867,
+    "lon": -110.9342,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "CMWW4",
@@ -2636,7 +2780,10 @@
     "id": "BIGMS",
     "name": "Big Mountain Summit, Whitefish Ski Resort",
     "km": 2.4,
-    "elev": 2053
+    "elev": 2053,
+    "lat": 48.5025,
+    "lon": -114.3421,
+    "noIem": "no usable IEM history (probe 2026-12-23)"
    },
    {
     "id": "STWM8",
