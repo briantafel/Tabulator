@@ -1,6 +1,5 @@
 // temporary: GeoSphere double ids (overlap) and four clock checks
 import { NETWORKS, loadStations, makeHttp } from "./wind-world.js";
-import { km } from "./wind-obs.js";
 const list = loadStations(), http = makeHttp({ cacheDir: "/tmp/cache" });
 const ctx = (a, b) => ({ http, now: Date.now(), fetchedAt: new Date().toISOString(), runId: "check", fromMs: Date.parse(a), toMs: Date.parse(b) });
 
@@ -31,15 +30,9 @@ async function clock(label, netA, a, netB, b, from, to) {
 const slf = (id) => ({ net: "slf", id, station_id: `imis:${id}` });
 const bz = { net: "bz", id: "00390SF", station_id: "bz:00390SF", sensors: ["WG", "WG.BOE", "WR"] };
 const gh = { net: "ghcnh", id: "ITI0000LIVE", station_id: "ghcnh:ITI0000LIVE" };
-for (const [from, to] of [["2025-01-01", "2025-03-01"]]) {
-  for (const [n, s] of [["bz", bz], ["ghcnh", gh]]) {
-    const r = (await NETWORKS[n].fetch([s], ctx(from, to))).rows;
-    console.log(s.station_id, "rows", r.length, JSON.stringify(r.reduce((a, x) => ((a[x.variable] = (a[x.variable] ?? 0) + 1), a), {})), r[0]?.valid_end, r.at(-1)?.valid_end);
-  }
-  await clock("bz:00390SF vs LIVE (NOAA copy of the METARs)", "bz", bz, "ghcnh", gh, from, to);
-}
-const lomb = list.filter((s) => s.net === "lomb");
-for (const l of lomb.filter((s) => s.elev > 2400)) for (const s of ["BER1", "OFE1"]) {
-  await clock(`${l.station_id} vs imis:${s}, summer time (1-24 Oct)`, "lomb", l, "slf", slf(s), "2026-10-01", "2026-10-25");
-  await clock(`${l.station_id} vs imis:${s}, winter time (26 Oct-20 Dec)`, "lomb", l, "slf", slf(s), "2026-10-26", "2026-12-20");
+for (const y of [2021, 2022, 2023, 2024, 2026]) {
+  const from = `${y}-01-01`, to = `${y}-03-01`;
+  const r = (await NETWORKS.ghcnh.fetch([gh], ctx(from, to))).rows;
+  console.log(gh.station_id, y, "Jan-Feb rows", r.length);
+  if (r.length > 200) { await clock(`bz:00390SF vs LIVE (NOAA copy of the METARs) ${y}`, "bz", bz, "ghcnh", gh, from, to); break; }
 }
