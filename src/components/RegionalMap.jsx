@@ -73,16 +73,19 @@ function layout(sc, day, k, ox, oy, bounds, quiet = false) {
 
 /* ---------------------------------------------------------------- the still (editorial) */
 export function RegionalStill({ rm, onOpen }) {
-  const sc = rm.still, day = rm.stillDay;
-  /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width). */
-  const lay = useMemo(() => layout(sc, day, 1, 0, 0, [SAFE.side, SAFE.top, W - SAFE.side, H - SAFE.bottom]), [sc, day]);
+  /* rm.poster: the square all-mountain scene, when the range has one and it passed every check; else the range's own still. */
+  const sc = rm.poster ?? rm.still, day = rm.poster ? rm.posterDay : rm.stillDay;
+  const [fw, fh] = sc.cfg.css ?? [W, H], square = fw === fh;
+  /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width).
+     A square scene is the whole picture: no header or card to keep clear of. */
+  const lay = useMemo(() => layout(sc, day, 1, 0, 0, [SAFE.side, square ? SAFE.side : SAFE.top, fw - SAFE.side, fh - (square ? SAFE.side : SAFE.bottom)]), [sc, day, fw, fh, square]);
   const y0 = useMemo(() => {
     const ys = lay.placed.flatMap((p) => [p.box[1], p.box[3]]).concat(lay.chips.map((c) => c.y));
     const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
-    return Math.max(0, Math.min(H - W, mid - W / 2));
-  }, [lay]);
+    return Math.max(0, Math.min(fh - fw, mid - fw / 2));
+  }, [lay, fw, fh]);
   /* contour numbers that fall inside the crop and clear of the play button */
-  const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + W - 8 && !(n.x > W - 56 && n.y > y0 + W - 56));
+  const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + fw - 8 && !(n.x > fw - 56 && n.y > y0 + fw - 56));
   const unscored = isUnscoredRegion(rm.region), cfgs = rm.captionCfgs ?? [sc.cfg];
   const stack = cfgs.some((c) => stillCaption(c, unscored) !== stillCaption(sc.cfg, unscored));   // same words on every scene (Wasatch): plain text, as before
   const n = sc.win.dates.length;
@@ -90,8 +93,8 @@ export function RegionalStill({ rm, onOpen }) {
   return (
     <figure className="rm-still">
       <button type="button" className="rm-still-map" onClick={onOpen} aria-label={label}>
-        <svg viewBox={`0 ${y0.toFixed(2)} ${W} ${W}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-          <image href={rm.relief(sc)} x="0" y="0" width={W} height={H} preserveAspectRatio="none" />
+        <svg viewBox={`0 ${y0.toFixed(2)} ${fw} ${fw}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <image href={rm.relief(sc)} x="0" y="0" width={fw} height={fh} preserveAspectRatio="none" />
           <MapLayers geo={day.geo} />
           <Labels chips={lay.chips} placed={lay.placed} numbers={nums} />
         </svg>

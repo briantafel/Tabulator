@@ -3,6 +3,7 @@
 
   regional_scene_build.py geometry OUT --scenes tahoe-n,tahoe-s     frame + dots + gaps + safe-zone margins; no Blender, no NBM
   regional_scene_build.py render   OUT --scenes tahoe-n             the above plus ONE Blender relief render per scene (1206 x 2622 webp)
+  A scene with "still_only" (the all-mountain editorial still) is SQUARE: frame_width_km on a side, one 1206 x 1206 relief.
   regional_scene_build.py merge    FRAGMENT [--scenes-json PATH]    add the scenes of a scenes-fragment.json (and their region, snowLevel "pending") to scenes.json
 
 It drives the pilot's portrait code (branch regional-map-pilot: scripts/maps/regional_map.py, regional_portrait.py, regional_anim.py),
@@ -43,6 +44,8 @@ MIN_DOT_GAP_CSS = 24.0
 SHIFT_SOUTH_CSS = 50.0            # as the Wasatch scenes
 LABEL_TOTAL_IN = 99               # label width: the widest total
 SINGLE_KM = (25.0, 35.0)          # allowed height of a one-resort frame
+STILL_CSS = (402, 402)            # a still-only scene: the editorial picture is square
+STILL_MARGIN_CSS = 32             # every dot at least this far inside the picture (about 7 km of terrain on a 90 km frame)
 SNOW_LEVEL_OPEN = ("passed", "n/a", "unscored")   # src/lib/regionalDraw.js SNOW_LEVEL_OPEN
 
 
@@ -82,9 +85,23 @@ def frame_problem(frame_m, chips):
     return None
 
 
+def still_problem(frame_m, chips):
+    """frame_problem plus the square picture's own rule: no resort squeezed against an edge."""
+    if frame_m[0] != frame_m[1]:
+        return f"a still-only frame must be square, got {frame_m[0]:.0f} x {frame_m[1]:.0f} m"
+    for c in chips:
+        x, y = c["dot_css"]
+        m = min(x, y, STILL_CSS[0] - x, STILL_CSS[1] - y)
+        if m < STILL_MARGIN_CSS:
+            return f"{c['id']} is {m:.0f} css px from the edge of the still (min {STILL_MARGIN_CSS})"
+    return frame_problem(frame_m, chips)
+
+
 def scene_entry(sid, d, bbox, frame_m, chips):
     e = {"id": sid, "region": d["region"], "title": d["title"], "tab": d["tab"], "relief": f"{sid}-relief.webp",
          "bbox_lonlat": [round(v, 6) for v in bbox], "frame_m": [round(frame_m[0], 1), round(frame_m[1], 1)], "chips": chips}
+    if d.get("still_only"):
+        e.update(stillOnly=True, css=list(STILL_CSS))
     if d.get("dem"):
         e["dem"] = d["dem"]            # regional_app.dem_source honours it
     return e
@@ -104,6 +121,9 @@ def merge(fragment, scenes_json, defs_=None):
         rid, rg = e["region"], scenes_json["regions"]
         if rid not in rg:
             rg[rid] = region_entry(D[e["id"]], [])  # scenes list filled just below
+        if e.get("stillOnly"):
+            rg[rid]["wideStill"] = e["id"]   # the editorial picture only: never a fullscreen tab, so not in "scenes"
+            continue
         if e["id"] not in rg[rid]["scenes"]:
             rg[rid]["scenes"].append(e["id"])
         if rg[rid].get("still") not in rg[rid]["scenes"]:
@@ -169,6 +189,36 @@ def geometry(sid, d, out):
     return rep, scene_entry(sid, d, pl["fbox"], frame_m, chips), pl
 
 
+def geometry_still(sid, d, out):
+    """The square all-resort still: a fixed frame centred on the resorts' box, dots snapped to the blend's height as the pilot does."""
+    import numpy as np
+    import regional_anchor as RA
+    import regional_map as RM
+    rec = resort_rows(sid, d)
+    lat_c = (min(r["lat"] for r in rec) + max(r["lat"] for r in rec)) / 2
+    lon_c = (min(r["lon"] for r in rec) + max(r["lon"] for r in rec)) / 2
+    side = d["frame_width_km"] * 1000.0
+    fbox = RM.box_for(lon_c, lat_c, side)
+    dem, lon0, lat1, res, dem_info = RM.load_dem(RM.box_for(lon_c, lat_c, side + 2 * RM.MARGIN_M), lat_c, lon_c, sid)
+    n = STILL_CSS[0] * DPR // 2                      # the snapping grid, half the render px (the portrait scenes' rule)
+    lats = fbox[3] - (np.arange(n) + 0.5) * (fbox[3] - fbox[1]) / n
+    lons = fbox[0] + (np.arange(n) + 0.5) * (fbox[2] - fbox[0]) / n
+    z = RM.dem_at(dem, lon0, lat1, res, lats, lons)
+    chips = []
+    for r in rec:
+        i0 = int(np.clip((fbox[3] - r["lat"]) / (fbox[3] - fbox[1]) * n, 0, n - 1))
+        j0 = int(np.clip((r["lon"] - fbox[0]) / (fbox[2] - fbox[0]) * n, 0, n - 1))
+        i, j, _, _ = RA.snap_to_height(z, (i0, j0), r["z_m"], side / n, RM.SNAP_RADIUS_M)
+        chips.append({"id": r["id"], "name": r["name"], "dot_css": [round((j + 0.5) * STILL_CSS[0] / n, 1), round((i + 0.5) * STILL_CSS[1] / n, 1)]})
+    frame_m = [side, side]
+    rep = {"scene": sid, "frame_km": [side / 1000, side / 1000], "bbox_lonlat": [round(v, 6) for v in fbox], "dots": {c["id"]: c["dot_css"] for c in chips},
+           "gaps_css_px": dot_gaps(chips)[:3], "dem": dem_info["source"], "problem": still_problem(frame_m, chips)}
+    Path(out, sid).mkdir(parents=True, exist_ok=True)
+    (Path(out) / sid / "geometry.json").write_text(json.dumps(rep, indent=1))
+    print("GEOMETRY " + json.dumps(rep))
+    return rep, scene_entry(sid, d, fbox, frame_m, chips), {"lon_c": lon_c, "lat_centre": lat_c, "h_m": side}
+
+
 def render(sid, d, out, pl):
     import numpy as np
     from PIL import Image
@@ -176,11 +226,14 @@ def render(sid, d, out, pl):
     import regional_portrait as P
     sdir = Path(out) / sid
     fsq = RM.box_for(pl["lon_c"], pl["lat_centre"], pl["h_m"])
-    relief_sq, info = RM.stage_relief(sid, sdir, P.PH, None, frame=(fsq, pl["h_m"]))
-    c0 = (P.PH - P.PW) // 2
-    relief = np.ascontiguousarray(relief_sq[:, c0:c0 + P.PW])
+    still = bool(d.get("still_only"))
+    px = STILL_CSS[0] * DPR if still else P.PH
+    relief_sq, info = RM.stage_relief(sid, sdir, px, None, frame=(fsq, pl["h_m"]))
+    c0 = 0 if still else (P.PH - P.PW) // 2
+    relief = np.ascontiguousarray(relief_sq[:, c0:c0 + (px if still else P.PW)])
     img = Image.fromarray(relief)
-    assert img.size == (CSS[0] * DPR, CSS[1] * DPR), img.size
+    css = STILL_CSS if still else CSS
+    assert img.size == (css[0] * DPR, css[1] * DPR), img.size
     img.save(sdir / f"{sid}-relief.webp", "WEBP", quality=82, method=6)
     print(f"RELIEF {sid}: {(sdir / f'{sid}-relief.webp').stat().st_size / 1e3:.0f} kB, blender {info['blender'].get('blender_wall_s')} s, reused {info.get('reused')}")
 
@@ -204,7 +257,7 @@ def main():
     frags, bad = [], []
     for sid in a.scenes.split(","):
         try:
-            rep, entry, pl = geometry(sid, D[sid], a.out)
+            rep, entry, pl = (geometry_still if D[sid].get("still_only") else geometry)(sid, D[sid], a.out)
             if rep["problem"]:
                 bad.append(f"{sid}: {rep['problem']}")
                 print(f"::error::{sid} not usable: {rep['problem']}")

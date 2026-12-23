@@ -231,10 +231,22 @@ export function regionGate(rg, { preview = false } = {}) {
   return { state: "off-pending", note: `${rg?.title ?? "region"}: map off, ${why}` };
 }
 /** The scenes of the regions that are not gated off (the only ones the app fetches or draws). */
-export function openScenes(cfg, { preview = false } = {}) {
+export function openScenes(cfg, { preview = false, wide = true } = {}) {
   const regions = cfg?.regions ?? {};
   const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
-  return (cfg?.scenes ?? []).filter((s) => !regionGate(regions[regionOf(s)], { preview }));
+  return (cfg?.scenes ?? []).filter((s) => (wide || !s.stillOnly) && !regionGate(regions[regionOf(s)], { preview }));
+}
+/** The range's all-mountain picture (region "wideStill", switch radar.regionalWideStill): { scene } when it can be drawn, else
+ *  { problem } and the range keeps its own still. It must cover the same days as that still. `scenes` = the loaded scenes
+ *  ({ cfg, win?, problem? }); `bad` = { id: reason } for a scene whose field could not be drawn. null: the range has none. */
+export function pickWideStill(rg, scenes, still, bad = {}) {
+  if (!rg?.wideStill) return null;
+  const s = scenes.find((x) => x.cfg.id === rg.wideStill);
+  if (!s) return { problem: `${rg.wideStill}: not in the scene list` };
+  const problem = s.win ? bad[s.cfg.id] : s.problem;
+  if (problem) return { problem: `${s.cfg.tab}: ${problem}` };
+  if (s.win.dates.join() !== still.win.dates.join()) return { problem: `${s.cfg.tab}: its days ${s.win.dates.join(" ")} are not the maps' days ${still.win.dates.join(" ")}` };
+  return { scene: s };
 }
 /** The still of a range: its named scene when that is open, else the first open scene in the range's own order, else undefined.
  *  `good` = the open scenes ({ cfg: { id } }). */
