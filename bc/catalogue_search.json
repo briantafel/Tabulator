@@ -1,0 +1,124 @@
+[
+ {
+  "id": "c5b1f47a-518a-4815-88c1-cd3c0245e727",
+  "name": "bc-controlled-recreation-areas",
+  "title": "BC Controlled Recreation Areas",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2014-12-11",
+  "record_last_modified": "2026-10-30",
+  "metadata_modified": "2026-10-30T12:45:42.756255",
+  "object_name": null,
+  "notes": "The boundaries identified in this layer represent the outermost operating boundary for existing ski areas, as well as proposed boundaries for new and expanded ski resort development on Crown Land. These areas are authorized on behalf of Provincial Government by the Minister responsible for the Land Act and the Lands Parks and Housing Act in the form of a Crown Land Tenure.  The tenures and the spatial data for the tenures are managed by the Mountain Resorts Branch of the Ministry of Forests, Lands and Natural Resource Operations. The types of Crown Land Tenures that are represented in this layer and identify the outermost operating boundary for existing ski areas, (as well as proposed boundaries for new and expanded ski resort development) include:  Licences of Occupation, Operating Agreements, Master Development Agreements, Interim Agreements and Notations of Interest.",
+  "object_names": [
+   "REG_LEGAL_AND_ADMIN_BOUNDARIES.REC_TENURE_ALPINE_SKI_AREAS_SP"
+  ],
+  "query": "\"controlled recreation area\""
+ },
+ {
+  "id": "d8869690-6b91-4a9f-b0cf-944e4160dadd",
+  "name": "bc-controlled-recreation-areas-web-app",
+  "title": "BC Controlled Recreation Areas Web App",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2020-01-08",
+  "record_last_modified": "2022-06-06",
+  "metadata_modified": "2022-06-06T23:37:11.276680",
+  "object_name": null,
+  "notes": "Map displaying all Controlled Recreation Areas (CRAs) in British Columbia, both active and proposed.  Includes ski lift and trail data within the CRAs.",
+  "object_names": [],
+  "query": "\"controlled recreation area\""
+ },
+ {
+  "id": "ea03efbb-18ee-4a8a-b7c1-b965915cfb3d",
+  "name": "resort-timber-administration-act-rtaa-designated-areas",
+  "title": "Resort Timber Administration Act (RTAA) designated areas",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2016-05-10",
+  "record_last_modified": "2026-01-30",
+  "metadata_modified": "2026-01-30T13:51:08.741811",
+  "object_name": null,
+  "notes": "This dataset identifies the polygons which are part of the Resort Timber Administration Act area. These areas were designated by Order-in-Council. Timber administration within the designated areas under the RTAA is conducted by the Mountain Resorts Branch.",
+  "object_names": [
+   "WHSE_LEGAL_ADMIN_BOUNDARIES.ADM_RESORT_TIMBER_ADM_AREAS_SP"
+  ],
+  "query": "\"controlled recreation area\""
+ },
+ {
+  "id": "db1489d4-4304-4203-99bf-11b2b23179eb",
+  "name": "ski-resorts",
+  "title": "Ski Resorts",
+  "license_title": "Open Government Licence - British Columbia",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61",
+  "record_publish_date": "2018-05-01",
+  "record_last_modified": "2025-04-02",
+  "metadata_modified": "2025-04-02T12:54:24.811505",
+  "object_name": null,
+  "notes": "Ski Resorts is a point dataset identifying the location of ski resorts in British Columbia.",
+  "object_names": [
+   "WHSE_IMAGERY_AND_BASE_MAPS.GSR_SKI_RESORTS_SV"
+  ],
+  "query": "ski resort"
+ },
+ {
+  "id": "5476ee87-0f59-4614-abf0-e653b4702aeb",
+  "name": "sites-registry",
+  "title": "Sites Registry",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2016-06-07",
+  "record_last_modified": "2026-04-08",
+  "metadata_modified": "2026-04-08T12:41:16.511335",
+  "object_name": null,
+  "notes": "The Sites Registry is a collection of locations that are important to government carrying out its business, including sharing information with citizens. Most locations have civic addresses and are government offices or facilities, e.g. hospitals, schools, post-secondary institutions, court houses, tourism centres.  Some of the information is licensed under the OGL-BC.  [See this list ](https://catalogue.data.gov.bc.ca/dataset?q=%22Sites+Registry%22&sort=score+desc%2C+record_publish_date+desc) for all datasets which have location related details in the Sites Registry. See the publicly accessible [Sites Registry (OGL-BC)](https://catalogue.data.gov.bc.ca/dataset/d5c6b8ed-c272-4c9e-8813-590a47b5c01c) for a subset of the Site Registry licensed under OGL-BC.",
+  "object_names": [
+   "WHSE_IMAGERY_AND_BASE_MAPS.GSR_OCCUPANTS_SVW"
+  ],
+  "query": "ski resort"
+ },
+ {
+  "id": "977eafeb-d255-4de8-9cfb-6e267ea3cfa2",
+  "name": "provincial-principal-residence-requirement-data-mountain-resorts",
+  "title": "Provincial Principal Residence Requirement Look-up Tool Data - Mountain Resorts",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2024-04-16",
+  "record_last_modified": "2026-07-07",
+  "metadata_modified": "2026-07-07T18:41:23.318166",
+  "object_name": null,
+  "notes": "This view feature layer is part of the Provincial Principal Residence Requirement Look-up Tool and displays mountain resort boundaries and whether they fall within a Provincial principal residence requirement.",
+  "object_names": [],
+  "query": "mountain resort"
+ },
+ {
+  "id": "4c5e85fc-0c82-49fc-97f5-b4c8f18ab3aa",
+  "name": "provincial-principal-residence-requirement-look-up-tool-data",
+  "title": "Provincial Principal Residence Requirement Look-up Tool Data",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2024-04-16",
+  "record_last_modified": "2026-07-07",
+  "metadata_modified": "2026-07-07T18:40:32.319002",
+  "object_name": null,
+  "notes": "This feature layer displays census subdivision and mountain resort boundaries for the Provincial Principal Residence Requirement Look-up Tool.",
+  "object_names": [],
+  "query": "mountain resort"
+ },
+ {
+  "id": "7b142d77-d7ba-41be-b589-e31ea96f9927",
+  "name": "bc-wildfire-cri-fuel-treatments",
+  "title": "BC Wildfire CRI Fuel Treatments",
+  "license_title": "Access Only",
+  "license_url": "https://www2.gov.bc.ca/gov/content?id=1AAACC9C65754E4D89A118B875E0FBDA",
+  "record_publish_date": "2020-07-22",
+  "record_last_modified": "2026-08-12",
+  "metadata_modified": "2026-08-12T12:42:11.461789",
+  "object_name": null,
+  "notes": "Compilation of operational fuel management data provided to BC Wildfire but managed through the the Community Resiliency Investment (CRI) program. For more information (including net treatment info or documents) contact the Fire Centre, Local Government or First Nations Band. Polygons in this data may overlap.\n\nOperational fuel management is defined as the process of changing forest fuel to reduce aggressive fire behaviour. This may include treatments such as thinning, spacing and pruning trees, and removal of needles and woody debris from the forest floor. The intent is to reduce fuel load in the forest and reduce the potential for devastating wildfires. The Operational Fuel Treatment program assists local governments and First Nations to undertake operational fuel treatments that are set out in a prescription for areas identified as priorities in the Community Wildfire Protection/Resiliency Plan (CWPP/CWRP). The primary objective of the program is to maximize the number of hectares treated in areas that pose the greatest risk of wildfire to communities.\n\nThe Community Resiliency Investment (CRI) program is intended to reduce the risk and impact of wildfire to communities in BC through community funding, supports and priority fuel management activities on provincial Crown land.  Under the program more than 120 First Nations and local governments have received funding. The CRI Program, launched in 2018, is an evolution of the Strategic Wildfire Prevention Initiative (SWPI) that ran 2004-2017. There are two delivery and funding mechanisms within CRI: FireSmart Community Funding and Supports (FCFS), and Crown Land Wildfire Risk Reduction (WRR), launched in 2019.\n\nThe Union of BC Municipalities (UBCM), First Nations’ Emergency Services Society (FNESS) and the Forest Enhancement Society of BC (FESBC) are working with the Ministry of Forests, Lands, Natural Resource Operations & Rural Development (FLNRORD), represented by the BC Wildfire Service (BCWS), to administer the FireSmart Community Funding & Supports portion of the program for local government and First Nation applicants.\"\t\t\t\t\t\t\t\t\t\n",
+  "object_names": [
+   "WHSE_LAND_AND_NATURAL_RESOURCE.PROT_FUEL_TREATMENTS_SP"
+  ],
+  "query": "mountain resort"
+ }
+]

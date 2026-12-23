@@ -1,0 +1,93 @@
+{
+ "bc_tenure": {
+  "fetched": 1798049579,
+  "at": "2026-12-23T18:12:59+00:00",
+  "ok": true,
+  "url": "https://delivery.maps.gov.bc.ca/arcgis/rest/services/mpcm/bcgwpub/MapServer/20",
+  "licence": "Access Only",
+  "published": false,
+  "files": [
+   {
+    "file": "bc/tenure_catalogue.json",
+    "bytes": 1395,
+    "sha256": "d4c11f2f5dc4de45cfae26643e8e70e14d8fc2ff31ffa180b433aceaaed21e6b"
+   },
+   {
+    "file": "bc/tenure_layer.json",
+    "bytes": 6083,
+    "sha256": "fe3dedb2b12d935a98a440d7068f61beed15ed60b66c5eaa5e6594b757697d42"
+   }
+  ],
+  "why": "catalogue licence is not an Open Government Licence: geometry not saved"
+ },
+ "bc_search": {
+  "fetched": 1798049580,
+  "at": "2026-12-23T18:13:00+00:00",
+  "ok": true,
+  "url": "https://catalogue.data.gov.bc.ca/api/3/action/package_search",
+  "published": true,
+  "hits": 8,
+  "files": [
+   {
+    "file": "bc/catalogue_search.json",
+    "bytes": 9072,
+    "sha256": "4805b46edf71ecbe60b392a1830fc6cfb394e6c1371a66d650b5abab4a316745"
+   }
+  ]
+ },
+ "utah": {
+  "fetched": 1798049582,
+  "at": "2026-12-23T18:13:02+00:00",
+  "ok": true,
+  "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/ArcGIS/rest/services/SkiAreaBoundaries/FeatureServer/0",
+  "licence": "CC BY 4.0 (UGRC default, https://gis.utah.gov/documentation/policy/license/)",
+  "item_terms": "The data, including but not limited to geographic data, tabular data, and analytical data, are provided &quot;as is&quot; and &quot;as available&quot;, with no guarantees relating to the availability, completeness, or accuracy of data, and without any express or implied warranties. These data are provided as a public service for informational purposes only. You are solely responsible for obtaining the proper evaluation of a location and associated data by a qualified professional. UGRC reserves the right to change, revise, suspend or discontinue published data and services without notice at any time. Neither UGRC nor the State of Utah are responsible for any misuse or misrepresentation of the data. UGRC and the State of Utah are not obligated to provide you with any maintenance or support. The user assumes the entire risk as to the quality and performance of the data. You agree to hold the State of Utah harmless for any claims, liability, costs, and damages relating to your use of the data. You agree that your sole remedy for any dissatisfaction or claims is to discontinue use of the data.      This work is licensed under a  Creative Commons Attribution 4.0 International License .",
+  "item_modified": 1798040631000,
+  "data_edited": 1772864600675,
+  "published": true,
+  "features": 14,
+  "files": [
+   {
+    "file": "ut/layer.json",
+    "bytes": 10054,
+    "sha256": "314538a70eb94c640c306e42af31ea08949ff7c68ff7590b3d5efc34c0ec3df7"
+   },
+   {
+    "file": "ut/licence_page.html",
+    "bytes": 36793,
+    "sha256": "f192ef4bae57eb1ad4e13d1e871022b82c9677fc248d36fee973d2e057500ec2"
+   },
+   {
+    "file": "ut/item.json",
+    "bytes": 3979,
+    "sha256": "40edd263da65699771408fc20b9da0195f8e7a80460a203f49006098cbe4ed6b"
+   },
+   {
+    "file": "ut/ski_areas.geojson",
+    "bytes": 159739,
+    "sha256": "2fa05f84bd592f96c7ebb43398a1c24a893342f06e8497dba8dc5488c7966223"
+   }
+  ]
+ },
+ "co_usfs_2009": {
+  "fetched": 1798049583,
+  "at": "2026-12-23T18:13:03+00:00",
+  "ok": false,
+  "error": "RuntimeError: HTTP 403 from https://www.fs.usda.gov/Internet/FSE_DOCUMENTS/stelprdb5145325.htm"
+ },
+ "co_search": {
+  "fetched": 1798049583,
+  "at": "2026-12-23T18:13:03+00:00",
+  "ok": true,
+  "url": "https://apps.fs.usda.gov/arcx/rest/services/EDW",
+  "published": true,
+  "hits": 60,
+  "files": [
+   {
+    "file": "co/search.json",
+    "bytes": 59106,
+    "sha256": "9d32499b765d993e2fc89046c79a66daa8f66087c2a0c029964ccdebf1521c4f"
+   }
+  ]
+ }
+}

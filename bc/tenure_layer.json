@@ -1,0 +1,268 @@
+{
+ "currentVersion": 10.91,
+ "cimVersion": "2.9.0",
+ "id": 20,
+ "name": "Recreation Tenure Alpine Ski Areas",
+ "type": "Feature Layer",
+ "description": " Feature class name is 'REG_LEGAL_AND_ADMIN_BOUNDARIES.REC_TENURE_ALPINE_SKI_AREAS_SP'. See metadata: https://catalogue.data.gov.bc.ca/dataset/c5b1f47a-518a-4815-88c1-cd3c0245e727",
+ "geometryType": "esriGeometryPolygon",
+ "sourceSpatialReference": {
+  "wkid": 102190,
+  "latestWkid": 3005,
+  "xyTolerance": 0.001,
+  "zTolerance": 0.001,
+  "mTolerance": 0.001,
+  "falseX": -13239300,
+  "falseY": -8610100,
+  "xyUnits": 10000,
+  "falseZ": 0,
+  "zUnits": 1,
+  "falseM": 0,
+  "mUnits": 1
+ },
+ "copyrightText": "",
+ "parentLayer": null,
+ "subLayers": [],
+ "minScale": 2000000,
+ "maxScale": 0,
+ "referenceScale": 0.0,
+ "drawingInfo": {
+  "renderer": {
+   "type": "simple",
+   "symbol": {
+    "type": "esriSFS",
+    "style": "esriSFSDiagonalCross",
+    "color": [
+     51,
+     207,
+     255,
+     255
+    ],
+    "outline": {
+     "type": "esriSLS",
+     "style": "esriSLSSolid",
+     "color": [
+      0,
+      195,
+      255,
+      255
+     ],
+     "width": 1.5
+    }
+   },
+   "label": "Alpine Ski Tenure Boundary"
+  },
+  "scaleSymbols": true,
+  "transparency": 20,
+  "labelingInfo": null
+ },
+ "defaultVisibility": false,
+ "extent": {
+  "xmin": 804347.062999999,
+  "ymin": 470426.437,
+  "xmax": 1789568.793,
+  "ymax": 1230721.375,
+  "spatialReference": {
+   "wkid": 102190,
+   "latestWkid": 3005,
+   "xyTolerance": 0.002,
+   "zTolerance": 0.002,
+   "mTolerance": 0.001,
+   "falseX": -14663107.336154819,
+   "falseY": -9909931.655214028,
+   "xyUnits": 287529130.1218968,
+   "falseZ": -1000000,
+   "zUnits": 1000,
+   "falseM": -100000,
+   "mUnits": 10000
+  }
+ },
+ "hasAttachments": false,
+ "htmlPopupType": "esriServerHTMLPopupTypeAsHTMLText",
+ "displayField": "RESORT_NAME",
+ "typeIdField": null,
+ "subtypeFieldName": null,
+ "subtypeField": null,
+ "defaultSubtypeCode": null,
+ "fields": [
+  {
+   "name": "AREA_HA",
+   "type": "esriFieldTypeDouble",
+   "alias": "AREA_HA",
+   "domain": null
+  },
+  {
+   "name": "SHAPE.AREA",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.AREA",
+   "domain": null
+  },
+  {
+   "name": "SHAPE.LEN",
+   "type": "esriFieldTypeDouble",
+   "alias": "SHAPE.LEN",
+   "domain": null
+  },
+  {
+   "name": "TENURE_ALPINE_SKI_AREAS_ID",
+   "type": "esriFieldTypeInteger",
+   "alias": "TENURE_ALPINE_SKI_AREAS_ID",
+   "domain": null
+  },
+  {
+   "name": "RESORT_NAME",
+   "type": "esriFieldTypeString",
+   "alias": "RESORT_NAME",
+   "length": 40,
+   "domain": null
+  },
+  {
+   "name": "CROWN_LANDS_FILE",
+   "type": "esriFieldTypeString",
+   "alias": "CROWN_LANDS_FILE",
+   "length": 15,
+   "domain": null
+  },
+  {
+   "name": "TENURE_TYPE_1",
+   "type": "esriFieldTypeString",
+   "alias": "TENURE_TYPE_1",
+   "length": 35,
+   "domain": null
+  },
+  {
+   "name": "TENURE_TYPE_2",
+   "type": "esriFieldTypeString",
+   "alias": "TENURE_TYPE_2",
+   "length": 35,
+   "domain": null
+  },
+  {
+   "name": "PROJECT_STATUS",
+   "type": "esriFieldTypeString",
+   "alias": "PROJECT_STATUS",
+   "length": 30,
+   "domain": null
+  },
+  {
+   "name": "FEATURE_CODE",
+   "type": "esriFieldTypeString",
+   "alias": "FEATURE_CODE",
+   "length": 10,
+   "domain": null
+  },
+  {
+   "name": "SHAPE",
+   "type": "esriFieldTypeGeometry",
+   "alias": "SHAPE",
+   "domain": null
+  },
+  {
+   "name": "OBJECTID",
+   "type": "esriFieldTypeOID",
+   "alias": "OBJECTID",
+   "domain": null
+  }
+ ],
+ "geometryField": {
+  "name": "SHAPE",
+  "type": "esriFieldTypeGeometry",
+  "alias": "SHAPE"
+ },
+ "indexes": [
+  {
+   "name": "R2724096_SDE_ROWID_UK",
+   "fields": "OBJECTID",
+   "isAscending": true,
+   "isUnique": true,
+   "description": ""
+  },
+  {
+   "name": "REC_TASA_PK",
+   "fields": "TENURE_ALPINE_SKI_AREAS_ID",
+   "isAscending": true,
+   "isUnique": true,
+   "description": ""
+  },
+  {
+   "name": "A3258_IX1",
+   "fields": "SHAPE",
+   "isAscending": true,
+   "isUnique": true,
+   "description": ""
+  }
+ ],
+ "subtypes": [],
+ "relationships": [],
+ "canModifyLayer": true,
+ "canScaleSymbols": false,
+ "hasLabels": false,
+ "capabilities": "Map,Query,Data",
+ "maxRecordCount": 1000,
+ "supportsStatistics": true,
+ "supportsExceedsLimitStatistics": true,
+ "supportsAdvancedQueries": true,
+ "supportedQueryFormats": "JSON, geoJSON, PBF",
+ "isDataVersioned": false,
+ "ownershipBasedAccessControlForFeatures": {
+  "allowOthersToQuery": true
+ },
+ "useStandardizedQueries": true,
+ "supportedSpatialRelationships": [
+  "esriSpatialRelIntersects",
+  "esriSpatialRelContains",
+  "esriSpatialRelCrosses",
+  "esriSpatialRelEnvelopeIntersects",
+  "esriSpatialRelIndexIntersects",
+  "esriSpatialRelOverlaps",
+  "esriSpatialRelTouches",
+  "esriSpatialRelWithin",
+  "esriSpatialRelRelation"
+ ],
+ "advancedQueryCapabilities": {
+  "useStandardizedQueries": true,
+  "supportsStatistics": true,
+  "supportsPercentileStatistics": true,
+  "supportsHavingClause": true,
+  "supportsOrderBy": true,
+  "supportsDistinct": true,
+  "supportsCountDistinct": true,
+  "supportsPagination": true,
+  "supportsLod": false,
+  "supportsQueryWithLodSR": false,
+  "supportsTrueCurve": true,
+  "supportsQueryWithDatumTransformation": true,
+  "supportsReturningQueryExtent": true,
+  "supportsQueryWithDistance": true,
+  "supportsSqlExpression": true,
+  "supportsTimeRelation": true,
+  "supportsSqlFormat": false,
+  "supportsQueryAnalytic": true
+ },
+ "supportsDatumTransformation": true,
+ "advancedQueryAnalyticCapabilities": {
+  "supportsLinearRegression": true,
+  "supportsAsync": false,
+  "supportsPercentileAnalytic": true
+ },
+ "dateFieldsTimeReference": {
+  "timeZone": "Pacific Standard Time",
+  "respectsDaylightSaving": true
+ },
+ "preferredTimeReference": null,
+ "datesInUnknownTimezone": false,
+ "hasGeometryProperties": true,
+ "geometryProperties": {
+  "shapeAreaFieldName": "SHAPE.AREA",
+  "shapeLengthFieldName": "SHAPE.LEN",
+  "units": "esriMeters"
+ },
+ "hasMetadata": false,
+ "isDataArchived": false,
+ "archivingInfo": {
+  "supportsQueryWithHistoricMoment": false,
+  "startArchivingMoment": -1
+ },
+ "supportsCoordinatesQuantization": true,
+ "supportsDynamicLegends": true
+}
