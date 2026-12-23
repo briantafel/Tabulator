@@ -22,6 +22,7 @@ PITKIN = "https://maps.pitkincounty.com/arcgis/rest/services/Hosted/SkiAreas/Fea
 CO = ["arapahoe-basin", "aspen-highlands", "breckenridge", "crested-butte", "steamboat", "telluride", "vail", "wolf-creek"]
 BC = ["big-white", "cypress", "fernie", "kicking-horse", "kimberley", "panorama", "red-mountain", "revelstoke", "silverstar", "sun-peaks", "whistler", "whitewater"]
 UT = ["alta", "brighton", "park-city", "powder-mountain", "snowbasin", "snowbird", "solitude"]
+ALSO = {"whistler": "blackcomb"}      # one resort here, two tenures with different names
 STOP = {"ski", "area", "resort", "mountain", "mount", "the"}
 OFFICIAL, OSM, DROP, INK = (25, 95, 215), (235, 130, 0), (220, 30, 40), (35, 40, 48)
 
@@ -82,12 +83,13 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s.lower())
 
 
-def match(resort_name, lifts, feats):
+def match(resort_name, lifts, feats, also=""):
     """Official features belonging to a resort: named like it and holding some of its lifts, else holding a quarter of them."""
     total = sum(bc.length_m(l[1]) for l in lifts) or 1.0
     held = [sum(bc.length_m(l[1]) * share(l[1], [f]) for l in lifts) / total for f in feats]
     words = {w for w in re.findall(r"[a-z]{3,}", resort_name.lower())} - STOP
     named = [f for f, s in zip(feats, held) if s > 0.02 and (norm(resort_name) in norm(f["name"]) or words & set(re.findall(r"[a-z]{3,}", f["name"].lower())))]
+    named += [f for f in feats if also and also in f["name"].lower() and f not in named]
     if named:
         return named, "name and overlap"
     over = [f for f, s in zip(feats, held) if s >= 0.25]
@@ -182,12 +184,15 @@ def run(data_dir, results, ids, feats, out=None, rings_dir=None):
     old = {r["id"]: r for r in csv.DictReader(open(results))}
     rows, tiles = [], []
     for rid, name, b in baselines(data_dir, ids):
-        hit, how = match(name, b["lifts"], feats)
+        hit, how = match(name, b["lifts"], feats, ALSO.get(rid, ""))
         live = [f for f in hit if "propos" not in f["status"].lower()]
         row = row_for(rid, name, b, live, old[rid], how)
         planned = [f for f in hit if f not in live]
         row["proposed_names"] = "; ".join(f["name"] for f in planned)
         row["proposed_acres"] = round(acres(planned)) if planned else ""
+        total = sum(bc.length_m(l[1]) for l in b["lifts"]) or 1.0
+        others = [(f["name"], sum(bc.length_m(l[1]) * share(l[1], [f]) for l in b["lifts"]) / total) for f in feats if f not in hit]
+        row["unmatched_features_holding_lifts"] = "; ".join(f"{n} ({s:.0%})" for n, s in others if s > 0.02)
         rows.append(row)
         print("ROW " + json.dumps(row, ensure_ascii=False), flush=True)
         if out and live:
@@ -225,14 +230,6 @@ def closed(data_dir, results):
     except (Exception, SystemExit) as e:
         failed.append("pitkin")
         print(f"::error::Pitkin County comparison failed: {e}", flush=True)
-    try:  # listing only: do other Colorado counties publish a ski-area layer?
-        for county in ("Summit", "Eagle", "Routt", "San Miguel", "Gunnison", "Mineral", "Clear Creek"):
-            for r in fetch.getj(fetch.AGOL + "search", {"q": f'ski AND "{county} County" AND type:"Feature Service"', "num": 100, "f": "json"})["results"]:
-                if re.search(r"ski.?(area|resort)", r["title"], re.I):
-                    print(f"COUNTY {county} | {r['title']} | {r['owner']} | {r['url']}")
-    except Exception as e:
-        failed.append("county search")
-        print(f"::error::county search failed: {e}", flush=True)
     if failed:
         sys.exit("failed: " + ", ".join(failed))
 
