@@ -1,0 +1,92 @@
+name: Collect wind observations outside North America
+
+# Wind for the archive-only resorts abroad (2026-12-23), into source=wind-obs. scripts/archive/wind-world.js lists the networks,
+# licences and limits; wind-world-run.js does the work; wind-world-stations.json is the committed station list.
+# Scheduled: the live pull every 6 h (every source used here keeps at least 7 days, so a few missed runs lose nothing).
+# By hand: mode=backfill (history from 2020-10, newest winters first, done markers, rerun until nothing is left),
+# mode=report (table from the markers), mode=stations (rebuild the station list; prints it, commits nothing).
+on:
+  schedule:
+    - cron: "23 2,8,14,20 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live, backfill, report or stations"
+        type: choice
+        options: [live, backfill, report, stations]
+        default: live
+      net:
+        description: "all, or comma separated: mch,slf,gsa,mf,bz,lomb,jma,smhi,iem,ghcnh,frost"
+        type: string
+        default: all
+      from:
+        description: "backfill: first day (YYYY-MM-DD)"
+        type: string
+        default: "2020-10-01"
+      to:
+        description: "backfill: last day, exclusive (blank = now)"
+        type: string
+        default: ""
+      station:
+        description: "optional: only these station ids, comma separated (for a small dry run)"
+        type: string
+        default: ""
+      retry_empty:
+        description: "backfill: ask again for station-months that came back with no rows"
+        type: boolean
+        default: false
+      dry_run:
+        description: "fetch and parse only: nothing uploaded, no markers, no state"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  # one live run and one backfill at a time; a dry run never takes a live or backfill slot
+  group: wind-world-${{ inputs.dry_run && 'dry' || inputs.mode || 'live' }}
+  cancel-in-progress: false
+jobs:
+  wind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install duckdb==2.0.0
+      - name: Unit tests
+        run: node --test test/wind-world.test.js
+      - name: Run
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          FROST_CLIENT_ID: ${{ secrets.FROST_CLIENT_ID }}
+          WW_MODE: ${{ inputs.mode || 'live' }}
+          WW_NET: ${{ inputs.net || 'all' }}
+          WW_FROM: ${{ inputs.from }}
+          WW_TO: ${{ inputs.to }}
+          WW_STATION: ${{ inputs.station }}
+          WW_RETRY_EMPTY: ${{ inputs.retry_empty }}
+          # a scheduled run has no inputs: it is a real run
+          WW_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: node scripts/archive/wind-world-run.js work
+      - name: Open an issue on failure
+        if: failure() && !inputs.dry_run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nWind collection outside North America failed (mode ${process.env.MODE}). The run summary names each source and station that failed. What did arrive was uploaded. A live gap of under 7 days is re-taken by the next run; a longer one is recorded in the live state and mode=backfill refills it once it is 5 days old (60 for NOAA).`;
+            const { owner, repo } = context.repo;
+            const { data } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "wind-world-failure" });
+            if (!data.length) await github.rest.issues.create({ owner, repo, title: "Wind observations outside North America failed", body, labels: ["wind-world-failure"] });
+        env:
+          MODE: ${{ inputs.mode || 'live' }}
