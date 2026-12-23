@@ -35,10 +35,9 @@ export default function TerrainLegend({ range, label, day, metric, nosnow = fals
       })()}
       <div className="tmf-lg-bar" aria-hidden="true" />
       {edges ? (
-        <>
-          <div className="tmf-lg-edges">{edges.map((e, i) => <b key={i}>{e}</b>)}</div>
-          <span className="tmf-lg-cap">{label}</span>
-        </>
+        /* each number sits on its own step edge; the two ends stay inside the card */
+        <><div className="tmf-lg-edges">{edges.map((e, i) => <b key={i} style={{ left: `${i * 20}%`, transform: `translateX(${i === 0 ? 0 : i === 5 ? -100 : -50}%)` }}>{e}</b>)}</div>
+        <span className="tmf-lg-cap">{label}</span></>
       ) : (
         <div className="tmf-lg-f">
           <b>{depthText(range[0], metric)}</b>
