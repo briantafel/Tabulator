@@ -620,6 +620,37 @@ COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigef
            "hrdps-gust": collect_hrdps, "hrrr-gust": collect_hrrr_gust}
 
 
+def probe_keys() -> None:
+    """TEMPORARY: GRIB headers of the gust messages, and gust against steady wind on the same grid."""
+    import eccodes, tempfile
+    day = f"{datetime.now(timezone.utc) - timedelta(hours=12):%Y%m%d}"
+    c = datetime.strptime(day + "00", "%Y%m%d%H").replace(tzinfo=timezone.utc)
+
+    def show(tag, raw):
+        with tempfile.NamedTemporaryFile() as f:
+            f.write(raw); f.flush()
+            with open(f.name, "rb") as fh:
+                g = eccodes.codes_grib_new_from_file(fh)
+                keys = {k: eccodes.codes_get(g, k) for k in ("shortName", "name", "units", "stepType", "stepRange", "level", "typeOfLevel")}
+                v = np.asarray(eccodes.codes_get_values(g)); v = v[np.abs(v) < 1e19]
+                eccodes.codes_release(g)
+        log(f"{tag}: {keys} min {v.min():.2f} mean {v.mean():.2f} max {v.max():.2f}")
+        return v
+
+    for lead in (6, 30):
+        for var in ("WIND", "GUST", "GUST-Max", "GUST-Min"):
+            show(f"HRDPS {var} f{lead}", hrdps_get(hrdps_url(MSC_ROOTS[0], c, lead, var, "AGL-10m"), Breaker(9)))
+        url = f"{HRRR_URL}/hrrr.{day}/conus/hrrr.t00z.wrfsfcf{lead:02d}.grib2"
+        e = next(e for e in parse_noaa_idx(http(url + ".idx").decode()) if e["var"] == "GUST")
+        show(f"HRRR GUST f{lead}", get_range(url, e["start"], e["end"]))
+        import nbm
+        key = f"blend.{day}/00/core/blend.t00z.core.f{lead:03d}.co.grib2"
+        idx = nbm.parse_idx(nbm.http(f"{nbm.BUCKET_URL}/{key}.idx").decode())
+        for var in ("GUST", "WIND"):
+            start, end = nbm.pick(idx, var, "10 m above ground", f"{lead} hour fcst")
+            show(f"NBM {var} f{lead}", get_range(f"{nbm.BUCKET_URL}/{key}", start, end))
+
+
 # ---------------------------------------------------------------- rows
 def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     """members: {member (None for deterministic): {lead: fields}}."""
@@ -719,7 +750,7 @@ def range_cycles(spec: str, hours) -> list[datetime]:
 def main() -> int:
     a = sys.argv[1:]
     if "--probe" in a:
-        probe_aigefs()
+        probe_keys()
         return 0
     if not a:
         print(__doc__)
