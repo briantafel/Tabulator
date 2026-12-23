@@ -583,3 +583,35 @@ test("an already refused country is not news again, though a different sample is
   const again = await go("backfill", { store, fake: closed, now: NOW + 3 * 864e5 + 3600e3 });
   assert.equal(again.code, 0, again.out);
 });
+
+const usResorts = Array.from({ length: 8 }, (_, i) => ({ id: `u${i}`, region: "Utah", nws: [40 + i / 100, -111.6] }));
+const listDown = (u) => u.pathname.endsWith("metadata") && [503, 2];
+const listed = (calls) => calls.filter((u) => u.includes("metadata")).map((u) => new URL(u).searchParams.get("radius"));
+
+test("station lists are asked in a different order each run, US first", async () => {
+  const resorts = [...usResorts, RESORTS[1]];
+  const a = await go("daily", { resorts }), b = await go("daily", { resorts, now: NOW + 864e5 });
+  assert.equal(listed(a.fake.calls).length, 9);
+  assert.notDeepEqual(listed(a.fake.calls), listed(b.fake.calls));
+  for (const r of [a, b]) assert.ok(listed(r.fake.calls).at(-1).startsWith("50.1"), "Canada after all US resorts");
+});
+
+test("lists that keep failing: a saved roster still gets its data, skipped resorts count as newly missing, never NOTHING LEFT", async () => {
+  const store = bucket();
+  assert.equal((await go("daily", { store, resorts: usResorts })).code, 0);
+  const have = stored(store).size;
+  assert.ok(have > 0);
+  const r = await go("backfill", { store, resorts: usResorts, fake: part(listDown), now: NOW + 8 * 864e5 });
+  assert.equal(r.code, 1);
+  assert.equal(json(store, "roster.json").missingResorts.length, 8);
+  assert.ok(stored(store, "raw/history/").size > 0, "the data was still fetched");
+  assert.match(r.out, /8 resort\(s\) newly without a station list/);
+  assert.match(r.out, /8 US resort station list\(s\) MISSING/);
+  assert.doesNotMatch(r.out, /NOTHING LEFT/);
+});
+
+test("lists that keep failing with no saved roster stop the run", async () => {
+  const r = await go("backfill", { resorts: usResorts, fake: part(listDown) });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /resorts in a row/);
+});
