@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-22T22:38:15.231Z",
+ "generatedAt": "2026-12-22T23:37:07.101Z",
  "forecastGeneratedAt": "2026-12-22T21:08:04.753Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-22T22:38:11.745Z",
+ "blendGeneratedAt": "2026-12-22T23:37:02.232Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-22T22:38:15.231Z",
+ "writtenAt": "2026-12-22T23:37:07.101Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-22",
@@ -13,70 +13,72 @@
   "days": 6,
   "toLabel": "Sunday Dec 27"
  },
- "overview": "A string of Pacific storms moves through the West this week, favoring the Coast Mountains and Northwest first on Wednesday through Thursday, then the Sierra and Cascades on Christmas Eve into Christmas. Colder, drier air settles over the Rockies midweek before more snow returns for the weekend.",
+ "overview": "A string of Pacific storms reaches the West Coast through Christmas weekend, favoring the Cascades, the Sierra and the Coast Mountains, while the interior Rockies stay cold and mostly dry until a second system arrives Christmas Day.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A warm, wet system brings rain to the lower mountains Wednesday and Thursday, so snow is mostly limited to higher terrain. Cypress Mountain leads with 78\" over the window, with its biggest day Wednesday at 35\". Whistler adds steady snow through Thursday, and rain returns to both on Friday and Saturday.",
-   "basis": "giq3yq"
+   "text": "Warm, wet systems hit the Coast Mountains through the week. Cypress Mountain is the snow leader, with 77\" for the window, peaking Wednesday at 34\". Rain mixes in at lower elevations on Wednesday night and Thursday, so the snow is concentrated higher up.",
+   "basis": "1tb2mfw"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A Winter Storm Watch runs from Thursday morning through Sunday for elevations above 4,000 feet. Christmas Eve into Christmas brings rain, heavy mountain snow and breezy winds, then a brief lull before a fast system on Saturday. Palisades leads with 48\" total, with its biggest day Saturday at 28\". Sugar Bowl and Kirkwood follow with similar Saturday totals.",
+   "text": "A winter storm watch covers the Sierra above 4,000 feet from Thursday through Sunday morning. Palisades leads with 48\" for the window, its biggest day Saturday at 28\". Strong winds with the Christmas storm make the start of the week a poor time to drive over the passes.",
    "basis": "qtlhed"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 52\". Mt. Hood Meadows and Stevens Pass follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Watch at Mt. Baker from Wednesday to Friday."
+   "text": "A cold front brings rain to the lowlands and heavy snow to the passes Thursday, with winds gusting to 40 to 50 mph in the northwest interior. Mt. Baker leads with 54\", peaking Thursday at 18\". A second system arrives around Christmas weekend.",
+   "basis": "1rtbfvi"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Utah is in a deep cold snap through Thursday morning, with single-digit apparent temperatures and some lake-enhanced snow showers early in the week. A weak system brings light snow Christmas Day. Alta and Snowbird each get 23\" over the window, with their biggest day Tuesday at 7\".",
-   "basis": "wg17bj"
+   "text": "Cold dominates Utah through midweek, with the coldest mornings of the season Wednesday and Thursday. A weak system brings light snow on Christmas Day, and Alta leads with 24\" over the window.",
+   "basis": "1rfuia1"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow is spotty early in the week before a stronger system arrives late Thursday, bringing gusty winds and steadier snow through the weekend. Grand Targhee leads with 26\", and its biggest day is Friday at 9\". Jackson Hole's forecast is for 10 to 21 inches Thursday night through Sunday, according to the NWS.",
-   "basis": "17qoicv"
+   "text": "Cold air settles over western Montana and Wyoming Wednesday and Thursday mornings. A stronger system brings wind and snow to western Wyoming by early Christmas Day. Grand Targhee leads with 27\", and the NWS calls for 10 to 21 inches at Jackson Hole from Thursday night through Sunday.",
+   "basis": "1nw0emu"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A Winter Storm Watch covers the Tahoe area, and snow arrives Christmas Eve night into Christmas morning, with gusty winds ahead of it. Mammoth totals 18\" over the window, with its biggest day Saturday at 10\". Travel is best completed before late Thursday afternoon.",
+   "text": "The next storm hits the Sierra overnight Christmas Eve into Christmas Day, with the most snow before the holiday travel window closes Thursday afternoon. Mammoth gets 18\" over the window, with its biggest day Saturday at 10\" as winds gust to 65 mph.",
    "basis": "p9lp14"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow fades early in the week, and the coldest air of the season settles in Wednesday night and Thursday morning, with well-below-zero lows in the high valleys. Milder air and a few snow showers return for Christmas. Steamboat leads with 15\", with its biggest day Saturday at 5\".",
+   "text": "Clouds and light snow linger over the mountains through Wednesday, then a very cold air mass brings the coldest temperatures of the season Wednesday and Thursday nights. Snow returns around Christmas. Steamboat leads with 15\" for the window.",
    "basis": "12k6bd8"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A winter storm moves through Tuesday and Wednesday, with gusty north winds and blowing snow. Frigid temperatures follow, with Extreme Cold Warnings in place. Ski Santa Fe leads with 13\", most of it Tuesday, and Taos follows with 12\".",
+   "text": "A strong cold front brings snow, wind and bitter cold to northern New Mexico, with winter storm and extreme cold warnings in parts of the state. Ski Santa Fe leads with 13\", with light accumulations expected by Wednesday night, and warmer weather arrives for Christmas and the holiday weekend.",
    "basis": "1umv3wp"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 13\", 7\" of it Thursday. RED Mountain and Revelstoke follow."
+   "text": "Snow builds across the Kootenays from Thursday through Sunday. RED Mountain leads with 12\" for the window, peaking Thursday at 7\".",
+   "basis": "fozfdk"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A powerful low brings strong southerly winds, heavy rain and gusts to 65 mph Wednesday through Thursday, with power outages likely. Rain turns to snow Thursday night into Friday. Stowe, Smugglers' Notch and Jay Peak each get about 11\" on Friday.",
-   "basis": "582zjs"
+   "text": "A powerful storm brings strong southerly winds, rain and gusts to 60 to 70 mph in the northern Adirondacks and Greens late Wednesday into Thursday. Rain turns to snow Thursday night into Friday. Jay Peak, Stowe and Smugglers' Notch each expect about 11 to 12 inches on Friday.",
+   "basis": "15a7ol5"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly flurries and cloud, with a few brighter breaks, keep snowfall light through the week. Big White leads with 7\", most of it Thursday. Sun Peaks gets 4\" over the window.",
+   "text": "Mostly flurries and cloud through the week, with a few sunny breaks Friday. Big White leads with 7\" over the window, peaking Thursday at 3\".",
    "basis": "kuhebu"
   }
  ],
@@ -84,7 +86,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-22T22:38:11.745Z"
+   "issuedAt": "2026-12-22T23:37:02.232Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -100,7 +102,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-22T18:13:00+00:00"
+   "issuedAt": "2026-12-22T23:08:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -128,11 +130,11 @@
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-22T19:29:00+00:00"
+   "issuedAt": "2026-12-22T23:22:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-22T20:03:00+00:00"
+   "issuedAt": "2026-12-22T23:28:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -140,12 +142,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-22T22:38:15.231Z"
+   "issuedAt": "2026-12-22T23:37:07.101Z"
   }
  ],
  "api": {
   "day": "2026-12-22",
-  "calls": 8
+  "calls": 9
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

@@ -119,6 +119,12 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     below NBM's day line. File-only and built server-side, like blendRefit. Brian approved it on the score alone, with no
  *     Settings row, as long as it is reversible: "off" (or a missing key) gives today's number exactly, and the 2 °C number stays in
  *     the file as snow2c either way it is on. Read by scripts/blend/build.js, not by the app.
+ *   forecast.snowLineFar (2026-12-22) the NBM snow-line veto at leads 0, 4, 5 and 6 too, at the same resorts. Child of forecast.nbmSnowLine
+ *     (the master stop). File-only, off when missing. Read by scripts/blend, not by the app.
+ *   forecast.snowLineWide (2026-12-22) the veto in the further ranges listed by hand in public/snow-line.json, each after its own passed
+ *     test. Child of forecast.nbmSnowLine. File-only, off when missing. Read by scripts/blend and scripts/issued, not by the app.
+ *   forecast.warmCapFar (2026-12-22) the warm snow-ratio cap at leads 4-6 too (scripts/blend/lib.js snowFrom). File-only, off when
+ *     missing. Read by scripts/blend and scripts/issued, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -169,6 +175,9 @@ export const FLAGS = Object.freeze([
   F("forecast.blendRefitNear", "file", null),
   F("forecast.blendRefitFar", "file", null),
   F("forecast.nbmSnowLine", "file", null),
+  F("forecast.snowLineFar", "file", null, { parent: "forecast.nbmSnowLine" }),
+  F("forecast.snowLineWide", "file", null, { parent: "forecast.nbmSnowLine" }),
+  F("forecast.warmCapFar", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),

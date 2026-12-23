@@ -114,6 +114,22 @@ def test():
     assert m2["2026-11-24"]["snow_line_m"] == 826 and m2["2026-11-24"]["line_src"] == "2c", m2
     assert A.height_profile({"resorts": {"w": {"days": [{**nb_above, "snowSrc": "2c"}]}}}, "w", ["2026-11-24"], slr, 1480.0, nbm_hs, nbm_ramp=True)["2026-11-24"] == pd
     assert raises(lambda: A.height_profile_meta({"resorts": {"w": {"days": [{**nb_above, "nbmLine": None}]}}}, "w", ["2026-11-24"], 1480.0))
+    # rain vs. snow switches (2026-12-22): the profile at mid is the sheet's number with the far cap and with the far veto
+    w_line = A.line_for(slr, "w")
+    for ld in (4, 5, 6):
+        assert A.ratio(0.0, w_line, ld) == 11.5 and A.ratio(0.0, w_line, ld, True) == 9.0, ld
+    assert A.ratio(0.0, w_line, 7, True) == 11.5                              # never at 7
+    promoted = {**w_line, "warm": {**w_line["warm"], "promote": {"1-3": True, "4-7": True}}}
+    assert A.ratio(0.0, promoted, 5) == 11.5                                  # promote["4-7"] alone does nothing
+    cd = {"date": "2026-11-24", "lead": 5, "water": 20.0, "t": 0.0, "snow": 18.0, "capFar": True, "snowNoCap": 23.0}
+    pc = A.height_profile({"resorts": {"w": {"days": [cd]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2)["2026-11-24"]
+    assert pc[1] == 18.0 and pc[2] == round(18.0 * A.ratio(-0.0065 * 320, w_line, 5, True) / 9.0, 3), pc
+    for ld in (0, 5):
+        fv = {**vd, "lead": ld}
+        for ramp in (False, True):
+            p_ = A.height_profile({"resorts": {"w": {"days": [fv]}}}, "w", ["2026-11-24"], slr, 1480.0, hs2, nbm_ramp=ramp)["2026-11-24"]
+            assert p_[1] == 0.0 and p_[3] > 0, (ld, ramp, p_)
+        assert A.day_line(fv) == (1800.0, "nbm")
     hh = A.profile_heights(700, 2200, 1480.3)
     assert A.profile_heights(700, 2200, 1480.3, extra_m=[]) == hh and 1812.0 in A.profile_heights(700, 2200, 1480.3, extra_m=[1812]) and 3000.0 not in A.profile_heights(700, 2200, 1480.3, extra_m=[3000])
     assert 1480.3 in hh and hh[0] < 700 and hh[-1] > 2200 and hh == sorted(hh)

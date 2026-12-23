@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { warmRatio, warmGroup } from "../scripts/projections/lib.js";
-import { snowFrom } from "../scripts/blend/lib.js";
+import { snowFrom, resortDays } from "../scripts/blend/lib.js";
 
 // Same cases as scripts/model/test_slr.py (warm cap) — the app and the scorer must agree.
 const warm = { t: [-1.5, -0.5, 0.5, 1.5], r: [11, 9, 5, 2], promote: { "1-3": true, "4-7": false } };
@@ -43,4 +43,36 @@ test("snowFrom splits by hour only where promoted; shape from dailyFromHourly su
   const b = blendDay({ a: { water: 10, t: 0, shape: [[1, 0]] }, b: { water: 10, t: 0, shape: [[0.5, -1], [0.5, 1]] } },
     { lead: 1, region: "x", params: { weights: { 1: { a: 1, b: 1 } } } });
   assert.deepEqual(b.shape, [[0.5, 0], [0.25, -1], [0.25, 1]]);
+});
+
+// ---- forecast.warmCapFar (2026-12-22): the cap at leads 4-6 only, by the switch only
+const capLine = { a: 11.5, b: -0.36, clamp: [5, 25], warm };
+test("snowFrom capFar: caps leads 4, 5, 6, never 7; promote 4-7 alone changes nothing; never raises", () => {
+  const capped = (20 * 3.5) / 10, plain = (20 * (11.5 - 0.36)) / 10;
+  for (const lead of [4, 5, 6]) assert.ok(Math.abs(snowFrom(20, 1, capLine, lead, null, { capFar: true }) - capped) < 1e-9, `lead ${lead}`);
+  assert.equal(snowFrom(20, 1, capLine, 7, null, { capFar: true }), plain);
+  const promoted = { ...capLine, warm: { ...warm, promote: { "1-3": true, "4-7": true } } };
+  for (const lead of [4, 5, 6, 7, 9]) assert.equal(snowFrom(20, 1, promoted, lead), plain, `lead ${lead}`);
+  for (let t = -12; t <= 3; t += 0.25) for (const lead of [0, 3, 4, 6, 7]) assert.ok(snowFrom(20, t, capLine, lead, null, { capFar: true }) <= snowFrom(20, t, capLine, lead));
+});
+
+test("resortDays capFar: number and band follow; leads 4-6 carry snowNoCap; snow2c is the old rule", () => {
+  const time = Array.from({ length: 240 }, (_, i) => new Date(Date.parse("2026-12-06T01:00:00Z") + i * 3600e3).toISOString().slice(0, 16));
+  const bands = { table: { all: { 0: { kind: "abs", p10: 1, p25: 2, p50: 3, p75: 4, p80: 5, p90: 6 } } }, groups: { all: [0, 99] }, edges_mm: [0] };
+  const args = { time, byModel: { a: { precipitation: time.map(() => 1), temperature_2m: time.map(() => 1) } }, tz: "UTC", region: "x",
+    issueDate: "2026-12-06", params: { weights: { 1: { a: 1 } } }, slr: capLine, resortId: "x", bands };
+  const off = resortDays(args), on = resortDays({ ...args, capFar: true });
+  assert.ok(off.some((d) => d.lead === 7));
+  on.forEach((d, i) => {
+    if (d.lead < 4 || d.lead > 6) return assert.deepEqual(d, off[i]);
+    assert.equal(d.capFar, true);
+    assert.equal(d.snowNoCap, off[i].snow);
+    assert.ok(d.snow < off[i].snow);
+    for (const k of Object.keys(d.band)) assert.ok(d.band[k] < off[i].band[k], k);
+  });
+  const days = new Map(off.map((d) => [d.date, { line: 100, cycle: "c" }]));
+  const nbm = { midM: 2000, days, none: { missing: "x" }, leadSet: new Set([1, 2, 3]) };
+  const both = resortDays({ ...args, capFar: true, nbm });
+  assert.equal(both.find((d) => d.lead === 5).snow2c, off.find((d) => d.lead === 5).snow);
+  assert.equal(both.find((d) => d.lead === 2).snow, off.find((d) => d.lead === 2).snow);
 });

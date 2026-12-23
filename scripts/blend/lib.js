@@ -94,7 +94,12 @@ export function blendDay(perModel, { lead, region, params }) {
   return { water: water < floor ? 0 : water, t: tSum / n, models: n, shape };
 }
 
-export function snowFrom(water, t, slrLine, lead = null, shape = null) {
+/** Leads forecast.warmCapFar adds the warm cap to (never 7 and up: nothing has scored them). */
+export const CAP_FAR_LEADS = Object.freeze([4, 5, 6]);
+
+/* The warm cap applies at leads 0-3 where slr.json promotes "1-3", and at CAP_FAR_LEADS only when capFar is set
+   (forecast.warmCapFar). promote["4-7"] is deliberately not read: the daily promote job cannot turn the cap on by itself. */
+export function snowFrom(water, t, slrLine, lead = null, shape = null, { capFar = false } = {}) {
   const h = slrLine?.hourly;
   if (lead != null && shape && h?.promote?.[warmGroup(lead)]) {
     let eff = 0;
@@ -103,7 +108,8 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null) {
   }
   if (t > RAIN_ABOVE_C) return 0;
   let ratio = slrOf(t, slrLine);
-  if (lead != null && slrLine?.warm?.promote?.[warmGroup(lead)]) ratio = Math.min(ratio, warmRatio(t, slrLine.warm));
+  const capped = lead != null && ((lead <= 3 && slrLine?.warm?.promote?.["1-3"]) || (capFar && CAP_FAR_LEADS.includes(lead)));
+  if (capped) ratio = Math.min(ratio, warmRatio(t, slrLine.warm));
   return (water * ratio) / 10;
 }
 
@@ -111,8 +117,11 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null) {
  *  nbm (2026-12-07, forecast.nbmSnowLine; null = off, and then nothing below runs): { midM, days: Map(date → NBM day line
  *  info, scripts/blend/nbm-line.js nbmDays), none: what to say for a date the map lacks }. For a day it decides, snow is 0 where the resort's mid height is below NBM's
  *  line (the band too, so the chart's band and line agree). The day then also carries snow2c (the number the 2 °C rule gives,
- *  the shadow kept for scoring old rule against new), nbmLine (m), nbmCycle and snowSrc ("nbm" | "2c-fallback" | "2c"). */
-export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally() }) {
+ *  the shadow kept for scoring old rule against new), nbmLine (m), nbmCycle and snowSrc ("nbm" | "2c-fallback" | "2c").
+ *  nbm.leadSet (vetoScope) replaces the default leads 1-3.
+ *  capFar (2026-12-22, forecast.warmCapFar): the warm cap at leads 4-6 too, in the number and the band. Each such day then carries
+ *  capFar: true and snowNoCap (the shown rule, veto included, without the far cap). snow2c never gets the far cap. */
+export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally(), capFar = false }) {
   const daily = {};
   for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz, neg);
   const dates = [...new Set(Object.values(daily).flatMap((d) => [...d.keys()]))].sort();
@@ -126,8 +135,9 @@ export function resortDays({ time, byModel, tz, region, issueDate, params, slr, 
     const b = blendDay(perModel, { lead, region, params });
     if (!b) continue;
     const r1 = (x) => Math.round(x * 10) / 10;
-    const dec = nbm ? nbmDecision(nbm.days.get(date) ?? nbm.none, nbm.midM, lead) : null;
-    const snowOf = (w) => (dec?.zero ? 0 : snowFrom(w, b.t, line, lead, b.shape));
+    const dec = nbm ? nbmDecision(nbm.days.get(date) ?? nbm.none, nbm.midM, lead, { leadSet: nbm.leadSet }) : null;
+    const snowOf = (w, cap = capFar) => (dec?.zero ? 0 : snowFrom(w, b.t, line, lead, b.shape, { capFar: cap }));
+    const far = capFar && CAP_FAR_LEADS.includes(lead);
     /* Band (cm) through the SAME ratio and temperature as the number, so the
        chart's band and line always agree. */
     const bw = bands ? bandFor(bands, lead, b.water) : null;
@@ -135,7 +145,8 @@ export function resortDays({ time, byModel, tz, region, issueDate, params, slr, 
     out.push({ date, lead, water: r1(b.water), snow: line ? r1(snowOf(b.water)) : null,
       t: r1(b.t), models: b.models, ...(band ? { band } : {}),
       ...(dec ? { snow2c: line ? r1(snowFrom(b.water, b.t, line, lead, b.shape)) : null, nbmLine: dec.line == null ? null : Math.round(dec.line),
-        nbmCycle: dec.cycle, snowSrc: dec.src, ...(dec.reason ? { nbmWhy: dec.reason } : {}) } : {}) });
+        nbmCycle: dec.cycle, snowSrc: dec.src, ...(dec.reason ? { nbmWhy: dec.reason } : {}) } : {}),
+      ...(far ? { capFar: true, snowNoCap: line ? r1(snowOf(b.water, false)) : null } : {}) });
   }
   return out;
 }
