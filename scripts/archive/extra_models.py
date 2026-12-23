@@ -541,6 +541,42 @@ def collect_aigefs(cfg, cycle, resorts, deadline):
 COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigefs}
 
 
+def probe_gust() -> None:
+    """TEMPORARY: print the real gust field names in each source's index / directory."""
+    day = f"{datetime.now(timezone.utc) - timedelta(hours=12):%Y%m%d}"
+    for hh in ("00",):
+        for lead in (1, 6, 48):
+            url = f"{HRRR_URL}/hrrr.{day}/conus/hrrr.t{hh}z.wrfsfcf{lead:02d}.grib2.idx"
+            lines = http(url).decode().splitlines()
+            for i, l in enumerate(lines):
+                if re.search(r"GUST|WIND|GRD:10 m", l):
+                    size = int(lines[i + 1].split(":")[1]) - int(l.split(":")[1]) if i + 1 < len(lines) else -1
+                    log(f"HRRR f{lead:02d} | {l} | {size} bytes")
+        nbm = "https://noaa-nbm-grib2-pds.s3.amazonaws.com"
+        for h2, lead in (("00", 3), ("00", 6), ("00", 48), ("00", 192), ("06", 6), ("12", 24)):
+            url = f"{nbm}/blend.{day}/{h2}/core/blend.t{h2}z.core.f{lead:03d}.co.grib2.idx"
+            try:
+                lines = http(url).decode().splitlines()
+            except Exception as e:
+                log(f"NBM {h2}z f{lead:03d}: {e}")
+                continue
+            for i, l in enumerate(lines):
+                if re.search(r"GUST|WIND", l):
+                    size = int(lines[i + 1].split(":")[1]) - int(l.split(":")[1]) if i + 1 < len(lines) else -1
+                    log(f"NBM {h2}z f{lead:03d} | {l} | {size} bytes")
+        for root in MSC_ROOTS + (HPFX_ROOT,):
+            for lead in ("001", "048"):
+                url = root.format(d=day) + f"/{hh}/{lead}/"
+                try:
+                    text = http(url, retries=1).decode(errors="replace")
+                except Exception as e:
+                    log(f"HRDPS {url}: {e}")
+                    continue
+                for line in text.splitlines():
+                    if re.search(r"href=[^>]*(GUST|WIND|Gust|GST)", line):
+                        log(f"HRDPS {url} | {re.sub('<[^>]+>', ' ', line).split()}")
+
+
 # ---------------------------------------------------------------- rows
 def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     """members: {member (None for deterministic): {lead: fields}}."""
@@ -634,7 +670,7 @@ def range_cycles(spec: str, hours) -> list[datetime]:
 def main() -> int:
     a = sys.argv[1:]
     if "--probe" in a:
-        probe_aigefs()
+        probe_gust()
         return 0
     if not a:
         print(__doc__)
