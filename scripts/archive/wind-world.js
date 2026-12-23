@@ -597,7 +597,8 @@ export const NETWORKS = {
           const e = st.get(c[0]) ?? st.set(c[0], { net: "mf", id: c[0].trim(), name: c[1], lat: Number(c[2]), lon: Number(c[3]), elev: num(c[4]), n: 0 }).get(c[0]);
           if (c[iff]?.trim()) e.n++;
         }
-        for (const { n, ...s } of st.values()) if (n >= 24 && nearAny(resorts, s.lat, s.lon)) out.push(s);
+        for (const { n, ...s } of st.values()) // manual observer posts report wind once or twice a day: only stations that report it through the day
+          if (n >= 2000 && nearAny(resorts, s.lat, s.lon)) out.push(s);
       }
       return out;
     },
