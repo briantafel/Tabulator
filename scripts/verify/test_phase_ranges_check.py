@@ -140,7 +140,7 @@ def write(source, rows):
 
 F = datetime(2025, 6, 1, tzinfo=UTC)
 boards = [dict(source="cocorahs", kind="mapping", resort_id="stowe", station_id="VT-1", value=4.0, elevation_m=300.0,
-               variable="candidate_distance", fetched_at=F)]
+               lat=meta["stowe"]["latlon"][0], lon=meta["stowe"]["latlon"][1], variable="candidate_distance", fetched_at=F)]
 eccc = [dict(source="eccc-daily", kind="mapping", resort_id="tremblant", station_id="7000001", value=8.0, elevation_m=250.0,
              variable="candidate_distance", fetched_at=F, parser_version="eccc-daily-2")]
 om, nbm = [], []
@@ -181,16 +181,20 @@ C.SL.RANGES = table
 # at most the 5 nearest boards per resort, however many the backfills mapped; then a station counts once, with its nearest resort
 more = os.path.join(root, "more")
 arch0, arch = arch, more
-write("cocorahs", [dict(boards[0], station_id=f"S{i}", value=float(i)) for i in range(1, 8)] + [dict(boards[0], resort_id="jay-peak", station_id="S2", value=0.5)])
+_jay = dict(lat=meta["jay-peak"]["latlon"][0], lon=meta["jay-peak"]["latlon"][1])   # S2 sits at Jay Peak, the rest at Stowe
+write("cocorahs", [dict(boards[0], station_id=f"S{i}", value=float(i), **(_jay if i == 2 else {})) for i in range(1, 8)]
+      + [dict(boards[0], resort_id="jay-peak", station_id="S2", value=0.5, **_jay)])
 arch = arch0
 mp7, _, _ = C.load_boards(*SL.connect("local", [more]), ["stowe", "jay-peak"], {"stowe", "jay-peak"}, meta)
 assert dict(zip(mp7.station_id, mp7.resort_id)) == {"S2": "jay-peak", "S1": "stowe", "S3": "stowe", "S4": "stowe", "S5": "stowe"}, mp7
 
 
 # amendment 1: same boards, each given to its nearest resort that has both lines; none within 30 km = dropped
-_mp = C.pd.DataFrame([("new", "A", 1.0, 1.0), ("old", "A", 5.0, 1.0), ("new", "B", 2.0, 1.0), ("old", "C", 3.0, 1.0),
-                      ("far", "B", 31.0, 1.0)], columns=["resort_id", "station_id", "km", "z"])
-_got, _mv = C.assign_boards(_mp, {"old", "far"})
+# A is mapped only to the ineligible "new" but sits about 5 km from "old"; B is far from every eligible resort
+_at = {"new": {"latlon": [44.0, -73.0]}, "old": {"latlon": [44.05, -73.0]}, "far": {"latlon": [46.0, -73.0]}}
+_mp = C.pd.DataFrame([("new", "A", 1.0, 1.0, 44.005, -73.0), ("new", "B", 2.0, 1.0, 43.5, -73.0),
+                      ("old", "C", 3.0, 1.0, 44.06, -73.0)], columns=["resort_id", "station_id", "km", "z", "lat", "lon"])
+_got, _mv = C.assign_boards(_mp, {"old", "far"}, _at)
 assert dict(zip(_got.station_id, _got.resort_id)) == {"A": "old", "C": "old"}, _got
 assert dict(zip(_mv.station_id, _mv.nearest)) == {"A": "new", "B": "new", "C": "old"} and _mv.assigned.isna().sum() == 1, _mv
 

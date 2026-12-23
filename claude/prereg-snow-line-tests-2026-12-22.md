@@ -109,7 +109,8 @@ the central (7), southern (3) and northern Rockies (5), the Eastern Sierra (1). 
 ## Amendment 1, 2026-12-22 (approved by Brian the same day; written before either change was run)
 
 **Seen when this was written:** Test B run 51201004089, which stopped at its self-check and computed no capped arm, and the Test C
-stage 1 counts (run 51201008446). No score of the capped arm and no line-against-observation score for any Test C range.
+stage 1 counts (run 51201008446). The failed check read 11,535 rows, CSI 0.38 -> 0.43 and FAR 0.58 -> 0.51. No score of the capped
+arm and no line-against-observation score for any Test C range.
 
 1. **Test B self-check population.** Run 48199013693 scored every archived day up to the day it ran, not the two past winters only.
    The self-check now uses every archived day through 2026-12-08 (same 14 resorts, leads 4-6, days with an NBM line). It must have

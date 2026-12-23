@@ -57,14 +57,29 @@ def winter_part(d) -> str | None:
 
 
 # ============================================================ snow boards (CoCoRaHS)
-def assign_boards(mp, eligible):
-    """mp: mapping rows (resort_id, station_id, km, z). The boards are the nearest 5 of each resort within 30 km, as before; each is
-    then given to its nearest ELIGIBLE resort (amendment 1: one with both past-winter lines), or dropped if none is within 30 km.
+def km_between(a, b) -> float:
+    (la, lo), (lb, lp) = np.radians(a), np.radians(b)
+    h = np.sin((lb - la) / 2) ** 2 + np.cos(la) * np.cos(lb) * np.sin((lp - lo) / 2) ** 2
+    return float(2 * 6371.0 * np.arcsin(np.sqrt(h)))
+
+
+def assign_boards(mp, eligible, meta):
+    """mp: mapping rows (resort_id, station_id, km, z, lat, lon). The boards are the nearest 5 of each resort within 30 km, as before; each is
+    then given to its nearest ELIGIBLE resort (amendment 1: one with both past-winter lines), measured from the station's own
+    position, whether or not the archive mapped it to that resort. Dropped if none is within 30 km.
     -> (assigned rows; every chosen board with `nearest`, its resort before the amendment, and `assigned`, NaN if dropped)."""
     mp = mp[mp.km <= 30].sort_values(["km", "resort_id", "station_id"])
     top = mp.groupby("resort_id").head(BOARDS_PER_RESORT)
     nearest = top.drop_duplicates("station_id")[["station_id", "resort_id"]].rename(columns={"resort_id": "nearest"})
-    got = mp[mp.station_id.isin(nearest.station_id) & mp.resort_id.isin(eligible)].drop_duplicates("station_id").reset_index(drop=True)
+    pairs = []
+    for s in mp[mp.station_id.isin(nearest.station_id)].drop_duplicates("station_id").itertuples():
+        for rid in sorted(eligible):
+            at = meta.get(rid, {}).get("latlon")
+            d = km_between((s.lat, s.lon), at) if at else np.nan
+            if d <= 30:
+                pairs.append((rid, s.station_id, d, s.z, s.lat, s.lon))
+    got = pd.DataFrame(pairs, columns=["resort_id", "station_id", "km", "z", "lat", "lon"])
+    got = got.sort_values(["km", "resort_id", "station_id"]).drop_duplicates("station_id").reset_index(drop=True)
     moves = nearest.merge(got[["station_id", "resort_id"]].rename(columns={"resort_id": "assigned"}), on="station_id", how="left")
     return got, moves.reset_index(drop=True)
 
@@ -74,6 +89,13 @@ def eligible_resorts(om, nbm, meta) -> set:
     ours, theirs = SL.om_days(om, meta), nbm_resort_days(nbm, meta, 1)
     past = [{r for r, d in zip(x.resort_id, x.local_date) if winter_part(d) == "past"} for x in (ours, theirs)]
     return past[0] & past[1]
+
+
+def days_with_both(om, nbm, meta, ids) -> dict:
+    """Past-winter days per resort that have BOTH lines (printed only)."""
+    ours, theirs = SL.om_days(om, meta), nbm_resort_days(nbm, meta, 1)
+    both = set(zip(ours.resort_id, ours.local_date)) & set(zip(theirs.resort_id, theirs.local_date))
+    return {r: sum(1 for x, d in both if x == r and winter_part(d) == "past") for r in sorted(ids)}
 
 
 def board_losses(moves, obs, before, meta) -> list[dict]:
@@ -94,10 +116,11 @@ def load_boards(con, base, ids, eligible, meta):
     """-> (assigned mapping: station_id, resort_id, km, z ; observations ; losses by resort)."""
     src = SL.src(base, "cocorahs")
     mp = con.execute(f"""
-      SELECT resort_id, station_id, arg_max(value, fetched_at) AS km, arg_max(elevation_m, fetched_at) AS z FROM {src}
+      SELECT resort_id, station_id, arg_max(value, fetched_at) AS km, arg_max(elevation_m, fetched_at) AS z,
+        arg_max(lat, fetched_at) AS lat, arg_max(lon, fetched_at) AS lon FROM {src}
       WHERE kind = 'mapping' AND variable = 'candidate_distance' AND resort_id IN {SL.lit(ids)} GROUP BY ALL""").df()
     every = mp
-    mp, moves = assign_boards(every, eligible)
+    mp, moves = assign_boards(every, eligible, meta)
     before = moves.rename(columns={"nearest": "resort_id"}).merge(every[["station_id", "resort_id", "z"]], on=["station_id", "resort_id"])
     sid = SL.lit(moves.station_id) if len(moves) else "('')"
     obs = con.execute(f"""
@@ -217,6 +240,7 @@ def load_range(con, base, name, ids, meta) -> dict:
         elig = eligible_resorts(D["om"], D["nbm"], meta)
         bmp, bobs, out["board_losses"] = load_boards(con, base, list(ids), elig, meta)
         out["not_eligible"] = sorted(set(ids) - elig)
+        out["both_days"] = days_with_both(D["om"], D["nbm"], meta, elig)
         out["boards"] = board_days(bobs, bmp, meta)
         out["log"] = D["log"] + [f"snow boards: {len(bmp)} mapped stations, {len(out['boards'])} station-days with P and S"]
     out["truth"] = truth
@@ -416,7 +440,7 @@ def run_score(con, base, out, table, meta, names):
         leads = {lead: measure_phase(station_scores(data, meta, lead)) for lead in LEADS}
         res[name] = {"verdict": phase_verdict(leads[1]), "stage1": c, "leads": leads}
         if data.get("board_losses") is not None:
-            res[name] |= {"board_losses": data["board_losses"], "not_eligible": data["not_eligible"]}
+            res[name] |= {k: data[k] for k in ("board_losses", "not_eligible", "both_days")}
         for lead, m in leads.items():
             r, a, b = m["hss_nbm_minus_ours"], m["nbm"], m["ours"]
             L.append(f"| {name} | {lead} | {res[name]['verdict'] if lead == 1 else 'not gated'} | {m['rain']} / {m['snow']} ({m['dates']}) | "
@@ -426,6 +450,7 @@ def run_score(con, base, out, table, meta, names):
         if "board_losses" in x:
             L += ["", f"## Snow boards by nearest resort, past winters ({name}; prereg amendment 1)", "",
                   f"Resorts without both past-winter lines: {', '.join(x['not_eligible']) or 'none'}", "",
+                  "Past-winter days with both lines: " + ", ".join(f"{r} {n}" for r, n in x["both_days"].items()), "",
                   "| nearest resort | boards kept / moved / lost | board-days kept / moved / lost | moved to |", "|---|---|---|---|"]
             L += [f"| {r['resort']} | {r['boards_kept']} / {r['boards_moved']} / {r['boards_lost']} | "
                   f"{r['days_kept']} / {r['days_moved']} / {r['days_lost']} | {', '.join(r['moved_to']) or '-'} |" for r in x["board_losses"]]

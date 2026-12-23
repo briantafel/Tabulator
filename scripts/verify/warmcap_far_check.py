@@ -256,6 +256,12 @@ def main(argv):
             f"(expected 0.60 -> 0.54): {'REPRODUCED' if ok else 'MISMATCH'}")
     print(line, flush=True)
     if not ok:
+        # old rule and veto only (nothing of the capped arm), so a second miss can be diagnosed
+        g = J[J.resort_id.isin(ids14) & J.nbm_line.notna() & (J.local_date <= SELF_THROUGH)]
+        for name, x in g.groupby(g.local_date.map(season_of).fillna("other")):
+            old, veto = SW.scores(x.sheet, x.obs)["10"], SW.scores(x.cf_veto, x.obs)["10"]
+            print(f"  {name}: {len(x)} rows, CSI {fmt(old['csi'])} -> {fmt(veto['csi'])}, FAR {fmt(old['far'])} -> {fmt(veto['far'])}")
+        print("\n".join(f"  {x}" for x in log), flush=True)
         raise SystemExit("self-check against run 48199013693 failed: stopping before the capped arm is computed")
     J = add_candidate(add_base(J, veto_ids), veto_ids, slr)
     J["season"] = J.local_date.map(season_of)
