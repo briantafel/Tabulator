@@ -493,7 +493,9 @@ test("order: all US work, daily then history, before any other country", async (
     assert.equal(r.code, 0, r.out);
     if (mode !== "probe") usFirst(fake.calls);
     const meta = fake.calls.map((u) => new URL(u));
-    assert.ok(meta.findIndex((u) => u.pathname.endsWith("metadata") && !u.searchParams.get("radius").startsWith("40.5")) > meta.findIndex((u) => u.searchParams.has("stid")));
+    const lists = meta.filter((u) => u.pathname.endsWith("metadata")).map((u) => u.searchParams.get("radius").startsWith("40.5"));
+    assert.deepEqual(lists, [true, false, false], "station lists: US resorts first");
+    assert.ok(meta.findLastIndex((u) => u.pathname.endsWith("metadata")) < meta.findIndex((u) => u.searchParams.has("stid")), "all lists before any data");
   }
 });
 
@@ -541,4 +543,43 @@ test("probe depth failures: backfill says depth unknown, not nothing left", asyn
   const r = await go("backfill", { fake: part((u) => u.searchParams.get("start") === "202612201200" && [503, 2]) });
   assert.match(r.out, /DEPTH UNKNOWN/);
   assert.doesNotMatch(r.out, /NOTHING LEFT/);
+});
+
+test("a US station listed only near a Canadian resort is part of the US work", async () => {
+  const good = api(), border = `${SECRET_STATION}US77`;
+  const fake = async (u) => {
+    const r = await good(u);
+    if (!u.includes("metadata") || !new URL(u).searchParams.get("radius").startsWith("50.1")) return r;
+    const j = JSON.parse(await r.text());
+    j.STATION.push({ ...j.STATION[1], STID: border, COUNTRY: "US" });
+    j.SUMMARY.NUMBER_OF_OBJECTS = j.STATION.length;
+    return { status: 200, text: async () => JSON.stringify(j) };
+  };
+  const r = await go("backfill", { fake });
+  assert.equal(r.code, 0, r.out);
+  assert.ok(stored(r.store).has(border));
+  assert.ok(stored(r.store, "raw/history/").has(border));
+  assert.match(r.out, /NOTHING LEFT to fetch/);
+});
+
+test("US probe finds nothing but Canada works: US history is asked at that depth, and the depth is called unknown", async () => {
+  const hours3 = (u) => { const q = u.searchParams; return q.get("end")?.slice(8) !== undefined && Date.parse(iso(q.get("end"))) - Date.parse(iso(q.get("start"))) === 3 * 3600e3; };
+  const iso = (x) => `${x.slice(0, 4)}-${x.slice(4, 6)}-${x.slice(6, 8)}T${x.slice(8, 10)}:${x.slice(10)}:00Z`;
+  const fake = part((u) => u.searchParams.has("start") && !abroad(u) && hours3(u) && [200, 2]);
+  const r = await go("backfill", { fake });
+  const spans = json(r.store, "coverage.json")[`${SECRET_STATION}US1`];
+  assert.ok(Math.min(...spans.map((x) => x[0])) <= NOW - 6.8 * 864e5, "back to the depth Canada showed");
+  assert.match(r.out, /US history DEPTH UNKNOWN/);
+  assert.doesNotMatch(r.out, /NOTHING LEFT/);
+});
+
+test("an already refused country is not news again, though a different sample is asked each time", async () => {
+  const store = bucket(), closed = part((u) => asksCA(u) && [403, 403], { n: 100 });
+  assert.equal((await go("backfill", { store, fake: closed })).code, 1);
+  for (const day of [1, 2, 3]) {
+    const r = await go("daily", { store, fake: closed, env: sched, now: NOW + day * 864e5 });
+    assert.equal(r.code, 0, r.out);
+  }
+  const again = await go("backfill", { store, fake: closed, now: NOW + 3 * 864e5 + 3600e3 });
+  assert.equal(again.code, 0, again.out);
 });
