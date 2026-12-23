@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "iem-asos, iem-hads, eccc-hourly, eccc-daily, snotel, or report (prints the table from the done markers)"
+        description: "iem-asos, iem-hads, iem-rwis, eccc-hourly, eccc-daily, snotel, or report (prints the table from the done markers)"
         type: string
         default: iem-asos
       start:
@@ -17,9 +17,13 @@ on:
         type: string
         default: "2023-10-01"
       end:
-        description: "last day (YYYY-MM-DD)"
+        description: "last day (YYYY-MM-DD); empty = yesterday"
         type: string
-        default: "2026-11-22"
+        default: ""
+      refetch:
+        description: "optional: months (YYYY-MM, comma separated) to take again although marked done"
+        type: string
+        default: ""
       dry_run:
         description: "fetch and parse only: nothing uploaded, no markers"
         type: boolean
@@ -56,6 +60,7 @@ jobs:
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
           WB_SOURCE: ${{ inputs.source }}
           WB_START: ${{ inputs.start }}
+          WB_REFETCH_MONTHS: ${{ inputs.refetch }}
           WB_END: ${{ inputs.end }}
           WB_DRY: ${{ inputs.dry_run }}
           WB_STATION: ${{ inputs.station }}
