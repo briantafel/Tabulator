@@ -46,7 +46,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pytest -q scripts/archive/test_regional_status.py scripts/archive/test_regional_eps_order.py scripts/maps/test_pilot_workdir.py scripts/issued
-          for t in scripts/maps/test_fetch_osm.py scripts/maps/test_refresh_workflow.py scripts/maps/test_refresh_plan.py; do
+          for t in scripts/maps/test_fetch_osm.py scripts/maps/test_refresh_workflow.py scripts/maps/test_refresh_plan.py scripts/maps/test_boundary.py; do
             echo "== $t"
             python3 "$t"
           done
