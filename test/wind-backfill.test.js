@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -199,4 +200,53 @@ test("a month of nothing but zeros is a dead sensor, not a calm month", () => {
   assert.equal(deadSensor(Array(47).fill(z(0))), false);
   assert.equal(deadSensor([...Array(48).fill(z(0)), z(3)]), false);
   assert.equal(deadSensor([...Array(48).fill(z(0)), z(9, "wind_gust_max")]), false);
+});
+
+test("run id changes when a job is re-run, so a second attempt cannot replace loaded files", () => {
+  const a = { GITHUB_RUN_ID: "51", GITHUB_RUN_ATTEMPT: "1" }, b = { ...a, GITHUB_RUN_ATTEMPT: "2" };
+  assert.equal(runIdFor("snotel", "2025-01", a), "wind-hist-snotel-2025-01-51-1");
+  assert.notEqual(runIdFor("snotel", "2025-01", a), runIdFor("snotel", "2025-01", b));
+  assert.equal(runStamp({}), "local-1");
+});
+
+test("settledRange keeps only whole months that ended 5 or more days ago", () => {
+  const now = Date.parse("2026-12-23T19:00:00Z");
+  assert.deepEqual(settledRange("2023-10-01", "2026-12-22", now), { start: "2023-10-01", end: "2026-11-30" });
+  assert.deepEqual(settledRange("2023-10-15", "2023-12-15", now), { start: "2023-10-01", end: "2023-11-30" });
+  assert.deepEqual(settledRange("2020-10-01", "2023-09-30", now), { start: "2020-10-01", end: "2023-09-30" });
+  assert.deepEqual(settledRange("2025-12-01", "2026-01-31", now), { start: "2025-12-01", end: "2026-01-31" });
+  assert.deepEqual(settledRange("2026-10-01", "2026-12-31", Date.parse("2026-12-03T00:00:00Z")), { start: "2026-10-01", end: "2026-10-31" });
+  assert.equal(settledRange("2026-12-01", "2026-12-22", now), null);
+});
+
+test("misplaced: over 5 km between IEM and NWS is an error, an unknown position is not compared", () => {
+  assert.match(misplaced({ lat: 43.57, lon: -111.22 }, { lat: 46.17, lon: -115.59 }), /km apart/);
+  assert.equal(misplaced({ lat: 40, lon: -105 }, { lat: 40.04, lon: -105 }), null);
+  assert.match(misplaced({ lat: 40, lon: -105 }, { lat: 40.05, lon: -105 }), /5\.6 km/);
+  assert.equal(misplaced({ lat: null, lon: -105 }, { lat: 40, lon: -105 }), null);
+});
+
+test("SNOTEL months are judged one at a time: rejected share and gust below mean", () => {
+  const el = (code, values) => ({ stationElement: { elementCode: code, storedUnitCode: "mph" }, values });
+  const hours = (month, n, v) => Array.from({ length: n }, (_, i) => ({ date: `${month}-${String(1 + Math.floor(i / 24)).padStart(2, "0")} ${String(i % 24).padStart(2, "0")}:00`, value: v(i) }));
+  const st = { id: "1:WA:SNTL", tzOffset: 0, resorts: [] };
+  const run = (speed, gust) => snotelWindRows([{ data: [el("WSPDV", [...hours("2025-01", 100, speed), ...hours("2025-02", 100, () => 10)]), el("WSPDX", [...hours("2025-01", 100, gust), ...hours("2025-02", 100, () => 20)])] }], st, ctx).checks;
+  const neg = run((i) => (i < 20 ? -5 : 10), () => 20);
+  assert.match(badSnotelMonth(neg["2025-01"]), /20 of 200 .* rejected/);
+  assert.equal(badSnotelMonth(neg["2025-02"]), null);
+  assert.equal(badSnotelMonth(run((i) => (i < 10 ? -5 : 10), () => 20)["2025-01"]), null);   // exactly 5 % passes
+  const inv = run(() => 10, (i) => (i < 8 ? 0 : 20));   // 8 % of January, 4 % of the two months together
+  assert.match(badSnotelMonth(inv["2025-01"]), /WSPDX below WSPDV in 8\/100/);
+  assert.equal(badSnotelMonth(inv["2025-02"]), null);
+  assert.equal(badSnotelMonth(undefined), null);
+});
+
+test("station list: held and unconfirmed stations are out, listed positions back the live check, noIem has no IEM route", () => {
+  const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  const all = [f.nws, f.iem].flatMap((l) => Object.values(l).flat());
+  for (const id of ["ITDE6", "GTGW4", "GSCN5", "CO115", "CO120", "CO124", "CO154", "CO155", "CO157", "CO159"]) { assert.ok(f.held[id]); assert.ok(!all.some((s) => s.id === id), id); }
+  assert.ok(all.filter((s) => s.id === "CO057").every((s) => s.elev === 3185));
+  assert.ok(all.filter((s) => s.noElev).every((s) => s.elev === null));
+  assert.equal(routes({ id: "STUC1", noIem: "23.8 km" }, "DCP"), false);
+  assert.ok(Object.values(f.nws).flat().some((s) => typeof s.lat === "number" && typeof s.lon === "number"));
 });

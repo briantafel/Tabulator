@@ -165,3 +165,17 @@ test("eccWindows / judgeGap: normal run is the last 6 h; grace boundary", () => 
   assert.equal(judgeGap({ ...args, coveredUntil: ago(GRACE_H) }).hard, false);
   assert.equal(judgeGap({ ...args, coveredUntil: ago(GRACE_H + 0.1) }).hard, true);
 });
+
+test("a listed station NWS puts over 5 km from the listed position is rejected loudly and writes nothing", async () => {
+  const { root, rawDir } = await setup();
+  await writeFile(`${root}src/data/wind-stations.json`, JSON.stringify({ nws: { "mt-rose": [{ id: "GOOD", name: "g", elev: 1, km: 1, lat: 39.31, lon: -119.9 }, { id: "FAR", name: "f", elev: 1, km: 1, lat: 43.57, lon: -111.22 }] } }));
+  const realFetch = globalThis.fetch, rows = [];
+  globalThis.fetch = async () => okRes({ features: [{ geometry: { coordinates: [-119.9, 39.3] }, properties: { timestamp: "2026-12-18T10:00:00+00:00", windSpeed: { value: 18, unitCode: "wmoUnit:km_h-1" } } }] });
+  try {
+    const r = await collect({ resorts: [], sink: { write: (x) => rows.push(x) }, rawDir, fetchedAt: NOW, runId: "r", log() {}, root, net: NO_WAIT });
+    assert.equal(r.ok, false);
+    assert.match(r.failures.join(), /nws FAR: NWS position is \d+\.\d km from the listed/);
+    assert.ok(rows.some((x) => x.station_id === "nws:GOOD"));
+    assert.ok(!rows.some((x) => x.station_id === "nws:FAR"));
+  } finally { globalThis.fetch = realFetch; }
+});
