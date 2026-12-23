@@ -37,6 +37,7 @@ const HOUR = 3600e3, DAY = 24 * HOUR;
 const SHORT_BY = 6 * HOUR;
 const BACKOFF_S = [30, 60, 120, 240];
 const FAIL_LIMIT = 5;               // resorts in a row without an answer before the station list is given up
+const SAMPLE = 5;                   // stations of a refused country asked in a run
 const BROKEN_LIMIT = 40;            // unanswered requests in a row that end the run
 
 /* ------------------------------------------------------------ storage */
@@ -164,14 +165,17 @@ const countryOf = (resort) => (resort.region === "Canada" ? "CA" : resort.nws ? 
 
 /** Metadata for every station near every resort, stored raw. A resort that is refused or fails is listed and asked again
  *  on every run; the others carry on. */
-export async function refreshRoster(ctx) {
-  if (ctx.roster) return ctx.roster;
+export async function refreshRoster(ctx, us) {
+  if (ctx.rosterDone.has(us)) return ctx.roster;
   const { api, store, resorts, runId, now } = ctx;
-  const roster = getJson(store, `${PREFIX}roster.json`) ?? { stations: {}, counts: {}, missingResorts: [] };
-  const stale = !roster.refreshed || now - Date.parse(roster.refreshed) >= 7 * DAY;
+  const roster = ctx.roster ?? getJson(store, `${PREFIX}roster.json`) ?? { stations: {}, counts: {}, missingResorts: [] };
+  ctx.rosterStale ??= !roster.refreshed || now - Date.parse(roster.refreshed) >= 7 * DAY;
+  const stale = ctx.rosterStale;
   const knownMissing = new Set(roster.missingResorts);
-  const wanted = stale ? resorts : resorts.filter((r) => knownMissing.has(r.id));
-  const fresh = new Map(), missing = new Set();
+  // US resorts in one stage, the others in a second: nothing is asked for another country before the US work is done.
+  const wanted = resorts.filter((r) => (countryOf(r) === "US") === us && (stale || knownMissing.has(r.id)));
+  const asking = new Set(wanted.map((r) => r.id));
+  const fresh = new Map(), missing = new Set(roster.missingResorts.filter((id) => !asking.has(id)));
   let failedInRow = 0, late = false;
   ctx.roster = roster;
   for (const resort of wanted) {
@@ -205,9 +209,11 @@ export async function refreshRoster(ctx) {
     }
   }
   for (const [id, info] of fresh) roster.stations[id] = info;
-  if (!Object.keys(roster.stations).length) throw new RunStop(late ? "time limit reached before any station list was fetched" : "no station was returned near any resort");
+  ctx.rosterDone.add(us);
+  if (!us && !Object.keys(roster.stations).length) throw new RunStop(late ? "time limit reached before any station list was fetched" : "no station was returned near any resort");
   roster.missingResorts = [...missing];
-  if (stale && !late) roster.refreshed = new Date(now).toISOString();
+  if (late) ctx.rosterLate = true;
+  if (!us && stale && !ctx.rosterLate) roster.refreshed = new Date(now).toISOString();
   putJson(store, `${PREFIX}roster.json`, roster);
   return roster;
 }
@@ -226,11 +232,13 @@ export function groups(roster) {
 }
 
 /* ------------------------------------------------------------ probe */
-export async function probe(ctx) {
-  const roster = await refreshRoster(ctx);
-  const { store, now } = ctx;
-  const history = {};
-  const countries = [...new Set(Object.values(roster.stations).map((s) => s.country))].sort();
+const inStage = (country, us) => (country === "US") === us;
+
+export async function probe(ctx, us) {
+  const roster = await refreshRoster(ctx, us);
+  const { now } = ctx;
+  const history = ctx.probeHistory;
+  const countries = [...new Set(Object.values(roster.stations).map((s) => s.country))].filter((c) => inStage(c, us)).sort();
   for (const country of countries) {
     // Stations said to be reporting come first; PERIOD_OF_RECORD can be empty or stale, so others are tried too.
     const recent = ([, s]) => Number(!(s.until && now - Date.parse(s.until) < 3 * DAY));
@@ -243,7 +251,7 @@ export async function probe(ctx) {
       if (r.kind === "refused") await alive(ctx);
       return { ...r, withData: r.stations?.filter(hasObs).map((s) => s.STID) ?? [] };
     };
-    const out = { sampleStations: 0, days: 0, firstRefusedDays: null, why: null, failedAges: [] };
+    const out = { at: new Date(now).toISOString(), sampleStations: 0, days: 0, firstRefusedDays: null, why: null, failedAges: [], refused: false };
     const youngest = HISTORY_AGES_DAYS[0];
     let sample = [], last = null;
     for (const list of [ids.slice(0, 10), ids.slice(10, 20), ids.slice(-10)]) {
@@ -252,8 +260,8 @@ export async function probe(ctx) {
       sample = last.withData;
       if (sample.length) break;
     }
-    // One refused station refuses a whole request: find stations that answer on their own.
-    if (!sample.length && last?.kind !== "empty") {
+    // One bad station can refuse or empty a whole request: find stations that answer on their own.
+    if (!sample.length) {
       for (const id of ids.slice(0, 10)) {
         last = await ask([id], youngest);
         sample.push(...last.withData);
@@ -261,6 +269,7 @@ export async function probe(ctx) {
       }
     }
     out.sampleStations = sample.length;
+    out.refused = !sample.length && last?.kind === "refused";
     for (const age of HISTORY_AGES_DAYS) {
       const r = sample.length ? (age === youngest ? { withData: sample } : await ask(sample, age)) : last;
       if (r.withData?.length) { out.days = age; continue; }
@@ -272,21 +281,28 @@ export async function probe(ctx) {
     }
     history[country] = out;
   }
-  const incomplete = Object.values(history).some((h) => h.failedAges.length);
-  if (incomplete) ctx.count.probeFailed++;
-  const result = { at: new Date(now).toISOString(), history, incomplete, stations: Object.keys(roster.stations).length };
-  putJson(store, `${PREFIX}probe.json`, result);
-  ctx.say(`stations within ${RADIUS_MILES} miles of a resort: ${result.stations}`);
-  for (const [c, h] of Object.entries(history)) {
+  if (countries.some((c) => history[c].failedAges.length)) ctx.count.probeFailed++;
+  saveProbe(ctx);
+  for (const [c, h] of countries.map((c) => [c, history[c]])) {
     const n = Object.values(roster.stations).filter((s) => s.country === c).length;
     ctx.say(!h.days ? `${c} (${n} stations): listed but NO observations in the sample (${h.why})`
       : `${c} (${n} stations): observations returned back to ${h.days} days${h.firstRefusedDays ? `; none at ${h.firstRefusedDays} days (${h.why})` : ""}`);
   }
+  if (us) return;                                  // the totals follow the other countries
+  ctx.say(`stations within ${RADIUS_MILES} miles of a resort: ${Object.keys(roster.stations).length}`);
   if (roster.missingResorts.length) ctx.say(`resorts with NO station list (refused, empty or failed): ${roster.missingResorts.join(", ")}`);
   ctx.say("stations per resort (all / with a snow sensor / restricted):");
   for (const [id, c] of Object.entries(roster.counts)) ctx.say(`  ${id}: ${c.stations} / ${c.snowSensor} / ${c.restricted}`);
-  if (!Object.values(history).some((h) => h.days)) throw new RunStop(incomplete ? "the probe's data requests failed: how far back the token reaches is unknown; run it again" : "no observations were returned for any station at any age: the token gives metadata only");
-  return result;
+}
+
+const depthUnknown = (history) => Object.values(history).some((h) => h.failedAges?.length);
+const saveProbe = (ctx) => putJson(ctx.store, `${PREFIX}probe.json`, { at: new Date(ctx.now).toISOString(), history: ctx.probeHistory,
+  incomplete: depthUnknown(ctx.probeHistory), stations: Object.keys(ctx.roster.stations).length });
+/** Probe this stage's countries again if any has no result under a day old without failed requests. */
+async function probeIfStale(ctx, us) {
+  const roster = await refreshRoster(ctx, us);
+  const stale = (h) => !h?.at || h.failedAges?.length || ctx.now - Date.parse(h.at) > DAY;
+  if (Object.values(roster.stations).some((s) => inStage(s.country, us) && stale(ctx.probeHistory[s.country]))) await probe(ctx, us);
 }
 
 /* ------------------------------------------------------------ pulls */
@@ -323,7 +339,9 @@ async function fetchBatch(ctx, group, ids, from, to, { prefix, live }) {
     const r = await timeseries(ctx, part, from, to, depth ? { tries: 2 } : undefined);
     if (r.kind === "late") return void (ctx.count.notReached += part.length);
     for (const id of part) ctx.asked.add(id);
-    if (r.kind === "ok" || (r.kind === "empty" && !(live && part.length > 1))) {
+    // An empty answer for several stations is looked into in the daily pull, and in history if any of them has delivered.
+    const lookInto = r.kind === "empty" && part.length > 1 && (live || part.some((id) => ctx.got.has(id) || ctx.delivered.has(id)));
+    if (r.kind === "ok" || (r.kind === "empty" && !lookInto)) {
       ctx.brokenRow = 0;
       const stored = r.stations.filter(hasObs);
       if (stored.length) {
@@ -369,36 +387,62 @@ async function fetchBatch(ctx, group, ids, from, to, { prefix, live }) {
 const shuffled = (ctx, ids) => ids.map((id) => [createHash("sha256").update(`${ctx.runId} ${id}`).digest("hex"), id]).sort().map((x) => x[1]);
 /** Stations refused on their own before are asked apart, and after everything else: they cannot take good ones with them. */
 const PASSES = [false, true];
-const inPass = (ctx, ids, refused) => shuffled(ctx, ids.filter((id) => ctx.refusedBefore.has(id) === refused));
+const inPass = (ctx, ids, refused) => shuffled(ctx, ids.filter((id) => (ctx.refusedBefore.has(id) || ctx.refusedNow.has(id)) === refused));
+
+/** A country (not the US) whose probe was refused gets a small sample, a different one each run, instead of everything.
+ *  If the sample delivers, the country is asked in full again, at once, and probed anew by the next backfill. */
+async function onlySampled(ctx, roster, country, from, to, opts) {
+  const h = ctx.probeHistory[country];
+  if (country === "US" || !h?.refused) return false;
+  if (!ctx.sampled.has(country)) {
+    ctx.sampled.add(country);
+    const ids = shuffled(ctx, Object.keys(roster.stations).filter((id) => roster.stations[id].country === country)).slice(0, SAMPLE);
+    await fetchBatch(ctx, { country }, ids, from, to, opts);
+    if (ids.some((id) => ctx.got.has(id))) { h.refused = false; h.at = null; saveProbe(ctx); }
+  }
+  return h.refused;
+}
 const batchesOf = (ids) => Array.from({ length: Math.ceil(ids.length / BATCH) }, (_, i) => ids.slice(i * BATCH, (i + 1) * BATCH));
 
-export async function daily(ctx) {
+/** The window the daily pull should cover now, or null when the last one is recent enough. */
+function liveWindow(ctx) {
   const { store, now } = ctx;
   const state = getJson(store, `${PREFIX}state.json`) ?? {};
   if (state.lastLive && now - Date.parse(state.lastLive) < 20 * HOUR) {
     ctx.say(`skip: the last daily pull is ${Math.round((now - Date.parse(state.lastLive)) / HOUR)} h old (under 20 h); nothing fetched`);
-    return;
+    return null;
   }
-  const roster = await refreshRoster(ctx);
   // Overlap: always 72 h; after a longer break, from the last good pull, as far back as the probe found data.
-  const depth = getJson(store, `${PREFIX}probe.json`)?.history?.US?.days || LIVE_HOURS / 24;
+  const depth = ctx.probeHistory.US?.days || LIVE_HOURS / 24;
   const from = minute(Math.max(Math.min(now - LIVE_HOURS * HOUR, state.lastLive ? Date.parse(state.lastLive) - DAY : now), now - Math.max(depth * DAY, LIVE_HOURS * HOUR)));
   if (state.lastLive && from > Date.parse(state.lastLive)) ctx.gap({ what: "older than the token reaches", from: state.lastLive, to: new Date(from).toISOString() });
+  return { from, to: minute(now) };
+}
+
+async function livePhase(ctx, us, { from, to }) {
+  const roster = await refreshRoster(ctx, us);
+  const opts = { prefix: `${PREFIX}raw/live/${ctx.runId}/`, live: true };
   ctx.liveRan = true;
-  const had = ctx.count.stored, missed = ctx.count.notReached;
-  let total = 0;
+  const had = ctx.count.stored, missed = ctx.count.notReached, asked = new Set();
   for (const refused of PASSES) {
-    for (const group of groups(roster)) {
-      for (const ids of batchesOf(inPass(ctx, group.ids, refused))) {
-        total += ids.length;
-        await fetchBatch(ctx, group, ids, from, minute(now), { prefix: `${PREFIX}raw/live/${ctx.runId}/`, live: true });
+    for (const group of groups(roster).filter((g) => inStage(g.country, us))) {
+      if (await onlySampled(ctx, roster, group.country, from, to, opts)) continue;
+      for (const ids of batchesOf(inPass(ctx, group.ids.filter((id) => !asked.has(id) && !ctx.got.has(id)), refused))) {
+        for (const id of ids) asked.add(id);
+        await fetchBatch(ctx, group, ids, from, to, opts);
       }
     }
   }
   const cut = ctx.count.notReached - missed;
   if (cut) ctx.count.liveCut += cut;
-  else if (ctx.count.stored > had) putJson(store, `${PREFIX}state.json`, { ...getJson(store, `${PREFIX}state.json`), lastLive: new Date(now).toISOString() });
-  ctx.say(`daily pull: ${total} stations asked for, ${ctx.count.stored - had} responses stored, ${Math.round((now - from) / HOUR)} h window`);
+  else if (ctx.count.stored > had) putJson(ctx.store, `${PREFIX}state.json`, { ...getJson(ctx.store, `${PREFIX}state.json`), lastLive: new Date(ctx.now).toISOString() });
+  ctx.say(`daily pull, ${us ? "US" : "other countries"}: ${asked.size} stations asked for, ${ctx.count.stored - had} responses stored, ${Math.round((to - from) / HOUR)} h window`);
+}
+
+export async function daily(ctx) {
+  const window = liveWindow(ctx);
+  if (!window) return;
+  for (const us of [true, false]) await livePhase(ctx, us, window);
 }
 
 /** Block starts (Mondays 00:00 UTC), newest first. */
@@ -416,7 +460,8 @@ export function plan(roster, history, now, since) {
   const items = [];
   const best = Math.max(0, ...Object.values(history).map((h) => h.days ?? 0));
   for (const [n, group] of groups(roster).entries()) {
-    const depth = history[group.country]?.days || best;
+    const h = history[group.country];
+    const depth = h?.days || best || (h?.failedAges?.length ? LIVE_HOURS / 24 : 0);   // failed probe: ask at least the live window
     if (!depth) continue;
     const reach = Math.max(since, now - depth * DAY);
     for (const start of blocks(now, reach)) {
@@ -431,31 +476,43 @@ export function plan(roster, history, now, since) {
   return items.sort((a, b) => { for (let k = 0; k < a.order.length; k++) if (a.order[k] !== b.order[k]) return a.order[k] - b.order[k]; return 0; });
 }
 
-export async function backfill(ctx, { since, deadline }) {
-  const { store, now } = ctx;
-  await daily(ctx);                                   // the newest data first
-  let found = getJson(store, `${PREFIX}probe.json`);
-  if (!found || found.incomplete || now - Date.parse(found.at) > DAY) found = await probe(ctx);
-  const roster = await refreshRoster(ctx);
-  const items = plan(roster, found.history, now, since);
-  if (!items.length) throw new RunStop("backfill has nothing it can ask for: the probe found no history");
-  const need = (i) => i.group.ids.filter((id) => !covers(ctx.coverage[id], i.from, i.to));
-  const count = () => items.reduce((n, i) => n + need(i).length, 0);
-  const total = items.reduce((n, i) => n + i.group.ids.length, 0);
-  ctx.say(`backfill: ${total} station-weeks in reach, ${total - count()} already stored`);
-  const before = ctx.count.notReached;
+const need = (ctx, item) => item.group.ids.filter((id) => !covers(ctx.coverage[id], item.from, item.to));
+
+async function historyPhase(ctx, us, items) {
+  const roster = ctx.roster, asked = new Set();
   for (const refused of PASSES) {
-    for (const item of items) {
-      for (const ids of batchesOf(inPass(ctx, need(item), refused))) {
-        await fetchBatch(ctx, item.group, ids, item.from, item.to, { prefix: `${PREFIX}raw/history/${stamp(item.from)}_${stamp(item.to)}/${ctx.runId}-`, live: false });
+    for (const [n, item] of items.entries()) {
+      const opts = { prefix: `${PREFIX}raw/history/${stamp(item.from)}_${stamp(item.to)}/${ctx.runId}-`, live: false };
+      if (await onlySampled(ctx, roster, item.group.country, item.from, item.to, opts)) continue;
+      for (const ids of batchesOf(inPass(ctx, need(ctx, item).filter((id) => !asked.has(`${n} ${id}`)), refused))) {
+        for (const id of ids) asked.add(`${n} ${id}`);
+        await fetchBatch(ctx, item.group, ids, item.from, item.to, opts);
       }
-      if (ctx.clock() > deadline) break;
+      if (ctx.clock() > ctx.deadline) return;
     }
   }
-  const left = count(), skipped = ctx.count.notReached - before;
-  ctx.say(ctx.clock() > deadline || skipped ? `backfill: time limit reached; ${left} station-weeks not stored yet, run backfill again`
-    : left ? `backfill: NOTHING LEFT except ${left} station-weeks listed as gaps (run backfill again to ask for them again)`
-      : "backfill: NOTHING LEFT to fetch");
+}
+
+/** All the US work (newest data, probe, history), then the other countries. */
+export async function backfill(ctx, { since }) {
+  const window = liveWindow(ctx), items = [];
+  const before = ctx.count.notReached;
+  for (const us of [true, false]) {
+    if (!us) await probeIfStale(ctx, us);          // first, so a refused country is only sampled
+    if (window) await livePhase(ctx, us, window);
+    if (us) await probeIfStale(ctx, us);
+    const mine = plan(await refreshRoster(ctx, us), ctx.probeHistory, ctx.now, since).filter((i) => inStage(i.group.country, us));
+    items.push(...mine);
+    await historyPhase(ctx, us, mine);
+  }
+  if (!items.length) throw new RunStop("backfill has nothing it can ask for: the probe found no history");
+  const left = items.reduce((n, i) => n + need(ctx, i).length, 0);
+  const total = items.reduce((n, i) => n + i.group.ids.length, 0);
+  ctx.say(`backfill: ${total - left} of ${total} station-weeks in reach are stored`);
+  ctx.say(ctx.clock() > ctx.deadline || ctx.count.notReached > before ? `backfill: time limit reached; ${left} station-weeks not stored yet, run backfill again`
+    : depthUnknown(ctx.probeHistory) ? "backfill: history DEPTH UNKNOWN (some probe requests failed): there may be more to fetch, run backfill again"
+      : left ? `backfill: NOTHING LEFT except ${left} station-weeks of gaps or refused countries (run backfill again to ask again)`
+        : "backfill: NOTHING LEFT to fetch");
 }
 
 /* ------------------------------------------------------------ run */
@@ -483,7 +540,7 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
   const ctx = { api, store, resorts, runId, now, clock, deadline, say, note: (x) => notes.push(x), gap: (x) => gaps.push(x),
     count: { stored: 0, broken: 0, notReached: 0, liveCut: 0, newMissing: 0, probeFailed: 0, short: 0 },
     asked: new Set(), got: new Set(), gapped: new Set(), lost: new Set(), silent: new Set(), blank: new Set(), refusedNow: new Set(), refusedBefore: new Set(),
-    brokenRow: 0, seq: 0, coverage: {}, unsaved: 0, canary: new Set() };
+    brokenRow: 0, seq: 0, rosterDone: new Set(), sampled: new Set(), delivered: new Set(), probeHistory: {}, coverage: {}, unsaved: 0, canary: new Set() };
   const fingerprint = createHash("sha256").update(token).digest("hex").slice(0, 12);
   const readState = () => getJson(store, `${PREFIX}state.json`) ?? {};
   let code = 0, error = null, known = new Set(), newLost = 0, newSilent = 0;
@@ -492,16 +549,24 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
     known = new Set(state.knownGaps ?? []);
     ctx.canary = new Set(state.canary ?? []);
     ctx.refusedBefore = new Set(state.refusedStations ?? []);
-    const delivered = new Set(state.delivered ?? []), silentBefore = new Set(state.silent ?? []);
+    ctx.delivered = new Set(state.delivered ?? []);
+    ctx.probeHistory = getJson(store, `${PREFIX}probe.json`)?.history ?? {};
+    const silentBefore = new Set(state.silent ?? []);
     ctx.coverage = getJson(store, `${PREFIX}coverage.json`) ?? {};
     // A token found dead is checked again by every run; while the answer is no, the daily schedule stays green.
     if (state.refused?.token === fingerprint) await alive(ctx, { fresh: true });
-    if (mode === "probe") await probe(ctx);
+    if (mode === "probe") {
+      for (const us of [true, false]) await probe(ctx, us);
+      if (!Object.values(ctx.probeHistory).some((h) => h.days)) {
+        throw new RunStop(depthUnknown(ctx.probeHistory) ? "the probe's data requests failed: how far back the token reaches is unknown; run it again"
+          : "no observations were returned for any station at any age: the token gives metadata only");
+      }
+    }
     else if (mode === "daily") await daily(ctx);
-    else await backfill(ctx, { since: Date.parse(since), deadline });
+    else await backfill(ctx, { since: Date.parse(since) });
     newLost = [...ctx.lost].filter((id) => !known.has(id)).length;
     // Nothing from a station that delivered before, or from a whole batch, is news the first time.
-    newSilent = [...ctx.silent].filter((id) => !silentBefore.has(id) && (delivered.has(id) || ctx.blank.has(id))).length;
+    newSilent = [...ctx.silent].filter((id) => !silentBefore.has(id) && (ctx.delivered.has(id) || ctx.blank.has(id))).length;
     // Asked for data and stored none: either the token is dead (alive throws) or something is wrong. Never a quiet green,
     // except a backfill (with no daily pull in it) that only asked again for gaps already reported.
     if (ctx.asked.size && !ctx.count.stored) {
@@ -514,8 +579,8 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
     delete after.refused;
     const knownGaps = [...new Set([...[...known].filter((id) => !ctx.got.has(id)), ...ctx.gapped])].sort();
     const without = (ids) => [...new Set(ids)].filter((id) => !ctx.got.has(id)).sort();
-    putJson(store, `${PREFIX}state.json`, { ...after, knownGaps, refusedStations: without([...ctx.refusedBefore, ...ctx.refusedNow]),
-      silent: without([...silentBefore, ...ctx.silent]), delivered: [...new Set([...delivered, ...ctx.got])].sort(), worked: after.worked ?? new Date(now).toISOString(), canary: [...ctx.canary] });
+    putJson(store, `${PREFIX}state.json`, { ...after, knownGaps,
+      silent: without([...silentBefore, ...ctx.silent]), delivered: [...new Set([...ctx.delivered, ...ctx.got])].sort(), worked: after.worked ?? new Date(now).toISOString(), canary: [...ctx.canary] });
   } catch (e) {
     code = 1;
     const state = readState();
@@ -536,6 +601,11 @@ export async function run({ mode, env = process.env, store, resorts, fetchImpl, 
   }
   // Everything below runs after a stop too; the time limit leaves room for it before GitHub ends the job.
   saveCoverage(ctx);
+  // The refused list only orders requests; it is kept even when the run stopped early.
+  if (ctx.refusedNow.size || ctx.refusedBefore.size) {
+    const refusedStations = [...new Set([...ctx.refusedBefore, ...ctx.refusedNow])].filter((id) => !ctx.got.has(id)).sort();
+    putJson(store, `${PREFIX}state.json`, { ...readState(), refusedStations });
+  }
   const c = ctx.count;
   if (c.broken) { code = 1; say(`::error title=Synoptic requests failed::${c.broken} station request(s) failed even after splitting. Anything else was stored; run backfill to fetch them (another daily pull within 20 h is skipped).`); }
   if (c.liveCut) { code = 1; say(`::error title=Synoptic daily pull cut short::time limit reached with ${c.liveCut} station(s) not asked; run backfill`); }

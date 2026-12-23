@@ -28,7 +28,7 @@ function api({ reach = 6.9, omit = [], status = 200, body = null, code = null, n
     if (status !== 200) return reply({ error: `bad ${TOKEN}` });
     if (code) return reply({ SUMMARY: { RESPONSE_CODE: code, RESPONSE_MESSAGE: `refused ${TOKEN} ${SECRET_STATION}` } });
     if (u.pathname.endsWith("metadata")) {
-      const p = q.get("radius").startsWith("50.1") ? "CA" : "US";
+      const p = q.get("radius").startsWith("50.1") ? "CA" : q.get("radius").startsWith("47") ? "AT" : "US";
       const STATION = Array.from({ length: n }, (_, k) => k + 1).map((i) => ({ STID: `${SECRET_STATION}${p}${i}`, DISTANCE: i === 1 ? 2 : 20, RESTRICTED: false,
         SENSOR_VARIABLES: i === 1 ? { snow_depth: {} } : { air_temp: {} }, PERIOD_OF_RECORD: { start: "2015-01-01T00:00:00Z", end: "2026-12-23T11:00:00Z" } }));
       return reply({ SUMMARY: { RESPONSE_CODE: 1, NUMBER_OF_OBJECTS: STATION.length }, STATION });
@@ -131,7 +131,7 @@ test("a station left out: red once; asked again by every run and stored when it 
   const first = await go("backfill", { store, fake });
   assert.equal(first.code, 1);
   assert.match(first.out, /newly refused or left out/);
-  assert.match(first.out, /NOTHING LEFT except [1-9]\d* station-weeks listed as gaps/);
+  assert.match(first.out, /NOTHING LEFT except [1-9]\d* station-weeks of gaps/);
   assert.equal(json(store, "coverage.json")[`${SECRET_STATION}US2`], undefined);
   const before = fake.calls.length;
   const second = await go("backfill", { store, fake, now: NOW + 3600e3 });
@@ -238,6 +238,7 @@ const part = (bad, opts) => {
   };
   return Object.assign(f, { calls });
 };
+const stampOf = (ms) => new Date(ms).toISOString().slice(0, 16).replace(/[-T:]/g, "");
 const stids = (u) => (u.searchParams.get("stid") ?? "").split(",").filter(Boolean);
 const asksCA = (u) => stids(u).some((id) => id.startsWith(`${SECRET_STATION}CA`));
 const caRadius = (u) => u.pathname.endsWith("metadata") && u.searchParams.get("radius").startsWith("50.1");
@@ -472,4 +473,72 @@ test("probe: stations with no or a stale period of record are still sampled", as
 test("data refused for everything while the token still lists stations: every daily run stays red", async () => {
   const store = bucket(), fake = part((u) => u.searchParams.has("stid") && [403, 403]);
   for (const day of [0, 1, 2]) assert.equal((await go("daily", { store, fake, env: sched, now: NOW + day * 864e5 })).code, 1);
+});
+
+const WITH_AT = [...RESORTS, { id: "at", region: "Austria", latlon: [47, 11] }];
+const abroad = (u) => stids(u).some((id) => !id.includes("US"));
+
+/** Every US multi-station request comes before the first request for another country. */
+const usFirst = (calls) => {
+  const urls = calls.map((u) => new URL(u));
+  const first = urls.findIndex((u) => abroad(u));
+  const lastUS = urls.findLastIndex((u) => stids(u).length > 1 && !abroad(u));
+  assert.ok(first > lastUS && lastUS >= 0, `first other-country request ${first}, last US batch ${lastUS}`);
+};
+
+test("order: all US work, daily then history, before any other country", async () => {
+  for (const mode of ["daily", "backfill", "probe"]) {
+    const fake = api({ n: 4 });
+    const r = await go(mode, { fake, resorts: WITH_AT });
+    assert.equal(r.code, 0, r.out);
+    if (mode !== "probe") usFirst(fake.calls);
+    const meta = fake.calls.map((u) => new URL(u));
+    assert.ok(meta.findIndex((u) => u.pathname.endsWith("metadata") && !u.searchParams.get("radius").startsWith("40.5")) > meta.findIndex((u) => u.searchParams.has("stid")));
+  }
+});
+
+test("a request quota: US data is stored on both days although other countries are refused", async () => {
+  const store = bucket();
+  for (const day of [0, 1]) {
+    let left = 40;
+    const inner = part((u) => abroad(u) && [403, 403], { n: 200 });
+    const fake = async (u) => (left-- > 0 ? inner(u) : { status: 429, text: async () => "" });
+    await go("daily", { store, fake, resorts: WITH_AT, now: NOW + day * 864e5 });
+    assert.equal(keys(store, "raw/live/").filter((k) => k.includes(stampOf(NOW + day * 864e5))).length > 0, true);
+    assert.equal(us(stored(store, `raw/live/${stampOf(NOW + day * 864e5)}`)).length, 200);
+  }
+});
+
+test("the refused list is saved although the run stops early", async () => {
+  const bad = `${SECRET_STATION}US2`;
+  const fake = part((u) => (stids(u).includes(bad) && [403, 403]) || (abroad(u) && [503, 2]), { n: 200 }), store = bucket();
+  const r = await go("daily", { store, fake });
+  assert.match(r.out, /keeps failing/);
+  assert.deepEqual(json(store, "state.json").refusedStations, [bad]);
+});
+
+test("a country whose probe is refused is only sampled, and is fetched in full when the sample delivers", async () => {
+  const store = bucket(), closed = part((u) => asksCA(u) && [403, 403], { n: 100 });
+  await go("backfill", { store, fake: closed });
+  assert.equal(json(store, "probe.json").history.CA.refused, true);
+  const before = closed.calls.length;
+  await go("backfill", { store, fake: closed, now: NOW + 3600e3 });
+  const askedCA = new Set(closed.calls.slice(before).flatMap((u) => stids(new URL(u))).filter((id) => id.includes("CA")));
+  assert.ok(askedCA.size > 0 && askedCA.size <= 5, String(askedCA.size));
+  const open = api({ n: 100 });
+  await go("daily", { store, fake: open, now: NOW + 2 * 864e5 });
+  assert.equal(open.calls.length > 0 && [...stored(store, `raw/live/${stampOf(NOW + 2 * 864e5)}`)].filter((id) => id.includes("CA")).length, 100);
+  assert.equal(json(store, "probe.json").history.CA.refused, false);
+});
+
+test("history: an empty batch holding stations that delivered is split", async () => {
+  const poison = `${SECRET_STATION}US2`;
+  const r = await go("backfill", { fake: part((u) => stids(u).includes(poison) && [200, 2], { n: 6 }) });
+  assert.equal(us(stored(r.store, "raw/history/")).length, 5);
+});
+
+test("probe depth failures: backfill says depth unknown, not nothing left", async () => {
+  const r = await go("backfill", { fake: part((u) => u.searchParams.get("start") === "202612201200" && [503, 2]) });
+  assert.match(r.out, /DEPTH UNKNOWN/);
+  assert.doesNotMatch(r.out, /NOTHING LEFT/);
 });
