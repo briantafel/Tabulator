@@ -138,7 +138,7 @@ export async function* gzLines(buf) {
 }
 /** Météo-France hourly department CSV. AAAAMMJJHH is UTC; FF = 10-minute mean at that hour (m/s), DD its direction,
  *  FXI = strongest instantaneous gust in the hour (m/s). Quality code 2 = "doubtful": dropped. */
-export async function parseMfCsv(lines, stations, ctx) {
+export async function parseMfCsv(lines, stations, ctx, keep = null) {
   const rows = [], rejected = [];
   const sinks = new Map(stations.map((s) => [String(s.id), collector(s, { ...ctx, model: "meteofrance-hor" }, rows, rejected)]));
   let H = null, ix = null;
@@ -147,12 +147,15 @@ export async function parseMfCsv(lines, stations, ctx) {
       H = line.split(";");
       ix = Object.fromEntries(["NUM_POSTE", "AAAAMMJJHH", "FF", "QFF", "DD", "QDD", "FXI", "QFXI"].map((k) => [k, H.indexOf(k)]));
       if (ix.NUM_POSTE < 0 || ix.AAAAMMJJHH < 0 || ix.FF < 0) throw new Error(`Météo-France header unexpected: ${line.slice(0, 160)}`);
+      keep?.push(line);
       continue;
     }
     const sink = sinks.get(line.slice(0, line.indexOf(";")).trim());
     if (!sink) continue;
     const c = line.split(";"), d = c[ix.AAAAMMJJHH];
     const t = Date.UTC(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6, 8), +d.slice(8, 10));
+    if (keep && (t <= (ctx.fromMs ?? -Infinity) || t > (ctx.toMs ?? Infinity))) continue;
+    keep?.push(line);
     const v = (k, q) => (ix[k] < 0 || c[ix[q]]?.trim() === "2" ? null : num(c[ix[k]]));
     sink.add(t, { speed: v("FF", "QFF"), gust: v("FXI", "QFXI"), dir: v("DD", "QDD"), period: P10, gustPeriod: P1H });
   }
@@ -273,6 +276,45 @@ export function frostRows(json, st, ctx) {
   return out;
 }
 
+const JMA_WINDS = "北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西".split(" ");
+/** JMA download-page CSV (decoded from Shift_JIS), hourly wind. Five header lines; each station has its own block of columns,
+ *  found from the label rows: value 風速(m/s), its quality, 風向, its quality. Times are JST. The hourly value is the ten-minute
+ *  mean at that hour. Quality 8 (complete) and 5 (at least 80 %) are kept; anything else is dropped. There is no hourly gust. */
+export function parseJmaCsv(text, stations, ctx) {
+  const L = text.replace(/\r/g, "").split("\n");
+  const h = L.findIndex((l) => l.startsWith("年月日時"));
+  if (h < 1) throw new Error(`JMA CSV has no 年月日時 header: ${text.slice(0, 200)}`);
+  const names = L[h - 1].split(","), labels = L[h].split(","), subs = L[h + 1].split(","), infos = L[h + 2].split(",");
+  const cols = [];
+  for (let i = 1; i < labels.length; i++) {
+    if (labels[i] !== "風速(m/s)" || subs[i] || infos[i]) continue;
+    const c = { name: names[i], speed: i, speedQ: null, dir: null, dirQ: null };
+    for (let j = i + 1; j < labels.length && names[j] === names[i] && !(labels[j] === "風速(m/s)" && !subs[j] && !infos[j]); j++) {
+      if (subs[j] === "風向" && !infos[j]) c.dir = j;
+      else if (infos[j] === "品質情報") { if (subs[j] === "風向") c.dirQ = j; else c.speedQ = j; }
+    }
+    if (c.speedQ === null) throw new Error("JMA CSV: a wind column has no quality column");
+    cols.push(c);
+  }
+  if (cols.length !== stations.length) throw new Error(`JMA CSV has ${cols.length} station blocks, ${stations.length} stations were asked for`);
+  const rows = [], rejected = [];
+  cols.forEach((c, k) => {
+    const st = stations[k];   // blocks come in the order asked; the name check makes sure of it
+    if (st.jaName && c.name !== st.jaName) throw new Error(`JMA CSV block ${k + 1} is ${c.name}, expected ${st.jaName}`);
+    const out = collector(st, { ...ctx, model: "jma-obsdl" }, rows, rejected);
+    for (let i = h + 3; i < L.length; i++) {
+      const v = L[i].split(",");
+      const m = /^(\d{4})\/(\d+)\/(\d+) (\d+):/.exec(v[0]);
+      if (!m) continue;
+      const good = (q) => q !== null && (v[q] === "8" || v[q] === "5");
+      if (!good(c.speedQ)) continue;
+      const d = c.dir !== null && good(c.dirQ) ? JMA_WINDS.indexOf(v[c.dir]) : -1;
+      out.add(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4]) - 9 * HOUR, { speed: num(v[c.speed]), dir: d < 0 ? null : d === 0 ? 360 : d * 22.5, period: P10 });
+    }
+  });
+  return { rows, rejected };
+}
+
 // ---- station choice -----------------------------------------------------------------------------------------------
 
 /** Priority when two networks list the same site: the first wins. Only networks WITH history suppress a METAR/GHCNh twin. */
@@ -319,10 +361,10 @@ export class Refused extends Error {}
  *  Each downloaded body is also saved, gzipped as received, under ctx.rawDir (the archive's raw copy). */
 export function makeHttp({ cacheDir = null, rawDir = null, log = console.error, fetchImpl = fetch, sleepFn = sleep, tries = 4 } = {}) {
   const last = new Map(), mem = new Map(), stats = { requests: 0, retries: 0, bytes: 0 };
-  async function get(url, { headers = {}, gapMs = 500, okMissing = [404], cache = false, timeoutMs = 180000, saveRawCopy = true } = {}) {
-    const name = createHash("sha1").update(url).digest("hex").slice(0, 16);
+  async function get(url, { headers = {}, gapMs = 500, okMissing = [404], cache = false, timeoutMs = 180000, saveRawCopy = true, form = null } = {}) {
+    const name = createHash("sha1").update(form ? `${url}\n${new URLSearchParams(form)}` : url).digest("hex").slice(0, 16);
     const cached = cache && cacheDir ? join(cacheDir, name) : null;
-    if (mem.has(url)) return mem.get(url);
+    if (mem.has(name)) return mem.get(name);
     if (cached && existsSync(cached)) return readFileSync(cached);
     const host = new URL(url).host;
     let err = "";
@@ -333,9 +375,9 @@ export function makeHttp({ cacheDir = null, rawDir = null, log = console.error, 
       stats.requests++;
       let retryAfter = 0;
       try {
-        const res = await fetchImpl(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(timeoutMs) });
+        const res = await fetchImpl(url, { headers: { "User-Agent": UA, ...headers }, signal: AbortSignal.timeout(timeoutMs), ...(form ? { method: "POST", body: new URLSearchParams(form) } : {}) });
         if (res.status === 401 || res.status === 403) throw new Refused(`${url} -> HTTP ${res.status}: access refused, not retried`);
-        if (okMissing.includes(res.status)) { if (cache) mem.set(url, null); return null; }
+        if (okMissing.includes(res.status)) { if (cache) mem.set(name, null); return null; }
         if (res.ok) {
           const buf = Buffer.from(await res.arrayBuffer());
           stats.bytes += buf.length;
@@ -363,9 +405,15 @@ export function makeHttp({ cacheDir = null, rawDir = null, log = console.error, 
     }
     throw new Error(`${url.slice(0, 200)} -> ${err}`);
   }
-  const text = async (url, o = {}) => { const b = await get(url, o); return b === null ? null : b.toString(o.encoding ?? "utf8"); };
+  const text = async (url, o = {}) => { const b = await get(url, o); return b === null ? null : new TextDecoder(o.encoding === "latin1" ? "windows-1252" : o.encoding ?? "utf-8").decode(b); };
   const json = async (url, o = {}) => { const t = await text(url, o); return t === null ? null : JSON.parse(t); };
-  return { get, text, json, stats };
+  /** A raw copy made from selected lines of a large download. */
+  function keep(label, lines) {
+    if (!rawDir || lines.length < 2) return;
+    mkdirSync(rawDir, { recursive: true });
+    writeFileSync(join(rawDir, `${label.replace(/[^A-Za-z0-9._-]+/g, "_")}-${createHash("sha1").update(lines.join("\n")).digest("hex").slice(0, 8)}.csv.gz`), gzipSync(lines.join("\n")));
+  }
+  return { get, text, json, keep, stats };
 }
 
 // ---- networks -----------------------------------------------------------------------------------------------------
@@ -379,12 +427,35 @@ const MF_DEPTS = ["04", "05", "06", "38", "73", "74"];
 const BZ = "https://geoservices.buergernetz.bz.it/services/meteo/v1";
 const LOMB = "https://www.dati.lombardia.it/resource";
 const JMA = "https://www.jma.go.jp/bosai/amedas";
+const OBSDL = "https://www.data.jma.go.jp/risk/obsdl";
+/** The download page's prefecture numbers (Hokkaido 11-24, the rest 31-57). */
+const JMA_PREFS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 31, 32, 33, 34, 35, 36, 40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57];
 const SMHI = "https://opendata-download-metobs.smhi.se/api/version/1.0/parameter";
 const IEM = "https://mesonet.agron.iastate.edu";
 const GHCNH = "https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly";
 const FROST = "https://frost.met.no";
 const COUNTRIES = ["CH", "AT", "FR", "IT", "JP", "NO", "SE", "CL", "AR", "GE"];
 export const HISTORY_FROM = Date.parse("2020-10-01T00:00:00Z");
+
+/** One whole-Japan file per hour, on the hour. JMA keeps about nine days of them. */
+async function jmaRecent(group, ctx) {
+  const rows = [], rejected = [];
+  const first = Math.floor(Math.max(ctx.fromMs, ctx.now - 9 * DAY) / HOUR) * HOUR + HOUR, lastAt = Math.min(ctx.toMs, ctx.now - 40 * 60e3);
+  let asked = 0, got = 0;
+  for (let at = first; at <= lastAt; at += HOUR) {
+    const j = new Date(at + 9 * HOUR).toISOString();
+    asked++;
+    const map = await ctx.http.json(`${JMA}/data/map/${j.slice(0, 10).replace(/-/g, "")}${j.slice(11, 13)}0000.json`, { gapMs: 500 });
+    if (map === null) continue;
+    got++;
+    const o = jmaRows(map, group, at, ctx);
+    for (const r of o.rows) rows.push(r);
+    rejected.push(...o.rejected);
+  }
+  // the oldest hours of a nine-day request may already be gone; more than a day missing is a fault
+  if (got < asked - 24 || (asked && !got)) throw new Error(`JMA: only ${got} of ${asked} hourly snapshots were there`);
+  return { rows, rejected };
+}
 
 const nearAny = (resorts, lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && resorts.some((r) => km(coordsOf(r), [lat, lon]) <= RADIUS_KM);
 const csvRows = (text, sep) => { const L = text.replace(/\r/g, "").split("\n").filter(Boolean); const H = L[0].split(sep); return L.slice(1).map((l) => Object.fromEntries(l.split(sep).map((v, i) => [H[i], v]))); };
@@ -504,7 +575,11 @@ export const NETWORKS = {
       if (!files.length) throw new Error(`Météo-France: no file for department ${dept} covering ${ymd(ctx.fromMs)}..${ymd(ctx.toMs)}`);
       const rows = [], rejected = [];
       for (const f of files) {
-        const o = await parseMfCsv(gzLines(await ctx.http.get(f.url, { cache: true, gapMs: 2000 })), group, ctx);
+        // the files are tens of MB and mostly other stations: the raw copy is the header and our stations' lines, as received
+        const lines = gzLines(await ctx.http.get(f.url, { cache: true, gapMs: 2000, saveRawCopy: false }));
+        const kept = [];
+        const o = await parseMfCsv(lines, group, ctx, kept);
+        ctx.http.keep(`mf-${f.dept}-${f.y0}-${f.y1}-${ymd(ctx.fromMs)}`, kept);
         for (const r of o.rows) rows.push(r);
         rejected.push(...o.rejected);
       }
@@ -560,31 +635,50 @@ export const NETWORKS = {
     },
   },
   jma: {
-    history: false, live: true, retentionH: 9 * 24, firstH: 9 * 24, groups: (list) => [list],
-    async discover({ http, resorts }) {
+    history: true, live: true, retentionH: 9 * 24, firstH: 9 * 24,
+    // live: one file holds all of Japan. History: a few stations per request keeps each download small and resumable.
+    groups: (list, mode) => (mode === "live" ? [list] : Array.from({ length: Math.ceil(list.length / 4) }, (_, i) => list.slice(i * 4, i * 4 + 4))),
+    async discover({ http, resorts, log }) {
       const table = await http.json(`${JMA}/const/amedastable.json`);
       const t = new Date(Date.now() - 2 * HOUR + 9 * HOUR).toISOString();
       const map = await http.json(`${JMA}/data/map/${t.slice(0, 10).replace(/-/g, "")}${t.slice(11, 13)}0000.json`);
       const deg = (v) => v[0] + v[1] / 60;
-      return Object.entries(table).filter(([id, s]) => map[id]?.wind && nearAny(resorts, deg(s.lat), deg(s.lon)))
-        .map(([id, s]) => ({ net: "jma", id, name: s.enName, lat: Number(deg(s.lat).toFixed(4)), lon: Number(deg(s.lon).toFixed(4)), elev: num(s.alt) }));
+      const near = Object.entries(table).filter(([id, s]) => map[id]?.wind && nearAny(resorts, deg(s.lat), deg(s.lon)))
+        .map(([id, s]) => ({ net: "jma", id, name: s.enName, jaName: s.kjName, lat: Number(deg(s.lat).toFixed(4)), lon: Number(deg(s.lon).toFixed(4)), elev: num(s.alt) }));
+      // the download page has its own station codes ("a0393"): read its station maps and match by position
+      const codes = [];
+      for (const pd of JMA_PREFS) {
+        const page = await http.text(`${OBSDL}/top/station`, { form: { pd: String(pd) }, gapMs: 2000, saveRawCopy: false });
+        for (const m of JSON.parse(page).markers ?? []) {
+          const p = /北緯：(\d+)度([\d.]+)分\n東経：(\d+)度([\d.]+)分/.exec(m.title ?? "");
+          if (p && !m.ended) codes.push({ stid: m.stid, jaName: m.stname, lat: +p[1] + +p[2] / 60, lon: +p[3] + +p[4] / 60 });
+        }
+      }
+      for (const s of near) {
+        const hit = codes.map((c) => ({ c, d: km([s.lat, s.lon], [c.lat, c.lon]) })).sort((a, b) => a.d - b.d)[0];
+        if (hit && hit.d <= 1 && hit.c.jaName === s.jaName) s.stid = hit.c.stid;
+        else log(`  note: jma ${s.id} ${s.name} has no matching download-page code: live only`);
+      }
+      return near;
     },
-    /** One whole-Japan file per hour, on the hour. JMA keeps about nine days of them. */
     async fetch(group, ctx) {
+      if (ctx.fromMs >= ctx.now - 9 * DAY) return jmaRecent(group, ctx);
+      const coded = group.filter((s) => s.stid);
       const rows = [], rejected = [];
-      const first = Math.floor(Math.max(ctx.fromMs, ctx.now - 9 * DAY) / HOUR) * HOUR + HOUR, lastAt = Math.min(ctx.toMs, ctx.now - 40 * 60e3);
-      let asked = 0, got = 0;
-      for (let at = first; at <= lastAt; at += HOUR) {
-        const j = new Date(at + 9 * HOUR).toISOString();
-        asked++;
-        const map = await ctx.http.json(`${JMA}/data/map/${j.slice(0, 10).replace(/-/g, "")}${j.slice(11, 13)}0000.json`, { gapMs: 500 });
-        if (map === null) continue;
-        got++;
-        const o = jmaRows(map, group, at, ctx);
+      if (!coded.length) return { rows, rejected };
+      // dates on the page are Japanese days; ask a day either side and let the window trim
+      for (let a = ctx.fromMs; a < ctx.toMs; a += 122 * DAY) {
+        const b = Math.min(a + 122 * DAY, ctx.toMs);
+        const first = new Date(a), last = new Date(Math.min(b + 9 * HOUR, ctx.now + 9 * HOUR - DAY));
+        if (last < first) continue;
+        const ymdList = [first.getUTCFullYear(), last.getUTCFullYear(), first.getUTCMonth() + 1, last.getUTCMonth() + 1, first.getUTCDate(), last.getUTCDate()].map(String);
+        const form = { stationNumList: JSON.stringify(coded.map((s) => s.stid)), aggrgPeriod: "9", elementNumList: '[["301",""]]', interAnnualType: "1", ymdList: JSON.stringify(ymdList), option: "[]", downloadFlag: "true",
+          rmkFlag: "1", disconnectFlag: "1", youbiFlag: "0", fukenFlag: "0", kijiFlag: "0", csvFlag: "1", jikantaiFlag: "0", jikantaiList: "[]", ymdLiteral: "1" };
+        const text = await ctx.http.text(`${OBSDL}/show/table`, { form, gapMs: 3000, encoding: "shift_jis" });
+        const o = parseJmaCsv(text, coded, { ...ctx, fromMs: a, toMs: b });
         for (const r of o.rows) rows.push(r);
         rejected.push(...o.rejected);
       }
-      if (asked > 3 && got < 0.8 * asked) throw new Error(`JMA: only ${got} of ${asked} hourly snapshots were there`);
       return { rows, rejected };
     },
   },
