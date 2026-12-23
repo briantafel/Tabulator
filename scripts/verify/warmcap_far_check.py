@@ -47,6 +47,8 @@ WARM_POD_DROP, POD_DROP, CSI10_LOW, CSI20_LOW = 0.05, 0.02, -0.01, -0.02
 EPS = 1e-9                   # sums of decimals; a value exactly on a limit is on the limit
 SELF_CHECK = {"csi_old": 0.36, "csi_veto": 0.40, "far_old": 0.60, "far_veto": 0.54}
 SELF_TOL = 0.02
+# Amendment 1: run 48199013693 scored every archived day through 2026-12-08
+SELF_THROUGH, SELF_ROWS, SELF_ROWS_TOL = date(2026, 12, 8), 11990, 0.01
 
 # Printed beside every verdict (prereg, "Board cross-check, done before the run").
 BOARD_TABLE = """Board cross-check, done before the run. Leads 4-7, boards, winter 2025-26, plain line -> capped; promote-temps run
@@ -110,11 +112,13 @@ def add_candidate(J: pd.DataFrame, veto_ids, slr: dict) -> pd.DataFrame:
 
 
 def self_check(J: pd.DataFrame, ids14) -> tuple[bool, dict]:
-    """Run 48199013693, pooled leads 4-6: the 14 resorts, both winters, days with an NBM line, old rule against veto."""
-    g = J[J.resort_id.isin(ids14) & J.nbm_line.notna() & J.local_date.map(season_of).isin(list(WINTERS))]
+    """Run 48199013693, pooled leads 4-6: the 14 resorts, every day through SELF_THROUGH, days with an NBM line, old rule against
+    veto (amendment 1 of the prereg)."""
+    g = J[J.resort_id.isin(ids14) & J.nbm_line.notna() & (J.local_date <= SELF_THROUGH)]
     old, veto = SW.scores(g.sheet, g.obs)["10"], SW.scores(g.cf_veto, g.obs)["10"]
     got = {"csi_old": old["csi"], "csi_veto": veto["csi"], "far_old": old["far"], "far_veto": veto["far"], "n": int(len(g))}
     ok = all(np.isfinite(got[k]) and abs(got[k] - v) <= SELF_TOL + EPS for k, v in SELF_CHECK.items())
+    ok = ok and abs(len(g) - SELF_ROWS) <= SELF_ROWS_TOL * SELF_ROWS
     return bool(ok), got
 
 
@@ -246,11 +250,18 @@ def main(argv):
     ids14 = set(sum((SW.RANGES[r] for r in SW.AS_RANGES), ()))
     J, log, missing = load_days(con, base, meta, params, slr)
     ok, got = self_check(J, ids14)
-    line = (f"self-check (14 resorts, both winters, leads 4-6, old rule -> veto, {got['n']} rows): CSI {fmt(got['csi_old'], 2)} -> "
+    line = (f"self-check (14 resorts, every day through {SELF_THROUGH}, leads 4-6, old rule -> veto, {got['n']} rows, expected "
+            f"{SELF_ROWS}): CSI {fmt(got['csi_old'], 2)} -> "
             f"{fmt(got['csi_veto'], 2)} (expected 0.36 -> 0.40), FAR {fmt(got['far_old'], 2)} -> {fmt(got['far_veto'], 2)} "
             f"(expected 0.60 -> 0.54): {'REPRODUCED' if ok else 'MISMATCH'}")
     print(line, flush=True)
     if not ok:
+        # old rule and veto only (nothing of the capped arm), so a second miss can be diagnosed
+        g = J[J.resort_id.isin(ids14) & J.nbm_line.notna() & (J.local_date <= SELF_THROUGH)]
+        for name, x in g.groupby(g.local_date.map(season_of).fillna("other")):
+            old, veto = SW.scores(x.sheet, x.obs)["10"], SW.scores(x.cf_veto, x.obs)["10"]
+            print(f"  {name}: {len(x)} rows, CSI {fmt(old['csi'])} -> {fmt(veto['csi'])}, FAR {fmt(old['far'])} -> {fmt(veto['far'])}")
+        print("\n".join(f"  {x}" for x in log), flush=True)
         raise SystemExit("self-check against run 48199013693 failed: stopping before the capped arm is computed")
     J = add_candidate(add_base(J, veto_ids), veto_ids, slr)
     J["season"] = J.local_date.map(season_of)

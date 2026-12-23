@@ -163,9 +163,21 @@ try:
 except SystemExit as e:
     assert "self-check" in str(e), e
 assert not calls and not os.path.exists(os.path.join(root, "out", "warmcap_far.md"))      # nothing of the capped arm
+_rows = B.SELF_ROWS_TOL
 B.SELF_CHECK, B.SELF_TOL = {"csi_old": 0.5, "csi_veto": 0.5, "far_old": 0.5, "far_veto": 0.5}, 1.0
+B.SELF_ROWS_TOL = 1.0
 assert B.main(["x", "local", arch, os.path.join(root, "out")]) == "NOT ENOUGH DATA"
 txt = open(os.path.join(root, "out", "warmcap_far.md")).read()
 assert calls and "Board cross-check" in txt and "Lead 4 alone" in txt and "0.359 -> 0.353" in txt and "snow-forecast" not in txt.lower()
 assert "no strict pillow pair" in txt
+# self-check (amendment 1): every day through 12-08 counts, this season too; a wrong row count fails whatever the scores
+B.SELF_ROWS_TOL = _rows
+_n = B.SELF_ROWS
+_o = np.tile([20.0, 0.0], _n // 2)
+_j = pd.DataFrame({"resort_id": "a", "nbm_line": 1.0, "local_date": date(2026, 12, 1), "obs": _o, "sheet": _o, "cf_veto": _o})
+_want, B.SELF_CHECK = B.SELF_CHECK, {"csi_old": 1.0, "csi_veto": 1.0, "far_old": 0.0, "far_veto": 0.0}
+assert B.self_check(_j, {"a"})[0] and not B.self_check(_j.iloc[:-600], {"a"})[0]
+assert B.self_check(_j.assign(local_date=date(2026, 12, 9)), {"a"})[1]["n"] == 0
+B.SELF_CHECK = _want
+
 print("OK end to end")

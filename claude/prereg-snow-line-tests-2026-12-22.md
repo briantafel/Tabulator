@@ -105,3 +105,18 @@ the central (7), southern (3) and northern Rockies (5), the Eastern Sierra (1). 
 5. **Ranges.** The common rule (wider of 7-day and 3-day) also applies to stages 2 and 3, whose older code used plain 7-day blocks.
 6. **Many ranges.** Eight ranges are tested one by one, so one lucky HSS result is plausible. The two absolute bars must hold as well.
 7. **Missing history.** Resorts added in December may lack past-winter archive. They are listed as missing, never counted as dry or as passing.
+
+## Amendment 1, 2026-12-22 (approved by Brian the same day; written before either change was run)
+
+**Seen when this was written:** Test B run 51201004089, which stopped at its self-check and computed no capped arm, and the Test C
+stage 1 counts (run 51201008446). The failed check read 11,535 rows, CSI 0.38 -> 0.43 and FAR 0.58 -> 0.51. No score of the capped
+arm and no line-against-observation score for any Test C range.
+
+1. **Test B self-check population.** Run 48199013693 scored every archived day up to the day it ran, not the two past winters only.
+   The self-check now uses every archived day through 2026-12-08 (same 14 resorts, leads 4-6, days with an NBM line). It must have
+   11,990 rows within 1% as well as reproducing the four numbers within 0.02. One repeat; if it misses again the test stops.
+   The arms, the judged winter and the gates are unchanged.
+2. **Test C snow boards (availability only).** Some resorts added on 12-06 have no past-winter NBM line, so a board whose nearest
+   resort is one of them could never be scored. Each mapped board is now assigned to its nearest resort within 30 km that has both
+   past-winter lines (ours and NBM's, lead 1). The set of boards is chosen as before. A board with no such resort is dropped. The
+   report prints, by resort, what moved and what was lost. Eligibility looks only at whether a forecast line exists.
