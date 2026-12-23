@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-23T22:42:34.981Z",
+ "generatedAt": "2026-12-23T23:37:05.438Z",
  "forecastGeneratedAt": "2026-12-23T21:08:01.723Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T22:42:29.302Z",
+ "blendGeneratedAt": "2026-12-23T23:37:02.487Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-23T21:37:43.366Z",
@@ -18,7 +18,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 83\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night and Thursday."
+   "text": "Cypress Mountain is forecast for about 80\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night and Thursday."
   },
   {
    "key": "the Cascades",
@@ -38,7 +38,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 18\". Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 14 to 27 inches Thursday night through Sunday."
+   "text": "Whitefish is forecast for about 18\", 10\" of it Thursday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 14 to 27 inches Thursday night through Sunday. Winter Weather Advisory at Whitefish from Thursday to Friday."
   },
   {
    "key": "the Kootenays",
@@ -71,7 +71,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T22:42:29.302Z"
+   "issuedAt": "2026-12-23T23:37:02.487Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -79,7 +79,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T13:55:00+00:00"
+   "issuedAt": "2026-12-23T22:55:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -98,12 +98,12 @@
    "issuedAt": "2026-12-23T19:09:00+00:00"
   },
   {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T21:56:00+00:00"
-  },
-  {
    "name": "NWS MSO Area Forecast Discussion",
    "issuedAt": "2026-12-23T20:51:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-23T21:56:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -111,7 +111,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-23T17:57:00+00:00"
+   "issuedAt": "2026-12-23T23:29:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
@@ -123,7 +123,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T22:42:34.981Z"
+   "issuedAt": "2026-12-23T23:37:05.438Z"
   }
  ],
  "api": {
