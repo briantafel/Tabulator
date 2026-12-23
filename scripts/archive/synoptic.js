@@ -172,10 +172,13 @@ export async function refreshRoster(ctx) {
   const stale = !roster.refreshed || now - Date.parse(roster.refreshed) >= 7 * DAY;
   const knownMissing = new Set(roster.missingResorts);
   // Every station list first (a station near a resort across the border is still a US station), US resorts before others.
-  const wanted = resorts.filter((r) => stale || knownMissing.has(r.id)).sort((a, b) => Number(countryOf(a) !== "US") - Number(countryOf(b) !== "US"));
+  // Shuffled within each part, so that a run of failures does not cut off the same resorts every time.
+  const due = new Map(resorts.filter((r) => stale || knownMissing.has(r.id)).map((r) => [r.id, r]));
+  const wanted = shuffled(ctx, [...due.keys()]).map((id) => due.get(id)).sort((a, b) => Number(countryOf(a) !== "US") - Number(countryOf(b) !== "US"));
   const fresh = new Map(), missing = new Set();
   let failedInRow = 0, late = false;
   ctx.roster = roster;
+  const skip = (resort) => { missing.add(resort.id); if (!knownMissing.has(resort.id)) ctx.count.newMissing++; };
   for (const [n, resort] of wanted.entries()) {
     const [lat, lon] = coordsOf(resort) ?? [];
     if (lat == null) throw new RunStop(`resort ${resort.id} has no coordinates`);
@@ -186,16 +189,16 @@ export async function refreshRoster(ctx) {
       // A radius that crosses a border may be refused for the other side's stations: ask for the resort's own country.
       if (countryOf(resort) !== "other") r = await ask({ country: countryOf(resort).toLowerCase() });
     }
-    if (r.kind === "late") { late = true; missing.add(resort.id); continue; }
+    if (r.kind === "late") { late = true; skip(resort); continue; }
     const stations = r.kind === "ok" && Array.isArray(r.json.STATION) ? r.json.STATION : [];
     const said = r.json?.SUMMARY?.NUMBER_OF_OBJECTS;
     if (r.kind !== "ok" || (typeof said === "number" && said !== stations.length)) {
-      missing.add(resort.id);
+      skip(resort);
       ctx.gap({ what: "no station list", resort: resort.id, country: countryOf(resort), why: r.why, message: r.message });
-      if (!knownMissing.has(resort.id)) ctx.count.newMissing++;
       if (r.kind === "failed" && ++failedInRow >= FAIL_LIMIT) {
-        if (!fresh.size) throw new RunStop(`stations/metadata: ${failedInRow} resorts in a row got ${r.why}`);
-        for (const rest of wanted.slice(n + 1)) missing.add(rest.id);      // go on to the data with what there is
+        // With a saved roster the run goes on to the data; only with no station at all is there nothing to do.
+        if (!fresh.size && !Object.keys(roster.stations).length) throw new RunStop(`stations/metadata: ${failedInRow} resorts in a row got ${r.why}`);
+        for (const rest of wanted.slice(n + 1)) skip(rest);
         late = true;
         break;
       }
@@ -521,7 +524,10 @@ export async function backfill(ctx, { since }) {
   const left = items.reduce((n, i) => n + need(ctx, i).length, 0);
   const total = items.reduce((n, i) => n + i.group.ids.length, 0);
   ctx.say(`backfill: ${total - left} of ${total} station-weeks in reach are stored`);
+  // A US resort without a station list has stations nobody knows about: the count above cannot include them.
+  const usMissing = ctx.resorts.filter((r) => countryOf(r) === "US" && ctx.roster.missingResorts.includes(r.id)).length;
   ctx.say(ctx.clock() > ctx.deadline || ctx.count.notReached > before ? `backfill: time limit reached; ${left} station-weeks not stored yet, run backfill again`
+    : usMissing ? `backfill: ${usMissing} US resort station list(s) MISSING: there is more to fetch, run backfill again`
     : usUnknown ? "backfill: US history DEPTH UNKNOWN (the US probe got no data): there may be more to fetch, run backfill again"
       : depthUnknown(ctx.probeHistory) ? "backfill: history DEPTH UNKNOWN (some probe requests failed): there may be more to fetch, run backfill again"
         : left ? `backfill: NOTHING LEFT except ${left} station-weeks of gaps or refused countries (run backfill again to ask again)`
