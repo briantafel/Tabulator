@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { readoutFacts, templateReadout, validateReadout, readoutClashes, carryForward, regionBasis } from "../src/lib/readout.js";
+import { readoutFacts, templateReadout, validateReadout, readoutClashes, overviewClashes, carryForward, regionBasis } from "../src/lib/readout.js";
 import { run } from "../scripts/write-readout.js";
 
 const NOW = new Date("2026-12-23T13:43:47Z");
@@ -60,6 +60,27 @@ test("the published 13:43Z texts fail", () => {
   assert.match(validateReadout({ regions: [{ key: KEY, text: BAD_OURS }] }, facts()).join(), /contradicts our numbers/);
 });
 
+test("region names, resort names and shared town names excuse nothing", () => {
+  for (const t of [
+    "Rain falls across the Coast Mountains on Wednesday.",
+    "Steady rain soaks the Coast Mountains Wednesday and Thursday, including Cypress.",
+    "Rain in Whistler on Wednesday.",
+    "Rain dominates the coast through Saturday, with Cypress Mountain seeing rain most days.",
+    "Rain at Cypress Wednesday, not just in town.",
+  ]) assert.match(readoutClashes(t, coast()).join(), /says rain/, t);
+});
+
+test("the overview is checked too", () => {
+  const { regions } = facts();
+  const bad = "Rain soaks every mountain from Cypress to Whistler... only flurries on the summits.";
+  assert.match(overviewClashes(bad, regions).join(), /says rain/);
+  assert.match(overviewClashes("Rain soaks every mountain Wednesday.", regions).join(), /says rain/);
+  assert.match(overviewClashes("Snow stays light in the Coast Mountains.", regions).join(), /says light/);
+  assert.deepEqual(overviewClashes("A run of Pacific systems keeps the West busy, with rain on the Sierra foothills and heavy snow in the Coast Mountains.", regions), []);
+  const f = { ...facts(), ahead: [{ source: "WPC", excerpt: "x" }] };
+  assert.match(validateReadout({ regions: templateReadout(f).regions, overview: bad }, f).join(), /overview: contradicts our numbers/);
+});
+
 test("honest wording passes", () => {
   const g = coast();
   for (const t of [
@@ -68,6 +89,10 @@ test("honest wording passes", () => {
     "Heavy rain Thursday, then the change to snow comes Thursday night.",
     "Light winds Wednesday. Snow falls heaviest on the highest slopes.",
     "Mt. Baker is not here. Heavy snow showers Friday.",
+    "Heavy snow Wednesday, light snow Saturday.",
+    "Snow, not rain, at Cypress.",
+    "Winds turn light Wednesday.",
+    "Heavy snow at Cypress Wednesday, rain in West Vancouver.",
   ]) assert.deepEqual(readoutClashes(t, g), [], t);
 });
 

@@ -23,7 +23,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, fitLengths, readoutClashes, REUSE_HOURS } from "../src/lib/readout.js";
+import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, fitLengths, readoutClashes, overviewClashes, REUSE_HOURS } from "../src/lib/readout.js";
 import { callClaude, parseReply, HAIKU, SONNET } from "./readout-api.js";
 import { gatherAhead } from "./discussions.js";
 import { buoyNow } from "./buoy-now.js";
@@ -161,7 +161,8 @@ export async function run({
       for (const c of readoutClashes(r?.text, facts.regions.find((g) => g.key === r?.key))) clashes.add(`${from}, ${r.key}: ${c}`);
     }
   };
-  if (!facts.quiet && prev?.writer === "claude") noteClashes("last read-out", prev.regions);
+  const noteOverview = (from, text) => { for (const c of overviewClashes(text, facts.regions)) clashes.add(`${from}, overview: ${c}`); };
+  if (!facts.quiet && prev?.writer === "claude") { noteClashes("last read-out", prev.regions); noteOverview("last read-out", prev.overview); }
 
   /* Nothing has moved since the last Claude read-out (same numbers in every
      region, written under REUSE_HOURS ago): reuse it and save the calls.
@@ -198,6 +199,7 @@ export async function run({
         if (trims.length) log(`readout: attempt ${attempt} ${trims.join("; ")}`);
         drafts.push(parsed);
         noteClashes(`attempt ${attempt}`, parsed?.regions);
+        noteOverview(`attempt ${attempt}`, parsed?.overview);
         const problems = validateReadout(parsed, facts);
         rec.problems = problems;
         // In the run log too: the debug artifact can't be downloaded from CI.

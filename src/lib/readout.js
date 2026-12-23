@@ -440,13 +440,18 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * beside 10-13" days at Whistler. */
 const RAIN_MIN_IN = 3, HEAVY_MIN_IN = 6;
 const RAIN_WORDS = /(?<!freezing )\brain(?:s|y|ing|fall)?\b(?![ /-](?:snow[ -])?line)|(?<!snow )(?<!flurry )\bshowers\b/i;
-const LOW_WORDS = /\b(valleys?|base|bases|bottom|lower (elevations?|slopes|mountain)|low elevations?|lowlands?|town|city|coast|villages?|below|sea level)\b/i;
+const LOW_WORDS = /\b(valleys?|base|bases|bottom|lower (elevations?|slopes|mountain)|low elevations?|lowlands?|foothills?|town|city|coast(?! (?:mountains|range))|villages?|below|sea level)\b/i;
 const MID_WORDS = /\bmid\b|mid-mountain|all elevations|every elevation/i;
 const SPLIT_OK = /(turn\w*|chang\w*)( over)?( back)? to (all )?snow|snow (to|in|on|for|across) the (mountains|slopes)|mountain snow/i;
 const LIGHT_WORDS = /\bflurr\w*|\blight(?:ly|er)?\b(?!\s+(?:to moderate\s+)?(?:winds?|rain|breez))/i;
 const TOP_ONLY = /\bonly\b[^,.;]{0,25}\b(top|tops|summits?|peaks|highest|upper)\b|\b(top|summits?|peaks|highest|upper (slopes|mountain))\b[^,.;]{0,15}\bonly\b|(?<!(?:heaviest|deepest|most|best|especially)[^,.;]{0,20})\bhighest slopes\b/i;
 /* "Rain mixing in" from an on-mountain NWS forecast is a fair thing to report; from a town forecast it is not. */
 const MIXING = /\brain (mix(ed|ing)? in|mix(ed|ing)? with)|mix of (rain|snow) and (rain|snow)|rain and snow mix/i;
+/* Read past "not rain" and "winds turn light": neither is a claim about rain or light snow. */
+const NOT_RAIN = /\b(not|no|without|rather than|instead of)\s+(any\s+|just\s+)?(rain|showers)\b/gi;
+const LIGHT_WIND = /\b(winds?|breezes?)\b(?:(?!snow|flurr)[^,;.]){0,25}?\blight(er)?\b/gi;
+/* An overview sentence that names nowhere but claims everywhere. */
+const EVERYWHERE = /\b(every|all|each)\b[^,.;]{0,20}\b(mountains?|resorts?|regions?)\b|\beverywhere\b/i;
 const DAY_WORD = `(?:${DOW.join("|")}|Christmas Eve|Christmas Day|Christmas)`;
 
 function daysNamed(text, days) {
@@ -464,6 +469,12 @@ function daysNamed(text, days) {
     if (a >= 0 && b >= 0) for (let i = a; i !== b; i = (i + 1) % 7) out.add(DOW[i]);
   }
   for (const m of text.matchAll(new RegExp(`\\b${DAY_WORD}\\b`, "gi"))) out.add(byWord(m[0]));
+  /* "through Saturday" with no start: every day from the window's first. */
+  const first = DOW.indexOf(dowOf(days.map((d) => d.date).sort()[0] ?? "1970-01-01"));
+  for (const m of text.matchAll(new RegExp(`(?<!\\b${DAY_WORD}(?: night| morning)?\\s+)\\b(?:through|until) (${DAY_WORD})\\b`, "gi"))) {
+    const b = DOW.indexOf(byWord(m[1]));
+    if (days.length && b >= 0) for (let i = first; i !== b; i = (i + 1) % 7) out.add(DOW[i]);
+  }
   if (/\bweekend\b/i.test(text)) { out.add("Saturday"); out.add("Sunday"); }
   out.delete(undefined);
   return out;
@@ -476,38 +487,70 @@ const namesResort = (text, r) => {
   return [full, short.length >= 5 ? short : full].some((n) => new RegExp(`\\b${escape(n)}\\b`, "i").test(text));
 };
 
-/** Every place a region's text says something our numbers contradict. A
- *  sentence that names no resort is read as being about the region's top one. */
-export function readoutClashes(text, region) {
-  const resorts = region?.resorts ?? [];
+/** `pick(clause, sentence)` says which resorts a clause is about. */
+function clashesIn(text, resorts, pick) {
   if (!resorts.length) return [];
   const dated = resorts.flatMap((r) => r.days ?? []);
-  const towns = resorts.map((r) => r.townForecast?.town).filter(Boolean);
+  /* A town that shares a resort's name (Whistler) locates nothing. */
+  const towns = resorts.map((r) => r.townForecast?.town).filter((t) => t && !resorts.some((r) => namesResort(t, r)));
+  /* "rain in West Vancouver" says where the rain is, whatever else the sentence names. */
+  const inTown = towns.length ? new RegExp(`\\b(rain|showers) in (${towns.map(escape).join("|")})\\b`, "gi") : null;
   const out = [];
   const sentences = String(text ?? "").replace(/\b(Mt|St)\./g, "$1").replace(/\b([ap])\.m\./gi, "$1m").split(/(?<=[.!?])\s+/);
   for (const sentence of sentences) {
-    const low = !MID_WORDS.test(sentence) && (LOW_WORDS.test(sentence) || towns.some((t) => new RegExp(`\\bin ${escape(t)}\\b`, "i").test(sentence)));
+    /* A low-elevation word excuses rain only in a sentence that names no resort. */
+    const low = !MID_WORDS.test(sentence) && LOW_WORDS.test(sentence) && !resorts.some((r) => namesResort(sentence, r));
     const rainOk = low || SPLIT_OK.test(sentence);
-    for (const clause of sentence.split(/;|,\s+(?=(?:then|with|but|and|while|before)\b)|\s+(?=(?:then|but)\b)/)) {
-      const named = resorts.filter((r) => namesResort(clause, r));
-      const inSentence = resorts.filter((r) => namesResort(sentence, r));
-      const about = named.length ? named : inSentence.length ? inSentence : resorts.slice(0, 1);
+    for (const clause of sentence.split(/;|,\s+|\s+(?=(?:then|but)\b)/)) {
+      const about = pick(clause, sentence);
+      if (!about.length) continue;
       const own = daysNamed(clause, dated);
       const days = own.size ? own : daysNamed(sentence, dated);
       const worst = (min, ok = () => true) => about
         .flatMap((r) => (r.days ?? []).filter((d) => d.in >= min && (!days.size || days.has(d.dow)) && ok(d)).map((d) => ({ r, d })))
         .sort((a, b) => b.d.in - a.d.in)[0];
       const say = (what, hit) => out.push(`says ${what} ("${clause.trim()}") but our numbers have ${hit.d.in}" at ${hit.r.name} ${hit.d.dow}`);
+      const wet = clause.replace(NOT_RAIN, "");
+      const rainText = inTown ? wet.replace(inTown, "") : wet;
       const mixing = MIXING.test(clause) && about.every((r) => !r.townForecast);
-      const rain = !rainOk && !mixing && RAIN_WORDS.test(clause) && worst(RAIN_MIN_IN, (d) => d.tiers?.mid !== "mix");
+      const rain = !rainOk && !mixing && RAIN_WORDS.test(rainText) && worst(RAIN_MIN_IN, (d) => d.tiers?.mid !== "mix");
       if (rain) say("rain", rain);
-      const light = LIGHT_WORDS.test(clause) && worst(HEAVY_MIN_IN);
+      const light = LIGHT_WORDS.test(clause.replace(LIGHT_WIND, "")) && worst(HEAVY_MIN_IN);
       if (light) say("light snow", light);
       const topOnly = TOP_ONLY.test(clause) && worst(RAIN_MIN_IN);
       if (topOnly) say("snow only up high", topOnly);
     }
   }
   return out;
+}
+
+/** Every place a region's text says something our numbers contradict. A
+ *  sentence that names no resort is read as being about the region's top one. */
+export function readoutClashes(text, region) {
+  const resorts = region?.resorts ?? [];
+  return clashesIn(text, resorts, (clause, sentence) => {
+    for (const t of [clause, sentence]) {
+      const named = resorts.filter((r) => namesResort(t, r));
+      if (named.length) return named;
+    }
+    return resorts.slice(0, 1);
+  });
+}
+
+/** The same check on the overview, which spans regions: a clause is about the
+ *  resorts or regions it (else its sentence) names, or every region's top
+ *  resort when it claims everywhere. Anything else is not checked. */
+export function overviewClashes(text, regions = []) {
+  const resorts = regions.flatMap((g) => g.resorts ?? []);
+  const tops = (gs) => gs.map((g) => g.resorts?.[0]).filter(Boolean);
+  return clashesIn(text, resorts, (clause, sentence) => {
+    for (const t of [clause, sentence]) {
+      const named = resorts.filter((r) => namesResort(t, r));
+      const areas = regions.filter((g) => new RegExp(`\\b${escape(g.key.replace(/^the /, ""))}\\b`, "i").test(t));
+      if (named.length || areas.length) return [...new Set([...named, ...tops(areas)])];
+    }
+    return EVERYWHERE.test(sentence) ? tops(regions) : [];
+  });
 }
 
 /** True when every problem is with "ahead": the regions and overview are
@@ -553,6 +596,7 @@ export function validateReadout(out, facts) {
     if (!facts.regions.some((g) => g.pattern) && !facts.ahead?.length) problems.push("overview: written with no forecaster discussion to draw on");
     else {
       check("overview", out.overview, OVERVIEW_TEXT_MAX);
+      for (const c of overviewClashes(out.overview, facts.regions)) problems.push(`overview: contradicts our numbers — ${c}`);
       if ((String(out.overview).match(/\d+(?:\.\d+)?\s*["”]/g) ?? []).length) problems.push("overview: no inch figures — it describes the pattern, the regions give the numbers");
     }
   }
