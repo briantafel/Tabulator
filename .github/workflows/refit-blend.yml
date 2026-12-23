@@ -47,6 +47,7 @@ jobs:
       - name: Tests
         run: |
           python3 scripts/model/test_refit.py
+          python3 scripts/model/test_factor_overrides.py
           python3 scripts/model/test_check_pairs_fresh.py
       - name: Fetch latest pairs
         shell: bash   # pipefail, so the freshness check's exit 2 survives the tee

@@ -6,7 +6,8 @@
  *   1. water per model per local day (sum of hourly precipitation; an hour's
  *      value is the hour ENDING at its timestamp, so it is dated by t − 1 h);
  *   2. × the model's wet/dry factor for the resort's region and lead
- *      (pooled factor when the region has none);
+ *      (pooled factor when the region has none). Resorts named in public/blend-factor-overrides.json use 1.0
+ *      instead, every model and lead (2026-12-23);
  *   3. weighted by the model's lead weight, re-normalised over the models
  *      present (missing is dropped, never zero);
  *   4. snow = water × SLR(T) ÷ 10, T = the models' mean precipitation-weighted
@@ -73,7 +74,7 @@ const nearestLead = (table, lead) => {
 };
 
 /** perModel: { model: { water, t } } for one resort-day → { water, t, models } or null. */
-export function blendDay(perModel, { lead, region, params }) {
+export function blendDay(perModel, { lead, region, params, factorOne = false }) {
   const key = nearestLead(params.weights, lead);
   if (key == null) return null;
   let wSum = 0, wWater = 0, tSum = 0, n = 0;
@@ -81,7 +82,7 @@ export function blendDay(perModel, { lead, region, params }) {
   for (const [model, v] of Object.entries(perModel)) {
     const w = params.weights[key]?.[model];
     if (!(w > 0) || v?.water == null) continue;
-    const f = params.factors?.[`${model}|${key}|${region}`] ?? params.pooled_factors?.[`${model}|${key}`] ?? 1;
+    const f = factorOne ? 1 : params.factors?.[`${model}|${key}|${region}`] ?? params.pooled_factors?.[`${model}|${key}`] ?? 1;
     wSum += w; wWater += w * v.water * f; tSum += v.t; n++;
     if (v.shape) shapes.push(v.shape);
   }
@@ -113,6 +114,17 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null, { capFar 
   return (water * ratio) / 10;
 }
 
+/** public/blend-factor-overrides.json → Set of resort ids whose water factor is 1.0. Throws on anything else than a list of
+ *  known ids: a bad file must not put the region factors back without saying so. */
+export function factorOneIds(doc, knownIds) {
+  const ids = doc?.waterFactorOne;
+  if (!Array.isArray(ids)) throw new Error("waterFactorOne is not a list");
+  const known = new Set(knownIds);
+  const unknown = ids.filter((id) => !known.has(id));
+  if (unknown.length) throw new Error(`waterFactorOne names unknown resort(s): ${unknown.join(", ")}`);
+  return new Set(ids);
+}
+
 /** One resort: { model: hourly series } + time → [{ date, lead, water, snow, t, models }].
  *  nbm (2026-12-07, forecast.nbmSnowLine; null = off, and then nothing below runs): { midM, days: Map(date → NBM day line
  *  info, scripts/blend/nbm-line.js nbmDays), none: what to say for a date the map lacks }. For a day it decides, snow is 0 where the resort's mid height is below NBM's
@@ -121,7 +133,7 @@ export function snowFrom(water, t, slrLine, lead = null, shape = null, { capFar 
  *  nbm.leadSet (vetoScope) replaces the default leads 1-3.
  *  capFar (2026-12-22, forecast.warmCapFar): the warm cap at leads 4-6 too, in the number and the band. Each such day then carries
  *  capFar: true and snowNoCap (the shown rule, veto included, without the far cap). snow2c never gets the far cap. */
-export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally(), capFar = false }) {
+export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally(), capFar = false, factorOne = false }) {
   const daily = {};
   for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz, neg);
   const dates = [...new Set(Object.values(daily).flatMap((d) => [...d.keys()]))].sort();
@@ -132,7 +144,7 @@ export function resortDays({ time, byModel, tz, region, issueDate, params, slr, 
     if (lead < 0) continue;
     const perModel = {};
     for (const [m, d] of Object.entries(daily)) if (d.has(date)) perModel[m] = d.get(date);
-    const b = blendDay(perModel, { lead, region, params });
+    const b = blendDay(perModel, { lead, region, params, factorOne });
     if (!b) continue;
     const r1 = (x) => Math.round(x * 10) / 10;
     const dec = nbm ? nbmDecision(nbm.days.get(date) ?? nbm.none, nbm.midM, lead, { leadSet: nbm.leadSet }) : null;

@@ -37,6 +37,19 @@ field is not what we think); −0.5…0 is packing noise and stored as 0.
 
 Missing values are never zero: a missing message drops that block, loudly
 if a whole lead is missing from a complete cycle.
+
+GUSTS (2026-12-23): "hrrr-gust" and "hrdps-gust" are separate entries with their
+own done markers, files (run_id …-<model>-gust-sfc-…) and retries, so a gust
+failure never costs or repeats the precip/temp/wind rows. Same source, model,
+tier and parser_version as those rows; variable gust_max (km/h) = the highest
+hourly gust in the block (HRRR GUST:surface, HRDPS GUST_AGL-10m), ≥ 5 of 6 hours.
+It is never filled from wind, nor wind from it.
+"hrdps-gustmax" (its own entry again) archives HRDPS GUST-Max as issued: one row
+per forecast hour, variable gust_hrdps_max, valid_start = valid_end. The GRIB
+header says "maximum" over a time range of length 0, so the window it covers is
+NOT known; it is not a block maximum and is never mixed with gust_max. --only hrrr / hrdps includes the
+model's gusts; --range does not, except --only hrrr-gust --range (the gust
+history backfill, workflow gust-backfill.yml; same markers as live).
 """
 from __future__ import annotations
 
@@ -96,6 +109,20 @@ LOST_MARGIN_DAYS = 2   # live runs still look at cycles this long PAST the sourc
 LEAVE_WARN_H = 2       # a cycle within this many hours of leaving the live list with no marker fails the run (never drops out silently)
 
 
+# Gust entries (2026-12-23). "since": the first cycle they apply to, so switching them on does not report every older cycle
+# (which the Datamart has already deleted) as lost.
+GUST_SINCE = datetime(2026, 12, 23, 6, tzinfo=timezone.utc)
+
+
+def _gust_entry(base: str) -> dict:
+    return {**MODELS[base], "base": base, "since": GUST_SINCE, "require": "gust_max"}
+
+
+# Order matters: HRDPS gusts go straight after HRDPS (both are deleted within a day), ahead of the slow AIGEFS.
+MODELS = {"hrrr": MODELS["hrrr"], "hrdps": MODELS["hrdps"], "hrdps-gust": _gust_entry("hrdps"),
+          "hrdps-gustmax": {**_gust_entry("hrdps"), "require": "gust_hrdps_max"}, "hrrr-gust": _gust_entry("hrrr"), "aigefs": MODELS["aigefs"]}
+
+
 class NotOnSource(FileNotFoundError):
     """The source answered 404 for the cycle: it is not there (not published yet if young, deleted if past retention).
     Other FileNotFoundErrors mean 'cannot tell' (an HTTP error that is not a 404) and never become a loss record."""
@@ -128,7 +155,7 @@ def loud_after_h(cfg) -> float:
 
 
 PLAUSIBLE = {"precip": (0, 300), "snow": (0, 400), "temp_min": (-60, 45), "temp_max": (-60, 45),
-             "wind_speed_max": (0, 400)}
+             "wind_speed_max": (0, 400), "gust_max": (0, 500), "gust_hrdps_max": (0, 500)}
 
 
 # ---------------------------------------------------------------- blocks
@@ -163,6 +190,20 @@ def build_blocks(cycle: datetime, acc: dict[int, dict[str, np.ndarray]], inst: d
         w = [h["wind"] for h in hours if "wind" in h]
         if len(w) >= 5:
             out.append((start, end, "wind_speed_max", "km/h", np.nanmax(w, axis=0)))
+    return out
+
+
+def build_gust_blocks(cycle: datetime, inst: dict[int, dict[str, np.ndarray]], last: int):
+    """gust_max per 6 h block: the highest hourly gust (already km/h). A resort needs ≥ 5 of the 6 hours, else no value."""
+    out = []
+    for end_lead in range(BLOCK_H, last + 1, BLOCK_H):
+        g = [inst[l]["gust"] for l in range(end_lead - BLOCK_H + 1, end_lead + 1) if "gust" in inst.get(l, {})]
+        if len(g) < 5:
+            continue
+        a = np.asarray(g, dtype=float)
+        enough = np.isfinite(a).sum(axis=0) >= 5
+        top = np.where(enough, np.max(np.where(np.isfinite(a), a, -np.inf), axis=0), np.nan)
+        out.append((cycle + timedelta(hours=end_lead - BLOCK_H), cycle + timedelta(hours=end_lead), "gust_max", "km/h", top))
     return out
 
 
@@ -222,6 +263,50 @@ def collect_hrrr(cfg, cycle, resorts, deadline):
     return ids, pts, {None: vals}
 
 
+def hourly_as_issued(cycle: datetime, inst: dict[int, dict[str, np.ndarray]], name: str, variable: str):
+    """One (time, time, variable, km/h) per forecast hour that has the field: no blocking, no window assumed."""
+    return [(t, t, variable, "km/h", inst[l][name]) for l in sorted(inst) if name in inst[l]
+            for t in [cycle + timedelta(hours=l)]]
+
+
+def hrrr_gust_picks(idx: list[dict], lead: int) -> list[tuple[dict, str, str, object]]:
+    return [(e, "gust", "km/h", lambda a: a * 3.6) for e in idx
+            if (e["var"], e["level"], e["fcst"]) == ("GUST", "surface", f"{lead} hour fcst")]
+
+
+def collect_hrrr_gust(cfg, cycle, resorts, deadline):
+    leads = list(range(1, cfg["last"] + 1))
+    url = lambda l: f"{HRRR_URL}/hrrr.{cycle:%Y%m%d}/conus/hrrr.t{cycle:%H}z.wrfsfcf{l:02d}.grib2"
+    require_cycle(url(cfg["last"]) + ".idx", "cycle not complete on the bucket yet")
+
+    def index(l):
+        try:
+            return l, hrrr_gust_picks(parse_noaa_idx(http(url(l) + ".idx").decode()), l)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return l, None
+            raise
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        picks = dict(pool.map(index, leads))
+    gone = sorted(l for l, p in picks.items() if p is None)
+    if len(gone) > 6:
+        raise RuntimeError(f"{len(gone)} of {len(leads)} hourly files missing (first f{gone[0]:02d})")
+    if gone:
+        log(f"    GAP: hourly files missing on AWS: {', '.join(f'f{l:02d}' for l in gone)} — affected gust blocks dropped")
+    picks = {l: p for l, p in picks.items() if p is not None}
+    bad = sorted(l for l, p in picks.items() if len(p) != 1)
+    if bad or not picks:
+        raise RuntimeError(f"expected one GUST:surface line per lead; wrong at {', '.join(f'f{l:02d}' for l in bad[:8]) or 'every lead'} "
+                           "— the inventory format may have changed")
+    first = min(picks)
+    e0 = picks[first][0][0]
+    lat, lon = grid_from(get_range(url(first), e0["start"], e0["end"]))
+    ids, pts, vals = fetch_points(cfg, resorts, lat, lon,
+                                  [(l, url(l), g) for l, p in picks.items() for g in merge_ranges(p)], deadline)
+    return ids, pts, {None: vals}
+
+
 def fetch_points(cfg, resorts, lat, lon, jobs, deadline, workers=16):
     """Byte-range jobs → (ids, pts, {lead: {name: values at resorts}})."""
     pts = nearest(lat, lon, resorts, cfg["max_km"])
@@ -276,6 +361,10 @@ def split(vals: dict[int, dict[str, np.ndarray]]):
 # ---------------------------------------------------------------- HRDPS (MSC Datamart)
 HRDPS_FILES = (("TMP", "AGL-2m", "t", lambda a: a - 273.15), ("WIND", "AGL-10m", "wind", lambda a: a),
                ("APCP", "Sfc", "precip", lambda a: a))
+# GUST is the central estimate (m/s) behind gust_max. GUST-Max is collected apart, as issued (window unknown, see the top).
+# GUST-Min and the WEonG GUST are not collected.
+HRDPS_GUST_FILES = (("GUST", "AGL-10m", "gust", lambda a: a * 3.6),)
+HRDPS_GUSTMAX_FILES = (("GUST-Max", "AGL-10m", "gustmax", lambda a: a * 3.6),)
 
 
 def hrdps_url(root: str, cycle: datetime, lead: int, var: str, level: str) -> str:
@@ -323,7 +412,8 @@ def hrdps_checked(url: str, breaker: Breaker, sizes: dict) -> bytes:
 def hrdps_pick_root(cycle: datetime, cfg, salvage: bool):
     """The one host+path this cycle is read from: (root, breaker). dd.weather.gc.ca first. Only if dd is UNREACHABLE
     (transient FetchError) is hpfx tried; dd answering 404 means 'not published yet' and is never a reason to switch."""
-    probes = [(cfg["last"], "APCP", "Sfc")] + ([(1, "TMP", "AGL-2m")] if salvage else [])
+    last_probe, first_probe = (("APCP", "Sfc"), ("TMP", "AGL-2m")) if "base" not in cfg else (cfg["files"][0][:2],) * 2
+    probes = [(cfg["last"], *last_probe)] + ([(1, *first_probe)] if salvage else [])
     down = None
     breaker = Breaker(HRDPS_BREAKER)
     for lead, var, level in probes:
@@ -363,7 +453,7 @@ def collect_hrdps(cfg, cycle, resorts, deadline):
     SERVED["host"] = re.match(r"https://([^/]+)", root).group(1)
     jobs = []
     for l in range(1, cfg["last"] + 1):
-        for var, level, name, tf in HRDPS_FILES:
+        for var, level, name, tf in cfg.get("files", HRDPS_FILES):
             if name == "precip" and l % BLOCK_H:
                 continue
             jobs.append((l, hrdps_url(root, cycle, l, var, level), name, tf))
@@ -538,7 +628,10 @@ def collect_aigefs(cfg, cycle, resorts, deadline):
     return ids, pts, out
 
 
-COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigefs}
+MODELS["hrdps-gust"]["files"] = HRDPS_GUST_FILES
+MODELS["hrdps-gustmax"]["files"] = HRDPS_GUSTMAX_FILES
+COLLECT = {"hrrr": collect_hrrr, "hrdps": collect_hrdps, "aigefs": collect_aigefs,
+           "hrdps-gust": collect_hrdps, "hrdps-gustmax": collect_hrdps, "hrrr-gust": collect_hrrr_gust}
 
 
 # ---------------------------------------------------------------- rows
@@ -546,8 +639,15 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
     """members: {member (None for deterministic): {lead: fields}}."""
     blocks = []
     for member, vals in members.items():
-        acc, inst = split(vals)
-        blocks += [(member, *b) for b in build_blocks(cycle, acc, inst, cfg["last"])]
+        if cfg.get("require") == "gust_max":
+            built = build_gust_blocks(cycle, vals, cfg["last"])
+        elif cfg.get("require") == "gust_hrdps_max":
+            built = hourly_as_issued(cycle, vals, "gustmax", "gust_hrdps_max")
+        else:
+            acc, inst = split(vals)
+            built = build_blocks(cycle, acc, inst, cfg["last"])
+        blocks += [(member, *b) for b in built]
+    model = cfg.get("base", model)   # gust rows carry the same model name as the model's other rows
     rows, bad = [], []
     for member, start, end, var, unit, arr in blocks:
         fin = arr[np.isfinite(arr)]
@@ -562,14 +662,15 @@ def to_rows(model, cfg, cycle, ids, pts, members, fetched_at, run_id):
                 "source": cfg["source"], "kind": "forecast", "resort_id": rid, "tier": "mid", "elevation_m": None,
                 "lat": round(pts[rid][1], 4), "lon": round(pts[rid][2], 4), "station_id": None,
                 "issued_at": iso(cycle), "fetched_at": fetched_at, "valid_start": iso(start), "valid_end": iso(end),
-                "period_label": None, "variable": var, "value": round(v, 2), "value_text": None, "unit": unit,
+                "period_label": "window-unstated" if var == "gust_hrdps_max" else None, "variable": var, "value": round(v, 2), "value_text": None, "unit": unit,
                 "model": model, "member": member, "run_id": run_id, "parser_version": PARSER_VERSION,
             })
     if bad:
         raise RuntimeError("implausible values — not archived: " + "; ".join(sorted(set(bad))))
     have = {r["variable"] for r in rows}
-    if "precip" not in have:
-        raise RuntimeError("no precipitation blocks built")
+    need = cfg.get("require", "precip")
+    if need not in have:
+        raise RuntimeError("no precipitation blocks built" if need == "precip" else f"no {need} blocks built")
     for var in sorted(have):
         v = [r["value"] for r in rows if r["variable"] == var]
         log(f"    {var}: {len(v)} rows, min {min(v):.2f} max {max(v):.2f} mean {sum(v) / len(v):.2f}")
@@ -659,10 +760,12 @@ def main() -> int:
     fetched_at = iso(now)
     ok, waiting, failures = [], [], []
     for model, cfg in MODELS.items():
-        if only and model != only:
+        if only and only not in (model, cfg.get("base")):
             continue
         if "--range" in a:
-            if model != "hrrr":
+            if "base" in cfg and only != model:
+                continue   # gust history only when asked for by name (--only hrrr-gust)
+            if cfg.get("base", model) != "hrrr":
                 raise SystemExit(f"--range is for hrrr only ({model} has no history to backfill)")
             cands = range_cycles(a[a.index("--range") + 1], cfg["cycles"])
         elif "--cycle" in a:
@@ -676,7 +779,7 @@ def main() -> int:
             cands = sorted({datetime(d.year, d.month, d.day, h, tzinfo=timezone.utc)
                             for d in (now - timedelta(days=i) for i in range(days + LOST_MARGIN_DAYS + 1)) for h in cfg["cycles"]}, reverse=True)
             cands = [c for c in cands if timedelta(hours=cfg["ready_h"]) < now - c < timedelta(days=days + LOST_MARGIN_DAYS)
-                     and f"{model}-{c:%Y%m%d%H}" not in done]
+                     and f"{model}-{c:%Y%m%d%H}" not in done and c >= cfg.get("since", c)]
             age = lambda c: (now - c).total_seconds() / 3600
             # Order: cycles inside retention that are close to deletion (oldest first, so the time limit never starves them),
             # then the young ones (newest first: days 1-3 freshness), then cycles PAST retention, newest first, at most past_cap.
@@ -708,7 +811,8 @@ def main() -> int:
             try:
                 SERVED.clear()
                 ids, pts, members = COLLECT[model](cfg_run, cycle, resorts, started + TIME_LIMIT_S)
-                host = SERVED.get("host") if model == "hrdps" else None
+                base = cfg.get("base", model)
+                host = SERVED.get("host") if base == "hrdps" else None
                 # Provenance: every row of a cycle read from the fallback mirror carries "-hpfx" in its run_id; the done marker and
                 # the run summary name the host. One host per cycle, never mixed.
                 tag = "-hpfx" if host and host != "dd.weather.gc.ca" else ""
@@ -735,7 +839,7 @@ def main() -> int:
                           + (f" — {SERVED['unverified']} files UNVERIFIED (the server stated no size for them)" if SERVED.get("unverified") else "")
                           + (f" — CAUGHT UP, {age_h:.1f} h after the cycle (earlier hourly runs could not collect it)" if live and not dry and age_h >= cfg["ready_h"] + 1 else ""))
                 log(f"  ✓ {ok[-1]}")
-                if model == "hrdps" and GAPS:
+                if base == "hrdps" and GAPS:
                     failures.append(f"{key}: archived WITH {len(GAPS)} MISSING FILES (first: {GAPS[0]}) — the Datamart never had them; "
                                     f"those blocks are absent (not zero). Cycle was {age_h:.0f} h old, source keeps ~{cfg['keep_days'] * 24} h.")
                 if dry:

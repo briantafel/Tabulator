@@ -2,13 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R, LEVELS_IN,
+  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
 /* The regional snowfall map (switch radar.regionalMap), built to Brian's Figma (file bVflJsT7BKiMyMFNddfyQi, page 3):
    4281:705  the still under the Wasatch read-out: square, full content width, no rounded corners, a black play button
-             bottom right, a caption under it. It never animates; a tap opens the fullscreen view, playing.
+             bottom right, a caption under it. A tap opens the fullscreen view, playing. Since 2026-12-23 (Brian) the first
+             read-out range with a map plays inline like a gif, with the day and a legend; this replaces "it never animates".
    4261:516 / 4261:552  the fullscreen view: full-bleed map, title + close + scene dots on top, scene tabs and a card with the
              player (play / pause + day pills) and the legend at the bottom. Each scene loops its own days; a tab switches
              scene; nothing jumps between scenes by itself.
@@ -28,6 +29,17 @@ const STILL_PLAY = "M 0.545 13.091 C 0.401 13.091 0.262 13.033 0.16 12.931 C 0.0
 const CLOSE = "M 9.414 8 L 16 1.414 L 14.586 0 L 8 6.586 L 1.414 0 L 0 1.414 L 6.586 8 L 0 14.586 L 1.414 16 L 8 9.414 L 14.586 16 L 16 14.586 L 9.414 8 Z";
 
 /* ---------------------------------------------------------------- shared pieces */
+/* One swatch per level with its own value under its left edge. The levels are uneven, so no smooth ramp: it would read as linear. */
+function LevelLegend({ levels }) {
+  return (
+    <div className="rm-levels">
+      {levels.map((t, i) => (
+        <span key={t}><i style={{ background: bandFill(levels, t) }} /><b>{t}&quot;{i === levels.length - 1 ? "+" : ""}</b></span>
+      ))}
+    </div>
+  );
+}
+
 function MapLayers({ geo }) {
   const bands = useMemo(() => bandPaths(geo), [geo]);
   const lines = useMemo(() => geo.levels.map((t) => ({ t, d: pathData(geo.lines[t], false) })).filter((l) => l.d), [geo]);
@@ -72,26 +84,59 @@ function layout(sc, day, k, ox, oy, bounds, quiet = false) {
 }
 
 /* ---------------------------------------------------------------- the still (editorial) */
-export function RegionalStill({ rm, onOpen }) {
+/* The day shown by a still that plays by itself, like a gif. It runs only while on screen; with reduced motion it
+   stays on the last day. `off` = a plain still. */
+function useLoopDay(on, n, ref) {
+  const [q, setQ] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [still] = useState(() => !!globalThis.window?.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (!on || !ref.current) return undefined;
+    if (typeof IntersectionObserver === "undefined") { setSeen(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.25 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [on, ref]);
+  useEffect(() => {
+    if (!on || still || !seen || n < 2) return undefined;
+    const t = setTimeout(() => setQ((v) => (v + 1) % n), q >= n - 1 ? HOLD_MS : STEP_MS);
+    return () => clearTimeout(t);
+  }, [on, still, seen, n, q]);
+  return still ? n - 1 : Math.min(q, n - 1);
+}
+const weekday = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+
+export function RegionalStill({ rm, onOpen, loop = false }) {
   /* rm.poster: the square all-mountain scene, when the range has one and it passed every check; else the range's own still. */
-  const sc = rm.poster ?? rm.still, day = rm.poster ? rm.posterDay : rm.stillDay;
+  const sc = rm.poster ?? rm.still, last = rm.poster ? rm.posterDay : rm.stillDay;
   const [fw, fh] = sc.cfg.css ?? [W, H], square = fw === fh;
+  const count = sc.win.dates.length;
+  const figure = useRef(null);
+  const q = useLoopDay(loop, count, figure);
+  const frameDay = loop ? rm.day(sc.cfg.id, q) : null;
+  const day = frameDay && !frameDay.hidden ? frameDay : last;
+  const date = sc.win.dates[day === last ? count - 1 : q];
   /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width).
      A square scene is the whole picture: no header or card to keep clear of. */
-  const lay = useMemo(() => layout(sc, day, 1, 0, 0, [SAFE.side, square ? SAFE.side : SAFE.top, fw - SAFE.side, fh - (square ? SAFE.side : SAFE.bottom)]), [sc, day, fw, fh, square]);
+  const bounds = useMemo(() => [SAFE.side, square ? SAFE.side : SAFE.top, fw - SAFE.side, fh - (square ? SAFE.side : SAFE.bottom)], [fw, fh, square]);
+  const lay = useMemo(() => layout(sc, day, 1, 0, 0, bounds), [sc, day, bounds]);
+  /* a loop keeps one crop, the last day's, so the picture never shifts between frames */
+  const cropLay = useMemo(() => (loop ? layout(sc, last, 1, 0, 0, bounds, true) : lay), [loop, sc, last, bounds, lay]);
   const y0 = useMemo(() => {
+    const lay = cropLay;
     const ys = lay.placed.flatMap((p) => [p.box[1], p.box[3]]).concat(lay.chips.map((c) => c.y));
     const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
     return Math.max(0, Math.min(fh - fw, mid - fw / 2));
-  }, [lay, fw, fh]);
+  }, [cropLay, fw, fh]);
   /* contour numbers that fall inside the crop and clear of the play button */
-  const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + fw - 8 && !(n.x > fw - 56 && n.y > y0 + fw - 56));
+  const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + fw - 8 && !(n.x > fw - 56 && n.y > y0 + fw - 56)
+    && !(loop && n.x < 130 && n.y < y0 + 48));
   const unscored = isUnscoredRegion(rm.region), cfgs = rm.captionCfgs ?? [sc.cfg];
   const stack = cfgs.some((c) => stillCaption(c, unscored) !== stillCaption(sc.cfg, unscored));   // same words on every scene (Wasatch): plain text, as before
   const n = sc.win.dates.length;
   const label = `${sc.cfg.title}, snowfall ${rangeText(sc.win.dates[0], sc.win.dates[n - 1])}. Play the day-by-day map.`;
   return (
-    <figure className="rm-still">
+    <figure className="rm-still" ref={figure}>
       <button type="button" className="rm-still-map" onClick={onOpen} aria-label={label}>
         <svg viewBox={`0 ${y0.toFixed(2)} ${fw} ${fw}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <image href={rm.relief(sc)} x="0" y="0" width={fw} height={fh} preserveAspectRatio="none" />
@@ -99,10 +144,17 @@ export function RegionalStill({ rm, onOpen }) {
           <Labels chips={lay.chips} placed={lay.placed} numbers={nums} />
         </svg>
         {/* Figma 4278:446 "maximize 1" with Brian's play glyph (4278:452), 28 x 28, radius 4, 12 from the edges */}
+        {loop && <span className="rm-loop-day" aria-hidden="true">{`${weekday(date)} ${shortDay(date)}`}</span>}
         <span className="rm-still-btn" aria-hidden="true">
           <svg viewBox="0 0 28 28"><path d={STILL_PLAY} transform="translate(9 7)" fill="#fff" fillOpacity="0.85" /></svg>
         </span>
       </button>
+      {loop && (
+        <div className="rm-loop-legend">
+          <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
+          <LevelLegend levels={rm.levels} />
+        </div>
+      )}
       <figcaption className="rm-still-cap">
         {/* a range launched before its pattern was checked (snowLevel "unscored") says so, in plain words, as the caption's first line */}
         {!stack && <>{unscored && <span className="rm-unscored-cap">{UNSCORED_NOTE}</span>}{stillCaption(sc.cfg, unscored)}</>}
@@ -305,8 +357,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
               ))}
             </div>
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
-            <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
-            <div className="rmf-lg-f"><b>{LEVELS_IN[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{LEVELS_IN.at(-1)}&quot;</b></div>
+            <LevelLegend levels={rm.levels} />
+            <div className="rmf-lg-f"><span>{LEGEND_SOURCE}</span></div>
             {hasNotes && (
               /* Every tab's note lines sit in ONE grid cell and only this tab's is seen, so the block is as tall as the longest tab's
                  at whatever the text size is: the card, and the tab strip above it, are the same on every tab. */
