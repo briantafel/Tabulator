@@ -160,6 +160,33 @@ def test_a_file_with_no_values_is_marked_so_the_scorer_does_not_fall_back(repo, 
     stats = m["files"][ex.BLEND_OUT]
     assert stats["issues"] == 2 and stats["rows"] == len(b) - 1
     import score
+    from test_score import add_scrapes
     p, _ = score.load_prereg()
+    add_scrapes(tmp_path / "out")
     iss = score.load_issues(tmp_path / "out", p, True, resorts=[{"id": "alpha", "tz": TZ}])["ours"]
     assert len(iss) == 2 and not iss[-1].daily
+
+
+def test_rain_snow_switches_off_keep_the_version_and_on_change_it(repo, tmp_path):
+    g = ex.Git(repo)
+    base = ex.Params(g).hash_at(g.commits()[-1][0], False, False)
+    keys = ("forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar")
+    off = {"forecast.blendRefit": "off", "other": 1, **{k: "off" for k in keys}}
+    commit(repo, {"public/flags.json": off}, "2026-11-20T12:00:00Z")
+    g = ex.Git(repo)
+    assert ex.Params(g).hash_at(g.commits()[-1][0], False, False) == base
+    for i, k in enumerate(keys):
+        files = {"public/flags.json": {**off, k: "on"}, "public/snow-line.json": {"version": "snow-line-1", "ranges": []}}
+        commit(repo, files, f"2026-11-20T13:0{i}:00Z")
+        g = ex.Git(repo)
+        p = ex.Params(g)
+        h = p.hash_at(g.commits()[-1][0], False, False)
+        assert h != base, k
+        assert ("snow-line.json" in p.docs[h]) == (k == "forecast.snowLineWide")
+    # with the wide switch on, the list of ranges is part of the version
+    commit(repo, {"public/flags.json": {**off, "forecast.snowLineWide": "on"}}, "2026-11-20T14:00:00Z")
+    g = ex.Git(repo)
+    one = ex.Params(g).hash_at(g.commits()[-1][0], False, False)
+    commit(repo, {"public/snow-line.json": {"version": "snow-line-1", "ranges": [{"range": "x"}]}}, "2026-11-20T15:00:00Z")
+    g = ex.Git(repo)
+    assert ex.Params(g).hash_at(g.commits()[-1][0], False, False) != one

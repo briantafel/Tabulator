@@ -605,8 +605,9 @@ def _boot_csi_diff(df, seed=SEED):
     return (float(np.percentile(d, 5)), float(np.percentile(d, 95))) if len(d) else (float("nan"), float("nan"))
 
 
-def veto_group(df, seed=SEED):
-    """df: resort-days of one range (or pooled) and one lead group, with an NBM line and truth. Veto vs shadow, all strata."""
+def veto_group(df, seed=SEED, diff_range=None):
+    """df: resort-days of one range (or pooled) and one lead group, with an NBM line and truth. Veto vs shadow, all strata.
+    diff_range(df) -> (low, high) of CSI10(veto) - CSI10(shadow) replaces the 7-day-block bootstrap (phase_ranges_check.py stage 3)."""
     k = f"{GATE_THR:g}"
     out = {"n": int(len(df)), "dates": int(df.local_date.nunique()), "strata": {}}
     v, s = scores(df.cf_veto, df.obs), scores(df.sheet, df.obs)
@@ -616,7 +617,7 @@ def veto_group(df, seed=SEED):
         out["strata"][st] = {"n": int(len(g)), "obs_events10": int((g.obs >= GATE_THR).sum()),
                              "veto": scores(g.cf_veto, g.obs) if len(g) else None, "shadow": scores(g.sheet, g.obs) if len(g) else None}
     out["obs_events10"] = v[k]["obs_events"]
-    out["csi_diff_ci90"] = _boot_csi_diff(df, seed)
+    out["csi_diff_ci90"] = diff_range(df) if diff_range else _boot_csi_diff(df, seed)
     cold = out["strata"]["cold"]
     pod_v = cold["veto"][k]["pod"] if cold["veto"] else float("nan")
     pod_s = cold["shadow"][k]["pod"] if cold["shadow"] else float("nan")
@@ -728,6 +729,52 @@ def allstrata_report(res, repro_ok, repro_lines, log):
     return "\n".join(L) + "\n"
 
 
+def joined_days(con, base, targets, meta, params, slr, leads, nbm_leads, nbm_where):
+    """Resort-days of `targets` with the proxy sheet, NBM's day line / CF veto and the pillow truth (strict pairs), every stratum.
+    leads: forecast leads scored. nbm_leads: NBM leads read; 1 must be among them (the SNOTEL day alignment uses it).
+    -> (J or None when no forecast or no truth could be built, log lines, {"alignment": "start" | "end" | None, "resorts_*": ids})."""
+    D = load(con, base, targets, leads=leads, nbm_where=nbm_where)
+    log = list(D["log"])
+    info = {"alignment": None, "resorts_forecast": [], "resorts_pairs": []}
+    print("loaded", flush=True)
+    mp = D["map"]
+    mp_near = mp.sort_values("km").drop_duplicates(["source", "station_id"]).reset_index(drop=True)
+    z_fc = D["om"].groupby("resort_id")["elevation_m"].agg(lambda s: s.dropna().mode().iloc[0] if s.notna().any() else np.nan).to_dict()
+    off = {r: (z_fc[r], meta[r]["mid_m"]) for r in z_fc if np.isfinite(z_fc[r]) and meta[r]["mid_m"] and abs(z_fc[r] - meta[r]["mid_m"]) > 50}
+    log.append("forecast height = mid for every resort" if not off else f"WARNING forecast height differs from mid by > 50 m: {off}")
+    md = om_model_days(D.pop("om"), meta)
+    fc = sheet_proxy(md, meta, params, slr, z_fc)
+    del md
+    if fc.empty:
+        return None, log, info
+    info["resorts_forecast"] = sorted(fc.resort_id.unique())
+    print("proxy built", flush=True)
+    nbm_by_lead = nbm_days_leads(D.pop("nbm"), meta, nbm_leads)
+    fc = add_counterfactuals(fc, nbm_by_lead)
+    log.append(f"proxy sheet resort-days by lead: {fc.groupby('lead').size().to_dict()}; with an NBM line: "
+               f"{fc[fc.nbm_line.notna()].groupby('lead').size().to_dict()}")
+    print("nbm lines built", flush=True)
+    sn = SL.snotel_days(D["snotel"], mp_near, meta, nbm_by_lead[1])
+    sn_df, align, align_r = (sn if isinstance(sn, tuple) else (pd.DataFrame(), "n/a", {}))
+    info["alignment"] = align if isinstance(sn, tuple) else None
+    log.append(f"SNOTEL day alignment: {align} (gauge gain vs NBM day precip r: {align_r})")
+    parts = [x for x in (sn_df, SL.bc_days(D["bc"], mp_near, meta), SL.eccc_days(D["eccc"], mp_near, meta)) if len(x)]
+    if not parts:
+        return None, log, info
+    truth = pd.concat(parts, ignore_index=True)
+    tday = SL.station_tday(D["temps"], mp_near, meta)
+    st = station_amounts(truth, tday)
+    strict = make_pairs(mp, meta, STRICT_KM, STRICT_DZ)
+    pillow = strict[strict.source.isin(["snotel", "bc-asws"])]
+    info["resorts_pairs"] = sorted(pillow.resort_id.unique())
+    log.append("strict pillow pairs per resort: " + str({r: int((pillow.resort_id == r).sum()) for r in targets}))
+    rt = resort_truth(st, pillow, meta, "pillow")
+    J = fc.merge(rt, on=["resort_id", "local_date"], how="inner")
+    J = J[J.obs.notna()].copy()
+    J["stratum"] = np.where(J.T_mid_obs.isna(), "unknown", np.where(J.T_mid_obs >= WARM_T, "warm", "cold"))
+    return J, log, info
+
+
 def main_allstrata(argv):
     """argv: [prog, 'allstrata', mode, ...]. Lean: only the 14 resorts, one NBM pass, counts-based bootstrap."""
     mode = argv[2]
@@ -741,41 +788,11 @@ def main_allstrata(argv):
     missing = [r for r in targets if r not in meta]
     if missing or len(targets) != 14:
         raise SystemExit(f"expected the 14 resorts of PR #28; missing {missing}, have {len(targets)}")
-    D = load(con, base, targets, leads=AS_LEADS, nbm_where=AS_NBM_WHERE)
-    log = list(D["log"])
-    print("loaded", flush=True)
-    mp = D["map"]
-    mp_near = mp.sort_values("km").drop_duplicates(["source", "station_id"]).reset_index(drop=True)
-    z_fc = D["om"].groupby("resort_id")["elevation_m"].agg(lambda s: s.dropna().mode().iloc[0] if s.notna().any() else np.nan).to_dict()
-    off = {r: (z_fc[r], meta[r]["mid_m"]) for r in z_fc if np.isfinite(z_fc[r]) and meta[r]["mid_m"] and abs(z_fc[r] - meta[r]["mid_m"]) > 50}
-    log.append("forecast height = mid for every resort" if not off else f"WARNING forecast height differs from mid by > 50 m: {off}")
-    md = om_model_days(D.pop("om"), meta)
-    fc = sheet_proxy(md, meta, params, slr, z_fc)
-    del md
-    if fc.empty:
-        raise SystemExit("no proxy sheet days built: check the Previous Runs read")
-    print("proxy built", flush=True)
-    nbm_by_lead = nbm_days_leads(D.pop("nbm"), meta, AS_LEADS)
-    fc = add_counterfactuals(fc, nbm_by_lead)
-    log.append(f"proxy sheet resort-days by lead: {fc.groupby('lead').size().to_dict()}; with an NBM line: "
-               f"{fc[fc.nbm_line.notna()].groupby('lead').size().to_dict()}")
-    print("nbm lines built", flush=True)
-    sn = SL.snotel_days(D["snotel"], mp_near, meta, nbm_by_lead[1])
-    sn_df, align, align_r = (sn if isinstance(sn, tuple) else (pd.DataFrame(), "n/a", {}))
-    log.append(f"SNOTEL day alignment: {align} (gauge gain vs NBM day precip r: {align_r})")
-    truth = pd.concat([x for x in (sn_df, SL.bc_days(D["bc"], mp_near, meta), SL.eccc_days(D["eccc"], mp_near, meta)) if len(x)],
-                      ignore_index=True)
-    tday = SL.station_tday(D["temps"], mp_near, meta)
-    st = station_amounts(truth, tday)
-    strict = make_pairs(mp, meta, STRICT_KM, STRICT_DZ)
-    log.append("strict pillow pairs per resort: " + str({r: int(((strict.resort_id == r) & strict.source.isin(["snotel", "bc-asws"])).sum())
-                                                         for r in targets}))
-    rt = resort_truth(st, strict[strict.source.isin(["snotel", "bc-asws"])], meta, "pillow")
+    J, log, _info = joined_days(con, base, targets, meta, params, slr, AS_LEADS, AS_LEADS, AS_NBM_WHERE)
+    if J is None:
+        raise SystemExit("no proxy sheet days or no station truth built: check the Previous Runs and station reads")
     rng_of = {r: k for k in AS_RANGES for r in RANGES[k]}
-    J = fc.merge(rt, on=["resort_id", "local_date"], how="inner")
-    J = J[J.obs.notna()].copy()
     J["range"] = J.resort_id.map(rng_of)
-    J["stratum"] = np.where(J.T_mid_obs.isna(), "unknown", np.where(J.T_mid_obs >= WARM_T, "warm", "cold"))
     log.append(f"resort-days with truth by lead: {J.groupby('lead').size().to_dict()}; of those without an NBM line (fall back to 2 C live, "
                f"left out): {J[J.nbm_line.isna()].groupby('lead').size().to_dict()}")
     print("truth joined", flush=True)

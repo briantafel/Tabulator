@@ -143,14 +143,15 @@ def warm_ratio(t: float, warm: dict) -> float:
     return ys[i] + (ys[i + 1] - ys[i]) * (t - xs[i]) / (xs[i + 1] - xs[i])
 
 
-def ratio(t: float, line: dict, lead: int) -> float:
-    """snowFrom's ratio (daily rule): 0 above 2 C; the clamped line; the warm cap where promoted for the lead group."""
+def ratio(t: float, line: dict, lead: int, cap_far: bool = False) -> float:
+    """snowFrom's ratio (daily rule): 0 above 2 C; the clamped line; the warm cap at leads 0-3 where promoted, and at leads 4-6
+    only when cap_far (the blend day carries capFar: true). promote["4-7"] is not read."""
     if t > RAIN_ABOVE_C:
         return 0.0
     lo, hi = line["clamp"]
     r = min(hi, max(lo, line["a"] + line["b"] * t))
     w = line.get("warm") or {}
-    if (w.get("promote") or {}).get("1-3" if lead <= 3 else "4-7"):
+    if (lead <= 3 and (w.get("promote") or {}).get("1-3")) or (cap_far and lead in (4, 5, 6)):
         r = min(r, warm_ratio(t, w))
     return r
 
@@ -217,8 +218,9 @@ def height_profile(blend: dict, rid: str, dates: list[str], slr: dict, mid_m: fl
         snow, water, t, lead = d.get("snow"), d.get("water"), d.get("t"), d.get("lead")
         if not all(isinstance(v, (int, float)) for v in (snow, water, t, lead)):
             raise AnchorError(f"anchor: blend day {rid} {ds} lacks snow/water/t/lead; no height profile (missing is not zero)")
-        r0 = ratio(t, line, lead)
-        rs = [ratio(t - LAPSE_C_PER_M * (h - mid_m), line, lead) for h in heights_m]
+        cap_far = d.get("capFar") is True   # what the file was built with, never flags.json
+        r0 = ratio(t, line, lead, cap_far)
+        rs = [ratio(t - LAPSE_C_PER_M * (h - mid_m), line, lead, cap_far) for h in heights_m]
         nl, _src = day_line(d)
         if nbm_ramp:
             # regional map (parity with the sheet, 2026-12-21): snow only at or above NBM's line, 0 below it at EVERY height, smooth ramp

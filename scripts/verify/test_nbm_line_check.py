@@ -86,6 +86,48 @@ cold["new"] = 15.0
 assert N.decide(pd.concat([f, cold], ignore_index=True))["verdict"] == "KEEP"
 print("OK reversal rule")
 
+# ---- Part A live check (leads 0, 4-6): arms, then every verdict branch, boundaries on the limit. Invented numbers.
+iss = pd.DataFrame([("a", date(2026, 12, 11), 4, 9.0, 9.0, "2c", 2000, "x"), ("a", date(2026, 12, 12), 4, 9.0, 9.0, "2c", 2000, "x"),
+                    ("a", date(2026, 12, 13), 4, 9.0, 9.0, "2c", 1500, "x"), ("a", date(2026, 12, 14), 4, 9.0, 9.0, "2c", None, "x"),
+                    ("a", date(2026, 12, 15), 0, 0.0, 9.0, "nbm", 2000, "x")],
+                   columns=["resort_id", "local_date", "lead", "new", "shadow", "src", "line", "fetched_at"])
+arm = N.far_arms(iss, {"a": 1500})
+assert arm.old.tolist() == [9.0] * 4 and arm.veto.tolist()[:2] == [0.0, 9.0] and np.isnan(arm.veto.iat[2]) and arm.veto.iat[3] == 0.0, arm
+
+
+def far_frame(n=25, cold=100, lost=0, warm_fixed=True, leads=(0, 4, 5, 6)):
+    rows = []
+    for i in range(n):
+        for lead in leads:
+            rows.append(dict(resort_id="r", local_date=date(2026, 12, 12) + timedelta(days=i), lead=lead, stratum="warm", obs=0.0, old=12.0,
+                             veto=0.0 if warm_fixed else 12.0))
+    for i in range(cold):
+        for lead in leads:
+            rows.append(dict(resort_id=f"c{i}", local_date=date(2026, 12, 12) + timedelta(days=i % n), lead=lead, stratum="cold", obs=12.0, old=12.0,
+                             veto=0.0 if i < lost else 12.0))
+    return pd.DataFrame(rows)
+
+
+assert N.decide_far(far_frame())["verdict"] == "NO HARM SEEN"
+assert N.decide_far(far_frame(lost=3))["verdict"] == "NO HARM SEEN"                     # exactly 0.03 of cold hits
+r = N.decide_far(far_frame(lost=4))
+assert r["verdict"] == "HOLD" and any("cold-day" in w for w in r["why"]), r
+assert N.decide_far(far_frame(warm_fixed=False))["verdict"] == "HOLD"
+assert N.decide_far(far_frame(n=21))["verdict"] == "NO HARM SEEN" and N.decide_far(far_frame(n=20))["verdict"] == "TOO EARLY"
+r = N.decide_far(far_frame(cold=19))                                                    # 19 days at three leads are 19 events, not 57
+assert r["verdict"] == "TOO EARLY" and r["events_4_6"] == 19 and not r["groups"], r
+assert N.decide_far(far_frame(cold=20))["verdict"] == "NO HARM SEEN"
+f = far_frame()
+f.loc[f.stratum == "warm", "stratum"] = "cold"
+assert N.decide_far(f)["verdict"] == "TOO EARLY" and N.decide_far(f)["storms"] == 0
+f = far_frame()
+f.loc[(f.lead == 0) & (f.stratum == "warm"), "veto"] = 12.0                              # lead 0 alone unhelped holds the switch
+assert N.decide_far(f)["why"] == ["lead 0: false alarms at 10 cm not lower"]
+f = pd.concat([far_frame(), pd.DataFrame([dict(resort_id=f"w{i}", local_date=date(2026, 12, 12), lead=4, stratum="warm", obs=12.0, old=12.0, veto=0.0)
+                                          for i in range(120)])], ignore_index=True)
+assert any("CSI" in w for w in N.decide_far(f)["why"]), N.decide_far(f)
+print("OK Part A live check")
+
 # ---- the archive reader on a synthetic archive (layout of scripts/archive/to_parquet.py)
 root = tempfile.mkdtemp()
 now = datetime(2026, 12, 8, 16, 0, tzinfo=timezone.utc)
@@ -104,6 +146,15 @@ for cyc, level in ((datetime(2026, 12, 8, 12, tzinfo=timezone.utc), 1500.0), (da
                      fetched_at=cyc + timedelta(hours=4)))
     pd.DataFrame(rows).astype({"value": "float64"}).to_parquet(os.path.join(d, f"{cyc:%Y-%m-%dT%H%M}Z-nbm-1.parquet"))
 out = os.path.join(root, "out")
+
+
+class Then(datetime):          # the reader looks 3 days back from "now": fix it, or the test fails from 2026-12-12 on
+    @classmethod
+    def now(cls, tz=None):
+        return now
+
+
+R.datetime = Then
 assert R.main([out, "--resorts", "whistler,cypress", "--archive", root]) == 0
 doc = json.load(open(os.path.join(out, "nbm-snowlevel.json")))
 assert sorted(doc["resorts"]) == ["whistler"]                                  # alta not asked for; cypress has no rows (build.js falls it back)
@@ -127,6 +178,8 @@ assert any(v.get("line") == 1500.0 for _, v in days), days
 # DuckDB hands a timestamptz to Python through pytz)
 r = subprocess.run([sys.executable, "-c", "import sys; sys.modules['pandas'] = None; sys.modules['numpy'] = None; sys.modules['pytz'] = None; "
                     f"sys.path.insert(0, {os.path.join(ROOT, 'scripts/blend')!r}); import nbm_snowline as R; "
+                    "import datetime as D; T = type('T', (D.datetime,), {'now': classmethod(lambda c, tz=None: D.datetime(2026, 12, 8, 16, tzinfo=D.timezone.utc))}); "
+                    "R.datetime = T; "
                     f"sys.exit(R.main([{os.path.join(root, 'o3')!r}, '--resorts', 'whistler', '--archive', {root!r}]))"], capture_output=True, text=True)
 assert r.returncode == 0, r.stderr[-600:]
 d3 = json.load(open(os.path.join(root, "o3", "nbm-snowlevel.json")))

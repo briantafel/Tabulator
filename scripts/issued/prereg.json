@@ -7,7 +7,10 @@
   "amendments": [
     "2026-12-22, before any score was computed: negative forecast amounts got a stated rule (the plan_deviations entry on negative amounts). No scored day, threshold or verdict rule changes.",
     "2026-12-22, before any score was computed, early reads included: rules A1, A4, B2 and N1 added. They apply equally to both sources and both looks. Thresholds, truth, windows, looks and confidence levels are unchanged. (A1: headline.bias_matched; A4: missing_data.our_rule; B2: missing_data.negative_rule; N1: missing_data.pre_sample_rule.)",
-    "2026-12-22, before any score was computed: code fix A2, approved with A4. Every issue is registered from its first row, so a newer file with no usable rows is missing values, never a reason to use an older one. No rule changes."
+    "2026-12-22, before any score was computed: code fix A2, approved with A4. Every issue is registered from its first row, so a newer file with no usable rows is missing values, never a reason to use an older one. No rule changes.",
+    "2026-12-22, before any score was computed, approved by Brian: A7. The first official run of each look is final; a rerun only for a documented error, with a written reason, and every run is kept and reported (official_run). No threshold, truth, window, look or confidence level changes.",
+    "2026-12-22, before any score was computed, approved by Brian: A6. The benchmark's scrapes held in the R2 archive count beside the git copies, under the same selection rule (issue_choice.r2_scrapes). No threshold, truth, window, look or confidence level changes.",
+    "2026-12-22, before any score was computed, approved by Brian: A7 changed. The corrected run counts, whether it helps or hurts us: the verdict is the latest finished official run. A rerun needs a written reason and a statement of who confirmed the error before it. Every earlier run and verdict is shown beside the current one. This replaces the earlier A7 wording that the first run is final."
   ],
   "claim_scope": "Winter 2026-27, western mountain resorts with a strict station pair (US SNOTEL and a few in BC), mid mountain, as issued. Nothing wider: no strict truth exists in Vermont or New York.",
   "sources": {
@@ -18,7 +21,8 @@
     "benchmark": {
       "source": "snow-forecast",
       "paid": true,
-      "role": "benchmark only, kept through 2027-04-14. A target, never ground truth and never a model input."
+      "role": "benchmark only, kept through 2027-04-14. A target, never ground truth and never a model input.",
+      "r2_scrapes": true
     }
   },
   "issue_choice": {
@@ -28,7 +32,22 @@
     "as_seen": "Reported beside it. Newest file of each at the decision time.",
     "max_benchmark_age_h": 12,
     "age_rule": "A benchmark file fetched more than 12 h before the decision is missing, and counted. Ours has no age limit: an old file of ours is what the app showed.",
-    "clock": "committed_at; the benchmark's fetch time is its fetched_at"
+    "clock": "committed_at; the benchmark's fetch time is its fetched_at",
+    "r2_scrapes": {
+      "what": "Every archive run's scrape of the benchmark, as one issue, beside the git copies. The archive's copy of the git history (backfill-git) is left out, as is a scrape with the same fetch time as a git issue.",
+      "available_at": "The run's start plus the time the paid source took in it (runs/<id>.json), plus 1 s: after its last page. Not the later upload time. This is the earliest honest time, so it favours the benchmark.",
+      "fetch_time": "The run's start, the earliest any page was fetched. So our matched issue is never newer than the benchmark's data.",
+      "partial": "A scrape its run did not record as good (under 80% of pages, refused or stopped) is left out whole, as the app publishes no file then. Within a good scrape, a resort lacking any of its pages is missing: nothing is filled from another scrape or from git.",
+      "several_pages": "As the app's file: periods of the first page, daily total combined by resorts.json combine.",
+      "read_failure": "The export and the scorer stop. Git alone is never scored."
+    }
+  },
+  "official_run": {
+    "record": "issued/looks/look<N>/ in the private bucket, written by .github/workflows/issued-look.yml (manual). A run without that record is not a look.",
+    "slot": "An official run takes a numbered slot, with a hash of its inputs, before any score is computed. Nothing recorded is overwritten or deleted.",
+    "rerun": "Only for a documented error (a run that did not finish counts). Needs a dated written reason and a statement of who confirmed the error before the rerun (the independent verifier, Opus 5.6). Both are stored with the run.",
+    "verdict_of_record": "The latest finished official run, whether it helps or hurts our forecast. A run that did not finish has no verdict. Every earlier run and verdict is shown beside the current one.",
+    "early": "look --early is not official, is not recorded here and gives no verdict."
   },
   "window": {
     "days": 3,
