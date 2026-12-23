@@ -13,8 +13,34 @@ export const LEVELS_IN = [2, 4, 8, 12, 18, 24, 32];
 /* Band fills: Figma 4271:517-520 (2, 4, 8, 12 in) and the pilot ramp above that (18, 24, 32 in: deeper than any Figma frame),
    drawn as one group, multiply at 85 % (Figma group "bands": MULTIPLY, opacity 0.85). */
 export const BAND = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"];
+/* Brian, 2026-12-23: "The scale shouldn't be fixed". Levels from the biggest value a range draws, unevenly spaced: fine at the low
+   end so the first days show structure, wider at the top. Seven targets from lo (2 in; 1 in for a small range) to about 0.85 of the
+   maximum, along a squared curve, each snapped to a round number. Python's LEVELS_IN (scripts/maps/regional_app.py) stays fixed:
+   the app does not read the levels the build writes. */
+export const ROUND_IN = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 48, 60, 72, 96, 120, 144, 192, 240, 300, 360, 480, 600];
+export function dataLevels(maxIn) {
+  if (!(maxIn > 1) || !Number.isFinite(maxIn)) return LEVELS_IN;
+  const lo = maxIn > 10 ? 2 : 1, n = BAND.length;
+  const all = ROUND_IN.filter((v) => v >= lo && v < maxIn);
+  if (all.length <= n) return all;
+  const usable = all.filter((v) => v <= 0.85 * maxIn), hi = usable.at(-1);
+  if (usable.length <= n) return usable;
+  const out = [];
+  let prev = -1;
+  for (let i = 0; i < n; i++) {
+    const t = lo + (hi - lo) * (i / (n - 1)) ** 2;
+    let best = prev + 1;
+    for (let k = best + 1; k <= usable.length - (n - i); k++) if (Math.abs(Math.log(usable[k] / t)) < Math.abs(Math.log(usable[best] / t))) best = k;
+    out.push(usable[best]);
+    prev = best;
+  }
+  return out;
+}
+/** The fill for level t of a scale: the same seven blues, lightest to deepest, spread over however many levels the scale has. LEVELS_IN itself (the twin tests) maps one to one. */
+export const bandFill = (scale, t) => (scale === LEVELS_IN ? BAND[LEVELS_IN.indexOf(t)]
+  : BAND[Math.round((scale.indexOf(t) * (BAND.length - 1)) / Math.max(1, scale.length - 1))]);
 export const LINE = "#0d3fb0";                 // contours: stroke #0d3fb0 at 75 %, 0.77 px (Figma 4271:522)
-/* The legend ramp, Brian's own stops (Figma 4261:529 "note the color change across this bar"). */
+/* Brian's smooth legend ramp (Figma 4261:529). Not drawn since 2026-12-23: with uneven levels the legend is one swatch per level. */
 export const LEGEND_RAMP = "linear-gradient(90deg, #d0dded 0%, #acc3df 25%, #6f99d9 50%, #5781cf 75%, #425797 100%)";
 /* One string: final wording is Brian's (Figma 4281:897 had a date in it; the brief dropped it). */
 export const STILL_CAPTION = "Snowfall by terrain · NOAA NBM, Tabulator terrain-adjusted";
@@ -67,10 +93,10 @@ export const estWidth = (text, fs) => CHIP_CHAR * fs * text.length;
 const hit = (a, b, pad) => !(a[2] + pad <= b[0] || a[0] - pad >= b[2] || a[3] + pad <= b[1] || a[1] - pad >= b[3]);
 
 /** Bands and lines in screen px (k = screen px per field cell). */
-export function drawGeometry(F, gw, gh, k) {
+export function drawGeometry(F, gw, gh, k, scale = LEVELS_IN) {
   let mx = -Infinity;
   for (let p = 0; p < F.length; p++) if (F[p] > mx) mx = F[p];
-  const levels = LEVELS_IN.filter((l) => l < mx);
+  const levels = scale.filter((l) => l < mx);
   const ws = workspace(gw, gh);
   const bands = {}, lines = {};
   for (const t of levels) {
@@ -78,7 +104,7 @@ export function drawGeometry(F, gw, gh, k) {
     bands[t] = rings.map((r) => simplify(r).map((v) => v * k));
     lines[t] = rings.flatMap((r) => splitAtFrame(r, gw, gh)).filter((p) => p.length >= 8).map((p) => simplify(p).map((v) => v * k));
   }
-  return { levels, bands, lines, maxIn: mx };
+  return { levels, bands, lines, maxIn: mx, scale };
 }
 
 /** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
@@ -170,7 +196,7 @@ export function pathData(polys, close) {
 export function bandPaths(geo) {
   return geo.levels.map((t, i) => {
     const next = geo.levels[i + 1];
-    return { level: t, fill: BAND[LEVELS_IN.indexOf(t)], d: pathData([...geo.bands[t], ...(next != null ? geo.bands[next] : [])], true) };
+    return { level: t, fill: bandFill(geo.scale ?? LEVELS_IN, t), d: pathData([...geo.bands[t], ...(next != null ? geo.bands[next] : [])], true) };
   }).filter((b) => b.d);
 }
 
@@ -248,10 +274,13 @@ export function pickWideStill(rg, scenes, still, bad = {}) {
   if (s.win.dates.join() !== still.win.dates.join()) return { problem: `${s.cfg.tab}: its days ${s.win.dates.join(" ")} are not the maps' days ${still.win.dates.join(" ")}` };
   return { scene: s };
 }
-/** The still of a range: its named scene when that is open, else the first open scene in the range's own order, else undefined.
- *  `good` = the open scenes ({ cfg: { id } }). */
+/** The still of a range, which is also the scene its loop plays and fullscreen opens on: among the open scenes, the one holding the
+ *  range's top resort (biggest total over the window; Brian, 2026-12-23). A tie, or no totals: the named scene, then the range's
+ *  own order. `good` = the open scenes ({ cfg: { id }, win? }). */
 export function pickStill(rg, good) {
-  return good.find((s) => s.cfg.id === rg.still) ?? (rg.scenes ?? []).map((id) => good.find((s) => s.cfg.id === id)).find(Boolean);
+  const order = [rg.still, ...(rg.scenes ?? [])];
+  const open = order.map((id) => good.find((s) => s.cfg.id === id)).filter(Boolean);
+  return open.reduce((best, s) => (peakIn(s.win) > peakIn(best.win) ? s : best), open[0]);
 }
 export const MAX_DAYS = 5;                     // the card's player row holds five day pills (Figma 4261:535)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

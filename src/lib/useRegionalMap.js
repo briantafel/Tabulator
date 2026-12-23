@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -104,13 +104,19 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [enabled]);
 
+  const dayKey = (sc, q) => `${sc.cfg.id}|${sc.win.j}|${q}|${sc.win.totals[q].map((t) => t.toFixed(6)).join(",")}|${sc.L.built_at}`;
+  const isCached = useCallback((sceneId, q) => {
+    const sc = scenes?.find((x) => x.cfg.id === sceneId);
+    return !!sc?.win?.totals[q] && cache.current.has(dayKey(sc, q));
+  }, [scenes]);
+
   /** Day q of a scene's window (running total through that day): field + geometry in css px of the 402 x 874 frame. */
   const day = useCallback((sceneId, q) => {
     const sc = scenes?.find((x) => x.cfg.id === sceneId);
     if (!sc?.win) return null;
     const totals = sc.win.totals[q];
     if (!totals) return null;
-    const key = `${sceneId}|${sc.win.j}|${q}|${totals.map((t) => t.toFixed(6)).join(",")}|${sc.L.built_at}`;
+    const key = dayKey(sc, q);
     if (!cache.current.has(key)) {
       const t0 = performance.now();
       let out;
@@ -130,6 +136,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
 
   /* Warm every day of every good scene, one per slice, the still's day first; a day that cannot be drawn hides its scene. */
   const [bad, setBad] = useState({});
+  const wasReady = useRef(new Set());             // ranges already on screen: their scale is worked out at once, so they never blink
   useEffect(() => {
     if (!scenes) return undefined;
     let alive = true, h = 0;
@@ -176,19 +183,39 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       if (!still) { regions[rid] = { state: "hidden", region: rg, status: status ?? `${rg.title}: the still's scene is not available` }; continue; }
       /* The range rule: a range with no meaningful snow gets no map. Quiet, not a fault: no status line, no retry. */
       if (Math.max(...good.map((s) => peakIn(s.win))) < MIN_PEAK_IN) { regions[rid] = { state: "quiet", region: rg, status: null }; continue; }
-      const stillDay = day(still.cfg.id, still.win.dates.length - 1);
-      if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
       /* The one editorial picture with every mountain (radar.regionalWideStill). It is only ever the picture: fullscreen still opens on
          `still`. Anything wrong with it: said here and in Settings, and the picture stays the range's own still. */
       const w = wide ? pickWideStill(rg, scenes, still, bad) : null;
-      let poster = w?.scene ?? null, posterDay = null, why = w?.problem ?? null;
+      let poster = w?.scene ?? null, why = w?.problem ?? null;
+      /* One scale per range, from the biggest value any day of any of its scenes draws, the all-mountain one included. A range not yet
+         on screen waits for the warm-up above to have computed every day; one already on screen computes what is missing at once. */
+      const drawn = poster ? [...good, poster] : good;
+      const all = drawn.flatMap((s) => s.win.dates.map((_, q) => [s.cfg.id, q]));
+      if (!wasReady.current.has(rid) && !all.every(([id, q]) => isCached(id, q))) { regions[rid] = { state: "loading", region: rg, status }; continue; }
       if (poster) {
-        posterDay = day(poster.cfg.id, poster.win.dates.length - 1);
-        if (!posterDay || posterDay.hidden) { why = `${poster.cfg.tab}: ${posterDay?.hidden ?? "not drawn"}`; poster = null; posterDay = null; }
+        const hidden = poster.win.dates.map((_, q) => day(poster.cfg.id, q)).find((d) => !d || d.hidden);
+        if (hidden !== undefined) { why = `${poster.cfg.tab}: ${hidden?.hidden ?? "not drawn"}`; poster = null; }
       }
       if (why) { loud(`${rg.wideStill} not shown: ${why}`); status = status ? `${status}; ${why}` : `${rg.title}: ${why}`; }
+      const inScale = poster ? drawn : good;
+      const ds = inScale.flatMap((s) => s.win.dates.map((_, q) => day(s.cfg.id, q)));
+      if (ds.some((d) => !d || d.hidden)) { regions[rid] = { state: "loading", region: rg, status }; continue; }
+      const levels = dataLevels(Math.max(...ds.map((d) => d.geo.maxIn))), tag = levels.join();
+      const dayOf = (id, q) => {
+        const d = day(id, q);
+        if (!d || d.hidden) return d;
+        d.scaled ??= new Map();
+        if (!d.scaled.has(tag)) {
+          const sc = inScale.find((s) => s.cfg.id === id);
+          d.scaled.set(tag, { ...d, geo: drawGeometry(d.F, sc.L.gw, sc.L.gh, d.k, levels) });
+        }
+        return d.scaled.get(tag);
+      };
+      const stillDay = dayOf(still.cfg.id, still.win.dates.length - 1);
+      if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
+      const posterDay = poster ? dayOf(poster.cfg.id, poster.win.dates.length - 1) : null;
       regions[rid] = {
-        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day, ...(poster ? { poster, posterDay } : {}), captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
+        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day: dayOf, levels, ...(poster ? { poster, posterDay } : {}), captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
         relief: (s) => `${B}regional/${s.cfg.relief}`,
       };
     }
@@ -202,10 +229,11 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const has = (st) => all.some((r) => r.state === st);
     const state = has("ready") ? "ready" : has("loading") ? "loading" : has("hidden") ? "hidden" : all.length && all.every((r) => r.state === "off-pending") ? "off-pending" : "quiet";
     /* The ready map for a read-out section or a range sheet: keyed by the read-out's region key ("the Wasatch"), or null. */
+    wasReady.current = new Set(Object.keys(regions).filter((r) => regions[r].state === "ready"));
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
     return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms), ...(previewed.length ? { previewed } : {}) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, failed, scenes, bad, cfg, day, tick, B, preview, wide]);
+  }, [enabled, failed, scenes, bad, cfg, day, isCached, tick, B, preview, wide]);
   /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
   useEffect(() => {
     if (typeof window === "undefined") return;

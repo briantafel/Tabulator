@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, pickStill, dataLevels, bandFill, BAND, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -211,4 +211,28 @@ test("window: fails closed when the sheet has a snow line and the map was built 
   assert.match(r.problem, /sheet has a snow line.*built without one/);
   assert.match(sceneWindow(L, sheetsWithLines(L, { src: "2c" , line: 826 }), NOW).problem, /built without one/, "a 2c sheet line too");
   assert.ok(!sceneWindow(L, sheetsFrom(L), NOW).problem, "Wasatch style: no line on either side, unchanged");
+});
+
+test("levels from the data: at most seven, round, uneven (finer low), top below the max; the fixed scale is unchanged", () => {
+  assert.deepEqual(dataLevels(125), [2, 5, 12, 24, 40, 72, 96]);
+  assert.deepEqual(dataLevels(7), [1, 2, 3, 4, 5, 6]);
+  for (let m = 1.5; m < 600; m += 0.7) {
+    const lv = dataLevels(m);
+    assert.ok(lv.length >= 1 && lv.length <= BAND.length && lv.at(-1) < m, `${m}: ${lv}`);
+    assert.ok(lv.every((v, i) => !i || v > lv[i - 1]), `${m}: ${lv}`);
+    if (m > 12) assert.ok(lv.at(-1) > 0.5 * m, `${m}: top level too low ${lv}`);
+    assert.equal(bandFill(lv, lv[0]), BAND[0]);
+    if (lv.length > 1) assert.equal(bandFill(lv, lv.at(-1)), BAND.at(-1));
+  }
+  assert.equal(dataLevels(NaN), LEVELS_IN);
+  LEVELS_IN.forEach((t, i) => assert.equal(bandFill(LEVELS_IN, t), BAND[i]));
+});
+
+test("the still of a range is the open scene holding its top resort; a tie or no totals keeps the named one", () => {
+  const rg = { still: "a", scenes: ["a", "b"] };
+  const s = (id, peak) => ({ cfg: { id }, win: { totals: [[peak]] } });
+  assert.equal(pickStill(rg, [s("a", 10), s("b", 20)]).cfg.id, "b");
+  assert.equal(pickStill(rg, [s("a", 20), s("b", 20)]).cfg.id, "a");
+  assert.equal(pickStill(rg, [{ cfg: { id: "b" } }, { cfg: { id: "a" } }]).cfg.id, "a");
+  assert.equal(pickStill(rg, []), undefined);
 });
