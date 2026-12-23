@@ -34,6 +34,10 @@ The top-level status is the old rule, unchanged, for the old all-leads switch fo
 The job stays weekly (the builder refuses a refit over 10 days old, and the revert check must not wait a month). The REVIEW,
 the only time a promotion is considered, is monthly: REVIEW_DAY, written to refit-report.json as next_review.
 
+Resorts in public/blend-factor-overrides.json (2026-12-23) use water factor 1.0 in both blends for forecasts issued from their
+issuedFrom date on; earlier days keep the region factors they were issued with (factor_overrides.py). The FIT is unchanged: any
+strict pair at those resorts still counts toward the region factor.
+
 Writes <outDir>/blend-refit.json (same shape as blend.json, version blend-v1-refit, plus status and judged) and
 <outDir>/refit-report.json. The app reads the candidate only when public/flags.json forecast.blendRefit is "on"
 and status is not "reverted" (scripts/blend/build.js).
@@ -47,6 +51,9 @@ from pathlib import Path
 
 import duckdb
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import factor_overrides as FO  # noqa: E402
 
 SOURCE = "open-meteo-previous-runs"
 SHRINK_DAYS = 40
@@ -132,8 +139,10 @@ def register(con, ver: str, params: dict) -> None:
                     [(ver, int(l), m, v) for l, ws in params["weights"].items() for m, v in ws.items()])
 
 
-def scored_rows(con, v1: dict, versions: dict[date, dict]):
-    """One row per resort-day-lead of live days that have a candidate in force: obs, v1 blend, refit blend."""
+def scored_rows(con, v1: dict, versions: dict[date, dict], since: dict[str, date] | None = None):
+    """One row per resort-day-lead of live days that have a candidate in force: obs, v1 blend, refit blend.
+    since (factor_overrides.load): those resorts get water factor 1.0 in BOTH blends for issues from that date on, as build.js does."""
+    FO.register(con, since or {})
     for t, cols in (("vf", "ver VARCHAR, model VARCHAR, lead INTEGER, region VARCHAR, f DOUBLE"),
                     ("vp", "ver VARCHAR, model VARCHAR, lead INTEGER, f DOUBLE"),
                     ("vw", "ver VARCHAR, lead INTEGER, model VARCHAR, w DOUBLE")):
@@ -146,10 +155,10 @@ def scored_rows(con, v1: dict, versions: dict[date, dict]):
     days = [r[0] for r in con.execute("SELECT DISTINCT local_date FROM d WHERE split = 'live'").fetchall()]
     con.executemany("INSERT INTO useV VALUES (?, ?)",
                     [(day, max(c for c in cuts if c < day).isoformat()) for day in days if any(c < day for c in cuts)])
-    return con.execute("""
+    return con.execute(f"""
       SELECT d.local_date, d.lead, any_value(d.obs) AS obs,
-             sum(w1.w * d.fc * coalesce(f1.f, p1.f, 1.0)) / sum(w1.w) AS v1,
-             sum(w2.w * d.fc * coalesce(f2.f, p2.f, 1.0)) / sum(w2.w) AS rf
+             sum(w1.w * d.fc * coalesce(one.f, f1.f, p1.f, 1.0)) / sum(w1.w) AS v1,
+             sum(w2.w * d.fc * coalesce(one.f, f2.f, p2.f, 1.0)) / sum(w2.w) AS rf
       FROM d JOIN useV u ON u.local_date = d.local_date
       JOIN vw w1 ON w1.ver = 'v1' AND w1.lead = d.lead AND w1.model = d.model
       LEFT JOIN vf f1 ON f1.ver = 'v1' AND f1.lead = d.lead AND f1.model = d.model AND f1.region = d.region
@@ -157,6 +166,7 @@ def scored_rows(con, v1: dict, versions: dict[date, dict]):
       JOIN vw w2 ON w2.ver = u.ver AND w2.lead = d.lead AND w2.model = d.model
       LEFT JOIN vf f2 ON f2.ver = u.ver AND f2.lead = d.lead AND f2.model = d.model AND f2.region = d.region
       LEFT JOIN vp p2 ON p2.ver = u.ver AND p2.lead = d.lead AND p2.model = d.model
+      {FO.JOIN_ONE}
       WHERE d.split = 'live' AND d.region <> 'Washington'
       GROUP BY d.resort_id, d.local_date, d.lead""").fetchnumpy()
 
@@ -228,7 +238,7 @@ def next_review(today: date) -> date:
 
 
 def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, official_start: date = OFFICIAL_START,
-        groups: dict = GROUPS) -> int:
+        groups: dict = GROUPS, since: dict[str, date] | None = None) -> int:
     v1 = json.loads(v1_path.read_text())
     con = duckdb.connect()
     load(con, pairs)
@@ -237,7 +247,7 @@ def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, offi
     if not cuts:
         raise SystemExit(f"refit: no Sunday cutoff on or before the last live day ({last})")
     versions = {c: fit(con, c) for c in cuts}
-    r = scored_rows(con, v1, versions)
+    r = scored_rows(con, v1, versions, since)
     walk = {"leads_1_3": compare(r, 1, 3, first_cut + timedelta(days=1)), "leads_4_7": compare(r, 4, 7, first_cut + timedelta(days=1))}
     official = {"leads_1_3": compare(r, 1, 3, official_start + timedelta(days=1)), "leads_4_7": compare(r, 4, 7, official_start + timedelta(days=1))}
     out.mkdir(parents=True, exist_ok=True)
@@ -269,6 +279,7 @@ def run(pairs: Path, v1_path: Path, out: Path, first_cut: date = FIRST_CUT, offi
         {"generatedAt": doc["generatedAt"], "cutoffs": [c.isoformat() for c in cuts], "status": status, "reason": reason,
          "groups": gates, "next_review": next_review(datetime.now(timezone.utc).date()).isoformat(),
          "official": official, "walk_forward": walk,
+         "water_factor_one_issued_from": {i: d.isoformat() for i, d in (since or {}).items()},
          "factors_moved_over_0.3_vs_v1": len(moved_v1), "factors_jumped_since_last_refit": moved_prev}, indent=1) + "\n")
     print(f"refit: cutoffs {', '.join(c.isoformat() for c in cuts)}; candidate cutoff {cutoff}; status {status}: {reason}")
     for name, g in gates.items():
@@ -307,4 +318,6 @@ if __name__ == "__main__":
             del args[i:i + 2]
     if len(args) != 3:
         raise SystemExit(__doc__)
-    sys.exit(run(Path(args[0]), Path(args[1]), Path(args[2]), **opts))
+    shipped = FO.load()
+    FO.check_shipped(shipped)
+    sys.exit(run(Path(args[0]), Path(args[1]), Path(args[2]), since=shipped, **opts))
