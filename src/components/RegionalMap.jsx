@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, LEGEND_RAMP, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R,
+  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -29,6 +29,17 @@ const STILL_PLAY = "M 0.545 13.091 C 0.401 13.091 0.262 13.033 0.16 12.931 C 0.0
 const CLOSE = "M 9.414 8 L 16 1.414 L 14.586 0 L 8 6.586 L 1.414 0 L 0 1.414 L 6.586 8 L 0 14.586 L 1.414 16 L 8 9.414 L 14.586 16 L 16 14.586 L 9.414 8 Z";
 
 /* ---------------------------------------------------------------- shared pieces */
+/* One swatch per level with its own value under its left edge. The levels are uneven, so no smooth ramp: it would read as linear. */
+function LevelLegend({ levels }) {
+  return (
+    <div className="rm-levels">
+      {levels.map((t, i) => (
+        <span key={t}><i style={{ background: bandFill(levels, t) }} /><b>{t}&quot;{i === levels.length - 1 ? "+" : ""}</b></span>
+      ))}
+    </div>
+  );
+}
+
 function MapLayers({ geo }) {
   const bands = useMemo(() => bandPaths(geo), [geo]);
   const lines = useMemo(() => geo.levels.map((t) => ({ t, d: pathData(geo.lines[t], false) })).filter((l) => l.d), [geo]);
@@ -136,8 +147,7 @@ export function RegionalStill({ rm, onOpen, loop = false }) {
       {loop && (
         <div className="rm-loop-legend">
           <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
-          <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
-          <div className="rmf-lg-f"><b>{rm.levels[0]}&quot;</b><b>{rm.levels.at(-1)}&quot;</b></div>
+          <LevelLegend levels={rm.levels} />
         </div>
       )}
       <figcaption className="rm-still-cap">
@@ -342,8 +352,8 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
               ))}
             </div>
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
-            <div className="rmf-ramp" style={{ background: LEGEND_RAMP }} />
-            <div className="rmf-lg-f"><b>{rm.levels[0]}&quot;</b><span>{LEGEND_SOURCE}</span><b>{rm.levels.at(-1)}&quot;</b></div>
+            <LevelLegend levels={rm.levels} />
+            <div className="rmf-lg-f"><span>{LEGEND_SOURCE}</span></div>
             {hasNotes && (
               /* Every tab's note lines sit in ONE grid cell and only this tab's is seen, so the block is as tall as the longest tab's
                  at whatever the text size is: the card, and the tab strip above it, are the same on every tab. */

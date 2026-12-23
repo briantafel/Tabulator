@@ -1804,6 +1804,10 @@ body { background: #F2F2F2; }
   border-radius: calc(18 * var(--u)); background: #8a8a8a; color: #fff; font-size: calc(12 * var(--u)); line-height: 1; font-weight: 600;
 }
 .rm-loop-legend { margin-top: calc(8 * var(--u)); }
+.rm-levels { display: flex; gap: calc(2 * var(--u)); }
+.rm-levels > span { flex: 1; min-width: 0; }
+.rm-levels i { display: block; height: calc(12 * var(--u)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
+.rm-levels b { display: block; font-size: calc(11 * var(--u)); line-height: calc(15 * var(--u)); font-weight: 700; color: #1e1e1e; }
 .rm-still-map:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .rm-still-cap { display: grid; margin: calc(8 * var(--u)) 0 0; font-size: calc(11 * var(--u)); line-height: calc(14 * var(--u)); color: #8a8a8a; }
 /* radar.regionalPreview (2026-12-21): a range shown before its snow-level check passed. A tag on the picture (top left, clear of the
@@ -1873,9 +1877,8 @@ body { background: #F2F2F2; }
 .rmf-lg-h { display: flex; justify-content: space-between; align-items: flex-end; height: calc(15 * var(--u)); }
 .rmf-lg-h b { font-size: calc(12 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(15 * var(--u)); }
 .rmf-lg-h span { font-size: calc(11 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
-.rmf-ramp { height: calc(12 * var(--u)); border-radius: calc(6 * var(--u)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-/* The source line sits on the same baseline as 2" and 32" (Brian's note on 4261:569). */
-.rmf-lg-f { display: flex; justify-content: space-between; align-items: baseline; height: calc(16 * var(--u)); }
+/* The source line has its own row since the level values took the ends (2026-12-23). */
+.rmf-lg-f { display: flex; justify-content: center; align-items: baseline; height: calc(16 * var(--u)); }
 .rmf-lg-f b { font-size: calc(13 * var(--u)); font-weight: 700; color: #1e1e1e; line-height: calc(16 * var(--u)); }
 .rmf-lg-f span { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); }
 .rmf-lg-n { font-size: calc(10 * var(--u)); color: #6e6e6e; line-height: calc(13 * var(--u)); text-align: center; }   /* a one-resort scene: the pattern is not scored */

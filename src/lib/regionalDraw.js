@@ -13,24 +13,34 @@ export const LEVELS_IN = [2, 4, 8, 12, 18, 24, 32];
 /* Band fills: Figma 4271:517-520 (2, 4, 8, 12 in) and the pilot ramp above that (18, 24, 32 in: deeper than any Figma frame),
    drawn as one group, multiply at 85 % (Figma group "bands": MULTIPLY, opacity 0.85). */
 export const BAND = ["#c9dcf2", "#9fc0ea", "#6f9fe0", "#3f7bd6", "#1d5ccc", "#0d3fb0", "#06268a"];
-/* Brian, 2026-12-23: "The scale shouldn't be fixed". Levels from the biggest value a range draws. The smallest
-   round step that needs at most seven levels below that maximum; with a step of 4 in or more, 2 in stays as the first level so light
-   snow still shows. Python's LEVELS_IN (scripts/maps/regional_app.py) stays fixed: the app does not read the levels the build writes. */
-export const NICE_STEPS = [1, 2, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100];
+/* Brian, 2026-12-23: "The scale shouldn't be fixed". Levels from the biggest value a range draws, unevenly spaced: fine at the low
+   end so the first days show structure, wider at the top. Seven targets from lo (2 in; 1 in for a small range) to about 0.85 of the
+   maximum, along a squared curve, each snapped to a round number. Python's LEVELS_IN (scripts/maps/regional_app.py) stays fixed:
+   the app does not read the levels the build writes. */
+export const ROUND_IN = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 24, 30, 40, 48, 60, 72, 96, 120, 144, 192, 240, 300, 360, 480, 600];
 export function dataLevels(maxIn) {
   if (!(maxIn > 1) || !Number.isFinite(maxIn)) return LEVELS_IN;
-  for (const s of NICE_STEPS) {
-    const lv = s >= 4 && maxIn > 2 ? [2] : [];
-    for (let v = s; v < maxIn && lv.length <= BAND.length; v += s) lv.push(v);
-    if (lv.length <= BAND.length) return lv;
+  const lo = maxIn > 10 ? 2 : 1, n = BAND.length;
+  const all = ROUND_IN.filter((v) => v >= lo && v < maxIn);
+  if (all.length <= n) return all;
+  const usable = all.filter((v) => v <= 0.85 * maxIn), hi = usable.at(-1);
+  if (usable.length <= n) return usable;
+  const out = [];
+  let prev = -1;
+  for (let i = 0; i < n; i++) {
+    const t = lo + (hi - lo) * (i / (n - 1)) ** 2;
+    let best = prev + 1;
+    for (let k = best + 1; k <= usable.length - (n - i); k++) if (Math.abs(Math.log(usable[k] / t)) < Math.abs(Math.log(usable[best] / t))) best = k;
+    out.push(usable[best]);
+    prev = best;
   }
-  return LEVELS_IN;
+  return out;
 }
 /** The fill for level t of a scale: the same seven blues, lightest to deepest, spread over however many levels the scale has. LEVELS_IN itself (the twin tests) maps one to one. */
 export const bandFill = (scale, t) => (scale === LEVELS_IN ? BAND[LEVELS_IN.indexOf(t)]
   : BAND[Math.round((scale.indexOf(t) * (BAND.length - 1)) / Math.max(1, scale.length - 1))]);
 export const LINE = "#0d3fb0";                 // contours: stroke #0d3fb0 at 75 %, 0.77 px (Figma 4271:522)
-/* The legend ramp, Brian's own stops (Figma 4261:529 "note the color change across this bar"). */
+/* Brian's smooth legend ramp (Figma 4261:529). Not drawn since 2026-12-23: with uneven levels the legend is one swatch per level. */
 export const LEGEND_RAMP = "linear-gradient(90deg, #d0dded 0%, #acc3df 25%, #6f99d9 50%, #5781cf 75%, #425797 100%)";
 /* One string: final wording is Brian's (Figma 4281:897 had a date in it; the brief dropped it). */
 export const STILL_CAPTION = "Snowfall by terrain · NOAA NBM, Tabulator terrain-adjusted";

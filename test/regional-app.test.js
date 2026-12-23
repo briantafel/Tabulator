@@ -213,13 +213,14 @@ test("window: fails closed when the sheet has a snow line and the map was built 
   assert.ok(!sceneWindow(L, sheetsFrom(L), NOW).problem, "Wasatch style: no line on either side, unchanged");
 });
 
-test("levels from the data, at most seven, round steps, lightest to deepest blue; the fixed scale is unchanged", () => {
-  assert.deepEqual(dataLevels(51), [2, 8, 16, 24, 32, 40, 48]);
-  assert.deepEqual(dataLevels(32), [2, 5, 10, 15, 20, 25, 30]);
-  assert.deepEqual(dataLevels(5), [1, 2, 3, 4]);
+test("levels from the data: at most seven, round, uneven (finer low), top below the max; the fixed scale is unchanged", () => {
+  assert.deepEqual(dataLevels(125), [2, 5, 12, 24, 40, 72, 96]);
+  assert.deepEqual(dataLevels(7), [1, 2, 3, 4, 5, 6]);
   for (let m = 1.5; m < 600; m += 0.7) {
     const lv = dataLevels(m);
     assert.ok(lv.length >= 1 && lv.length <= BAND.length && lv.at(-1) < m, `${m}: ${lv}`);
+    assert.ok(lv.every((v, i) => !i || v > lv[i - 1]), `${m}: ${lv}`);
+    if (m > 12) assert.ok(lv.at(-1) > 0.5 * m, `${m}: top level too low ${lv}`);
     assert.equal(bandFill(lv, lv[0]), BAND[0]);
     if (lv.length > 1) assert.equal(bandFill(lv, lv.at(-1)), BAND.at(-1));
   }
