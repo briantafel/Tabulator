@@ -13,3 +13,7 @@
 - Public repo + paid rows: run issued programs through scripts/issued/weekly.py quiet (tracebacks can quote values).
 - A session checkout can be shallow; export_git.py needs `git fetch --unshallow` first (export ~50 s, 24 MB).
 - A `continue-on-error` step stays green unless its outcome is listed in the job's final fail step. readout_ours was missing from forecast.yml and blend.yml; fixed and merged 2026-12-22 (3a0835b). test/ops-readout-ours-alert.test.js guards it.
+- 2026-12-23: merged and published tahoe-all-still (merge b5679ba; regional-map run 51372450640 published 12 scenes incl. tahoe-all, 8 resorts; switch radar.regionalWideStill on). Not merged by choice: Sierra range sheet change, picture reframing.
+- A new regional scene needs regional-map.yml dispatched after the merge (pushes do not start it). Its relief must already be committed (regional-scenes.yml).
+- Cloud sessions cannot reach briantafel.github.io (proxy 403): confirm publishes from the pages.yml log line "regional grids from regional-live: N scenes" and the regional-live branch.
+- Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
