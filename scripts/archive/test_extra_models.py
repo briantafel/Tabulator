@@ -126,3 +126,20 @@ def test_gust_max_field_is_kept_hourly_as_issued_and_apart_from_gust_max():
     assert [(r["variable"], r["model"], r["value"], r["valid_start"], r["valid_end"], r["period_label"]) for r in rows] == [
         ("gust_hrdps_max", "hrdps", v, t, t, "window-unstated")
         for v, t in ((10.0, "2026-11-18T13:00:00Z"), (20.0, "2026-11-18T14:00:00Z"), (40.0, "2026-11-18T16:00:00Z"))]
+
+
+@pytest.mark.parametrize("only,ran", [("hrrr-gust", ["hrrr-gust"]), ("hrrr", ["hrrr"])])
+def test_range_runs_gust_history_only_when_named(monkeypatch, tmp_path, only, ran):
+    seen = []
+
+    def boom(name):
+        def f(*_):
+            seen.append(name)
+            raise RuntimeError("stop")
+        return f
+    for name in em.COLLECT:
+        monkeypatch.setitem(em.COLLECT, name, boom(name))
+    monkeypatch.delenv("R2_BUCKET", raising=False)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path), "--dry-run", "--only", only, "--range", "20250101-20250101"])
+    assert em.main() == 1 and sorted(set(seen)) == ran

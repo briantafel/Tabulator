@@ -36,8 +36,11 @@ as wind_speed_max; the ens std dev line is skipped). Own files (run_id
 …-nbmgust-…, which nbm_snowline.py's "-nbm-" glob does not match) and own
 markers nbm/done/gust-nbm-<cycle>.json, so a gust failure never costs or repeats
 the other rows; it fails the run and is retried. Same source, model, tier and
-parser_version as the other rows. Live cycles from GUST_SINCE; no backfill yet
-(NOAA keeps NBM on AWS).
+parser_version as the other rows. Live cycles from GUST_SINCE.
+History: --range … --gust-only (workflow gust-backfill.yml) collects only the
+gusts, run_id bf-nbmgust-<cycle>-<run>, same markers as live; it writes no
+month markers and no other variable. A cycle NOAA does not have is a recorded
+gap. Prints BACKFILL COMPLETE when nothing in the range is left.
 
 issued_at is the exact cycle time. A block without its 6 h APCP is not
 written: missing is not zero. Done markers in the bucket (nbm/done/) make
@@ -120,6 +123,7 @@ DISCOVER_RE = re.compile(r"SNOW|LVL|SLR|RATIO|WBZ|0C|isotherm", re.I)
 BF_HOURS = (0, 12)
 # Unit/range guard for backfills (on top of PLAUSIBLE): whole-cycle means that only a unit or parser slip can push outside.
 BF_MEAN_BOUNDS = {"temp_max": (-35, 30), "temp_min": (-40, 25), "wind_speed_max": (2, 120), "precip": (0, 15)}
+GUST_MEAN_BOUNDS = (5, 150)  # km/h, whole-cycle mean of a backfilled cycle
 BF_MAX_SNOW_PER_MM = 40.0  # cm of snow per mm of liquid in a block; 40 cm/mm would be a 400:1 ratio
 
 
@@ -455,11 +459,15 @@ def collect_gust(cycle: datetime, resorts: list[dict], fetched_at: str, run_id: 
     return rows
 
 
-def archive_gust(cycle: datetime, resorts: list[dict], fetched_at: str, gh: str, work: Path, dry: bool) -> int:
+def archive_gust(cycle: datetime, resorts: list[dict], fetched_at: str, gh: str, work: Path, dry: bool,
+                 backfill: bool = False) -> int:
     """Collect, convert, upload, then mark. Returns the row count; any failure raises and leaves no marker."""
-    run_id = f"{cycle:%Y-%m-%dT%H%M}Z-nbmgust-{gh}"
+    run_id = f"bf-nbmgust-{cycle:%Y%m%d%H}-{gh}" if backfill else f"{cycle:%Y-%m-%dT%H%M}Z-nbmgust-{gh}"
     rows = collect_gust(cycle, resorts, fetched_at, run_id)
     check_plausible(rows)
+    mean = sum(r["value"] for r in rows) / len(rows)
+    if backfill and not GUST_MEAN_BOUNDS[0] <= mean <= GUST_MEAN_BOUNDS[1]:
+        raise RuntimeError(f"unit check failed — not archived: gust_max cycle mean {mean:.2f} km/h outside {GUST_MEAN_BOUNDS}")
     d = work / run_id
     (d / "rows").mkdir(parents=True, exist_ok=True)
     with gzip.open(d / "rows" / f"{SOURCE}.ndjson.gz", "wt") as f:
@@ -521,6 +529,9 @@ def main() -> int:
         done = {l.split()[-1][:-5] for l in r.stdout.splitlines() if l.strip().endswith(".json")}
     now = datetime.now(timezone.utc)
     backfill = "--range" in a
+    gust_only = "--gust-only" in a
+    if gust_only and not backfill:
+        raise SystemExit("--gust-only is the history backfill: it needs --range")
     if backfill:
         hrs = tuple(int(x) for x in a[a.index("--hours") + 1].split(",")) if "--hours" in a else BF_HOURS
         cands = [c for c in range_cycles(a[a.index("--range") + 1], hrs) if now - c > timedelta(days=3)]
@@ -536,7 +547,7 @@ def main() -> int:
     ok, waiting, failures, gaps, no_snowlvl = [], [], [], [], []
     done_rows: dict[str, int] = {}
     collected: set[str] = set()   # cycles whose main rows were built in this run (a dry run marks nothing)
-    for cycle in cands:
+    for cycle in [] if gust_only else cands:
         key = f"nbm-{cycle:%Y%m%d%H}"
         if key in done:
             continue
@@ -602,24 +613,40 @@ def main() -> int:
         except Exception as e:
             failures.append(f"{key}: {e}")
             log(f"  ✗ {key}: {e}")
-    # Gusts, after the main rows so they never delay them. Only for cycles whose main rows exist.
-    for cycle in [] if backfill else cands:
+    # Gusts, after the main rows so they never delay them. Live: only for cycles whose main rows exist.
+    gust_done = 0
+    for cycle in cands if gust_only or not backfill else []:
         key = f"nbm-{cycle:%Y%m%d%H}"
-        if f"gust-{key}" in done or not (key in done or key in collected) or (cycle < GUST_SINCE and "--cycle" not in a):
+        if f"gust-{key}" in done:
+            continue
+        if not gust_only and (not (key in done or key in collected) or (cycle < GUST_SINCE and "--cycle" not in a)):
             continue
         if time.time() - started > TIME_LIMIT_S:
             waiting.append(f"gust-{key}: time limit")
             continue
         t = time.time()
         try:
-            n = archive_gust(cycle, resorts, fetched_at, gh, work, dry)
+            n = archive_gust(cycle, resorts, fetched_at, gh, work, dry, backfill=gust_only)
+            gust_done += 1
             ok.append(f"gust-{key}: {n} rows" + (" (dry run)" if dry else ""))
             log(f"  ✓ gust-{key}: {n} rows in {time.time() - t:.0f} s")
+        except FileNotFoundError as e:
+            if gust_only and not dry:   # a past cycle NOAA does not have: a recorded gap, nothing filled in
+                m = work / f"gust-{key}.missing.json"
+                m.parent.mkdir(parents=True, exist_ok=True)
+                m.write_text(json.dumps({"cycle": iso(cycle), "missing": str(e)}))
+                r = bucket("cp", str(m), f"s3://{os.environ['R2_BUCKET']}/nbm/done/gust-{key}.json")
+                if r.returncode:
+                    raise RuntimeError(f"gap marker upload failed: {r.stderr[-300:]}")
+                ok.append(f"gust-{key}: NOT ON AWS — recorded as a gap")
+                log(f"::warning::gust-{key} not on the bucket: recorded as a gap")
+            else:
+                waiting.append(f"gust-{key}: not on the bucket yet")
         except Exception as e:
             failures.append(f"gust-{key}: {e}")
             log(f"  ✗ gust-{key}: {e}")
     months_done = []
-    if backfill and not dry:
+    if backfill and not dry and not gust_only:
         # One marker per month once every wanted cycle of the whole month is marked (a cycle, or a recorded gap).
         for mo in sorted({f"{c:%Y-%m}" for c in cands}):
             y, m = int(mo[:4]), int(mo[5:])
@@ -636,7 +663,11 @@ def main() -> int:
                 months_done.append(mo)
     report = "\n".join(["NBM:"] + [f"  ✓ {o}" for o in ok] + [f"  … {w}" for w in waiting] + [f"  ✗ {f}" for f in failures]
                        + ([] if ok or waiting or failures else ["  nothing new"]))
-    if backfill:
+    if gust_only:
+        report += f"\n  gust backfill: {gust_done} cycles this run{' (dry run)' if dry else ''}, {len(waiting)} left"
+        if not dry and not failures and not waiting:
+            report += "\nBACKFILL COMPLETE — nothing left in the ranges"
+    elif backfill:
         report += (f"\n  backfill: {len(done_rows)} cycles archived ({sum(done_rows.values())} rows), {len(gaps)} gaps, "
                    f"{len(no_snowlvl)} without snow level, months complete this run: {', '.join(months_done) or 'none'}")
         if gaps:

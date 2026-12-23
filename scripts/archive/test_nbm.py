@@ -105,3 +105,14 @@ def test_gust_blocks_in_kmh_drop_a_resort_missing_an_instant():
 def test_gust_line_is_the_deterministic_10m_one():
     idx = nbm.parse_idx("1:0:d=x:GUST:10 m above ground:6 hour fcst:\n2:100:d=x:GUST:10 m above ground:6 hour fcst:ens std dev\n3:200:d=x:TMP:2 m above ground:6 hour fcst:\n")
     assert nbm.pick(idx, "GUST", "10 m above ground", "6 hour fcst") == (0, 99)
+
+
+def test_gust_only_needs_a_range():
+    import pytest
+    old = sys.argv
+    sys.argv = ["nbm.py", "/tmp/x", "--gust-only"]
+    try:
+        with pytest.raises(SystemExit, match="needs --range"):
+            nbm.main()
+    finally:
+        sys.argv = old
