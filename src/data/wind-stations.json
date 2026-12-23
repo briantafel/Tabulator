@@ -1,5 +1,5 @@
 {
- "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them.",
+ "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out.",
  "nws": {
   "palisades": [
    {
@@ -865,14 +865,6 @@
   ],
   "crested-butte": [
    {
-    "id": "ASEC2",
-    "name": "CASTLE CREEK NEAR ASPEN",
-    "km": 19.2,
-    "elev": 3457,
-    "iem": "ASEC2",
-    "net": "CO_DCP"
-   },
-   {
     "id": "TAPC2",
     "name": "TAYLOR PARK",
     "km": 30.8,
@@ -911,14 +903,6 @@
     "name": "Aspen-Pitkin County Airport",
     "km": 7.3,
     "elev": 2339
-   },
-   {
-    "id": "ASEC2",
-    "name": "CASTLE CREEK NEAR ASPEN",
-    "km": 18.5,
-    "elev": 3457,
-    "iem": "ASEC2",
-    "net": "CO_DCP"
    },
    {
     "id": "CO101",
@@ -2223,59 +2207,11 @@
   ],
   "mt-hood-meadows": [
    {
-    "id": "OD160",
-    "name": "US26 WB at Government Camp Loop Rd East End MP53.93",
-    "km": 7.3,
-    "elev": 1205,
-    "iem": "OD160",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD162",
-    "name": "US26 EB at Ski Bowl West MP52.44",
-    "km": 9.5,
-    "elev": 1104,
-    "iem": "OD162",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "ODT88",
-    "name": "US26 NB at Frog Lake MP61.96",
-    "km": 11.7,
-    "elev": 1194,
-    "iem": "ODT88",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD155",
-    "name": "US26 WB at Run Away Truck Ramp MP49.95",
-    "km": 12.3,
-    "elev": 881,
-    "iem": "OD155",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "ODT55",
     "name": "US26 WB at Blue Box MP63.4",
     "km": 13.9,
     "elev": 1233,
     "iem": "ODT55",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD161",
-    "name": "US26 EB at USFS Rd 35 (Kiwanis) MP47.83",
-    "km": 15.1,
-    "elev": 698,
-    "iem": "OD161",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD144",
-    "name": "US26 at OR216 WSJ Jct MP70.99",
-    "km": 22.5,
-    "elev": 1066,
-    "iem": "OD144",
     "net": "OR_RWIS"
    },
    {
@@ -2321,46 +2257,6 @@
   ],
   "mt-hood-skibowl": [
    {
-    "id": "OD162",
-    "name": "US26 EB at Ski Bowl West MP52.44",
-    "km": 0.8,
-    "elev": 1104,
-    "iem": "OD162",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD160",
-    "name": "US26 WB at Government Camp Loop Rd East End MP53.93",
-    "km": 1.6,
-    "elev": 1205,
-    "iem": "OD160",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD155",
-    "name": "US26 WB at Run Away Truck Ramp MP49.95",
-    "km": 3.8,
-    "elev": 881,
-    "iem": "OD155",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD161",
-    "name": "US26 EB at USFS Rd 35 (Kiwanis) MP47.83",
-    "km": 6.8,
-    "elev": 698,
-    "iem": "OD161",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "ODT88",
-    "name": "US26 NB at Frog Lake MP61.96",
-    "km": 9.9,
-    "elev": 1194,
-    "iem": "ODT88",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "ODT55",
     "name": "US26 WB at Blue Box MP63.4",
     "km": 12.0,
@@ -2374,14 +2270,6 @@
     "km": 22.4,
     "elev": 324,
     "iem": "ODT15",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD144",
-    "name": "US26 at OR216 WSJ Jct MP70.99",
-    "km": 22.8,
-    "elev": 1066,
-    "iem": "OD144",
     "net": "OR_RWIS"
    },
    {
@@ -2427,59 +2315,11 @@
   ],
   "timberline": [
    {
-    "id": "OD160",
-    "name": "US26 WB at Government Camp Loop Rd East End MP53.93",
-    "km": 4.3,
-    "elev": 1205,
-    "iem": "OD160",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD162",
-    "name": "US26 EB at Ski Bowl West MP52.44",
-    "km": 6.1,
-    "elev": 1104,
-    "iem": "OD162",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD155",
-    "name": "US26 WB at Run Away Truck Ramp MP49.95",
-    "km": 8.8,
-    "elev": 881,
-    "iem": "OD155",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "ODT88",
-    "name": "US26 NB at Frog Lake MP61.96",
-    "km": 11.4,
-    "elev": 1194,
-    "iem": "ODT88",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD161",
-    "name": "US26 EB at USFS Rd 35 (Kiwanis) MP47.83",
-    "km": 11.5,
-    "elev": 698,
-    "iem": "OD161",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "ODT55",
     "name": "US26 WB at Blue Box MP63.4",
     "km": 13.7,
     "elev": 1233,
     "iem": "ODT55",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "OD144",
-    "name": "US26 at OR216 WSJ Jct MP70.99",
-    "km": 23.5,
-    "elev": 1066,
-    "iem": "OD144",
     "net": "OR_RWIS"
    },
    {
@@ -2933,14 +2773,6 @@
     "net": "CA_DCP"
    },
    {
-    "id": "MELC1",
-    "name": "MEADOW LAKE SNOW COURSE NEAR CISCO 8NNE  MDW",
-    "km": 18.7,
-    "elev": 2304,
-    "iem": "MELC1",
-    "net": "CA_DCP"
-   },
-   {
     "id": "CRLNV",
     "name": "Crystal Bay",
     "km": 31.2,
@@ -3069,14 +2901,6 @@
     "elev": 2181,
     "iem": "SPRNV",
     "net": "NV_RWIS"
-   },
-   {
-    "id": "MELC1",
-    "name": "MEADOW LAKE SNOW COURSE NEAR CISCO 8NNE  MDW",
-    "km": 33.2,
-    "elev": 2304,
-    "iem": "MELC1",
-    "net": "CA_DCP"
    },
    {
     "id": "RSMNV",
@@ -3273,14 +3097,6 @@
     "net": "NV_DCP"
    },
    {
-    "id": "MELC1",
-    "name": "MEADOW LAKE SNOW COURSE NEAR CISCO 8NNE  MDW",
-    "km": 36.7,
-    "elev": 2304,
-    "iem": "MELC1",
-    "net": "CA_DCP"
-   },
-   {
     "id": "KAHNV",
     "name": "Kahle Drive",
     "km": 36.9,
@@ -3296,26 +3112,6 @@
     "km": 16.3,
     "elev": 3043,
     "iem": "CO120",
-    "net": "CO_RWIS"
-   }
-  ],
-  "arapahoe-basin": [
-   {
-    "id": "CO123",
-    "name": "FREMONT PASS",
-    "km": 9.0,
-    "elev": 3459,
-    "iem": "CO123",
-    "net": "CO_RWIS"
-   }
-  ],
-  "breckenridge": [
-   {
-    "id": "CO123",
-    "name": "FREMONT PASS",
-    "km": 33.6,
-    "elev": 3459,
-    "iem": "CO123",
     "net": "CO_RWIS"
    }
   ],
@@ -3735,14 +3531,6 @@
   ],
   "mt-hood-meadows": [
    {
-    "id": "ODT85",
-    "name": "US26 WB at E Arlie Mitchell Rd M",
-    "km": 19.4,
-    "elev": 490,
-    "iem": "ODT85",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "WMFO3",
     "name": "WAMIC MILL RAWS",
     "km": 20.0,
@@ -3751,39 +3539,15 @@
     "net": "OR_DCP"
    },
    {
-    "id": "OD146",
-    "name": "OR35 SB at Parkdale Maint MP83.5",
-    "km": 22.1,
-    "elev": 525,
-    "iem": "OD146",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "PYFO3",
     "name": "POLLY RAWS",
     "km": 23.8,
     "elev": 854,
     "iem": "PYFO3",
     "net": "OR_DCP"
-   },
-   {
-    "id": "ODT84",
-    "name": "US26 EB at Cherryville Dr MP31",
-    "km": 37.6,
-    "elev": 379,
-    "iem": "ODT84",
-    "net": "OR_RWIS"
    }
   ],
   "timberline": [
-   {
-    "id": "ODT85",
-    "name": "US26 WB at E Arlie Mitchell Rd M",
-    "km": 15.8,
-    "elev": 490,
-    "iem": "ODT85",
-    "net": "OR_RWIS"
-   },
    {
     "id": "WMFO3",
     "name": "WAMIC MILL RAWS",
@@ -3793,39 +3557,15 @@
     "net": "OR_DCP"
    },
    {
-    "id": "OD146",
-    "name": "OR35 SB at Parkdale Maint MP83.5",
-    "km": 23.6,
-    "elev": 525,
-    "iem": "OD146",
-    "net": "OR_RWIS"
-   },
-   {
     "id": "PYFO3",
     "name": "POLLY RAWS",
     "km": 26.5,
     "elev": 854,
     "iem": "PYFO3",
     "net": "OR_DCP"
-   },
-   {
-    "id": "ODT84",
-    "name": "US26 EB at Cherryville Dr MP31",
-    "km": 34.0,
-    "elev": 379,
-    "iem": "ODT84",
-    "net": "OR_RWIS"
    }
   ],
   "mt-hood-skibowl": [
-   {
-    "id": "ODT85",
-    "name": "US26 WB at E Arlie Mitchell Rd M",
-    "km": 11.7,
-    "elev": 490,
-    "iem": "ODT85",
-    "net": "OR_RWIS"
-   },
    {
     "id": "WMFO3",
     "name": "WAMIC MILL RAWS",
@@ -3833,22 +3573,6 @@
     "elev": 923,
     "iem": "WMFO3",
     "net": "OR_DCP"
-   },
-   {
-    "id": "OD146",
-    "name": "OR35 SB at Parkdale Maint MP83.5",
-    "km": 28.5,
-    "elev": 525,
-    "iem": "OD146",
-    "net": "OR_RWIS"
-   },
-   {
-    "id": "ODT84",
-    "name": "US26 EB at Cherryville Dr MP31",
-    "km": 30.1,
-    "elev": 379,
-    "iem": "ODT84",
-    "net": "OR_RWIS"
    },
    {
     "id": "PYFO3",
