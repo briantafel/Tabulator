@@ -253,7 +253,21 @@ async function runStations({ nets, http, work }) {
       found.push(...got);
     } catch (e) { failures.push(`${n}: ${e.message}`); log(`  ✗ ${n}: ${e.message}`); }
   }
-  const chosen = selectStations(found, resorts, tops);
+  // choose, then check the chosen stations of networks whose lists do not say whether there is wind; a failed one frees its place
+  const checked = new Map();
+  let chosen;
+  for (;;) {
+    chosen = selectStations(found.filter((s) => checked.get(`${s.net}:${s.id}`) !== false), resorts, tops);
+    const todo = chosen.filter((s) => NETWORKS[s.net].verify && !checked.has(`${s.net}:${s.id}`));
+    if (!todo.length) break;
+    log(`checking ${todo.length} chosen stations for wind`);
+    for (const s of todo) {
+      const key = `${s.net}:${s.id}`;
+      try { checked.set(key, await NETWORKS[s.net].verify(s, { http })); }
+      catch (e) { checked.set(key, false); failures.push(`${key}: could not be checked for wind: ${e.message}`); }
+      log(`  ${key} ${s.name}: ${checked.get(key) ? "has wind" : "dropped"}`);
+    }
+  }
   const file = `{"built":"${iso(Date.now()).slice(0, 10)}","stations":[\n${chosen.map((s) => JSON.stringify(s)).join(",\n")}\n]}\n`;
   writeFileSync(join(work, "wind-world-stations.json"), file);
   console.log(`BEGIN wind-world-stations.json\n${file}END wind-world-stations.json`);

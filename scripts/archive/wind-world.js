@@ -751,15 +751,15 @@ export const NETWORKS = {
         const n = c.slice(2).reduce((a, b) => a + (Number(b) || 0), 0);
         if (n >= 500) (years.get(c[0]) ?? years.set(c[0], []).get(c[0])).push(Number(c[1]));
       }
-      const out = [];
-      for (const [id, ys] of years) {
-        const y = Math.max(...ys.filter((x) => x < new Date().getUTCFullYear()), Math.min(...ys));
-        const t = await http.text(`${GHCNH}/access/by-year/${y}/psv/GHCNh_${id}_${y}.psv`, { gapMs: 300, saveRawCopy: false });
-        if (t === null) { log(`  note: ghcnh ${id} is in the inventory for ${y} but has no ${y} file`); continue; }
-        const rows = parseGhcnh(t, { ...near.get(id), station_id: `ghcnh:${id}` }, { fetchedAt: iso(Date.now()), runId: "discover" }).rows;
-        if (rows.filter((r) => r.variable === "wind_speed_mean").length >= 500) out.push({ ...near.get(id), years: ys });
-      }
-      return out;
+      return [...years].map(([id, ys]) => ({ ...near.get(id), years: ys }));
+    },
+    /** The inventory counts observations, not wind: a chosen station is kept only if a recent file really has wind (runStations). */
+    async verify(s, { http }) {
+      const y = Math.max(...s.years.filter((x) => x < new Date().getUTCFullYear()), Math.min(...s.years));
+      const t = await http.text(`${GHCNH}/access/by-year/${y}/psv/GHCNh_${s.id}_${y}.psv`, { gapMs: 300, saveRawCopy: false, timeoutMs: 420000 });
+      if (t === null) return false;
+      const rows = parseGhcnh(t, { ...s, station_id: `ghcnh:${s.id}` }, { fetchedAt: iso(Date.now()), runId: "discover" }).rows;
+      return rows.filter((r) => r.variable === "wind_speed_mean").length >= 500;
     },
     async fetch([st], ctx) {
       const rows = [], rejected = [];
