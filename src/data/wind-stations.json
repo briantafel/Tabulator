@@ -1,12 +1,95 @@
 {
- "note": "US wind stations (NWS api.weather.gov ids) within 40 km of each app resort, from the 2026-11-23 probe (scripts/archive/wind-probe.js). Vetting for exposure/height is W0.5; remove stations here to stop collecting them.",
+ "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out. \"held\" lists stations left out of both lists and why. lat/lon is IEM's position: the live collector rejects a station NWS puts over 5 km from it. noElev: IEM and NWS heights disagree, so none is stored. noIem: no IEM history for this id. CO057's height is NWS's (IEM says 2736 m).",
  "nws": {
   "palisades": [
+   {
+    "id": "ONCC1",
+    "name": "ONION CREEK NEAR SERENE LAKES 3SE",
+    "km": 12.6,
+    "elev": 1900,
+    "iem": "ONCC1",
+    "net": "CA_DCP",
+    "lat": 39.2744,
+    "lon": -120.3558
+   },
+   {
+    "id": "MTSC1",
+    "name": "MARTIS CREEK LAKE NEAR TRUCKEE 4E",
+    "km": 19.3,
+    "elev": 1801,
+    "iem": "MTSC1",
+    "net": "CA_DCP",
+    "lat": 39.3267,
+    "lon": -120.1133
+   },
    {
     "id": "HLLC1",
     "name": "HELL HOLE",
     "km": 19.7,
-    "elev": 1597
+    "elev": 1597,
+    "lat": 39.0667,
+    "lon": -120.4167
+   },
+   {
+    "id": "DUCC1",
+    "name": "DUNCAN",
+    "km": 22.5,
+    "elev": 2164,
+    "iem": "DUCC1",
+    "net": "CA_DCP",
+    "lat": 39.1439,
+    "lon": -120.5089
+   },
+   {
+    "id": "RBXC1",
+    "name": "ROBBS",
+    "km": 32.5,
+    "elev": 2017,
+    "iem": "RBXC1",
+    "net": "CA_DCP",
+    "lat": 38.92361,
+    "lon": -120.40417
+   },
+   {
+    "id": "LVYN2",
+    "name": "LITTLE VALLEY (WRCC)",
+    "km": 32.8,
+    "elev": 1982,
+    "iem": "LVYN2",
+    "net": "NV_DCP",
+    "lat": 39.2444,
+    "lon": -119.8808
+   },
+   {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 33.0,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
+   },
+   {
+    "id": "SMDC1",
+    "name": "STAMPEDE",
+    "km": 36.6,
+    "elev": null,
+    "iem": "SMDC1",
+    "net": "CA_DCP",
+    "noElev": true,
+    "lat": 39.4833,
+    "lon": -120.0567
+   },
+   {
+    "id": "RNYC1",
+    "name": "RICE CANYON",
+    "km": 37.6,
+    "elev": 2101,
+    "iem": "RNYC1",
+    "net": "CA_DCP",
+    "lat": 39.525,
+    "lon": -120.3287
    }
   ],
   "heavenly": [
@@ -20,7 +103,19 @@
     "id": "KTVL",
     "name": "South Lake Tahoe, Lake Tahoe Airport",
     "km": 6.8,
-    "elev": 1907
+    "elev": 1907,
+    "lat": 38.89388,
+    "lon": -119.99534
+   },
+   {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 11.0,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
    },
    {
     "id": "NV019",
@@ -32,7 +127,9 @@
     "id": "RWBC1",
     "name": "BARON",
     "km": 11.6,
-    "elev": 1931
+    "elev": 1931,
+    "lat": 38.854,
+    "lon": -120.024
    },
    {
     "id": "NV021",
@@ -50,47 +147,209 @@
     "id": "HVSC1",
     "name": "WRC AT HOPE VALLEY NEAR WOODFORDS 4W",
     "km": 16.7,
-    "elev": 2104
+    "elev": 2104,
+    "lat": 38.7756,
+    "lon": -119.9038
    },
    {
     "id": "LIB03",
     "name": "MUL1296-Woodfords",
     "km": 18.3,
     "elev": 1685
+   },
+   {
+    "id": "CPLC1",
+    "name": "CAPLES LAKE NEAR KIRKWOOD 1E  (CAP)",
+    "km": 26.0,
+    "elev": 2451,
+    "iem": "CPLC1",
+    "net": "CA_DCP",
+    "lat": 38.71,
+    "lon": -120.0419
+   },
+   {
+    "id": "SILC1",
+    "name": "SILVER LAKE NEAR KIT CARSON  (SIL)",
+    "km": 32.2,
+    "elev": 2175,
+    "iem": "SILC1",
+    "net": "CA_DCP",
+    "lat": 38.6781,
+    "lon": -120.1181
+   },
+   {
+    "id": "LVYN2",
+    "name": "LITTLE VALLEY (WRCC)",
+    "km": 35.7,
+    "elev": 1982,
+    "iem": "LVYN2",
+    "net": "NV_DCP",
+    "lat": 39.2444,
+    "lon": -119.8808
+   },
+   {
+    "id": "GXSC1",
+    "name": "GRANITE SPRINGS",
+    "km": 39.3,
+    "elev": 1847,
+    "iem": "GXSC1",
+    "net": "CA_DCP",
+    "lat": 38.785,
+    "lon": -120.34111
    }
   ],
   "kirkwood": [
    {
+    "id": "SILC1",
+    "name": "SILVER LAKE NEAR KIT CARSON  (SIL)",
+    "km": 3.7,
+    "elev": 2175,
+    "iem": "SILC1",
+    "net": "CA_DCP",
+    "lat": 38.6781,
+    "lon": -120.1181
+   },
+   {
+    "id": "CPLC1",
+    "name": "CAPLES LAKE NEAR KIRKWOOD 1E  (CAP)",
+    "km": 4.6,
+    "elev": 2451,
+    "iem": "CPLC1",
+    "net": "CA_DCP",
+    "lat": 38.71,
+    "lon": -120.0419
+   },
+   {
     "id": "OWNC1",
     "name": "OWENS CAMP",
     "km": 15.8,
-    "elev": 1597
+    "elev": 1597,
+    "lat": 38.7333,
+    "lon": -120.2333
+   },
+   {
+    "id": "SLMC1",
+    "name": "STANISLAUS MEADOW NEAR TAMARACK 9NE  (SLM)",
+    "km": 23.1,
+    "elev": 2354,
+    "iem": "SLMC1",
+    "net": "CA_DCP",
+    "lat": 38.5,
+    "lon": -119.9369
+   },
+   {
+    "id": "GXSC1",
+    "name": "GRANITE SPRINGS",
+    "km": 26.0,
+    "elev": 1847,
+    "iem": "GXSC1",
+    "net": "CA_DCP",
+    "lat": 38.785,
+    "lon": -120.34111
+   },
+   {
+    "id": "HHMC1",
+    "name": "HIGHLAND MEADOW NEAR KIT CARSON 17SE  HHM",
+    "km": 31.4,
+    "elev": 2621,
+    "iem": "HHMC1",
+    "net": "CA_DCP",
+    "lat": 38.49,
+    "lon": -119.805
    },
    {
     "id": "STUC1",
     "name": "COTTAGE",
     "km": 39.3,
-    "elev": 1848
+    "elev": 1848,
+    "noIem": "IEM's station of this id is 23.8 km from NWS's: live NWS rows kept, no IEM history"
+   },
+   {
+    "id": "RBXC1",
+    "name": "ROBBS",
+    "km": 39.5,
+    "elev": 2017,
+    "iem": "RBXC1",
+    "net": "CA_DCP",
+    "lat": 38.92361,
+    "lon": -120.40417
    }
   ],
   "sugar-bowl": [
    {
+    "id": "ONCC1",
+    "name": "ONION CREEK NEAR SERENE LAKES 3SE",
+    "km": 2.5,
+    "elev": 1900,
+    "iem": "ONCC1",
+    "net": "CA_DCP",
+    "lat": 39.2744,
+    "lon": -120.3558
+   },
+   {
+    "id": "MTSC1",
+    "name": "MARTIS CREEK LAKE NEAR TRUCKEE 4E",
+    "km": 21.1,
+    "elev": 1801,
+    "iem": "MTSC1",
+    "net": "CA_DCP",
+    "lat": 39.3267,
+    "lon": -120.1133
+   },
+   {
+    "id": "DUCC1",
+    "name": "DUNCAN",
+    "km": 21.6,
+    "elev": 2164,
+    "iem": "DUCC1",
+    "net": "CA_DCP",
+    "lat": 39.1439,
+    "lon": -120.5089
+   },
+   {
+    "id": "RNYC1",
+    "name": "RICE CANYON",
+    "km": 25.5,
+    "elev": 2101,
+    "iem": "RNYC1",
+    "net": "CA_DCP",
+    "lat": 39.525,
+    "lon": -120.3287
+   },
+   {
     "id": "HLLC1",
     "name": "HELL HOLE",
     "km": 25.9,
-    "elev": 1597
+    "elev": 1597,
+    "lat": 39.0667,
+    "lon": -120.4167
    },
    {
     "id": "KBLU",
     "name": "Emigrant Gap, Blue Canyon Nyack Airport",
     "km": 30.5,
-    "elev": 1610
+    "elev": 1610,
+    "lat": 39.27497,
+    "lon": -120.70975
+   },
+   {
+    "id": "SMDC1",
+    "name": "STAMPEDE",
+    "km": 33.0,
+    "elev": null,
+    "iem": "SMDC1",
+    "net": "CA_DCP",
+    "noElev": true,
+    "lat": 39.4833,
+    "lon": -120.0567
    },
    {
     "id": "FSHC1",
     "name": "SEEDORCHARD",
     "km": 39.7,
-    "elev": 1327
+    "elev": 1327,
+    "lat": 39.0914,
+    "lon": -120.7317
    }
   ],
   "northstar": [
@@ -98,7 +357,19 @@
     "id": "KTRK",
     "name": "Truckee-Tahoe",
     "km": 5.7,
-    "elev": 1798
+    "elev": 1798,
+    "lat": 39.32004,
+    "lon": -120.13956
+   },
+   {
+    "id": "MTSC1",
+    "name": "MARTIS CREEK LAKE NEAR TRUCKEE 4E",
+    "km": 6.9,
+    "elev": 1801,
+    "iem": "MTSC1",
+    "net": "CA_DCP",
+    "lat": 39.3267,
+    "lon": -120.1133
    },
    {
     "id": "LIB32",
@@ -116,13 +387,17 @@
     "id": "KNXN2",
     "name": "KNOX 2",
     "km": 14.2,
-    "elev": 2307
+    "elev": 2307,
+    "lat": 39.2728,
+    "lon": -119.9631
    },
    {
     "id": "TADC1",
     "name": "TAHOE DONNER",
     "km": 14.9,
-    "elev": 2255
+    "elev": 2255,
+    "lat": 39.3383,
+    "lon": -120.2733
    },
    {
     "id": "NV001",
@@ -141,6 +416,77 @@
     "name": "Incline Village (Mill Creek)",
     "km": 18,
     "elev": 1998
+   },
+   {
+    "id": "ONCC1",
+    "name": "ONION CREEK NEAR SERENE LAKES 3SE",
+    "km": 19.6,
+    "elev": 1900,
+    "iem": "ONCC1",
+    "net": "CA_DCP",
+    "lat": 39.2744,
+    "lon": -120.3558
+   },
+   {
+    "id": "LVYN2",
+    "name": "LITTLE VALLEY (WRCC)",
+    "km": 21.4,
+    "elev": 1982,
+    "iem": "LVYN2",
+    "net": "NV_DCP",
+    "lat": 39.2444,
+    "lon": -119.8808
+   },
+   {
+    "id": "SMDC1",
+    "name": "STAMPEDE",
+    "km": 24.9,
+    "elev": null,
+    "iem": "SMDC1",
+    "net": "CA_DCP",
+    "noElev": true,
+    "lat": 39.4833,
+    "lon": -120.0567
+   },
+   {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 31.5,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
+   },
+   {
+    "id": "RNYC1",
+    "name": "RICE CANYON",
+    "km": 33.6,
+    "elev": 2101,
+    "iem": "RNYC1",
+    "net": "CA_DCP",
+    "lat": 39.525,
+    "lon": -120.3287
+   },
+   {
+    "id": "DUCC1",
+    "name": "DUNCAN",
+    "km": 35.5,
+    "elev": 2164,
+    "iem": "DUCC1",
+    "net": "CA_DCP",
+    "lat": 39.1439,
+    "lon": -120.5089
+   },
+   {
+    "id": "PVPN2",
+    "name": "Peavine Mountain",
+    "km": 39.5,
+    "elev": 2420,
+    "iem": "PVPN2",
+    "net": "NV_DCP",
+    "lat": 39.5867,
+    "lon": -119.9297
    }
   ],
   "mt-rose": [
@@ -166,13 +512,27 @@
     "id": "GALN2",
     "name": "GALENA",
     "km": 8.2,
-    "elev": 1710
+    "elev": 1710,
+    "lat": 39.3606,
+    "lon": -119.8542
    },
    {
     "id": "KNXN2",
     "name": "KNOX 2",
     "km": 8.3,
-    "elev": 2307
+    "elev": 2307,
+    "lat": 39.2728,
+    "lon": -119.9631
+   },
+   {
+    "id": "LVYN2",
+    "name": "LITTLE VALLEY (WRCC)",
+    "km": 8.4,
+    "elev": 1982,
+    "iem": "LVYN2",
+    "net": "NV_DCP",
+    "lat": 39.2444,
+    "lon": -119.8808
    },
    {
     "id": "NV017",
@@ -191,14 +551,117 @@
     "name": "New Washoe City",
     "km": 11,
     "elev": 1594
+   },
+   {
+    "id": "MTSC1",
+    "name": "MARTIS CREEK LAKE NEAR TRUCKEE 4E",
+    "km": 19.4,
+    "elev": 1801,
+    "iem": "MTSC1",
+    "net": "CA_DCP",
+    "lat": 39.3267,
+    "lon": -120.1133
+   },
+   {
+    "id": "SMDC1",
+    "name": "STAMPEDE",
+    "km": 23.2,
+    "elev": null,
+    "iem": "SMDC1",
+    "net": "CA_DCP",
+    "noElev": true,
+    "lat": 39.4833,
+    "lon": -120.0567
+   },
+   {
+    "id": "PVPN2",
+    "name": "Peavine Mountain",
+    "km": 29.9,
+    "elev": 2420,
+    "iem": "PVPN2",
+    "net": "NV_DCP",
+    "lat": 39.5867,
+    "lon": -119.9297
+   },
+   {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 33.3,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
    }
   ],
   "sierra-at-tahoe": [
    {
+    "id": "CPLC1",
+    "name": "CAPLES LAKE NEAR KIRKWOOD 1E  (CAP)",
+    "km": 10.3,
+    "elev": 2451,
+    "iem": "CPLC1",
+    "net": "CA_DCP",
+    "lat": 38.71,
+    "lon": -120.0419
+   },
+   {
+    "id": "SILC1",
+    "name": "SILVER LAKE NEAR KIT CARSON  (SIL)",
+    "km": 13.4,
+    "elev": 2175,
+    "iem": "SILC1",
+    "net": "CA_DCP",
+    "lat": 38.6781,
+    "lon": -120.1181
+   },
+   {
     "id": "OWNC1",
     "name": "OWENS CAMP",
     "km": 15.1,
-    "elev": 1597
+    "elev": 1597,
+    "lat": 38.7333,
+    "lon": -120.2333
+   },
+   {
+    "id": "GXSC1",
+    "name": "GRANITE SPRINGS",
+    "km": 22.2,
+    "elev": 1847,
+    "iem": "GXSC1",
+    "net": "CA_DCP",
+    "lat": 38.785,
+    "lon": -120.34111
+   },
+   {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 28.2,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
+   },
+   {
+    "id": "RBXC1",
+    "name": "ROBBS",
+    "km": 31.1,
+    "elev": 2017,
+    "iem": "RBXC1",
+    "net": "CA_DCP",
+    "lat": 38.92361,
+    "lon": -120.40417
+   },
+   {
+    "id": "SLMC1",
+    "name": "STANISLAUS MEADOW NEAR TAMARACK 9NE  (SLM)",
+    "km": 35.3,
+    "elev": 2354,
+    "iem": "SLMC1",
+    "net": "CA_DCP",
+    "lat": 38.5,
+    "lon": -119.9369
    }
   ],
   "homewood": [
@@ -206,7 +669,9 @@
     "id": "HMDC1",
     "name": "HOMEWOOD",
     "km": 0.5,
-    "elev": 2170
+    "elev": 2170,
+    "lat": 39.0836,
+    "lon": -120.1711
    },
    {
     "id": "D9413",
@@ -233,10 +698,22 @@
     "elev": 1980
    },
    {
+    "id": "SKYN2",
+    "name": "SKYLAND",
+    "km": 20.8,
+    "elev": 2017,
+    "iem": "SKYN2",
+    "net": "NV_DCP",
+    "lat": 39.023,
+    "lon": -119.9408
+   },
+   {
     "id": "KTVL",
     "name": "South Lake Tahoe, Lake Tahoe Airport",
     "km": 25.2,
-    "elev": 1907
+    "elev": 1907,
+    "lat": 38.89388,
+    "lon": -119.99534
    },
    {
     "id": "NV001",
@@ -248,7 +725,69 @@
     "id": "KTRK",
     "name": "Truckee-Tahoe",
     "km": 26.5,
-    "elev": 1798
+    "elev": 1798,
+    "lat": 39.32004,
+    "lon": -120.13956
+   },
+   {
+    "id": "RBXC1",
+    "name": "ROBBS",
+    "km": 26.7,
+    "elev": 2017,
+    "iem": "RBXC1",
+    "net": "CA_DCP",
+    "lat": 38.92361,
+    "lon": -120.40417
+   },
+   {
+    "id": "ONCC1",
+    "name": "ONION CREEK NEAR SERENE LAKES 3SE",
+    "km": 26.9,
+    "elev": 1900,
+    "iem": "ONCC1",
+    "net": "CA_DCP",
+    "lat": 39.2744,
+    "lon": -120.3558
+   },
+   {
+    "id": "MTSC1",
+    "name": "MARTIS CREEK LAKE NEAR TRUCKEE 4E",
+    "km": 27.9,
+    "elev": 1801,
+    "iem": "MTSC1",
+    "net": "CA_DCP",
+    "lat": 39.3267,
+    "lon": -120.1133
+   },
+   {
+    "id": "DUCC1",
+    "name": "DUNCAN",
+    "km": 30.1,
+    "elev": 2164,
+    "iem": "DUCC1",
+    "net": "CA_DCP",
+    "lat": 39.1439,
+    "lon": -120.5089
+   },
+   {
+    "id": "LVYN2",
+    "name": "LITTLE VALLEY (WRCC)",
+    "km": 30.9,
+    "elev": 1982,
+    "iem": "LVYN2",
+    "net": "NV_DCP",
+    "lat": 39.2444,
+    "lon": -119.8808
+   },
+   {
+    "id": "GXSC1",
+    "name": "GRANITE SPRINGS",
+    "km": 36.0,
+    "elev": 1847,
+    "iem": "GXSC1",
+    "net": "CA_DCP",
+    "lat": 38.785,
+    "lon": -120.34111
    }
   ],
   "mammoth": [
@@ -256,19 +795,65 @@
     "id": "DPPC1",
     "name": "DEVILS POST PILE RAWS NEAR MAMMOTH LAKES 6WSW DPO",
     "km": 4.8,
-    "elev": 2446
+    "elev": 2446,
+    "lat": 37.63,
+    "lon": -119.0933
+   },
+   {
+    "id": "RCKC1",
+    "name": "ROCK CREEK LAKES NEAR SCHEELITE 7NW RCK",
+    "km": 33.5,
+    "elev": 2961,
+    "iem": "RCKC1",
+    "net": "CA_DCP",
+    "lat": 37.4578,
+    "lon": -118.7354
+   },
+   {
+    "id": "TIOC1",
+    "name": "TIOGA PASS-DANA MEADOWS NEAR LEE VINING 9SW DAN",
+    "km": 34.2,
+    "elev": 2969,
+    "iem": "TIOC1",
+    "net": "CA_DCP",
+    "lat": 37.8931,
+    "lon": -119.2569
+   },
+   {
+    "id": "TIRC1",
+    "name": "TIOGA PASS ENTRY STATION NEAR TUOLUMNE MEADOWS 7ENE TES",
+    "km": 35.9,
+    "elev": 3022,
+    "iem": "TIRC1",
+    "net": "CA_DCP",
+    "lat": 37.9111,
+    "lon": -119.2569
+   },
+   {
+    "id": "ERYC1",
+    "name": "ELLERY LAKE NEAR LEE VINING 6WSW ERY",
+    "km": 37.1,
+    "elev": 2899,
+    "iem": "ERYC1",
+    "net": "CA_DCP",
+    "lat": 37.935,
+    "lon": -119.2328
    },
    {
     "id": "TUMC1",
     "name": "TUOLUMNE MEADOWS TUM",
     "km": 37.9,
-    "elev": 2638
+    "elev": 2638,
+    "lat": 37.8731,
+    "lon": -119.35
    },
    {
     "id": "KSPC1",
     "name": "KAISER POINT NEAR LAKESHORE 4ENE  (KSP)",
     "km": 38.2,
-    "elev": 2783
+    "elev": 2783,
+    "lat": 37.2983,
+    "lon": -119.1033
    }
   ],
   "mt-baker": [
@@ -276,39 +861,81 @@
     "id": "MRTW1",
     "name": "MARTEN RIDGE",
     "km": 10.6,
-    "elev": 1073
+    "elev": 1073,
+    "lat": 48.76292,
+    "lon": -121.69823
    },
    {
     "id": "MNOW1",
     "name": "MF NOOKSACK",
     "km": 19.2,
-    "elev": 1515
+    "elev": 1515,
+    "lat": 48.82453,
+    "lon": -121.92951
    },
    {
     "id": "KCFW1",
     "name": "KIDNEY CREEK",
     "km": 21,
-    "elev": 1062
+    "elev": 1062,
+    "noIem": "IEM's station of this id is 5.2 km from NWS's: live NWS rows kept, no IEM history"
    },
    {
     "id": "ELSW1",
     "name": "ELBOW LAKE",
     "km": 25.3,
-    "elev": 927
+    "elev": 927,
+    "lat": 48.69092,
+    "lon": -121.90893
    }
   ],
   "crystal": [
    {
+    "id": "GWFW1",
+    "name": "GREENWATER",
+    "km": 21.9,
+    "elev": 759,
+    "iem": "GWFW1",
+    "net": "WA_DCP",
+    "lat": 47.11556,
+    "lon": -121.59556
+   },
+   {
+    "id": "MEFW1",
+    "name": "SAWMILL FLATS",
+    "km": 30.1,
+    "elev": 890,
+    "iem": "MEFW1",
+    "net": "WA_DCP",
+    "lat": 46.9833,
+    "lon": -121.1
+   },
+   {
     "id": "TWHIT",
     "name": "White Pass",
     "km": 33.6,
-    "elev": 1371
+    "elev": 1371,
+    "lat": 46.638,
+    "lon": -121.39
+   },
+   {
+    "id": "MTNW1",
+    "name": "QUARTZ MOUNTAIN - SNOW NEAR CLE ELUM 11SW",
+    "km": 34.3,
+    "elev": null,
+    "iem": "MTNW1",
+    "net": "WA_DCP",
+    "noElev": true,
+    "lat": 47.0667,
+    "lon": -121.0833
    },
    {
     "id": "BUSW1",
     "name": "BURNT MOUNTAIN",
     "km": 36.4,
-    "elev": 1271
+    "elev": 1271,
+    "lat": 47.0444,
+    "lon": -121.94032
    }
   ],
   "stevens-pass": [
@@ -316,10 +943,80 @@
     "id": "SKKW1",
     "name": "JOHNSON RIDGE",
     "km": 16.2,
-    "elev": 618
+    "elev": 618,
+    "lat": 47.7999,
+    "lon": -121.286
+   },
+   {
+    "id": "VPFW1",
+    "name": "VIEWPOINT",
+    "km": 19.8,
+    "elev": 1117,
+    "iem": "VPFW1",
+    "net": "WA_DCP",
+    "lat": 47.85496,
+    "lon": -120.88982
+   },
+   {
+    "id": "CPPW1",
+    "name": "COOPER PASS NEAR CLE ELUM 20NW",
+    "km": 35.5,
+    "elev": 1019,
+    "iem": "CPPW1",
+    "net": "WA_DCP",
+    "lat": 47.4297,
+    "lon": -121.2108
+   },
+   {
+    "id": "TINDX",
+    "name": "INDEX GALENA ROAD",
+    "km": 36.9,
+    "elev": 167,
+    "iem": "TINDX",
+    "net": "WA_RWIS",
+    "lat": 47.8139,
+    "lon": -121.5709
    }
   ],
   "mt-bachelor": [
+   {
+    "id": "OD131",
+    "name": "Century Dr EB at MP 21.11",
+    "km": 2.0,
+    "elev": 1946,
+    "iem": "OD131",
+    "net": "OR_RWIS",
+    "lat": 43.99178,
+    "lon": -121.65663
+   },
+   {
+    "id": "ODT31",
+    "name": "Hwy372 EB at Wanoga Butte MP17",
+    "km": 7.9,
+    "elev": 1827,
+    "iem": "ODT31",
+    "net": "OR_RWIS",
+    "lat": 43.98287,
+    "lon": -121.58095
+   },
+   {
+    "id": "RNFO3",
+    "name": "ROUND MOUNTAIN",
+    "km": 24.5,
+    "elev": 1526,
+    "iem": "RNFO3",
+    "net": "OR_DCP"
+   },
+   {
+    "id": "LBFO3",
+    "name": "LAVA BUTTE",
+    "km": 27.9,
+    "elev": 1377,
+    "iem": "LBFO3",
+    "net": "OR_DCP",
+    "lat": 43.925,
+    "lon": -121.3417
+   },
    {
     "id": "K6K5",
     "name": "SISTERS",
@@ -329,30 +1026,58 @@
   ],
   "telluride": [
    {
+    "id": "CO055",
+    "name": "0.8 mi S of Society Dr Telluride",
+    "km": 4.8,
+    "elev": 2716,
+    "iem": "CO055",
+    "net": "CO_RWIS",
+    "lat": 37.943,
+    "lon": -107.88181
+   },
+   {
     "id": "KTEX",
     "name": "Telluride, Telluride Regional Airport",
     "km": 7.5,
-    "elev": 2767
+    "elev": 2767,
+    "lat": 37.95376,
+    "lon": -107.90848
    }
   ],
   "crested-butte": [
    {
+    "id": "TAPC2",
+    "name": "TAYLOR PARK",
+    "km": 30.8,
+    "elev": 3147,
+    "iem": "TAPC2",
+    "net": "CO_DCP",
+    "lat": 38.9078,
+    "lon": -106.6
+   },
+   {
     "id": "CO100",
     "name": "082W04010RWS1RHS at Cemetry Ln Aspen",
     "km": 35.5,
-    "elev": 2419
+    "elev": 2419,
+    "lat": 39.19571,
+    "lon": -106.83597
    },
    {
     "id": "KASE",
     "name": "Aspen-Pitkin County Airport",
     "km": 38.5,
-    "elev": 2339
+    "elev": 2339,
+    "lat": 39.22994,
+    "lon": -106.87052
    },
    {
     "id": "KGUC",
     "name": "Gunnison, Gunnison-Crested Butte Regional Airport",
     "km": 39.7,
-    "elev": 2340
+    "elev": 2340,
+    "lat": 38.53394,
+    "lon": -106.93303
    }
   ],
   "aspen-highlands": [
@@ -360,19 +1085,45 @@
     "id": "CO100",
     "name": "082W04010RWS1RHS at Cemetry Ln Aspen",
     "km": 4.1,
-    "elev": 2419
+    "elev": 2419,
+    "lat": 39.19571,
+    "lon": -106.83597
    },
    {
     "id": "KASE",
     "name": "Aspen-Pitkin County Airport",
     "km": 7.3,
-    "elev": 2339
+    "elev": 2339,
+    "lat": 39.22994,
+    "lon": -106.87052
    },
    {
     "id": "CO101",
     "name": "082E02370RWS1SEC at 2 Rivers Rd Basalt",
     "km": 25.8,
-    "elev": 2034
+    "elev": 2034,
+    "lat": 39.3587,
+    "lon": -107.02679
+   },
+   {
+    "id": "MCHC2",
+    "name": "MORMON CONTROL HOUSE WEATHER STATION",
+    "km": 35.0,
+    "elev": 3186,
+    "iem": "MCHC2",
+    "net": "CO_DCP",
+    "lat": 39.35,
+    "lon": -106.5333
+   },
+   {
+    "id": "TAPC2",
+    "name": "TAYLOR PARK",
+    "km": 36.5,
+    "elev": 3147,
+    "iem": "TAPC2",
+    "net": "CO_DCP",
+    "lat": 38.9078,
+    "lon": -106.6
    }
   ],
   "steamboat": [
@@ -386,13 +1137,27 @@
     "id": "CO102",
     "name": "040W13445RWS1RHS at Mt Werner Rd",
     "km": 4,
-    "elev": 2067
+    "elev": 2067,
+    "lat": 40.45923,
+    "lon": -106.8223
+   },
+   {
+    "id": "DRYC2",
+    "name": "DRY LAKE",
+    "km": 8.9,
+    "elev": 2540,
+    "iem": "DRYC2",
+    "net": "CO_DCP",
+    "lat": 40.535,
+    "lon": -106.7808
    },
    {
     "id": "KSBS",
     "name": "Steamboat Springs",
     "km": 10.3,
-    "elev": 2100
+    "elev": 2100,
+    "lat": 40.51625,
+    "lon": -106.86631
    },
    {
     "id": "CSU81",
@@ -404,7 +1169,9 @@
     "id": "KHDN",
     "name": "Hayden, Yampa Valley Airport",
     "km": 37.5,
-    "elev": 2012
+    "elev": 2012,
+    "lat": 40.48,
+    "lon": -107.22
    }
   ],
   "vail": [
@@ -418,7 +1185,19 @@
     "id": "CO092",
     "name": "070E17110RWS1RP1 at Dowd Junction",
     "km": 6.8,
-    "elev": 2370
+    "elev": 2370,
+    "lat": 39.60794,
+    "lon": -106.44911
+   },
+   {
+    "id": "DJTC2",
+    "name": "DOWD JUNCTION",
+    "km": 7.1,
+    "elev": 2742,
+    "iem": "DJTC2",
+    "net": "CO_DCP",
+    "lat": 39.6269,
+    "lon": -106.4517
    },
    {
     "id": "CAVLP",
@@ -427,10 +1206,52 @@
     "elev": 3124
    },
    {
+    "id": "CO070",
+    "name": "Vail Pass Summit",
+    "km": 16.2,
+    "elev": 3220,
+    "iem": "CO070",
+    "net": "CO_RWIS",
+    "lat": 39.52954,
+    "lon": -106.21725
+   },
+   {
     "id": "CO095",
     "name": "070W15580RWS1RHS - 0.9 mi W of CO-131",
     "km": 28.6,
-    "elev": 2130
+    "elev": 2130,
+    "lat": 39.70087,
+    "lon": -106.68395
+   },
+   {
+    "id": "MCHC2",
+    "name": "MORMON CONTROL HOUSE WEATHER STATION",
+    "km": 32.6,
+    "elev": 3186,
+    "iem": "MCHC2",
+    "net": "CO_DCP",
+    "lat": 39.35,
+    "lon": -106.5333
+   },
+   {
+    "id": "SODC2",
+    "name": "SODA CREEK",
+    "km": 33.5,
+    "elev": 2926,
+    "iem": "SODC2",
+    "net": "CO_DCP",
+    "lat": 39.56,
+    "lon": -105.9856
+   },
+   {
+    "id": "HTDC2",
+    "name": "HOOSIER TUNNEL DIVERSION NEAR BRECKENRIDGE 7SSW",
+    "km": 36.6,
+    "elev": 3330,
+    "iem": "HTDC2",
+    "net": "CO_DCP",
+    "lat": 39.3806,
+    "lon": -106.0708
    }
   ],
   "breckenridge": [
@@ -438,173 +1259,705 @@
     "id": "KCCU",
     "name": "Copper Mountain - Red Cliff Pass",
     "km": 6.2,
-    "elev": 3666
+    "elev": 3666,
+    "lat": 39.475,
+    "lon": -106.153
+   },
+   {
+    "id": "HTDC2",
+    "name": "HOOSIER TUNNEL DIVERSION NEAR BRECKENRIDGE 7SSW",
+    "km": 10.5,
+    "elev": 3330,
+    "iem": "HTDC2",
+    "net": "CO_DCP",
+    "lat": 39.3806,
+    "lon": -106.0708
+   },
+   {
+    "id": "SODC2",
+    "name": "SODA CREEK",
+    "km": 12.4,
+    "elev": 2926,
+    "iem": "SODC2",
+    "net": "CO_DCP",
+    "lat": 39.56,
+    "lon": -105.9856
+   },
+   {
+    "id": "CO070",
+    "name": "Vail Pass Summit",
+    "km": 13.2,
+    "elev": 3220,
+    "iem": "CO070",
+    "net": "CO_RWIS",
+    "lat": 39.52954,
+    "lon": -106.21725
    },
    {
     "id": "KLXV",
     "name": "Leadville, Lake County Airport",
     "km": 34.1,
-    "elev": 3026
+    "elev": 3026,
+    "lat": 39.22806,
+    "lon": -106.31611
+   },
+   {
+    "id": "DJTC2",
+    "name": "DOWD JUNCTION",
+    "km": 36.1,
+    "elev": 2742,
+    "iem": "DJTC2",
+    "net": "CO_DCP",
+    "lat": 39.6269,
+    "lon": -106.4517
    }
   ],
   "arapahoe-basin": [
    {
+    "id": "SODC2",
+    "name": "SODA CREEK",
+    "km": 12.3,
+    "elev": 2926,
+    "iem": "SODC2",
+    "net": "CO_DCP",
+    "lat": 39.56,
+    "lon": -105.9856
+   },
+   {
+    "id": "K0CO",
+    "name": "Berthoud Pass",
+    "km": 20.6,
+    "elev": 3792,
+    "iem": "0CO",
+    "net": "CO_ASOS",
+    "lat": 39.79388,
+    "lon": -105.7639
+   },
+   {
     "id": "KCCU",
     "name": "Copper Mountain - Red Cliff Pass",
     "km": 29.3,
-    "elev": 3666
+    "elev": 3666,
+    "lat": 39.475,
+    "lon": -106.153
+   },
+   {
+    "id": "CO070",
+    "name": "Vail Pass Summit",
+    "km": 31.4,
+    "elev": 3220,
+    "iem": "CO070",
+    "net": "CO_RWIS",
+    "lat": 39.52954,
+    "lon": -106.21725
+   },
+   {
+    "id": "HTDC2",
+    "name": "HOOSIER TUNNEL DIVERSION NEAR BRECKENRIDGE 7SSW",
+    "km": 32.4,
+    "elev": 3330,
+    "iem": "HTDC2",
+    "net": "CO_DCP",
+    "lat": 39.3806,
+    "lon": -106.0708
+   },
+   {
+    "id": "KC99",
+    "name": "DAKOTA HILL",
+    "km": 38.2,
+    "elev": 3320,
+    "iem": "C99",
+    "net": "CO_ASOS",
+    "lat": 39.86889,
+    "lon": -105.55333
    }
   ],
   "snowbird": [
    {
+    "id": "UTWLC",
+    "name": "White Pine - Little Cottonwood Canyon",
+    "km": 2.3,
+    "elev": 2335,
+    "iem": "UTWLC",
+    "net": "UT_RWIS",
+    "lat": 40.57605,
+    "lon": -111.6819
+   },
+   {
+    "id": "UTBTN",
+    "name": "SR-190 at MP 16 Brighton",
+    "km": 6.7,
+    "elev": 2653,
+    "iem": "UTBTN",
+    "net": "UT_RWIS",
+    "lat": 40.604,
+    "lon": -111.5826
+   },
+   {
+    "id": "UTCDF",
+    "name": "Cardiff - Big Cottonwood Canyon",
+    "km": 7.6,
+    "elev": 2223,
+    "iem": "UTCDF",
+    "net": "UT_RWIS",
+    "lat": 40.6503,
+    "lon": -111.6499
+   },
+   {
+    "id": "UTONM",
+    "name": "SR-224 at MP 3 Ontario Mine",
+    "km": 14.3,
+    "elev": 2354,
+    "iem": "UTONM",
+    "net": "UT_RWIS",
+    "lat": 40.6253,
+    "lon": -111.4968
+   },
+   {
     "id": "UT224",
     "name": "SR-224 at Meadows Drive",
     "km": 15.4,
-    "elev": 2041
+    "elev": 2041,
+    "lat": 40.6757,
+    "lon": -111.52115
+   },
+   {
+    "id": "UTMFS",
+    "name": "US-40 Mayflower Summit",
+    "km": 18.6,
+    "elev": 2107,
+    "iem": "UTMFS",
+    "net": "UT_RWIS",
+    "lat": 40.6529,
+    "lon": -111.4569
+   },
+   {
+    "id": "KIJ",
+    "name": "Kimball Junction I80",
+    "km": 18.7,
+    "elev": 1947,
+    "iem": "KIJ",
+    "net": "UT_RWIS",
+    "lat": 40.727,
+    "lon": -111.543
    },
    {
     "id": "KHCR",
     "name": "Heber Valley Airport",
     "km": 22.2,
-    "elev": 1706
+    "elev": 1706,
+    "lat": 40.47,
+    "lon": -111.43
    },
    {
     "id": "KSVR",
     "name": "South Valley Regional Airport",
     "km": 28.5,
-    "elev": 1401
+    "elev": 1401,
+    "lat": 40.6196,
+    "lon": -111.9902
    },
    {
     "id": "KSLC",
     "name": "Salt Lake City, Salt Lake City International Airport",
     "km": 33.4,
-    "elev": 1288
+    "elev": 1288,
+    "lat": 40.78,
+    "lon": -111.97
    }
   ],
   "alta": [
    {
+    "id": "UTWLC",
+    "name": "White Pine - Little Cottonwood Canyon",
+    "km": 4.4,
+    "elev": 2335,
+    "iem": "UTWLC",
+    "net": "UT_RWIS",
+    "lat": 40.57605,
+    "lon": -111.6819
+   },
+   {
+    "id": "UTBTN",
+    "name": "SR-190 at MP 16 Brighton",
+    "km": 4.8,
+    "elev": 2653,
+    "iem": "UTBTN",
+    "net": "UT_RWIS",
+    "lat": 40.604,
+    "lon": -111.5826
+   },
+   {
+    "id": "UTCDF",
+    "name": "Cardiff - Big Cottonwood Canyon",
+    "km": 8.0,
+    "elev": 2223,
+    "iem": "UTCDF",
+    "net": "UT_RWIS",
+    "lat": 40.6503,
+    "lon": -111.6499
+   },
+   {
+    "id": "UTONM",
+    "name": "SR-224 at MP 3 Ontario Mine",
+    "km": 12.3,
+    "elev": 2354,
+    "iem": "UTONM",
+    "net": "UT_RWIS",
+    "lat": 40.6253,
+    "lon": -111.4968
+   },
+   {
     "id": "UT224",
     "name": "SR-224 at Meadows Drive",
     "km": 14.1,
-    "elev": 2041
+    "elev": 2041,
+    "lat": 40.6757,
+    "lon": -111.52115
+   },
+   {
+    "id": "UTMFS",
+    "name": "US-40 Mayflower Summit",
+    "km": 16.7,
+    "elev": 2107,
+    "iem": "UTMFS",
+    "net": "UT_RWIS",
+    "lat": 40.6529,
+    "lon": -111.4569
+   },
+   {
+    "id": "KIJ",
+    "name": "Kimball Junction I80",
+    "km": 17.9,
+    "elev": 1947,
+    "iem": "KIJ",
+    "net": "UT_RWIS",
+    "lat": 40.727,
+    "lon": -111.543
    },
    {
     "id": "KHCR",
     "name": "Heber Valley Airport",
     "km": 20.2,
-    "elev": 1706
+    "elev": 1706,
+    "lat": 40.47,
+    "lon": -111.43
    },
    {
     "id": "KSVR",
     "name": "South Valley Regional Airport",
     "km": 30.7,
-    "elev": 1401
+    "elev": 1401,
+    "lat": 40.6196,
+    "lon": -111.9902
    },
    {
     "id": "KSLC",
     "name": "Salt Lake City, Salt Lake City International Airport",
     "km": 35.3,
-    "elev": 1288
+    "elev": 1288,
+    "lat": 40.78,
+    "lon": -111.97
    }
   ],
   "brighton": [
    {
+    "id": "UTBTN",
+    "name": "SR-190 at MP 16 Brighton",
+    "km": 1.3,
+    "elev": 2653,
+    "iem": "UTBTN",
+    "net": "UT_RWIS",
+    "lat": 40.604,
+    "lon": -111.5826
+   },
+   {
+    "id": "UTONM",
+    "name": "SR-224 at MP 3 Ontario Mine",
+    "km": 8.3,
+    "elev": 2354,
+    "iem": "UTONM",
+    "net": "UT_RWIS",
+    "lat": 40.6253,
+    "lon": -111.4968
+   },
+   {
+    "id": "UTWLC",
+    "name": "White Pine - Little Cottonwood Canyon",
+    "km": 8.4,
+    "elev": 2335,
+    "iem": "UTWLC",
+    "net": "UT_RWIS",
+    "lat": 40.57605,
+    "lon": -111.6819
+   },
+   {
+    "id": "UTCDF",
+    "name": "Cardiff - Big Cottonwood Canyon",
+    "km": 8.5,
+    "elev": 2223,
+    "iem": "UTCDF",
+    "net": "UT_RWIS",
+    "lat": 40.6503,
+    "lon": -111.6499
+   },
+   {
     "id": "UT224",
     "name": "SR-224 at Meadows Drive",
     "km": 10.8,
-    "elev": 2041
+    "elev": 2041,
+    "lat": 40.6757,
+    "lon": -111.52115
+   },
+   {
+    "id": "UTMFS",
+    "name": "US-40 Mayflower Summit",
+    "km": 12.8,
+    "elev": 2107,
+    "iem": "UTMFS",
+    "net": "UT_RWIS",
+    "lat": 40.6529,
+    "lon": -111.4569
+   },
+   {
+    "id": "KIJ",
+    "name": "Kimball Junction I80",
+    "km": 15.4,
+    "elev": 1947,
+    "iem": "KIJ",
+    "net": "UT_RWIS",
+    "lat": 40.727,
+    "lon": -111.543
    },
    {
     "id": "KHCR",
     "name": "Heber Valley Airport",
     "km": 18.1,
-    "elev": 1706
+    "elev": 1706,
+    "lat": 40.47,
+    "lon": -111.43
    },
    {
     "id": "KSVR",
     "name": "South Valley Regional Airport",
     "km": 34.3,
-    "elev": 1401
+    "elev": 1401,
+    "lat": 40.6196,
+    "lon": -111.9902
    },
    {
     "id": "KSLC",
     "name": "Salt Lake City, Salt Lake City International Airport",
     "km": 37.7,
-    "elev": 1288
+    "elev": 1288,
+    "lat": 40.78,
+    "lon": -111.97
    }
   ],
   "solitude": [
    {
+    "id": "UTBTN",
+    "name": "SR-190 at MP 16 Brighton",
+    "km": 1.6,
+    "elev": 2653,
+    "iem": "UTBTN",
+    "net": "UT_RWIS",
+    "lat": 40.604,
+    "lon": -111.5826
+   },
+   {
+    "id": "UTCDF",
+    "name": "Cardiff - Big Cottonwood Canyon",
+    "km": 6.1,
+    "elev": 2223,
+    "iem": "UTCDF",
+    "net": "UT_RWIS",
+    "lat": 40.6503,
+    "lon": -111.6499
+   },
+   {
+    "id": "UTWLC",
+    "name": "White Pine - Little Cottonwood Canyon",
+    "km": 8.1,
+    "elev": 2335,
+    "iem": "UTWLC",
+    "net": "UT_RWIS",
+    "lat": 40.57605,
+    "lon": -111.6819
+   },
+   {
+    "id": "UTONM",
+    "name": "SR-224 at MP 3 Ontario Mine",
+    "km": 8.7,
+    "elev": 2354,
+    "iem": "UTONM",
+    "net": "UT_RWIS",
+    "lat": 40.6253,
+    "lon": -111.4968
+   },
+   {
     "id": "UT224",
     "name": "SR-224 at Meadows Drive",
     "km": 9.6,
-    "elev": 2041
+    "elev": 2041,
+    "lat": 40.6757,
+    "lon": -111.52115
+   },
+   {
+    "id": "UTMFS",
+    "name": "US-40 Mayflower Summit",
+    "km": 12.7,
+    "elev": 2107,
+    "iem": "UTMFS",
+    "net": "UT_RWIS",
+    "lat": 40.6529,
+    "lon": -111.4569
+   },
+   {
+    "id": "KIJ",
+    "name": "Kimball Junction I80",
+    "km": 13.6,
+    "elev": 1947,
+    "iem": "KIJ",
+    "net": "UT_RWIS",
+    "lat": 40.727,
+    "lon": -111.543
    },
    {
     "id": "KHCR",
     "name": "Heber Valley Airport",
     "km": 20.5,
-    "elev": 1706
+    "elev": 1706,
+    "lat": 40.47,
+    "lon": -111.43
    },
    {
     "id": "KSVR",
     "name": "South Valley Regional Airport",
     "km": 33.1,
-    "elev": 1401
+    "elev": 1401,
+    "lat": 40.6196,
+    "lon": -111.9902
    },
    {
     "id": "KSLC",
     "name": "Salt Lake City, Salt Lake City International Airport",
     "km": 35.6,
-    "elev": 1288
+    "elev": 1288,
+    "lat": 40.78,
+    "lon": -111.97
    }
   ],
   "park-city": [
    {
+    "id": "UTONM",
+    "name": "SR-224 at MP 3 Ontario Mine",
+    "km": 3.0,
+    "elev": 2354,
+    "iem": "UTONM",
+    "net": "UT_RWIS",
+    "lat": 40.6253,
+    "lon": -111.4968
+   },
+   {
     "id": "UT224",
     "name": "SR-224 at Meadows Drive",
     "km": 4.2,
-    "elev": 2041
+    "elev": 2041,
+    "lat": 40.6757,
+    "lon": -111.52115
+   },
+   {
+    "id": "UTBTN",
+    "name": "SR-190 at MP 16 Brighton",
+    "km": 6.0,
+    "elev": 2653,
+    "iem": "UTBTN",
+    "net": "UT_RWIS",
+    "lat": 40.604,
+    "lon": -111.5826
+   },
+   {
+    "id": "UTMFS",
+    "name": "US-40 Mayflower Summit",
+    "km": 6.2,
+    "elev": 2107,
+    "iem": "UTMFS",
+    "net": "UT_RWIS",
+    "lat": 40.6529,
+    "lon": -111.4569
+   },
+   {
+    "id": "KIJ",
+    "name": "Kimball Junction I80",
+    "km": 10.0,
+    "elev": 1947,
+    "iem": "KIJ",
+    "net": "UT_RWIS",
+    "lat": 40.727,
+    "lon": -111.543
+   },
+   {
+    "id": "UTCDF",
+    "name": "Cardiff - Big Cottonwood Canyon",
+    "km": 10.4,
+    "elev": 2223,
+    "iem": "UTCDF",
+    "net": "UT_RWIS",
+    "lat": 40.6503,
+    "lon": -111.6499
+   },
+   {
+    "id": "UTWLC",
+    "name": "White Pine - Little Cottonwood Canyon",
+    "km": 14.7,
+    "elev": 2335,
+    "iem": "UTWLC",
+    "net": "UT_RWIS",
+    "lat": 40.57605,
+    "lon": -111.6819
    },
    {
     "id": "KHCR",
     "name": "Heber Valley Airport",
     "km": 19.6,
-    "elev": 1706
+    "elev": 1706,
+    "lat": 40.47,
+    "lon": -111.43
    },
    {
     "id": "KSVR",
     "name": "South Valley Regional Airport",
     "km": 39.1,
-    "elev": 1401
+    "elev": 1401,
+    "lat": 40.6196,
+    "lon": -111.9902
    },
    {
     "id": "KSLC",
     "name": "Salt Lake City, Salt Lake City International Airport",
     "km": 39.7,
-    "elev": 1288
+    "elev": 1288,
+    "lat": 40.78,
+    "lon": -111.97
    }
   ],
   "snowbasin": [
    {
+    "id": "TPR",
+    "name": "TRAPPERS LOOP ROAD",
+    "km": 4.5,
+    "elev": 1844,
+    "iem": "TPR",
+    "net": "UT_RWIS",
+    "lat": 41.2058,
+    "lon": -111.8166
+   },
+   {
     "id": "KOGD",
     "name": "Ogden-Hinckley Airport",
     "km": 12.3,
-    "elev": 1353
+    "elev": 1353,
+    "lat": 41.19567,
+    "lon": -112.01294
+   },
+   {
+    "id": "UTPOW",
+    "name": "SR-158 at MP 11.5 Powder Mountain",
+    "km": 20.6,
+    "elev": 2495,
+    "iem": "UTPOW",
+    "net": "UT_RWIS",
+    "lat": 41.37884,
+    "lon": -111.7841
+   },
+   {
+    "id": "UTTAG",
+    "name": "I-84 at MP 108 Taggarts",
+    "km": 28.3,
+    "elev": 1574,
+    "iem": "UTTAG",
+    "net": "UT_RWIS",
+    "lat": 41.05305,
+    "lon": -111.5987
+   },
+   {
+    "id": "UTDEV",
+    "name": "I-84 @ Devils Slide",
+    "km": 32.7,
+    "elev": 1600,
+    "iem": "UTDEV",
+    "net": "UT_RWIS",
+    "lat": 41.0568,
+    "lon": -111.5322
    }
   ],
   "powder-mountain": [
    {
+    "id": "UTPOW",
+    "name": "SR-158 at MP 11.5 Powder Mountain",
+    "km": 0.9,
+    "elev": 2495,
+    "iem": "UTPOW",
+    "net": "UT_RWIS",
+    "lat": 41.37884,
+    "lon": -111.7841
+   },
+   {
+    "id": "TPR",
+    "name": "TRAPPERS LOOP ROAD",
+    "km": 19.1,
+    "elev": 1844,
+    "iem": "TPR",
+    "net": "UT_RWIS",
+    "lat": 41.2058,
+    "lon": -111.8166
+   },
+   {
+    "id": "UTMON",
+    "name": "SR-39 at MP 46 Monte Cristo",
+    "km": 23.8,
+    "elev": 2731,
+    "iem": "UTMON",
+    "net": "UT_RWIS",
+    "lat": 41.4446,
+    "lon": -111.5056
+   },
+   {
     "id": "KOGD",
     "name": "Ogden-Hinckley Airport",
     "km": 28.5,
-    "elev": 1353
+    "elev": 1353,
+    "lat": 41.19567,
+    "lon": -112.01294
+   },
+   {
+    "id": "SWH",
+    "name": "Sherwood Hills",
+    "km": 28.6,
+    "elev": 1723,
+    "iem": "SWH",
+    "net": "UT_RWIS",
+    "lat": 41.5839,
+    "lon": -111.9757
    },
    {
     "id": "KBMC",
     "name": "Brigham City Regional Airport",
     "km": 30.5,
-    "elev": 1289
+    "elev": 1289,
+    "lat": 41.5524,
+    "lon": -112.0622
+   },
+   {
+    "id": "UTTAG",
+    "name": "I-84 at MP 108 Taggarts",
+    "km": 38.7,
+    "elev": 1574,
+    "iem": "UTTAG",
+    "net": "UT_RWIS",
+    "lat": 41.05305,
+    "lon": -111.5987
    }
   ],
   "jackson-hole": [
@@ -612,7 +1965,19 @@
     "id": "KJAC",
     "name": "Jackson, Jackson Hole Airport",
     "km": 9.4,
-    "elev": 1966
+    "elev": 1966,
+    "lat": 43.61281,
+    "lon": -110.73699
+   },
+   {
+    "id": "PCRI1",
+    "name": "PINE CREEK PASS",
+    "km": 28.8,
+    "elev": 2229,
+    "iem": "PCRI1",
+    "net": "ID_DCP",
+    "lat": 43.54,
+    "lon": -111.2008
    },
    {
     "id": "D0414",
@@ -623,10 +1988,32 @@
   ],
   "grand-targhee": [
    {
+    "id": "CMWW4",
+    "name": "COYOTE MEADOWS",
+    "km": 26.1,
+    "elev": 2074,
+    "iem": "CMWW4",
+    "net": "WY_DCP",
+    "lat": 44.0075,
+    "lon": -111.0356
+   },
+   {
     "id": "KJAC",
     "name": "Jackson, Jackson Hole Airport",
     "km": 26.4,
-    "elev": 1966
+    "elev": 1966,
+    "lat": 43.61281,
+    "lon": -110.73699
+   },
+   {
+    "id": "PCRI1",
+    "name": "PINE CREEK PASS",
+    "km": 33.9,
+    "elev": 2229,
+    "iem": "PCRI1",
+    "net": "ID_DCP",
+    "lat": 43.54,
+    "lon": -111.2008
    },
    {
     "id": "D0414",
@@ -637,10 +2024,52 @@
   ],
   "sun-valley": [
    {
+    "id": "ITD29",
+    "name": "Wood River",
+    "km": 8.5,
+    "elev": 1692,
+    "iem": "ITD29",
+    "net": "ID_RWIS",
+    "lat": 43.5946,
+    "lon": -114.344
+   },
+   {
+    "id": "OHOI1",
+    "name": "OHIO GULCH",
+    "km": 9.1,
+    "elev": 1890,
+    "iem": "OHOI1",
+    "net": "ID_DCP",
+    "lat": 43.6,
+    "lon": -114.3167
+   },
+   {
+    "id": "NFFI1",
+    "name": "NORTH FORK",
+    "km": 14.2,
+    "elev": 1913,
+    "iem": "NFFI1",
+    "net": "ID_DCP",
+    "lat": 43.7897,
+    "lon": -114.4208
+   },
+   {
     "id": "KSUN",
     "name": "Hailey, Friedman Memorial Airport",
     "km": 19.6,
-    "elev": 1621
+    "elev": 1621,
+    "lat": 43.49691,
+    "lon": -114.29232
+   },
+   {
+    "id": "ITD50",
+    "name": "Timmerman Hill",
+    "km": 38.7,
+    "elev": 1496,
+    "iem": "ITD50",
+    "net": "ID_RWIS",
+    "lat": 43.3253,
+    "lon": -114.2808
    }
   ],
   "big-sky": [
@@ -654,43 +2083,56 @@
     "id": "YLWM8",
     "name": "YELLOW MULE",
     "km": 13.7,
-    "elev": 2804
+    "elev": 2804,
+    "lat": 45.1672,
+    "lon": -111.3508
    },
    {
     "id": "KEKS",
     "name": "Ennis - Big Sky Airport",
     "km": 17.9,
-    "elev": 1641
+    "elev": 1641,
+    "lat": 45.2718,
+    "lon": -111.6486
    },
    {
     "id": "MTKAR",
     "name": "Karst US-191 MP 55.3",
     "km": 20.6,
-    "elev": 1737
+    "elev": 1737,
+    "lat": 45.34534,
+    "lon": -111.17261
    },
    {
     "id": "SGOM8",
     "name": "SHENANGO",
     "km": 24,
-    "elev": 1643
+    "elev": 1643,
+    "lat": 45.4511,
+    "lon": -111.2189
    },
    {
     "id": "ENNM8",
     "name": "ENNIS",
     "km": 26.2,
-    "elev": 1541
+    "elev": 1541,
+    "noIem": "IEM's station of this id is 5.5 km from NWS's: live NWS rows kept, no IEM history"
    },
    {
     "id": "MTNOR",
     "name": "Norris Hill US-287 MP 60",
     "km": 32.4,
-    "elev": 1737
+    "elev": 1737,
+    "lat": 45.4996,
+    "lon": -111.69618
    },
    {
     "id": "SHFM8",
     "name": "SHOWER FALLS",
     "km": 38.5,
-    "elev": 2469
+    "elev": 2469,
+    "lat": 45.40125,
+    "lon": -110.95758
    }
   ],
   "taos": [
@@ -698,15 +2140,89 @@
     "id": "KAXX",
     "name": "Angel Fire Airport",
     "km": 22.7,
-    "elev": 2539
+    "elev": 2539,
+    "lat": 36.422,
+    "lon": -105.28991
+   },
+   {
+    "id": "WDRN5",
+    "name": "WILD RIVERS",
+    "km": 23.1,
+    "elev": 2282,
+    "iem": "WDRN5",
+    "net": "NM_DCP",
+    "lat": 36.695,
+    "lon": -105.669
+   },
+   {
+    "id": "MIDN5",
+    "name": "MIDNIGHT",
+    "km": 23.6,
+    "elev": 3284,
+    "iem": "MIDN5",
+    "net": "NM_DCP",
+    "lat": 36.77833,
+    "lon": -105.34139
+   },
+   {
+    "id": "CIMN5",
+    "name": "CIMARRON",
+    "km": 29.5,
+    "elev": 2670,
+    "iem": "CIMN5",
+    "net": "NM_DCP",
+    "lat": 36.6061,
+    "lon": -105.1203
    }
   ],
   "wolf-creek": [
    {
+    "id": "CO057",
+    "name": "0.5 mi E of Wolf Creek Ski Area",
+    "km": 1.3,
+    "elev": 3185,
+    "iem": "CO057",
+    "net": "CO_RWIS",
+    "lat": 37.47638,
+    "lon": -106.78483
+   },
+   {
     "id": "KCPW",
     "name": "Pagosa Springs, Wolf Creek Pass",
     "km": 2.6,
-    "elev": 3584
+    "elev": 3584,
+    "lat": 37.45,
+    "lon": -106.8
+   },
+   {
+    "id": "CO054",
+    "name": "0.1 mi E of Great W Ave Pagosa Springs",
+    "km": 30.6,
+    "elev": 2194,
+    "iem": "CO054",
+    "net": "CO_RWIS",
+    "lat": 37.26765,
+    "lon": -107.02805
+   },
+   {
+    "id": "KPSO",
+    "name": "Stevens Field, Pagosa Springs",
+    "km": 30.9,
+    "elev": 2336,
+    "iem": "PSO",
+    "net": "CO_ASOS",
+    "lat": 37.28625,
+    "lon": -107.056
+   },
+   {
+    "id": "BLPC2",
+    "name": "BLUE PARK",
+    "km": 35.4,
+    "elev": 3157,
+    "iem": "BLPC2",
+    "net": "CO_DCP",
+    "lat": 37.7931,
+    "lon": -106.7786
    }
   ],
   "whiteface": [
@@ -714,21 +2230,57 @@
     "id": "KSLK",
     "name": "Saranac Lake, Adirondack Regional Airport",
     "km": 25.9,
-    "elev": 507
+    "elev": 507,
+    "lat": 44.38531,
+    "lon": -74.20619
    }
   ],
   "stowe": [
    {
+    "id": "MMNV1",
+    "name": "NEPP SITE AT MOUNT MANSFIELD NEAR STOWE 8WNW",
+    "km": 2.0,
+    "elev": 1202,
+    "iem": "MMNV1",
+    "net": "VT_DCP",
+    "lat": 44.5248,
+    "lon": -72.8154
+   },
+   {
     "id": "KMVL",
     "name": "Morrisville-Stowe State Airport",
     "km": 14.2,
-    "elev": 216
+    "elev": 216,
+    "lat": 44.53461,
+    "lon": -72.614
+   },
+   {
+    "id": "EMRV1",
+    "name": "ELMORE",
+    "km": 21.1,
+    "elev": 358,
+    "iem": "EMRV1",
+    "net": "VT_DCP",
+    "lat": 44.5431,
+    "lon": -72.5294
    },
    {
     "id": "KBTV",
     "name": "Burlington, Burlington International Airport",
     "km": 29.1,
-    "elev": 101
+    "elev": 101,
+    "lat": 44.47,
+    "lon": -73.15
+   },
+   {
+    "id": "LEDV1",
+    "name": "MT. NORRIS RESERVATION AT LAKE EDEN",
+    "km": 31.7,
+    "elev": 402,
+    "iem": "LEDV1",
+    "net": "VT_DCP",
+    "lat": 44.72417,
+    "lon": -72.495
    }
   ],
   "killington": [
@@ -736,13 +2288,27 @@
     "id": "KRUT",
     "name": "Rutland-Southern Vermont Regional Airport",
     "km": 14.6,
-    "elev": 240
+    "elev": 240,
+    "lat": 43.53,
+    "lon": -72.95
+   },
+   {
+    "id": "DBYV1",
+    "name": "MT. TABOR",
+    "km": 34.9,
+    "elev": 281,
+    "iem": "DBYV1",
+    "net": "VT_DCP",
+    "lat": 43.3333,
+    "lon": -73
    },
    {
     "id": "KVSF",
     "name": "Springfield, Hartness State Springfield Airport",
     "km": 38.1,
-    "elev": 175
+    "elev": 175,
+    "lat": 43.34363,
+    "lon": -72.51731
    }
   ],
   "jay-peak": [
@@ -750,7 +2316,19 @@
     "id": "KEFK",
     "name": "Northeast Kingdom International Airport",
     "km": 22.5,
-    "elev": 285
+    "elev": 285,
+    "lat": 44.8888,
+    "lon": -72.22916
+   },
+   {
+    "id": "LEDV1",
+    "name": "MT. NORRIS RESERVATION AT LAKE EDEN",
+    "km": 23.2,
+    "elev": 402,
+    "iem": "LEDV1",
+    "net": "VT_DCP",
+    "lat": 44.72417,
+    "lon": -72.495
    }
   ],
   "whitefish": [
@@ -758,47 +2336,112 @@
     "id": "STWM8",
     "name": "STILLWATER",
     "km": 16.5,
-    "elev": 950
+    "elev": 950,
+    "lat": 48.53944,
+    "lon": -114.55944
    },
    {
     "id": "KGPI",
     "name": "Kalispell, Glacier Park International Airport",
     "km": 20.8,
-    "elev": 906
+    "elev": 906,
+    "lat": 48.3042,
+    "lon": -114.2636
    },
    {
     "id": "HNYM8",
     "name": "HUNGRY HORSE",
     "km": 24.4,
-    "elev": 952
+    "elev": 952,
+    "lat": 48.3847,
+    "lon": -114.0575
    },
    {
     "id": "WGRM8",
     "name": "WEST GLACIER",
     "km": 26.4,
-    "elev": 965
+    "elev": 965,
+    "lat": 48.51061,
+    "lon": -113.99677
    },
    {
     "id": "POEM8",
     "name": "POLEBRIDGE",
     "km": 34.1,
-    "elev": 1089
+    "elev": 1089,
+    "lat": 48.78,
+    "lon": -114.2667
    }
   ],
   "ski-santa-fe": [
    {
+    "id": "SFWN5",
+    "name": "SANTA FE WATERSHED",
+    "km": 14.9,
+    "elev": null,
+    "iem": "SFWN5",
+    "net": "NM_DCP",
+    "noElev": true,
+    "lat": 35.6739,
+    "lon": -105.8664
+   },
+   {
+    "id": "TRUN5",
+    "name": "TRUCHAS",
+    "km": 29.4,
+    "elev": 2585,
+    "iem": "TRUN5",
+    "net": "NM_DCP",
+    "lat": 36.0589,
+    "lon": -105.7694
+   },
+   {
     "id": "KSAF",
     "name": "Santa Fe County Municipal Airport",
     "km": 33.9,
-    "elev": 1908
+    "elev": 1908,
+    "lat": 35.61711,
+    "lon": -106.08942
+   },
+   {
+    "id": "LVPN5",
+    "name": "PECOS",
+    "km": 38.7,
+    "elev": 2539,
+    "iem": "LVPN5",
+    "net": "NM_DCP",
+    "lat": 35.5583,
+    "lon": -105.4833
    }
   ],
   "stratton": [
    {
+    "id": "WFRV1",
+    "name": "WOODFORD STATE PARK",
+    "km": 25.9,
+    "elev": 728,
+    "iem": "WFRV1",
+    "net": "VT_DCP",
+    "lat": 42.89,
+    "lon": -73.035
+   },
+   {
+    "id": "DBYV1",
+    "name": "MT. TABOR",
+    "km": 26.7,
+    "elev": 281,
+    "iem": "DBYV1",
+    "net": "VT_DCP",
+    "lat": 43.3333,
+    "lon": -73
+   },
+   {
     "id": "KDDH",
     "name": "Bennington Morse State Airport",
     "km": 36.3,
-    "elev": 252
+    "elev": 252,
+    "lat": 42.8935,
+    "lon": -73.2486
    }
   ],
   "sugarbush": [
@@ -806,35 +2449,85 @@
     "id": "KMPV",
     "name": "Barre / Montpelier, Knapp State Airport",
     "km": 28.0,
-    "elev": 355
+    "elev": 355,
+    "lat": 44.2035,
+    "lon": -72.56233
    }
   ],
   "smugglers-notch": [
    {
+    "id": "MMNV1",
+    "name": "NEPP SITE AT MOUNT MANSFIELD NEAR STOWE 8WNW",
+    "km": 6.9,
+    "elev": 1202,
+    "iem": "MMNV1",
+    "net": "VT_DCP",
+    "lat": 44.5248,
+    "lon": -72.8154
+   },
+   {
     "id": "KMVL",
     "name": "Morrisville-Stowe State Airport",
     "km": 15.0,
-    "elev": 216
+    "elev": 216,
+    "lat": 44.53461,
+    "lon": -72.614
+   },
+   {
+    "id": "EMRV1",
+    "name": "ELMORE",
+    "km": 21.4,
+    "elev": 358,
+    "iem": "EMRV1",
+    "net": "VT_DCP",
+    "lat": 44.5431,
+    "lon": -72.5294
+   },
+   {
+    "id": "LEDV1",
+    "name": "MT. NORRIS RESERVATION AT LAKE EDEN",
+    "km": 28.2,
+    "elev": 402,
+    "iem": "LEDV1",
+    "net": "VT_DCP",
+    "lat": 44.72417,
+    "lon": -72.495
    },
    {
     "id": "KBTV",
     "name": "Burlington, Burlington International Airport",
     "km": 31.2,
-    "elev": 101
+    "elev": 101,
+    "lat": 44.47,
+    "lon": -73.15
    }
   ],
   "mount-snow": [
    {
+    "id": "WFRV1",
+    "name": "WOODFORD STATE PARK",
+    "km": 12.3,
+    "elev": 728,
+    "iem": "WFRV1",
+    "net": "VT_DCP",
+    "lat": 42.89,
+    "lon": -73.035
+   },
+   {
     "id": "KDDH",
     "name": "Bennington Morse State Airport",
     "km": 27.8,
-    "elev": 252
+    "elev": 252,
+    "lat": 42.8935,
+    "lon": -73.2486
    },
    {
     "id": "KAQW",
     "name": "North Adams Harriman-and-West Airport",
     "km": 35.8,
-    "elev": 195
+    "elev": 195,
+    "lat": 42.69622,
+    "lon": -73.17021
    }
   ],
   "pico": [
@@ -842,8 +2535,1443 @@
     "id": "KRUT",
     "name": "Rutland-Southern Vermont Regional Airport",
     "km": 16.7,
-    "elev": 240
+    "elev": 240,
+    "lat": 43.53,
+    "lon": -72.95
+   },
+   {
+    "id": "DBYV1",
+    "name": "MT. TABOR",
+    "km": 38.7,
+    "elev": 281,
+    "iem": "DBYV1",
+    "net": "VT_DCP",
+    "lat": 43.3333,
+    "lon": -73
+   }
+  ],
+  "mt-hood-meadows": [
+   {
+    "id": "ODT55",
+    "name": "US26 WB at Blue Box MP63.4",
+    "km": 13.9,
+    "elev": 1233,
+    "iem": "ODT55",
+    "net": "OR_RWIS",
+    "lat": 45.2083,
+    "lon": -121.698
+   },
+   {
+    "id": "MMRO3",
+    "name": "MIDDLE MTN RAWS",
+    "km": 28.1,
+    "elev": 761,
+    "iem": "MMRO3",
+    "net": "OR_DCP",
+    "lat": 45.5794,
+    "lon": -121.5969
+   },
+   {
+    "id": "LGFO3",
+    "name": "LOG CRK RAWS",
+    "km": 28.5,
+    "elev": 813,
+    "iem": "LGFO3",
+    "net": "OR_DCP",
+    "lat": 45.5108,
+    "lon": -121.9242
+   },
+   {
+    "id": "ODT15",
+    "name": "US26 EB at Brightwood Scales MP3",
+    "km": 29.4,
+    "elev": 324,
+    "iem": "ODT15",
+    "net": "OR_RWIS",
+    "lat": 45.37585,
+    "lon": -122.03528
+   },
+   {
+    "id": "WSFO3",
+    "name": "MT. WILSON",
+    "km": 33.6,
+    "elev": 1148,
+    "iem": "WSFO3",
+    "net": "OR_DCP",
+    "lat": 45.03,
+    "lon": -121.6278
+   },
+   {
+    "id": "RXFO3",
+    "name": "RED BOX",
+    "km": 39.3,
+    "elev": 1029,
+    "iem": "RXFO3",
+    "net": "OR_DCP",
+    "lat": 45.0275,
+    "lon": -121.9211
+   }
+  ],
+  "mt-hood-skibowl": [
+   {
+    "id": "ODT55",
+    "name": "US26 WB at Blue Box MP63.4",
+    "km": 12.0,
+    "elev": 1233,
+    "iem": "ODT55",
+    "net": "OR_RWIS",
+    "lat": 45.2083,
+    "lon": -121.698
+   },
+   {
+    "id": "ODT15",
+    "name": "US26 EB at Brightwood Scales MP3",
+    "km": 22.4,
+    "elev": 324,
+    "iem": "ODT15",
+    "net": "OR_RWIS",
+    "lat": 45.37585,
+    "lon": -122.03528
+   },
+   {
+    "id": "LGFO3",
+    "name": "LOG CRK RAWS",
+    "km": 26.0,
+    "elev": 813,
+    "iem": "LGFO3",
+    "net": "OR_DCP",
+    "lat": 45.5108,
+    "lon": -121.9242
+   },
+   {
+    "id": "WSFO3",
+    "name": "MT. WILSON",
+    "km": 32.4,
+    "elev": 1148,
+    "iem": "WSFO3",
+    "net": "OR_DCP",
+    "lat": 45.03,
+    "lon": -121.6278
+   },
+   {
+    "id": "RXFO3",
+    "name": "RED BOX",
+    "km": 33.0,
+    "elev": 1029,
+    "iem": "RXFO3",
+    "net": "OR_DCP",
+    "lat": 45.0275,
+    "lon": -121.9211
+   },
+   {
+    "id": "MMRO3",
+    "name": "MIDDLE MTN RAWS",
+    "km": 33.4,
+    "elev": 761,
+    "iem": "MMRO3",
+    "net": "OR_DCP",
+    "lat": 45.5794,
+    "lon": -121.5969
+   },
+   {
+    "id": "WPKO3",
+    "name": "WANDERERS PEAK",
+    "km": 39.9,
+    "elev": 1274,
+    "iem": "WPKO3",
+    "net": "OR_DCP",
+    "lat": 45.1094,
+    "lon": -122.1953
+   }
+  ],
+  "timberline": [
+   {
+    "id": "ODT55",
+    "name": "US26 WB at Blue Box MP63.4",
+    "km": 13.7,
+    "elev": 1233,
+    "iem": "ODT55",
+    "net": "OR_RWIS",
+    "lat": 45.2083,
+    "lon": -121.698
+   },
+   {
+    "id": "ODT15",
+    "name": "US26 EB at Brightwood Scales MP3",
+    "km": 25.8,
+    "elev": 324,
+    "iem": "ODT15",
+    "net": "OR_RWIS",
+    "lat": 45.37585,
+    "lon": -122.03528
+   },
+   {
+    "id": "LGFO3",
+    "name": "LOG CRK RAWS",
+    "km": 26.0,
+    "elev": 813,
+    "iem": "LGFO3",
+    "net": "OR_DCP",
+    "lat": 45.5108,
+    "lon": -121.9242
+   },
+   {
+    "id": "MMRO3",
+    "name": "MIDDLE MTN RAWS",
+    "km": 29.0,
+    "elev": 761,
+    "iem": "MMRO3",
+    "net": "OR_DCP",
+    "lat": 45.5794,
+    "lon": -121.5969
+   },
+   {
+    "id": "WSFO3",
+    "name": "MT. WILSON",
+    "km": 34.1,
+    "elev": 1148,
+    "iem": "WSFO3",
+    "net": "OR_DCP",
+    "lat": 45.03,
+    "lon": -121.6278
+   },
+   {
+    "id": "RXFO3",
+    "name": "RED BOX",
+    "km": 37.6,
+    "elev": 1029,
+    "iem": "RXFO3",
+    "net": "OR_DCP",
+    "lat": 45.0275,
+    "lon": -121.9211
+   },
+   {
+    "id": "ODT78",
+    "name": "I84 WB at Cascade Locks MP44.57 ",
+    "km": 40.0,
+    "elev": 58,
+    "iem": "ODT78",
+    "net": "OR_RWIS",
+    "lat": 45.66931,
+    "lon": -121.88484
    }
   ]
+ },
+ "iem": {
+  "sierra-at-tahoe": [
+   {
+    "id": "AFRC1",
+    "name": "ALPHA - FORNI RIDGE",
+    "km": 11.4,
+    "elev": 2319,
+    "iem": "AFRC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 23.3,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 25.8,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 29.1,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 30.4,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 35.8,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 36.9,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 37.9,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "kirkwood": [
+   {
+    "id": "AFRC1",
+    "name": "ALPHA - FORNI RIDGE",
+    "km": 18.6,
+    "elev": 2319,
+    "iem": "AFRC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 34.7,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 37.7,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "heavenly": [
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 5.1,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 8.8,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 9.7,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 13.8,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 18.3,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 19.3,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 20.0,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SCSNV",
+    "name": "US-50 Spooner/Carson SW",
+    "km": 22.5,
+    "elev": 1815,
+    "iem": "SCSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPONV",
+    "name": "Spooner Carson",
+    "km": 22.5,
+    "elev": 1817,
+    "iem": "SPONV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SECNV",
+    "name": "Secret Creek",
+    "km": 24.1,
+    "elev": 2091,
+    "iem": "SECNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "AFRC1",
+    "name": "ALPHA - FORNI RIDGE",
+    "km": 28.6,
+    "elev": 2319,
+    "iem": "AFRC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 30.0,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 34.6,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 36.7,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 39.8,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "homewood": [
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 19.6,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 21.0,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 22.0,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SECNV",
+    "name": "Secret Creek",
+    "km": 22.2,
+    "elev": 2091,
+    "iem": "SECNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 22.3,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 22.6,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 23.7,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 23.8,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 24.5,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CKGC1",
+    "name": "Olympic Valley - Chickering Res",
+    "km": 24.8,
+    "elev": 1825,
+    "iem": "CKGC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 25.6,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 25.8,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SCSNV",
+    "name": "US-50 Spooner/Carson SW",
+    "km": 28.3,
+    "elev": 1815,
+    "iem": "SCSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPONV",
+    "name": "Spooner Carson",
+    "km": 28.4,
+    "elev": 1817,
+    "iem": "SPONV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 30.3,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "AFRC1",
+    "name": "ALPHA - FORNI RIDGE",
+    "km": 31.0,
+    "elev": 2319,
+    "iem": "AFRC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "RSMNV",
+    "name": "Mount Rose Summit",
+    "km": 34.7,
+    "elev": 2709,
+    "iem": "RSMNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "WSDNV",
+    "name": "SR-431 Mt Rose Dugway",
+    "km": 35.0,
+    "elev": 2684,
+    "iem": "WSDNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "steamboat": [
+   {
+    "id": "KC07",
+    "name": "Walton Peak",
+    "km": 12.9,
+    "elev": 3211,
+    "iem": "C07",
+    "net": "CO_ASOS"
+   }
+  ],
+  "crested-butte": [
+   {
+    "id": "CAPC2",
+    "name": "CASTLE PEAK",
+    "km": 15.9,
+    "elev": 3508,
+    "iem": "CAPC2",
+    "net": "CO_DCP"
+   }
+  ],
+  "aspen-highlands": [
+   {
+    "id": "CAPC2",
+    "name": "CASTLE PEAK",
+    "km": 18.4,
+    "elev": 3508,
+    "iem": "CAPC2",
+    "net": "CO_DCP"
+   }
+  ],
+  "sugar-bowl": [
+   {
+    "id": "CKGC1",
+    "name": "Olympic Valley - Chickering Res",
+    "km": 5.7,
+    "elev": 1825,
+    "iem": "CKGC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 31.2,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 33.4,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 36.1,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 38.6,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "WSDNV",
+    "name": "SR-431 Mt Rose Dugway",
+    "km": 39.1,
+    "elev": 2684,
+    "iem": "WSDNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "RSMNV",
+    "name": "Mount Rose Summit",
+    "km": 39.2,
+    "elev": 2709,
+    "iem": "RSMNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "palisades": [
+   {
+    "id": "CKGC1",
+    "name": "Olympic Valley - Chickering Res",
+    "km": 11.1,
+    "elev": 1825,
+    "iem": "CKGC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 22.1,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 25.4,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 28.3,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SECNV",
+    "name": "Secret Creek",
+    "km": 29.0,
+    "elev": 2091,
+    "iem": "SECNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 29.3,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 31.0,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 31.6,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 31.7,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 32.5,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "RSMNV",
+    "name": "Mount Rose Summit",
+    "km": 33.3,
+    "elev": 2709,
+    "iem": "RSMNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "WSDNV",
+    "name": "SR-431 Mt Rose Dugway",
+    "km": 33.5,
+    "elev": 2684,
+    "iem": "WSDNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 33.8,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SCSNV",
+    "name": "US-50 Spooner/Carson SW",
+    "km": 36.3,
+    "elev": 1815,
+    "iem": "SCSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPONV",
+    "name": "Spooner Carson",
+    "km": 36.3,
+    "elev": 1817,
+    "iem": "SPONV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 37.0,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 37.7,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   }
+  ],
+  "northstar": [
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 11.5,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 13.6,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 16.6,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 19.0,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "RSMNV",
+    "name": "Mount Rose Summit",
+    "km": 20.3,
+    "elev": 2709,
+    "iem": "RSMNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "WSDNV",
+    "name": "SR-431 Mt Rose Dugway",
+    "km": 20.3,
+    "elev": 2684,
+    "iem": "WSDNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CKGC1",
+    "name": "Olympic Valley - Chickering Res",
+    "km": 20.4,
+    "elev": 1825,
+    "iem": "CKGC1",
+    "net": "CA_DCP"
+   },
+   {
+    "id": "SECNV",
+    "name": "Secret Creek",
+    "km": 22.3,
+    "elev": 2091,
+    "iem": "SECNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 26.5,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 26.9,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 27.1,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 28.8,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "XMSNV",
+    "name": "Bullseye",
+    "km": 29.1,
+    "elev": 2111,
+    "iem": "XMSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SCSNV",
+    "name": "US-50 Spooner/Carson SW",
+    "km": 29.5,
+    "elev": 1815,
+    "iem": "SCSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPONV",
+    "name": "Spooner Carson",
+    "km": 29.5,
+    "elev": 1817,
+    "iem": "SPONV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 33.2,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 35.4,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 36.9,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "mt-rose": [
+   {
+    "id": "WSDNV",
+    "name": "SR-431 Mt Rose Dugway",
+    "km": 1.2,
+    "elev": 2684,
+    "iem": "WSDNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "RSMNV",
+    "name": "Mount Rose Summit",
+    "km": 1.4,
+    "elev": 2709,
+    "iem": "RSMNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "DXCNV",
+    "name": "Diamond Peak",
+    "km": 5.8,
+    "elev": 2484,
+    "iem": "DXCNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "XMSNV",
+    "name": "Bullseye",
+    "km": 7.6,
+    "elev": 2111,
+    "iem": "XMSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "ICNNV",
+    "name": "Incline",
+    "km": 10.3,
+    "elev": 1973,
+    "iem": "ICNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CRLNV",
+    "name": "Crystal Bay",
+    "km": 14.1,
+    "elev": 1961,
+    "iem": "CRLNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SANNV",
+    "name": "Sand Harbor",
+    "km": 14.3,
+    "elev": 1905,
+    "iem": "SANNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SECNV",
+    "name": "Secret Creek",
+    "km": 20.1,
+    "elev": 2091,
+    "iem": "SECNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SCSNV",
+    "name": "US-50 Spooner/Carson SW",
+    "km": 22.8,
+    "elev": 1815,
+    "iem": "SCSNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPONV",
+    "name": "Spooner Carson",
+    "km": 22.8,
+    "elev": 1817,
+    "iem": "SPONV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SPRNV",
+    "name": "Spooner Summit",
+    "km": 24.1,
+    "elev": 2181,
+    "iem": "SPRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "SSTN2",
+    "name": "Spooner Summitfire",
+    "km": 24.7,
+    "elev": 2142,
+    "iem": "SSTN2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "GLNNV",
+    "name": "Glenbrook",
+    "km": 25.8,
+    "elev": 2078,
+    "iem": "GLNNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "CVRNV",
+    "name": "Cave Rock",
+    "km": 30.7,
+    "elev": 1924,
+    "iem": "CVRNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "GNON2",
+    "name": "GENOA DOUGLAS",
+    "km": 34.7,
+    "elev": 2534,
+    "iem": "GNON2",
+    "net": "NV_DCP"
+   },
+   {
+    "id": "ZEPNV",
+    "name": "Zephyr Cove",
+    "km": 35.7,
+    "elev": 1934,
+    "iem": "ZEPNV",
+    "net": "NV_RWIS"
+   },
+   {
+    "id": "KAHNV",
+    "name": "Kahle Drive",
+    "km": 39.1,
+    "elev": 1922,
+    "iem": "KAHNV",
+    "net": "NV_RWIS"
+   }
+  ],
+  "mammoth": [
+   {
+    "id": "GYPC1",
+    "name": "Gaylor Pit",
+    "km": 36.1,
+    "elev": 2806,
+    "iem": "GYPC1",
+    "net": "CA_DCP"
+   }
+  ],
+  "jackson-hole": [
+   {
+    "id": "KTET",
+    "name": "WY22 - Teton Pass",
+    "km": 13.4,
+    "elev": 2569,
+    "iem": "KTET",
+    "net": "WY_RWIS"
+   }
+  ],
+  "grand-targhee": [
+   {
+    "id": "KTET",
+    "name": "WY22 - Teton Pass",
+    "km": 31.5,
+    "elev": 2569,
+    "iem": "KTET",
+    "net": "WY_RWIS"
+   }
+  ],
+  "whiteface": [
+   {
+    "id": "MVAN6",
+    "name": "MT VAN HOEVENBERG RAWS",
+    "km": 17.9,
+    "elev": 679,
+    "iem": "MVAN6",
+    "net": "NY_DCP"
+   }
+  ],
+  "taos": [
+   {
+    "id": "KN24",
+    "name": "Questa Municipal Airport Nr 2",
+    "km": 27.4,
+    "elev": 2333,
+    "iem": "N24",
+    "net": "NM_ASOS"
+   }
+  ],
+  "gore": [
+   {
+    "id": "SRON6",
+    "name": "SCHROON LAKE",
+    "km": 30.0,
+    "elev": 257,
+    "iem": "SRON6",
+    "net": "NY_DCP"
+   }
+  ],
+  "sugarbush": [
+   {
+    "id": "VT028",
+    "name": "RT 17 BUELS GORE  VT",
+    "km": 8.3,
+    "elev": 721,
+    "iem": "VT028",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT026",
+    "name": "I-89 WATERBURY  VT",
+    "km": 24.7,
+    "elev": 285,
+    "iem": "VT026",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT001",
+    "name": "Brookfield  VT",
+    "km": 25.2,
+    "elev": 492,
+    "iem": "VT001",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT003",
+    "name": "Berlin  VT",
+    "km": 26.9,
+    "elev": 316,
+    "iem": "VT003",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT004",
+    "name": "Bethel  VT",
+    "km": 39.9,
+    "elev": 319,
+    "iem": "VT004",
+    "net": "VT_RWIS"
+   }
+  ],
+  "stowe": [
+   {
+    "id": "VT026",
+    "name": "I-89 WATERBURY  VT",
+    "km": 25.0,
+    "elev": 285,
+    "iem": "VT026",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT028",
+    "name": "RT 17 BUELS GORE  VT",
+    "km": 37.7,
+    "elev": 721,
+    "iem": "VT028",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT003",
+    "name": "Berlin  VT",
+    "km": 39.6,
+    "elev": 316,
+    "iem": "VT003",
+    "net": "VT_RWIS"
+   }
+  ],
+  "pico": [
+   {
+    "id": "VT035",
+    "name": "Rt 4 Mendon Mountain  VT",
+    "km": 1.0,
+    "elev": 652,
+    "iem": "VT035",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT021",
+    "name": "MOUNT HOLLY MM4.1 ROUTE 103  VT",
+    "km": 23.8,
+    "elev": 462,
+    "iem": "VT021",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT004",
+    "name": "Bethel  VT",
+    "km": 28.5,
+    "elev": 319,
+    "iem": "VT004",
+    "net": "VT_RWIS"
+   }
+  ],
+  "killington": [
+   {
+    "id": "VT035",
+    "name": "Rt 4 Mendon Mountain  VT",
+    "km": 5.8,
+    "elev": 652,
+    "iem": "VT035",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT021",
+    "name": "MOUNT HOLLY MM4.1 ROUTE 103  VT",
+    "km": 18.2,
+    "elev": 462,
+    "iem": "VT021",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT004",
+    "name": "Bethel  VT",
+    "km": 31.0,
+    "elev": 319,
+    "iem": "VT004",
+    "net": "VT_RWIS"
+   }
+  ],
+  "jay-peak": [
+   {
+    "id": "VT040",
+    "name": "Rt 242 Westfield  VT",
+    "km": 2.3,
+    "elev": 685,
+    "iem": "VT040",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT022",
+    "name": "RT 105 JAY  VT",
+    "km": 6.1,
+    "elev": 582,
+    "iem": "VT022",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT007",
+    "name": "Derby  VT",
+    "km": 31.0,
+    "elev": 317,
+    "iem": "VT007",
+    "net": "VT_RWIS"
+   }
+  ],
+  "mount-snow": [
+   {
+    "id": "VT014",
+    "name": "Woodford",
+    "km": 17.0,
+    "elev": 664,
+    "iem": "VT014",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT025",
+    "name": "RT 279 BENNINGTON  VT",
+    "km": 23.9,
+    "elev": 247,
+    "iem": "VT025",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT023",
+    "name": "RT 11 WINHALL  VT",
+    "km": 27.3,
+    "elev": 679,
+    "iem": "VT023",
+    "net": "VT_RWIS"
+   }
+  ],
+  "stratton": [
+   {
+    "id": "VT023",
+    "name": "RT 11 WINHALL  VT",
+    "km": 12.2,
+    "elev": 679,
+    "iem": "VT023",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT014",
+    "name": "Woodford",
+    "km": 29.3,
+    "elev": 664,
+    "iem": "VT014",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT025",
+    "name": "RT 279 BENNINGTON  VT",
+    "km": 32.6,
+    "elev": 247,
+    "iem": "VT025",
+    "net": "VT_RWIS"
+   },
+   {
+    "id": "VT021",
+    "name": "MOUNT HOLLY MM4.1 ROUTE 103  VT",
+    "km": 40.0,
+    "elev": 462,
+    "iem": "VT021",
+    "net": "VT_RWIS"
+   }
+  ],
+  "smugglers-notch": [
+   {
+    "id": "VT026",
+    "name": "I-89 WATERBURY  VT",
+    "km": 30.4,
+    "elev": 285,
+    "iem": "VT026",
+    "net": "VT_RWIS"
+   }
+  ],
+  "mt-hood-meadows": [
+   {
+    "id": "WMFO3",
+    "name": "WAMIC MILL RAWS",
+    "km": 20.0,
+    "elev": 923,
+    "iem": "WMFO3",
+    "net": "OR_DCP"
+   },
+   {
+    "id": "PYFO3",
+    "name": "POLLY RAWS",
+    "km": 23.8,
+    "elev": null,
+    "iem": "PYFO3",
+    "net": "OR_DCP",
+    "noElev": true
+   }
+  ],
+  "timberline": [
+   {
+    "id": "WMFO3",
+    "name": "WAMIC MILL RAWS",
+    "km": 23.1,
+    "elev": 923,
+    "iem": "WMFO3",
+    "net": "OR_DCP"
+   },
+   {
+    "id": "PYFO3",
+    "name": "POLLY RAWS",
+    "km": 26.5,
+    "elev": null,
+    "iem": "PYFO3",
+    "net": "OR_DCP",
+    "noElev": true
+   }
+  ],
+  "mt-hood-skibowl": [
+   {
+    "id": "WMFO3",
+    "name": "WAMIC MILL RAWS",
+    "km": 26.1,
+    "elev": 923,
+    "iem": "WMFO3",
+    "net": "OR_DCP"
+   },
+   {
+    "id": "PYFO3",
+    "name": "POLLY RAWS",
+    "km": 31.8,
+    "elev": null,
+    "iem": "PYFO3",
+    "net": "OR_DCP",
+    "noElev": true
+   }
+  ]
+ },
+ "held": {
+  "ITDE6": "IEM and NWS positions are 449.3 km apart",
+  "GTGW4": "IEM and NWS positions are 39.2 km apart",
+  "GSCN5": "IEM and NWS positions are 6.9 km apart",
+  "CO115": "place and height unconfirmed (IEM 2411 m, NWS 2829 m; the two sources name different places for some of these)",
+  "CO120": "place and height unconfirmed (IEM 3043 m, NWS 2887 m; the two sources name different places for some of these)",
+  "CO124": "place and height unconfirmed (IEM 2715 m, NWS 3172 m; the two sources name different places for some of these)",
+  "CO154": "place and height unconfirmed (IEM 2815 m, NWS 2952 m; the two sources name different places for some of these)",
+  "CO155": "place and height unconfirmed (IEM 2946 m, NWS 2829 m; the two sources name different places for some of these)",
+  "CO157": "place and height unconfirmed (IEM 2722 m, NWS 3229 m; the two sources name different places for some of these)",
+  "CO159": "place and height unconfirmed (IEM 3239 m, NWS 3115 m; the two sources name different places for some of these)"
  }
 }

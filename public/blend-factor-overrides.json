@@ -1,0 +1,6 @@
+{
+  "_why": "Cypress and Whistler are coast mountains. The blend's 'Canada' water factors (public/blend.json, up to x2.0) were fitted on one interior station near Fernie (run 45067695577), so they are not applied here: these resorts use 1.0 for every model and lead. Approved by Brian 2026-12-23; not a measured accuracy gain. Remove an id to restore the region factor.",
+  "waterFactorOne": ["cypress", "whistler"],
+  "_issuedFrom": "First issue date scored with factor 1.0 (scripts/model/factor_overrides.py). Set to the day after the merge; forecasts issued earlier are scored with the region factor they shipped with.",
+  "issuedFrom": { "cypress": "2026-12-24", "whistler": "2026-12-24" }
+}

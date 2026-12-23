@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced, lookups } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -135,4 +136,125 @@ test("real sample rows from the 2026-11-23 dry runs (KTRK METAR, HLLC1 HADS)", (
   assert.equal(raw.cols.speed, "USIRGZZ");
   const { rows } = hadsRows(raw.records, { id: "HLLC1", elev: 1597 }, { ...ctx, unit: "mph", peakPeriod: "1h" });
   assert.deepEqual(rows.map((r) => [r.variable, r.value, r.period_label]), [["wind_speed_mean", 11.27, "obs"], ["wind_gust_max", 16.09, "1h"], ["wind_dir_mean", 261, "obs"]]);
+});
+
+test("a HADS error body is an error, not an empty answer", () => {
+  assert.equal(parseHadsRaw("Error, no results found for query!").empty, true);
+  assert.throws(() => parseHadsRaw("ERROR: server over capacity, please try later"), /hads error body/);
+  assert.throws(() => parseHadsRaw("Error, more than one station and more than 365 days requested"), /hads error body/);
+  assert.throws(() => parseHadsRaw("Oopsy, something failed on our end, but fear not."), /hads error body/);
+});
+
+test("only a whole, settled calendar month is complete", () => {
+  const now = Date.parse("2026-12-23T00:00:00Z");
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-12-01" }, now), true);
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-11-23" }, now), false);
+  assert.equal(isCompleteMonth({ month: "2026-12", from: "2026-12-01", to: "2027-01-01" }, now), false);
+  assert.equal(isCompleteMonth({ month: "2026-11", from: "2026-11-01", to: "2026-12-01" }, Date.parse("2026-12-03T00:00:00Z")), false);
+});
+
+test("markers: old ones stay valid unless written mid-month or an empty HADS one; new ones always count", () => {
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 900 }, "iem-asos"), true);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 0 }, "iem-asos"), true);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-11-23T15:00:00Z", rows: 0 }, "iem-hads"), false);
+  assert.equal(markerCounts({ month: "2026-12", at: "2026-12-23T18:00:00Z", rows: 900 }, "iem-asos"), false);
+  assert.equal(markerCounts({ month: "2024-01", at: "2026-12-24T00:00:00Z", rows: 0, from: "2024-01-01", to: "2024-02-01" }, "iem-hads"), true);
+});
+
+test("spans join adjacent months only; rows are filed by reading month (daily by its start)", () => {
+  const w = monthWindows("2024-01-01", "2024-05-31");
+  const spans = spansOf([w[0], w[1], w[3], w[4]]);
+  assert.deepEqual(spans.map((s) => [s.from, s.to, s.windows.length]), [["2024-01-01", "2024-03-01", 2], ["2024-04-01", "2024-06-01", 2]]);
+  assert.equal(rowMonth({ period_label: "daily", valid_start: "2024-01-31T08:00:00.000Z", valid_end: "2024-02-01T08:00:00.000Z" }), "2024-01");
+  assert.equal(rowMonth({ period_label: "1h", valid_start: "2024-01-31T23:00:00.000Z", valid_end: "2024-02-01T00:00:00.000Z" }), "2024-02");
+});
+
+test("parseIemRwis: knots to km/h, None is missing, a missing gust writes no gust row", () => {
+  const st = { id: "OD160", lat: 45.3, lon: -121.8, elev: 1205, name: "Government Camp" };
+  const csv = "station,obtime,drct,sknt,gust\nOD160,2025-01-10 00:00:00,270,10,None\nOD160,2025-01-10 01:00:00,,,\nOD160,2025-01-10 02:00:00,90,0,5";
+  const r = parseIemRwis(csv, st, ctx);
+  assert.deepEqual(r.rows.map((x) => [x.variable, x.value, x.valid_end.slice(11, 13)]), [["wind_speed_mean", 18.52, "00"], ["wind_dir_mean", 270, "00"], ["wind_speed_mean", 0, "02"], ["wind_gust_max", 9.26, "02"]]);
+  assert.equal(parseIemRwis("Sorry,no results found for query!", st, ctx).empty, true);
+  assert.throws(() => parseIemRwis("ERROR: server over capacity", st, ctx), /header unexpected/);
+});
+
+test("station list: both lists are read, a station is routed by its recorded network, else by the shape of its id", () => {
+  const all = listStations({ nws: { a: [{ id: "K0CO", name: "Berthoud", km: 20, elev: 3792, iem: "0CO", net: "CO_ASOS" }, { id: "KTRK", name: "T", km: 5 }] },
+    iem: { a: [{ id: "OD160", name: "G", km: 2, net: "OR_RWIS", iem: "OD160" }], b: [{ id: "KTRK", name: "T", km: 9 }] } });
+  assert.deepEqual(all.map((s) => s.id), ["K0CO", "KTRK", "OD160"]);
+  assert.deepEqual(all[1].resorts, [["a", 5], ["b", 9]]);
+  assert.deepEqual(["ASOS", "DCP", "RWIS"].map((k) => all.filter((s) => routes(s, k)).map((s) => s.id)), [["K0CO", "KTRK"], [], ["OD160"]]);
+  assert.deepEqual(["ASOS", "DCP", "RWIS"].map((k) => routes({ id: "CO100" }, k)), [false, true, true]);
+});
+
+test("the station list leaves NWAC's Mt. Hood stations out and records where each history-only station is found", async () => {
+  const file = JSON.parse((await import("node:fs")).readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  const all = listStations(file);
+  assert.deepEqual(all.filter((s) => /^(MHM|TIM|GVT)\d/.test(s.id)).map((s) => s.id), []);
+  for (const l of Object.values(file.iem)) for (const s of l) assert.ok(s.iem && /_(ASOS|DCP|RWIS)$/.test(s.net), s.id);
+});
+
+test("a month of nothing but zeros is a dead sensor, not a calm month", () => {
+  const z = (value, variable = "wind_speed_mean") => ({ variable, value });
+  assert.equal(deadSensor(Array(48).fill(z(0))), true);
+  assert.equal(deadSensor(Array(47).fill(z(0))), false);
+  assert.equal(deadSensor([...Array(48).fill(z(0)), z(3)]), false);
+  assert.equal(deadSensor([...Array(48).fill(z(0)), z(9, "wind_gust_max")]), false);
+});
+
+test("run id changes when a job is re-run, so a second attempt cannot replace loaded files", () => {
+  const a = { GITHUB_RUN_ID: "51", GITHUB_RUN_ATTEMPT: "1" }, b = { ...a, GITHUB_RUN_ATTEMPT: "2" };
+  assert.equal(runIdFor("snotel", "2025-01", a), "wind-hist-snotel-2025-01-51-1");
+  assert.notEqual(runIdFor("snotel", "2025-01", a), runIdFor("snotel", "2025-01", b));
+  assert.equal(runStamp({}), "local-1");
+});
+
+test("settledRange keeps only whole months that ended 5 or more days ago", () => {
+  const now = Date.parse("2026-12-23T19:00:00Z");
+  assert.deepEqual(settledRange("2023-10-01", "2026-12-22", now), { start: "2023-10-01", end: "2026-11-30" });
+  assert.deepEqual(settledRange("2023-10-15", "2023-12-15", now), { start: "2023-10-01", end: "2023-11-30" });
+  assert.deepEqual(settledRange("2020-10-01", "2023-09-30", now), { start: "2020-10-01", end: "2023-09-30" });
+  assert.deepEqual(settledRange("2025-12-01", "2026-01-31", now), { start: "2025-12-01", end: "2026-01-31" });
+  assert.deepEqual(settledRange("2026-10-01", "2026-12-31", Date.parse("2026-12-03T00:00:00Z")), { start: "2026-10-01", end: "2026-10-31" });
+  assert.equal(settledRange("2026-12-01", "2026-12-22", now), null);
+});
+
+test("misplaced: over 5 km between IEM and NWS is an error, an unknown position is not compared", () => {
+  assert.match(misplaced({ lat: 43.57, lon: -111.22 }, { lat: 46.17, lon: -115.59 }), /km apart/);
+  assert.equal(misplaced({ lat: 40, lon: -105 }, { lat: 40.04, lon: -105 }), null);
+  assert.match(misplaced({ lat: 40, lon: -105 }, { lat: 40.05, lon: -105 }), /5\.6 km/);
+  assert.equal(misplaced({ lat: null, lon: -105 }, { lat: 40, lon: -105 }), null);
+});
+
+test("SNOTEL months are judged one at a time: rejected share and gust below mean", () => {
+  const el = (code, values) => ({ stationElement: { elementCode: code, storedUnitCode: "mph" }, values });
+  const hours = (month, n, v) => Array.from({ length: n }, (_, i) => ({ date: `${month}-${String(1 + Math.floor(i / 24)).padStart(2, "0")} ${String(i % 24).padStart(2, "0")}:00`, value: v(i) }));
+  const st = { id: "1:WA:SNTL", tzOffset: 0, resorts: [] };
+  const run = (speed, gust) => snotelWindRows([{ data: [el("WSPDV", [...hours("2025-01", 100, speed), ...hours("2025-02", 100, () => 10)]), el("WSPDX", [...hours("2025-01", 100, gust), ...hours("2025-02", 100, () => 20)])] }], st, ctx).checks;
+  const neg = run((i) => (i < 20 ? -5 : 10), () => 20);
+  assert.match(badSnotelMonth(neg["2025-01"]), /20 of 200 .* rejected/);
+  assert.equal(badSnotelMonth(neg["2025-02"]), null);
+  assert.equal(badSnotelMonth(run((i) => (i < 10 ? -5 : 10), () => 20)["2025-01"]), null);   // exactly 5 % passes
+  const inv = run(() => 10, (i) => (i < 8 ? 0 : 20));   // 8 % of January, 4 % of the two months together
+  assert.match(badSnotelMonth(inv["2025-01"]), /WSPDX below WSPDV in 8\/100/);
+  assert.equal(badSnotelMonth(inv["2025-02"]), null);
+  assert.equal(badSnotelMonth(undefined), null);
+});
+
+test("station list: held and unconfirmed stations are out, listed positions back the live check, noIem has no IEM route", () => {
+  const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  const all = [f.nws, f.iem].flatMap((l) => Object.values(l).flat());
+  for (const id of ["ITDE6", "GTGW4", "GSCN5", "CO115", "CO120", "CO124", "CO154", "CO155", "CO157", "CO159"]) { assert.ok(f.held[id]); assert.ok(!all.some((s) => s.id === id), id); }
+  assert.ok(all.filter((s) => s.id === "CO057").every((s) => s.elev === 3185));
+  assert.ok(all.filter((s) => s.noElev).every((s) => s.elev === null));
+  assert.equal(routes({ id: "STUC1", noIem: "23.8 km" }, "DCP"), false);
+  assert.ok(Object.values(f.nws).flat().some((s) => typeof s.lat === "number" && typeof s.lon === "number"));
+});
+
+test("lookups: a run limited to one station asks IEM about that station only", () => {
+  const l = [{ id: "KJAC", iem: null, net: null }, { id: "K0CO", iem: "0CO", net: "CO_ASOS" }, { id: "RSMNV", iem: null, net: null }];
+  assert.deepEqual(lookups(l, "ASOS", []).map((s) => s.id), ["KJAC", "K0CO"]);
+  assert.deepEqual(lookups(l, "ASOS", ["K0CO"]).map((s) => s.id), ["K0CO"]);
+  assert.deepEqual(lookups(l, "ASOS", ["iem:K0CO"]).map((s) => s.id), ["K0CO"]);
+  assert.deepEqual(lookups(l, "DCP", ["hads:RSMNV"]).map((s) => s.id), ["RSMNV"]);
 });

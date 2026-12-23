@@ -24,6 +24,7 @@ const SWOB_LIMIT = 2000;       // items per request; a response this full is tru
 export const GRACE_H = 3;      // an ECCC gap this long or shorter is a warning (the next runs re-take it); longer fails the run
 export const CATCHUP_MAX_H = 24; // a gap is re-fetched up to this far back, in WINDOW_H chunks; older is gone for good
 const MIN_SPLIT_H = 0.25;      // a window is never split below this (15 min)
+const POS_MAX_KM = 5;          // a listed station whose NWS observations come from farther away than this is the wrong station
 const BREAKER = 3;             // consecutive resort queries that exhausted their retries before the rest are skipped (outage)
 const HOUR = 3600e3;
 
@@ -281,6 +282,7 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   for (const [resort, ss] of Object.entries(list)) for (const s of ss) { stations.set(s.id, s); (resortsOf.get(s.id) ?? resortsOf.set(s.id, []).get(s.id)).push([resort, s.km]); }
   let nwsOk = 0, nwsTried = 0, nwsEmpty = 0, nwsRaw = 0, nwsPk = 0, nwsFeats = 0;
   let nwsConsecutive = 0, nwsTripped = false;
+  const wrongPlace = [];
   for (const [id, s] of stations) {
     nwsTried++;
     if (nwsTripped || Date.now() > deadline) { failures.push(`nws ${id}: not tried (${nwsTripped ? `${BREAKER + 2} stations in a row failed, api.weather.gov looks down` : "time budget used up"})`); continue; }
@@ -289,6 +291,13 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
       await saveRaw(`${rawDir}/nws-${id}.json.gz`, text);
       const feats = json.features ?? [];
       if (!feats.length) nwsEmpty++;
+      // lat/lon in the list is IEM's position of the station; NWS must agree, or neither its rows nor its mapping is written
+      const far = s.lat == null ? undefined : feats.map((f) => f.geometry?.coordinates).find((g) => g && km([s.lat, s.lon], [g[1], g[0]]) > POS_MAX_KM);
+      if (far) {
+        const t = `nws ${id}: NWS position is ${km([s.lat, s.lon], [far[1], far[0]]).toFixed(1)} km from the listed (IEM) one; station rejected, fix src/data/wind-stations.json`;
+        wrongPlace.push(id); failures.push(t); log(`  ✗ wind-obs ${t}`);
+        await sleep(150); continue;
+      }
       for (const f of feats) {
         nwsFeats++;
         const raw = String(f.properties?.rawMessage ?? "");
@@ -319,6 +328,6 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   // Loud about ECCC: a resort is a hard failure unless its gap is a short network blip the next run re-takes (see judgeGap).
   // The old "80 % of queries" rule is gone: one uncovered resort with an unrecoverable window must fail the run, 19 good ones do not excuse it.
   const eccHard = failures.filter((f) => f.startsWith("eccc "));
-  const ok = ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && rows > 0;
+  const ok = ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && wrongPlace.length === 0 && rows > 0;
   return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, recovered, netStats: stats, maxFeatures, state: stateOut };
 }

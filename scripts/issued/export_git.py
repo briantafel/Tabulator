@@ -137,6 +137,8 @@ class Params:
             flags = json.loads(self.git.show(sha, "public/flags.json") or "{}")
             if flags.get("forecast.snowLineWide") in ("on", True):
                 names.append("snow-line.json")   # it decides which resorts the NBM line covers
+            if self.git.show(sha, "public/blend-factor-overrides.json") is not None:
+                names.append("blend-factor-overrides.json")   # resorts built with water factor 1.0 (since 2026-12-23)
             doc = {}
             for name in names:
                 text = self.git.show(sha, f"public/{name}")

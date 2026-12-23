@@ -1,84 +1,90 @@
 {
- "generatedAt": "2026-12-23T17:20:25.900Z",
- "forecastGeneratedAt": "2026-12-23T06:08:02.709Z",
+ "generatedAt": "2026-12-23T21:37:43.366Z",
+ "forecastGeneratedAt": "2026-12-23T21:08:01.723Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-23T17:20:22.301Z",
+ "blendGeneratedAt": "2026-12-23T21:37:39.149Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-23T16:40:54.389Z",
+ "writtenAt": "2026-12-23T21:37:43.366Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-23",
-  "to": "2026-12-27",
-  "days": 5,
-  "toLabel": "Sunday Dec 27"
+  "to": "2026-12-28",
+  "days": 6,
+  "toLabel": "Monday Dec 28"
  },
- "overview": "A run of Pacific storms and cold fronts moves through the West this week. The Pacific Northwest and northern California get the most frequent systems, and the Rockies and Northeast see fronts and cold snaps in between.",
+ "overview": "A strong front brings rain and mountain snow to the Pacific Northwest through Thursday, with more systems through the weekend. A storm then stalls over California and Nevada around Christmas, and a separate system brings snow to the Northeast and Rockies.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 91\". Whistler follows. Environment Canada has heavy snow at Whistler Wednesday night."
+   "text": "A strong front drives in Wednesday evening, with rain low down and snow higher up. Cypress Mountain is the snowiest resort here, with 83\" over the window, but it is mostly rain through the weekend. Whistler sees snow for most of the week, with a Snowfall Warning from Wednesday to Thursday night.",
+   "basis": "sbwv30"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 59\". Mt. Hood Meadows and Timberline follow. The National Weather Service has heavy snow at Mt. Baker Wednesday night and Thursday. Winter Storm Watch at Mt. Baker from Wednesday to Friday."
+   "text": "A frontal system brings snow to the mountains and strong winds from Wednesday night into Thursday. Mt. Baker gets the most snow, about 60\" over the window, and a Winter Storm Warning runs through Friday. Mt. Hood Meadows and Timberline see most of their snow Thursday, with a Winter Weather Advisory at Meadows.",
+   "basis": "ayiau6"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A Christmas Eve and Christmas Day storm brings rain to the Valley Thursday into Friday and heavy mountain snow, with snow levels starting low and rising. A Winter Storm Watch runs from Thursday through Sunday morning above about 4,000 feet. Kirkwood and Palisades look strongest, with about 30 inches each on Saturday. A brief break comes Friday night, then more precipitation returns Saturday afternoon.",
-   "basis": "xzt9ua"
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Snow falls most days, with the heaviest totals on Thursday. Whitewater leads the region with 18 inches for the window, while RED Mountain and Revelstoke are close behind. Revelstoke gets its biggest day Thursday, with 8 inches.",
-   "basis": "mxln23"
-  },
-  {
-   "key": "the Eastern Sierra",
-   "title": "Eastern Sierra",
-   "text": "A system moves into the Sierra late Christmas Eve and brings its heaviest snow overnight into Christmas morning, with strong crest winds. Mammoth gets the bulk of its snow Saturday, with a Christmas Day storm followed by light snow, for 15 inches over the window. Snow levels stay high for the Eastern Sierra.",
-   "basis": "8bm9v9"
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Whitefish is forecast for about 15\", 8\" of it Thursday. Grand Targhee and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 14 to 28 inches Thursday night through Sunday. Winter Weather Advisory at Whitefish from Thursday to Friday."
+   "text": "A Christmas Eve storm brings rain to the valleys and heavy snow to the mountains from Thursday through Friday. A second, stronger system hits Saturday, and Palisades and Sugar Bowl are both forecast about 30\" that day. Winter Storm Warnings cover the area from Thursday through Sunday, with gusty winds at the crests.",
+   "basis": "ewz9jy"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Jay Peak is forecast for about 12\", all of it Friday. Smugglers' Notch and Stowe follow."
+   "text": "A powerful storm brings rain, flooding risk and very strong winds to New York and New England through Thursday. Winds could gust past 60 mph on the northern slopes of the Adirondacks and the western Greens, causing power outages. Snow returns Monday as a Nor'easter moves through, and Stratton and Mount Snow pick up most of their totals then.",
+   "basis": "h1jk5x"
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "An atmospheric river brings snow to the passes and valleys of northwest Montana from Thursday. Whitefish gets the most, about 10\" on Thursday, with a Winter Weather Advisory through Friday. Grand Targhee could see more snow than forecast, with the NWS calling for 27 inches Thursday night through Sunday, up from 14.",
+   "basis": "korx3k"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow falls across southeastern British Columbia from Wednesday night into Thursday, with the heaviest totals at Whitewater, about 12\" on Thursday, and RED Mountain. Light snow continues into the weekend, with more snow Saturday.",
+   "basis": "4szfge"
+  },
+  {
+   "key": "the Eastern Sierra",
+   "title": "Eastern Sierra",
+   "text": "The Christmas Day storm is strongest in the Tahoe area and the northern Sierra, with snowfall rates that could reach an inch an hour overnight. Mammoth gets about 14\" over the window, mostly on Saturday, and the NWS calls for 24 inches there from Thursday night through Monday night, up from 11. Winter Storm Watch covers Saturday to Sunday.",
+   "basis": "80ab7y"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Very cold temperatures continue through Thursday morning, with lows below zero in the high valleys. Light snow showers linger in the mountains, with little accumulation. Steamboat leads the area with 10 inches. Holiday weekend storms bring light snow to the mountains, with a few quick systems passing through.",
-   "basis": "fzsai2"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Alta is forecast for about 8\". Snowbird and Brighton follow."
+   "text": "Temperatures drop far below zero in the high country before Thursday, with wind chills near 25 to 35 below in some places. Snow is light through the holiday weekend. Steamboat is the snowiest resort, with about 10\" over the window, and most other resorts see only an inch or two at a time.",
+   "basis": "q898nh"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 8\", 5\" of it Thursday. Sun Peaks and SilverStar follow."
+   "text": "Snow comes to the Okanagan Thursday, with Big White getting the most, about 5\" that day and 8\" overall. Winds are strong Wednesday night. Sun Peaks and SilverStar see lighter snow, with a mix of sun and cloud from Friday.",
+   "basis": "1fwbdd0"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Very cold nights keep apparent temperatures in the single digits or below zero through Thursday. A weak system brings light snow to the mountains on Christmas Day, with Powder Mountain and Alta picking up a few inches. Another light system follows on Sunday.",
+   "basis": "1rxi5s3"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-23T17:20:22.301Z"
+   "issuedAt": "2026-12-23T21:37:39.149Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-23T06:16:19.206Z"
+   "issuedAt": "2026-12-23T21:16:48.302Z"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -86,48 +92,52 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:48:00+00:00"
+   "issuedAt": "2026-12-23T18:54:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
    "issuedAt": "2026-12-23T13:18:00+00:00"
   },
   {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-23T20:04:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-23T19:09:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-23T20:51:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-23T18:35:00+00:00"
+  },
+  {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-12-23T10:53:00+00:00"
   },
   {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-23T09:40:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:40:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:46:00+00:00"
-  },
-  {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:48:00+00:00"
+   "issuedAt": "2026-12-23T17:57:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-23T11:27:00+00:00"
+   "issuedAt": "2026-12-23T20:11:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-23T12:11:00+00:00"
+   "issuedAt": "2026-12-23T18:27:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-23T17:20:25.900Z"
+   "issuedAt": "2026-12-23T21:37:43.366Z"
   }
  ],
  "api": {
   "day": "2026-12-23",
-  "calls": 8
+  "calls": 10
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
