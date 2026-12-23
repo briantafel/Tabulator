@@ -1,0 +1,355 @@
+{
+ "note": "api.weather.gov ids to merge into src/data/wind-stations.json \"nws\". All reported non-zero wind or gust on 2026-12-23. Most have provider MesoWest (see census). notInApp resorts are not in resorts.json.",
+ "nws": {
+  "palisades": [
+   {
+    "id": "SIBSV",
+    "name": "OV-Siberia 8700'",
+    "km": 1.8,
+    "elev": 2652
+   },
+   {
+    "id": "SUMAM",
+    "name": "AM-Summit 8643' (Ward Mt.)",
+    "km": 4.7,
+    "elev": 2560
+   },
+   {
+    "id": "BMTSV",
+    "name": "OV-Belmont 8000'",
+    "km": 0.8,
+    "elev": 2438
+   },
+   {
+    "id": "SCTAM",
+    "name": "AM-Scott Top 8120'",
+    "km": 4.3,
+    "elev": 2475
+   },
+   {
+    "id": "RHTAM",
+    "name": "AM-Roundhouse Top 7880'",
+    "km": 4.4,
+    "elev": 2402
+   }
+  ],
+  "sugar-bowl": [
+   {
+    "id": "PG959",
+    "name": "Donner Pass Road",
+    "km": 2.9,
+    "elev": 2327
+   }
+  ],
+  "mammoth": [
+   {
+    "id": "MTH03",
+    "name": "Top Stn/Summit - 11,053ft",
+    "km": 1.0,
+    "elev": 3363
+   },
+   {
+    "id": "MTH01",
+    "name": "Chair 1 Top - 9,875ft",
+    "km": 0.6,
+    "elev": 3019
+   },
+   {
+    "id": "MTH12",
+    "name": "Gondola2 Twr10 - 10,999ft",
+    "km": 1.0,
+    "elev": 3347
+   },
+   {
+    "id": "MTH11",
+    "name": "Gondola2 Twr8 - 10,506ft",
+    "km": 0.8,
+    "elev": 3197
+   },
+   {
+    "id": "MTH08",
+    "name": "Chair 10 Twr20 - 9,875ft",
+    "km": 1.6,
+    "elev": 3007
+   },
+   {
+    "id": "MTH20",
+    "name": "McCoy Stn - 9,630ft",
+    "km": 0.8,
+    "elev": 2936
+   },
+   {
+    "id": "MTH02",
+    "name": "Top of 22 - 10,067ft",
+    "km": 2.0,
+    "elev": 3078
+   },
+   {
+    "id": "MTH16",
+    "name": "Chair 9 Twr15 - 9,846ft",
+    "km": 1.9,
+    "elev": 2998
+   },
+   {
+    "id": "MTH07",
+    "name": "Chair 10 Twr17 - 9,601ft",
+    "km": 1.6,
+    "elev": 2923
+   }
+  ],
+  "snowbird": [
+   {
+    "id": "HDP",
+    "name": "Hidden Peak",
+    "km": 2.5,
+    "elev": 3353
+   },
+   {
+    "id": "AMB",
+    "name": "ALTA - MT BALDY",
+    "km": 2.2,
+    "elev": 3373
+   },
+   {
+    "id": "IFF",
+    "name": "CARDIFF PEAK",
+    "km": 1.5,
+    "elev": 3066
+   },
+   {
+    "id": "ALT",
+    "name": "ALTA - TOP OF COLLINS",
+    "km": 2.5,
+    "elev": 3183
+   },
+   {
+    "id": "CLN",
+    "name": "ALTA - COLLINS",
+    "km": 1.6,
+    "elev": 2945
+   }
+  ],
+  "alta": [
+   {
+    "id": "AMB",
+    "name": "ALTA - MT BALDY",
+    "km": 1.5,
+    "elev": 3373
+   },
+   {
+    "id": "ALT",
+    "name": "ALTA - TOP OF COLLINS",
+    "km": 1.0,
+    "elev": 3183
+   },
+   {
+    "id": "HDP",
+    "name": "Hidden Peak",
+    "km": 2.5,
+    "elev": 3353
+   },
+   {
+    "id": "IFF",
+    "name": "CARDIFF PEAK",
+    "km": 2.5,
+    "elev": 3066
+   },
+   {
+    "id": "CLN",
+    "name": "ALTA - COLLINS",
+    "km": 0.8,
+    "elev": 2945
+   }
+  ],
+  "brighton": [
+   {
+    "id": "BRW",
+    "name": "BRIGHTON GREAT WESTERN",
+    "km": 2.0,
+    "elev": 3220
+   },
+   {
+    "id": "PKC",
+    "name": "PC - Jupiter",
+    "km": 3.3,
+    "elev": 3053
+   },
+   {
+    "id": "PC056",
+    "name": "Brighton",
+    "km": 2.1,
+    "elev": 2650
+   }
+  ],
+  "solitude": [
+   {
+    "id": "PC056",
+    "name": "Brighton",
+    "km": 1.6,
+    "elev": 2650
+   },
+   {
+    "id": "BRW",
+    "name": "BRIGHTON GREAT WESTERN",
+    "km": 3.8,
+    "elev": 3220
+   },
+   {
+    "id": "PKC",
+    "name": "PC - Jupiter",
+    "km": 3.8,
+    "elev": 3053
+   }
+  ],
+  "park-city": [
+   {
+    "id": "PCT",
+    "name": "PC - Summit",
+    "km": 1.5,
+    "elev": 2835
+   },
+   {
+    "id": "PCLML",
+    "name": "PC - Limelite",
+    "km": 1.5,
+    "elev": 2755
+   },
+   {
+    "id": "EMPUT",
+    "name": "DV - EMPIRE PK",
+    "km": 2.9,
+    "elev": 2917
+   },
+   {
+    "id": "MBY",
+    "name": "DV - MOUNT BALDY",
+    "km": 5.2,
+    "elev": 2849
+   },
+   {
+    "id": "PCM06",
+    "name": "PC - Daybreak",
+    "km": 4.1,
+    "elev": 2816
+   },
+   {
+    "id": "PCM05",
+    "name": "PC - Tombstone",
+    "km": 5.6,
+    "elev": 2721
+   },
+   {
+    "id": "DVP",
+    "name": "DV - Park Peak",
+    "km": 5.8,
+    "elev": 2703
+   },
+   {
+    "id": "DVO",
+    "name": "DV - Ontario",
+    "km": 4.1,
+    "elev": 2774
+   }
+  ],
+  "snowbasin": [
+   {
+    "id": "OGP",
+    "name": "SNOWBASIN - MOUNT OGDEN",
+    "km": 1.1,
+    "elev": 2917
+   },
+   {
+    "id": "SB2",
+    "name": "SNOWBASIN - STRAW TOP",
+    "km": 2.1,
+    "elev": 2805
+   },
+   {
+    "id": "SBT15",
+    "name": "SNOWBASIN - STRAWBERRY TOWER 15",
+    "km": 1.9,
+    "elev": 2552
+   },
+   {
+    "id": "SBBWK",
+    "name": "SNOWBASIN - BOARDWALK",
+    "km": 0.8,
+    "elev": 2436
+   },
+   {
+    "id": "SNI",
+    "name": "SNOWBASIN - MID  BOWL",
+    "km": 1.1,
+    "elev": 2256
+   }
+  ],
+  "powder-mountain": [
+   {
+    "id": "UTPW3",
+    "name": "James Peak",
+    "km": 2.3,
+    "elev": 2873
+   },
+   {
+    "id": "UTPWD",
+    "name": "Powder Mountain",
+    "km": 1.1,
+    "elev": 2712
+   }
+  ],
+  "jackson-hole": [
+   {
+    "id": "JHS",
+    "name": "JACKSON HOLE-SUMMIT",
+    "km": 1.6,
+    "elev": 3148
+   },
+   {
+    "id": "JHR",
+    "name": "JACKSON HOLE-RAYMER",
+    "km": 1.4,
+    "elev": 2943
+   },
+   {
+    "id": "JHBRG",
+    "name": "Bridger",
+    "km": 1.1,
+    "elev": 2768
+   }
+  ],
+  "grand-targhee": [
+   {
+    "id": "GTFM",
+    "name": "Freds Mountain Summit",
+    "km": 1.0,
+    "elev": 3003
+   }
+  ],
+  "whitefish": [
+   {
+    "id": "BIGMS",
+    "name": "Big Mountain Summit, Whitefish Ski Resort",
+    "km": 2.4,
+    "elev": 2053
+   }
+  ]
+ },
+ "notInApp": {
+  "bear-valley": [
+   {
+    "id": "011PG",
+    "name": "Bloods Ridge",
+    "km": 1.2,
+    "elev": 2587
+   }
+  ],
+  "june-mountain": [
+   {
+    "id": "MPRJN",
+    "name": "June Mid Mtn Chalet - 8,689ft",
+    "km": 0.8,
+    "elev": 2648
+   }
+  ]
+ }
+}
