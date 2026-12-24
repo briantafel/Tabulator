@@ -17,3 +17,5 @@
 - A new regional scene needs regional-map.yml dispatched after the merge (pushes do not start it). Its relief must already be committed (regional-scenes.yml).
 - Cloud sessions cannot reach briantafel.github.io (proxy 403): confirm publishes from the pages.yml log line "regional grids from regional-live: N scenes" and the regional-live branch.
 - Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
+- 2026-12-23 evening: merged claude/anchor-terrain-maps (ab9d46c). Cause of failing Pages deploys from 00Z: dated test fixtures in blend-check-outage aging out; fixed. All nine new anchors confirmed in terrain-live (refresh run 51493754921) and on the live site. Alert issue #35 (Pages deploy failed) was still open afterwards.
+- Cloud sessions: curl to briantafel.github.io is refused, but WebFetch read forecast.json and terrain/index.json there (long files: use offset).
