@@ -9,7 +9,7 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds } from "./lib.js";
+import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds, factorOneLeadRules } from "./lib.js";
 import { NBM_LINE, vetoScope, nbmDays } from "./nbm-line.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
@@ -47,10 +47,17 @@ const { resorts } = JSON.parse(await readFile(`${root}src/data/resorts.json`, "u
 const app = resorts.filter((r) => !r.archiveOnly);
 /* Resorts that skip the region water factor (2026-12-23). Missing or bad file: nothing is built, rather than the old factors
    coming back unnoticed. */
-let factorOne;
-try { factorOne = factorOneIds(JSON.parse(await readFile(`${pub}/blend-factor-overrides.json`, "utf8")), resorts.map((r) => r.id)); }
+let factorOne, factorOneLeads;
+try {
+  const doc = JSON.parse(await readFile(`${pub}/blend-factor-overrides.json`, "utf8")), ids = resorts.map((r) => r.id);
+  factorOne = factorOneIds(doc, ids);
+  factorOneLeads = factorOneLeadRules(doc, ids, (flag) => resolved[flag]);   // some leads only, each rule behind its own switch
+  if (resolved["forecast.northeastFactorOne"] && !doc.leadRules?.some((r) => r.flag === "forecast.northeastFactorOne"))
+    throw new Error("forecast.northeastFactorOne is on but leadRules has no rule for it");
+}
 catch (e) { log(`✗ public/blend-factor-overrides.json: ${e.message} — nothing built`); process.exit(1); }
 if (factorOne.size) log(`water factor 1.0 (blend-factor-overrides.json): ${[...factorOne].join(", ")}`);
+if (factorOneLeads.size) log(`water factor 1.0 at some leads (blend-factor-overrides.json leadRules): ${[...factorOneLeads].map(([id, l]) => `${id} ${[...l].join("/")}`).join(", ")}`);
 const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.version ?? "blend-v1", refitCutoff: usesRefit ? refit.cutoff : null, ...(refitLeads ? { refitLeads } : {}), slr: slr.version,
   bands: bands ? bands.version : null,
   modelRuns: await readJson(`${outDir}/model-runs.json`, null),   // each model's run time when this was built (model-runs.js)
@@ -112,11 +119,12 @@ for (const r of app) {
       nbm = { midM: midHeights[r.id], days: read.days, none: read.none, leadSet: scope.leads.get(r.id) };
     }
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
-      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar, factorOne: factorOne.has(r.id) });
+      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar, factorOne: factorOne.has(r.id), factorOneLeads: factorOneLeads.get(r.id) });
     capChanged += days.filter((d) => d.capFar && d.snow !== d.snowNoCap).length;
     if (nbm) for (const d of days) tally(r.id, d);
-    // waterFactor: 1 records, in the issued file, that this resort's days did not get the region factor.
-    if (days.length) out.resorts[r.id] = { ...(factorOne.has(r.id) ? { waterFactor: 1 } : {}), days };
+    // waterFactor: 1 records, in the issued file, that this resort's days did not get the region factor; waterFactorOneLeads: the
+    // fitted leads where they did not (days past lead 7 follow lead 7).
+    if (days.length) out.resorts[r.id] = { ...(factorOne.has(r.id) ? { waterFactor: 1 } : {}), ...(factorOneLeads.has(r.id) ? { waterFactorOneLeads: [...factorOneLeads.get(r.id)] } : {}), days };
     else missed.push(`${r.id} (no complete days)`);
   } catch (e) { missed.push(`${r.id} (${e.message})`); }
 }

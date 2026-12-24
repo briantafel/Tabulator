@@ -18,6 +18,9 @@ import refit  # noqa: E402
 
 MODELS = ("ecmwf_ifs025", "gem_seamless", "gfs_seamless")
 SINCE = {"cypress": date(2026, 12, 24)}
+D = date
+# live 12-24 to 12-25, off, live again from 12-27
+STOWE = {"stowe": FO.LeadRule((4, 5, 6, 7), ((D(2026, 12, 24), D(2026, 12, 25)), (D(2026, 12, 27), None)))}
 
 
 def raises(fn, text):
@@ -31,7 +34,9 @@ def raises(fn, text):
 
 # the shipped file: same resorts as the build reads, each with a date
 real = json.loads((FO.PUBLIC / "blend-factor-overrides.json").read_text())
-assert set(FO.load()) == set(real["waterFactorOne"])
+lead_ids = {i for r in real["leadRules"] for i in r["resorts"]}
+assert set(FO.load()) == set(real["waterFactorOne"]) | lead_ids and not lead_ids & set(real["waterFactorOne"])
+assert all(isinstance(FO.load()[i], FO.LeadRule) for i in lead_ids)
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -52,6 +57,33 @@ with tempfile.TemporaryDirectory() as tmp:
     raises(lambda: shipped("2026-12-20", True), "already marked")
     raises(lambda: shipped("2026-12-26", True, {}), "not set")
 
+    def rule(**kw):
+        p.write_text(json.dumps({"waterFactorOne": ["cypress"], "issuedFrom": {"cypress": "2026-12-24"},
+                                 "leadRules": [{"flag": "f", "leads": [4, 5, 6, 7], "resorts": ["stowe"], "issued": [], **kw}]}))
+        return FO.load(p)
+    assert rule()["stowe"] == FO.LeadRule((4, 5, 6, 7), ())
+    assert rule(issued=[["2026-12-24", "2026-12-25"], ["2026-12-27", None]])["stowe"] == STOWE["stowe"]
+    raises(lambda: rule(leads=[4, 6]), "consecutive")
+    raises(lambda: rule(issued=None), "no issued list")
+    raises(lambda: rule(issued=[["2026-12-24", None], ["2026-12-27", None]]), "overlap")
+    raises(lambda: rule(issued=[["2026-12-24", "2026-12-23"]]), "overlap")
+    raises(lambda: rule(resorts=["cypress"]), "two water factor rules")
+
+    def shipped_lead(day, leads, rules=STOWE):
+        bf.write_text(json.dumps({"fetchedAt": f"{day}T12:00:00Z", "resorts": {"stowe": {"waterFactorOneLeads": leads} if leads else {}, "alta": {}}}))
+        FO.check_shipped(rules, bf)
+    L = [4, 5, 6, 7]
+    shipped_lead("2026-12-22", None)
+    shipped_lead("2026-12-23", L)
+    shipped_lead("2026-12-24", None)     # the start day may be mixed
+    shipped_lead("2026-12-26", None)     # off
+    shipped_lead("2026-12-28", L)
+    raises(lambda: shipped_lead("2026-12-28", None), "turned off")
+    raises(lambda: shipped_lead("2026-12-22", L), "no issued period")
+    raises(lambda: shipped_lead("2026-12-28", [4, 5]), "the rule says")
+    raises(lambda: shipped_lead("2026-12-28", L, {}), "nothing")
+    raises(lambda: shipped_lead("2026-12-28", L, {"stowe": FO.LeadRule((4, 5, 6, 7), ())}), "no issued period")
+
     # one storm at two resorts, 10 mm in every model, region factor 1.5: 15 mm by the old rule, 10 mm by the new one
     v1 = {"version": "blend-v1", "weights": {str(l): {m: 1 / 3 for m in MODELS} for l in range(1, 8)},
           "factors": {f"{m}|{l}|Canada": 1.5 for m in MODELS for l in range(1, 8)}, "pooled_factors": {f"{m}|{l}": 1.2 for m in MODELS for l in range(1, 8)}}
@@ -70,6 +102,19 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 0 < n_new < len(r["obs"]) / 2, n_new
     r = refit.scored_rows(con, v1, {date(2026, 12, 13): cand})
     assert {round(float(a), 6) for a in r["v1"]} == {15}
+
+    # a lead rule: 10 mm only at leads 4-7 and only for issues inside a live period; every other row, and the row count, unchanged
+    con.execute("UPDATE d SET resort_id = 'stowe' WHERE resort_id = 'cypress'")
+    r = refit.scored_rows(con, v1, {date(2026, 12, 13): cand}, STOWE)
+    assert len(r["obs"]) == 140
+    n_new = 0
+    for day, lead, obs, a, b in zip(r["local_date"], r["lead"], r["obs"], r["v1"], r["rf"]):
+        issue = day.astype("datetime64[D]").astype(date) - timedelta(days=int(lead))
+        new = obs == 1.0 and lead >= 4 and issue >= D(2026, 12, 24) and issue != D(2026, 12, 26)
+        n_new += new
+        assert (round(float(a), 6), round(float(b), 6)) == ((10, 10) if new else (15, 18)), (day, lead, obs, a, b)
+    assert n_new > 0
+    assert FO.note(STOWE) == "stowe at leads 4-7 from issue date 2026-12-24 to 2026-12-25, from issue date 2026-12-27"
 
     # digest: both places that rebuild "ours" (gauge scores and resort reports)
     out = tmp / "out"

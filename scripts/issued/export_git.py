@@ -109,7 +109,7 @@ class Git:
 
 
 # Switches added 2026-12-22 that do nothing while off. Off is the same as missing, so adding them does not start a new version.
-OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar"}
+OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar", "forecast.northeastFactorOne"}
 
 
 class Params:

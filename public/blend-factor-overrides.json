@@ -2,5 +2,15 @@
   "_why": "Cypress and Whistler are coast mountains. The blend's 'Canada' water factors (public/blend.json, up to x2.0) were fitted on one interior station near Fernie (run 45067695577), so they are not applied here: these resorts use 1.0 for every model and lead. Approved by Brian 2026-12-23; not a measured accuracy gain. Remove an id to restore the region factor.",
   "waterFactorOne": ["cypress", "whistler"],
   "_issuedFrom": "First issue date scored with factor 1.0 (scripts/model/factor_overrides.py). Set to the day after the merge; forecasts issued earlier are scored with the region factor they shipped with.",
-  "issuedFrom": { "cypress": "2026-12-24", "whistler": "2026-12-24" }
+  "issuedFrom": { "cypress": "2026-12-24", "whistler": "2026-12-24" },
+  "_leadRules": "Water factor 1.0 at some leads only (scripts/blend/lib.js). leads are the fitted leads 1-7; days past 7 borrow lead 7's numbers and follow it. issued lists the periods the rule was live, as [first, last] issue dates scored with 1.0 (last null = still live). When the switch is turned off, put the day before as the last date; when it is turned on again, add a new pair. The scoring jobs stop with an error if the dates and the issued file disagree.",
+  "leadRules": [
+    {
+      "flag": "forecast.northeastFactorOne",
+      "why": "Vermont and New York have no fitted region, so they got the pooled western factors, about x1.5 to x1.6 at leads 5-7 with GFS at the x2.0 limit. Approved by Brian 2026-12-23; not a measured accuracy gain. Test: claude/prereg-northeast-factors-2026-12-23.md.",
+      "leads": [4, 5, 6, 7],
+      "resorts": ["stowe", "killington", "jay-peak", "stratton", "sugarbush", "smugglers-notch", "mount-snow", "pico", "whiteface", "gore"],
+      "issued": [["2026-12-24", null]]
+    }
+  ]
 }
