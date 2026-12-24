@@ -23,6 +23,7 @@
 
 import { snowRows, unitsOf, titleOf, QUIET_IN } from "./outlook.js";
 import { cmToIn } from "./units.js";
+import { snowWord } from "./wx.js";
 
 /** A region joins the read-out when one of its resorts gets this much over
  *  the window. Proposed 2026-10-30; Brian has not confirmed the number. The
@@ -138,6 +139,70 @@ function nwsHigher(wx, from, to, totalIn) {
   };
 }
 
+/* ------------------------------------------- our numbers by elevation
+ * 2026-12-23: Canadian resorts have no on-mountain government forecast, so
+ * the writer took the town's (Cypress got sea-level West Vancouver rain on a
+ * day our numbers had 34" of snow). The sheet now says, from our numbers,
+ * what falls at each tier. Anything the data does not support is left out. */
+const TIER_MARGIN_M = 100; // a tier this close to the snow line is "mix"
+const RAIN_WATER_MM = 2.5; // as the sky words (wx.js): less is not worth naming
+const ft100 = (m) => Math.round((m * 3.28084) / 100) * 100;
+
+function tiersFor(d, elevation) {
+  const cm = d.snow ?? null;
+  if (cm == null) return null;
+  const water = Number.isFinite(d.ourWater) ? d.ourWater : null;
+  const t = Number.isFinite(d.ourT) ? d.ourT : null;
+  /* Only the line the blend itself used ("nbm"); other days carry it for the record. */
+  const line = d.snowSrc === "nbm" && Number.isFinite(d.nbmLine) ? d.nbmLine : null;
+  const at = (m) => (line == null || !Number.isFinite(m) ? null
+    : m >= line + TIER_MARGIN_M ? "snow" : m <= line - TIER_MARGIN_M ? "rain" : "mix");
+
+  let mid = null;
+  if (cm >= 1) mid = (t != null && t >= 1) || (water > 0 && (cm * 10) / water < 6) ? "mix" : "snow";
+  else if (water >= RAIN_WATER_MM && ((line != null && elevation?.mid < line) || (t != null && t >= 1))) mid = "rain";
+  if (!mid) return null;
+  let base = at(elevation?.bot), top = at(elevation?.top);
+  if (mid === "rain") base = "rain"; // lower is never colder here
+  else {
+    if (base === "snow" && mid === "mix") base = "mix";
+    if (mid === "snow") top = "snow";
+    else if (top === "rain") top = "mix";
+  }
+  return { ...(base ? { base } : {}), mid, ...(top ? { top } : {}) };
+}
+
+/** One day on the sheet. `in` is our (mid-mountain) number. */
+function sheetDay(d, elevation) {
+  const word = snowWord(d.snow);
+  const tiers = tiersFor(d, elevation);
+  const line = tiers && d.snowSrc === "nbm" && Number.isFinite(d.nbmLine) ? ft100(d.nbmLine) : null;
+  return {
+    date: d.date, dow: dowOf(d.date), in: inch(d.snow ?? 0),
+    ...(word ? { heaviness: word.replace(/ Snow$/, " snow") } : {}),
+    ...(line != null ? { snowLineFt: line } : {}),
+    ...(tiers ? { tiers } : {}),
+  };
+}
+
+const TOWN_RAIN = /\brain|drizzle|(?<!snow )(?<!flurry )showers|higher (terrain|elevations)/i;
+const TOWN_LIGHT = /flurr|\blight (snow|flurr)/i;
+/** A town's periods, without the wording that would contradict our numbers on
+ *  the mountain that day: rain and "higher terrain" where we have snow, and
+ *  flurries or light snow where we have a heavy day. */
+function townPeriods(wx, from, to, days) {
+  const byDate = new Map(days.map((d) => [d.date, d]));
+  const startOf = new Map(inWindow(wx, from, to).map((p) => [periodName(p), String(p.startTime).slice(0, 10)]));
+  return nwsFor(wx, from, to).map((p) => {
+    const day = byDate.get(startOf.get(p.name));
+    const bad = (s) => (day?.heaviness && TOWN_RAIN.test(s)) || (day?.heaviness === "Heavy snow" && TOWN_LIGHT.test(s));
+    const short = p.short && !bad(p.short) ? p.short : null;
+    const detail = String(p.detail ?? "").split(/(?<=\.)\s*(?=[A-Z])/).filter((s) => s && !bad(s)).join(" ");
+    return short || detail ? { name: p.name, ...(short ? { short } : {}), ...(detail ? { detail } : {}) } : null;
+  }).filter(Boolean);
+}
+const townOf = (wx) => String(wx.near ?? "").replace(/\s*\(.*\)$/, "") || "the nearest town";
+
 /** Which agency wrote a weather.json entry. */
 export const forecasterOf = (wx) => (wx?.source === "eccc" ? "Environment Canada" : "NWS");
 
@@ -205,9 +270,8 @@ export function readoutFacts({ resorts, weather = {}, generatedAt = null, now = 
       bestBet: i === 0,
       ...(pattern.length ? { pattern } : {}),
       resorts: top.map((r, j) => {
-        const days = r.days
-          .map((d) => ({ date: d.date, dow: dowOf(d.date), in: inch(d.snow ?? 0) }))
-          .filter((d) => d.in >= 1);
+        const all = r.days.map((d) => sheetDay(d, r.elevation));
+        const days = all.filter((d) => d.in >= 1 || d.tiers?.mid === "rain");
         const peak = days.reduce((a, b) => (b.in > (a?.in ?? -1) ? b : a), null);
         const wx = weather[r.id];
         return {
@@ -215,9 +279,19 @@ export function readoutFacts({ resorts, weather = {}, generatedAt = null, now = 
           name: r.name,
           state: r.state,
           totalIn: inch(r.total),
+          ...(r.elevation ? { elevationFt: { base: ft100(r.elevation.bot), mid: ft100(r.elevation.mid), top: ft100(r.elevation.top) } } : {}),
           days,
           ...(peak ? { peak: { dow: peak.dow, in: peak.in } } : {}),
           ...(j < NWS_RESORTS && wx ? (() => {
+            /* Environment Canada forecasts a TOWN, often far below the lifts:
+               labelled as that, and its amounts are never set against ours. */
+            if (wx.source === "eccc") {
+              return {
+                forecaster: forecasterOf(wx),
+                townForecast: { town: townOf(wx), periods: townPeriods(wx, window.from, window.to, all) },
+                ...(wx.alerts?.length ? { alerts: wx.alerts.map(alertSpan) } : {}),
+              };
+            }
             const higher = nwsHigher(wx, window.from, window.to, inch(r.total));
             return {
               forecaster: forecasterOf(wx),
@@ -290,15 +364,19 @@ export function templateReadout(facts) {
       const said = (pick) => g.resorts.slice(0, 2).map((r) => ({ r, ps: (r.nws ?? []).filter(pick) })).find((x) => x.ps.length);
       const heavy = said((p) => /heavy snow/i.test(p.short) || /snow at times heavy/i.test(p.detail ?? ""));
       const peakDow = top.peak?.dow ?? "";
+      /* A town forecast is not the mountain's: heavy days come from our numbers. */
+      const ourHeavy = top.townForecast ? top.days.filter((d) => d.heaviness === "Heavy snow").map((d) => d.dow) : [];
       const mixed = said((p) => /rain/i.test(p.short) && /snow|flurr/i.test(p.short) && p.name.startsWith(peakDow) && peakDow);
       const agency = (r) => (r.forecaster === "Environment Canada" ? "Environment Canada" : "The National Weather Service");
+      if (ourHeavy.length) parts.push(`Heavy snow at ${top.name} ${andList(ourHeavy)}.`);
       if (heavy) parts.push(`${agency(heavy.r)} has heavy snow at ${heavy.r.name} ${andList(heavy.ps.map((p) => when(p.name)))}.`);
       else if (mixed) parts.push(`${agency(mixed.r)} has rain mixed in at ${mixed.r.name} ${andList(mixed.ps.map((p) => when(p.name)))}.`);
       const hi = g.resorts.slice(0, 2).find((r) => r.nwsHigher);
       if (hi) parts.push(`${hi.nwsHigher.by === "NWS" ? "The NWS" : hi.nwsHigher.by} is calling for more at ${hi.name}: ${hi.nwsHigher.fromIn} to ${hi.nwsHigher.toIn} inches ${hi.nwsHigher.over}.`);
       const alert = top.alerts?.[0];
       if (alert) parts.push(`${alert.event} at ${top.name}${alert.from ? ` from ${alert.from}${alert.to ? ` to ${alert.to}` : ""}` : ""}.`);
-      return { key: g.key, text: parts.join(" ") };
+      // The template passes the same check as any writer: a sentence that clashes with our numbers is left out.
+      return { key: g.key, text: parts.filter((x) => !readoutClashes(x, g).length).join(" ") };
     }),
     overview: null, // summarising forecasters' prose needs a model
     ahead: null,
@@ -359,6 +437,126 @@ export function coverageEnd(src) {
 }
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/* ------------------------------------------- does it agree with our numbers?
+ * The number check proves a figure exists, not that the words mean the same
+ * thing. 2026-12-23 13:43Z: "rain on Wednesday and Thursday, with wet snow
+ * only on the highest slopes" beside 34" at Cypress, and "mostly light"
+ * beside 10-13" days at Whistler. */
+const RAIN_MIN_IN = 3, HEAVY_MIN_IN = 6;
+const RAIN_WORDS = /(?<!freezing )\brain(?:s|y|ing|fall)?\b(?![ /-](?:snow[ -])?line)|(?<!snow )(?<!flurry )\bshowers\b/i;
+const LOW_WORDS = /\b(valleys?|base|bases|bottom|lower (elevations?|slopes|mountain)|low elevations?|lowlands?|foothills?|town|city|coast(?! (?:mountains|range))|villages?|below|sea level)\b/i;
+const MID_WORDS = /\bmid\b|mid-mountain|all elevations|every elevation/i;
+const SPLIT_OK = /(turn\w*|chang\w*)( over)?( back)? to (all )?snow|snow (to|in|on|for|across) the (mountains|slopes)|mountain snow/i;
+const LIGHT_WORDS = /\bflurr\w*|\blight(?:ly|er)?\b(?!\s+(?:to moderate\s+)?(?:winds?|rain|breez))/i;
+const TOP_ONLY = /\bonly\b[^,.;]{0,25}\b(top|tops|summits?|peaks|highest|upper)\b|\b(top|summits?|peaks|highest|upper (slopes|mountain))\b[^,.;]{0,15}\bonly\b|(?<!(?:heaviest|deepest|most|best|especially)[^,.;]{0,20})\bhighest slopes\b/i;
+/* "Rain mixing in" from an on-mountain NWS forecast is a fair thing to report; from a town forecast it is not. */
+const MIXING = /\brain (mix(ed|ing)? in|mix(ed|ing)? with)|mix of (rain|snow) and (rain|snow)|rain and snow mix/i;
+/* Read past "not rain" and "winds turn light": neither is a claim about rain or light snow. */
+const NOT_RAIN = /\b(not|no|without|rather than|instead of)\s+(any\s+|just\s+)?(rain|showers)\b/gi;
+const LIGHT_WIND = /\b(winds?|breezes?)\b(?:(?!snow|flurr)[^,;.]){0,25}?\blight(er)?\b/gi;
+/* An overview sentence that names nowhere but claims everywhere. */
+const EVERYWHERE = /\b(every|all|each)\b[^,.;]{0,20}\b(mountains?|resorts?|regions?)\b|\beverywhere\b/i;
+const DAY_WORD = `(?:${DOW.join("|")}|Christmas Eve|Christmas Day|Christmas)`;
+
+function daysNamed(text, days) {
+  const byWord = (w) => {
+    const x = w.toLowerCase();
+    if (x.startsWith("christmas")) {
+      const md = x === "christmas eve" ? "-12-24" : "-12-25";
+      return days.find((d) => d.date.endsWith(md))?.dow;
+    }
+    return DOW.find((n) => n.toLowerCase() === x);
+  };
+  const out = new Set();
+  for (const m of text.matchAll(new RegExp(`\\b(${DAY_WORD})(?: night| morning)?\\s+(?:through|into|to|until)\\s+(${DAY_WORD})\\b`, "gi"))) {
+    const a = DOW.indexOf(byWord(m[1])), b = DOW.indexOf(byWord(m[2]));
+    if (a >= 0 && b >= 0) for (let i = a; i !== b; i = (i + 1) % 7) out.add(DOW[i]);
+  }
+  for (const m of text.matchAll(new RegExp(`\\b${DAY_WORD}\\b`, "gi"))) out.add(byWord(m[0]));
+  /* "through Saturday" with no start: every day from the window's first. */
+  const first = DOW.indexOf(dowOf(days.map((d) => d.date).sort()[0] ?? "1970-01-01"));
+  for (const m of text.matchAll(new RegExp(`(?<!\\b${DAY_WORD}(?: night| morning)?\\s+)\\b(?:through|until) (${DAY_WORD})\\b`, "gi"))) {
+    const b = DOW.indexOf(byWord(m[1]));
+    if (days.length && b >= 0) for (let i = first; i !== b; i = (i + 1) % 7) out.add(DOW[i]);
+  }
+  if (/\bweekend\b/i.test(text)) { out.add("Saturday"); out.add("Sunday"); }
+  out.delete(undefined);
+  return out;
+}
+
+/** "Cypress Mountain" is also "Cypress". */
+const namesResort = (text, r) => {
+  const full = r.name.replace(/\./g, "");
+  const short = full.replace(/ (Mountain|Resort|Village|Basin)$/, "");
+  return [full, short.length >= 5 ? short : full].some((n) => new RegExp(`\\b${escape(n)}\\b`, "i").test(text));
+};
+
+/** `pick(clause, sentence)` says which resorts a clause is about. */
+function clashesIn(text, resorts, pick) {
+  if (!resorts.length) return [];
+  const dated = resorts.flatMap((r) => r.days ?? []);
+  /* A town that shares a resort's name (Whistler) locates nothing. */
+  const towns = resorts.map((r) => r.townForecast?.town).filter((t) => t && !resorts.some((r) => namesResort(t, r)));
+  /* "rain in West Vancouver" says where the rain is, whatever else the sentence names. */
+  const inTown = towns.length ? new RegExp(`\\b(rain|showers) in (${towns.map(escape).join("|")})\\b`, "gi") : null;
+  const out = [];
+  const sentences = String(text ?? "").replace(/\b(Mt|St)\./g, "$1").replace(/\b([ap])\.m\./gi, "$1m").split(/(?<=[.!?])\s+/);
+  for (const sentence of sentences) {
+    /* A low-elevation word excuses rain only in a sentence that names no resort. */
+    const low = !MID_WORDS.test(sentence) && LOW_WORDS.test(sentence) && !resorts.some((r) => namesResort(sentence, r));
+    const rainOk = low || SPLIT_OK.test(sentence);
+    for (const clause of sentence.split(/;|,\s+|\s+(?=(?:then|but)\b)/)) {
+      const about = pick(clause, sentence);
+      if (!about.length) continue;
+      const own = daysNamed(clause, dated);
+      const days = own.size ? own : daysNamed(sentence, dated);
+      const worst = (min, ok = () => true) => about
+        .flatMap((r) => (r.days ?? []).filter((d) => d.in >= min && (!days.size || days.has(d.dow)) && ok(d)).map((d) => ({ r, d })))
+        .sort((a, b) => b.d.in - a.d.in)[0];
+      const say = (what, hit) => out.push(`says ${what} ("${clause.trim()}") but our numbers have ${hit.d.in}" at ${hit.r.name} ${hit.d.dow}`);
+      const wet = clause.replace(NOT_RAIN, "");
+      const rainText = inTown ? wet.replace(inTown, "") : wet;
+      const mixing = MIXING.test(clause) && about.every((r) => !r.townForecast);
+      const rain = !rainOk && !mixing && RAIN_WORDS.test(rainText) && worst(RAIN_MIN_IN, (d) => d.tiers?.mid !== "mix");
+      if (rain) say("rain", rain);
+      const light = LIGHT_WORDS.test(clause.replace(LIGHT_WIND, "")) && worst(HEAVY_MIN_IN);
+      if (light) say("light snow", light);
+      const topOnly = TOP_ONLY.test(clause) && worst(RAIN_MIN_IN);
+      if (topOnly) say("snow only up high", topOnly);
+    }
+  }
+  return out;
+}
+
+/** Every place a region's text says something our numbers contradict. A
+ *  sentence that names no resort is read as being about the region's top one. */
+export function readoutClashes(text, region) {
+  const resorts = region?.resorts ?? [];
+  return clashesIn(text, resorts, (clause, sentence) => {
+    for (const t of [clause, sentence]) {
+      const named = resorts.filter((r) => namesResort(t, r));
+      if (named.length) return named;
+    }
+    return resorts.slice(0, 1);
+  });
+}
+
+/** The same check on the overview, which spans regions: a clause is about the
+ *  resorts or regions it (else its sentence) names, or every region's top
+ *  resort when it claims everywhere. Anything else is not checked. */
+export function overviewClashes(text, regions = []) {
+  const resorts = regions.flatMap((g) => g.resorts ?? []);
+  const tops = (gs) => gs.map((g) => g.resorts?.[0]).filter(Boolean);
+  return clashesIn(text, resorts, (clause, sentence) => {
+    for (const t of [clause, sentence]) {
+      const named = resorts.filter((r) => namesResort(t, r));
+      const areas = regions.filter((g) => new RegExp(`\\b${escape(g.key.replace(/^the /, ""))}\\b`, "i").test(t));
+      if (named.length || areas.length) return [...new Set([...named, ...tops(areas)])];
+    }
+    return EVERYWHERE.test(sentence) ? tops(regions) : [];
+  });
+}
+
 /** True when every problem is with "ahead": the regions and overview are
  *  fine, so the read-out can ship without its look-ahead. */
 export const onlyAheadProblems = (problems) => problems.length > 0 && problems.every((p) => p.startsWith("ahead:"));
@@ -393,6 +591,7 @@ export function validateReadout(out, facts) {
   out.regions.forEach((r, i) => {
     const label = `region ${i + 1} (${r?.key})`;
     check(label, r?.text, REGION_TEXT_MAX);
+    for (const c of readoutClashes(r?.text, facts.regions.find((g) => g.key === r?.key))) problems.push(`${label}: contradicts our numbers — ${c}`);
     const inches = String(r?.text ?? "").match(/\d+(?:\.\d+)?\s*["”]/g) ?? [];
     if (inches.length > MAX_INCH_FIGURES) problems.push(`${label}: ${inches.length} inch figures — the chart shows the totals; give at most ${MAX_INCH_FIGURES} and spend the rest on the weather`);
   });
@@ -401,6 +600,7 @@ export function validateReadout(out, facts) {
     if (!facts.regions.some((g) => g.pattern) && !facts.ahead?.length) problems.push("overview: written with no forecaster discussion to draw on");
     else {
       check("overview", out.overview, OVERVIEW_TEXT_MAX);
+      for (const c of overviewClashes(out.overview, facts.regions)) problems.push(`overview: contradicts our numbers — ${c}`);
       if ((String(out.overview).match(/\d+(?:\.\d+)?\s*["”]/g) ?? []).length) problems.push("overview: no inch figures — it describes the pattern, the regions give the numbers");
     }
   }
@@ -469,6 +669,8 @@ export function regionBasis(g) {
     r.id, r.totalIn, r.peak ? [r.peak.dow, r.peak.in] : null,
     r.nwsHigher ? [r.nwsHigher.fromIn, r.nwsHigher.toIn] : null,
     (r.alerts ?? []).map((a) => a.event),
+    // Added 2026-12-23: text written when a town forecast passed as the mountain's is never carried.
+    ...(r.townForecast ? ["town"] : []),
   ]));
   let h = 5381;
   for (let i = 0; i < src.length; i++) h = ((h * 33) ^ src.charCodeAt(i)) >>> 0;

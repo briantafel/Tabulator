@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     # A hung step must end RED so the alert job below fires: a step that hits its own limit ends "failure", but a job that
     # hits ITS limit ends grey "cancelled" and raises nothing. So every step has its own limit (sum 17 min), and the job
-    # limit (18) is only the backstop. npm test took 89-181 s on 2026-12-24 (one deploy was cut at 3 min with every test
-    # passing), so it has 6 min (~2x the slowest). If runs near 4 min, speed up the tests rather than raising this again:
+    # limit (18) is only the backstop. npm test took 89-181 s on 2026-12-24 (two deploys, runs 51621454917 and 51624090230,
+    # were cut at 3 min), so it has 6 min (~2x the slowest). If runs near 4 min, speed up the tests rather than raising this again:
     # a hung test holds publishing for the whole limit unless a newer push cancels the run.
     timeout-minutes: 18
     steps:
