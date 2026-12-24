@@ -60,6 +60,24 @@
     "cascades-hood"
    ],
    "still": "cascades-stevens"
+  },
+  "sierra-tahoe": {
+   "sheetOf": "the Sierra",
+   "fallback": "tahoe",
+   "title": "Tahoe and Bear Valley",
+   "snowLevel": "unscored",
+   "scenes": [
+    "tahoe-n",
+    "tahoe-s"
+   ],
+   "still": "tahoe-n"
+  },
+  "sierra-east": {
+   "sheetOf": "the Sierra",
+   "title": "Eastern Sierra",
+   "snowLevel": "unscored",
+   "scenes": [],
+   "still": null
   }
  },
  "scenes": [

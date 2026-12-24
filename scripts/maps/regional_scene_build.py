@@ -85,15 +85,15 @@ def frame_problem(frame_m, chips):
     return None
 
 
-def still_problem(frame_m, chips):
+def still_problem(frame_m, chips, margin=STILL_MARGIN_CSS):
     """frame_problem plus the square picture's own rule: no resort squeezed against an edge."""
     if frame_m[0] != frame_m[1]:
         return f"a still-only frame must be square, got {frame_m[0]:.0f} x {frame_m[1]:.0f} m"
     for c in chips:
         x, y = c["dot_css"]
         m = min(x, y, STILL_CSS[0] - x, STILL_CSS[1] - y)
-        if m < STILL_MARGIN_CSS:
-            return f"{c['id']} is {m:.0f} css px from the edge of the still (min {STILL_MARGIN_CSS})"
+        if m < margin:
+            return f"{c['id']} is {m:.0f} css px from the edge of the still (min {margin})"
     return frame_problem(frame_m, chips)
 
 
@@ -102,6 +102,10 @@ def scene_entry(sid, d, bbox, frame_m, chips):
          "bbox_lonlat": [round(v, 6) for v in bbox], "frame_m": [round(frame_m[0], 1), round(frame_m[1], 1)], "chips": chips}
     if d.get("still_only"):
         e.update(stillOnly=True, css=list(STILL_CSS))
+        if d.get("margin_css"):
+            e["marginCss"] = d["margin_css"]
+    if d.get("awaits"):
+        e.update(awaits=list(d["awaits"]), awaitsUntil=d["awaits_until"])
     if d.get("dem"):
         e["dem"] = d["dem"]            # regional_app.dem_source honours it
     return e
@@ -212,7 +216,7 @@ def geometry_still(sid, d, out):
         chips.append({"id": r["id"], "name": r["name"], "dot_css": [round((j + 0.5) * STILL_CSS[0] / n, 1), round((i + 0.5) * STILL_CSS[1] / n, 1)]})
     frame_m = [side, side]
     rep = {"scene": sid, "frame_km": [side / 1000, side / 1000], "bbox_lonlat": [round(v, 6) for v in fbox], "dots": {c["id"]: c["dot_css"] for c in chips},
-           "gaps_css_px": dot_gaps(chips)[:3], "dem": dem_info["source"], "problem": still_problem(frame_m, chips)}
+           "gaps_css_px": dot_gaps(chips)[:3], "dem": dem_info["source"], "problem": still_problem(frame_m, chips, d.get("margin_css", STILL_MARGIN_CSS))}
     Path(out, sid).mkdir(parents=True, exist_ok=True)
     (Path(out) / sid / "geometry.json").write_text(json.dumps(rep, indent=1))
     print("GEOMETRY " + json.dumps(rep))
