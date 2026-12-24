@@ -1,0 +1,130 @@
+name: Forward test weekly check (data present, no scores)
+
+# 2026-12-24 (Brian): the weekly job asked for at the end of claude/prereg-blend-vs-ensemble-forward-2026-12-24.md.
+# It runs `scripts/issued/forward.py check`: every decision day so far has our published forecast, the full ensemble and
+# (5 days on) truth, and every change to the blend's water parameters at leads 4-7 is written down. A red run opens ONE
+# issue, so a missing day is found while the ensemble can still be refilled. It never prints what fell or a score.
+# Started by the Cloudflare Worker (workers/scheduler), Wednesdays 14:07 UTC, after issued-score.yml (13:07). On its own,
+# not inside issued-score's skip: a day can be missing when nothing issued-score reads has changed.
+# Skips when a check has already PASSED this ISO week (issued/forward/check-state.json). A failed check writes nothing,
+# so running it again after a refill really checks again.
+# The repo and these logs are PUBLIC and the export holds paid rows: no artifact, no commit, and errors go through
+# weekly.py quiet (the full message only to the bucket, issued/errors/).
+# To switch it off: disable the workflow in GitHub (the Worker then logs "disabled, skipped").
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write    # alert issue on failure
+
+concurrency:
+  group: forward-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the export IS the history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Skip if this week's check already passed
+        id: week
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          WEEK=$(date -u +%G-W%V)
+          echo "week=$WEEK" >> "$GITHUB_OUTPUT"
+          HAVE=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix issued/forward/check-state.json --no-paginate --query 'KeyCount' --output text --endpoint-url "$ENDPOINT")
+          if [ "$HAVE" != 0 ]; then
+            aws s3 cp "s3://$R2_BUCKET/issued/forward/check-state.json" "$RUNNER_TEMP/check-state.json" --endpoint-url "$ENDPOINT" --only-show-errors
+            LAST=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["week"])' "$RUNNER_TEMP/check-state.json")
+            if [ "$LAST" = "$WEEK" ]; then
+              echo "Skipped: the forward-test check already passed this week ($WEEK)." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Install pinned packages
+        if: steps.week.outputs.skip == 'false'
+        run: pip install duckdb==2.0.0 numpy==2.5.3 pytz==2025.2
+
+      - name: Fetch the truth table and the ensemble
+        if: steps.week.outputs.skip == 'false'
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          # A truth table Verify stopped updating must fail here.
+          LM=$(aws s3api head-object --bucket "$R2_BUCKET" --key verify/latest/pairs.parquet --query LastModified --output text --endpoint-url "$ENDPOINT")
+          python3 scripts/model/check_pairs_fresh.py "$LM" --max-hours 48
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" "$RUNNER_TEMP/pairs.parquet" --endpoint-url "$ENDPOINT" --only-show-errors
+          # month=2026-12 (the first decision day's month) onward. A month not listed here would show up as a missing ensemble.
+          aws s3 cp "s3://$R2_BUCKET/archive/source=dynamical-ens/" "$RUNNER_TEMP/archive/source=dynamical-ens/" --recursive \
+            --exclude "*" --include "month=2026-12/*" --include "month=2027-*" --endpoint-url "$ENDPOINT" --only-show-errors
+
+      - name: Export the issued forecasts
+        if: steps.week.outputs.skip == 'false'
+        run: |
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/export.err" -- \
+            python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .
+
+      - name: Check the forward test
+        if: steps.week.outputs.skip == 'false'
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          rc=0
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/check.err" -- \
+            python3 scripts/issued/forward.py check --issued "$RUNNER_TEMP/out" --archive "$RUNNER_TEMP/archive" --pairs "$RUNNER_TEMP/pairs.parquet" \
+            | tee "$RUNNER_TEMP/check.txt" || rc=$?
+          cat "$RUNNER_TEMP/check.txt" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" != 0 ]; then exit "$rc"; fi
+          # written last: only a passed check lets a later run this week skip
+          printf '{"week": "%s", "run": "%s"}\n' "${{ steps.week.outputs.week }}" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/new-state.json"
+          aws s3 cp "$RUNNER_TEMP/new-state.json" "s3://$R2_BUCKET/issued/forward/check-state.json" --endpoint-url "$ENDPOINT" --only-show-errors
+
+      - name: Keep the full error messages in the private bucket
+        if: failure()
+        shell: bash
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          for f in export check; do
+            if [ -s "$RUNNER_TEMP/$f.err" ]; then
+              aws s3 cp "$RUNNER_TEMP/$f.err" "s3://$R2_BUCKET/issued/errors/$GITHUB_RUN_ID-forward-$f.txt" --endpoint-url "$ENDPOINT" --only-show-errors
+            fi
+          done
+
+      # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores.
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            // forward.py's FAILED lines name days and resorts only, never what fell or a score.
+            let found = "";
+            try {
+              found = fs.readFileSync(`${process.env.RUNNER_TEMP}/check.txt`, "utf8").split("\n").filter((l) => l.startsWith("FAILED")).slice(0, 40).join("\n");
+            } catch { /* failed before the check ran */ }
+            const body = `Run: ${runUrl}\n\nThe weekly check of the forward test (blend vs ensemble midpoint) failed or timed out. The app and its forecasts are not affected.\n\n${found || "It stopped before the check could list anything; see the red step."}\n\nWhat to do: claude/prereg-blend-vs-ensemble-forward-2026-12-24.md, "Missing data". A missing ensemble run can be refilled; then run this workflow again.`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "forward-check-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Forward test weekly check failed", body, labels: ["forward-check-failure"] });

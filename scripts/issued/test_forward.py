@@ -132,6 +132,62 @@ def test_nothing_due_yet(tmp_path, capsys):
     assert "no decision day is complete yet" in capsys.readouterr().out
 
 
+def rewrite_blend(tmp_path, edit):
+    f = tmp_path / "issued/source=tabulator-blend/blend.ndjson.gz"
+    with gzip.open(f, "rt") as fh:
+        rows = [json.loads(x) for x in fh]
+    with gzip.open(f, "wt") as fh:
+        fh.writelines(json.dumps(r) + "\n" for r in map(edit, rows) if r)
+
+
+LOST = {"empty export": lambda r: None, "all water null": lambda r: {**r, "value": None},
+        "stopped before the first decision day": lambda r: r if r["issued_at"] < "2026-12-24" else None}
+
+
+@pytest.mark.parametrize("how", LOST)
+def test_total_loss_is_red(tmp_path, capsys, how):
+    world(tmp_path)
+    rewrite_blend(tmp_path, LOST[how])
+    assert run(tmp_path, "check", NOW) == 1
+    t = capsys.readouterr().out
+    failed = [x for x in t.splitlines() if x.startswith("FAILED")]
+    assert "not one has a case" in failed[0]
+    for n in range(6):
+        assert any(f"blend missing for {START + timedelta(days=n)} at" in x for x in failed)
+    assert "no decision day is complete" not in t and "40.0" not in t and "22.0" not in t
+
+
+def test_total_loss_before_anything_is_due_is_not_a_failure(tmp_path, capsys):
+    world(tmp_path)
+    rewrite_blend(tmp_path, LOST["empty export"])
+    assert run(tmp_path, "check", datetime(2026, 12, 25, 12, tzinfo=UTC)) == 0
+    assert "FAILED" not in capsys.readouterr().out
+
+
+def test_total_loss_refuses_the_look(tmp_path):
+    p = json.loads(F.PREREG.read_text())
+    world(tmp_path, prereg={"look": {**p["look"], "date": "2026-12-31"}})
+    rewrite_blend(tmp_path, LOST["empty export"])
+    with pytest.raises(SystemExit) as e:
+        run(tmp_path, "look", NOW, "--out", str(tmp_path / "r.json"))
+    assert e.value.code == 2 and not (tmp_path / "r.json").exists()
+
+
+def test_first_days_lost_for_everyone_are_named(tmp_path, capsys):
+    world(tmp_path)
+    rewrite_blend(tmp_path, lambda r: r if r["issued_at"] > "2026-12-27" else None)
+    assert run(tmp_path, "check", NOW) == 1
+    t = capsys.readouterr().out
+    assert "blend missing for 2026-12-25" in t and "blend missing for 2026-12-26" in t and "blend missing for 2026-12-27" not in t
+
+
+def test_resort_never_published_is_named_but_not_failed(tmp_path, capsys):
+    world(tmp_path)
+    assert run(tmp_path, "check", NOW) == 0   # the rules let a resort join from its first published forecast
+    note = [x for x in capsys.readouterr().out.splitlines() if x.startswith("NOTE")]
+    assert len(note) == 1 and "snowbird" in note[0] and "alta," not in note[0]
+
+
 def test_look_refuses_early_rehearsed_and_twice(tmp_path):
     world(tmp_path)
     out = tmp_path / "r.json"
