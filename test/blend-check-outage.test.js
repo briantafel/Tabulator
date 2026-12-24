@@ -11,7 +11,9 @@ import { latestWithRetry, allUnreadable } from "../scripts/blend/model-runs.js";
  * Everything here uses a fake fetch: no request leaves this process. */
 
 const wf = parse(readFileSync(new URL("../.github/workflows/blend.yml", import.meta.url), "utf8"));
-const iso = (h) => `2026-12-21T${String(h).padStart(2, "0")}:00:00.000Z`;
+// Yesterday, not a fixed date: the CLI warns about any run over 3 days old, so a written-down date fails once it ages.
+const DAY = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);
+const iso = (h) => `${DAY}T${String(h).padStart(2, "0")}:00:00.000Z`;
 const ok = (h) => ({ ok: true, status: 200, json: async () => ({ last_run_initialisation_time: Date.parse(iso(h)) / 1000 }) });
 
 test("one blip is retried: second try succeeds, one short pause between", async () => {
