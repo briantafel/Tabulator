@@ -19,3 +19,4 @@
 - Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
 - Never put [skip ci] on the head commit of a push that also carries code: GitHub then skips Pages and every other workflow for the whole push.
 - 2026-12-24: merged claude/reports-shape (OnTheSnow parser; resort reports were 0 of 36 while season.yml stayed green).
+- wind-world live pull (branch fix/wind-world-clock, 2026-12-24, awaiting verifier/merge): Worker sends inputs (mode=live, dry_run=false, clock=true) at 02/08/14/20:07, cron :23 is backup; scripts/ops/wind-world-gate.js skips if step 'Live pull completed' succeeded < 4 h ago (renaming that step breaks the gate). Manual runs stay dry, never skip. A Worker dispatch with inputs treats 422 as an error unless the workflow is disabled. No alert yet if wind-world simply stops being started (stall check covers hourly jobs only).

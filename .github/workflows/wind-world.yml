@@ -3,6 +3,8 @@ name: Collect wind observations outside North America
 # Wind for the archive-only resorts abroad (2026-12-23), into source=wind-obs. scripts/archive/wind-world.js lists the networks,
 # licences and limits; wind-world-run.js does the work; wind-world-stations.json is the committed station list.
 # Scheduled: the live pull every 6 h (every source used here keeps at least 7 days, so a few missed runs lose nothing).
+# The clock is the Cloudflare Worker (workers/scheduler, inputs mode=live dry_run=false clock=true); the cron below is the backup.
+# A scheduled start (cron or clock=true) skips when a live pull finished in the last 4 h. A run started by hand never skips.
 # By hand: mode=backfill (history from 2020-10, newest winters first, done markers, rerun until nothing is left),
 # mode=report (table from the markers), mode=stations (rebuild the station list; prints it, commits nothing).
 on:
@@ -39,7 +41,12 @@ on:
         description: "fetch and parse only: nothing uploaded, no markers, no state"
         type: boolean
         default: true
+      clock:
+        description: "set by the Cloudflare scheduler only: skip if a live pull finished in the last 4 h. Leave off by hand."
+        type: boolean
+        default: false
 permissions:
+  actions: read
   contents: read
   issues: write
 concurrency:
@@ -54,12 +61,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
+      - name: Skip if a live pull is already recent
+        id: gate
+        if: github.event_name == 'schedule' || inputs.clock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/ops/wind-world-gate.js
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.skip != 'true'
         with: { python-version: "3.12" }
       - run: pip install duckdb==2.0.0
+        if: steps.gate.outputs.skip != 'true'
       - name: Unit tests
+        if: steps.gate.outputs.skip != 'true'
         run: node --test test/wind-world.test.js
       - name: Run
+        if: steps.gate.outputs.skip != 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -78,6 +96,10 @@ jobs:
           # a scheduled run has no inputs: it is a real run
           WW_DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: node scripts/archive/wind-world-run.js work
+      # The gate looks for this step by name: it succeeds only after a real (not dry) live pull. A skipped run never counts.
+      - name: Live pull completed
+        if: success() && steps.gate.outputs.skip != 'true' && (github.event_name == 'schedule' || (inputs.mode == 'live' && !inputs.dry_run))
+        run: echo "Live wind pull completed."
       - name: Open an issue on failure
         if: failure() && !inputs.dry_run
         uses: actions/github-script@v7

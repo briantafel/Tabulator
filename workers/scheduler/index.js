@@ -19,6 +19,10 @@ export const SCHEDULE = [
   { file: "dynamical-history.yml", every: 1, offset: 0 },
   // 2026-11-23: wind observations (ECCC keeps ~28 days; every missed hour is permanent). Each run re-takes the last 6 h.
   { file: "wind-obs.yml", every: 1, offset: 0 },
+  // 2026-12-24: wind observations outside North America, the live pull at 02, 08, 14, 20 UTC. The workflow's own cron (:23 of
+  // the same hours) stays as a backup; whichever comes second sees the finished pull and skips (scripts/ops/wind-world-gate.js).
+  // `inputs` are sent with the dispatch: without dry_run "false" the workflow's manual default (dry) would save nothing.
+  { file: "wind-world.yml", every: 6, offset: 2, inputs: { mode: "live", dry_run: "false", clock: "true" } },
   { file: "regional-eps.yml", every: 3, offset: 1 },   // 01, 04, … UTC: after DWD/MeteoSwiss publish
   { file: "dynamical-ens.yml", every: 3, offset: 2 },
   { file: "nbm.yml", every: 3, offset: 2 },
@@ -85,6 +89,7 @@ export function due(hour, schedule = SCHEDULE, minute = DEFAULT_MINUTE, dow = un
 }
 
 async function dispatch(env, file) {
+  const inputs = SCHEDULE.find((s) => s.file === file)?.inputs;
   const r = await fetch(`https://api.github.com/repos/${env.REPO}/actions/workflows/${file}/dispatches`, {
     method: "POST",
     headers: {
@@ -93,11 +98,15 @@ async function dispatch(env, file) {
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "tabulator-scheduler",
     },
-    body: JSON.stringify({ ref: "main" }),
+    body: JSON.stringify({ ref: "main", ...(inputs ? { inputs } : {}) }),
   });
-  // 204 = started. 422 = workflow disabled (e.g. history finished): not an error.
-  if (r.status === 204 || r.status === 422) return `${file}: ${r.status === 204 ? "started" : "disabled, skipped"}`;
-  throw new Error(`${file}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  // 204 = started. 422 = workflow disabled (e.g. history finished): not an error. With inputs, a 422 can also mean GitHub
+  // refused an input, so it is only forgiven there when the answer says the workflow is disabled.
+  if (r.status === 204) return `${file}: started`;
+  if (r.status === 422 && !inputs) return `${file}: disabled, skipped`;
+  const why = await r.text();
+  if (r.status === 422 && /disabled workflow/i.test(why)) return `${file}: disabled, skipped`;
+  throw new Error(`${file}: HTTP ${r.status} ${why.slice(0, 200)}`);
 }
 
 export default {
