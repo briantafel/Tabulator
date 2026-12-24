@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-24T12:41:24.474Z",
+ "generatedAt": "2026-12-24T13:20:16.418Z",
  "forecastGeneratedAt": "2026-12-24T06:08:05.891Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T12:41:20.504Z",
+ "blendGeneratedAt": "2026-12-24T13:20:12.654Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-24T11:40:13.675Z",
+ "writtenAt": "2026-12-24T13:20:16.418Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-24",
@@ -13,66 +13,74 @@
   "days": 5,
   "toLabel": "Monday Dec 28"
  },
- "overview": "A strong Pacific storm track brings snow to the western mountains through Christmas, with a second wave Saturday and more systems into next week. The Northeast gets a rain-to-snow change Christmas morning, then a coastal low early next week.",
+ "overview": "A run of Pacific storms is stacking up across the West through the weekend. Cascade and Sierra systems arrive every few days, and the Northeast gets a rain-then-snow system on Christmas. Many forecasters say more storms are likely into the new year, with timing still uncertain.",
  "regions": [
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 56\". Whistler follows. Environment Canada has heavy snow at Whistler Thursday."
+   "text": "A front brings rain and mountain snow Thursday, with a snowfall warning in effect. Cypress Mountain has the highest total, with the heaviest snow on Thursday. Friday and Saturday are mostly showery, with the warmer air keeping the snow line high. Sunday turns milder and wetter.",
+   "basis": "dgu2ex"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 43\", 27\" of it Saturday. Sugar Bowl and Palisades follow. The National Weather Service has heavy snow at Kirkwood Saturday and Saturday night. Winter Storm Warning at Kirkwood from Thursday to Sunday."
+   "text": "A storm arrives Thursday evening and heavy snow falls Friday, with winds gusting to 60 mph in the Sierra. Kirkwood and Sugar Bowl both show about 43 inches over the window. A second wave brings heavy snow Saturday, and the Winter Storm Warning runs through Sunday. Forecasters are fairly confident of more systems into the new year.",
+   "basis": "1hz70ag"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 49\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday night to Friday."
+   "text": "A strong front moves through Thursday with heavy Cascade snow, and winds gust strongly along the Washington coast. Mt. Baker and Mt. Hood Meadows see the most snow on Thursday, and a winter storm warning is in effect for Mt. Baker. A second Pacific system brings more snow and wind Saturday. Forecasters expect a brief break Sunday.",
+   "basis": "vplmd4"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Rain and strong winds fall Thursday, then temperatures drop and the rain turns to snow Christmas morning. Lake-effect snow returns to the southern Adirondacks on Christmas Day. Forecasters are increasingly confident in a coastal low early next week, which favors Stratton, where Monday shows 23 inches. Stratton is at 29 inches for the window and Smugglers' Notch at 27.",
-   "basis": "1lo0uj0"
+   "text": "Heavy rain and gusty winds hit Christmas Eve, then a cold front turns the rain to snow Christmas morning. Stratton and Mount Snow see only light snow Christmas Day. The bigger story is a possible coastal storm around Monday, which could drop about 23 inches at Stratton and 21 at Mount Snow.",
+   "basis": "zuaijq"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 19\", 13\" of it Thursday. RED Mountain and Revelstoke follow. Snowfall Warning at Whitewater from Thursday to Friday."
+   "text": "Snow falls Thursday with a snowfall warning in effect, and Whitewater leads with about 19 inches over the window. Friday turns light and flurry-like. Saturday brings another round of snow, then light flurries into the next week.",
+   "basis": "dv9hle"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings snow to the Montana and Idaho passes overnight into Christmas morning, with heavier totals on the higher terrain. Winds gust 50 to 60 mph around Casper on Thursday night. Grand Targhee is the top resort at 20 inches, and the Weather Service says it may reach 30 inches from Thursday night through Sunday. Whitefish is under a Winter Weather Advisory through Friday.",
-   "basis": "rogqz7"
+   "text": "An atmospheric river brings snow over the passes Thursday, especially along the Idaho-Montana border. Whitefish sees 9 inches Thursday. Grand Targhee is the one to watch: the NWS is calling for more, 17 to 30 inches Thursday night through Sunday. Another wave of snow arrives Saturday afternoon.",
+   "basis": "19m4svf"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 16\", 11\" of it Saturday. The NWS is calling for more at Mammoth: 11 to 24 inches Thursday night through Monday night. Winter Storm Watch at Mammoth from Saturday to Sunday."
+   "text": "A quick storm brings gusty winds and snow Thursday night into Friday, with ridgetop gusts of 70 to 90 mph. Mammoth gets its heaviest snow Saturday, with winds gusting to 60 mph. The NWS is calling for more, 11 to 24 inches Thursday night through Monday night, and a winter storm watch runs for Saturday and Sunday.",
+   "basis": "1mo7abx"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 10\". Brighton and Snowbird follow."
+   "text": "Some of the coldest air of the season settles in early Thursday. A weak system brings light snow Christmas Day, then more on Sunday. Powder Mountain and Brighton each show about 9 inches over the window. Forecasters say confidence is low for the details of a broader system mid to late next week.",
+   "basis": "18ldbhc"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 9\", 5\" of it Thursday. SilverStar and Sun Peaks follow."
+   "text": "Snow falls Thursday with gusty south winds, and Big White leads with about 9 inches over the window. Flurries and milder weather follow on Friday and Saturday. Sunday looks mostly sunny.",
+   "basis": "1lmw75v"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 10\", 5\" of it Sunday. Vail and Arapahoe Basin follow."
+   "text": "Brutal cold grips the high country early Thursday, with wind chills near 30 below zero. Light snow showers return Christmas afternoon. The Front Range faces strong winds Thursday. A short wave brings light snow to the northern and central Colorado mountains Saturday, and more snow is possible Sunday into Monday. Steamboat has the highest total, about 10 inches.",
+   "basis": "1d60cay"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T12:41:20.504Z"
+   "issuedAt": "2026-12-24T13:20:12.654Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -124,12 +132,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T12:41:24.474Z"
+   "issuedAt": "2026-12-24T13:20:16.418Z"
   }
  ],
  "api": {
   "day": "2026-12-24",
-  "calls": 6
+  "calls": 7
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
