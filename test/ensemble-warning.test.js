@@ -71,7 +71,7 @@ test("the switch: a Settings row under forecast.snowfall, default preview", () =
 });
 
 /** The real build on made-up model water. dynDoc: projections-dyn.json; null = no file. */
-function build(mode, dynDoc) {
+function build(mode, dynDoc, forecastDoc) {
   const dir = mkdtempSync(join(tmpdir(), "ens-")), pub = join(dir, "pub"), rawDir = join(dir, "raw/open-meteo-forecast");
   mkdirSync(pub); mkdirSync(rawDir, { recursive: true });
   for (const f of ["blend.json", "slr.json", "blend-factor-overrides.json"]) copyFileSync(join(ROOT, "public", f), join(pub, f));
@@ -80,7 +80,7 @@ function build(mode, dynDoc) {
   writeFileSync(join(pub, "flags.json"), JSON.stringify(flags));
   const fetchedAt = new Date(NOW).toISOString();
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ fetchedAt }));
-  writeFileSync(join(pub, "forecast.json"), JSON.stringify({ resorts: [{ id: "alta", days: [{ date: "2026-12-24" }, { date: "2026-12-25" }] }] }));
+  writeFileSync(join(pub, "forecast.json"), JSON.stringify(forecastDoc ?? { resorts: [{ id: "alta", days: [{ date: "2026-12-24" }, { date: "2026-12-25" }] }] }));
   if (dynDoc) writeFileSync(join(pub, "projections-dyn.json"), JSON.stringify(dynDoc));
   const time = Array.from({ length: 24 * 12 }, (_, i) => new Date(Date.parse("2026-12-22T00:00:00Z") + i * 3600e3).toISOString().slice(0, 16));
   const hourly = { time };
@@ -114,6 +114,27 @@ test("whole build: off is the file without the check; on only adds ens fields; n
     delete b.doc.ensCheck;
     for (const r of Object.values(b.doc.resorts)) for (const d of r.days) delete d.ens;
     assert.equal(JSON.stringify(b.doc), JSON.stringify(off.doc));
+  }
+});
+
+test("whole build: valid JSON of the wrong shape never stops the blend and leaves nothing half checked", () => {
+  const inits = { ecmwf_ifs_ens: INIT, gefs: INIT };
+  const fine = { "2026-12-24": extent(1), "2026-12-25": extent(1) };
+  const dynOk = { inits, resorts: { alta: { extent: fine } } };
+  const off = build("off", dynOk);
+  const cases = [
+    // The first day is good and the second throws, so there is a half-written field to take back.
+    [{ inits, resorts: { alta: { extent: { ...fine, "2026-12-25": extent(1, { models: 2 }) } } } }],
+    [dynOk, { resorts: {} }],
+    [dynOk, { resorts: [null] }],
+    [dynOk, { resorts: [{ id: "alta", days: {} }] }],
+  ];
+  for (const [dynDoc, forecastDoc] of cases) {
+    const bad = build("on", dynDoc, forecastDoc);
+    assert.deepEqual(bad.doc.ensCheck, { status: "unchecked", init: null, checked: 0, over: 0, missing: null });
+    assert.match(bad.log, /::warning title=blend: ensemble check failed::/);
+    delete bad.doc.ensCheck;
+    assert.equal(JSON.stringify(bad.doc), JSON.stringify(off.doc));
   }
 });
 

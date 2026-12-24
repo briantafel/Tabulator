@@ -216,14 +216,22 @@ if (capAsked) {
    nothing; an unusable file means "unchecked" with a warning, and the blend is still published. */
 const modes = parseFlags(await readJson(`${pub}/flags.json`, null));
 if (modes["forecast.ensembleWarning"] !== "off" && modes["forecast.snowfall"] !== "off") {
-  const res = ensCheck(out, await readJson(`${pub}/projections-dyn.json`, null), await readJson(`${pub}/forecast.json`, null), Date.parse(fetchedAt));
-  out.ensCheck = res.ensCheck;
-  const c = res.ensCheck;
-  log(`ensemble check: ${c.status}; ${c.checked} resort-days checked, ${c.over} above every member, ${c.missing} unchecked; run ${c.init ?? "unknown"}`);
-  if (c.missing) {
-    const why = Object.entries(res.reasons).map(([k, v]) => `${v} × ${k}`).join("; ");
-    log(`✗ ENSEMBLE CHECK: ${c.missing} resort-days not checked. ${why}`);
-    console.error(`::warning title=blend: ensemble check incomplete::${c.missing} resort-days not checked (${why})`);
+  try {
+    const res = ensCheck(out, await readJson(`${pub}/projections-dyn.json`, null), await readJson(`${pub}/forecast.json`, null), Date.parse(fetchedAt));
+    out.ensCheck = res.ensCheck;
+    const c = res.ensCheck;
+    log(`ensemble check: ${c.status}; ${c.checked} resort-days checked, ${c.over} above every member, ${c.missing} unchecked; run ${c.init ?? "unknown"}`);
+    if (c.missing) {
+      const why = Object.entries(res.reasons).map(([k, v]) => `${v} × ${k}`).join("; ");
+      log(`✗ ENSEMBLE CHECK: ${c.missing} resort-days not checked. ${why}`);
+      console.error(`::warning title=blend: ensemble check incomplete::${c.missing} resort-days not checked (${why})`);
+    }
+  } catch (e) {
+    // Valid JSON of the wrong shape must not stop the blend: drop what was half written and call the whole file unchecked.
+    for (const r of Object.values(out.resorts)) for (const d of r.days) delete d.ens;
+    out.ensCheck = { status: "unchecked", init: null, checked: 0, over: 0, missing: null };
+    log(`✗ ENSEMBLE CHECK FAILED, nothing checked: ${e.message}`);
+    console.error(`::warning title=blend: ensemble check failed::nothing checked; projections-dyn.json or forecast.json has an unexpected shape (${e.message})`);
   }
 }
 await writeFile(`${pub}/blend-forecast.json`, JSON.stringify(out) + "\n");
