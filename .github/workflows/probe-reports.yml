@@ -34,7 +34,7 @@ jobs:
       - name: Fetch and describe the page
         env:
           PROBE_CANARY: ${{ inputs.canary }}
-        run: node scripts/probe-shape.mjs
+        run: node scripts/probe-onthesnow.js "${{ inputs.url }}" onthesnow-page.html
 
       # always(): a 403 or a consent wall is exactly the body worth reading,
       # and the fetch step exits non-zero on one.

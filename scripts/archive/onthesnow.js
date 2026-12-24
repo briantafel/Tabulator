@@ -66,10 +66,11 @@ export function reportsToRows(html, { resort, fetchedAt, runId }) {
 export function skireportToRows(html, { resort, fetchedAt, runId }) {
   const o = pageObject(html, ["recent", "snow", "depths"]);
   if (!o) throw new Error("no snow report object (recent/snow/depths) — the page shape moved");
-  if (!Array.isArray(o.recent)) throw new Error("snow report has no recent[] list");
-  for (const v of [o.snow, o.depths, ...o.recent, ...o.recent.flatMap((d) => Object.values(d ?? {}))]) {
+  const days = Array.isArray(o.recent) ? [...o.recent, ...o.recent.flatMap((d) => Object.values(d ?? {}))] : [];
+  for (const v of [o.snow, o.depths, o.recent, ...days]) {
     if (v instanceof Unresolved) throw new Error(`snow report points at ${v.ref}, which is not in the page — the shape moved`);
   }
+  if (!Array.isArray(o.recent)) throw new Error("snow report has no recent[] list");
   const reportedAt = o.recentLastModified || o.updatedAt;
   const issued = reportedAt && !Number.isNaN(Date.parse(reportedAt)) ? new Date(reportedAt).toISOString() : null;
   const base = { source: "onthesnow", resort_id: resort.id, fetched_at: fetchedAt, run_id: runId, parser_version: PARSER_VERSION };
