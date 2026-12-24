@@ -21,3 +21,5 @@
 - 2026-12-24: merged claude/reports-shape (OnTheSnow parser; resort reports were 0 of 36 while season.yml stayed green).
 - 2026-12-23 one-off R2 reads: no R2 access from a session. Worked: a temporary workflow with `on: push` on a throwaway branch (tmp/...), repo secrets, `aws s3 cp` only; read output via `gh api .../actions/jobs/<id>/logs` (public repo: never print paid rows). Run artifacts cannot be downloaded (proxy blocks the blob host). Deleting a remote branch is refused (403): tmp/stratton-read is left for Brian to delete.
 - open-meteo-forecast archive rows carry no model run time; the nearest evidence is modelRuns in the committed public/blend-forecast.json.
+- 2026-12-23 evening: merged claude/anchor-terrain-maps (ab9d46c). Cause of failing Pages deploys from 00Z: dated test fixtures in blend-check-outage aging out; fixed. All nine new anchors confirmed in terrain-live (refresh run 51493754921) and on the live site.
+- Cloud sessions: curl to briantafel.github.io is refused, but WebFetch read forecast.json and terrain/index.json there (long files: use offset).
