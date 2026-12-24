@@ -118,7 +118,10 @@ export function RegionalStill({ rm, onOpen, loop = false }) {
   const date = sc.win.dates[day === last ? count - 1 : q];
   /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width).
      A square scene is the whole picture: no header or card to keep clear of. */
-  const bounds = useMemo(() => [SAFE.side, square ? SAFE.side : SAFE.top, fw - SAFE.side, fh - (square ? SAFE.side : SAFE.bottom)], [fw, fh, square]);
+  /* A square picture whose dots may sit near its edges (scenes.json marginCss, the 100 km Sierra frame) lets a label go to 1 px
+     of the edge, so it stays beside its dot and clear of its neighbours. */
+  const inset = sc.cfg.marginCss != null ? 1 : SAFE.side;
+  const bounds = useMemo(() => (square ? [inset, inset, fw - inset, fh - inset] : [SAFE.side, SAFE.top, fw - SAFE.side, fh - SAFE.bottom]), [fw, fh, square, inset]);
   const lay = useMemo(() => layout(sc, day, 1, 0, 0, bounds), [sc, day, bounds]);
   /* a loop keeps one crop, the last day's, so the picture never shifts between frames */
   const cropLay = useMemo(() => (loop ? layout(sc, last, 1, 0, 0, bounds, true) : lay), [loop, sc, last, bounds, lay]);
