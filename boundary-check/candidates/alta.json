@@ -1,5 +1,5 @@
 {
- "status": "CANDIDATE - not checked against the trail map; not used by any map",
+ "status": "CANDIDATE - checked against the 2026-27 trail map; not approved; not used by any map",
  "ring": [
   [
    40.584202,
@@ -274,52 +274,48 @@
    -111.622224
   ],
   [
-   40.590975,
-   -111.621426
+   40.590749,
+   -111.621019
   ],
   [
-   40.590757,
-   -111.620464
+   40.590525,
+   -111.620682
   ],
   [
-   40.590453,
-   -111.619324
+   40.590181,
+   -111.620121
   ],
   [
-   40.590124,
-   -111.618183
+   40.589904,
+   -111.619669
   ],
   [
-   40.589649,
-   -111.616747
+   40.589439,
+   -111.618917
   ],
   [
-   40.58916,
-   -111.615394
+   40.589155,
+   -111.618556
   ],
   [
-   40.588205,
-   -111.613239
+   40.588086,
+   -111.617546
   ],
   [
-   40.587532,
-   -111.611623
+   40.58639,
+   -111.615457
   ],
   [
-   40.586846,
-   -111.610008
+   40.586103,
+   -111.615234
   ],
   [
-   40.586407,
-   -111.608768
+   40.585472,
+   -111.615072
   ],
   [
-   40.586076,
-   -111.608033
-  ],
-  [
-   40.585768,
-   -111.607363
+   40.584877,
+   -111.614788
   ],
   [
    40.585484,
@@ -1055,11 +1051,144 @@
  "disclaimer": "Provided by UGRC 'as is' and 'as available', no warranty; not a legal, permit or operating boundary. Full text: boundary-check/candidates/ATTRIBUTION.txt",
  "fetched": "2026-12-23",
  "season": "UGRC layer last edited 2026-03-07; states no season",
- "trail_map_check": "NOT DONE. https://www.alta.com/plan-your-trip links the 2026-27 map; the image could not be viewed",
+ "trail_map_check": {
+  "result": "pass, with judgement calls listed in changes",
+  "season": "2026-27",
+  "checked": "2026-12-24",
+  "page": "https://www.alta.com/plan-your-trip",
+  "image": "26_27_Alta_Trailmap_WEB.jpg (viewed only, not stored)",
+  "note": "The map prints no ski-area boundary line and is an artistic perspective, so it settles what is in or out, not where an edge lies."
+ },
  "terrain": "USGS 3DEP 1/3 arc-second (10 m)",
  "changes": [
   "Points 202-204 of the official ring (Sugarloaf Pass): moved 5 m north so Snowbird's 148 m Sugarloaf Connector stays drawn on Snowbird's map. Cartographic choice: the official line already sits on the crest here.",
   "Points 229 and 230 (Baldy north shoulder): moved 22 m and 35 m east, to ground up to 9 m higher on the USGS 10 m DEM.",
-  "Point 240 moved 20 m east and four points added between 239 and 241 (ridge above The Keyhole): the official line cut 13-20 m west of a crest 3-10 m higher."
- ]
+  "Point 240 moved 20 m east and four points added between 239 and 241 (ridge above The Keyhole): the official line cut 13-20 m west of a crest 3-10 m higher.",
+  "North-east edge above the Summer Road (Patsey Marley): state points 68-79 replaced by a line 15 m uphill of the road, then a straight line to the ridge. About 61 acres and no runs removed. The trail map prints 'Patsey Marley, backcountry conditions exist' on this slope but draws no line. The road edge follows the mapped road; the straight part is a guess and could be 100 m or more out."
+ ],
+ "replaced_state_points": {
+  "why": "put these back in place of the new edge to restore the state line at Patsey Marley",
+  "points": [
+   [
+    40.590975,
+    -111.621426
+   ],
+   [
+    40.590757,
+    -111.620464
+   ],
+   [
+    40.590453,
+    -111.619324
+   ],
+   [
+    40.590124,
+    -111.618183
+   ],
+   [
+    40.589649,
+    -111.616747
+   ],
+   [
+    40.58916,
+    -111.615394
+   ],
+   [
+    40.588205,
+    -111.613239
+   ],
+   [
+    40.587532,
+    -111.611623
+   ],
+   [
+    40.586846,
+    -111.610008
+   ],
+   [
+    40.586407,
+    -111.608768
+   ],
+   [
+    40.586076,
+    -111.608033
+   ],
+   [
+    40.585768,
+    -111.607363
+   ]
+  ]
+ },
+ "closed": [
+  {
+   "name": "Snake Pit",
+   "kind": "permanent",
+   "label_on_map": "PERMANENTLY CLOSED / SNAKE PIT",
+   "ring": [
+    [
+     40.58655,
+     -111.6275
+    ],
+    [
+     40.5867,
+     -111.6276
+    ],
+    [
+     40.5871,
+     -111.6275
+    ],
+    [
+     40.5875,
+     -111.6273
+    ],
+    [
+     40.5879,
+     -111.62715
+    ],
+    [
+     40.5883,
+     -111.6272
+    ],
+    [
+     40.58885,
+     -111.6271
+    ],
+    [
+     40.5883,
+     -111.6261
+    ],
+    [
+     40.5879,
+     -111.6261
+    ],
+    [
+     40.5875,
+     -111.6261
+    ],
+    [
+     40.5871,
+     -111.6261
+    ],
+    [
+     40.5867,
+     -111.6259
+    ],
+    [
+     40.58655,
+     -111.6262
+    ],
+    [
+     40.58655,
+     -111.6275
+    ]
+   ],
+   "source": "Alta 2026-27 trail map (hatched patch; name and closure read from it)",
+   "season": "2026-27",
+   "placed_by": "Tabulator, by eye on USGS 10 m terrain; not a surveyed or resort-supplied shape",
+   "confidence": "inferred",
+   "uncertainty_m": 40,
+   "basis": "The patch lies between Home Run and High Nowhere, just uphill of the Sunnyside lift. Eight landmarks shared by the trail map and OpenStreetMap project it onto a steep ravine about 20-30 m deep; the outline is the ravine rim. That projection alone is only good to about 40-200 m, so the ravine, not the projection, sets the edges."
+  }
+ ],
+ "closed_note": "Permanent closures only, never daily status. scripts/maps/boundary.py reads only \"ring\" and \"keep\" and ignores this list today."
 }
