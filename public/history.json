@@ -820,10 +820,10 @@
    "sierra-at-tahoe": 0,
    "homewood": 0,
    "mammoth": 0,
-   "mt-baker": 24,
-   "crystal": 18,
-   "stevens-pass": 30,
-   "mt-bachelor": 4,
+   "mt-baker": 27,
+   "crystal": 19,
+   "stevens-pass": 29,
+   "mt-bachelor": 3,
    "telluride": 1,
    "crested-butte": 1,
    "aspen-highlands": 1,
@@ -842,15 +842,15 @@
    "grand-targhee": 0,
    "sun-valley": 0,
    "big-sky": 0,
-   "taos": 3,
+   "taos": 4,
    "wolf-creek": 0,
    "revelstoke": 3,
-   "whistler": 26,
+   "whistler": 28,
    "lake-louise": 0,
    "kicking-horse": 0,
    "fernie": 1,
    "red-mountain": 1,
-   "whitewater": 1,
+   "whitewater": 0,
    "panorama": 0,
    "kimberley": 0,
    "big-white": 0,
@@ -859,26 +859,26 @@
    "sunshine": 0,
    "norquay": 0,
    "marmot": 0,
-   "cypress": 32,
+   "cypress": 35,
    "whiteface": 0,
    "stowe": 0,
    "killington": 0,
    "jay-peak": 0,
    "tremblant": 0,
-   "le-massif": 1,
-   "mont-sainte-anne": 1,
+   "le-massif": 2,
+   "mont-sainte-anne": 0,
    "blue-mountain": 0,
    "whitefish": 1,
-   "ski-santa-fe": 1,
+   "ski-santa-fe": 0,
    "stratton": 0,
    "sugarbush": 0,
    "gore": 0,
    "smugglers-notch": 0,
    "mount-snow": 0,
    "pico": 0,
-   "mt-hood-meadows": 9,
+   "mt-hood-meadows": 8,
    "timberline": 10,
-   "mt-hood-skibowl": 8
+   "mt-hood-skibowl": 7
   }
  },
  "parts": {
@@ -5146,23 +5146,23 @@
    },
    "mt-baker": {
     "am": 1,
-    "pm": 5,
-    "night": 18
+    "pm": 6,
+    "night": 20
    },
    "crystal": {
     "am": 0,
     "pm": 2,
-    "night": 16
+    "night": 17
    },
    "stevens-pass": {
     "am": 0,
-    "pm": 2,
+    "pm": 1,
     "night": 28
    },
    "mt-bachelor": {
     "am": 0,
     "pm": 0,
-    "night": 4
+    "night": 3
    },
    "telluride": {
     "am": 0,
@@ -5257,7 +5257,7 @@
    "taos": {
     "am": 0,
     "pm": 3,
-    "night": 0
+    "night": 1
    },
    "wolf-creek": {
     "am": 0,
@@ -5272,7 +5272,7 @@
    "whistler": {
     "am": 2,
     "pm": 3,
-    "night": 21
+    "night": 23
    },
    "lake-louise": {
     "am": 0,
@@ -5297,7 +5297,7 @@
    "whitewater": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "panorama": {
     "am": 0,
@@ -5341,8 +5341,8 @@
    },
    "cypress": {
     "am": 3,
-    "pm": 2,
-    "night": 27
+    "pm": 3,
+    "night": 29
    },
    "whiteface": {
     "am": 0,
@@ -5372,12 +5372,12 @@
    "le-massif": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 2
    },
    "mont-sainte-anne": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "blue-mountain": {
     "am": 0,
@@ -5391,7 +5391,7 @@
    },
    "ski-santa-fe": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "stratton": {
@@ -5427,7 +5427,7 @@
    "mt-hood-meadows": {
     "am": 0,
     "pm": 0,
-    "night": 9
+    "night": 8
    },
    "timberline": {
     "am": 0,
@@ -5437,9 +5437,9 @@
    "mt-hood-skibowl": {
     "am": 0,
     "pm": 0,
-    "night": 8
+    "night": 7
    }
   }
  },
- "updatedAt": "2026-12-23T21:08:01.723Z"
+ "updatedAt": "2026-12-24T06:08:05.891Z"
 }
