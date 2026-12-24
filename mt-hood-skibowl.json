@@ -1,0 +1,239 @@
+{
+ "resort": "mt-hood-skibowl",
+ "ski_area": "Mt. Hood Skibowl",
+ "date_utc": "2026-12-24",
+ "frame_km": 6.962,
+ "px": 4096,
+ "m_per_px": 1.7,
+ "frame_bbox_lonlat": [
+  -121.817163,
+  45.260519,
+  -121.728263,
+  45.32306
+ ],
+ "crop": [
+  -121.79799030598649,
+  45.27646465765227,
+  -121.7473801940135,
+  45.31206714234773
+ ],
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m)",
+  "native_res_deg": 9.259259259259259e-05,
+  "native_res_m": [
+   10.3,
+   7.3
+  ],
+  "native_res_m_note": "N-S x E-W",
+  "native_shape": [
+   734,
+   1043
+  ],
+  "voids_filled_fraction": 0.0,
+  "heightmap_px": 2224,
+  "heightmap_spacing_m": 3.4,
+  "heightmap_z_m": [
+   783.2,
+   1649.4
+  ],
+  "heightmap_quantisation_m": 0.013,
+  "upsample_note": "bicubic from the native grid; detail is limited by the native DEM, not the mesh"
+ },
+ "snow": {
+  "nbm_checked": true,
+  "cross_check": null,
+  "source": "NBM",
+  "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+  "run": "2026-12-24T12:00:00+00:00",
+  "grid": "NBM 2.5 km",
+  "slr": "NBM's own snow ratio",
+  "nbm_check": "inside the NBM grid, values present"
+ },
+ "caption_source": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+ "relief": {
+  "clipped_pct": 0.0,
+  "darkest1pct_grey_pct": 54.5,
+  "darkest1pct_value": 139.0,
+  "median_value": 211.3,
+  "raw_clipped_pct": 0.0,
+  "raw_p_lo": 167.33,
+  "raw_p_hi": 217.33,
+  "lights": "even",
+  "exposure": -0.9,
+  "exaggeration": 2.0,
+  "levels": {
+   "p_lo": 0.5,
+   "p_hi": 99.7,
+   "out_lo": 0.52,
+   "out_hi": 0.975,
+   "gamma": 0.85
+  },
+  "samples": 48,
+  "mesh_vertex_spacing_m": 5.91
+ },
+ "blender": {
+  "displacement_check": "displacement check: max error 2.88e-06 of the height range, 40626 distinct 16-bit levels sampled",
+  "blend_mb": 6.3,
+  "render_s": 808.0,
+  "blender_wall_s": 809
+ },
+ "svg_scale_vs_1800px_maps": 1.295,
+ "nosnow": false,
+ "low": false,
+ "inside_range_in": [
+  6.8,
+  13.3
+ ],
+ "levels_in": [
+  8.0,
+  10.0,
+  12.0
+ ],
+ "base": [
+  1109.8,
+  6.8
+ ],
+ "top": [
+  1529.0,
+  13.2
+ ],
+ "lifts": 9,
+ "lifts_dropped": [],
+ "runs_dropped": [],
+ "runs": 73,
+ "outline": "skiable terrain from runs",
+ "outline_acres": 605,
+ "app": {
+  "ref_viewport": [
+   402.0,
+   874.0
+  ],
+  "band": {
+   "side": 10.0,
+   "top": 64.0,
+   "bottom": 118.0
+  },
+  "m_per_ref_px": 7.966,
+  "full": {
+   "img": "mt-hood-skibowl-full.webp",
+   "px": [
+    2043,
+    4096
+   ],
+   "ref": [
+    435.93,
+    874.0
+   ],
+   "focus": {
+    "x0": 0.0621,
+    "y0": 0.3453,
+    "x1": 0.9384,
+    "y1": 0.5929
+   },
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.7327,
+      "y": 0.4531,
+      "in": 8.0
+     },
+     {
+      "x": 0.3399,
+      "y": 0.5134,
+      "in": 10.0
+     },
+     {
+      "x": 0.3813,
+      "y": 0.561,
+      "in": 12.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.467,
+      "y": 0.3556,
+      "kind": "base",
+      "in": 6.8,
+      "ft": 3641
+     },
+     {
+      "x": 0.2732,
+      "y": 0.5541,
+      "kind": "top",
+      "in": 13.2,
+      "ft": 5016
+     }
+    ]
+   }
+  },
+  "sheet": {
+   "img_clean": "mt-hood-skibowl-sheet.webp",
+   "img": "mt-hood-skibowl-sheet-baked.webp",
+   "side_m": 3343,
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.7416,
+      "y": 0.4668,
+      "in": 8.0
+     },
+     {
+      "x": 0.3334,
+      "y": 0.5923,
+      "in": 10.0
+     },
+     {
+      "x": 0.3764,
+      "y": 0.6914,
+      "in": 12.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.4655,
+      "y": 0.2636,
+      "kind": "base",
+      "in": 6.8,
+      "ft": 3641
+     },
+     {
+      "x": 0.2641,
+      "y": 0.677,
+      "kind": "top",
+      "in": 13.2,
+      "ft": 5016
+     }
+    ]
+   }
+  }
+ },
+ "busiest_crop_xy": [
+  1412,
+  1360,
+  1024
+ ],
+ "timing_s": {
+  "setup_s": 21,
+  "dem_s": 1,
+  "relief_s": 811,
+  "snow_s": 22,
+  "vectors_s": 10,
+  "compose_s": 68,
+  "total_s": 933
+ },
+ "files": [
+  "mt-hood-skibowl-full.webp",
+  "mt-hood-skibowl-heightmap16.png",
+  "mt-hood-skibowl-meta.json",
+  "mt-hood-skibowl-relief.png",
+  "mt-hood-skibowl-sheet-baked.webp",
+  "mt-hood-skibowl-sheet.webp",
+  "mt-hood-skibowl-tiles.json",
+  "mt-hood-skibowl-vectors.svg",
+  "mt-hood-skibowl.blend",
+  "mt-hood-skibowl.png",
+  "mt-hood-skibowl.svg"
+ ]
+}
