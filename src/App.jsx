@@ -109,6 +109,8 @@ export default function Tabulator() {
   const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
   /* And for the all-mountain still (radar.regionalWideStill, 2026-12-23). */
   const [wideOverride, setWideOverride] = useState(() => loadSaved("regionalWideStill", null));
+  /* And for the Sierra range sheet's two pictures (radar.sierraSheetMaps). */
+  const [sierraOverride, setSierraOverride] = useState(() => loadSaved("sierraSheetMaps", null));
   /* The regional map's fullscreen player: { scene } while open. */
   const [regionalOpen, setRegionalOpen] = useState(null);
   const [settings, setSettings] = useState(false);
@@ -172,6 +174,7 @@ export default function Tabulator() {
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
     "radar.regionalWideStill": wideOverride,
+    "radar.sierraSheetMaps": sierraOverride,
     "terrain.onMountain": view3dOverride,
   });
   const projMode = modes["forecast.projections"];
@@ -271,9 +274,12 @@ export default function Tabulator() {
   const wideMode = modes["radar.regionalWideStill"];
   const wideOn = flags["radar.regionalWideStill"];
   const chooseWide = (on) => setWideOverride(nextOverride(on, wideMode));
+  const sierraMode = modes["radar.sierraSheetMaps"];
+  const sierraOn = flags["radar.sierraSheetMaps"];
+  const chooseSierra = (on) => setSierraOverride(nextOverride(on, sierraMode));
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
-  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn, wide: wideOn });
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn, wide: wideOn, sheet: sierraOn });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
@@ -326,6 +332,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("regionalWideStill", wideOverride); }, [wideOverride]);
+  useEffect(() => { saveLocal("sierraSheetMaps", sierraOverride); }, [sierraOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
@@ -561,6 +568,13 @@ export default function Tabulator() {
               <span className="pill sm">
                 <button className={!wideOn ? "on" : ""} onClick={() => chooseWide(false)}>Off</button>
                 <button className={wideOn ? "on" : ""} onClick={() => chooseWide(true)}>On</button>
+              </span>
+            </div>}
+            {canChoose(sierraMode) && flags["radar.regionalMap"] && <div className="set">
+              <span className="set-label">Sierra range maps</span>
+              <span className="pill sm">
+                <button className={!sierraOn ? "on" : ""} onClick={() => chooseSierra(false)}>Off</button>
+                <button className={sierraOn ? "on" : ""} onClick={() => chooseSierra(true)}>On</button>
               </span>
             </div>}
             {canChoose(rPreviewMode) && flags["radar.regionalMap"] && <div className="set">
@@ -921,8 +935,8 @@ export default function Tabulator() {
         onNewTrip={(list, named) => place && newTrip(list, named, place.title, sheetWindow(place.rows[0]))}
         onRemoveFromTrip={(id) => place && removeFromTrip(id, null, place.title)}
         season={seasonOn ? feedRaw.season : null}
-        /* The range's own snowfall map (Brian, 2026-12-07), under the same checks as the read-out's; none: the sheet as it was. */
-        regional={place && regional.state === "ready" ? regional.byKey(place.key) : null}
+        /* The range's own snowfall maps (Brian, 2026-12-07; two for the Sierra, 2026-12-24), under the same checks as the read-out's; none: the sheet as it was. */
+        regional={place && regional.state === "ready" ? regional.sheetMaps(place.key) : []}
         onRegional={(region, scene) => setRegionalOpen({ region, scene })}
       />
 

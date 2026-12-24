@@ -257,10 +257,10 @@ export function regionGate(rg, { preview = false } = {}) {
   return { state: "off-pending", note: `${rg?.title ?? "region"}: map off, ${why}` };
 }
 /** The scenes of the regions that are not gated off (the only ones the app fetches or draws). */
-export function openScenes(cfg, { preview = false, wide = true } = {}) {
+export function openScenes(cfg, { preview = false, wide = true, sheet = false } = {}) {
   const regions = cfg?.regions ?? {};
   const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
-  return (cfg?.scenes ?? []).filter((s) => (wide || !s.stillOnly) && !regionGate(regions[regionOf(s)], { preview }));
+  return (cfg?.scenes ?? []).filter((s) => (wide || !s.stillOnly) && (sheet || !regions[regionOf(s)]?.sheetOf) && !regionGate(regions[regionOf(s)], { preview }));
 }
 /** The range's all-mountain picture (region "wideStill", switch radar.regionalWideStill): { scene } when it can be drawn, else
  *  { problem } and the range keeps its own still. It must cover the same days as that still. `scenes` = the loaded scenes
@@ -273,6 +273,21 @@ export function pickWideStill(rg, scenes, still, bad = {}) {
   if (problem) return { problem: `${s.cfg.tab}: ${problem}` };
   if (s.win.dates.join() !== still.win.dates.join()) return { problem: `${s.cfg.tab}: its days ${s.win.dates.join(" ")} are not the maps' days ${still.win.dates.join(" ")}` };
   return { scene: s };
+}
+/* Pictures of a range's own sheet (switch radar.sierraSheetMaps; Brian, 2026-12-24: "the Sierra" gets two). A region with
+   `sheetOf` is drawn only on that range's sheet, never in the read-out (it has no readoutKey). `fallback` names a region whose
+   picture stands in while this one's own wide picture cannot be drawn (Tahoe's, until Bear Valley has a forecast). */
+/** For each sheetOf region, which ready region supplies its picture: { [rid]: sourceRid }. A region with neither is left out. */
+export function sheetSources(regions) {
+  const out = {};
+  for (const [rid, r] of Object.entries(regions)) {
+    if (!r.region?.sheetOf) continue;
+    const own = r.state === "ready", fb = r.region.fallback;
+    if (own && (r.poster || !fb)) out[rid] = rid;
+    else if (fb && regions[fb]?.state === "ready") out[rid] = fb;
+    else if (own) out[rid] = rid;
+  }
+  return out;
 }
 /** The still of a range, which is also the scene its loop plays and fullscreen opens on: among the open scenes, the one holding the
  *  range's top resort (biggest total over the window; Brian, 2026-12-23). A tie, or no totals: the named scene, then the range's

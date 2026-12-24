@@ -143,8 +143,8 @@ test("scene shape: frames up to 100 km on the long side, resort dots at least 24
   const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
   for (const sc of cfg.scenes) assert.equal(sceneShapeProblem(sc), null, sc.id);
   for (const [rid, rg] of Object.entries(cfg.regions)) {
-    assert.ok(rg.readoutKey && rg.title && rg.scenes.includes(rg.still), rid);
-    for (const id of rg.scenes) assert.equal(cfg.scenes.find((s) => s.id === id)?.region, rid, id);
+    assert.ok((rg.readoutKey || rg.sheetOf) && rg.title && rg.scenes.includes(rg.still), rid);
+    for (const id of rg.scenes) assert.equal(cfg.scenes.find((s) => s.id === id)?.region, rg.fallback ?? rid, id);
   }
   assert.equal(cfg.rangeRule.maxFrameKm * 1000, MAX_FRAME_M);
   assert.equal(cfg.rangeRule.minDotGapCss, MIN_DOT_GAP_CSS);
