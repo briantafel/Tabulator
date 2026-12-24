@@ -39,16 +39,18 @@ const out = {
   resorts: {},
 };
 const failed = [];
+// Said the moment it happens, not only at the end: a run stopped by the step timeout never reaches the summary.
+const fail = (msg) => { failed.push(msg); console.error(`  ✗ ${msg}`); };
 for (const r of resorts) {
   const c = coordsOf(r);
-  if (!c) { failed.push(`${r.id}: no coordinates`); continue; }
+  if (!c) { fail(`${r.id}: no coordinates`); continue; }
   const q = new URLSearchParams({
     latitude: c[0], longitude: c[1], hourly: "temperature_2m", models: MODELS.join(","),
     forecast_days: String(DAYS + 1), timezone: r.tz, timeformat: "iso8601",
   });
   if (elevations[r.id]) q.set("elevation", String(elevations[r.id]));
   try {
-    const { status, text } = await fetchText(`https://api.open-meteo.com/v1/forecast?${q}`, { retries: 2, delayMs: 4000 });
+    const { status, text } = await fetchText(`https://api.open-meteo.com/v1/forecast?${q}`, { retries: 2, delayMs: 4000, timeoutMs: 20000 });
     if (status !== 200) throw new Error(`HTTP ${status}: ${text.slice(0, 160)}`);
     const j = JSON.parse(text);
     const perModel = {};
@@ -62,12 +64,11 @@ for (const r of resorts) {
     if (!days.length) throw new Error("no complete days");
     out.resorts[r.id] = { elevation: elevations[r.id] ?? null, days: days.slice(0, DAYS) };
   } catch (e) {
-    failed.push(`${r.id}: ${e.message}`);
+    fail(`${r.id}: ${e.message}`);
   }
   await sleep(300);
 }
 await writeFile(`${pub}/temps.json`, JSON.stringify(out) + "\n");
 const ok = Object.keys(out.resorts).length;
 console.error(`temps: ${ok}/${resorts.length} resorts (${out.validated ? out.version : "UNVALIDATED equal weights"})`);
-for (const f of failed) console.error(`  ✗ ${f}`);
 if (ok < 0.9 * resorts.length) process.exit(1);
