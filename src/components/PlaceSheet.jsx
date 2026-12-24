@@ -119,7 +119,8 @@ export default function PlaceSheet({
           <Table data={place.rows} metric={metric} favs={favs} onOpen={onOpen} />
           {/* Avalanche by forecast zone, never one rating for the region
               (season.json, so it follows the Shaping up switch). */}
-          {season?.avalanche && <PlaceAvalanche zones={regionAvalanche(place.rows.map((r) => ({ r })), season)} />}
+          {season?.avalanche && <PlaceAvalanche zones={regionAvalanche(place.rows.map((r) => ({ r })), season)}
+            uncovered={place.rows.filter((r) => season.avalancheNoZone?.[r.id]).map((r) => r.name)} />}
         </div>
 
         {removing && (
