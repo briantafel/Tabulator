@@ -95,6 +95,8 @@ export default function Tabulator() {
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
   /* And for the sky words that follow our snowfall (weather.skyOurs, 2026-12-22). */
   const [skyOverride, setSkyOverride] = useState(() => loadSaved("skyOurs", null));
+  /* And for the ensemble warning (forecast.ensembleWarning, 2026-12-23). */
+  const [ensOverride, setEnsOverride] = useState(() => loadSaved("ensembleWarning", null));
   /* And for older resort reports in Shaping up (season.staleReports, 2026-12-21). */
   const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
   /* And for observed depth and "-3 days" (season.observedDepth, 2026-12-22). */
@@ -166,6 +168,7 @@ export default function Tabulator() {
     "season.observedDepth": observedOverride,
     "forecast.snowfall": snowOverride,
     "weather.skyOurs": skyOverride,
+    "forecast.ensembleWarning": ensOverride,
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
     "radar.regionalWideStill": wideOverride,
@@ -235,6 +238,10 @@ export default function Tabulator() {
   const skyMode = modes["weather.skyOurs"];
   const skyOn = flags["weather.skyOurs"] && snowOn;
   const chooseSky = (on) => setSkyOverride(nextOverride(on, skyMode));
+  /* Marks a day where our snow is above every ensemble run (lib/ensemble.js). Only about our snowfall. */
+  const ensMode = modes["forecast.ensembleWarning"];
+  const ensOn = flags["forecast.ensembleWarning"] && snowOn;
+  const chooseEns = (on) => setEnsOverride(nextOverride(on, ensMode));
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
      screen, the written read-out included, comes from one set of numbers. */
   const chooseSnow = (on) => {
@@ -315,6 +322,7 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("observedDepth", observedOverride); }, [observedOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("skyOurs", skyOverride); }, [skyOverride]);
+  useEffect(() => { saveLocal("ensembleWarning", ensOverride); }, [ensOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("regionalWideStill", wideOverride); }, [wideOverride]);
@@ -529,6 +537,13 @@ export default function Tabulator() {
               <span className="pill sm">
                 <button className={!skyOn ? "on" : ""} onClick={() => chooseSky(false)}>Off</button>
                 <button className={skyOn ? "on" : ""} onClick={() => chooseSky(true)}>On</button>
+              </span>
+            </div>}
+            {canChoose(ensMode) && snowOn && <div className="set">
+              <span className="set-label">Ensemble warning</span>
+              <span className="pill sm">
+                <button className={!ensOn ? "on" : ""} onClick={() => chooseEns(false)}>Off</button>
+                <button className={ensOn ? "on" : ""} onClick={() => chooseEns(true)}>On</button>
               </span>
             </div>}
             {canChoose(regionalMode) && <div className="set">
@@ -918,6 +933,7 @@ export default function Tabulator() {
         weather={feed?.weather}
         wxSource={wxEffective}
         skyOurs={skyOn}
+        ensembleWarning={ensOn}
         history={feed?.history}
         projections={projections}
         avalanche={seasonOn && open ? feedRaw.season?.avalanche?.[open.id] ?? null : null}

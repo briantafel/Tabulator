@@ -5,6 +5,7 @@ import { weekdayShort } from "../lib/dates.js";
 import { projectedTotalRange } from "../lib/projections.js";
 import { guideValues } from "../lib/guides.js";
 import { coldLow } from "../lib/temps.js";
+import { dayName, ensDay } from "../lib/ensemble.js";
 
 /* The resort sheet's per-day range chart — only with projections on.
  * Spec: claude/range-chart-spec.md; Figma 4056:433 / 4063:433.
@@ -50,7 +51,7 @@ function Marker({ kind, x, y }) {
   return null;
 }
 
-export default function RangeChart({ days, metric, sel = "forecast", projMembers = null, onSelect = null }) {
+export default function RangeChart({ days, metric, sel = "forecast", projMembers = null, onSelect = null, ensemble = false }) {
   const n = days.length;
   const hasProj = days.some((d) => d.projected);
   const pitch = W / Math.max(n, 1);
@@ -111,9 +112,16 @@ export default function RangeChart({ days, metric, sel = "forecast", projMembers
     return `${snowTxt(d.snow, metric)}${u}`;
   };
 
+  /* Days where our number is above every ensemble run (lib/ensemble.js). The svg is one image to a screen reader,
+     so they are named in its label too. */
+  const above = new Set(ensemble ? days.filter((d) => ensDay(d, metric, true) === "over").map((d) => d.date) : []);
+  const aboveSaid = [...above].map((date) => `; ${dayName(date)} is above every ensemble run`).join("");
+  /* Rough half-width of the 13px value label, to sit the marker just left of it. */
+  const halfLabel = (txt) => [...txt].reduce((w, ch) => w + (ch === "." ? 3.5 : ch === '"' ? 5.5 : 8), 0) / 2;
+
   return (
     <svg className="rc" viewBox={`0 0 ${W} 292`} width="100%" role="img"
-      aria-label={`Snowfall by day, ${days.length} days, with likely and possible ranges${hasProj ? "; purple days are projections" : ""}`}>
+      aria-label={`Snowfall by day, ${days.length} days, with likely and possible ranges${hasProj ? "; purple days are projections" : ""}${aboveSaid}`}>
       {/* legend */}
       <g transform={`translate(0 ${LEG_B - 14})`} fontSize="11.5" fill="#8A8A8A">
         {lgHasRange && <>
@@ -160,6 +168,7 @@ export default function RangeChart({ days, metric, sel = "forecast", projMembers
             {hasOurs && <rect x={cx - tickW / 2} y={yo - 1.25} width={tickW} height="2.5" rx="1.25" fill={inBand ? OURS_IN : OURS_OUT} />}
             <rect x={cx - tickW / 2} y={y(v) - 1.25} width={tickW} height="2.5" rx="1.25" fill={c} />
             <text x={cx} y={labelY} textAnchor="middle" fontSize="13" fontWeight="600" fill="#111">{label(d)}</text>
+            {above.has(d.date) && <g><title>Above every ensemble run</title><Marker kind="amber" x={cx - halfLabel(label(d)) - 5} y={labelY - 4.5} /></g>}
             <text x={cx} y={BASE + 20} textAnchor="middle" fontSize="11.5" fill="#8A8A8A">{weekdayShort(d.date)}</text>
             <g fontSize="11.5" fill="#9A9A9A">
               {cell(`${tempTxt(d.tempMax, metric)}°`, ts, BASE + 46)}

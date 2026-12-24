@@ -10,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { ensCheck, ENS_MODELS } from "../scripts/blend/ens-check.js";
 import { FLAGS, parseFlags, resolveFlags } from "../src/lib/flags.js";
 import { MODELS } from "../scripts/archive/om-forecast.js";
+import { ensDay, ensNotes, runLine } from "../src/lib/ensemble.js";
+import { applySnowfall } from "../src/lib/ours.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
@@ -113,4 +115,34 @@ test("whole build: off is the file without the check; on only adds ens fields; n
     for (const r of Object.values(b.doc.resorts)) for (const d of r.days) delete d.ens;
     assert.equal(JSON.stringify(b.doc), JSON.stringify(off.doc));
   }
+});
+
+/* Screen half: lib/ensemble.js and the ens pass-through in applySnowfall. */
+test("screen: what is marked, what is said, and missing never reads as passed", () => {
+  const ens = { min: 0, max: 71.12, n: 82, over: true }; // 28"
+  const day = (date, snow, e = ens) => ({ date, snow, ens: e });
+  assert.equal(ensDay(day("2026-12-28", 76.2), false, true), "over");
+  // 28.2" is above 28" in the file but prints as 28 on the chart and in the list.
+  assert.equal(ensDay(day("2026-12-28", 71.6), false, true), null);
+  assert.equal(ensDay(day("2026-12-28", 71.6), false, false), null);
+  assert.equal(ensDay(day("2026-12-28", 76.2, { ...ens, over: false }), false), null);
+  assert.equal(ensDay(day("2026-12-28", 76.2, { missing: "x" }), false), "unchecked");
+  assert.equal(ensDay({ date: "2026-12-28", snow: 76.2 }, false), "unchecked");
+  assert.equal(ensDay({ ...day("2026-12-28", 76.2), projected: true }, false), null);
+  const notes = ensNotes([day("2026-12-28", 76.2), day("2026-12-29", 1, { missing: "x" })], false, true);
+  assert.deepEqual(notes.over, ['Mon 28: our 30" is above all 82 ensemble runs (0 to 28"). Treat it as a high-end number.']);
+  assert.equal(notes.unchecked, "Tue 29: Ensemble check unavailable for this day.");
+  assert.equal(runLine("2026-12-23T00:00:00Z"), "Ensemble run: Dec 23, 00z.");
+  assert.equal(runLine(null), null);
+});
+
+test("screen: applySnowfall passes ens and the run time through", () => {
+  const ens = { min: 0, max: 5, n: 82, over: true };
+  const feed = { resorts: [{ id: "a", days: [{ date: "2026-12-23", snow: 1 }, { date: "2026-12-24", snow: 1 }] }] };
+  const blend = { fetchedAt: "2026-12-23T12:00:00Z", ensCheck: { init: INIT },
+    resorts: { a: { days: [{ date: "2026-12-23", snow: 9, ens }, { date: "2026-12-24", snow: 2 }] } } };
+  const r = applySnowfall(feed, blend, NOW).resorts[0];
+  assert.deepEqual(r.days[0].ens, ens);
+  assert.equal("ens" in r.days[1], false);
+  assert.equal(r.ensInit, INIT);
 });

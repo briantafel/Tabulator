@@ -1493,6 +1493,10 @@ body { background: #F2F2F2; }
  * ------------------------------------------------------------------ */
 .rc-wrap { margin-top: calc(14 * var(--u)); }
 .rc { display: block; font-family: inherit; }
+/* Ensemble warning lines under the chart or day list (lib/ensemble.js). */
+.ens-note { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: var(--ink); }
+.ens-note p { margin: 0 0 4px; }
+.ens-note .ens-run { font-size: 11px; color: #8A8A8A; }
 .rc-hit { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .sheet-total-tap {
   all: unset; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center;
