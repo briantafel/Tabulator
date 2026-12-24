@@ -154,6 +154,10 @@ function alertSpan(a) {
   return { event: a.event, ...(from ? { from } : {}), ...(to && to !== from ? { to } : {}) };
 }
 
+/* Sub-range names that forecasters also use as plain geography: NWS Reno and Sacramento write "the central Sierra"
+   about Tahoe. Never off limits by themselves (2026-12-23, Bear Valley); "Sierra" and the resort names still are. */
+const GEOGRAPHIC = new Set(["Central Sierra"]);
+
 /**
  * @param resorts  forecast.json resorts (cm)
  * @param weather  weather.json `resorts` map (may be empty)
@@ -236,7 +240,7 @@ export function readoutFacts({ resorts, weather = {}, generatedAt = null, now = 
   const bare = (s) => String(s).replace(/^the /, "");
   for (const r of rows) {
     const names = [r.name, r.state, bare(r.range), r.sub && bare(r.sub)].filter(Boolean);
-    names.forEach((n) => universe.add(n));
+    names.filter((n) => !GEOGRAPHIC.has(n)).forEach((n) => universe.add(n));
     if (inRegions.has(r.sub ?? r.range)) names.forEach((n) => allowed.add(n));
   }
   const offLimits = [...universe].filter((n) => !allowed.has(n) && ![...allowed].some((a) => a.includes(n)));

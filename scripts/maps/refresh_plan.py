@@ -114,6 +114,11 @@ def main():
         sys.exit("No NBM cycle with 6 h snow out to 120 h in the last two days: refusing to plan (the maps would not move)")
     anchored = set(os.environ.get("ANCHOR_RESORTS", "").split())
     skips = load_skips()
+    # naming a skipped resort normally tries it anyway; a needs_anchor one would then be drawn and published unanchored
+    unanchored = sorted(r for r in (a.only or []) if skips.get(r, {}).get("needs_anchor") and r not in anchored)
+    if unanchored:
+        sys.exit(f"{' '.join(unanchored)}: not in the anchor list, so the map would be published unanchored. "
+                 "Refusing (terrain-skip.json needs_anchor).")
     first, rest, due = plan_waves(index, now, cyc, newest_ifs(now), a.only, a.force, a.batch, anchored, app_resorts(), set(skips))
     # Known-bad resorts: loud, every run. Not a failure (the rest must refresh), but never silent either. Their old map
     # is hidden by the app after 30 h, so the app falls back to the sheet without terrain.

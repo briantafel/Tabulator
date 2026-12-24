@@ -42,9 +42,14 @@ STAGE3_NBM_WHERE = "hour(issued_at) = 12 AND valid_start < issued_at + INTERVAL 
 SD_COLS = ["station_id", "resort_id", "local_date", "network", "z", "obs", "ours_snow", "nbm_snow"]
 
 
+# Resorts added to the app after Test C was registered (claude/prereg-snow-line-tests-2026-12-22.md: "the Eastern Sierra (1)").
+# They stay out of its population, so what is scored is what was registered (2026-12-23, June Mountain).
+ADDED_AFTER_PREREG = frozenset({"june-mountain"})
+
+
 def range_table(ranges: dict) -> dict:
     """outlook.js RANGES -> {name: resort ids} for the eight ranges (the Rockies and the Sierra go by their sub-range)."""
-    out = {n: tuple(sorted(r for r, v in ranges.items() if n in (v.get("range"), v.get("sub")))) for n in RANGE_NAMES}
+    out = {n: tuple(sorted(r for r, v in ranges.items() if r not in ADDED_AFTER_PREREG and n in (v.get("range"), v.get("sub")))) for n in RANGE_NAMES}
     empty = [n for n, ids in out.items() if not ids]
     if empty:
         raise SystemExit(f"no resorts for {empty} in RANGES")

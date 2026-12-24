@@ -32,6 +32,9 @@ on:
 # Resorts whose map totals are anchored to the sheet's forecast (scripts/maps/anchor.py; Brian 2026-11-22). Jackson Hole
 # first; the rest join once it is checked. Anchored maps are redrawn every refresh and read public/forecast.json and
 # public/blend-forecast.json from this checkout of main (blend.yml pushes them before it dispatches this).
+# June Mountain and Bear Valley are NOT listed yet (2026-12-23): they are held by scripts/maps/terrain-skip.json until
+# their reliefs exist. To join: render the reliefs with terrain-pilot.yml (app: true; its own queue), wait for
+# forecast.json and blend-forecast.json to include them, then add them here AND delete their skip entries in one commit.
 env:
   ANCHOR_RESORTS: ${{ inputs.anchor || 'palisades heavenly kirkwood sugar-bowl northstar mt-rose sierra-at-tahoe homewood mammoth mt-baker crystal stevens-pass mt-bachelor telluride crested-butte aspen-highlands steamboat vail breckenridge arapahoe-basin snowbird alta brighton solitude park-city snowbasin powder-mountain jackson-hole grand-targhee sun-valley big-sky taos wolf-creek revelstoke whistler lake-louise kicking-horse fernie red-mountain whitewater panorama kimberley big-white silverstar sun-peaks sunshine norquay marmot cypress whiteface stowe killington jay-peak tremblant le-massif mont-sainte-anne blue-mountain timberline stratton sugarbush mount-snow smugglers-notch pico gore whitefish ski-santa-fe' }}
 

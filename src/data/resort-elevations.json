@@ -97,6 +97,30 @@
    "match_km": 0.79,
    "name_similarity": 1.0
   },
+  "june-mountain": {
+   "base_m": 2308,
+   "top_m": 3089,
+   "vertical_m": 781,
+   "lift_base_m": 2308.7,
+   "lift_top_m": 3089.2,
+   "source": "openskimap",
+   "osm_name": "June Mountain",
+   "osm_id": "1f94daed2b308fa325be064eebc82535fcc3861b",
+   "match_km": 0.38,
+   "name_similarity": 1.0
+  },
+  "bear-valley": {
+   "base_m": 2007,
+   "top_m": 2586,
+   "vertical_m": 579,
+   "lift_base_m": 2018.4,
+   "lift_top_m": 2585.6,
+   "source": "openskimap",
+   "osm_name": "Bear Valley",
+   "osm_id": "f357cc18ead38a393c55cf27921fe05913dc33e1",
+   "match_km": 0.04,
+   "name_similarity": 1.0
+  },
   "mt-baker": {
    "base_m": 1106,
    "top_m": 1556,
