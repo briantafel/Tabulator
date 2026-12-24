@@ -1,12 +1,10 @@
 {
- "generatedAt": "2026-12-24T22:35:52.718Z",
+ "generatedAt": "2026-12-24T23:42:45.873Z",
  "forecastGeneratedAt": "2026-12-24T21:07:59.008Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T22:35:49.015Z",
+ "blendGeneratedAt": "2026-12-24T23:42:40.179Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-24T21:42:20.767Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-24",
   "to": "2026-12-29",
@@ -18,7 +16,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 77\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Thursday night, Friday night and Saturday. Winter Storm Warning at Palisades from Thursday to Sunday."
+   "text": "Palisades is forecast for about 78\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Thursday night, Friday night and Saturday. Winter Storm Warning at Palisades from Thursday to Sunday."
   },
   {
    "key": "the Central Sierra",
@@ -28,18 +26,17 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 62\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday, Saturday and Sunday."
+   "text": "Cypress Mountain is forecast for about 60\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday, Saturday and Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 47\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Storm Warning at Mt. Baker from Thursday to Friday."
+   "text": "Mt. Baker is forecast for about 48\". Mt. Hood Meadows and Mt. Bachelor follow. Winter Storm Warning at Mt. Baker from Thursday to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Rain changes to snow Friday morning in the Northeast as a cold front passes, with gusty winds Friday night. A coastal low early next week brings a second, heavier round. Jay Peak and Mount Snow both see heavy snow Monday, with Mount Snow around 19 inches and Jay Peak up to 16.",
-   "basis": "fcv58d"
+   "text": "Smugglers' Notch is forecast for about 36\", 21\" of it Monday. Pico and Jay Peak follow."
   },
   {
    "key": "the Eastern Sierra",
@@ -49,7 +46,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 22\", 13\" of it Thursday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Thursday. Snowfall Warning at Whitewater from Thursday night to Friday."
+   "text": "Whitewater is forecast for about 21\", 13\" of it Thursday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Thursday. Snowfall Warning at Whitewater from Thursday night to Friday."
   },
   {
    "key": "the northern Rockies",
@@ -69,66 +66,22 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 8\", 4\" of it Thursday. Sun Peaks and SilverStar follow."
+   "text": "Big White is forecast for about 7\", 4\" of it Thursday. SilverStar and Sun Peaks follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T22:35:49.015Z"
+   "issuedAt": "2026-12-24T23:42:40.179Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-24T21:16:29.212Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-24T21:59:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-24T11:33:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-24T18:59:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-24T18:53:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-24T20:39:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-24T20:57:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-24T20:58:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-24T22:15:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-24T21:24:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-24T19:17:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-24T18:32:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T22:35:52.718Z"
+   "issuedAt": "2026-12-24T23:42:45.873Z"
   }
  ],
  "api": {
