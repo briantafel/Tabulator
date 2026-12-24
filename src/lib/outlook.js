@@ -24,6 +24,9 @@
  */
 
 import { cmToIn } from "./units.js";
+import { score } from "./scoring.js";
+import { vetoOf } from "./rank.js";
+import { localToday } from "./dates.js";
 
 /* Ranges, as Brian drew the lines: the Wasatch apart from the Rockies, the
    Canadian Rockies apart from both, and the coast — Whistler — on its own.
@@ -213,6 +216,35 @@ export function unitsOf(rows) {
     .sort((a, b) => strength(b[1].map((r) => r.total)) - strength(a[1].map((r) => r.total))));
 }
 
+/* Brian, 2026-10-29: each range is tappable, and so is the place the
+   sentence closes on. "the" stays outside the link — he bracketed
+   "the [Sierra]" — but inside the red, which runs across the whole list. */
+const place = (label, link) => (label.startsWith("the ")
+  ? [{ t: "the ", hot: true }, { t: label.slice(4), hot: true, link }]
+  : [{ t: label, hot: true, link }]); // "Tahoe" takes no article
+const kindOf = (name, units, rows) => (units.has(name) && rows.some((r) => r.sub === name) ? "sub" : "range");
+function throughOf(crossing) {
+  const through = [];
+  crossing.forEach((g, i) => {
+    if (i) through.push({ t: i === crossing.length - 1 ? " and " : ", ", hot: true });
+    through.push(...place(g.name, { kind: "range", key: g.name }));
+  });
+  return through;
+}
+
+/** The resorts the paragraph must not recommend: vetoed for any deal breaker, or held for missing wind, over
+ *  the paragraph's own window (today to the last forecast day). Used only with forecast.summitWind on. */
+export function bestBetSkips(resorts, history, today = localToday()) {
+  const out = new Set();
+  for (const r of resorts ?? []) {
+    const from = (r.days ?? []).findIndex((d) => d.date >= today);
+    if (from < 0) continue;
+    const s = score(r, from, r.days.length - 1, history, today);
+    if (vetoOf(s) || s.windHeld) out.add(r.id);
+  }
+  return out;
+}
+
 /**
  * @param resorts  forecast.json resorts (cm)
  * @param opts.now     defaults to now; days before today are ignored
@@ -224,9 +256,11 @@ export function unitsOf(rows) {
  *                     resort it belongs to (flags.json `peakResort`, Brian
  *                     2026-11-19; reordered 2026-12-18). Off: the original
  *                     sentence in the header comment.
+ * @param opts.skip    ids never to recommend (bestBetSkips, switch forecast.summitWind). The storm part
+ *                     still counts every resort. Null: the sentence exactly as before.
  * @returns segments [{ t, hot }] — never null
  */
-export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false } = {}) {
+export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false, skip = null } = {}) {
   const rows = snowRows(resorts, now);
 
   const nDays = Math.max(0, ...rows.map((r) => r.snow.length));
@@ -264,8 +298,25 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const over = span === 1 ? "today" : `the next ${span} days`;
 
   // Best bet: ranges, with the Rockies broken into their parts.
-  const units = unitsOf(rows);
-  const [bestName, bestRows] = units.entries().next().value;
+  const units = unitsOf(skip ? rows.filter((r) => !skip.has(r.id)) : rows);
+  /* With a skip set: nothing left to recommend, or under an inch at the best of what is left. The best-bet
+     sentence and the "strongest move" one after it are both left out. */
+  const [bestName, bestRows] = units.entries().next().value ?? [null, []];
+  const noBet = !!skip && cmToIn(Math.max(0, ...bestRows.map((r) => r.total))) < QUIET_IN;
+
+  if (noBet) {
+    const inchesAll = cmToIn(biggest.total);
+    const top = metric ? `${Math.max(1, Math.round(biggest.total))}cm` : `${Math.max(1, Math.round(inchesAll))}"`;
+    const through = throughOf(crossing);
+    const word = stormWord(rows.filter((r) => crossingNames.has(r.range)), weather,
+      cmToIn(Math.max(...rows.filter((r) => crossingNames.has(r.range)).flatMap((r) => r.snow))));
+    const storm = [{ t: `A ${word} storm is moving through `, hot: false }, ...through];
+    // The older sentence carries the amount in its storm part; the regional-to-local one carries it in the part left out.
+    return namePeak
+      ? [...storm, { t: ".", hot: false }]
+      : [...storm, { t: ", with up to ", hot: false }, { t: top, hot: true },
+        { t: " falling over ", hot: false }, { t: over, hot: true }, { t: ".", hot: false }];
+  }
 
   // Then one step closer: the state, or the resort when the unit is one state
   // — "the Sierra, with California" says the same place twice. Tahoe always
@@ -286,18 +337,7 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     ? `${Math.max(1, Math.round(biggest.total))}cm`
     : `${Math.max(1, Math.round(inches))}"`;
 
-  /* Brian, 2026-10-29: each range is tappable, and so is the place the
-     sentence closes on. "the" stays outside the link — he bracketed
-     "the [Sierra]" — but inside the red, which runs across the whole list. */
-  const place = (label, link) => (label.startsWith("the ")
-    ? [{ t: "the ", hot: true }, { t: label.slice(4), hot: true, link }]
-    : [{ t: label, hot: true, link }]); // "Tahoe" takes no article
-  const kindOf = (name) => (units.has(name) && rows.some((r) => r.sub === name) ? "sub" : "range");
-  const through = [];
-  crossing.forEach((g, i) => {
-    if (i) through.push({ t: i === crossing.length - 1 ? " and " : ", ", hot: true });
-    through.push(...place(g.name, { kind: "range", key: g.name }));
-  });
+  const through = throughOf(crossing);
 
   /* Brian, 2026-11-19: "up to 39\"" sat beside "the Wasatch, with Brighton"
      while the 39\" was Kirkwood's, so it read as Brighton's number. Name the
@@ -326,7 +366,7 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
       { t: `A ${word} storm is moving through `, hot: false },
       ...through,
       { t: ". The best bet for snow is ", hot: false },
-      ...place(bestName, { kind: kindOf(bestName), key: bestName }),
+      ...place(bestName, { kind: kindOf(bestName, units, rows), key: bestName }),
       { t: ". ", hot: false },
       { t: closer.t, hot: true, link: closer.link },
       { t: " is the strongest move with up to ", hot: false },
@@ -350,7 +390,7 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     ...(peakAt.length ? [{ t: " falling", hot: false }, ...peakAt, { t: " over ", hot: false }] : [{ t: " falling over ", hot: false }]),
     { t: over, hot: true },
     { t: ". The best bet for snow is ", hot: false },
-    ...place(bestName, { kind: kindOf(bestName), key: bestName }),
+    ...place(bestName, { kind: kindOf(bestName, units, rows), key: bestName }),
     { t: ", with ", hot: false },
     { t: closer.t, hot: true, link: closer.link },
     { t: " the strongest move right now.", hot: false },

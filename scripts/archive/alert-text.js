@@ -6,7 +6,7 @@
  *
  *   RUN_URL=... node scripts/archive/alert-text.js out/manifest.json   (prints Markdown)
  *   other facts come from env: COLLECT_OUTCOME, HINDCAST_OUTCOME, MANIFEST_OUTCOME, PROJCOMMIT_OUTCOME, PACKAGE_OUTCOME,
- *   UPLOAD_OUTCOME (the workflow's step outcomes).
+ *   UPLOAD_OUTCOME, WINDSTART_OUTCOME (the workflow's step outcomes).
  *
  * The paid source is called "the paid source" and its error text is never quoted: the issue is public (same rule as the
  * run annotations in collect.js).
@@ -43,6 +43,8 @@ function build({ runUrl, manifest, outcomes }) {
   if (outcomes.upload === "failure") failedUpload.push("the upload to R2 failed, so nothing from this run is in the bucket");
   if (outcomes.hindcast === "failure") failedUpload.push("the hindcast import failed (the files stay in imports/ to retry)");
   if (outcomes.projcommit === "failure") failedUpload.push("pushing sf-elevations.json to main failed after 3 tries (no data is lost; the next run pushes it)");
+
+  if (outcomes.windstart === "failure") failedUpload.push("the wind build (wind.yml) could not be started (no archive data is lost; the next 3-hourly start rebuilds the wind file)");
 
   if (!src) {
     lines.push("No manifest was written, so what Collect did is unknown: treat the paid source as NOT collected.",
@@ -85,5 +87,5 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
   let manifest = null;
   try { manifest = JSON.parse(readFileSync(process.argv[2], "utf8")); } catch { /* none: the text says so */ }
   const e = process.env;
-  console.log(alertBody({ runUrl: e.RUN_URL ?? "", manifest, outcomes: { collect: e.COLLECT_OUTCOME, hindcast: e.HINDCAST_OUTCOME, manifest: e.MANIFEST_OUTCOME, projcommit: e.PROJCOMMIT_OUTCOME, package: e.PACKAGE_OUTCOME, upload: e.UPLOAD_OUTCOME } }));
+  console.log(alertBody({ runUrl: e.RUN_URL ?? "", manifest, outcomes: { collect: e.COLLECT_OUTCOME, hindcast: e.HINDCAST_OUTCOME, manifest: e.MANIFEST_OUTCOME, projcommit: e.PROJCOMMIT_OUTCOME, package: e.PACKAGE_OUTCOME, upload: e.UPLOAD_OUTCOME, windstart: e.WINDSTART_OUTCOME } }));
 }

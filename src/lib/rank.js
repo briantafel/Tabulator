@@ -133,12 +133,17 @@ export const byRank = (x, y) => (y.rank - x.rank) || ((y.total ?? 0) - (x.total 
  *
  *  A vetoed resort is never the pick unless everything is vetoed, in which
  *  case the deepest of them is named — the same rule the verdict already
- *  used, now shared rather than duplicated. */
+ *  used, now shared rather than duplicated.
+ *
+ *  A held resort (no wind forecast for one of its days, switch
+ *  forecast.summitWind) is never the pick at all. Null when every row is held. */
 export function bestOf(rows) {
   const usable = (rows ?? []).filter(Boolean);
   if (!usable.length) return null;
-  const open = usable.filter((r) => !vetoOf(r));
-  return (open.length ? open : usable).reduce((a, b) => (byRank(a, b) <= 0 ? a : b));
+  const known = usable.filter((r) => !r.windHeld);
+  if (!known.length) return null;
+  const open = known.filter((r) => !vetoOf(r));
+  return (open.length ? open : known).reduce((a, b) => (byRank(a, b) <= 0 ? a : b));
 }
 
 /** Order for the results table: deepest first.

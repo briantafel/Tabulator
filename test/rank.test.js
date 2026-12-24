@@ -146,3 +146,13 @@ test("bestOf skips deal breakers, and copes with nothing at all", () => {
   assert.equal(bestOf([]), null);
   assert.equal(bestOf(null), null);
 });
+
+test("a resort held for missing wind is never the pick", () => {
+  const held = r({ name: "held", total: IN(40), wind: null, windHeld: true });
+  const ok = r({ name: "ok", total: IN(4) });
+  const gale = r({ name: "gale", wind: MPH(60) });
+  for (const x of [held, ok, gale]) x.rank = rank(x);
+  assert.equal(bestOf([held, ok]).name, "ok");
+  assert.equal(bestOf([held, gale]).name, "gale"); // everything else vetoed: still not the held one
+  assert.equal(bestOf([held]), null);
+});

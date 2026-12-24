@@ -1,6 +1,7 @@
 import { rank } from "./rank.js";
 import { localToday } from "./dates.js";
 import { coldLow } from "./temps.js";
+import { windowWind } from "./wind.js";
 import {
   HISTORY_DAYS,
   COLD_RED, COLD_AMBER_LO, COLD_AMBER_HI,
@@ -51,7 +52,7 @@ export function score(resort, a, b, history, today = localToday()) {
   const tempMin = nums(fc.map((d) => d.tempMin));
   // Lift-hours low where our temperature model supplied one (lib/temps.js).
   const coldMin = nums(fc.map(coldLow));
-  const windMax = nums(fc.map((d) => d.windMax));
+  const { wind, windHeld } = windowWind(fc);
   const freeze = nums(fc.map((d) => d.freezeMin));
 
   let cum = 0;
@@ -74,7 +75,9 @@ export function score(resort, a, b, history, today = localToday()) {
     hi: tempMax.length ? Math.max(...tempMax) : null,
     lo: coldMin.length ? Math.min(...coldMin) : null,
     loNight: tempMin.length ? Math.min(...tempMin) : null,
-    wind: windMax.length ? Math.max(...windMax) : null,
+    wind,
+    /* Switch forecast.summitWind: a forecast day with no wind from anywhere. Never set with the switch off. */
+    ...(windHeld ? { windHeld: true } : {}),
     freezeMin: freeze.length ? Math.min(...freeze) : null,
   };
   /* Attached here rather than at the sort, so the table, the verdict and

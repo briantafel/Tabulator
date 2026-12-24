@@ -139,3 +139,30 @@ test("namePeak: the ranges, state and resort are all still tappable", () => {
   assert.deepEqual(membersOf(segs.find((x) => x.t === "Oregon").link).sort(), ["mt-bachelor", "mt-hood-meadows", "mt-hood-skibowl", "timberline"]);
   assert.deepEqual(membersOf(segs.find((x) => x.t === "Mt. Bachelor").link), ["mt-bachelor"]);
 });
+
+const STORM = { "big-sky": [0, 10, 15, 10, 8, 0], "jackson-hole": [0, 5, 8, 6, 0, 0], telluride: [0, 0, 3, 4, 0, 0] };
+
+test("a skipped resort is never the best bet, and the storm part does not change", () => {
+  for (const namePeak of [false, true]) {
+    const plain = say(outlook(feed(STORM), { now: NOW, namePeak }));
+    const s = say(outlook(feed(STORM), { now: NOW, namePeak, skip: new Set(["big-sky"]) }));
+    const [storm, bet] = s.split("The best bet");
+    assert.equal(storm, plain.split("The best bet")[0]);
+    assert.ok(bet && !/Big Sky|Montana/.test(bet), bet);
+    assert.equal(say(outlook(feed(STORM), { now: NOW, namePeak, skip: new Set() })), plain);
+  }
+});
+
+test("everything skipped, or under an inch left, drops the best bet and the strongest move", () => {
+  const all = new Set(resortData.resorts.map((r) => r.id));
+  const nearly = new Set([...all]);
+  nearly.delete("telluride"); // left with 7 cm: still recommended
+  nearly.delete("alta"); // no snow
+  assert.match(say(outlook(feed(STORM), { now: NOW, namePeak: true, skip: nearly })), /best bet.*Telluride/);
+  for (const skip of [all, new Set([...all].filter((id) => id !== "alta"))]) {
+    assert.equal(say(outlook(feed(STORM), { now: NOW, namePeak: true, skip })),
+      "A moderate storm is moving through [the Rockies].");
+    assert.equal(say(outlook(feed(STORM), { now: NOW, skip })),
+      'A moderate storm is moving through [the Rockies], with up to [17"] falling over [the next 5 days].');
+  }
+});
