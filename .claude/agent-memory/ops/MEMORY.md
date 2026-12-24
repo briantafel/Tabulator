@@ -28,3 +28,4 @@
 - 2026-12-23 ~9 PM MT: merged and published Northeast water factor 1.0 at leads 4-7 (merge 8f4f846, switch forecast.northeastFactorOne; forced blend run 51505198713; live Stratton 12-28 = 75 cm, was 126). verify.yml run 51505147094 started by the merge; check it finished green. Do not edit the issued start date (2026-12-24).
 - Pushes to main in quick succession cancel each other's pages.yml runs (seen 7 cancelled in 25 min); wait for the first success whose head contains your commit.
 - 2026-12-24 (UTC): merged claude/ensemble-warning (verifier passed 84b45f0; switch forecast.ensembleWarning site default "preview"). build.js marks a wrong-shaped ensemble input "unchecked" rather than stopping the blend.
+- TRAP (2026-12-24): pages.yml "npm test" step limit is 3 min but runs take 83-175 s on Actions (comment there saying 38 s is stale). Recommend raising the step limit (and job limit) after verifier check.
