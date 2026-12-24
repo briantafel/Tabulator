@@ -60,6 +60,27 @@
     "cascades-hood"
    ],
    "still": "cascades-stevens"
+  },
+  "sierra-tahoe": {
+   "sheetOf": "the Sierra",
+   "fallback": "tahoe",
+   "title": "Tahoe and Bear Valley",
+   "snowLevel": "unscored",
+   "scenes": [
+    "tahoe-n",
+    "tahoe-s"
+   ],
+   "still": "tahoe-n",
+   "wideStill": "sierra-tahoe"
+  },
+  "sierra-east": {
+   "sheetOf": "the Sierra",
+   "title": "Eastern Sierra",
+   "snowLevel": "unscored",
+   "scenes": [
+    "sierra-mammoth"
+   ],
+   "still": "sierra-mammoth"
   }
  },
  "scenes": [
@@ -552,6 +573,146 @@
     402,
     402
    ]
+  },
+  {
+   "id": "sierra-tahoe",
+   "region": "sierra-tahoe",
+   "title": "Tahoe and Bear Valley",
+   "tab": "Tahoe and Bear Valley",
+   "relief": "sierra-tahoe-relief.webp",
+   "bbox_lonlat": [
+    -120.698689,
+    38.456844,
+    -119.544311,
+    39.355156
+   ],
+   "frame_m": [
+    100000.0,
+    100000.0
+   ],
+   "chips": [
+    {
+     "id": "palisades",
+     "name": "Palisades",
+     "dot_css": [
+      155.0,
+      72.3
+     ]
+    },
+    {
+     "id": "homewood",
+     "name": "Homewood",
+     "dot_css": [
+      183.7,
+      123.0
+     ]
+    },
+    {
+     "id": "northstar",
+     "name": "Northstar",
+     "dot_css": [
+      195.7,
+      41.7
+     ]
+    },
+    {
+     "id": "sugar-bowl",
+     "name": "Sugar Bowl",
+     "dot_css": [
+      121.0,
+      26.3
+     ]
+    },
+    {
+     "id": "mt-rose",
+     "name": "Mt. Rose",
+     "dot_css": [
+      282.3,
+      15.7
+     ]
+    },
+    {
+     "id": "heavenly",
+     "name": "Heavenly",
+     "dot_css": [
+      269.7,
+      191.0
+     ]
+    },
+    {
+     "id": "kirkwood",
+     "name": "Kirkwood",
+     "dot_css": [
+      217.7,
+      305.0
+     ]
+    },
+    {
+     "id": "sierra-at-tahoe",
+     "name": "Sierra-at-Tahoe",
+     "dot_css": [
+      213.7,
+      251.7
+     ]
+    },
+    {
+     "id": "bear-valley",
+     "name": "Bear Valley",
+     "dot_css": [
+      227.0,
+      385.0
+     ]
+    }
+   ],
+   "stillOnly": true,
+   "css": [
+    402,
+    402
+   ],
+   "marginCss": 14,
+   "awaits": [
+    "bear-valley"
+   ],
+   "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "sierra-mammoth",
+   "region": "sierra-east",
+   "title": "Eastern Sierra",
+   "tab": "Eastern Sierra",
+   "relief": "sierra-mammoth-relief.webp",
+   "bbox_lonlat": [
+    -119.169992,
+    37.476849,
+    -118.943008,
+    37.867458
+   ],
+   "frame_m": [
+    20000.0,
+    43482.6
+   ],
+   "chips": [
+    {
+     "id": "mammoth",
+     "name": "Mammoth",
+     "dot_css": [
+      227.7,
+      506.3
+     ]
+    },
+    {
+     "id": "june-mountain",
+     "name": "June Mountain",
+     "dot_css": [
+      158.3,
+      241.7
+     ]
+    }
+   ],
+   "awaits": [
+    "june-mountain"
+   ],
+   "awaitsUntil": "2026-12-27"
   }
  ],
  "rangeRule": {

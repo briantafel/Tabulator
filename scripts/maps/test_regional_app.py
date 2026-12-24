@@ -147,6 +147,12 @@ assert [R.region_is_open(gcfg, {"id": i, "region": g}) for i, g in [("a1", "a"),
 assert R.region_is_open(gcfg, {"id": "c1"}) and not R.region_is_open(gcfg, {"id": "b1"})     # region found through its scene list
 real = R.load_scenes()
 assert all(R.region_is_open(real, sc) == (real["regions"][sc["region"]]["snowLevel"] in ("n/a", "passed", "unscored")) for sc in real["scenes"])
+# new resorts with no forecast yet: the scene is skipped up to its date, never after it
+_sc = {"region": "s", "awaits": ["new"], "awaitsUntil": "2026-12-27"}
+_fc, _b = {"resorts": [{"id": "old"}]}, {"resorts": {"old": {}, "new": {}}}
+assert R.awaiting(_sc, _fc, _b, "2026-12-27") == ["new"] and R.awaiting(_sc, _fc, _b, "2026-12-28") == []
+assert R.awaiting(_sc, {"resorts": [{"id": "new"}]}, _b, "2026-12-24") == []
+assert R.awaiting({"region": "s"}, _fc, _b, "2026-12-24") == []
 print("regional_app tests passed")
 
 # cap (optional, default None = today's field): F = min(F, cap * max chip total); it never binds at a chip; L["cap"] is the scene default

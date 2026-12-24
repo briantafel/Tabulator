@@ -692,6 +692,15 @@ def region_is_open(cfg, scene):
     return regions.get(rid, {}).get("snowLevel") in SNOW_LEVEL_OPEN
 
 
+def awaiting(scene, forecast, blend, today):
+    """The scene's new resorts (scenes.json "awaits") that the sheet or the blend does not carry yet, up to "awaitsUntil"
+    (YYYY-MM-DD). After that date the list is empty, so the build runs and fails loudly like any other scene."""
+    if not scene.get("awaits") or today > scene.get("awaitsUntil", ""):
+        return []
+    have = {r.get("id") for r in forecast.get("resorts", [])} & set(blend.get("resorts", {}))
+    return [r for r in scene["awaits"] if r not in have]
+
+
 def build(out, only=None, include_pending=False):
     """Build every scene the app can show. A scene of a gated (pending) region is skipped, so a range that is off costs no run time and
     cannot fail the hourly publish; include_pending (or REGIONAL_INCLUDE_PENDING=1, the workflow's dry-run input) builds them anyway."""
@@ -704,8 +713,14 @@ def build(out, only=None, include_pending=False):
     now = datetime.now(timezone.utc)
     out = Path(out)
     report, failed = [], []
+    forecast = json.loads((pub / "forecast.json").read_text())
+    blend = json.loads((pub / "blend-forecast.json").read_text())
     for scene in cfg["scenes"]:
         if only and scene["id"] not in only:
+            continue
+        wait = awaiting(scene, forecast, blend, now.date().isoformat())
+        if wait:
+            log(f"::notice title=regional map::{scene['id']}: not built, {', '.join(wait)} not in the forecast yet (fails from after {scene['awaitsUntil']})")
             continue
         if not include_pending and not region_is_open(cfg, scene):
             log(f"{scene['id']}: region is gated off (snowLevel not passed): not built")

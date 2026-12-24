@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels, sheetSources } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -24,7 +24,7 @@ function loud(msg, err) {
 
 /* preview (radar.regionalPreview, this phone only): "pending" ranges are fetched and drawn like open ones, under every other rule, and
    each such range is marked `preview: true` (the components add the "Preview, not scored" caption). false: exactly as before. */
-export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets, preview = false, wide = false }) {
+export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheets, preview = false, wide = false, sheet = false }) {
   const B = import.meta.env.BASE_URL;
   const [cfg, setCfg] = useState(null);
   const [live, setLive] = useState(null);         // { [sceneId]: { L, grids } | { error } }
@@ -44,7 +44,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
         setCfg(c);
         const base = `${B}terrain/regional/`;
         const got = {};
-        await Promise.all(openScenes(c, { preview, wide }).map(async (s) => {
+        await Promise.all(openScenes(c, { preview, wide, sheet }).map(async (s) => {
           try {
             const r = await fetch(`${base}${s.id}.json`, { cache: "no-cache" });
             if (!r.ok) throw new Error(`${s.id}.json: HTTP ${r.status}`);
@@ -59,12 +59,12 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       })
       .catch((e) => { loud("could not load the scene list", e); if (alive) setFailed(String(e.message || e)); });
     return () => { alive = false; };
-  }, [enabled, B, reloadN, preview, wide]);
+  }, [enabled, B, reloadN, preview, wide, sheet]);
 
   /* Per scene: the window the phone shows, or why not. */
   const scenes = useMemo(() => {
     if (!cfg || !live) return null;
-    return openScenes(cfg, { preview, wide }).map((s) => {
+    return openScenes(cfg, { preview, wide, sheet }).map((s) => {
       const shape = sceneShapeProblem(s);
       if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
@@ -75,7 +75,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     });
     // `now` moves every render; the window only changes with the data or the sheets (and the 30 h rule is re-read on reload)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cfg, live, sheets, preview, wide]);
+  }, [cfg, live, sheets, preview, wide, sheet]);
 
   /* The sheet the phone holds and the map's grids are published a minute or so apart, and a phone keeps the app open for hours, so
      one can be a run behind the other. The strict match then drops a scene (it never shows a number that disagrees with the sheet).
@@ -84,7 +84,8 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
   const retries = useRef(0);
   const refresh = useRef(refreshSheets);
   refresh.current = refreshSheets;
-  const dropped = !!scenes && scenes.some((s) => !s.win);
+  /* A new resort that has no forecast yet (scenes.json "awaits") is not a run mismatch: fetching again would not help. */
+  const dropped = !!scenes && scenes.some((s) => !s.win && !s.cfg.awaits?.some((id) => !sheets?.[id]));
   useEffect(() => {
     if (!enabled || !scenes) return undefined;
     if (!dropped) { retries.current = 0; return undefined; }
@@ -168,11 +169,14 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     if (failed) return { state: "failed", status: `regional map not shown: ${failed}` };
     if (!scenes) return { state: "loading" };
     const regions = {};
+    const scales = new Map();   // rid -> { maxIn, scaledTo(levels) } for the ready regions
     for (const [rid, rg] of Object.entries(cfg.regions)) {
+      if (rg.sheetOf && !sheet) continue;
       /* The snow-level gate: a range that has not passed it is off, quietly (no status line, no retry, no fetch). */
       const gate = regionGate(rg, { preview });
       if (gate) { regions[rid] = { state: gate.state, region: rg, status: null, note: gate.note }; continue; }
-      const mine = scenes.filter((s) => (s.cfg.region ?? rid) === rid && rg.scenes.includes(s.cfg.id));
+      /* a sheet region may borrow another region's scenes for fullscreen (Tahoe and Bear Valley taps into North and South Tahoe) */
+      const mine = scenes.filter((s) => (rg.sheetOf || (s.cfg.region ?? rid) === rid) && rg.scenes.includes(s.cfg.id));
       const good = mine.filter((s) => s.win && !bad[s.cfg.id]);
       for (const s of mine) if (!good.includes(s)) loud(`${s.cfg.id} not shown: ${s.problem ?? bad[s.cfg.id]}`);
       const problems = mine.filter((s) => !good.includes(s)).map((s) => `${s.cfg.tab}: ${s.problem ?? bad[s.cfg.id]}`);
@@ -200,24 +204,38 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       const inScale = poster ? drawn : good;
       const ds = inScale.flatMap((s) => s.win.dates.map((_, q) => day(s.cfg.id, q)));
       if (ds.some((d) => !d || d.hidden)) { regions[rid] = { state: "loading", region: rg, status }; continue; }
-      const levels = dataLevels(Math.max(...ds.map((d) => d.geo.maxIn))), tag = levels.join();
-      const dayOf = (id, q) => {
-        const d = day(id, q);
-        if (!d || d.hidden) return d;
-        d.scaled ??= new Map();
-        if (!d.scaled.has(tag)) {
-          const sc = inScale.find((s) => s.cfg.id === id);
-          d.scaled.set(tag, { ...d, geo: drawGeometry(d.F, sc.L.gw, sc.L.gh, d.k, levels) });
-        }
-        return d.scaled.get(tag);
+      const maxIn = Math.max(...ds.map((d) => d.geo.maxIn));
+      const scaledTo = (levels) => {
+        const tag = levels.join();
+        const dayOf = (id, q) => {
+          const d = day(id, q);
+          if (!d || d.hidden) return d;
+          d.scaled ??= new Map();
+          if (!d.scaled.has(tag)) {
+            const sc = inScale.find((s) => s.cfg.id === id);
+            d.scaled.set(tag, { ...d, geo: drawGeometry(d.F, sc.L.gw, sc.L.gh, d.k, levels) });
+          }
+          return d.scaled.get(tag);
+        };
+        const stillDay = dayOf(still.cfg.id, still.win.dates.length - 1);
+        if (!stillDay || stillDay.hidden) return { state: "loading", region: rg, status };
+        const posterDay = poster ? dayOf(poster.cfg.id, poster.win.dates.length - 1) : null;
+        return {
+          state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day: dayOf, levels, ...(poster ? { poster, posterDay } : {}), captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
+          relief: (s) => `${B}regional/${s.cfg.relief}`,
+        };
       };
-      const stillDay = dayOf(still.cfg.id, still.win.dates.length - 1);
-      if (!stillDay || stillDay.hidden) { regions[rid] = { state: "loading", region: rg, status }; continue; }
-      const posterDay = poster ? dayOf(poster.cfg.id, poster.win.dates.length - 1) : null;
-      regions[rid] = {
-        state: "ready", status, id: rid, region: rg, scenes: good, still, stillDay, day: dayOf, levels, ...(poster ? { poster, posterDay } : {}), captionCfgs: (cfg.scenes ?? []).filter((c) => rg.scenes.includes(c.id)),
-        relief: (s) => `${B}regional/${s.cfg.relief}`,
-      };
+      regions[rid] = scaledTo(dataLevels(maxIn));
+      scales.set(rid, { maxIn, scaledTo });
+    }
+    /* One colour scale for the pictures that sit together on a range's sheet, so the same blue is the same snow in both. A sheet
+       region that borrows its fallback's picture gets it under its own id, rescaled; the fallback's own entry is not touched. */
+    const sources = sheetSources(regions);
+    for (const [rid, from] of Object.entries(sources)) {
+      const group = Object.entries(sources).filter(([other]) => cfg.regions[other].sheetOf === cfg.regions[rid].sheetOf);
+      const levels = dataLevels(Math.max(...group.map(([, src]) => scales.get(src).maxIn)));
+      const drawn = scales.get(from).scaledTo(levels);
+      if (drawn.state === "ready") regions[rid] = { ...drawn, id: rid, status: regions[rid].status, region: { ...drawn.region, sheetOf: cfg.regions[rid].sheetOf } };
     }
     /* previewed: the ranges this phone sees only through the preview switch (whatever their state), each marked preview: true for the
        caption; the field is absent when the preview is off, so the result is exactly as before. */
@@ -231,9 +249,16 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     /* The ready map for a read-out section or a range sheet: keyed by the read-out's region key ("the Wasatch"), or null. */
     wasReady.current = new Set(Object.keys(regions).filter((r) => regions[r].state === "ready"));
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
-    return { state, status, regions, byKey, times: [...cache.current.values()].map((v) => v.ms), ...(previewed.length ? { previewed } : {}) };
+    /* The pictures on a range's sheet: its own sheet regions when it has them, else the read-out map of the same name. */
+    const sheetMaps = (key) => {
+      const own = all.filter((r) => r.state === "ready" && r.region.sheetOf === key);
+      if (own.length) return own;
+      const one = byKey(key);
+      return one ? [one] : [];
+    };
+    return { state, status, regions, byKey, sheetMaps, times: [...cache.current.values()].map((v) => v.ms), ...(previewed.length ? { previewed } : {}) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, failed, scenes, bad, cfg, day, isCached, tick, B, preview, wide]);
+  }, [enabled, failed, scenes, bad, cfg, day, isCached, tick, B, preview, wide, sheet]);
   /* A status field anyone can read (Safari's Web Inspector on the phone, or a test): window.tabulatorRegional. */
   useEffect(() => {
     if (typeof window === "undefined") return;
