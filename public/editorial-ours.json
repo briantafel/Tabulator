@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-24T02:41:44.974Z",
+ "generatedAt": "2026-12-24T03:40:09.105Z",
  "forecastGeneratedAt": "2026-12-23T21:08:01.723Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T02:41:39.319Z",
+ "blendGeneratedAt": "2026-12-24T03:40:05.364Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-24T01:19:58.570Z",
@@ -28,7 +28,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 51\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday to Friday."
+   "text": "Mt. Baker is forecast for about 51\". Mt. Hood Meadows and Mt. Bachelor follow. Winter Storm Warning at Mt. Baker from Wednesday to Friday."
   },
   {
    "key": "Tahoe",
@@ -38,7 +38,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 20\", 12\" of it Thursday. RED Mountain and Revelstoke follow."
+   "text": "Whitewater is forecast for about 20\", 13\" of it Thursday. RED Mountain and Revelstoke follow."
   },
   {
    "key": "the northern Rockies",
@@ -71,7 +71,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T02:41:39.319Z"
+   "issuedAt": "2026-12-24T03:40:05.364Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -92,6 +92,10 @@
   {
    "name": "NWS PQR Area Forecast Discussion",
    "issuedAt": "2026-12-23T22:11:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-23T23:59:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -123,7 +127,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T02:41:44.974Z"
+   "issuedAt": "2026-12-24T03:40:09.105Z"
   }
  ],
  "api": {
