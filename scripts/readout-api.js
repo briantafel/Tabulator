@@ -22,7 +22,10 @@ You get a JSON fact sheet. Write one short paragraph per region in "regions", in
 2. The payoff in our numbers: the top resort and its total ("totalIn") or its big day ("peak") — one or two figures, never a list. Other resorts by name only, if at all.
 3. If a resort has "nwsHigher", one clause naming the agency in "by", e.g. "The NWS is calling for more, 21 to 32 inches Saturday night through Monday." Write that range in words ("inches"), not with the " sign.
 4. If a resort has "alerts", name the alert and when ("from"/"to"), if there is room.
-If a region has no "pattern" (Canada, or no fresh discussion), use the forecaster's period wording ("short", "detail") instead: heavy snow, rain mixing in, snow level, strong wind or wind chill.
+If a region has no "pattern" (Canada, or no fresh discussion), describe the week from our per-day "heaviness" and "tiers", adding the forecaster's period wording ("short", "detail") for wind, wind chill and timing.
+
+Rain or snow, and how heavy, come from OUR numbers and nothing else. Each resort's "days" give "heaviness" (our mid-mountain snow), "tiers" (what falls at the base, mid and top) and sometimes "snowLineFt"; "elevationFt" says how high each tier is. A missing tier or line is unknown: say nothing about it. Never call a "Heavy snow" day light or flurries. Never say rain, or snow only up high, where "tiers" has snow at mid-mountain.
+"townForecast" is Environment Canada's forecast for the named town, usually far below the ski area. It is never the mountain's weather. The only way to use its rain is as "rain in <town>" (e.g. "rain in West Vancouver"); never use its snow amounts or heaviness for the resort.
 
 "overview": one or two sentences (under 300 characters) on the week's weather pattern across these regions — how the systems move and which regions they favor and when — drawn from the "pattern" entries and the Weather Prediction Center discussion in "ahead". No inch figures. null if there is no "pattern" and no "ahead".
 
