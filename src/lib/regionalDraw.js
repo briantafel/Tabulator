@@ -274,7 +274,7 @@ export function pickWideStill(rg, scenes, still, bad = {}) {
   if (s.win.dates.join() !== still.win.dates.join()) return { problem: `${s.cfg.tab}: its days ${s.win.dates.join(" ")} are not the maps' days ${still.win.dates.join(" ")}` };
   return { scene: s };
 }
-/* Pictures of a range's own sheet (switch radar.sierraSheetMaps; Brian, 2026-12-24: "the Sierra" gets two). A region with
+/* Pictures of a range's own sheet (no switch: Brian, 2026-12-24: "the Sierra" gets two). A region with
    `sheetOf` is drawn only on that range's sheet, never in the read-out (it has no readoutKey). `fallback` names a region whose
    picture stands in while this one's own wide picture cannot be drawn (Tahoe's, until Bear Valley has a forecast). */
 /** For each sheetOf region, which ready region supplies its picture: { [rid]: sourceRid }. A region with neither is left out. */

@@ -15,7 +15,7 @@ test("every Sierra resort is in one of the sheet's two pictures", () => {
   assert.deepEqual([...shown].sort(), sierra.sort());
 });
 
-test("switch off: neither Sierra scene is fetched, and no sheet region is in the read-out", () => {
+test("without the sheet option neither Sierra scene is fetched, and no sheet region is in the read-out", () => {
   assert.ok(!openScenes(cfg).some((s) => s.id.startsWith("sierra-")));
   const on = openScenes(cfg, { sheet: true }).map((s) => s.id);
   assert.ok(on.includes("sierra-tahoe") && on.includes("sierra-mammoth"));

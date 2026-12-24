@@ -701,12 +701,6 @@ def awaiting(scene, forecast, blend, today):
     return [r for r in scene["awaits"] if r not in have]
 
 
-def sheet_switch_off(cfg, scene, flags):
-    """True for a scene of a range-sheet-only region while radar.sierraSheetMaps is off site-wide: no phone fetches it."""
-    rg = cfg.get("regions", {}).get(scene.get("region"), {})
-    return bool(rg.get("sheetOf")) and flags.get("radar.sierraSheetMaps", "off") not in ("preview", "on")
-
-
 def build(out, only=None, include_pending=False):
     """Build every scene the app can show. A scene of a gated (pending) region is skipped, so a range that is off costs no run time and
     cannot fail the hourly publish; include_pending (or REGIONAL_INCLUDE_PENDING=1, the workflow's dry-run input) builds them anyway."""
@@ -719,14 +713,10 @@ def build(out, only=None, include_pending=False):
     now = datetime.now(timezone.utc)
     out = Path(out)
     report, failed = [], []
-    flags = json.loads((pub / "flags.json").read_text())
     forecast = json.loads((pub / "forecast.json").read_text())
     blend = json.loads((pub / "blend-forecast.json").read_text())
     for scene in cfg["scenes"]:
         if only and scene["id"] not in only:
-            continue
-        if sheet_switch_off(cfg, scene, flags):
-            log(f"{scene['id']}: radar.sierraSheetMaps is off: not built")
             continue
         wait = awaiting(scene, forecast, blend, now.date().isoformat())
         if wait:

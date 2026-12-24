@@ -141,9 +141,6 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
  *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
  *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
- *   radar.sierraSheetMaps (2026-12-24, Brian) "the Sierra" range sheet shows two pictures: Tahoe and Bear Valley (scene sierra-tahoe)
- *     and the Eastern Sierra (sierra-mammoth). Off: that sheet has no map, as before, and the two scenes are not fetched; "off" in
- *     flags.json also stops the hourly build making them. A Settings row (this phone). Child of radar.regionalMap.
  *   radar.regionalWideStill (2026-12-23, Brian) the one editorial picture of a range shows every mountain: a square still-only scene
  *     (scenes.json region "wideStill"; Tahoe's is tahoe-all) in the read-out and the range sheet. Fullscreen is unchanged. A Settings
  *     row. Off, or when that scene fails any check: the range's own still, as before. Child of radar.regionalMap.
@@ -194,7 +191,6 @@ export const FLAGS = Object.freeze([
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
   F("radar.regionalWideStill", "row", null, { storage: "regionalWideStill", parent: "radar.regionalMap" }),
-  F("radar.sierraSheetMaps", "row", null, { storage: "sierraSheetMaps", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
 ]);
