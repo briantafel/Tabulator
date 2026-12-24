@@ -26,26 +26,22 @@
  * totals back to 2012-13 — used by backfill-runner.js.
  * ------------------------------------------------------------------ */
 
-import { flightRows, parseReportsPage, resolve } from "../parse-reports.js";
+import { findObject, flightRows, parseReportsPage, resolve, Unresolved } from "../parse-reports.js";
 import { fetchText, saveRaw, sleep, zonedToUtc } from "./common.js";
 import { createOtsTimer } from "./ots-timing.js";
 
-export const PARSER_VERSION = "ots-2";
+export const PARSER_VERSION = "ots-3";
 const BASE = "https://www.onthesnow.com";
 const DELAY_MS = 1500;
 const MIN_OK_RATIO = 0.8;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
-/** The first object in the page's RSC stream that has all of `keys`,
- *  with its "$id" references followed. */
-function findObject(html, keys) {
+/** The first object in the page's RSC stream that has all of `keys`. */
+function pageObject(html, keys) {
   const rows = flightRows(html);
   if (!rows) throw new Error("no RSC stream — the page is not the one we think it is");
-  for (const v of rows.values()) {
-    if (v && typeof v === "object" && !Array.isArray(v) && keys.every((k) => k in v)) return resolve(rows, v);
-  }
-  return null;
+  return findObject(rows, keys);
 }
 
 /** A resort-local calendar day → its UTC window. */
@@ -68,8 +64,12 @@ export function reportsToRows(html, { resort, fetchedAt, runId }) {
 }
 
 export function skireportToRows(html, { resort, fetchedAt, runId }) {
-  const o = findObject(html, ["recent", "snow", "depths"]);
+  const o = pageObject(html, ["recent", "snow", "depths"]);
   if (!o) throw new Error("no snow report object (recent/snow/depths) — the page shape moved");
+  const days = Array.isArray(o.recent) ? [...o.recent, ...o.recent.flatMap((d) => Object.values(d ?? {}))] : [];
+  for (const v of [o.snow, o.depths, o.recent, ...days]) {
+    if (v instanceof Unresolved) throw new Error(`snow report points at ${v.ref}, which is not in the page — the shape moved`);
+  }
   if (!Array.isArray(o.recent)) throw new Error("snow report has no recent[] list");
   const reportedAt = o.recentLastModified || o.updatedAt;
   const issued = reportedAt && !Number.isNaN(Date.parse(reportedAt)) ? new Date(reportedAt).toISOString() : null;
