@@ -1,0 +1,64 @@
+name: diag-blend-vs-ens (one-off, read-only)
+
+# One-off replay, Brian 2026-12-23. Lives only on branch diag/blend-vs-ensemble; never merge. Reads the private bucket, writes nothing
+# to it, prints public-source scores only. Plan: claude/prereg-blend-vs-ensemble-2026-12-24.md
+on:
+  push:
+    branches: [diag/blend-vs-ensemble]
+    paths: [".github/workflows/diag-blend-vs-ens.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz
+      - run: python3 scripts/diag/test_blend_vs_ens.py
+      - name: Download (read only)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for f in pairs wpairs; do
+            aws s3 cp "s3://$R2_BUCKET/verify/2026-12-24/$f.parquet" "$f.parquet" --endpoint-url "$E" --only-show-errors
+          done
+          for m in 2024-10 2024-11 2024-12 2025-01 2025-02 2025-03 2025-04 2025-05 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-10 2026-11 2026-12; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=dynamical-ens/month=$m/" "archive/source=dynamical-ens/month=$m/" --endpoint-url "$E" --only-show-errors
+          done
+          aws s3 ls "s3://$R2_BUCKET/archive/source=open-meteo-forecast/month=2026-12/" --endpoint-url "$E" | awk '{print $4}' | sort | tail -2 > last.txt
+          mkdir -p live
+          while read -r k; do aws s3 cp "s3://$R2_BUCKET/archive/source=open-meteo-forecast/month=2026-12/$k" "live/$k" --endpoint-url "$E" --only-show-errors; done < last.txt
+          sha256sum pairs.parquet wpairs.parquet; du -sh archive live
+      - name: Which models drive Stratton 2026-12-28
+        run: |
+          python3 - <<'PY'
+          import duckdb, glob
+          c = duckdb.connect(); c.execute("SET TimeZone='UTC'")
+          W = "resort_id = 'stratton' AND variable = 'precip'"
+          for f in sorted(glob.glob("live/*.parquet")):
+              for r in c.execute(f"""SELECT model, round(sum(value), 1), count(*) FROM read_parquet('{f}') WHERE {W}
+                    AND valid_start >= TIMESTAMPTZ '2026-12-28 06:00Z' AND valid_start < TIMESTAMPTZ '2026-12-29 06:00Z' GROUP BY ALL ORDER BY 1""").fetchall():
+                  print("LIVE", f, *r)
+          for r in c.execute(f"""WITH m AS (SELECT issued_at, model, member, sum(value) v, count(*) n FROM read_parquet('archive/source=dynamical-ens/month=2026-12/*.parquet', union_by_name=true, hive_partitioning=false)
+                WHERE {W} AND valid_start >= TIMESTAMPTZ '2026-12-28 06:00Z' AND valid_start < TIMESTAMPTZ '2026-12-29 06:00Z' GROUP BY ALL)
+                SELECT strftime(CAST(issued_at AS TIMESTAMPTZ), '%m-%d %HZ'), model, count(*), round(median(v), 1), round(avg(v), 1), round(quantile_cont(v, .9), 1), round(max(v), 1)
+                FROM m WHERE n = 4 AND CAST(issued_at AS TIMESTAMPTZ) >= TIMESTAMPTZ '2026-12-20' GROUP BY ALL ORDER BY 2, 1""").fetchall():
+              print("ENS init model n median mean p90 max mm:", *r)
+          PY
+      - name: Replay
+        run: python3 scripts/diag/blend_vs_ens.py pairs.parquet wpairs.parquet archive public/blend.json public/slr.json src/data/resorts.json | tee -a "$GITHUB_STEP_SUMMARY"
