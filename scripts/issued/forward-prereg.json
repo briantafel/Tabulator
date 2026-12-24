@@ -1,0 +1,23 @@
+{
+  "id": "blend-ens-midpoint-1",
+  "written": "2026-12-24",
+  "approved": "Brian, 2026-12-24: set up the test. It changes no published number.",
+  "text": "claude/prereg-blend-vs-ensemble-forward-2026-12-24.md",
+  "change_rule": "Only by a dated line in amendments, before look.date. known_gaps and param_eras entries are records, not rule changes, and are added when check asks for them.",
+  "amendments": [],
+  "first_decision_day": "2026-12-25",
+  "last_valid_day": "2027-04-12",
+  "decision_time_local": "18:00",
+  "max_blend_age_h": 24,
+  "leads": [4, 5, 6, 7],
+  "regions": ["California", "Nevada", "Oregon", "Utah", "Colorado", "New Mexico", "Wyoming", "Montana", "Idaho", "Canada"],
+  "ensemble": { "source": "dynamical-ens", "members": { "ecmwf_ifs_ens": 51, "gefs": 31 }, "init_hour_utc": 0, "min_age_h": 12 },
+  "trigger": { "blend_min_mm": 25, "min_ratio_to_median": 2.5 },
+  "candidate": "midpoint of the published water and the ensemble median on triggered cases, the published water everywhere else",
+  "look": { "date": "2027-04-14", "min_triggered_dates": 30, "confidence": 0.9, "csi_mm": 20, "csi_floor": -0.02, "draws": 10000, "seed": 20261224, "block_days": [7, 3], "min_share_scored": 0.8 },
+  "param_eras": [
+    { "key": "96fa67c487950d71", "from": "2026-12-25", "material": false, "note": "blend-v1 factors and weights as live when this was written" }
+  ],
+  "min_dates_last_material_era": 10,
+  "known_gaps": []
+}
