@@ -4,8 +4,9 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 // The past-winter wind test's rules, fixed before any score. A new hash here needs a dated line in `amendments`,
-// written before the official run and without sight of a score. After that run neither may change.
-const SHA256 = "2476ea9774243f297dd96e22b43ba5ddf64f3e73112d296fe2e61a2a1f59118c";
+// written before the first counts run and before any KMYP gust reading is loaded. From then on neither may change.
+const FIRST = "2476ea9774243f297dd96e22b43ba5ddf64f3e73112d296fe2e61a2a1f59118c";   // as first written, 2026-12-24
+const SHA256 = "07410fdaa42fbd27e184979e22db17da50248b8efc606811346f7e76b342e254";
 const raw = readFileSync(new URL("../scripts/wind/prereg.json", import.meta.url));
 const p = JSON.parse(raw);
 const HOUR = 3600e3;
@@ -28,6 +29,27 @@ const liftHours = (day, lead, cycle) => {
 
 test("the wind rules are the ones that were fixed", () => {
   assert.equal(createHash("sha256").update(raw).digest("hex"), SHA256);
+});
+
+test("any version but the first carries dated amendments, each naming the hash it replaced", () => {
+  const hash = createHash("sha256").update(raw).digest("hex");
+  if (hash !== FIRST) assert.ok(p.amendments.length > 0, "the rules changed without an amendment");
+  if (p.amendments.length) assert.equal(p.amendments[0].previous_sha256, FIRST);
+  const replaced = p.amendments.map((a) => a.previous_sha256);
+  assert.equal(new Set([...replaced, hash]).size, replaced.length + 1);
+  p.amendments.forEach((a, i) => {
+    assert.equal(a.number, i + 1);
+    assert.match(a.date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(a.previous_sha256, /^[0-9a-f]{64}$/);
+    assert.ok(a.why && a.seen && a.changes.length);
+  });
+});
+
+test("Brian's three open points are listed, and an answer needs its own amendment", () => {
+  const items = p.pending_brian.items;
+  assert.deepEqual(items.map((x) => x.id), ["add_KMYP", "add_KC99", "under_covered_station_leaves"]);
+  for (const x of items) assert.ok(["pending", "approved", "refused"].includes(x.status), x.id);
+  if (items.some((x) => x.status !== "pending")) assert.ok(p.amendments.length > 1);
 });
 
 test("thresholds are 45 and 30 mph in km/h; no margin and no live-season rule is filled in", () => {
@@ -60,8 +82,9 @@ test("HRRR cannot cover lead 2, and the 18z run is ready before 18:00 local whil
   }
 });
 
-test("five distinct stations, none of them also excluded", () => {
+test("distinct stations, none also excluded, and a refused one is gone", () => {
   const ids = p.station_pool.stations.map((s) => s.station_id);
-  assert.equal(new Set(ids).size, 5);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const x of p.pending_brian.items) if (x.id.startsWith("add_")) assert.equal(ids.includes(`iem:${x.id.slice(4)}`), x.status !== "refused", x.id);
   for (const id of ids) assert.ok(!Object.keys(p.station_pool.excluded).join().includes(id));
 });

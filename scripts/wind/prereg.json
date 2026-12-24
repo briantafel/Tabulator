@@ -1,12 +1,32 @@
 {
   "id": "wind-past-winter-prereg-1",
   "written": "2026-12-24",
-  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. Station additions (KMYP, KC99) and the two notes for him at the top of claude/wind-past-winter-test-2026-12-24.md are open until he answers; as written they are in force.",
+  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. The points in pending_brian are NOT approved.",
   "before_any_result": "Written before any gust forecast was compared with any observation. Only row counts per station and year, station metadata and made-up data were looked at.",
-  "change_rule": "Before the official run, change a rule only by a dated line in amendments saying what and why, made without sight of any score. After it, never. Every output records the sha256 of this file; test/wind-prereg.test.js pins it.",
-  "amendments": [],
+  "change_rule": "Rules may change only by a dated line in amendments, before the first run of counts mode and before any gust reading of KMYP is loaded or looked at. From then on nothing in this file changes: not the pool, winters, thresholds, sample rules or multiplier rule. Every output records the sha256 of this file; test/wind-prereg.test.js pins it, and each amendment records the hash it replaced.",
+  "amendments": [
+    {
+      "date": "2026-12-24",
+      "number": 1,
+      "previous_sha256": "2476ea9774243f297dd96e22b43ba5ddf64f3e73112d296fe2e61a2a1f59118c",
+      "seen": "No score, no gust reading, no count beyond the yearly row counts already named. KMYP not loaded, counts mode not built.",
+      "why": "The independent verifier compared this file with the design doc's text and returned FAIL as written.",
+      "changes": [
+        "PASS: the design's limit on calls restored (0.67 to 1.5 times observed events)",
+        "Ice rules: the design's wording and lengths",
+        "Rules freeze at the first counts run or the first KMYP reading",
+        "Any verdict, UNRESOLVED included, uses up winter 2025-26",
+        "Truth: a high mean is an event whatever the gust; an hour with an iced report needs an event to be valid",
+        "New gust_channel_rule for every station",
+        "wind-v1 named as not tested; claim scope narrowed; NBM field and clock times spelled out",
+        "False-pass odds re-run",
+        "pending_brian added: the file cannot be used until he answers",
+        "Every known difference from the design listed; sources of the station positions recorded"
+      ]
+    }
+  ],
   "question": "At exposed Colorado ridge stations, did the evening-before HRRR gust (1 day ahead) and NBM gust (1 to 3 days ahead), each with one multiplier fitted on the winter before, call lift-hour gusts over 45 mph better than 'same as today' and better than chance?",
-  "claim_scope": "Winter 2025-26, the stations below, read at the station itself. Not a claim about any resort, about winds elsewhere, about a paid source, or about a model version other than the one that ran.",
+  "claim_scope": "Winter 2025-26, the stations below, read at the station itself. They are exposed high stations. Dakota Hill is a foothill summit east of the Divide, not a ski ridge. An NBM verdict is for leads 1 to 3 pooled and is not to be quoted for day 1 alone; an HRRR verdict is for day 1 only. Not a claim about any resort, about winds elsewhere, about a paid source, or about a model version other than the one that ran.",
   "public_data_only": true,
   "sources": {
     "hrrr": {
@@ -54,12 +74,29 @@
       ],
       "instants_per_day": 3,
       "why_3_hourly": "Beyond about 36 h NBM gives 3-hourly instants. The same three clock times (15, 18, 21 UTC) are used at every lead, so one multiplier means the same thing at each lead. NBM's hourly values at lead 1 are not used.",
-      "version_note": "Fit winter = NBM 4.2 (from 2024-05-15). Judging winter = NBM 4.3 (from 2025-05-27); the last run used is 2026-04-29 18z. NBM 5.0, scheduled for 2026-04-30 13z, changed how the single gust value is chosen, so an NBM verdict says nothing about today's NBM and its multiplier is never shipped."
+      "version_note": "Fit winter = NBM 4.2 (from 2024-05-15). Judging winter = NBM 4.3 (from 2025-05-27); the last run used is 2026-04-29 18z. NBM 5.0, scheduled for 2026-04-30 13z, changed how the single gust value is chosen, so an NBM verdict says nothing about today's NBM and its multiplier is never shipped.",
+      "line_rule": "The deterministic line only: variable GUST, level '10 m above ground', '<hour> hour fcst', with no further field (no 'ens std dev', probability or percentile). Exactly one line must match in each file; none or several stops the pull.",
+      "local_instants": {
+        "MST": [
+          "08:00",
+          "11:00",
+          "14:00"
+        ],
+        "MDT": [
+          "09:00",
+          "12:00",
+          "15:00"
+        ],
+        "note": "Three snapshots of an 8 h window, one hour later by the clock in daylight time. A peak between them, or after 14:00 or 15:00, is not seen."
+      }
     }
   },
-  "not_tested": "ECMWF ensemble gust (25 km, 6-hour blocks), HRDPS (no public history), Snow-Forecast (paid). The gust_max rows already archived are not used: they are at resort points and in 6-hour blocks that do not match lift hours.",
+  "not_tested": {
+    "wind_v1": "The design's wind-v1, the plain average of the scaled sources, is not computed here and gets no verdict. HRRR reaches only lead 1, so an average would change its make-up by lead.",
+    "others": "ECMWF ensemble gust (25 km, 6-hour blocks), HRDPS (no public history), Snow-Forecast (paid). The gust_max rows already archived are not used: they are at resort points and in 6-hour blocks that do not match lift hours."
+  },
   "station_pool": {
-    "rule": "This list is closed. A station leaves a winter only by the coverage rule in sample_rules, never by its score. Forecasts are read at these coordinates (Colorado Division of Aeronautics' own site pages), nearest model grid point by great-circle distance, no choice by height, no height correction. A station whose nearest point is over 3 km away stops the pull.",
+    "rule": "This list is closed, subject to pending_brian. A station leaves a winter only by station_rule or gust_channel_rule in sample_rules, never by its score. Forecasts are read at these coordinates, nearest model grid point by great-circle distance, no choice by height, no height correction. A station whose nearest point is over 3 km away stops the pull.",
     "stations": [
       {
         "station_id": "iem:KCPW",
@@ -98,10 +135,16 @@
       }
     ],
     "excluded": {
-      "iem:KC07": "Walton Peak: a gust in only 3% (2024-25) and 6% (2025-26) of hours with a wind reading, against 14 to 24% before, so the gust channel cannot be trusted",
+      "iem:KC07": "Walton Peak: fails gust_channel_rule. On yearly counts, a gust in 1.8% of reports with a mean in 2024-25 and 3.5% in 2025-26, against the 10% needed",
       "rwis:CO057, rwis:CO070": "road stations below the ridges",
       "hads:CAPC2, hads:HTDC2": "no gust",
       "iem:KLXV": "valley airport"
+    },
+    "position_sources": {
+      "all": "Degrees, minutes and seconds on the Colorado Division of Aeronautics' own site pages (codot.gov/programs/aeronautics/mtnawos/<id>; Dakota Hill under 'Mountain AWOS Sites/DakotaHill_C99', Berthoud under 'mtnawos/dfs0CO'), read 2026-12-24 through a web tool that returned stored copies. Not checked against a map or a survey.",
+      "iem:KCPW": "N 37 27 52, W 106 48 16. This is 1.65 km from the position in src/data/wind-stations.json and the archive (37.45, -106.8, IEM's). The map embedded on the same page seems to put its pin 3.2 km further north; that was decoded by the web tool, not confirmed. The written position is used. The nearest grid point may be one cell off.",
+      "iem:KMYP": "N 38 29 50, W 106 19 11. This is 1.49 km from IEM's position (38.484, -106.3168). The owner's position is used.",
+      "rule": "Positions are fixed here. They are not changed after a forecast has been read."
     }
   },
   "time_zone": "America/Denver",
@@ -143,10 +186,12 @@
     "dedupe": "One row per (station_id, variable, valid_end, period_label): newest fetched_at, then highest run_id. If two rows with the same fetched_at differ in value, stop.",
     "report": "All rows of one station and valid_end are one report.",
     "report_status_45mph": [
+      "Checked in this order.",
       "Mean missing: missing.",
+      "Marked by an ice rule: missing.",
+      "Mean over 72.42048 km/h: EVENT, whatever the gust says.",
       "Gust present and below the mean: missing (bad report).",
-      "Marked frozen by ice: missing.",
-      "Gust or mean over 72.42048 km/h: EVENT.",
+      "Gust over 72.42048 km/h: EVENT.",
       "Gust present, not over: NO EVENT.",
       "No gust, and no gust row at that station in the 30 days up to and including that time: UNKNOWN (gust channel may be dead).",
       "No gust, mean under 53 km/h: NO EVENT. An automated report leaves the gust out when it is small against the mean.",
@@ -155,11 +200,14 @@
     "report_status_30mph": "The same order with 48.28032 km/h as the line and 29 km/h in place of 53. Diagnostic only.",
     "ice": {
       "why": "Rime stops an anemometer in exactly the storms that matter. The archive has no temperature for these rows, so only the reading's behaviour is used.",
-      "zero": "A run of reports with mean exactly 0 lasting 6 h or more, first to last report: every report in it is missing.",
-      "stuck": "A run of 6 or more reports lasting 4 h or more with the same non-zero mean and the same direction (or none in all of them): every report in it is missing.",
-      "scope": "Runs are found over all hours of the day, before lift hours are cut. A gap of over 2 h between reports ends a run."
+      "zero": "Mean exactly 0 and no gust above 0 for 3 h or more.",
+      "stuck": "The same non-zero mean and the same gust (or no gust in all of them) for 3 h or more. Direction is not looked at.",
+      "direction": "The same direction for 6 h or more with every mean under 5 km/h. A report with no direction (as every calm one has) ends the run.",
+      "effect": "Every report in such a run is missing.",
+      "run": "Consecutive reports that have a mean, over all hours of the day, before lift hours are cut. Length = first to last report. A report with no mean is skipped. A gap of over 2 h between reports ends a run.",
+      "print": "By station, winter and rule: reports, station-hours and lift days lost. Each rule's loss is counted by itself, and all three together."
     },
-    "hour": "Lift hour h = 1..8 holds reports with 08:00+(h-1) h < local time <= 08:00+h h. Valid if it has at least one EVENT or NO EVENT report and no UNKNOWN one, or if it has an EVENT.",
+    "hour": "Lift hour h = 1..8 holds reports with 08:00+(h-1) h < local time <= 08:00+h h. An hour with an EVENT report is valid. Any other hour is valid only if it has at least one NO EVENT report, no UNKNOWN one and no report marked by an ice rule.",
     "day": "Valid with 6 or more valid hours of 8. EVENT if any valid hour has an EVENT. A day with an EVENT but under 6 valid hours is missing and counted by itself.",
     "missing_is_never_zero": true,
     "known_bias": "Reports come about every 20 min and hold only a recent gust, so short peaks between them are lost. This favours no source and is part of what the multiplier absorbs."
@@ -217,9 +265,9 @@
     "undefined_rule": "A draw with no event, or an undefined CSI on either side, is undefined. Over the limit: no range, UNRESOLVED."
   },
   "sample_rules": {
-    "coverage_first": "All rules here are checked before any forecast value is compared with an observation. If one fails for a source, its result is UNRESOLVED, no score is computed for it, and its look is not used up.",
+    "coverage_first": "All rules here are checked before any forecast value is compared with an observation. If one fails for a source, no score is computed for it and its verdict is UNRESOLVED. That verdict is final (official_run).",
     "min_station_truth_share": 0.7,
-    "station_rule": "Valid lift days / 181, per station and winter. A station below it is out of that winter's rows. It is not a reason to stop. It may be in one winter and out of the other.",
+    "station_rule": "Valid lift days / 181, per station and winter. A station below it is out of that winter's rows and the test goes on with the rest (pending_brian). It may be in one winter and out of the other.",
     "min_stations": 2,
     "min_events": 40,
     "max_station_event_share": 0.7,
@@ -231,30 +279,39 @@
     "event_block_rule": "7-day blocks with at least one event",
     "min_forecast_share": 0.8,
     "forecast_share_rule": "Of rows with truth and persistence, the share that also has the forecast; the same among those with an observed event. Presence only.",
-    "applies_to": "Judging winter: all. Fit winter: min_station_truth_share, min_stations, min_events."
+    "applies_to": "Judging winter: all. Fit winter: min_station_truth_share, gust_channel_rule, min_stations, min_events.",
+    "gust_channel_rule": "In each winter, a station needs a gust in at least 10% of its reports with a mean, over all hours from first to last valid day. Below that it is out of that winter. Applies to every station. KC07 fails this rule.",
+    "min_gust_report_share": 0.1,
+    "calls_ratio": {
+      "min": 0.67,
+      "max": 1.5,
+      "rule": "The source's calls with the fitted multiplier / observed events, both counted over all used judging rows. A condition for PASS, both ends included."
+    }
   },
   "verdicts": {
     "each_source_alone": true,
-    "PASS": "Sample rules met; the low end of the CSI range is above 0 against persistence AND against random; and the same_calls CSI is above both floors' CSI, the random floor there using the same_calls number of calls (point values).",
+    "PASS": "Sample rules met; AND calls with the fitted multiplier are between 0.67 and 1.5 times observed events over all used judging rows; AND the low end of the CSI range is above 0 against persistence AND against random; AND the same_calls CSI is above both floors' CSI, the random floor there using the same_calls number of calls (point values).",
     "FAIL": "Sample rules met; the high end of the CSI range is below 0 against persistence OR against random.",
-    "UNRESOLVED": "Anything else. Not a fail and not a tie.",
+    "UNRESOLVED": "Anything else, a failed sample rule included. Not a fail and not a tie. If only the calls limit fails, say so: the multiplier did not carry from one winter to the next.",
     "then": {
       "PASS": "The source may enter the live-season wind test. HRRR's multiplier goes with it, frozen. NBM's does not (version change). No veto, screen or resort number changes on a PASS.",
       "FAIL": "That source with one multiplier is not used for the wind veto. A different method needs new rules and a winter not used here.",
       "UNRESOLVED": "Nothing changes. Say which rule was short and by how many events."
     },
-    "false_pass_note": "On made-up data a source exactly as good as persistence passed about 6 to 9 times in 100. Two sources are judged, so one lucky PASS is a real possibility."
+    "false_pass_note": "A source exactly as good as persistence passes by luck about 7 to 10 times in 100, and the chance that at least one of the two does is about 1 in 6 (the independent verifier's figures). The author's made-up runs with the calls limit in place gave 4 to 9 in 100 and about 1 in 8. Quote the higher figures."
   },
   "official_run": {
-    "one_look": "One official run fits and judges both sources in one go. It takes a numbered record in the private bucket, wind/looks/past-winter/, with the hashes of this file and of the inputs and the code commit, before any score is computed.",
-    "no_second_try": "No rerun to try another multiplier, station, threshold, window or source version. A rerun only for a documented error, with a written reason and the independent verifier's confirmation before it. Every run is kept and shown.",
+    "one_look": "One official run fits and judges both sources in one go. It takes a numbered record in the private bucket, wind/looks/past-winter/, with the hashes of this file and of the inputs and the code commit, before any score is computed. If a sample rule fails, the run is still made and records UNRESOLVED.",
+    "no_second_try": "No rerun to try another multiplier, station, threshold, window or source version. A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. Every run is kept and shown.",
     "before_it": [
+      "Every item in pending_brian answered",
       "Independent verifier passes this file",
       "Pull and truth load complete",
       "self_test passes on the commit that will run",
       "counts mode has printed coverage"
     ],
-    "counts_mode": "Prints, by station and winter: valid days, truth share, event days, days lost by reason, forecast presence. It never prints or stores a forecast value, a hit, a miss or a false alarm."
+    "counts_mode": "Prints, by station and winter: valid days, truth share, gust-report share, event days, days lost by reason (each ice rule by itself), forecast presence. It never prints or stores a forecast value, a hit, a miss or a false alarm.",
+    "no_second_look": "Any verdict, UNRESOLVED included, and including UNRESOLVED from a sample rule, ends the use of winter 2025-26 for this question. No second look."
   },
   "margins": {
     "not_worse": null,
@@ -280,7 +337,7 @@
     ]
   },
   "self_test": {
-    "when": "Before the real run, on made-up data only, through the same functions the real run uses. All must pass; a failure blocks the run. The run record stores its output.",
+    "when": "Before the real run, on made-up data only, through the same functions the real run uses, every PASS condition included. All must pass; a failure blocks the run. The run record stores its output.",
     "generator": {
       "stations": 3,
       "days_per_winter": 181,
@@ -357,27 +414,66 @@
       "Fit: forecasts 10, 20, 30, 40, 50 with 2 events give u = 35 and multiplier 72.42048 / 35.",
       "Fit tie: forecasts 10, 30, 30, 30, 50 with 2 events give one call (u = 40), since 1 call is nearer 2 than 4.",
       "Random floor: one station, 100 rows, 20 calls, 10 events give H = 2 and CSI = 2/28.",
+      "Verdict: calls 1.51 times events with all else passing is UNRESOLVED, and so is 0.66; 1.5 and 0.67 pass.",
       "A gust of exactly 72.42048 is not an event; 72.43 is.",
       "Mean 52.9 without a gust is NO EVENT, 53.0 is UNKNOWN, 73.0 is EVENT; with no gust row for 31 days, 52.9 is UNKNOWN and 73.0 is still EVENT.",
+      "Mean 73 with a gust of 60 is EVENT; mean 60 with a gust of 55 is missing.",
       "A report at 08:00:00 local is outside the lift day, 08:01 and 16:00:00 are inside, 16:01 is outside; checked on 2024-11-03, 2025-03-09, 2025-11-02 and 2026-03-08 (clock changes) and one ordinary day each side.",
       "Five valid hours with an EVENT: day missing. Six valid hours with one EVENT: EVENT.",
-      "Six hours of zero mean are missing; 5 h 40 min are not. Four hours of the same mean and direction in 6 or more reports are missing; a changed direction breaks the run.",
+      "Zero: reports every 20 min with mean 0 for 3 h are missing; for 2 h 40 min they are not. One gust above 0 in the middle ends the run.",
+      "Stuck: mean 20 with no gust, or with gust 40, in every report for 3 h is missing, even with a changing direction; a changed gust ends the run; 2 h 40 min is kept. Mean 80 stuck for 3 h is missing, not EVENT.",
+      "Direction: 270 degrees for 6 h with means changing between 1.85 and 3.7 is missing; 5 h 40 min is kept; one mean of 5.56 or one report without direction ends the run.",
+      "An hour with one iced report and one NO EVENT report is not valid; with an EVENT report instead it is.",
+      "Gust-channel rule: 99 gusts in 1,000 reports with a mean puts the station out of the winter, 100 keeps it.",
       "The same reading stored twice counts once, newest fetched_at wins; shuffling the rows changes nothing.",
       "An nws:KCPW row, a road-station row and a 1h gust row change nothing.",
       "HRRR with one of 9 instants absent is missing, not a lower maximum. NBM with one of 3 absent likewise.",
       "Forecasts times 1000, or swapped between two stations: the first stops the run, the second lowers the CSI.",
-      "margins or live_season filled in: refuses. File hash not the pinned one: refuses.",
+      "A failed sample rule records UNRESOLVED and the score function is never called.",
+      "Any pending_brian item still pending, margins or live_season filled in, or a file hash other than the pinned one: counts and judge refuse.",
       "counts mode output holds none of: forecast value, hit, miss, false alarm, CSI, POD, FAR."
     ]
   },
   "inherited_from_design": {
     "doc": "claude/wind-model-design-2026-12-22.md (Project)",
-    "note": "The design doc could not be opened when this was written; its essentials came from the task text. Worded here and to be checked against it: the two ice rules' lengths, the hour and episode definitions, the rule that an under-covered station leaves the pool.",
+    "note": "The author could not open the design doc. The independent verifier compared this file with its exact text on 2026-12-24; amendment 1 follows that comparison and has not been re-checked. Everything not listed here is meant to match the design.",
     "differences": [
       "Forecasts are read at the station, hourly or 3-hourly instants, not the archived 6-hour blocks at resorts.",
       "HRRR is judged at lead 1 only, because its runs end at 48 h. NBM keeps leads 1-3 pooled.",
       "PASS also needs the same_calls table to agree. It can only take a PASS away.",
-      "KMYP and KC99 join the three stations named by Brian, chosen on siting and row counts."
+      "KMYP and KC99 join the three stations named by Brian, chosen on siting and row counts (pending Brian).",
+      "An under-covered station leaves that winter and the test goes on (pending Brian).",
+      "gust_channel_rule is new. It can only remove a station.",
+      "wind-v1, the plain average of the scaled sources, is not computed and gets no verdict.",
+      "Forecast instants include 08:00 local, while truth reports start just after 08:00.",
+      "The random floor is worked out within each station and lead, then summed. That is a harder floor than one pooled over stations.",
+      "A missing mean is judged report by report, not for the whole hour.",
+      "A gust below its own mean makes the report missing, unless the mean alone is over the line.",
+      "An hour with an iced report needs an EVENT to be valid.",
+      "A gap of over 2 h ends an ice run, and reports without a mean are skipped in it."
+    ]
+  },
+  "pending_brian": {
+    "rule": "counts, judge and the KMYP load refuse to run while any status is 'pending'. His answer is recorded here as 'approved' or 'refused' with its date, through a dated amendment that also makes the change below. The self-test may run.",
+    "items": [
+      {
+        "id": "add_KMYP",
+        "status": "pending",
+        "question": "Add Monarch Pass to the pool?",
+        "if_refused": "KMYP leaves station_pool and is not loaded."
+      },
+      {
+        "id": "add_KC99",
+        "status": "pending",
+        "question": "Add Dakota Hill to the pool?",
+        "if_refused": "KC99 leaves station_pool."
+      },
+      {
+        "id": "under_covered_station_leaves",
+        "status": "pending",
+        "question": "May a station with under 70% valid lift days, or a failed gust channel, be left out of that winter while the test goes on with the rest?",
+        "if_refused": "Any pool station short of either rule makes the result UNRESOLVED."
+      }
     ]
   }
 }
