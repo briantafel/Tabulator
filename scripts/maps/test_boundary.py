@@ -28,3 +28,7 @@ kept, dropped = B.split([({"name": "out"}, [(50, 50), (60, 60)], 0)], RING, {"ou
 assert len(kept) == 1 and not dropped
 assert B.drawn("One and Only", False, B.keep("big-sky")) and not B.drawn("x", False, set()) and B.drawn("x", True, set())
 print("boundary ok")
+
+# pinned OpenSkiMap areas: Meadows and Skibowl must never share one again (2026-12-24)
+from pinned_areas import PINNED_AREAS  # noqa: E402
+assert PINNED_AREAS["mt-hood-meadows"] != PINNED_AREAS["mt-hood-skibowl"]
