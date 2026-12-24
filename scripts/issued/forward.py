@@ -10,7 +10,7 @@ Rules: forward-prereg.json beside this file, in words in claude/prereg-blend-vs-
 <dir> archive  the bucket's archive/ tree, source=dynamical-ens from the month of the first decision day on
 pairs.parquet  from Verify; only station truth is read from it, never a forecast (it also holds paid rows)
 
-check  Any day. Every decision day so far must have our forecast and the full ensemble for every resort, or it names the day and exits 1. Also exits
+check  Any day. Every decision day so far must have our forecast and the full ensemble for every resort, or it names the day and exits 1; so does no case at all once a day is due. Also exits
        1 if the blend's water parameters at leads 4-7 changed and nobody wrote that down. Prints counts, never what fell and never a score.
 look   Once, on or after the look date. Refuses if check would fail. Public sources only, so its report may be printed.
 
@@ -176,13 +176,15 @@ def collect(a, p: dict, now: datetime, values: bool) -> dict:
     known = {(g["day"], g["side"]) for g in p["known_gaps"]}
     hour = int(p["decision_time_local"][:2])
     cases, gaps, need = [], defaultdict(set), set()
+    absent = defaultdict(set)
     for r in resorts:
         rid, tz = r["id"], r["tz"]
         for n in range((last - first).days + 1):
             d = first + timedelta(days=n)
             at = local(d, hour, tz)
             if rid not in born or born[rid] > at:
-                continue   # not in the app yet
+                absent[d].add(rid)   # not in the app yet
+                continue
             iss = issues[bisect_right(public, at) - 1]
             if at - iss["public"] > timedelta(hours=p["max_blend_age_h"]):
                 gaps[(d, "blend")].add(rid)
@@ -200,6 +202,9 @@ def collect(a, p: dict, now: datetime, values: bool) -> dict:
                 k = (rid, init, local(v, 0, tz), local(v + timedelta(days=1), 0, tz))
                 need.add(k)
                 cases.append({"resort": rid, "day": v, "decision": d, "lead": lead, "blend": f, "key": k, "params": iss["params"]})
+    for d, who in absent.items():
+        if who == sample:   # one resort can join late; every resort at once means our forecast itself is missing
+            gaps[(d, "blend")] |= who
     med = load_medians(a.archive, need, p)
     keys: dict = {}
     for c in cases:
@@ -222,7 +227,7 @@ def collect(a, p: dict, now: datetime, values: bool) -> dict:
         if c["era"] not in listed:
             eras.setdefault(c["era"], c["decision"])
             eras[c["era"]] = min(eras[c["era"]], c["decision"])
-    return {"cases": cases, "stations": stations, "new_eras": eras, "first": first, "last": last,
+    return {"cases": cases, "stations": stations, "new_eras": eras, "first": first, "last": last, "never": sample - set(born),
             "gaps": {k: v for k, v in gaps.items() if (k[0].isoformat(), k[1]) not in known}, "known": len(known)}
 
 
@@ -233,6 +238,10 @@ def report_check(s: dict, p: dict) -> bool:
           f"{sum(x['med'] is not None for x in c)} with the full ensemble, {sum(x['obs'] is not None for x in c)} with truth so far")
     print(f"triggered: {sum(x['on'] for x in c)} cases on {len({x['day'] for x in c if x['on']})} dates; with truth {len(use)} cases on "
           f"{len({x['day'] for x in use})} dates; needed {p['look']['min_triggered_dates']} dates by {p['look']['date']}")
+    if s["never"]:   # allowed by the rules (a resort joins from its first published forecast), so said but not failed
+        print(f"NOTE: no published forecast at all for {len(s['never'])} resort(s), not in the test until the first one: {', '.join(sorted(s['never']))}")
+    if not s["cases"]:
+        print(f"FAILED: decision days {s['first']} to {s['last']} are due and not one has a case; nothing was checked")
     for (d, side), who in sorted(s["gaps"].items()):
         some = ", ".join(sorted(who)[:4]) + (" ..." if len(who) > 4 else "")
         print(f"FAILED: {side} missing for {d} at {len(who)} resort(s): {some}")
@@ -242,7 +251,7 @@ def report_check(s: dict, p: dict) -> bool:
         print(f"FAILED: the blend's water parameters at leads 4-7 changed on {d} (key {k}) and forward-prereg.json does not list it")
     if s["gaps"]:
         print("FAILED: a day that cannot be recovered goes into known_gaps with its reason; it is dropped, never filled")
-    return not s["gaps"] and not s["new_eras"]
+    return bool(s["cases"]) and not s["gaps"] and not s["new_eras"]
 
 
 # ------------------------------------------------------------------ the look
@@ -335,7 +344,7 @@ def main(argv=None, now: datetime | None = None) -> int:
     s = collect(a, p, now, values=a.what == "look")
     if a.rehearse_from:
         print("REHEARSAL on days outside the test")
-    if not s["cases"]:
+    if s["last"] < s["first"]:
         print("no decision day is complete yet; the first is " + p["first_decision_day"])
         return 0
     ok = report_check(s, p)
