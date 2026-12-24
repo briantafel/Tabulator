@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-24T06:40:08.998Z",
+ "generatedAt": "2026-12-24T07:35:14.143Z",
  "forecastGeneratedAt": "2026-12-24T06:08:05.891Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T06:40:05.053Z",
+ "blendGeneratedAt": "2026-12-24T07:35:09.937Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-24T06:40:08.998Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A vigorous front crosses the Coast Mountains Thursday, with rain falling low and snow above about 1,500 meters. Cypress Mountain has the bigger payoff, with 60\" over the window and 23\" on Thursday, though the Environment Canada snowfall warning runs only through Thursday night. Showers and rain persist through the weekend, so expect wet snow more than powder.",
-   "basis": "v8z8lv"
+   "text": "Cypress Mountain is forecast for about 58\". Whistler follows. Environment Canada has heavy snow at Whistler Thursday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong front arrives Wednesday night and pushes heavy snow into the Cascades Thursday, with winds gusting to 50 mph on the coast and the Sound. Mt. Baker leads the window with 52\" and 19\" on Thursday. The NWS has a winter storm warning from Wednesday night through Friday. Another system follows Saturday, and a brief break is possible Sunday.",
-   "basis": "ogeyk0"
+   "text": "Mt. Baker is forecast for about 51\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday night to Friday."
   },
   {
    "key": "Tahoe",
@@ -42,14 +40,12 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls across the Kootenays Thursday, with RED Mountain and Whitewater seeing the bulk of the totals. Whitewater leads with 21\" over the window and a 12\" day Thursday. A snowfall warning runs Thursday through Friday. Light snow returns Saturday, and the rest of the window is mostly quiet.",
-   "basis": "17gzx8y"
+   "text": "Whitewater is forecast for about 20\", 12\" of it Thursday. RED Mountain and Revelstoke follow. Snowfall Warning at Whitewater from Thursday to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold, breezy stretch gives way to a moisture-rich system Thursday that brings mountain snow and wind gusting to 50 to 60 mph. Grand Targhee leads with 17\" over the window, and the NWS raises the total to 30\" from Thursday night through Sunday. Whitefish sees a winter weather advisory Thursday and Friday.",
-   "basis": "1u5zylq"
+   "text": "Grand Targhee is forecast for about 16\". Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 17 to 30 inches Thursday night through Sunday."
   },
   {
    "key": "the Eastern Sierra",
@@ -58,29 +54,26 @@
    "basis": "tfpu26"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Very cold temperatures linger Thursday morning before warming toward normal by Christmas. Light snow arrives Christmas Day, with another round Sunday. Brighton, Alta and Snowbird each total about 7\" over the window, with light amounts through the weekend.",
-   "basis": "1ljttx0"
-  },
-  {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Periods of snow Thursday give Big White and Sun Peaks their best payoff, with Big White at 10\" over the window and 5\" on Thursday. Flurries dominate the weekend and the mountains stay mostly cloudy.",
-   "basis": "15vhvjy"
+   "text": "Big White is forecast for about 10\", 5\" of it Thursday. Sun Peaks and SilverStar follow."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 7\". Alta and Solitude follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "The coldest air of the season settles in early in the window, with clear skies and deep cold through Thursday. Light snow showers arrive Saturday and Sunday. Steamboat leads with 7\" over the window, and most other resorts see only a few inches.",
-   "basis": "1qdldlm"
+   "text": "Steamboat is forecast for about 7\". Vail and Aspen Highlands follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T06:40:05.053Z"
+   "issuedAt": "2026-12-24T07:35:09.937Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -104,7 +97,7 @@
   },
   {
    "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-24T00:13:00+00:00"
+   "issuedAt": "2026-12-24T07:07:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -128,7 +121,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T06:40:08.998Z"
+   "issuedAt": "2026-12-24T07:35:14.143Z"
   }
  ],
  "api": {
