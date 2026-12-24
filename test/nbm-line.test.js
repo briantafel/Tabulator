@@ -138,6 +138,7 @@ async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null, switc
   if (record !== undefined) await writeFile(`${out}/nbm-snowlevel-record.json`, typeof record === "string" ? record : JSON.stringify(record));
   const flags = JSON.parse(await readFile(`${root}public/flags.json`, "utf8"));
   for (const k of NEW_SWITCHES) delete flags[k];              // never the live value
+  delete flags["forecast.ensembleWarning"];                   // not this file's subject; absent = off (ensemble-warning.test.js)
   Object.assign(flags, switches);
   if (flagValue === undefined) delete flags["forecast.nbmSnowLine"]; else flags["forecast.nbmSnowLine"] = flagValue;
   await writeFile(`${pub}/flags.json`, JSON.stringify(flags));

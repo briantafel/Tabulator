@@ -61,6 +61,8 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
       return {
         ...r,
         snowfall: "tabulator",
+        /* Run time of the ensemble our numbers were checked against (lib/ensemble.js). */
+        ensInit: blend.ensCheck?.init ?? null,
         days: r.days.map((d) => {
           if (d.projected) return d;
           const { ours: _drop, ...rest } = d;
@@ -78,9 +80,9 @@ export function applySnowfall(feed, blend, now = Date.now(), { bands = true } = 
              same line (sceneWindow). Only for resorts the NBM line covers: other resorts' days are exactly as before. */
           const bd = byLine.get(d.date);
           /* Our water (mm) and temperature (C), for the sky words (weather.skyOurs). Absent when the file has none: never 0. */
-          const { water, t } = blendBy.get(d.date);
+          const { water, t, ens } = blendBy.get(d.date);
           const sky = { ...(Number.isFinite(water) ? { ourWater: water } : {}), ...(Number.isFinite(t) ? { ourT: t } : {}) };
-          return { ...rest, ...sky, snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }), ...(bd ? { nbmLine: bd.nbmLine ?? null, snowSrc: bd.snowSrc } : {}) };
+          return { ...rest, ...sky, ...(ens ? { ens } : {}), snow, sfSnow: d.snow, ...(range ? { range } : { range: undefined }), ...(bd ? { nbmLine: bd.nbmLine ?? null, snowSrc: bd.snowSrc } : {}) };
         }),
       };
     }),

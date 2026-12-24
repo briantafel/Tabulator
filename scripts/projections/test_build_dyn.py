@@ -78,6 +78,23 @@ def test_summarize_shape_matches_projections_json():
     assert len(s["members"]["gefs"]) == 3 and len(s["members"]["gefs"][0]) == 1
 
 
+def test_extent_covers_sheet_days_and_needs_every_member():
+    blocks = []
+    for day in ("2026-11-24", "2026-11-25", "2026-11-26"):
+        blocks += blocks_for(day, 1.0, -9.0, -7.0)
+    one = b.daily_from_blocks(blocks, RES, np.array([3000.0]), {"alta": 3000}, SLR)
+    other = b.daily_from_blocks(blocks, RES, np.array([3000.0]), {"alta": 3000}, SLR)
+    other["alta"]["2026-11-24"]["snow"] = np.array([0.0, 20.0, np.nan])   # one member lost
+    daily = {"ecmwf_ifs_ens": one, "gefs": other}
+    sf = ["2026-11-24"]
+    e = b.summarize(daily, "alta", sf)["extent"]
+    assert set(e) == {"2026-11-24", "2026-11-25"}   # the sheet day too; the incomplete last day is not there
+    assert e["2026-11-24"]["models"] == ["ecmwf_ifs_ens"] and e["2026-11-24"]["n"] == 3   # not GEFS's 20 cm from 2 of 3
+    both = e["2026-11-25"]
+    assert both["models"] == ["ecmwf_ifs_ens", "gefs"] and both["n"] == 6
+    assert both["min"] == both["max"] == round(float(one["alta"]["2026-11-25"]["snow"][0]), 2)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

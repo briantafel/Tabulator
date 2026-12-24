@@ -125,6 +125,27 @@ def projection_dates(sf_dates: list[str]) -> list[str]:
             if d > sf_dates[-1]]
 
 
+def extent_of(daily_by_model: dict, resort_id: str, models: list[str]) -> dict:
+    """{date: {min, max, n, models}} of member snow (cm) for every complete day, sheet days included: what
+    scripts/blend/ens-check.js compares our number with. A model counts on a day only when ALL its members have a
+    number: a lost member could have been the highest one."""
+    out = {}
+    for date in sorted({d for m in models for d in daily_by_model[m][resort_id]}):
+        used, arrs = [], []
+        for m in models:
+            d = daily_by_model[m][resort_id].get(date)
+            if d is None:
+                continue
+            a = np.asarray(d["snow"], dtype=float)
+            if len(a) and np.isfinite(a).all():
+                used.append(m)
+                arrs.append(a)
+        if arrs:
+            a = np.concatenate(arrs)
+            out[date] = {"min": round(float(a.min()), 2), "max": round(float(a.max()), 2), "n": int(len(a)), "models": used}
+    return out
+
+
 def summarize(daily_by_model: dict, resort_id: str, sf_dates: list[str]) -> dict | None:
     dates = projection_dates(sf_dates)
     models = [m for m in daily_by_model if resort_id in daily_by_model[m]]
@@ -166,7 +187,7 @@ def summarize(daily_by_model: dict, resort_id: str, sf_dates: list[str]) -> dict
             cols.append(a if a is not None else np.full(n_mem, np.nan))
         mat = np.stack(cols, axis=1)  # member × day
         members[m] = [[None if not math.isfinite(x) else round(float(x), 1) for x in row] for row in mat]
-    return {"days": days, "spread": spread, "members": members}
+    return {"days": days, "spread": spread, "members": members, "extent": extent_of(daily_by_model, resort_id, models)}
 
 
 def compare(om_path: Path, dyn: dict) -> str:

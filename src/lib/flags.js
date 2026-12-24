@@ -82,6 +82,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Off or missing gives the previous sky exactly.
  *   forecast.bands (2026-11-18) calibrated likely/possible bands for our forecast; off reverts to the ensemble
  *     spread. Only ever read inside our snowfall, so its parent is forecast.snowfall.
+ *   forecast.ensembleWarning (2026-12-23, Brian) a visible warning where our snow for a resort-day is above every ensemble member
+ *     (scripts/blend/ens-check.js writes the `ens` / `ensCheck` fields into blend-forecast.json; not on projected days). A Settings
+ *     row. The build writes the fields unless the site-wide mode is "off"; "preview" (the default) is off on every phone until that
+ *     phone turns it on. Off gives the previous file exactly. Changes no number, ranking or veto. Only about our snowfall.
  *   forecast.temps (2026-11-11) our temperature model (lib/temps.js). Still a Settings row in step 1; the plan
  *     makes it file-only in step 5.
  *   weatherSource (2026-11-11) shows the Settings → Weather row (government vs Snow-Forecast sky). Its resolved
@@ -162,6 +166,7 @@ export const FLAGS = Object.freeze([
   F("forecast.snowfall", "row", "snowfall", { storage: "snowfall" }),
   F("weather.skyOurs", "row", null, { storage: "skyOurs", parent: "forecast.snowfall" }),
   F("forecast.bands", "file", "bands", { parent: "forecast.snowfall" }),
+  F("forecast.ensembleWarning", "row", null, { storage: "ensembleWarning", parent: "forecast.snowfall" }),
   F("forecast.temps", "row", "temps", { storage: "temps" }),
   F("weatherSource", "legacy", null, { storage: "wxSource", retiring: true }),
   F("season.shapingUp", "row", "season", { storage: "season" }),
