@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-24T20:42:26.826Z",
- "forecastGeneratedAt": "2026-12-24T06:08:05.891Z",
+ "generatedAt": "2026-12-24T21:16:48.500Z",
+ "forecastGeneratedAt": "2026-12-24T21:07:59.008Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-24T20:42:19.546Z",
  "quiet": false,
@@ -9,52 +9,63 @@
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-24",
-  "to": "2026-12-28",
-  "days": 5,
-  "toLabel": "Monday Dec 28"
+  "to": "2026-12-29",
+  "days": 6,
+  "toLabel": "Tuesday Dec 29"
  },
- "overview": "A series of Pacific storms keeps arriving through the weekend, pushing snow into the Coast Mountains, the Cascades, the Sierra and the Northern Rockies, with the strongest mountain snow Friday through Sunday and another system early next week.",
+ "overview": "A string of Pacific systems keeps the West busy through the holiday: heavy snow for the Sierra and Cascades on Friday and again Saturday, then another round early next week. The Northeast gets rain and a quick snow change Thursday night, then a coastal storm for Monday.",
  "regions": [
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "A cold front arrives Friday with heavy snow in the Sierra, and a second wave brings more Saturday morning through early afternoon. The Winter Storm Warning runs through Sunday morning, with south winds gusting near 60 mph on the Sierra. Palisades leads with 29 inches expected Tuesday, and Sugar Bowl and Kirkwood each have a 27-inch day Saturday.",
+   "basis": "gmikt1"
+  },
+  {
+   "key": "the Central Sierra",
+   "title": "Central Sierra",
+   "text": "The same two waves that hit Tahoe reach Bear Valley, with heavy snow Friday and a second heavy day Saturday, when south-southwest winds gust to 43 mph. Expect 27 inches on Saturday and 25 inches on Tuesday. A Winter Storm Warning covers the area through Sunday.",
+   "basis": "1fjzav"
+  },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 57\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday, Saturday and Sunday."
+   "text": "A southeast wind is the story at Cypress Mountain, with gusts to 40 km/h and a special weather statement for the Friday wind. Snow falls heavily through the weekend, with Cypress showing 23 inches Thursday and 14 inches Saturday. The town forecast in West Vancouver calls for rain, a reminder that the valleys are much wetter than the slopes.",
+   "basis": "1oez4ng"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 45\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday night to Friday."
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 41\", 27\" of it Saturday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Saturday and Saturday night. Winter Storm Warning at Kirkwood from Thursday to Sunday."
+   "text": "Mt. Baker is forecast for about 49\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stratton is forecast for about 27\", 19\" of it Monday. Jay Peak and Mount Snow follow."
+   "text": "Rain changes to snow Thursday night, and Stratton and Mount Snow both see heavy snow Friday, with more heavy snow Monday as a coastal low develops. Stratton shows 19 inches Monday and Jay Peak shows 17. Gusty winds return Friday night, and the Monday system is still developing, so the amounts could shift.",
+   "basis": "1odeu2m"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 20\", 15\" of it Saturday. Winter Storm Watch at Mammoth from Saturday to Sunday."
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 20\", 10\" of it Sunday. Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 17 to 30 inches Thursday night through Sunday."
+   "text": "Gusty winds arrive first, with ridge-top gusts to 90 mph Thursday night. Saturday brings the stronger storm, with heavy snow at Mammoth through the day and night. The National Weather Service says Mammoth could see 36 to 59 inches from Thursday night through Tuesday night, and June Mountain 27 to 49 inches. A Winter Weather Advisory covers Saturday into Saturday night.",
+   "basis": "fw5f7w"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls Thursday, with Whitewater the top pick at 19 inches for the week. A snowfall warning runs Thursday through Friday. Light snow returns Saturday and tapers into flurries early next week.",
-   "basis": "4mk0l8"
+   "text": "Snow falls Thursday and eases Friday, with Whitewater at 13 inches Thursday. Light snow returns Saturday and again Monday night. The Snowfall Warning covers Thursday night into Friday.",
+   "basis": "1ii66bb"
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Snow returns to western Wyoming Friday and runs through the evening, with the Tetons receiving the most. Grand Targhee shows 10 inches Sunday. In Montana, Whitefish sees 8 inches Thursday, and the NWS calls for 12 to 26 inches from Thursday through Sunday. A Winter Weather Advisory covers Thursday into Friday.",
+   "basis": "1l9t9te"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Cold air keeps temperatures low early Thursday, then a weak system brings light snow Christmas Day. A stronger system arrives Sunday. Brighton and Solitude are the top picks at 10 inches for the week. Confidence is low for the details of a larger system later next week.",
+   "text": "A cold front brings light snow Friday, then a second round Sunday. Brighton, Solitude and Alta each show about 5 inches Sunday, after a few inches Friday. Winds are light, so the snow should be easy to ski.",
    "basis": "1yavs20"
   },
   {
@@ -66,8 +77,8 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow falls Thursday, with Big White the top pick at 7 inches for the week. Light snow and flurries follow through the weekend. Kelowna's forecast is for periods of snow Thursday, then flurries.",
-   "basis": "fnjofc"
+   "text": "Snow is light across the Okanagan this week, with Big White showing 4 inches Thursday and small amounts after that. The town forecast for Kelowna calls for flurries through Tuesday.",
+   "basis": "17bagjp"
   }
  ],
  "ahead": null,
@@ -78,7 +89,11 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-24T06:16:32.017Z"
+   "issuedAt": "2026-12-24T21:16:29.212Z"
+  },
+  {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-24T08:47:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -89,12 +104,8 @@
    "issuedAt": "2026-12-24T18:53:00+00:00"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-24T08:47:00+00:00"
-  },
-  {
    "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-24T19:45:00+00:00"
+   "issuedAt": "2026-12-24T20:57:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -102,7 +113,7 @@
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-24T10:06:00+00:00"
+   "issuedAt": "2026-12-24T20:58:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -122,16 +133,16 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-24T17:55:00+00:00"
+   "issuedAt": "2026-12-24T21:10:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T20:42:26.826Z"
+   "issuedAt": "2026-12-24T21:16:48.500Z"
   }
  ],
  "api": {
   "day": "2026-12-24",
-  "calls": 9
+  "calls": 10
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
