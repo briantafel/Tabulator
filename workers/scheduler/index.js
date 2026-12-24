@@ -74,6 +74,8 @@ export const SCHEDULE = [
   { file: "refit-blend.yml", every: 24, offset: 14, dow: 2 },
   // 2026-12-22 (Brian): issued-forecast export and sample counts, no scores. Wednesday, after that day's Verify (09:07, up to 2 h).
   { file: "issued-score.yml", every: 24, offset: 13, dow: 3 },
+  // 2026-12-24 (Brian): the forward test's data check, Wednesday, an hour after issued-score. A red run opens an issue.
+  { file: "forward-check.yml", every: 24, offset: 14, dow: 3 },
 ];
 
 // An entry without `minute` starts at :07 (the hourly trigger). `minute: 45` needs its own cron trigger in

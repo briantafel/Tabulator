@@ -50,9 +50,9 @@ winter stays possible with a dated amendment and Brian's yes. No lower bar and n
 
 The Northeast would inherit a PASS untested, and must be labelled so.
 
-## For ops: one weekly job (not built here)
+## The weekly job
 
-Nothing new has to be collected. What is missing is a job that runs the check; until it exists, a missing day fails only when someone runs it by hand.
+Nothing new has to be collected. `.github/workflows/forward-check.yml` runs the check (Wednesdays 14:07 UTC, red run opens an issue).
 
 - Weekly, after `issued-score.yml` (Wednesdays 13:07 UTC), `fetch-depth: 0`, same Python packages. Red run opens an issue. Not inside issued-score's skip.
 - `python3 scripts/issued/weekly.py quiet --log <file> -- python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .` (the export also holds paid rows: no artifact)
