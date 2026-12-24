@@ -258,3 +258,12 @@ test("lookups: a run limited to one station asks IEM about that station only", (
   assert.deepEqual(lookups(l, "ASOS", ["iem:K0CO"]).map((s) => s.id), ["K0CO"]);
   assert.deepEqual(lookups(l, "DCP", ["hads:RSMNV"]).map((s) => s.id), ["RSMNV"]);
 });
+
+test("a history-only station is looked up only when named, has no resort, and is outside the live collector's list", () => {
+  const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  const myp = listStations(f).find((s) => s.id === "KMYP");
+  assert.deepEqual([myp.iem, myp.net, myp.resorts], ["MYP", "CO_ASOS", []]);
+  assert.deepEqual(lookups(listStations(f), "ASOS", ["KMYP"]).map((s) => s.id), ["KMYP"]);
+  assert.ok(!lookups(listStations(f), "ASOS", []).some((s) => s.id === "KMYP"));
+  assert.ok(!Object.values(f.nws).flat().some((s) => s.id === "KMYP"));
+});

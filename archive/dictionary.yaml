@@ -462,6 +462,17 @@ sources:
       - "PAID: issued/source=snow-forecast/ goes to private R2 only, never the repo, a public log or a public artifact."
       - "params_hash is inferred from the commit the build would have checked out at fetched_at; the build does not record it."
       - "Our blend days are local calendar days; the paid source's days run 06:00 to 06:00. Never compare them on one shared window without saying so."
+  station-gust:
+    name: Forecast gusts read at Colorado ridge wind stations (HRRR, NBM), one-off pull for the past-winter wind test
+    kind: forecast
+    url: https://noaa-hrrr-bdp-pds.s3.amazonaws.com and https://noaa-nbm-grib2-pds.s3.amazonaws.com
+    cadence: one-off (station-gust.yml, manual); runs of 2024-10-29 to 2026-04-29, 18z only
+    since: 2026-12-24
+    raw: not kept (NOAA's buckets keep the files)
+    notes:
+      - "Rules and station list: claude/wind-past-winter-test-2026-12-24.md and scripts/wind/prereg.json. Code and config block: scripts/archive/station_gust.py. Rows: variable gust_inst (km/h), period_label instant, valid_start = valid_end = the instant, issued_at = the model run, resort_id, tier and elevation_m null, station_id as the observations use it (iem:KCPW), lat/lon of the model GRID point (nearest, at most 3 km from the station's own coordinates; no height correction), model hrrr or nbm, run_id bf-stngust-<model>-<yyyymm>-<github run>-<attempt>, parser station-gust-1, month = the month of the run."
+      - "HRRR GUST:surface, forecast hours 20-29. NBM GUST:10 m above ground, hours 21,24,27,45,48,51,69,72,75. An hour the source does not have, or a point with no value, is no row (never zero, never another run's) and is listed in the run's marker station-gust/done/<model>-<yyyymmddhh>.json."
+      - "Not a resort forecast: no reader picks it up by source. Never pool with gust_max (6-hour block maximum)."
 
 variables:
   snow: { unit: cm, meaning: New snowfall over the valid period. Snow-Forecast prints an em-dash for none; stored as 0. NWS gives it in mm and is converted. }
@@ -504,6 +515,7 @@ variables:
   wind_gust_1s: { unit: km/h, meaning: "MeteoSwiss 1-second gust (fkl010h1). Higher than the 3-second gust by definition; never pooled with wind_gust_max." }
   candidate_elev_vs_top: { unit: m, meaning: "Station height minus the resort's top height (kind mapping, wind-obs outside North America). No row where either is unknown." }
   gust_hrdps_max: { unit: km/h, meaning: "HRDPS GUST-Max at 10 m, as issued, one row per forecast hour (valid_start = valid_end, period_label window-unstated). The GRIB header says statistical maximum (product template 4.8) over a time range of length 0, so the window it covers is UNKNOWN. In one cycle (2026-12-23 00z, hours 1-8) it was never below the same hour's GUST, often below the previous hour's, and not steadily rising at each cell, so it does not look like a previous-hour or run-total maximum; it may be an upper bound at the instant. Do not treat it as a period peak or mix it with gust_max." }
+  gust_inst: { unit: km/h, meaning: "Forecast wind gust at one instant at a station point, as issued (source station-gust: HRRR surface gust, NBM 10 m gust). Not a block or hourly maximum; never mixed with gust_max or the observed wind_gust_max." }
   gust_max: { unit: km/h, meaning: "Highest forecast 10 m wind gust among the model's instants in the 6-hour block (nbm, noaa-hrrr surface, msc-hrdps, dynamical-ens ECMWF IFS). Never filled from wind speed. Not comparable with the observed wind_gust_max without calibration." }
   precip_probability: { unit: "%", meaning: NWS probability of precipitation for the window. }
   sky_cover: { unit: "%", meaning: NWS sky cover. }

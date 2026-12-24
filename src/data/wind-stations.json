@@ -1,5 +1,5 @@
 {
- "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out. \"held\" lists stations left out of both lists and why. lat/lon is IEM's position: the live collector rejects a station NWS puts over 5 km from it. noElev: IEM and NWS heights disagree, so none is stored. noIem: no IEM history for this id. CO057's height is NWS's (IEM says 2736 m). For summit stations found by id on 2026-12-23 lat/lon is NWS's own position.",
+ "note": "US wind stations within 40 km of each app resort. \"nws\" (api.weather.gov ids) is read by the live collector and the history backfill; \"iem\" is history only (Iowa Mesonet, not served by api.weather.gov, or no recent wind there). From the probes of 2026-11-23 and 2026-12-23 (scripts/archive/wind-probe.js, wind-na-probe*.js). NWAC stations (api.weather.gov ids MHM*, TIM*, GVT* at Mt. Hood) are deliberately left out: NWAC refused outside access. Vetting for exposure/height is W0.5; remove stations here to stop collecting them. Stations that reported only zero wind in a January and a July 2025 week (dead or missing anemometer) are left out. \"held\" lists stations left out of both lists and why. lat/lon is IEM's position: the live collector rejects a station NWS puts over 5 km from it. noElev: IEM and NWS heights disagree, so none is stored. noIem: no IEM history for this id. CO057's height is NWS's (IEM says 2736 m). For summit stations found by id on 2026-12-23 lat/lon is NWS's own position. \"history_only\" (2026-12-24): stations near no app resort, loaded by the history backfill only, and only when the run names them (KMYP, Monarch Pass, for the past-winter wind test); no mapping rows, never collected live.",
  "nws": {
   "palisades": [
    {
@@ -4490,5 +4490,14 @@
   "CO155": "place and height unconfirmed (IEM 2946 m, NWS 2829 m; the two sources name different places for some of these)",
   "CO157": "place and height unconfirmed (IEM 2722 m, NWS 3229 m; the two sources name different places for some of these)",
   "CO159": "place and height unconfirmed (IEM 3239 m, NWS 3115 m; the two sources name different places for some of these)"
- }
+ },
+ "history_only": [
+  {
+   "id": "KMYP",
+   "name": "Monarch Pass",
+   "elev": 3667,
+   "iem": "MYP",
+   "net": "CO_ASOS"
+  }
+ ]
 }

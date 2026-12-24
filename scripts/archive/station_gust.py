@@ -1,0 +1,457 @@
+#!/usr/bin/env python3
+"""One-off pull for the past-winter wind test: HRRR and NBM forecast gusts read AT five Colorado ridge stations.
+
+    python3 scripts/archive/station_gust.py <workDir> pull [--model hrrr|nbm|all] [--dry-run] [--limit N]
+    python3 scripts/archive/station_gust.py <workDir> check
+
+Spec: claude/wind-past-winter-test-2026-12-24.md (branch claude/wind-prereg). Everything that may still change is in the
+CONFIG block below. This script reads forecasts only: it never reads an observation and computes no score.
+
+pull   one row per station, run and instant, as issued: source=station-gust, variable gust_inst (km/h), period_label
+       instant, resort_id null, valid_start = valid_end. One parquet per model and month of the run, uploaded as each
+       month finishes, then one marker per run (station-gust/done/<model>-<yyyymmddhh>.json, which lists the forecast
+       hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
+       another run's value. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
+check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
+       (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
+       grid-point distances. Exit 1 unless every block matches to 0.01 km/h.
+positions  for each station every candidate position (spec, repo, IEM metadata), its grid cell and model terrain height.
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).parent))
+import extra_models as em  # noqa: E402
+import nbm  # noqa: E402
+from regional_eps import grib_messages  # noqa: E402
+from upper_air import bucket, get_range, grid_from, http, iso, log, nearest, parse_noaa_idx  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# ---------------------------------------------------------------- CONFIG (the spec's choices, all in one place)
+STATIONS = (  # id, lat, lon: the state's own site pages, as in the spec (not IEM's positions)
+    ("iem:KCPW", 37.4644, -106.8044),   # Wolf Creek Pass
+    ("iem:KCCU", 39.475, -106.1525),    # Copper Mountain
+    ("iem:K0CO", 39.7958, -105.7644),   # Berthoud Pass
+    ("iem:KMYP", 38.4972, -106.3197),   # Monarch Pass
+    ("iem:KC99", 39.8689, -105.5533),   # Dakota Hill
+)
+MAX_KM = 3.0
+SOURCES = {  # model -> run cycle (UTC), forecast hours, run dates (inclusive)
+    "hrrr": dict(cycle=18, hours=tuple(range(20, 30)), runs="20241031-20250429,20251031-20260429"),
+    "nbm": dict(cycle=18, hours=(21, 24, 27, 45, 48, 51, 69, 72, 75), runs="20241029-20250429,20251029-20260429"),
+}
+CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is already archived
+    "resort": "breckenridge",
+    "hrrr": ("2025011518", "2025122018", "2026031018"),
+    "nbm": ("2025011512", "2025122012", "2026031012"),
+}
+# ----------------------------------------------------------------
+
+SOURCE = "station-gust"
+PARSER_VERSION = "station-gust-1"
+VALUE_BOUNDS = (0.0, 450.0)      # km/h, one instant
+MONTH_MEAN_BOUNDS = (5.0, 150.0)  # km/h, mean of a model-month over all stations
+MATCH_TOL = 0.01
+TIME_LIMIT_S = 165 * 60
+
+
+def points() -> list[dict]:
+    return [{"id": s, "latlon": [la, lo]} for s, la, lo in STATIONS]
+
+
+def km(a: float, b: float, c: float, d: float) -> float:
+    p, q = math.radians(a), math.radians(c)
+    return 2 * 6371 * math.asin(math.sqrt(math.sin((q - p) / 2) ** 2 +
+                                          math.cos(p) * math.cos(q) * math.sin(math.radians(d - b) / 2) ** 2))
+
+
+def cycles_of(model: str) -> list[datetime]:
+    cfg = SOURCES[model]
+    return sorted(em.range_cycles(cfg["runs"], (cfg["cycle"],)))
+
+
+# ---------------------------------------------------------------- fetch (used by both pull and check)
+def hrrr_url(cycle: datetime, lead: int) -> str:
+    return f"{em.HRRR_URL}/hrrr.{cycle:%Y%m%d}/conus/hrrr.t{cycle:%H}z.wrfsfcf{lead:02d}.grib2"
+
+
+def nbm_gust_line(idx_text: str, lead: int) -> tuple[int, int | None] | None:
+    """The byte range of the one deterministic 'GUST:10 m above ground' line. parse_idx already drops lines with a
+    suffix (ens std dev, probability, percentile). None unless exactly one is left."""
+    hit = [(a, b) for a, b, v, level, fc in nbm.parse_idx(idx_text)
+           if (v, level, fc) == ("GUST", "10 m above ground", f"{lead} hour fcst")]
+    return hit[0] if len(hit) == 1 else None
+
+
+def locate(model: str, cycle: datetime, hours) -> dict[int, tuple[str, tuple[int, int | None]] | None]:
+    """hour -> (grib url or key, byte range), or None when the source does not have that hour's file (404).
+    A file that is there without the gust line is a changed inventory: raise."""
+    listing = nbm.list_leads(cycle) if model == "nbm" else None
+
+    def one(lead):
+        try:
+            if model == "hrrr":
+                url = hrrr_url(cycle, lead)
+                hit = em.hrrr_gust_picks(parse_noaa_idx(http(url + ".idx").decode()), lead)
+                rng = (hit[0][0]["start"], hit[0][0]["end"]) if len(hit) == 1 else None
+            else:
+                url = listing.get(lead)
+                if url is None:
+                    return lead, None
+                rng = nbm_gust_line(nbm.http(f"{nbm.BUCKET_URL}/{url}.idx").decode(), lead)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return lead, None
+            raise
+        if not rng:
+            raise RuntimeError(f"{model} {cycle:%Y%m%d%H} f{lead:03d}: no single gust line in the .idx; the inventory format may have changed")
+        return lead, (url, rng)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(pool.map(one, hours))
+
+
+def grid_points(model: str, ref, pts_wanted: list[dict]) -> dict[str, tuple[int, float, float]]:
+    """id -> (cell, lat, lon): the nearest grid point, at most MAX_KM away. Every asked point must have one."""
+    url, rng = ref
+    if model == "hrrr":
+        lat, lon = grid_from(get_range(url, *rng))
+        out = nearest(lat, lon, pts_wanted, MAX_KM)
+    else:
+        out = nbm.grid_points(url, rng, pts_wanted)
+    lacking = [p["id"] for p in pts_wanted if p["id"] not in out]
+    if lacking:
+        raise RuntimeError(f"{model}: no grid point within {MAX_KM} km of {', '.join(lacking)}")
+    return out
+
+
+def field(model: str, ref) -> np.ndarray:
+    """The whole gust field in m/s, grid order as grid_points reads it."""
+    url, rng = ref
+    if model == "nbm":
+        return nbm.fetch_field(url, rng)
+    msgs = [np.asarray(v, dtype=float) for _, v in grib_messages(get_range(url, *rng))]
+    if len(msgs) != 1:
+        raise RuntimeError(f"{url}: {len(msgs)} GRIB messages in one index entry")
+    return msgs[0]
+
+
+def read_points(model: str, refs: dict, pts: dict) -> dict[int, np.ndarray]:
+    """hour -> gust in m/s at pts (in pts order), NaN where the field has no value. Hours the source lacks are left out."""
+    cells = np.array([pts[i][0] for i in pts])
+
+    def one(item):
+        lead, ref = item
+        v = np.asarray(field(model, ref), dtype=float)[cells]
+        return lead, np.where(np.abs(v) > 1e19, np.nan, v)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(pool.map(one, [(l, r) for l, r in refs.items() if r is not None]))
+
+
+# ---------------------------------------------------------------- rows
+def rows_of(model: str, cycle: datetime, vals: dict[int, np.ndarray], pts: dict, fetched_at: str, run_id: str):
+    """-> (rows, [station@hour with no value])."""
+    rows, holes = [], []
+    for lead in sorted(vals):
+        t = iso(cycle + timedelta(hours=lead))
+        for k, sid in enumerate(pts):
+            v = float(vals[lead][k]) * 3.6
+            if not math.isfinite(v):
+                holes.append(f"{sid}@f{lead:03d}")
+                continue
+            if not VALUE_BOUNDS[0] <= v <= VALUE_BOUNDS[1]:
+                raise RuntimeError(f"implausible gust {v:.1f} km/h at {sid} f{lead:03d}: not archived")
+            rows.append({
+                "source": SOURCE, "kind": "forecast", "resort_id": None, "tier": None, "elevation_m": None,
+                "lat": round(pts[sid][1], 4), "lon": round(pts[sid][2], 4), "station_id": sid,
+                "issued_at": iso(cycle), "fetched_at": fetched_at, "valid_start": t, "valid_end": t,
+                "period_label": "instant", "variable": "gust_inst", "value": round(v, 2), "value_text": None, "unit": "km/h",
+                "model": model, "member": None, "run_id": run_id, "parser_version": PARSER_VERSION,
+            })
+    return rows, holes
+
+
+def done_keys() -> set[str]:
+    r = bucket("ls", f"s3://{os.environ['R2_BUCKET']}/station-gust/done/")
+    if r.returncode and (r.returncode != 1 or r.stderr.strip()):  # `ls` of an empty prefix: exit 1, no stderr
+        raise RuntimeError(f"listing done markers failed (exit {r.returncode}): {r.stderr.strip()[-300:]}")
+    return {l.split()[-1][:-5] for l in r.stdout.splitlines() if l.strip().endswith(".json")}
+
+
+def upload(src: Path, key: str, *extra: str) -> None:
+    r = bucket("cp", str(src), f"s3://{os.environ['R2_BUCKET']}/{key}", *extra)
+    if r.returncode:
+        raise RuntimeError(f"upload of {key} failed: {r.stderr[-300:]}")
+
+
+def write_month(work: Path, model: str, month: str, run_id: str, rows: list[dict], markers: list[dict], dry: bool) -> None:
+    """Parquet first, markers after: a run is marked only when its rows are in the bucket."""
+    d = work / run_id
+    if rows:
+        mean = sum(r["value"] for r in rows) / len(rows)
+        if not MONTH_MEAN_BOUNDS[0] <= mean <= MONTH_MEAN_BOUNDS[1]:
+            raise RuntimeError(f"unit check failed, not archived: mean gust {mean:.1f} km/h outside {MONTH_MEAN_BOUNDS}")
+        (d / "rows").mkdir(parents=True, exist_ok=True)
+        with gzip.open(d / "rows" / f"{SOURCE}.ndjson.gz", "wt") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+        subprocess.run([sys.executable, str(ROOT / "scripts/archive/to_parquet.py"), str(d / "rows"), str(d / "up/archive"),
+                        run_id, month], check=True)
+    if dry:
+        return
+    if rows:
+        upload(d / "up", "", "--recursive")
+    (d / "markers").mkdir(parents=True, exist_ok=True)
+    for m in markers:
+        (d / "markers" / f"{m['key']}.json").write_text(json.dumps(m))
+    upload(d / "markers", "station-gust/done/", "--recursive")
+
+
+def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
+    if not dry and not os.environ.get("R2_BUCKET"):
+        raise SystemExit("no bucket: set R2_BUCKET (or use --dry-run)")
+    if limit and not dry:
+        raise SystemExit("--limit is for dry runs only")
+    started = time.time()
+    done = done_keys() if os.environ.get("R2_BUCKET") else set()
+    gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
+    fetched_at = iso(datetime.now(timezone.utc))
+    lines, failures = [], []
+    for model in models:
+        wanted = cycles_of(model)
+        todo = [c for c in wanted if f"{model}-{c:%Y%m%d%H}" not in done]
+        lines.append(f"{model}: {len(wanted)} runs wanted, {len(wanted) - len(todo)} already marked (skipped), {len(todo)} to take")
+        log(lines[-1])
+        if limit:
+            todo = todo[:limit]
+            lines.append(f"{model}: DRY SAMPLE, only the first {len(todo)} of them")
+        hours, pts, total, gaps, runs = SOURCES[model]["hours"], None, 0, [], 0
+        for month in sorted({f"{c:%Y-%m}" for c in todo}):
+            if time.time() - started > TIME_LIMIT_S:
+                failures.append(f"{model} {month} and later: time limit, not run (dispatch again; marked runs are skipped)")
+                break
+            run_id = f"bf-stngust-{model}-{month.replace('-', '')}-{gh}"
+            rows, markers, t0 = [], [], time.time()
+            for cycle in (c for c in todo if f"{c:%Y-%m}" == month):
+                key = f"{model}-{cycle:%Y%m%d%H}"
+                try:
+                    refs = locate(model, cycle, hours)
+                    present = [r for r in refs.values() if r is not None]
+                    if present and pts is None:
+                        pts = grid_points(model, present[0], points())
+                        for sid, la, lo in STATIONS:
+                            lines.append(f"  {model} {sid}: grid point {pts[sid][1]:.4f},{pts[sid][2]:.4f}, {km(la, lo, pts[sid][1], pts[sid][2]):.2f} km away")
+                            log(lines[-1])
+                    vals = read_points(model, refs, pts) if present else {}
+                    got, holes = rows_of(model, cycle, vals, pts, fetched_at, run_id) if present else ([], [])
+                except Exception as e:  # this run gets no marker and is asked again; the others go on
+                    failures.append(f"{key}: {e}")
+                    log(f"  FAILED {failures[-1]}")
+                    continue
+                missing = [h for h in hours if refs[h] is None]
+                if missing or holes:
+                    gaps.append(f"{key}: no file for f{missing}" if missing else f"{key}: no value at {holes}")
+                    log(f"  GAP {gaps[-1]}")
+                rows += got
+                markers.append({"key": key, "cycle": iso(cycle), "model": model, "rows": len(got), "missing_hours": missing,
+                                "missing_values": holes, "run_id": run_id, "parser_version": PARSER_VERSION})
+            if not markers:
+                continue
+            if not rows:
+                failures.append(f"{model} {month}: not one file in {len(markers)} runs; more likely a wrong address than a gap, nothing marked")
+                continue
+            try:
+                write_month(work, model, month, run_id, rows, markers, dry)
+            except Exception as e:
+                failures.append(f"{model} {month}: {e}")
+                log(f"  FAILED {failures[-1]}")
+                continue
+            total += len(rows)
+            runs += len(markers)
+            v = [r["value"] for r in rows]
+            log(f"  {model} {month}: {len(markers)} runs, {len(rows)} rows, gust min {min(v):.1f} mean {sum(v) / len(v):.1f} "
+                f"max {max(v):.1f} km/h, {time.time() - t0:.0f} s" + (" (dry run)" if dry else ", uploaded"))
+        lines.append(f"{model}: {runs} runs, {total} rows{' (dry run, nothing uploaded)' if dry else ''}, {len(gaps)} runs with gaps")
+        lines += [f"  gap {g}" for g in gaps]
+    lines += [f"FAILED {f}" for f in failures]
+    report("station-gust pull", lines)
+    return 1 if failures else 0
+
+
+# ---------------------------------------------------------------- match check
+def archived_gust_max(work: Path, model: str, cycle: datetime, resort: str) -> dict[str, float]:
+    """valid_start -> the archived gust_max of that run at the resort."""
+    import duckdb
+    source, pattern = (("noaa-hrrr", f"{cycle:%Y-%m-%dT%H%M}Z-hrrr-gust-*") if model == "hrrr"
+                       else ("nbm", f"*nbmgust-{cycle:%Y%m%d%H}-*"))
+    d = work / "archived" / f"{model}-{cycle:%Y%m%d%H}"
+    d.mkdir(parents=True, exist_ok=True)
+    upload_from = f"s3://{os.environ['R2_BUCKET']}/archive/source={source}/month={cycle:%Y-%m}/"
+    r = bucket("cp", upload_from, str(d), "--recursive", "--exclude", "*", "--include", pattern)
+    if r.returncode:
+        raise RuntimeError(f"download from {upload_from} failed: {r.stderr[-300:]}")
+    files = sorted(str(p) for p in d.glob("*.parquet"))
+    if not files:
+        raise RuntimeError(f"no archived gust file matches {pattern}")
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    q = con.execute("SELECT strftime(valid_start, '%Y-%m-%dT%H:%M:%SZ'), value FROM read_parquet(?, union_by_name = true) "
+                    "WHERE variable = 'gust_max' AND model = ? AND resort_id = ? AND issued_at = CAST(? AS TIMESTAMPTZ) "
+                    "ORDER BY fetched_at", [files, model, resort, iso(cycle)]).fetchall()
+    return dict(q)  # a run loaded twice: the newest fetch wins
+
+
+def compare(mine: dict[str, float], theirs: dict[str, float]) -> tuple[int, list[str]]:
+    """-> (blocks matched, problems). A block only on one side is a problem too."""
+    bad = [f"{k}: here {mine.get(k)}, archived {theirs.get(k)}" for k in sorted(set(mine) | set(theirs))
+           if k not in mine or k not in theirs or abs(mine[k] - theirs[k]) > MATCH_TOL + 1e-9]
+    return len(set(mine) | set(theirs)) - len(bad), bad
+
+
+def block_maxima(model: str, cycle: datetime, vals: dict[int, np.ndarray]) -> dict[str, float]:
+    """The collectors' own 6-hour block functions, on one point."""
+    if model == "hrrr":
+        inst = {l: {"gust": v * 3.6} for l, v in vals.items()}
+        blocks = [(s, arr) for s, _, _, _, arr in em.build_gust_blocks(cycle, inst, em.MODELS["hrrr"]["last"])]
+    else:
+        blocks = [(s, top) for s, _, top in nbm.gust_blocks(cycle, vals)]
+    return {iso(s): round(float(a[0]), 2) for s, a in blocks if math.isfinite(float(a[0]))}
+
+
+def check(work: Path) -> int:
+    resort = CHECK["resort"]
+    r = next(x for x in json.loads((ROOT / "src/data/resorts.json").read_text())["resorts"] if x["id"] == resort)
+    la, lo = r.get("latlon") or r.get("nws")
+    point = [{"id": resort, "latlon": [la, lo]}]
+    lines, ok = [], True
+    for model in ("hrrr", "nbm"):
+        pts = None
+        for stamp in CHECK[model]:
+            cycle = datetime.strptime(stamp, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+            try:
+                if model == "hrrr":
+                    hours = range(1, em.MODELS["hrrr"]["last"] + 1)
+                else:
+                    hours = [l for l in sorted(nbm.list_leads(cycle)) if l >= 1 and l % 3 == 0]
+                refs = locate(model, cycle, hours)
+                if pts is None:
+                    pts = grid_points(model, next(x for x in refs.values() if x is not None), point)
+                    lines.append(f"{model} {resort}: grid point {km(la, lo, pts[resort][1], pts[resort][2]):.2f} km away")
+                n, bad = compare(block_maxima(model, cycle, read_points(model, refs, pts)), archived_gust_max(work, model, cycle, resort))
+                ok &= not bad and n > 0
+                lines.append(f"{model} {stamp}: {n} blocks match, {len(bad)} do not" + "".join(f"\n    {b}" for b in bad[:12]))
+            except Exception as e:
+                ok = False
+                lines.append(f"{model} {stamp}: FAILED {e}")
+            log(lines[-1])
+    lines.append("MATCH CHECK PASSED" if ok else "MATCH CHECK FAILED: do not run the pull")
+    report("station-gust match check (forecast against forecast only)", lines)
+    return 0 if ok else 1
+
+
+# ---------------------------------------------------------------- positions (metadata and model terrain only)
+def candidate_positions() -> dict[str, list[tuple[str, float, float]]]:
+    """station_id -> [(where the position comes from, lat, lon)]. Station metadata only: no reading is asked for."""
+    listed = json.loads((ROOT / "src/data/wind-stations.json").read_text())
+    out = {}
+    for sid, la, lo in STATIONS:
+        short = sid.split(":")[1]
+        out[sid] = [("spec (state airport page, Colorado Division of Aeronautics)", la, lo)]
+        repo = next((s for part in ("nws", "iem") for ss in listed[part].values() for s in ss
+                     if s["id"] == short and "lat" in s), None)
+        if repo:
+            out[sid].append(("repo src/data/wind-stations.json", repo["lat"], repo["lon"]))
+        code = short[1:]  # IEM drops the K of these five
+        try:
+            meta = json.loads(http(f"https://mesonet.agron.iastate.edu/api/1/station/{code}.json", retries=4).decode())
+            hit = next(x for x in meta["data"] if x["network"] == "CO_ASOS")
+            out[sid].append((f"IEM station metadata {code} (CO_ASOS)", float(hit.get("latitude", hit.get("lat"))),
+                             float(hit.get("longitude", hit.get("lon")))))
+        except Exception as e:
+            out[sid].append((f"IEM station metadata {code}: NOT READ ({str(e)[:100]})", None, None))
+    return out
+
+
+def terrain_ref(model: str, cycle: datetime, lead: int):
+    """The model's own surface height in the same file as the gust, or None when the file has none."""
+    if model == "hrrr":
+        url = hrrr_url(cycle, lead)
+        idx = parse_noaa_idx(http(url + ".idx").decode())
+        hit = [(e["start"], e["end"]) for e in idx if (e["var"], e["level"]) == ("HGT", "surface")]
+    else:
+        url = nbm.list_leads(cycle)[lead]
+        idx = nbm.parse_idx(nbm.http(f"{nbm.BUCKET_URL}/{url}.idx").decode())
+        hit = [(a, b) for a, b, v, level, _ in idx if v in ("HGT", "DIST") and level == "surface"]
+        log(f"  nbm lines that could be terrain: {[(v, lv) for _, _, v, lv, _ in idx if v in ('HGT', 'DIST', 'OROG')]}")
+    return (url, hit[0]) if len(hit) == 1 else None
+
+
+def positions(work: Path) -> int:
+    cands = candidate_positions()
+    asked = [{"id": f"{sid}|{n}", "latlon": [la, lo]} for sid, cs in cands.items() for n, (_, la, lo) in enumerate(cs) if la is not None]
+    lines = []
+    for model in ("hrrr", "nbm"):
+        cycle = datetime.strptime(CHECK["hrrr"][0], "%Y%m%d%H").replace(tzinfo=timezone.utc)
+        lead = SOURCES[model]["hours"][0]
+        ref = locate(model, cycle, [lead])[lead]
+        pts = grid_points(model, ref, asked)
+        ground = terrain_ref(model, cycle, lead)
+        height = None if ground is None else np.asarray(field(model, ground), dtype=float)
+        lines.append(f"{model}: run {cycle:%Y-%m-%d %H}z, terrain " + ("from the same file" if ground else "NOT IN THIS FILE"))
+        for sid, cs in cands.items():
+            lines.append(f"  {sid}")
+            for n, (where, la, lo) in enumerate(cs):
+                if la is None:
+                    lines.append(f"    {where}")
+                    continue
+                cell, glat, glon = pts[f"{sid}|{n}"]
+                h = "not available" if height is None else f"{height[cell]:.0f} m"
+                lines.append(f"    {la:.4f},{lo:.4f} [{where}] {km(cs[0][1], cs[0][2], la, lo):.2f} km from spec; cell {cell} at "
+                             f"{glat:.4f},{glon:.4f}, {km(la, lo, glat, glon):.2f} km away, model terrain {h}")
+    report("station positions and grid cells (no readings)", lines)
+    return 0
+
+
+def report(title: str, lines: list[str]) -> None:
+    text = "\n".join([title] + [f"  {l}" for l in lines])
+    log("\n" + text)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(f"### {title}\n\n```\n{text}\n```\n")
+
+
+def main(a: list[str]) -> int:
+    if len(a) < 2 or a[1] not in ("pull", "check", "positions"):
+        print(__doc__)
+        return 2
+    work = Path(a[0])
+    work.mkdir(parents=True, exist_ok=True)
+    if a[1] == "check":
+        return check(work)
+    if a[1] == "positions":
+        return positions(work)
+    model = a[a.index("--model") + 1] if "--model" in a else "all"
+    if model != "all" and model not in SOURCES:
+        log(f"unknown model {model}")
+        return 2
+    limit = int(a[a.index("--limit") + 1]) if "--limit" in a else 0
+    return pull(work, list(SOURCES) if model == "all" else [model], "--dry-run" in a, limit)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -8,6 +8,7 @@
  *
  * Sources (WB_SOURCE):
  *   iem-asos     Iowa Environmental Mesonet ASOS/AWOS METARs for the K-stations of src/data/wind-stations.json
+ *                (its "history_only" list: stations near no resort, loaded only when WB_STATION names them)
  *   iem-hads     IEM HADS (RAWS and other data-collection platforms) for the other stations of that file
  *   iem-rwis     IEM RWIS (state highway weather stations) for the stations of that file that are road stations
  *   eccc-hourly  ECCC climate-hourly, climate stations within 40 km of each Canadian app resort
@@ -430,13 +431,15 @@ export function listStations(file) {
     if (!e.resorts.some(([r]) => r === resort)) e.resorts.push([resort, s.km]);
     m.set(s.id, e);
   }
+  // near no resort: no mapping rows, and the live collector (which reads "nws" only) never sees them
+  for (const s of file.history_only ?? []) if (!m.has(s.id)) m.set(s.id, { id: s.id, name: s.name, elev: s.elev ?? null, iem: s.iem ?? null, net: s.net ?? null, noElev: false, noIem: null, onRequest: true, resorts: [] });
   return [...m.values()];
 }
 const listedStations = () => listStations(JSON.parse(readFileSync(`${root}src/data/wind-stations.json`, "utf8")));
 /** The listed stations an IEM adapter looks up; WB_STATION limits the lookups too (not HADS: its unit check needs its reference stations). */
 export function lookups(stations, kind, only = onlyIds()) {
   const pre = { ASOS: "iem", DCP: "hads", RWIS: "rwis" }[kind];
-  return stations.filter((s) => routes(s, kind) && (!only.length || [s.id, s.iem, `${pre}:${s.id}`, `${pre}:${s.iem}`].some((x) => x && only.includes(x))));
+  return stations.filter((s) => routes(s, kind) && (!only.length ? !s.onRequest : [s.id, s.iem, `${pre}:${s.id}`, `${pre}:${s.iem}`].some((x) => x && only.includes(x))));
 }
 const onlyIds = () => (process.env.WB_STATION ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const noIemNotes = () => listedStations().filter((s) => s.noIem).map((s) => `${s.id}: ${s.noIem}`);
@@ -687,6 +690,7 @@ async function mappingChunk(ad, stations, ctx) {
     rows.push({ source: "wind-obs", kind: "mapping", resort_id: resort, station_id: s.station_id, lat: s.lat ?? null, lon: s.lon ?? null, elevation_m: s.elev ?? null, fetched_at: ctx.fetchedAt,
       variable: "candidate_distance", value: dist, unit: "km", value_text: s.name ?? null, model: ad.model, run_id: ctx.runId({ month: "mapping" }), parser_version: PARSER_VERSION });
   }
+  if (!rows.length) return; // only history-only stations: nothing to map
   const month = ctx.fetchedAt.slice(0, 7), dir = join(ctx.work, key);
   rmSync(dir, { recursive: true, force: true });
   const sink = await rowSink(join(dir, "rows", "wind-obs.ndjson.gz"));

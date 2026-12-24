@@ -1,0 +1,65 @@
+name: Station gust pull (wind test, one-off)
+
+# claude/wind-past-winter-test-2026-12-24.md: HRRR and NBM forecast gusts of two past winters read at five Colorado ridge
+# stations (scripts/archive/station_gust.py). Writes only source=station-gust rows and station-gust/done/ markers; reads no
+# observation and computes no score. Run "check" first: it must say MATCH CHECK PASSED. Each model-month uploads as it
+# finishes; dispatching again skips marked runs. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, positions, pull]
+        default: check
+      model:
+        type: choice
+        options: [all, hrrr, nbm]
+        default: all
+      dry_run:
+        description: "pull only: fetch and build, upload and mark nothing"
+        type: boolean
+        default: true
+      limit:
+        description: "dry run only: runs per model (0 = every run)"
+        type: string
+        default: "2"
+
+permissions: { contents: read }
+
+concurrency:
+  group: station-gust${{ inputs.dry_run && '-dry' || '' }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz pytest
+      - name: Tests
+        run: python3 -m pytest -q scripts/archive/test_station_gust.py
+      - name: Run
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          MODE: ${{ inputs.mode }}
+          MODEL: ${{ inputs.model }}
+          DRY: ${{ inputs.dry_run }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if [ "$MODE" != "pull" ]; then python3 scripts/archive/station_gust.py work "$MODE"; exit; fi
+          args=(work pull --model "$MODEL")
+          [ "$DRY" = "true" ] && args+=(--dry-run --limit "$LIMIT")
+          python3 scripts/archive/station_gust.py "${args[@]}"
