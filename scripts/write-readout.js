@@ -23,7 +23,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, fitLengths, REUSE_HOURS } from "../src/lib/readout.js";
+import { readoutFacts, factsForWriter, templateReadout, validateReadout, onlyAheadProblems, carryForward, regionBasis, salvageReadout, fitLengths, readoutClashes, overviewClashes, REUSE_HOURS } from "../src/lib/readout.js";
 import { callClaude, parseReply, HAIKU, SONNET } from "./readout-api.js";
 import { gatherAhead } from "./discussions.js";
 import { buoyNow } from "./buoy-now.js";
@@ -154,6 +154,16 @@ export async function run({
   const key = env.ANTHROPIC_API_KEY;
   const fitted = facts.quiet ? null : fitForWriter(facts);
 
+  /* Any text, new or carried, that says something our numbers contradict is named in the run's warnings. */
+  const clashes = new Set();
+  const noteClashes = (from, regions) => {
+    for (const r of regions ?? []) {
+      for (const c of readoutClashes(r?.text, facts.regions.find((g) => g.key === r?.key))) clashes.add(`${from}, ${r.key}: ${c}`);
+    }
+  };
+  const noteOverview = (from, text) => { for (const c of overviewClashes(text, facts.regions)) clashes.add(`${from}, overview: ${c}`); };
+  if (!facts.quiet && prev?.writer === "claude") { noteClashes("last read-out", prev.regions); noteOverview("last read-out", prev.overview); }
+
   /* Nothing has moved since the last Claude read-out (same numbers in every
      region, written under REUSE_HOURS ago): reuse it and save the calls.
      The Tabulator read-out is rewritten on every forecast run even when the
@@ -188,6 +198,8 @@ export async function run({
         fitLengths(parsed, trims);
         if (trims.length) log(`readout: attempt ${attempt} ${trims.join("; ")}`);
         drafts.push(parsed);
+        noteClashes(`attempt ${attempt}`, parsed?.regions);
+        noteOverview(`attempt ${attempt}`, parsed?.overview);
         const problems = validateReadout(parsed, facts);
         rec.problems = problems;
         // In the run log too: the debug artifact can't be downloaded from CI.
@@ -197,7 +209,9 @@ export async function run({
            0 of 14 retries, 11-26..30), or at most a fifth of the regions
            failing and swappable for the template. A retry costs a call and
            rarely fixes the same writer's habit. */
-        const early = problems.length && (onlyAheadProblems(problems) ||
+        // A contradiction of our numbers always gets its one retry.
+        const clashed = problems.some((p) => p.includes("contradicts our numbers"));
+        const early = problems.length && !clashed && (onlyAheadProblems(problems) ||
           (salvageReadout(drafts, facts, carried)?.swapped.length ?? Infinity) <= Math.floor(facts.regions.length * 0.2));
         if (early) {
           log(`readout: attempt ${attempt} kept without a retry — only a small part failed`);
@@ -275,6 +289,8 @@ export async function run({
     const problems = validateReadout(out, facts);
     if (problems.length) throw new Error(`the template failed its own check — a bug in readout.js:\n- ${problems.join("\n- ")}`);
   }
+
+  for (const c of clashes) status.warnings.push(`contradicted our numbers and was not used — ${c}`);
 
   const titles = Object.fromEntries(facts.regions.map((g) => [g.key, g.title]));
   const editorial = {

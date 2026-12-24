@@ -177,6 +177,16 @@ jobs:
           git checkout HEAD -- public/forecast.json public/weather.json
           exit $rc
 
+      - name: Keep what the read-out was given and wrote
+        if: always() && steps.readout_ours.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: readout-debug
+          path: readout-debug/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Commit our forecast
         id: projcommit
         if: always() && steps.collect.outcome != 'skipped'
