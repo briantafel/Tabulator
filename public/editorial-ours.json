@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-24T16:46:50.437Z",
+ "generatedAt": "2026-12-24T17:38:12.351Z",
  "forecastGeneratedAt": "2026-12-24T06:08:05.891Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T16:46:42.334Z",
+ "blendGeneratedAt": "2026-12-24T17:38:07.145Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -16,12 +16,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 55\". Whistler follows. Environment Canada has heavy snow at Whistler Thursday."
+   "text": "Cypress Mountain is forecast for about 56\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday and Saturday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 45\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday night to Friday."
+   "text": "Mt. Baker is forecast for about 44\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday night to Friday."
   },
   {
    "key": "Tahoe",
@@ -31,17 +31,17 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stratton is forecast for about 29\", 23\" of it Monday. Pico and Mount Snow follow."
+   "text": "Killington is forecast for about 27\", 18\" of it Monday. Stowe and Jay Peak follow."
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Whitewater is forecast for about 20\", 14\" of it Thursday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Thursday. Snowfall Warning at Whitewater from Thursday to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
    "text": "Grand Targhee is forecast for about 20\", 10\" of it Sunday. Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 17 to 30 inches Thursday night through Sunday."
-  },
-  {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "Whitewater is forecast for about 19\", 13\" of it Thursday. RED Mountain and Revelstoke follow. Snowfall Warning at Whitewater from Thursday to Friday."
   },
   {
    "key": "the Eastern Sierra",
@@ -68,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T16:46:42.334Z"
+   "issuedAt": "2026-12-24T17:38:07.145Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -76,7 +76,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T16:46:50.437Z"
+   "issuedAt": "2026-12-24T17:38:12.351Z"
   }
  ],
  "api": {
