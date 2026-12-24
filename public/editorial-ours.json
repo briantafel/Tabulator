@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-24T04:47:39.840Z",
+ "generatedAt": "2026-12-24T05:44:24.918Z",
  "forecastGeneratedAt": "2026-12-23T21:08:01.723Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-24T04:47:32.770Z",
+ "blendGeneratedAt": "2026-12-24T05:44:19.625Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-24T04:47:39.840Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A cold front is pushing through the Coast Mountains, with rain in the lowlands and snow up high. Cypress Mountain has the biggest pile at 59 inches over the window, with 22 inches on Thursday alone. Snow levels are high enough that Whistler's snow will mix with rain at times on Saturday. Environment Canada has a Snowfall Warning in place through Thursday night.",
-   "basis": "rtxj2x"
+   "text": "Cypress Mountain is forecast for about 58\". Whistler follows. Environment Canada has heavy snow at Whistler Thursday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong front brings heavy Cascade snow Wednesday night into Thursday, with a mix of snow and freezing rain near Parkdale. Mt. Baker has the most at 52 inches over the window. The NWS has a Winter Storm Warning for Mt. Baker from Wednesday through Friday. Another Pacific system brings more snow to the Cascades over the weekend.",
-   "basis": "1j1gpru"
+   "text": "Mt. Baker is forecast for about 52\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Wednesday to Friday."
   },
   {
    "key": "Tahoe",
@@ -36,20 +34,17 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A powerful storm brings heavy rain Thursday, followed by a switch to snow Thursday night. Stratton has the largest total at 36 inches over the window, mostly from a Monday snowfall that the NWS expects to be a Nor'easter. Pico and Killington also get big Monday snow. Gusty winds may cause outages in the Adirondacks and northern Greens.",
-   "basis": "ss7a34"
+   "text": "Stratton is forecast for about 35\", 30\" of it Monday. Killington and Jay Peak follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls on the Kootenays Thursday as a cold front passes through. Whitewater leads at 20 inches over the window, with 12 inches on Thursday. The rest of the holiday brings only light, occasional snow.",
-   "basis": "1aak54l"
+   "text": "Whitewater is forecast for about 20\", 12\" of it Thursday. RED Mountain and Revelstoke follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "An atmospheric river brings snow to the northern Rockies Thursday, with the heaviest totals along the Idaho-Montana border and in northwest Montana valleys. Grand Targhee has the largest total at 19 inches. Winds gust to 50 to 60 mph Thursday night into Friday, mainly in central Wyoming. The NWS has a Winter Weather Advisory for Whitefish from Thursday to Friday.",
-   "basis": "v4dxmz"
+   "text": "Grand Targhee is forecast for about 18\". Whitefish and Jackson Hole follow. The NWS is calling for more at Grand Targhee: 14 to 27 inches Thursday night through Sunday."
   },
   {
    "key": "the Eastern Sierra",
@@ -64,23 +59,22 @@
    "basis": "106etag"
   },
   {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Big White is forecast for about 10\", 5\" of it Thursday. Sun Peaks and SilverStar follow."
+  },
+  {
    "key": "the central Rockies",
    "title": "Central Rockies",
    "text": "The coldest temperatures of the season arrive Thursday morning, with feels-like readings far below zero in the high country. Mountain winds gust to 70 mph along the Front Range Thursday night. Light snow arrives Saturday and again Sunday night into Monday. Steamboat leads the region with 9 inches over the window.",
    "basis": "q9d8pf"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Cloudy skies and periods of snow hit the Okanagan on Thursday, with gusty southerly winds. Big White has the biggest total at 9 inches over the window, mostly on Thursday. Light flurries follow through the weekend.",
-   "basis": "10md62v"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-24T04:47:32.770Z"
+   "issuedAt": "2026-12-24T05:44:19.625Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -93,10 +87,6 @@
   {
    "name": "NWS PQR Area Forecast Discussion",
    "issuedAt": "2026-12-23T22:11:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-23T23:59:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -112,7 +102,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-24T00:46:00+00:00"
+   "issuedAt": "2026-12-24T04:50:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -124,19 +114,19 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-24T01:27:00+00:00"
+   "issuedAt": "2026-12-24T05:19:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-24T04:40:00+00:00"
+   "issuedAt": "2026-12-24T05:02:00+00:00"
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-23T23:38:00+00:00"
+   "issuedAt": "2026-12-24T05:26:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-24T04:47:39.840Z"
+   "issuedAt": "2026-12-24T05:44:24.918Z"
   }
  ],
  "api": {
