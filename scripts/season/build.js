@@ -23,7 +23,7 @@ import { awdbFetch, awdbBudget, writeAwdbSummary } from "./awdb-fetch.js";
 import { skireportToRows } from "../archive/onthesnow.js";
 import { createOtsTimer } from "../archive/ots-timing.js";
 import { coordsOf } from "../archive/common.js";
-import { zoneFor, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
+import { zoneFor, nearestZone, parseAvorgProduct, parseAvcanProduct, maxBand, withHistory, keptHistory, parseUacForecast, uacSlug } from "./avalanche.js";
 import { pickStations, toMetric } from "../archive/snotel.js";
 import { summarise, pickPrimary, againstHistory } from "./season.js";
 import { collectBcDepth } from "./bc.js";
@@ -128,6 +128,7 @@ async function collectAvalanche(resorts, today) {
   let prev = {}, prevKept = {};
   try { const old = JSON.parse(await readFile(`${outDir}/season.json`, "utf8")); prev = old.avalanche ?? {}; prevKept = old.avalancheHistoryKept ?? {}; } catch { /* first run */ }
   const out = {};
+  const noZone = {};   // checked against the source and in no forecast area: the app says so
   const north = resorts.filter((r) => coordsOf(r) && !r.country);
   const bud = phase("avalanche", PHASE_BUDGETS_MS.avalanche, { deadline: dl });   // hard time budget; see phase.js
   const skippedIds = [];   // skipped for time
@@ -138,14 +139,22 @@ async function collectAvalanche(resorts, today) {
   try {
     const res = await bud.get(`https://api.avalanche.org/v2/public/products/map-layer`);
     if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-    layer = JSON.parse(res.text);
+    const parsed = JSON.parse(res.text);
+    if (!parsed?.features?.length) throw new Error("no zones in the reply");   // an empty layer must not read as "every resort is outside"
+    layer = parsed;
   } catch (e) { console.log(`::warning::avalanche.org map layer: ${e.message}`); }
   const products = new Map();
   let logged = false;
   for (const r of north.filter((x) => x.region !== "Canada")) {
     if (bud.expired()) { skippedIds.push(r.id); noEntryIds.push(r.id); continue; }
     const z = layer ? zoneFor(coordsOf(r), layer) : null;
-    if (!z) { if (!layer) noEntryIds.push(r.id); continue; }
+    if (!z) {
+      if (!layer) { noEntryIds.push(r.id); continue; }
+      noZone[r.id] = { source: "avalanche.org" };
+      const n = nearestZone(coordsOf(r), layer);
+      console.log(`avalanche.org: ${r.id} (${coordsOf(r).join(", ")}) is in no forecast zone; nearest outline ${n ? `${n.km.toFixed(1)} km (${n.centerId} ${n.zone})` : "unknown"}`);
+      continue;
+    }
     const key = `${z.centerId}/${z.zoneId}`;
     if (!products.has(key)) {
       let parsed = null;
@@ -194,7 +203,7 @@ async function collectAvalanche(resorts, today) {
     const [lat, lon] = coordsOf(r);
     try {
       const res = await bud.get(`https://avcan-services-api.prod.avalanche.ca/forecasts/en/products/point?lat=${lat}&long=${lon}`);
-      if (res.status === 404) continue;              // outside every forecast area
+      if (res.status === 404) { noZone[r.id] = { source: "avalanche.ca" }; continue; }   // outside every forecast area
       if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
       const p = parseAvcanProduct(JSON.parse(res.text));
       const max = maxBand(p.bands);
@@ -209,9 +218,18 @@ async function collectAvalanche(resorts, today) {
     degraded.push("avalanche");
     console.log(`::error title=Season avalanche phase out of time::avalanche used its ${Math.round(bud.totalMs / 1000)} s budget; ${skippedIds.length} resort(s) have no avalanche entry today, history kept for ${Object.keys(kept).length} (the file still ships)`);
   }
+  /* A resort in no zone is only quiet if a person has put it on the expected list. */
+  const expected = JSON.parse(await readFile(`${root}src/data/avalanche-no-zone.json`, "utf8")).ids;
+  const unexpected = Object.keys(noZone).filter((id) => !expected.includes(id));
+  if (unexpected.length) {
+    degraded.push("avalanche-no-zone");
+    const text = `No avalanche forecast zone for ${unexpected.join(", ")}, not on the expected list (src/data/avalanche-no-zone.json); check the coordinates against the center's map.`;
+    degradedDetail.push(text);
+    console.log(`::error title=Season avalanche zone missing::${text}`);
+  }
   const rated = Object.values(out).filter((x) => x.max != null).length;
   console.log(`avalanche: ${Object.keys(out).length} resorts in a forecast zone, ${rated} with a current rating`);
-  return { out, kept };
+  return { out, kept, noZone };
 }
 
 /** NOAA CPC 6–10 and 8–14 day outlooks at each US resort's point
@@ -368,7 +386,7 @@ async function main() {
     };
   }
 
-  const { out: avalanche, kept: avalancheHistoryKept } = await collectAvalanche(resorts, today);
+  const { out: avalanche, kept: avalancheHistoryKept, noZone: avalancheNoZone } = await collectAvalanche(resorts, today);
   const outlook = await collectOutlook(resorts);
   const enso = await collectEnso();
   /* Observed depth at BC snow pillows (bc.js). Secondary: a failure keeps the previous copy and raises the season-failure issue. */
@@ -454,6 +472,7 @@ async function main() {
     ],
     newSnowCheck: cmp,
     avalanche,
+    ...(Object.keys(avalancheNoZone).length ? { avalancheNoZone } : {}),
     ...(Object.keys(avalancheHistoryKept).length ? { avalancheHistoryKept } : {}),
     outlook,
     enso,

@@ -55,3 +55,25 @@ test("UAC danger rose → elevation bands; pockets of X count as X (2026-11-18)"
   assert.equal(uacSlug("https://utahavalanchecenter.org/forecast/salt-lake"), "salt-lake");
   assert.equal(uacSlug("https://www.sierraavalanchecenter.org/forecasts/x"), null);
 });
+
+test("a point in no zone reports the nearest outline for the log, and gets no zone from it", async () => {
+  const { nearestZone } = await import("../scripts/season/avalanche.js");
+  const layer = { features: [{ id: 1, geometry: square, properties: { name: "Near", center_id: "A" } }] };
+  const n = nearestZone([40.5, -110.9], layer);
+  assert.equal(n.zone, "Near");
+  assert.ok(Math.abs(n.km - 8.46) < 0.1, `${n.km} km`);
+  assert.equal(zoneFor([40.5, -110.9], layer), null);
+  assert.equal(nearestZone([0, 0], { features: [] }), null);
+});
+
+test("a resort in no zone is recorded, and errors unless expected", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = async (p) => JSON.parse(await readFile(new URL(`../${p}`, import.meta.url), "utf8"));
+  const ids = new Set((await read("src/data/resorts.json")).resorts.map((r) => r.id));
+  const expected = (await read("src/data/avalanche-no-zone.json")).ids;
+  for (const id of expected) assert.ok(ids.has(id), `${id} is not a resort`);
+  const src = await readFile(new URL("../scripts/season/build.js", import.meta.url), "utf8");
+  assert.match(src, /noZone\[r\.id\] = \{ source: "avalanche\.org" \}/);
+  assert.match(src, /::error title=Season avalanche zone missing::/);
+  assert.match(src, /degraded\.push\("avalanche-no-zone"\)/);
+});
