@@ -25,7 +25,7 @@ test("switch off: the still-only scene is not even fetched", () => {
   const c = { regions: { t: { snowLevel: "unscored", scenes: ["t-n"], wideStill: "t-all" } }, scenes: [{ id: "t-n", region: "t" }, { id: "t-all", region: "t", stillOnly: true }] };
   assert.deepEqual(openScenes(c, { wide: false }).map((s) => s.id), ["t-n"]);
   assert.deepEqual(openScenes(c, { wide: true }).map((s) => s.id), ["t-n", "t-all"]);
-  assert.match(src("../src/lib/useRegionalMap.js"), /openScenes\(c, \{ preview, wide \}\)/);
+  assert.match(src("../src/lib/useRegionalMap.js"), /openScenes\(c, \{ preview, wide, sheet \}\)/);
 });
 
 /* Holds before the relief exists (no wideStill yet) and after the workflow merges it. */
