@@ -45,6 +45,7 @@ export const WATCHED = [
   W("refit-blend.yml", "refit-failure", "Scheduled blend refit run cancelled", "weekly refit of the blend (the review of it is monthly)"),
   W("synoptic.yml", "synoptic-failure", "Synoptic capture failed", "Synoptic capture (paid trial; history may not be fetchable later; run backfill)", true),
   W("issued-score.yml", "issued-score-failure", "Issued-forecast weekly count run cancelled", "weekly issued-forecast export and sample count (rebuilt from git on the next run)"),
+  W("forward-check.yml", "forward-check-failure", "Forward test weekly check run cancelled", "weekly data check of the blend-vs-ensemble forward test (run it again by hand)"),
   W("hrrr-backfill.yml", "hrrr-backfill-failure", "HRRR backfill run cancelled", "HRRR precipitation backfill (disabled since 2026-11-19; listed so a re-enable is watched)"),
   W("normals.yml", "normals-failure", "Station history (normals) run cancelled", "monthly station-history build"),
   W("enso-history.yml", "enso-history-failure", "El Nino history run cancelled", "yearly El Nino history build"),
