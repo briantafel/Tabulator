@@ -1,0 +1,69 @@
+name: TEMPORARY read-only archive look (Stratton 12/28)
+
+# One-off (Brian approved 2026-12-23). Reads three archived forecast files from R2 and prints them. Writes nothing.
+# Lives only on branch tmp/stratton-read; never merge.
+on:
+  push:
+    branches: [tmp/stratton-read]
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0
+      - name: Download (read only)
+        run: |
+          set -euo pipefail
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          get() { aws s3 cp "s3://$R2_BUCKET/$1" "$2" --endpoint-url "$E" --only-show-errors; }
+          F=archive/source=open-meteo-forecast/month=2026-12
+          get "$F/2026-12-24T0008Z-51469954991.parquet" a_0008.parquet
+          get "$F/2026-12-24T0108Z-51479421726.parquet" b_0108.parquet
+          get om-ifs9/done/2026122312.json ifs9.json
+          cat ifs9.json; echo
+          RUN_ID=$(jq -r .runId ifs9.json)
+          get "archive/source=open-meteo-ifs9/month=${RUN_ID:0:7}/$RUN_ID.parquet" c_ifs9.parquet
+      - name: Print 2026-12-28 values
+        run: |
+          cat > q.py <<'PY'
+          import duckdb
+          c = duckdb.connect(); c.execute("SET TimeZone='UTC'")
+          R = "('stratton','mount-snow','pico','sugarbush','smugglers-notch')"
+          # Eastern day 12/28: 6 h blocks starting 06Z 28th to 00Z 29th; temperature 05Z-05Z, lift hours 08-16 ET = 13Z-21Z
+          for f in ("a_0008", "b_0108", "c_ifs9"):
+              t = f"read_parquet('{f}.parquet')"
+              print("==", f, c.execute(f"SELECT DISTINCT source, run_id, strftime(issued_at,'%m-%dT%H:%MZ') FROM {t} WHERE resort_id='stratton' LIMIT 3").fetchall())
+              print("variables", c.execute(f"SELECT DISTINCT variable, unit FROM {t} ORDER BY 1").fetchall())
+              for row in c.execute(f"""SELECT resort_id, coalesce(model,'-'), variable, unit, count(*), round(sum(value),2)
+                    FROM {t} WHERE resort_id IN {R} AND variable<>'temp'
+                    AND valid_start>=TIMESTAMPTZ '2026-12-28 06:00Z' AND valid_start<TIMESTAMPTZ '2026-12-29 06:00Z'
+                    GROUP BY ALL ORDER BY 3,1,2""").fetchall():
+                  print("SUM", f, *row)
+              for row in c.execute(f"""SELECT resort_id, coalesce(model,'-'), min(elevation_m), count(*),
+                    round(min(value),1), round(avg(value),1), round(max(value),1),
+                    round(avg(value) FILTER (valid_start>=TIMESTAMPTZ '2026-12-28 13:00Z' AND valid_start<TIMESTAMPTZ '2026-12-28 21:00Z'),1)
+                    FROM {t} WHERE resort_id IN {R} AND variable='temp'
+                    AND valid_start>=TIMESTAMPTZ '2026-12-28 05:00Z' AND valid_start<TIMESTAMPTZ '2026-12-29 05:00Z'
+                    GROUP BY ALL ORDER BY 1,2""").fetchall():
+                  print("TEMP", f, *row)
+              for row in c.execute(f"""SELECT coalesce(model,'-'), variable, strftime(valid_start,'%dT%H'), strftime(valid_end,'%dT%H'), round(value,2)
+                    FROM {t} WHERE resort_id='stratton' AND variable<>'temp'
+                    AND valid_start>=TIMESTAMPTZ '2026-12-28 00:00Z' AND valid_start<TIMESTAMPTZ '2026-12-29 12:00Z'
+                    ORDER BY 2,1,3""").fetchall():
+                  print("BLOCK", f, *row)
+          PY
+          python3 q.py
