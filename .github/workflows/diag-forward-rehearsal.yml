@@ -1,0 +1,42 @@
+name: diag-forward-rehearsal (one-off, read-only)
+
+# Proves on real data that forward.py check finds the archived members and issued forecasts. Counts only. Never merge.
+on:
+  push:
+    branches: [diag/blend-ens-forward-rehearsal]
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install -q duckdb==2.0.0 numpy==2.5.3 pytz==2025.2
+      - name: Export, download, rehearse
+        shell: bash
+        run: |
+          python3 scripts/issued/weekly.py quiet --log "$RUNNER_TEMP/e.err" -- python3 scripts/issued/export_git.py "$RUNNER_TEMP/out" --repo .
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" "$RUNNER_TEMP/pairs.parquet" --endpoint-url "$E" --only-show-errors
+          for m in 2026-11 2026-12; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=dynamical-ens/month=$m/" "$RUNNER_TEMP/archive/source=dynamical-ens/month=$m/" --endpoint-url "$E" --only-show-errors
+          done
+          for from in 2026-11-18 2026-12-23; do
+            echo "== from $from"
+            python3 scripts/issued/forward.py check --issued "$RUNNER_TEMP/out" --archive "$RUNNER_TEMP/archive" --pairs "$RUNNER_TEMP/pairs.parquet" --rehearse-from "$from" || echo "exit $?"
+          done
+          echo "== real"; python3 scripts/issued/forward.py check --issued "$RUNNER_TEMP/out" --archive "$RUNNER_TEMP/archive" --pairs "$RUNNER_TEMP/pairs.parquet"
