@@ -27,3 +27,12 @@ test("AMeDAS picks only Japanese resorts and converts [deg, min]", () => {
   assert.equal(p[0].near[0].code, "19116");
   assert.ok(p[0].near[0].km < 10);
 });
+
+test("AMeDAS wind: m/s to km/h, 16-point code to degrees, calm has no direction, flagged values dropped", () => {
+  const at = new Date("2026-11-11T06:00:00Z"), ctx = { fetchedAt: "f", runId: "r" }, st = { lat: 42.9, lon: 140.7, alt: 176 };
+  const rows = stationRows("12345", { wind: [5, 0], windDirection: [16, 0] }, st, at, ctx);
+  assert.deepEqual(rows.map((r) => [r.variable, r.value, r.unit, r.valid_start]), [
+    ["wind_speed_mean", 18, "km/h", "2026-11-11T05:50:00.000Z"], ["wind_dir_mean", 360, "deg", "2026-11-11T05:50:00.000Z"]]);
+  assert.deepEqual(stationRows("12345", { wind: [0, 0], windDirection: [0, 0] }, st, at, ctx).map((r) => [r.variable, r.value]), [["wind_speed_mean", 0]]);
+  assert.deepEqual(stationRows("12345", { wind: [5, 1], windDirection: [4, 0] }, st, at, ctx), []);
+});

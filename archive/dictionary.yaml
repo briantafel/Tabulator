@@ -154,6 +154,7 @@ sources:
     notes:
       - Nearest grid point within 3 km. That covers the 56 US and Canadian resorts (CONUS grid reaches southern Canada). lat/lon are the grid point's. elevation_m is null.
       - "6-hour blocks aligned to 00/06/12/18 UTC: precip = APCP 6 h acc (mm); snow = ASNOW 6 h acc (cm), NBM's own snow-to-liquid; temp_min/max and wind_speed_max from the 2 m TMP / 10 m WIND instants inside the block (3-hourly, so min/max of 2–6 instants)."
+      - "Gusts from 2026-12-23 cycles: gust_max (km/h) = highest of the 10 m GUST instants in the block, the same instants as wind_speed_max (3-hourly, 6-hourly at long leads). Separate files (run_id …Z-nbmgust-…) and markers nbm/done/gust-nbm-<cycle>.json; parser_version nbm-3 like the other rows. Earlier cycles: gust history backfill (gust-backfill.yml, run_id bf-nbmgust-…) for the 00z/12z cycles Nov-Apr 2024-25 and 2025-26 once it has run; nothing else has gust rows."
       - Only deterministic idx lines are used. Probability, percentile and std-dev messages share the variable names and are skipped by design.
       - "Licence: NOAA open data, no restrictions. Attribution: NOAA National Blend of Models."
       - "HISTORY (backfill, 2026-11-24, workflow nbm-backfill.yml, scripts/archive/nbm.py --range): 00z and 12z cycles 2024-11-01 → 2026-04-30, same parser nbm-3, same resorts, tier mid. Tagged by run_id bf-nbm-<yyyymmddhh>-<github run> (live rows are <time>Z-nbm-<run>); issued_at is the real cycle time. A cycle NOAA does not have is a gap (marker nbm/done/nbm-<cycle>.json with a missing field, no rows); nothing is filled. Month markers nbm/done/bf-month-<yyyy-mm>.json. Only parser nbm-3 rows are scored (verify/build.py drops nbm-1/2)."
@@ -173,6 +174,7 @@ sources:
       - Coverage is the CONUS grid, which reaches southern Canada; its north edge is near 50.5°N in the BC interior, so northern BC/Alberta resorts are outside (the run log names them). Resorts close to the edge sit near the lateral boundary, where HRRR is least reliable.
       - "Licence: NOAA open data, no restrictions. Attribution: NOAA HRRR."
       - "From 2026-11-18 also SURFACE rows (scripts/archive/extra_models.py, workflow extra-models.yml, parser extra-models-1, run_id …-hrrr-sfc-…, markers extra-models/done/): 6 h blocks ending 00/06/12/18 UTC (period_label null, same as nbm) of precip (mm; difference of HRRR's run-total APCP), snow (cm; HRRR's own ASNOW, variable density), temp_min/temp_max (°C; hourly 2 m, needs ≥ 5 of 6 hours) and wind_speed_max (km/h; hourly 10 m). wrfsfc, 00/06/12/18z to 48 h, nearest cell within 3 km (55 resorts). In FORECAST_SOURCES and TEMP_SOURCES; the variable filter keeps the upper-air instants out of scoring."
+      - "Gusts from the 2026-12-23 06z cycle: gust_max (km/h; hourly GUST:surface, needs ≥ 5 of 6 hours) on the same 6 h blocks. Separate files (run_id …-hrrr-gust-sfc-…) and markers extra-models/done/hrrr-gust-<cycle>.json; model hrrr, parser extra-models-1. Earlier cycles: gust history backfill (gust-backfill.yml) for all four cycles Nov-Apr 2024-25 and 2025-26 once it has run; nothing else has gust rows."
   msc-hrdps:
     name: Environment and Climate Change Canada HRDPS 2.5 km, continental (MSC Datamart)
     kind: forecast
@@ -183,7 +185,7 @@ sources:
     since: 2026-11-18
     raw: not kept. The Datamart keeps about a day, so a cycle not collected within ~24 h is lost (history 2017+ only via CaSPAr, which needs an account).
     notes:
-      - "Same 6 h block rows as noaa-hrrr's surface rows: precip (difference of run-total APCP_Sfc), temp_min/temp_max (TMP_AGL-2m hourly), wind_speed_max (WIND_AGL-10m hourly, m/s → km/h). No snow variable. Nearest cell within 3 km on the rotated 0.0225° grid: 32 resorts (Canada + northern US). Whole files per variable and lead (~293 MB per cycle)."
+      - "Same 6 h block rows as noaa-hrrr's surface rows: precip (difference of run-total APCP_Sfc), temp_min/temp_max (TMP_AGL-2m hourly), wind_speed_max (WIND_AGL-10m hourly, m/s → km/h). No snow variable. Gusts from the 2026-12-23 06z cycle: gust_max (km/h; hourly GUST_AGL-10m, the central estimate, m/s → km/h, needs ≥ 5 of 6 hours), separate files (run_id …-hrdps-gust-sfc-…) and markers extra-models/done/hrdps-gust-<cycle>.json; GUST-Max is collected separately (variable gust_hrdps_max, hourly, run_id …-hrdps-gustmax-sfc-…, markers extra-models/done/hrdps-gustmax-<cycle>.json); GUST-Min is not collected. Earlier cycles are gone. Nearest cell within 3 km on the rotated 0.0225° grid: 42 resorts (Canada + northern US). Whole files per variable and lead (~293 MB per cycle, plus ~119 MB for GUST and about as much for GUST-Max)."
       - "Licence: Open Government Licence – Canada; attribution \"Contains information licensed under the Open Government Licence – Canada\" / Source: Environment and Climate Change Canada. MSC asks for a meaningful User-Agent and moderate load (8 parallel requests)."
   noaa-aigefs:
     name: NOAA AI GEFS (AIGEFS v1, operational Dec 2025), NOMADS
@@ -258,6 +260,22 @@ sources:
       - "HISTORY (one-time backfill, scripts/archive/wind-backfill.js, workflow wind-backfill.yml, parser wind-backfill-1, run_id wind-hist-<source>-<yyyy-mm>-<github run>, markers backfill/done/wind-*): same variables, units and row shape, winters from 2023-10-01. station_id prefixes and model: iem:<Kxxx> / iem-asos (ASOS and AWOS METARs through the Iowa Environmental Mesonet; knots converted to km/h), hads:<id> / iem-hads (RAWS and other platforms through IEM HADS; unit checked against the NWS API reading of the same station before the run, mph expected), eccc:<climate id> / eccc-climate-hourly and eccc-climate-daily (ECCC climate stations, which are NOT the SWOB msc_id of the live rows; mapping rows tie them to resorts), snotel:<triplet> / snotel (NRCS AWDB hourly, unit taken from the response)."
       - "HISTORY gust semantics. METAR/ASOS: wind_gust_max exists only in hours the METAR reported a gust group; a blank gust is NOT calm and writes no row, so absence of a gust row is not evidence of no gust (the share of hours with a gust row is low in many winters). HADS: the gust is the platform's peak wind (UG when sent, else UP, which RAWS send as the highest wind of the last hour: period_label 1h, valid_start one hour before valid_end), not a 3-second gust; HADS speed and direction are the platform's own reading (period_label obs). SNOTEL: WSPDX, the hourly maximum. ECCC hourly has NO gust. ECCC daily: SPEED_MAX_GUST as wind_gust_max with period_label daily (valid_start = local standard midnight, 24 h); ECCC publishes it only for gusts of about 30 km/h or more, so an empty or '<'-flagged day writes no row and a missing daily gust is NOT a calm day. Daily rows are never to be mixed with hourly ones."
       - "HISTORY period_label is obs for METAR, HADS, ECCC hourly and SNOTEL (the exact averaging window is not stated by the source; METAR speed is a 2-minute or 10-minute mean depending on the station). ECCC hourly WIND_DIRECTION is published in tens of degrees (0 = calm) and is stored as degrees (x10, calm writes no direction). Calm (speed 0) writes a speed row of 0 and no direction row. Out-of-range readings (over 400 km/h) are rejected, counted and printed in the run summary, never written. Stations IEM does not hold (for example SLIDE, STORM, the LIB*/NV* mesonet ids) and Synoptic, NWAC, NWS history and BCWS are not in the backfill."
+      - >
+        OUTSIDE NORTH AMERICA (2026-12-23, wind for the archive-only resorts; scripts/archive/wind-world.js, workflow wind-world.yml, parser wind-world-1,
+        run_id windworld-<live|backfill>-..., markers backfill/done/windworld-*): same variables and row shape, elevation_m is the STATION's. station_id prefix
+        and model: mch: / meteoswiss-smn (MeteoSwiss SwissMetNet), imis: / slf-imis (SLF), gsa: / geosphere-klima-1h (GeoSphere Austria), mf: / meteofrance-hor
+        (Meteo-France), bz: / bz-meteo (South Tyrol), lomb: / arpa-lombardia (open data from May 2026 only), jma: / jma-amedas (live) or jma-obsdl (history),
+        smhi: / smhi-metobs, iem: / iem-asos (METARs), ghcnh: / noaa-ghcnh (history only), frost: / metno-frost (needs a key, never run).
+      - >
+        NEVER POOL the same station from two sources. SLF IMIS wind is also in source=slf (same imis:<code> station_id), and Japanese AMeDAS wind is also in
+        source=amedas (station_id without the jma: prefix). Use one of them for a given question, or de-duplicate on station and time first.
+      - >
+        period_label says what the mean covers: 10min (Meteo-France, South Tyrol, Lombardy, SMHI, JMA, METAR-like GHCNh and Frost), 30min (SLF), 1h (MeteoSwiss,
+        GeoSphere: an hourly mean), obs (airport METARs). valid_end is the end of the period, UTC. A gust can cover a different period from the mean (1h for
+        Meteo-France, SMHI and Frost). Gusts are not comparable across networks: MeteoSwiss 3 s (wind_gust_1s is the 1 s), SLF the strongest 5 s in 30 min,
+        GeoSphere the hourly maximum, Meteo-France instantaneous, METAR a reported gust group only; JMA has none.
+      - "Licences: MeteoSwiss, SLF, GeoSphere, SMHI, Frost CC BY 4.0; Meteo-France Licence Ouverte; South Tyrol and Lombardy CC0; JMA PDL 1.0; IEM and NOAA public. Credit the source."
+
   slf:
     name: SLF Measurement API (WSL Institute for Snow and Avalanche Research), Switzerland
     kind: observation (ground truth for Swiss and nearby Alpine resorts) and mapping
@@ -284,6 +302,7 @@ sources:
     notes:
       - Only quality flag 0 is kept. Stations within 30 km that report snow depth; up to 3 per resort as mapping rows.
       - Stations are in valleys and towns, often far below the slopes; elevation_m is the station's.
+      - "From parser amedas-2 (2026-12-23): wind_speed_mean (km/h, ten-minute mean) and wind_dir_mean (16-point, deg) for the picked stations. The same stations are also in source=wind-obs as jma:<code>; never pool the two."
   cocorahs:
     name: CoCoRaHS (Community Collaborative Rain, Hail and Snow Network)
     kind: observation (volunteer daily reports, US and Canada) and mapping
@@ -407,6 +426,17 @@ sources:
       - period_label is the source's own lead label (previous_day0 … previous_day7) and is exact. issued_at is APPROXIMATE (valid_start minus that many days); the archive has no exact run time for these.
       - Snowfall, precipitation and temperature only, to stay inside the free tier's limits.
       - From parser om-prev-2 (2026-11-15) also one `temp` row per hour (one-hour window), so the lift-hours low (coldest hour 08–16 local, the −10 °F veto) can be scored. Rows from om-prev-1 have blocks only.
+  synoptic:
+    name: Synoptic Weather API (PAID, time-limited trial), stations within 25 miles of every resort
+    kind: observation
+    url: https://api.synopticdata.com/v2/stations/{metadata,timeseries}
+    cadence: daily pull (last 72 h) plus a resumable backfill, while the token works
+    raw: every response as returned, gzipped, under paid/synoptic/raw/ (private bucket). No Parquet rows yet.
+    notes:
+      - "PAID: never in git, a public log or a public artifact. Synoptic's terms (read 2026-12-22) end the licence when the subscription ends; keeping the data afterwards needs their written yes."
+      - Requested in metric units with QC flags on and flagged values kept (qc_remove_data=off). precip=1 adds Synoptic's derived precipitation.
+      - Missing stays missing; gaps of a run are in paid/synoptic/gaps/<runId>.json.
+      - "raw/live/<runId>/<n>.json.gz and raw/history/<from>_<to>/<runId>-<n>.json.gz are responses; one station can appear in several. coverage.json lists the stored spans per station and is the only thing that stops a station being asked again."
   snow-forecast-hindcast:
     name: Snow-Forecast.com hindcast ("Past Weather"), subscriber-only
     kind: hindcast
@@ -478,6 +508,13 @@ variables:
   "z_<p>hpa": { unit: m, meaning: Geopotential height of pressure level p (instant). }
   snow_level: { unit: m, meaning: NWS snow level — the height above which precipitation falls as snow. }
   wind_gust: { unit: km/h, meaning: NWS forecast wind gust. }
+  wind_speed_mean: { unit: km/h, meaning: "OBSERVED mean wind at a station. The averaging period is in period_label (10min, 30min, 1h, obs); do not mix periods without thinking." }
+  wind_gust_max: { unit: km/h, meaning: "OBSERVED strongest gust in the period. Definitions differ by network (see sources.wind-obs)." }
+  wind_dir_mean: { unit: deg, meaning: "OBSERVED mean wind direction, the way it blows FROM, clockwise from north. No row when calm." }
+  wind_gust_1s: { unit: km/h, meaning: "MeteoSwiss 1-second gust (fkl010h1). Higher than the 3-second gust by definition; never pooled with wind_gust_max." }
+  candidate_elev_vs_top: { unit: m, meaning: "Station height minus the resort's top height (kind mapping, wind-obs outside North America). No row where either is unknown." }
+  gust_hrdps_max: { unit: km/h, meaning: "HRDPS GUST-Max at 10 m, as issued, one row per forecast hour (valid_start = valid_end, period_label window-unstated). The GRIB header says statistical maximum (product template 4.8) over a time range of length 0, so the window it covers is UNKNOWN. In one cycle (2026-12-23 00z, hours 1-8) it was never below the same hour's GUST, often below the previous hour's, and not steadily rising at each cell, so it does not look like a previous-hour or run-total maximum; it may be an upper bound at the instant. Do not treat it as a period peak or mix it with gust_max." }
+  gust_max: { unit: km/h, meaning: "Highest forecast 10 m wind gust among the model's instants in the 6-hour block (nbm, noaa-hrrr surface, msc-hrdps, dynamical-ens ECMWF IFS). Never filled from wind speed. Not comparable with the observed wind_gust_max without calibration." }
   precip_probability: { unit: "%", meaning: NWS probability of precipitation for the window. }
   sky_cover: { unit: "%", meaning: NWS sky cover. }
   skier_report: { unit: null, meaning: A first-hand OnTheSnow skier report, verbatim text. valid_start is when it was posted. }

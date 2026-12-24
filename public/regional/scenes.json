@@ -35,7 +35,8 @@
     "tahoe-n",
     "tahoe-s"
    ],
-   "still": "tahoe-n"
+   "still": "tahoe-n",
+   "wideStill": "tahoe-all"
   },
   "coast": {
    "readoutKey": "the Coast Mountains",
@@ -462,6 +463,94 @@
       527.7
      ]
     }
+   ]
+  },
+  {
+   "id": "tahoe-all",
+   "region": "tahoe",
+   "title": "Tahoe",
+   "tab": "All Tahoe",
+   "relief": "tahoe-all-relief.webp",
+   "bbox_lonlat": [
+    -120.641652,
+    38.59476,
+    -119.601348,
+    39.40324
+   ],
+   "frame_m": [
+    90000.0,
+    90000.0
+   ],
+   "chips": [
+    {
+     "id": "palisades",
+     "name": "Palisades",
+     "dot_css": [
+      150.3,
+      104.3
+     ]
+    },
+    {
+     "id": "homewood",
+     "name": "Homewood",
+     "dot_css": [
+      181.7,
+      161.7
+     ]
+    },
+    {
+     "id": "northstar",
+     "name": "Northstar",
+     "dot_css": [
+      195.7,
+      68.3
+     ]
+    },
+    {
+     "id": "sugar-bowl",
+     "name": "Sugar Bowl",
+     "dot_css": [
+      112.3,
+      52.3
+     ]
+    },
+    {
+     "id": "mt-rose",
+     "name": "Mt. Rose",
+     "dot_css": [
+      291.7,
+      41.0
+     ]
+    },
+    {
+     "id": "heavenly",
+     "name": "Heavenly",
+     "dot_css": [
+      277.7,
+      237.7
+     ]
+    },
+    {
+     "id": "kirkwood",
+     "name": "Kirkwood",
+     "dot_css": [
+      219.0,
+      361.0
+     ]
+    },
+    {
+     "id": "sierra-at-tahoe",
+     "name": "Sierra-at-Tahoe",
+     "dot_css": [
+      216.3,
+      303.7
+     ]
+    }
+   ],
+   "stillOnly": true,
+   "css": [
+    402,
+    402
    ]
   }
  ],

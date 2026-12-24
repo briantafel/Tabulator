@@ -111,7 +111,8 @@ The app's cold veto can use a lift-hours low from our temperature model, which i
 
 sha256 of the canonical JSON (sorted keys) of: `blend.json` (or `blend-refit.json` when the file has a
 `refitCutoff`, or both when it also has `refitLeads`), `slr.json`, `bands.json` (only when the file has `bands`), and the `forecast.*` keys of
-`flags.json`. The two switches `forecast.blendRefitNear` and `forecast.blendRefitFar` are left out while
+`flags.json`, plus `blend-factor-overrides.json` when that commit has it (resorts built with water factor 1.0; the file
+itself also marks them `waterFactor: 1`, or `waterFactorOneLeads: [...]` where only some leads are meant, 2026-12-23). The two switches `forecast.blendRefitNear` and `forecast.blendRefitFar` are left out while
 they are off (added 2026-12-22; off is the same as missing, so adding them starts no new version). `forecast.summitWind`
 is left out in every state (off, preview, on): wind never feeds the blend. Read from the newest first-parent commit at or before `fetched_at`, which is what the build
 checked out. This is an inference from commit times, not a record written by the build.

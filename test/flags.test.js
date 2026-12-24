@@ -154,9 +154,9 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   }
   // Rows keep the storage keys App.jsx has always used (no localStorage migration).
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
-  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "forecast.summitWind": "summitWind" });
+  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.ensembleWarning": "ensembleWarning", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "radar.regionalWideStill": "regionalWideStill", "forecast.summitWind": "summitWind" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 29);
+  assert.equal(FLAGS.length, 32);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -232,6 +232,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
     return {
       [P]: proj, "forecast.snowfall": snow, "forecast.bands": snow, "forecast.temps": ov.t !== false,
       weatherSource: false, "season.shapingUp": ov.n !== false,
+      "forecast.ensembleWarning": false,   // not in today's file: off
       "radar.peakResort": true, "terrain.map": true, "terrain.zoom": true, "terrain.vectors": true, "terrain.live": true,
       "forecast.longRange": true, "terrain.freshCycle": false,   // off in today's file, and read by scripts/maps only
       "forecast.blendRefit": false, // file-only, off; read by scripts/blend/build.js only
@@ -240,12 +241,14 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "forecast.summitWind": false, // not in today's file: off
       "forecast.nbmSnowLine": false, // file-only; not in this fixture, so off (the live file turns it on); read by scripts/blend/build.js only
       "forecast.snowLineFar": false, "forecast.snowLineWide": false, "forecast.warmCapFar": false,   // file-only, not in this fixture
+      "forecast.northeastFactorOne": false, // file-only, not in this fixture; read by scripts/blend and scripts/issued only
       "radar.regionalMap": false,   // not in today's file: off
       "season.staleReports": false, // not in today's file: off
       "season.observedDepth": false, // not in today's file: off
       "weather.skyOurs": false,     // not in today's file: off
       "terrain.onMountain": false,      // not in today's file: off
       "radar.regionalPreview": false,   // not in today's file: off
+      "radar.regionalWideStill": false, // not in today's file: off
       "ops.ifsHresArchive": false, // file-only, not in this fixture; read by scripts/archive/om-ifs9.js only
       "ops.publishGate": false,         // not in this fixture: off (and read by scripts/ops only)
     };

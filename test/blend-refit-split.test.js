@@ -65,7 +65,7 @@ test("both switches are in the table and file-only, so no phone can choose them"
 function build(flags, refitDoc = read("public/blend-refit.json")) {
   const dir = mkdtempSync(join(tmpdir(), "refit-split-")), pub = join(dir, "pub"), rawDir = join(dir, "raw/open-meteo-forecast");
   mkdirSync(pub); mkdirSync(rawDir, { recursive: true });
-  for (const f of ["blend.json", "slr.json"]) copyFileSync(join(ROOT, "public", f), join(pub, f));
+  for (const f of ["blend.json", "slr.json", "blend-factor-overrides.json"]) copyFileSync(join(ROOT, "public", f), join(pub, f));
   writeFileSync(join(pub, "blend-refit.json"), JSON.stringify(refitDoc));
   writeFileSync(join(pub, "flags.json"), JSON.stringify(flags));
   const fetchedAt = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate(), 18)).toISOString();

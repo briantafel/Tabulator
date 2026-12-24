@@ -29,6 +29,7 @@ time from Cloudflare's cron instead. GitHub's own cron lines stay as a backup.
 
 ## What it starts (UTC)
 - every hour: watchdog, dynamical-history (until it is disabled)
+- every 6 h (02, 08, 14, 20): wind-world live pull (added 2026-12-24; sent with `mode=live dry_run=false clock=true`; its GitHub cron stays as backup and skips if a pull just ran)
 - every 3 h: regional-eps (01, 04, …), dynamical-ens and nbm (02, 05, …), upper-air (00, 03, …)
 - twice daily: forecast (06:07 and 21:07, the Snow-Forecast scrape), blend (woken every 3 h from 01:07 UTC; it builds only when a model has a new run)
 - daily: ensembles-om (08:07), verify (09:07, the scoring job + daily digest), projections-dyn (10:07)

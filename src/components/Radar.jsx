@@ -165,7 +165,8 @@ export default function Radar({
               <p className="rd-read-p">{g.text}</p>
               {(() => {
                 const rm = regional?.byKey(g.key);
-                return rm && <RegionalStill rm={rm} onOpen={() => onRegional?.(rm.id, rm.still.cfg.id)} />;
+                /* The loop belongs to the read-out's FIRST range, the highlighted one, and never moves down to a lower one (Brian, 2026-12-23). */
+                return rm && <RegionalStill rm={rm} loop={g.key === editorial.regions[0].key} onOpen={() => onRegional?.(rm.id, rm.still.cfg.id)} />;
               })()}
             </div>
           ))}

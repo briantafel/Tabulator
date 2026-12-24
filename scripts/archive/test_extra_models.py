@@ -89,3 +89,57 @@ def test_range_cycles_newest_first_inclusive():
     c = em.range_cycles("20250430-20250501,20241101-20241101", (0, 12))
     assert c[0] == datetime(2025, 5, 1, 12, tzinfo=timezone.utc) and c[-1] == datetime(2024, 11, 1, 0, tzinfo=timezone.utc)
     assert len(c) == 6
+
+
+def test_gust_blocks_take_the_highest_hour_and_need_five_of_six():
+    inst = {h: {"gust": np.array([10.0 * h, np.nan if h < 3 else 5.0])} for h in range(1, 7)}
+    (start, end, var, unit, a), = em.build_gust_blocks(C, inst, 6)
+    assert (start, var, unit, a[0]) == (C, "gust_max", "km/h", 60.0) and np.isnan(a[1])   # 4 hours only → no value, not 0
+    assert em.build_gust_blocks(C, {h: inst[h] for h in range(1, 5)}, 6) == []
+
+
+def test_hrrr_gust_pick_is_the_surface_instant_in_kmh():
+    idx = parse_noaa_idx("1:0:d=x:GUST:surface:6 hour fcst:\n2:100:d=x:WIND:10 m above ground:5-6 hour max fcst:\n3:200:d=x:TMP:surface:6 hour fcst:\n")
+    (e, name, unit, tf), = em.hrrr_gust_picks(idx, 6)
+    assert (e["start"], name, unit) == (0, "gust", "km/h") and tf(10.0) == 36.0
+    assert em.hrrr_gust_picks(idx, 7) == []
+
+
+def test_gust_rows_match_wind_tagging_and_never_carry_wind():
+    cfg = {**em.MODELS["hrdps-gust"], "last": 6}
+    vals = {h: {"gust": np.array([20.0])} for h in range(1, 7)}
+    rows = em.to_rows("hrdps-gust", cfg, C, ["whistler"], {"whistler": (0, 50.1, -122.9)}, {None: vals}, "f", "rid")
+    assert [(r["source"], r["model"], r["tier"], r["variable"], r["value"], r["parser_version"]) for r in rows] == [
+        ("msc-hrdps", "hrdps", "mid", "gust_max", 20.0, em.PARSER_VERSION)]
+
+
+def test_gust_entries_are_separate_from_the_core_models():
+    assert list(em.MODELS) == ["hrrr", "hrdps", "hrdps-gust", "hrdps-gustmax", "hrrr-gust", "aigefs"]
+    assert "require" not in em.MODELS["hrdps"] and "files" not in em.MODELS["hrdps"]
+    assert em.MODELS["hrdps-gust"]["files"] == em.HRDPS_GUST_FILES and set(em.COLLECT) == set(em.MODELS)
+
+
+def test_gust_max_field_is_kept_hourly_as_issued_and_apart_from_gust_max():
+    cfg = {**em.MODELS["hrdps-gustmax"], "last": 6}
+    vals = {h: {"gustmax": np.array([10.0 * h])} for h in (1, 2, 4)}   # hour 3 missing → no row, not 0
+    rows = em.to_rows("hrdps-gustmax", cfg, C, ["whistler"], {"whistler": (0, 50.1, -122.9)}, {None: vals}, "f", "rid")
+    assert [(r["variable"], r["model"], r["value"], r["valid_start"], r["valid_end"], r["period_label"]) for r in rows] == [
+        ("gust_hrdps_max", "hrdps", v, t, t, "window-unstated")
+        for v, t in ((10.0, "2026-11-18T13:00:00Z"), (20.0, "2026-11-18T14:00:00Z"), (40.0, "2026-11-18T16:00:00Z"))]
+
+
+@pytest.mark.parametrize("only,ran", [("hrrr-gust", ["hrrr-gust"]), ("hrrr", ["hrrr"])])
+def test_range_runs_gust_history_only_when_named(monkeypatch, tmp_path, only, ran):
+    seen = []
+
+    def boom(name):
+        def f(*_):
+            seen.append(name)
+            raise RuntimeError("stop")
+        return f
+    for name in em.COLLECT:
+        monkeypatch.setitem(em.COLLECT, name, boom(name))
+    monkeypatch.delenv("R2_BUCKET", raising=False)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path), "--dry-run", "--only", only, "--range", "20250101-20250101"])
+    assert em.main() == 1 and sorted(set(seen)) == ran

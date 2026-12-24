@@ -9,8 +9,9 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS } from "./lib.js";
+import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds, factorOneLeadRules } from "./lib.js";
 import { NBM_LINE, vetoScope, nbmDays } from "./nbm-line.js";
+import { ensCheck } from "./ens-check.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
 
@@ -45,6 +46,19 @@ const fetchedAt = manifest.fetchedAt ?? new Date().toISOString();
 
 const { resorts } = JSON.parse(await readFile(`${root}src/data/resorts.json`, "utf8"));
 const app = resorts.filter((r) => !r.archiveOnly);
+/* Resorts that skip the region water factor (2026-12-23). Missing or bad file: nothing is built, rather than the old factors
+   coming back unnoticed. */
+let factorOne, factorOneLeads;
+try {
+  const doc = JSON.parse(await readFile(`${pub}/blend-factor-overrides.json`, "utf8")), ids = resorts.map((r) => r.id);
+  factorOne = factorOneIds(doc, ids);
+  factorOneLeads = factorOneLeadRules(doc, ids, (flag) => resolved[flag]);   // some leads only, each rule behind its own switch
+  if (resolved["forecast.northeastFactorOne"] && !doc.leadRules?.some((r) => r.flag === "forecast.northeastFactorOne"))
+    throw new Error("forecast.northeastFactorOne is on but leadRules has no rule for it");
+}
+catch (e) { log(`✗ public/blend-factor-overrides.json: ${e.message} — nothing built`); process.exit(1); }
+if (factorOne.size) log(`water factor 1.0 (blend-factor-overrides.json): ${[...factorOne].join(", ")}`);
+if (factorOneLeads.size) log(`water factor 1.0 at some leads (blend-factor-overrides.json leadRules): ${[...factorOneLeads].map(([id, l]) => `${id} ${[...l].join("/")}`).join(", ")}`);
 const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.version ?? "blend-v1", refitCutoff: usesRefit ? refit.cutoff : null, ...(refitLeads ? { refitLeads } : {}), slr: slr.version,
   bands: bands ? bands.version : null,
   modelRuns: await readJson(`${outDir}/model-runs.json`, null),   // each model's run time when this was built (model-runs.js)
@@ -106,10 +120,12 @@ for (const r of app) {
       nbm = { midM: midHeights[r.id], days: read.days, none: read.none, leadSet: scope.leads.get(r.id) };
     }
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
-      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar });
+      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar, factorOne: factorOne.has(r.id), factorOneLeads: factorOneLeads.get(r.id) });
     capChanged += days.filter((d) => d.capFar && d.snow !== d.snowNoCap).length;
     if (nbm) for (const d of days) tally(r.id, d);
-    if (days.length) out.resorts[r.id] = { days };
+    // waterFactor: 1 records, in the issued file, that this resort's days did not get the region factor; waterFactorOneLeads: the
+    // fitted leads where they did not (days past lead 7 follow lead 7).
+    if (days.length) out.resorts[r.id] = { ...(factorOne.has(r.id) ? { waterFactor: 1 } : {}), ...(factorOneLeads.has(r.id) ? { waterFactorOneLeads: [...factorOneLeads.get(r.id)] } : {}), days };
     else missed.push(`${r.id} (no complete days)`);
   } catch (e) { missed.push(`${r.id} (${e.message})`); }
 }
@@ -194,5 +210,28 @@ if (nbmOn) {
 if (capAsked) {
   out.warmCapFar = capFar ? { on: true, leads: CAP_FAR_LEADS, changed: capChanged } : { on: false, why: capWhy };
   if (capFar) log(`warm cap at leads ${CAP_FAR_LEADS.join(", ")} (forecast.warmCapFar on): ${capChanged} resort-days changed`);
+}
+/* Ensemble warning (2026-12-23, forecast.ensembleWarning; ens-check.js). Built server-side, so "preview" writes the fields too: a phone
+   can then choose to see them. Off (or forecast.snowfall off) adds nothing. It reads what projections-dyn.yml committed and pulls
+   nothing; an unusable file means "unchecked" with a warning, and the blend is still published. */
+const modes = parseFlags(await readJson(`${pub}/flags.json`, null));
+if (modes["forecast.ensembleWarning"] !== "off" && modes["forecast.snowfall"] !== "off") {
+  try {
+    const res = ensCheck(out, await readJson(`${pub}/projections-dyn.json`, null), await readJson(`${pub}/forecast.json`, null), Date.parse(fetchedAt));
+    out.ensCheck = res.ensCheck;
+    const c = res.ensCheck;
+    log(`ensemble check: ${c.status}; ${c.checked} resort-days checked, ${c.over} above every member, ${c.missing} unchecked; run ${c.init ?? "unknown"}`);
+    if (c.missing) {
+      const why = Object.entries(res.reasons).map(([k, v]) => `${v} × ${k}`).join("; ");
+      log(`✗ ENSEMBLE CHECK: ${c.missing} resort-days not checked. ${why}`);
+      console.error(`::warning title=blend: ensemble check incomplete::${c.missing} resort-days not checked (${why})`);
+    }
+  } catch (e) {
+    // Valid JSON of the wrong shape must not stop the blend: drop what was half written and call the whole file unchecked.
+    for (const r of Object.values(out.resorts)) for (const d of r.days) delete d.ens;
+    out.ensCheck = { status: "unchecked", init: null, checked: 0, over: 0, missing: null };
+    log(`✗ ENSEMBLE CHECK FAILED, nothing checked: ${e.message}`);
+    console.error(`::warning title=blend: ensemble check failed::nothing checked; projections-dyn.json or forecast.json has an unexpected shape (${e.message})`);
+  }
 }
 await writeFile(`${pub}/blend-forecast.json`, JSON.stringify(out) + "\n");

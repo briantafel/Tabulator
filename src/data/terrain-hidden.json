@@ -1,0 +1,11 @@
+{
+  "_note": "Resorts whose Snow by terrain map is not shown on the sheet. To bring one back: delete its entry here AND add its id to ANCHOR_RESORTS in .github/workflows/terrain-refresh.yml (an unanchored map can disagree with the sheet).",
+  "mt-hood-meadows": {
+    "reason": "same map as the other Mt. Hood resort (one shared outline, byte-identical pictures): hidden until each has its own outline",
+    "since": "2026-12-23"
+  },
+  "mt-hood-skibowl": {
+    "reason": "same map as the other Mt. Hood resort (one shared outline, byte-identical pictures): hidden until each has its own outline",
+    "since": "2026-12-23"
+  }
+}

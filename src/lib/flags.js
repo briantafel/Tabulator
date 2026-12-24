@@ -82,6 +82,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Off or missing gives the previous sky exactly.
  *   forecast.bands (2026-11-18) calibrated likely/possible bands for our forecast; off reverts to the ensemble
  *     spread. Only ever read inside our snowfall, so its parent is forecast.snowfall.
+ *   forecast.ensembleWarning (2026-12-23, Brian) a visible warning where our snow for a resort-day is above every ensemble member
+ *     (scripts/blend/ens-check.js writes the `ens` / `ensCheck` fields into blend-forecast.json; not on projected days). A Settings
+ *     row. The build writes the fields unless the site-wide mode is "off"; "preview" (the default) is off on every phone until that
+ *     phone turns it on. Off gives the previous file exactly. Changes no number, ranking or veto. Only about our snowfall.
  *   forecast.temps (2026-11-11) our temperature model (lib/temps.js). Still a Settings row in step 1; the plan
  *     makes it file-only in step 5.
  *   weatherSource (2026-11-11) shows the Settings → Weather row (government vs Snow-Forecast sky). Its resolved
@@ -125,6 +129,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     test. Child of forecast.nbmSnowLine. File-only, off when missing. Read by scripts/blend and scripts/issued, not by the app.
  *   forecast.warmCapFar (2026-12-22) the warm snow-ratio cap at leads 4-6 too (scripts/blend/lib.js snowFrom). File-only, off when
  *     missing. Read by scripts/blend and scripts/issued, not by the app.
+ *   forecast.northeastFactorOne (2026-12-23, Brian) water factor 1.0 at leads 4-7 for the Vermont and New York resorts, which no station
+ *     fit covers (public/blend-factor-overrides.json leadRules has the list and the scoring dates). File-only, off when missing: off gives
+ *     the pooled factors back. Turning it off or on again also needs the rule's "issued" dates changed, or the scoring jobs stop with an
+ *     error. Read by scripts/blend and scripts/issued, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -133,6 +141,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     Mountains, the Cascades) get their regional map anyway, with every other rule unchanged and a "Preview, not scored" caption on
  *     the still and in fullscreen. A Settings row; "preview" (the default) is off on every phone until that phone turns it on. Off
  *     gives today's map exactly (Wasatch only). Never opens a "failed" range. Child of radar.regionalMap.
+ *   radar.regionalWideStill (2026-12-23, Brian) the one editorial picture of a range shows every mountain: a square still-only scene
+ *     (scenes.json region "wideStill"; Tahoe's is tahoe-all) in the read-out and the range sheet. Fullscreen is unchanged. A Settings
+ *     row. Off, or when that scene fails any check: the range's own still, as before. Child of radar.regionalMap.
  *   ops.ifsHresArchive (2026-12-22, Brian) the ECMWF 9 km archive collector (scripts/archive/om-ifs9.js, om-ifs9.yml) fetches only
  *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
@@ -159,6 +170,7 @@ export const FLAGS = Object.freeze([
   F("forecast.snowfall", "row", "snowfall", { storage: "snowfall" }),
   F("weather.skyOurs", "row", null, { storage: "skyOurs", parent: "forecast.snowfall" }),
   F("forecast.bands", "file", "bands", { parent: "forecast.snowfall" }),
+  F("forecast.ensembleWarning", "row", null, { storage: "ensembleWarning", parent: "forecast.snowfall" }),
   F("forecast.temps", "row", "temps", { storage: "temps" }),
   F("weatherSource", "legacy", null, { storage: "wxSource", retiring: true }),
   F("season.shapingUp", "row", "season", { storage: "season" }),
@@ -178,9 +190,11 @@ export const FLAGS = Object.freeze([
   F("forecast.snowLineFar", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.snowLineWide", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.warmCapFar", "file", null),
+  F("forecast.northeastFactorOne", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
+  F("radar.regionalWideStill", "row", null, { storage: "regionalWideStill", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
   F("forecast.summitWind", "row", null, { storage: "summitWind" }),

@@ -29,6 +29,10 @@
  * and has to be put back together before it reads like the old blob. The
  * record shape itself did not change.
  *
+ * 2026-12-22: resortReports stopped being a row of its own and is now written
+ * inline, deep inside the row of the React element that renders it. It is
+ * searched for at any depth (findObject).
+ *
  * Both forms are accepted, old first, so a rollback on their side cannot
  * break us either. */
 
@@ -46,37 +50,104 @@ export function nextData(html) {
   }
 }
 
-/** The App Router payload: every row of the RSC stream that parses as JSON,
- *  keyed by its hex id. Returns null when the page has no stream at all. */
+/** Cut the decoded stream into its rows. Most rows are one line of JSON,
+ *  `<hex id>:<json>\n`. A long string travels as its own TEXT row,
+ *  `<hex id>:T<hex byte length>,<text>`, with no newline after it, so it has
+ *  to be cut by length: splitting on newlines publishes the "$31" that points
+ *  at it and swallows the row that follows. */
+function splitRows(stream) {
+  const buf = Buffer.from(stream, "utf8");
+  const rows = new Map();
+  let i = 0;
+  while (i < buf.length) {
+    const colon = buf.indexOf(":", i);
+    const nl = buf.indexOf("\n", i);
+    const id = colon === -1 ? "" : buf.toString("utf8", i, colon);
+    if (!/^[0-9a-f]+$/.test(id) || (nl !== -1 && nl < colon)) {
+      if (nl === -1) break;
+      i = nl + 1;
+      continue;
+    }
+    const head = /^T([0-9a-f]+),/.exec(buf.toString("latin1", colon + 1, colon + 20));
+    if (head) {
+      const from = colon + 1 + head[0].length;
+      const to = from + parseInt(head[1], 16);
+      if (to > buf.length) throw new Error(`RSC text row ${id} is cut short — the page arrived incomplete`);
+      rows.set(id, new Text(buf.toString("utf8", from, to)));
+      i = to;
+      continue;
+    }
+    const end = nl === -1 ? buf.length : nl;
+    try { rows.set(id, JSON.parse(buf.toString("utf8", colon + 1, end))); } catch { /* not a JSON row */ }
+    i = end + 1;
+  }
+  return rows;
+}
+
+/** A TEXT row's content: used as it is, never read as a reference itself. */
+class Text {
+  constructor(value) { this.value = value; }
+}
+
+/** A "$<id>" pointing at something we did not get. Callers that need the value
+ *  must throw: the pointer itself must never be published as data. */
+export class Unresolved {
+  constructor(ref) { this.ref = ref; }
+}
+
+/** The App Router payload: every row of the RSC stream, keyed by its hex id.
+ *  Returns null when the page has no stream at all. */
 export function flightRows(html) {
   let stream = "";
   let m;
   FLIGHT.lastIndex = 0;
   while ((m = FLIGHT.exec(String(html)))) stream += JSON.parse(m[1]);
-  if (!stream) return null;
-  const rows = new Map();
-  for (const line of stream.split("\n")) {
-    const id = /^([0-9a-f]+):/.exec(line);
-    if (!id) continue;
-    try { rows.set(id[1], JSON.parse(line.slice(id[0].length))); } catch { /* not a JSON row */ }
-  }
-  return rows;
+  return stream ? splitRows(stream) : null;
 }
 
-/** Follow "$<id>" references back into real values. "$$…" is the stream's
- *  escape for a string that genuinely starts with "$". */
+/** Follow "$<id>" (and "$<id>:key:key") references back into real values.
+ *  "$$…" is the stream's escape for a string that genuinely starts with "$". */
 export function resolve(rows, v, depth = 0) {
   if (depth > 40) return v;
+  if (v instanceof Text) return v.value;
   if (typeof v === "string") {
     if (v.startsWith("$$")) return v.slice(1);
-    const ref = /^\$([0-9a-f]+)$/.exec(v);
-    return ref && rows.has(ref[1]) ? resolve(rows, rows.get(ref[1]), depth + 1) : v;
+    if (v === "$undefined") return null;
+    const ref = /^\$([0-9a-f]+)((?::[^:\s]+)*)$/.exec(v);
+    if (!ref) return v;
+    let target = rows.get(ref[1]);
+    for (const key of ref[2].split(":").slice(1)) {
+      /* a React element travels as ["$", type, key, props] */
+      if (Array.isArray(target) && target[0] === "$" && key === "props") target = target[3];
+      else target = target?.[key];
+    }
+    return target === undefined ? new Unresolved(v) : resolve(rows, target, depth + 1);
   }
   if (Array.isArray(v)) return v.map((x) => resolve(rows, x, depth + 1));
   if (v && typeof v === "object") {
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolve(rows, x, depth + 1)]));
   }
   return v;
+}
+
+/** The first object anywhere in the stream that has all of `keys`, with its
+ *  references followed. It may be a row of its own or (seen 2026-12-22) sit
+ *  deep inside a row, as a prop of a React element. Null when there is none. */
+export function findObject(rows, keys) {
+  const search = (v, depth) => {
+    if (!v || typeof v !== "object" || v instanceof Text || depth > 60) return null;
+    if (!Array.isArray(v) && keys.every((k) => k in v)) return v;
+    for (const x of Object.values(v)) {
+      const hit = search(x, depth + 1);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  for (const v of rows.values()) {
+    const hit = search(v, 0);
+    if (hit) return resolve(rows, hit);
+  }
+  return null;
 }
 
 /** resortReports from whichever form the page is in. Throws loudly: a
@@ -87,10 +158,7 @@ export function resortReports(html) {
   if (data) return data?.props?.pageProps?.resortReports;
   const rows = flightRows(html);
   if (!rows) throw new Error("neither __NEXT_DATA__ nor an RSC stream — the page is not the one we think it is");
-  for (const v of rows.values()) {
-    if (v && typeof v === "object" && !Array.isArray(v) && "reportsList" in v) return resolve(rows, v);
-  }
-  return null;
+  return findObject(rows, ["reportsList"]);
 }
 
 const clean = (s) => (typeof s === "string" ? s.trim() : "");
@@ -109,6 +177,9 @@ export function parseReportsPage(html, { resortId } = {}) {
 
   const out = [];
   for (const r of rr.reportsList) {
+    for (const [field, v] of Object.entries(r ?? {})) {
+      if (v instanceof Unresolved) throw new Error(`report ${field} points at ${v.ref}, which is not in the page — the shape moved`);
+    }
     const body = clean(r.body) || clean(r.translated);
     const at = new Date(r.date);
     if (!body || Number.isNaN(+at)) continue;

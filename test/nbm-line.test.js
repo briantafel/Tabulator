@@ -131,12 +131,14 @@ async function buildFixture(flagValue, { nbmFile = "ok", mutateNbm = null, switc
   await mkdir(`${out}/raw/open-meteo-forecast`, { recursive: true });
   await mkdir(pub, { recursive: true });
   await cp(`${root}public/blend.json`, `${pub}/blend.json`);
+  await cp(`${root}public/blend-factor-overrides.json`, `${pub}/blend-factor-overrides.json`);
   await cp(`${root}public/slr.json`, `${pub}/slr.json`);
   if (slrDoc) await writeFile(`${pub}/slr.json`, JSON.stringify(slrDoc));
   if (snowLine !== undefined) await writeFile(`${pub}/snow-line.json`, typeof snowLine === "string" ? snowLine : JSON.stringify(snowLine));
   if (record !== undefined) await writeFile(`${out}/nbm-snowlevel-record.json`, typeof record === "string" ? record : JSON.stringify(record));
   const flags = JSON.parse(await readFile(`${root}public/flags.json`, "utf8"));
   for (const k of NEW_SWITCHES) delete flags[k];              // never the live value
+  delete flags["forecast.ensembleWarning"];                   // not this file's subject; absent = off (ensemble-warning.test.js)
   Object.assign(flags, switches);
   if (flagValue === undefined) delete flags["forecast.nbmSnowLine"]; else flags["forecast.nbmSnowLine"] = flagValue;
   await writeFile(`${pub}/flags.json`, JSON.stringify(flags));

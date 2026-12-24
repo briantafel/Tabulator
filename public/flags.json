@@ -15,6 +15,7 @@
   "longRange": "on",
   "forecast.projections": "preview",
   "forecast.snowfall": "on",
+  "forecast.ensembleWarning": "preview",
   "weather.skyOurs": "on",
   "forecast.bands": "on",
   "forecast.temps": "on",
@@ -36,8 +37,10 @@
   "forecast.snowLineFar": "off",
   "forecast.snowLineWide": "off",
   "forecast.warmCapFar": "off",
+  "forecast.northeastFactorOne": "on",
   "terrain.onMountain": "preview",
   "radar.regionalPreview": "preview",
+  "radar.regionalWideStill": "on",
   "ops.publishGate": "off",
   "ops.ifsHresArchive": "on",
   "forecast.summitWind": "off"

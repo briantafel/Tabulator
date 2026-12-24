@@ -37,6 +37,7 @@ on:
       - "!scripts/model/neighbour_groups.json"
       - "!scripts/model/refit.py"
       - "!scripts/model/test_refit.py"
+      - "!scripts/model/test_factor_overrides.py"
       - "!scripts/model/diag_region.py"
       - "!scripts/verify/nbm_backfill_check.py"
       - "!scripts/verify/nbm_parser_audit.py"
@@ -88,6 +89,7 @@ jobs:
           python3 scripts/model/test_temps.py
           python3 scripts/model/test_ensmean.py
           python3 scripts/model/test_canada_water.py
+          python3 scripts/model/test_factor_overrides.py
 
       # 2026-12-22 stopgap: the build spills to disk and the spill grows about 1 GiB a day. Remove preinstalled
       # toolchains this job never uses. No scoring code is involved.

@@ -201,3 +201,8 @@ for _sc in _scenes["scenes"]:
                 assert all(v == 0.0 for h_, v in zip(_hs, _prof[_d["date"]]) if h_ <= _m["snow_line_m"] and h_ < _z), (_rid, _d["date"])
 assert _two_c_numeric > 0, "the real blend must contain 2c days WITH a numeric line, or this test proves nothing about them"
 print(f"regional_app parity on the repo's blend file: {_two_c_numeric} 2c days carry a numeric line, compared equal; {_checked} chip-days equal the sheet, {_nbm} on NBM's line, {_fallback} on the 2 C fallback (flagged)")
+
+# a scene with its own css frame (the square all-mountain still) gets a square grid; every other scene keeps the file's frame
+_cfg = {"css": [402, 874], "dpr": 3}
+assert R.grid_dims(_cfg) == R.grid_dims(_cfg, {"id": "x"}) == (201, 437, 38, 82)
+assert R.grid_dims(_cfg, {"css": [402, 402]}) == (201, 201, 38, 38)

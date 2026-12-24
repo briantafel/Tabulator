@@ -109,7 +109,9 @@ class Git:
 
 
 # Switches added 2026-12-22 that do nothing while off. Off is the same as missing, so adding them does not start a new version.
-OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar"}
+OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar", "forecast.northeastFactorOne"}
+# Switches that can never change a forecast number: left out of the version hash whatever they are set to.
+CHANGES_NO_NUMBER = {"forecast.ensembleWarning"}
 # Switches that never feed the blend, in any state (off, preview or on): flipping one must not start a new forecast version.
 NOT_IN_BLEND = {"forecast.summitWind"}   # wind only (claude/wind-veto-spec-2026-12-22.md)
 
@@ -139,6 +141,8 @@ class Params:
             flags = json.loads(self.git.show(sha, "public/flags.json") or "{}")
             if flags.get("forecast.snowLineWide") in ("on", True):
                 names.append("snow-line.json")   # it decides which resorts the NBM line covers
+            if self.git.show(sha, "public/blend-factor-overrides.json") is not None:
+                names.append("blend-factor-overrides.json")   # resorts built with water factor 1.0 (since 2026-12-23)
             doc = {}
             for name in names:
                 text = self.git.show(sha, f"public/{name}")
@@ -147,7 +151,7 @@ class Params:
                     return None
                 doc[name] = json.loads(text)
             doc["flags.forecast"] = {k: v for k, v in flags.items()
-                                     if k.startswith("forecast.") and k not in NOT_IN_BLEND and not (k in OFF_IS_ABSENT and v in ("off", False))}
+                                     if k.startswith("forecast.") and k not in CHANGES_NO_NUMBER and k not in NOT_IN_BLEND and not (k in OFF_IS_ABSENT and v in ("off", False))}
             h = hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
             self.cache[key] = h
             self.docs[h] = doc

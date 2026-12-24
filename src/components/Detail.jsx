@@ -11,6 +11,7 @@ import { toDays, sfDays, skyFollowsSnow, skyFromOurs, iconPaths, shortLabel } fr
 import { reportsFor, reportDate, REPORT_DAYS } from "../lib/reports.js";
 import { snowpack } from "../lib/depths.js";
 import { SOURCE_LABEL } from "../lib/observed.js";
+import { ensDay, ensNotes, runLine } from "../lib/ensemble.js";
 import Dot from "./Dot.jsx";
 import RangeChart from "./RangeChart.jsx";
 import RollNumber from "./RollNumber.jsx";
@@ -36,7 +37,7 @@ const reducedMotion = () =>
 export default function Detail({
   r, metric, onClose, fav, onFav, trips, onAddToTrip, onNewTrip, onRemoveFromTrip,
   reports, weather, wxSource = "nws", history, projections = false, avalanche = null, reportedSnow = undefined,
-  terrain = false, terrainZoom = false, terrainVectors = false, terrainLive = false, longRange = null, skyOurs = false,
+  terrain = false, terrainZoom = false, terrainVectors = false, terrainLive = false, longRange = null, skyOurs = false, ensembleWarning = false,
 }) {
   const [adding, setAdding] = useState(false);
   /* Which total the headline shows (projections only): it rests on the
@@ -142,6 +143,11 @@ export default function Detail({
   }, [onClose, adding, naming, max]);
 
   if (!shown) return null;
+  /* Ensemble warning: only on our snowfall. The lines follow the headline: the forecast and the total include these
+     days, the projected total does not (held during the intro, so the sheet does not jump). */
+  const ensOn = ensembleWarning && r.snowfall === "tabulator";
+  const ens = ensOn && (intro || !canProject || sel !== "projected")
+    ? ensNotes((projections ? r.winAll : null) ?? r.win, metric, projections) : null;
   const dayMax = Math.max(0.1, ...r.win.map((d) => d.snow ?? 0));
   /* Two voices for the summary while Brian reads the new one. "classic" is
      the old sentence; voice.js has been the default since 2026-10-31.
@@ -490,7 +496,7 @@ export default function Detail({
 
           {projections ? (
             <div className="rc-wrap">
-              <RangeChart days={r.winAll ?? r.win} metric={metric} sel={r.projected != null ? sel : "total"} projMembers={r.projMembers}
+              <RangeChart days={r.winAll ?? r.win} metric={metric} sel={r.projected != null ? sel : "total"} projMembers={r.projMembers} ensemble={ensOn}
                 onSelect={canProject ? (which) => { if (!intro) setSel((v) => (v === which ? "total" : which)); } : null} />
             </div>
           ) : (
@@ -506,13 +512,18 @@ export default function Detail({
               <span>&uarr; temp</span>
               <span>&uarr; wind</span>
             </div>
-            {r.win.map((d) => (
+            {r.win.map((d) => {
+              const over = ensOn && ensDay(d, metric) === "over";
+              return (
               <div className="sd" key={d.date}>
                 <span className="sd-day">{weekdayShort(d.date)}</span>
                 <span className="sd-bar">
                   <span style={{ width: `${((d.snow ?? 0) / dayMax) * 100}%` }} />
                 </span>
-                <span className="sd-n">{snowWithUnit(d.snow, metric)}</span>
+                <span className={over ? "sd-n sd-f" : "sd-n"}>
+                  {over && <Dot kind="amber" label="Above every ensemble run" />}
+                  {snowWithUnit(d.snow, metric)}
+                </span>
                 <span className="sd-n sd-f muted">
                   <Dot kind={tempSeverity(d.tempMax, coldLow(d))} label="Temperature" />
                   {tempTxt(d.tempMax, metric)}°
@@ -522,8 +533,17 @@ export default function Detail({
                   {windTxt(d.windMax, metric)}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
+          )}
+
+          {ens && (ens.over.length > 0 || ens.unchecked) && (
+            <div className="ens-note">
+              {ens.over.map((line) => <p key={line}>{line}</p>)}
+              {ens.over.length > 0 && runLine(r.ensInit) && <p className="ens-run">{runLine(r.ensInit)}</p>}
+              {ens.unchecked && <p className="ens-run">{ens.unchecked}</p>}
+            </div>
           )}
 
           {/* Only in the tall sheet, like the reports below it — the resting

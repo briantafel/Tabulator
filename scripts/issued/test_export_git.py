@@ -204,3 +204,26 @@ def test_the_wind_switch_is_not_part_of_the_forecast_version(repo, tmp_path):
     hashes = [p.hash_at(sha, False, False) for sha in shas]
     assert hashes[0] is not None and len(set(hashes)) == 1
     assert "forecast.summitWind" not in p.docs[hashes[0]]["flags.forecast"]
+
+
+def test_factor_override_file_is_part_of_the_version(repo):
+    g = ex.Git(repo)
+    base = ex.Params(g).hash_at(g.commits()[-1][0], False, False)
+    commit(repo, {"public/blend-factor-overrides.json": {"waterFactorOne": ["alpha"]}}, "2026-11-20T12:00:00Z")
+    g = ex.Git(repo)
+    p = ex.Params(g)
+    h = p.hash_at(g.commits()[-1][0], False, False)
+    assert h != base and "blend-factor-overrides.json" in p.docs[h]
+
+
+def test_a_switch_that_changes_no_number_keeps_the_version(repo, tmp_path):
+    flags = {"forecast.blendRefit": "off", "other": 1}
+    commit(repo, {"public/blend-forecast.json": blend()}, "2026-11-20T11:31:00Z")
+    for i, mode in enumerate(("preview", "on", "off")):
+        commit(repo, {"public/flags.json": {**flags, "forecast.ensembleWarning": mode}}, f"2026-11-20T1{2 + i}:00:00Z")
+        commit(repo, {"public/blend-forecast.json": blend(f"2026-11-20T1{2 + i}:30:00Z", f"2026-11-20T1{2 + i}:10:00Z",
+                                                          ens={"min": 0, "max": 1, "n": 82, "over": True})},
+               f"2026-11-20T1{2 + i}:31:00Z")
+    out = tmp_path / "out"
+    ex.export(repo, out)
+    assert len({r["params_hash"] for r in rows(out, ex.BLEND_OUT)}) == 1

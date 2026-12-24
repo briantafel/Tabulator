@@ -30,10 +30,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import duckdb
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "model"))
+import factor_overrides as FO  # noqa: E402
 
 PAID = ("snow-forecast", "snow-forecast-hindcast")
 THIN = 20
@@ -216,20 +220,26 @@ def snowfall(con, out: Path) -> str:
         con.executemany("INSERT INTO bpool VALUES (?, ?, ?)",
                         [(k.split("|")[0], int(k.split("|")[1]), v) for k, v in b["pooled_factors"].items()])
         # Same arithmetic as blend.py: region factor else pooled; weights re-normalised over models present.
+        # Resorts in blend-factor-overrides.json: factor 1.0 for what was issued from their date on, the region factor before.
+        since = FO.load()
+        FO.check_shipped(since)
+        FO.register(con, since)
         con.execute("""
         INSERT INTO sd
         SELECT 'ours (blend-v1)', false, 'liquid', d.split, d.resort_id, any_value(d.region), any_value(d.macro),
-               d.local_date, d.lead, sum(bw.w * d.fc * coalesce(bf.f, bpool.f, 1.0)) / sum(bw.w), any_value(d.obs)
+               d.local_date, d.lead, sum(bw.w * d.fc * coalesce(one.f, bf.f, bpool.f, 1.0)) / sum(bw.w), any_value(d.obs)
         FROM (SELECT *, split_part(source_label, ':', 2) AS model FROM sd
               WHERE space = 'liquid' AND source_label LIKE 'open-meteo-previous-runs:%') d
         JOIN bw ON bw.lead = d.lead AND bw.model = d.model
         LEFT JOIN bf ON bf.model = d.model AND bf.lead = d.lead AND bf.region = d.region
         LEFT JOIN bpool ON bpool.model = d.model AND bpool.lead = d.lead
+        """ + FO.JOIN_ONE + """
         GROUP BY d.split, d.resort_id, d.local_date, d.lead""")
         con.execute("""UPDATE sd SET fc = 0 FROM bfloor
                        WHERE sd.source_label = 'ours (blend-v1)' AND sd.lead = bfloor.lead AND sd.fc < bfloor.f""")
         ours_note = ("Ours = blend-v1: region-corrected, inverse-error weighted ECMWF / GEM / GFS precipitation, "
-                     "fitted on 2024-25 (LIQUID, mm of water). Leads 1–7.")
+                     "fitted on 2024-25 (LIQUID, mm of water). Leads 1–7. "
+                     f"Water factor 1.0 instead of the region factor: {FO.note(since)}; earlier issues keep the region factor.")
     # Ours in SNOW: blend-v1 water × SLR (slr.py; v2 is fitted on same-station new snow + water). Same arithmetic
     # as scripts/projections/build_dyn.py: SLR = a + b·T clamped, at the slope temperature; warm days (> 2 °C) = rain.
     sp = out / "slr.json"
@@ -557,7 +567,7 @@ def resort_reports(con, out: Path) -> str:
         return "\n".join(head + ["_no resort reports paired yet_\n"])
     # Ours, exactly as in section 2 but without needing a gauge on the day (bw / bf / bpool / stemp / sline).
     have = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables").fetchall()}
-    if {"bw", "bf", "bpool", "stemp", "bfloor"} <= have:
+    if {"bw", "bf", "bpool", "stemp", "bfloor", "f_one"} <= have:
         sl = json.loads((out / "slr.json").read_text())
         lo_, hi_ = sl["clamp"]
         # Warm-day cap (slr.py warm_check), only at the lead groups it was promoted for — as the app applies it.
@@ -576,12 +586,13 @@ def resort_reports(con, out: Path) -> str:
         INSERT INTO rb
         WITH w0 AS (
           SELECT d.split, d.resort_id, any_value(d.region) AS region, any_value(d.macro) AS macro, d.local_date, d.lead,
-                 sum(bw.w * d.fc * coalesce(bf.f, bpool.f, 1.0)) / sum(bw.w) AS fc0
+                 sum(bw.w * d.fc * coalesce(one.f, bf.f, bpool.f, 1.0)) / sum(bw.w) AS fc0
           FROM (SELECT *, split_part(source_label, ':', 2) AS model FROM rb
                 WHERE space = 'liquid' AND source_label LIKE 'open-meteo-previous-runs:%') d
           JOIN bw ON bw.lead = d.lead AND bw.model = d.model
           LEFT JOIN bf ON bf.model = d.model AND bf.lead = d.lead AND bf.region = d.region
           LEFT JOIN bpool ON bpool.model = d.model AND bpool.lead = d.lead
+          {FO.JOIN_ONE}
           GROUP BY d.split, d.resort_id, d.local_date, d.lead),
              w AS (SELECT w0.*, CASE WHEN w0.fc0 < coalesce(bfloor.f, 0) THEN 0 ELSE w0.fc0 END AS fc
                    FROM w0 LEFT JOIN bfloor ON bfloor.lead = w0.lead)

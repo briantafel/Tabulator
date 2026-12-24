@@ -16,13 +16,18 @@
  * purpose. Like SNOTEL and SLF, up to 3 stations within 30 km of each resort
  * that report snow are recorded as mapping rows.
  *
+ * Wind (2026-12-23): the same snapshots carry the ten-minute mean wind (m/s)
+ * and a 16-point direction, so both are written for the picked stations at no
+ * extra request, in km/h. No gust in these files. The hourly wind for every
+ * station near a resort is collected by wind-world.js (source=wind-obs).
+ *
  * Caveat: AMeDAS sites sit in towns and valleys, often well below the
  * slopes. elevation_m is the station's height, so views can see the gap.
  * ------------------------------------------------------------------ */
 
 import { coordsOf, fetchText, saveRaw, sleep } from "./common.js";
 
-export const PARSER_VERSION = "amedas-1";
+export const PARSER_VERSION = "amedas-2";
 const BASE = "https://www.jma.go.jp/bosai/amedas";
 const RADIUS_KM = 30;
 const PER_RESORT = 3;
@@ -90,6 +95,21 @@ export function stationRows(code, obs, station, at, { fetchedAt, runId }) {
       fetched_at: fetchedAt, valid_start: new Date(at.getTime() - hours * 3600e3).toISOString(),
       valid_end: at.toISOString(), period_label: hours ? `${hours}h` : "instant",
       variable, value: v[0], unit, run_id: runId, parser_version: PARSER_VERSION,
+    });
+  }
+  const good = (v) => (Array.isArray(v) && Number.isFinite(v[0]) && v[1] === 0 ? v[0] : null);
+  const speed = good(obs.wind), code16 = good(obs.windDirection);
+  const wind = [];
+  if (speed !== null) wind.push(["wind_speed_mean", Number((speed * 3.6).toFixed(2)), "km/h"]);
+  // 1..16 clockwise from NNE (16 = N); 0 = calm, which has no direction
+  if (speed > 0 && code16 >= 1 && code16 <= 16) wind.push(["wind_dir_mean", code16 * 22.5, "deg"]);
+  for (const [variable, value, unit] of wind) {
+    rows.push({
+      source: "amedas", kind: "observation", resort_id: null, tier: null, station_id: code,
+      lat: station.lat, lon: station.lon, elevation_m: station.alt ?? null,
+      fetched_at: fetchedAt, valid_start: new Date(at.getTime() - 600e3).toISOString(),
+      valid_end: at.toISOString(), period_label: "10min",
+      variable, value, unit, run_id: runId, parser_version: PARSER_VERSION,
     });
   }
   return rows;

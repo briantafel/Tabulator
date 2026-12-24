@@ -5,6 +5,7 @@ import TerrainLabels from "./TerrainLabels.jsx";
 import { SHEET, hasVectorLabels } from "../lib/terrainLabels.js";
 import { anchorMatches } from "../lib/terrainAnchor.js";
 import { useLiveTerrain } from "../lib/useLiveTerrain.js";
+import HIDDEN from "../data/terrain-hidden.json";
 
 /* Snow by terrain (Brian, 2026-11-19): one resort's skiable terrain on the white
    plaster relief, NBM's 5-day snow split by elevation with our terrain step.
@@ -13,7 +14,8 @@ import { useLiveTerrain } from "../lib/useLiveTerrain.js";
    public/terrain/index.json lists the resorts that have a map (Alta first). A
    map is one NBM run, so it hides itself once that run is more than MAX_AGE_H hours
    old — no section beats a stale picture of snow. Missing index, missing
-   resort, missing image: no section, never a placeholder. */
+   resort, missing image: no section, never a placeholder. A resort listed in
+   data/terrain-hidden.json has no section either, whatever the index holds. */
 /* A map is one forecast run and is redrawn after every run (terrain-refresh.yml, twice a day: a map is 8-23 h old in
    normal service). Past 30 h a refresh has been missed, and a map beside a newer forecast is a trust problem, so hide it
    rather than show old snow. (Was 48 h, Brian 2026-11-22.) */
@@ -34,7 +36,7 @@ export default function TerrainMap({ id, name = null, metric, zoom = false, vect
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let live = true;
-    loadIndex().then((idx) => { if (live) setM(idx?.[id] ?? null); });
+    loadIndex().then((idx) => { if (live) setM((!HIDDEN[id] && idx?.[id]) || null); });
     return () => { live = false; };
   }, [id]);
   const lt = useLiveTerrain(m, sheet, liveOn && vectors);

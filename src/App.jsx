@@ -96,6 +96,8 @@ export default function Tabulator() {
   const [snowOverride] = useState(() => loadSaved("snowfall", null));
   /* And for the sky words that follow our snowfall (weather.skyOurs, 2026-12-22). */
   const [skyOverride, setSkyOverride] = useState(() => loadSaved("skyOurs", null));
+  /* And for the ensemble warning (forecast.ensembleWarning, 2026-12-23). */
+  const [ensOverride, setEnsOverride] = useState(() => loadSaved("ensembleWarning", null));
   /* And for older resort reports in Shaping up (season.staleReports, 2026-12-21). */
   const [staleOverride, setStaleOverride] = useState(() => loadSaved("staleReports", null));
   /* And for observed depth and "-3 days" (season.observedDepth, 2026-12-22). */
@@ -108,6 +110,8 @@ export default function Tabulator() {
   const [summitOverride, setSummitOverride] = useState(() => loadSaved("summitWind", null));
   /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
   const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
+  /* And for the all-mountain still (radar.regionalWideStill, 2026-12-23). */
+  const [wideOverride, setWideOverride] = useState(() => loadSaved("regionalWideStill", null));
   /* The regional map's fullscreen player: { scene } while open. */
   const [regionalOpen, setRegionalOpen] = useState(null);
   const [settings, setSettings] = useState(false);
@@ -167,8 +171,10 @@ export default function Tabulator() {
     "season.observedDepth": observedOverride,
     "forecast.snowfall": snowOverride,
     "weather.skyOurs": skyOverride,
+    "forecast.ensembleWarning": ensOverride,
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
+    "radar.regionalWideStill": wideOverride,
     "terrain.onMountain": view3dOverride,
     "forecast.summitWind": summitOverride,
   });
@@ -241,6 +247,10 @@ export default function Tabulator() {
   const skyMode = modes["weather.skyOurs"];
   const skyOn = flags["weather.skyOurs"] && snowOn;
   const chooseSky = (on) => setSkyOverride(nextOverride(on, skyMode));
+  /* Marks a day where our snow is above every ensemble run (lib/ensemble.js). Only about our snowfall. */
+  const ensMode = modes["forecast.ensembleWarning"];
+  const ensOn = flags["forecast.ensembleWarning"] && snowOn;
+  const chooseEns = (on) => setEnsOverride(nextOverride(on, ensMode));
   /* Flipping Snowfall reloads the page (Brian, 2026-11-18), so everything on
      screen, the written read-out included, comes from one set of numbers. */
   const chooseSnow = (on) => {
@@ -270,9 +280,12 @@ export default function Tabulator() {
   }, [tempsOn, snowOn, bandsOn, summitOn, feedRaw, source]);
   /* What the radar's "best bet" must not name: only with summit wind on. */
   const betSkip = useMemo(() => (summitOn && base?.resorts ? bestBetSkips(base.resorts, base.history) : null), [summitOn, base]);
+  const wideMode = modes["radar.regionalWideStill"];
+  const wideOn = flags["radar.regionalWideStill"];
+  const chooseWide = (on) => setWideOverride(nextOverride(on, wideMode));
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
-  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn });
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn, wide: wideOn });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
@@ -322,8 +335,10 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("observedDepth", observedOverride); }, [observedOverride]);
   useEffect(() => { saveLocal("snowfall", snowOverride); }, [snowOverride]);
   useEffect(() => { saveLocal("skyOurs", skyOverride); }, [skyOverride]);
+  useEffect(() => { saveLocal("ensembleWarning", ensOverride); }, [ensOverride]);
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
+  useEffect(() => { saveLocal("regionalWideStill", wideOverride); }, [wideOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
   useEffect(() => { saveLocal("summitWind", summitOverride); }, [summitOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
@@ -546,6 +561,13 @@ export default function Tabulator() {
                 <button className={skyOn ? "on" : ""} onClick={() => chooseSky(true)}>On</button>
               </span>
             </div>}
+            {canChoose(ensMode) && snowOn && <div className="set">
+              <span className="set-label">Ensemble warning</span>
+              <span className="pill sm">
+                <button className={!ensOn ? "on" : ""} onClick={() => chooseEns(false)}>Off</button>
+                <button className={ensOn ? "on" : ""} onClick={() => chooseEns(true)}>On</button>
+              </span>
+            </div>}
             {canChoose(regionalMode) && <div className="set">
               <span className="set-label">Regional map</span>
               <span className="pill sm">
@@ -555,6 +577,13 @@ export default function Tabulator() {
               {/* Loud when it is on but not shown (Brian: failures must be loud); the console has the same line. */}
               {flags["radar.regionalMap"] && !snowOn && <span className="stamp warn">Regional map needs the Tabulator snowfall.</span>}
               {regionalOn && regional.status && <span className="stamp warn">{regional.status}</span>}
+            </div>}
+            {canChoose(wideMode) && flags["radar.regionalMap"] && <div className="set">
+              <span className="set-label">All mountains in the range picture</span>
+              <span className="pill sm">
+                <button className={!wideOn ? "on" : ""} onClick={() => chooseWide(false)}>Off</button>
+                <button className={wideOn ? "on" : ""} onClick={() => chooseWide(true)}>On</button>
+              </span>
             </div>}
             {canChoose(rPreviewMode) && flags["radar.regionalMap"] && <div className="set">
               <span className="set-label">Preview all range maps (not scored)</span>
@@ -926,6 +955,7 @@ export default function Tabulator() {
         weather={feed?.weather}
         wxSource={wxEffective}
         skyOurs={skyOn}
+        ensembleWarning={ensOn}
         history={feed?.history}
         projections={projections}
         avalanche={seasonOn && open ? feedRaw.season?.avalanche?.[open.id] ?? null : null}

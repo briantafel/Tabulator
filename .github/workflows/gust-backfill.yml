@@ -1,0 +1,91 @@
+name: Gust history backfill (HRRR, NBM)
+
+# Added 2026-12-23. Forecast gusts (gust_max) for Nov-Apr 2024-25 and 2025-26, the same cycles as the precip/wind backfills:
+# HRRR 00/06/12/18z (hrrr-backfill.yml), NBM 00z/12z (nbm-backfill.yml). Reads NOAA's AWS buckets; writes only gust rows and
+# their own done markers (extra-models/done/hrrr-gust-*, nbm/done/gust-nbm-*). Each cycle uploads as it finishes; a chunk
+# stops at 50 minutes and starts the next until the log says BACKFILL COMPLETE. A failure stops the chain and opens an issue;
+# dispatch again to resume. Manual only. HRDPS has no public history.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        type: choice
+        options: [hrrr, nbm]
+        required: true
+      range:
+        description: "Days, YYYYMMDD-YYYYMMDD[,…]"
+        type: string
+        default: "20241101-20250430,20251101-20260430"
+      dry_run:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write   # to start the next chunk
+  issues: write
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: gust-backfill-${{ inputs.model }}${{ inputs.dry_run && '-dry' || '' }}
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytest
+      - name: Tests
+        run: python3 -m pytest -q scripts/archive/test_extra_models.py scripts/archive/test_nbm.py
+      - name: Backfill
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          MODEL: ${{ inputs.model }}
+          RANGE: ${{ inputs.range }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          if [ "$MODEL" = "hrrr" ]; then
+            args=(scripts/archive/extra_models.py work --only hrrr-gust --range "$RANGE")
+          else
+            args=(scripts/archive/nbm.py work --range "$RANGE" --hours 0,12 --gust-only)
+          fi
+          [ "$DRY" = "true" ] && args+=(--dry-run)
+          python3 "${args[@]}" 2>&1 | tee log.txt
+      - name: Start the next chunk
+        if: success() && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ inputs.model }}
+          RANGE: ${{ inputs.range }}
+        run: |
+          if grep -q "BACKFILL COMPLETE" log.txt; then echo "$MODEL $RANGE done"; exit 0; fi
+          # no cycle archived or recorded in a whole chunk: stop, rather than loop on the same cycles
+          if ! grep -qE "✓ (gust-nbm|hrrr-gust)-|NOT ON AWS" log.txt; then echo "::error::no progress in this chunk"; exit 1; fi
+          gh api -X POST repos/${{ github.repository }}/actions/workflows/gust-backfill.yml/dispatches -f ref=main \
+            -f "inputs[model]=$MODEL" -f "inputs[range]=$RANGE"
+      - name: Open an issue on failure
+        if: failure() && !inputs.dry_run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nGust history backfill (${{ inputs.model }}, ${{ inputs.range }}) failed and its chain stopped. Cycles already uploaded are kept; dispatch the same inputs to resume (done markers).`;
+            const { owner, repo } = context.repo;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "gust-backfill-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Gust history backfill failed", body, labels: ["gust-backfill-failure"] });
