@@ -34,3 +34,5 @@
 - Blend `Collect (paced)` took ~17-25 min on 12-24 (job limit 40).
 - 2026-12-24: forward test merged (dd36f7f). Weekly forward-check.yml on branch claude/forward-check-job awaits verifier (Wed 14:07 UTC, issue label forward-check-failure, pass marker in R2 issued/forward/check-state.json). Never dispatched: after merge, confirm deploy-scheduler and the first run (12-30).
 - A full `npm test` takes ~8 min in a session, so a run-twice push is ~18 min: chain checks and push in one background script, or a bot data commit slips in between.
+- 2026-12-24: merged sierra-avalanche (eb01c37), sierra-sheet-maps (4a8071f, no switch, Brian) and forward-check-loss. Northstar is 1.5 km outside the SAC Central Sierra outline: season raises `avalanche-no-zone` (comment on issue #9) until its coordinates are checked or it is added to avalanche-no-zone.json.
+- Full `npm test` is ~6.5 min here; the plain and CI-env runs can run side by side in two worktrees.
