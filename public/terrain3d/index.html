@@ -576,6 +576,9 @@ const inM=new Uint8Array(nx*ny);
  try{const WX=await (await fetch('weather_today.json')).json();WXD=WX;
   const tdy=sd.value;if(WX.date!==tdy){WXD={};throw new Error('weather file is for '+WX.date+', today is '+tdy);}
   try{Hsrc=COND.tempHeight(WX);}catch(e){WXD={};throw e;}
+  // missing snow is not zero snow: refuse the file loudly instead of scoring it as a dry day
+  if(!(typeof WX.snowCm==='number'&&isFinite(WX.snowCm))){WXD={};throw new Error('snow forecast missing from the weather file');}
+  if(WX.hourly&&WX.hourly.tempF&&!['snowCm','snowTodayCm','snow48Cm'].every(k=>Array.isArray(WX.hourly[k])&&WX.hourly[k].length===24&&WX.hourly[k].every(v=>typeof v==='number'&&isFinite(v)))){WXD={};throw new Error('hourly snow missing from the weather file');}
   if(WX.hourly&&WX.hourly.tempF&&WX.hourly.tempF.length===24&&SW.hourlyWeather!=='off'){HW=WX;$('chwl').style.display='block';renderMarks();}
   $('ctt').value=WX.lowF;$('cth').value=WX.highF;$('ccl').value=WX.cloudPct;noWs=WX.windMph==null;noWd=WX.windFromDeg==null;if(!noWs)$('cws').value=WX.windMph;if(!noWd)$('cwd').value=WX.windFromDeg;
   if(noWs||noWd){$('cwind').style.display='block';$('cwind').textContent="No wind forecast today. Scores don't include wind.";}
