@@ -11,6 +11,7 @@ import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds, factorOneLeadRules } from "./lib.js";
 import { NBM_LINE, vetoScope, nbmDays } from "./nbm-line.js";
+import { ensCheck } from "./ens-check.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
 import { splitModels } from "../archive/om-forecast.js";
 
@@ -209,5 +210,20 @@ if (nbmOn) {
 if (capAsked) {
   out.warmCapFar = capFar ? { on: true, leads: CAP_FAR_LEADS, changed: capChanged } : { on: false, why: capWhy };
   if (capFar) log(`warm cap at leads ${CAP_FAR_LEADS.join(", ")} (forecast.warmCapFar on): ${capChanged} resort-days changed`);
+}
+/* Ensemble warning (2026-12-23, forecast.ensembleWarning; ens-check.js). Built server-side, so "preview" writes the fields too: a phone
+   can then choose to see them. Off (or forecast.snowfall off) adds nothing. It reads what projections-dyn.yml committed and pulls
+   nothing; an unusable file means "unchecked" with a warning, and the blend is still published. */
+const modes = parseFlags(await readJson(`${pub}/flags.json`, null));
+if (modes["forecast.ensembleWarning"] !== "off" && modes["forecast.snowfall"] !== "off") {
+  const res = ensCheck(out, await readJson(`${pub}/projections-dyn.json`, null), await readJson(`${pub}/forecast.json`, null), Date.parse(fetchedAt));
+  out.ensCheck = res.ensCheck;
+  const c = res.ensCheck;
+  log(`ensemble check: ${c.status}; ${c.checked} resort-days checked, ${c.over} above every member, ${c.missing} unchecked; run ${c.init ?? "unknown"}`);
+  if (c.missing) {
+    const why = Object.entries(res.reasons).map(([k, v]) => `${v} × ${k}`).join("; ");
+    log(`✗ ENSEMBLE CHECK: ${c.missing} resort-days not checked. ${why}`);
+    console.error(`::warning title=blend: ensemble check incomplete::${c.missing} resort-days not checked (${why})`);
+  }
 }
 await writeFile(`${pub}/blend-forecast.json`, JSON.stringify(out) + "\n");

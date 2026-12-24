@@ -154,9 +154,9 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   }
   // Rows keep the storage keys App.jsx has always used (no localStorage migration).
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
-  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "radar.regionalWideStill": "regionalWideStill" });
+  assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.ensembleWarning": "ensembleWarning", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "radar.regionalWideStill": "regionalWideStill" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 30);
+  assert.equal(FLAGS.length, 31);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -232,6 +232,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
     return {
       [P]: proj, "forecast.snowfall": snow, "forecast.bands": snow, "forecast.temps": ov.t !== false,
       weatherSource: false, "season.shapingUp": ov.n !== false,
+      "forecast.ensembleWarning": false,   // not in today's file: off
       "radar.peakResort": true, "terrain.map": true, "terrain.zoom": true, "terrain.vectors": true, "terrain.live": true,
       "forecast.longRange": true, "terrain.freshCycle": false,   // off in today's file, and read by scripts/maps only
       "forecast.blendRefit": false, // file-only, off; read by scripts/blend/build.js only

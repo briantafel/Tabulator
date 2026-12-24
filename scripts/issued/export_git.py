@@ -110,6 +110,8 @@ class Git:
 
 # Switches added 2026-12-22 that do nothing while off. Off is the same as missing, so adding them does not start a new version.
 OFF_IS_ABSENT = {"forecast.blendRefitNear", "forecast.blendRefitFar", "forecast.snowLineFar", "forecast.snowLineWide", "forecast.warmCapFar", "forecast.northeastFactorOne"}
+# Switches that can never change a forecast number: left out of the version hash whatever they are set to.
+CHANGES_NO_NUMBER = {"forecast.ensembleWarning"}
 
 
 class Params:
@@ -147,7 +149,7 @@ class Params:
                     return None
                 doc[name] = json.loads(text)
             doc["flags.forecast"] = {k: v for k, v in flags.items()
-                                     if k.startswith("forecast.") and not (k in OFF_IS_ABSENT and v in ("off", False))}
+                                     if k.startswith("forecast.") and k not in CHANGES_NO_NUMBER and not (k in OFF_IS_ABSENT and v in ("off", False))}
             h = hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
             self.cache[key] = h
             self.docs[h] = doc
