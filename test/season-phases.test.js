@@ -153,13 +153,13 @@ test("avalanche: a resort skipped for time keeps its 14-day history (no stub ent
 
 test("pages.yml: the build job and every build step have limits (a hung step ends RED so the alert job fires); normal run is far inside them", () => {
   const b = wfOf("pages.yml", "build");
-  assert.equal(b["timeout-minutes"], 15);
+  assert.equal(b["timeout-minutes"], 18);
   const total = b.steps.reduce((a, s) => a + (s["timeout-minutes"] ?? 0), 0);
   assert.ok(b.steps.every((s) => s["timeout-minutes"] > 0), "every step needs its own limit");
-  assert.ok(total <= 14, `step limits sum to ${total} min, must stay under the 15-min job limit`);
-  // measured on 40 successful runs (2026-12-19): build job 39-75 s, longest step (npm test) 38 s at most; the smallest limit is 60 s per quick step, 3 min for npm ci/test
+  assert.ok(total <= 17, `step limits sum to ${total} min, must stay under the 18-min job limit`);
+  // npm test ran 89-181 s on 2026-12-24 (a 3 min limit cut a passing run): it keeps about 2x the slowest; npm ci 3 min, quick steps 60 s
   const lim = (re) => b.steps.find((s) => re.test(s.name ?? s.run ?? s.uses ?? ""))["timeout-minutes"];
-  assert.ok(lim(/npm test/) * 60 >= 38 * 4 && lim(/npm ci/) >= 3);
+  assert.ok(lim(/npm test/) * 60 >= 181 * 1.9 && lim(/npm test/) <= 8 && lim(/npm ci/) >= 3);
   const alert = wfOf("pages.yml", "alert");
   assert.match(alert.if, /needs\.build\.result == 'failure'/);
   assert.doesNotMatch(read("../.github/workflows/pages.yml"), /\$\{\{[^}]*[-+*/][^}]*\d[^}]*\}\}/, "no arithmetic inside ${{ }}");

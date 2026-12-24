@@ -18,9 +18,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     # A hung step must end RED so the alert job below fires: a step that hits its own limit ends "failure", but a job that
-    # hits ITS limit ends grey "cancelled" and raises nothing. So every step has its own limit (sum 14 min), and the job
-    # limit (15) is only the backstop. Normal run (40 successful runs, 2026-12): 39-75 s in all, longest step npm test 38 s at most (3 min limit = ~4.7x).
-    timeout-minutes: 15
+    # hits ITS limit ends grey "cancelled" and raises nothing. So every step has its own limit (sum 17 min), and the job
+    # limit (18) is only the backstop. npm test took 89-181 s on 2026-12-24 (one deploy was cut at 3 min with every test
+    # passing), so it has 6 min (~2x the slowest). If runs near 4 min, speed up the tests rather than raising this again:
+    # a hung test holds publishing for the whole limit unless a newer push cancels the run.
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         timeout-minutes: 1
@@ -34,7 +36,7 @@ jobs:
       - run: npm run lint   # catches hook-order mistakes (react-hooks/rules-of-hooks) before deploy
         timeout-minutes: 1
       - run: npm test
-        timeout-minutes: 3
+        timeout-minutes: 6
       # Snow-by-terrain maps are refreshed after every forecast run and live on the orphan branch `terrain-live`
       # (terrain-refresh.yml), not in main's history. Fold the newest ones into the bundle. If that branch is missing or
       # looks incomplete, the maps committed on main are deployed instead and the log says so.
