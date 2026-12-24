@@ -66,14 +66,74 @@ test("a point in no zone reports the nearest outline for the log, and gets no zo
   assert.equal(nearestZone([0, 0], { features: [] }), null);
 });
 
-test("a resort in no zone is recorded, and errors unless expected", async () => {
+test("the expected no-zone list names real resorts", async () => {
   const { readFile } = await import("node:fs/promises");
   const read = async (p) => JSON.parse(await readFile(new URL(`../${p}`, import.meta.url), "utf8"));
   const ids = new Set((await read("src/data/resorts.json")).resorts.map((r) => r.id));
-  const expected = (await read("src/data/avalanche-no-zone.json")).ids;
-  for (const id of expected) assert.ok(ids.has(id), `${id} is not a resort`);
-  const src = await readFile(new URL("../scripts/season/build.js", import.meta.url), "utf8");
-  assert.match(src, /noZone\[r\.id\] = \{ source: "avalanche\.org" \}/);
-  assert.match(src, /::error title=Season avalanche zone missing::/);
-  assert.match(src, /degraded\.push\("avalanche-no-zone"\)/);
+  for (const id of (await read("src/data/avalanche-no-zone.json")).ids) assert.ok(ids.has(id), `${id} is not a resort`);
+});
+
+/* The collector itself, with a fake network and a previous file on disk. */
+async function collect(layerReply, previous) {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { collectAvalanche } = await import("../scripts/season/build.js");
+  const dir = mkdtempSync(`${tmpdir()}/av-`);
+  writeFileSync(`${dir}/season.json`, JSON.stringify(previous));
+  const bud = {
+    expired: () => false, timedOut: false, totalMs: 1000, sleep: async () => {},
+    get: async (url) => (url.includes("map-layer") ? layerReply : { status: 200, text: JSON.stringify({ danger: [] }) }),
+  };
+  const degraded = [], degradedDetail = [];
+  const resorts = [{ id: "in", region: "California", nws: [40.5, -111.5] }, { id: "out", region: "California", nws: [39, -120] }];
+  return { ...(await collectAvalanche(resorts, "2026-12-24", { dir, bud, degraded, degradedDetail })), degraded, detail: degradedDetail.join(" ") };
+}
+const reply = (features) => ({ status: 200, text: JSON.stringify({ features }) });
+const zoneOver = { id: 1, geometry: square, properties: { name: "Z", center_id: "C", center: "Center", danger_level: 2 } };
+const hist = [["2026-12-23", 3]];
+const before = { avalanche: { in: { source: "avalanche.org", history: hist }, out: { source: "avalanche.org", history: hist } } };
+
+for (const [name, layerReply] of [["empty", reply([])], ["failed", { status: 500, text: "" }]]) {
+  test(`${name} US map layer: degraded with a detail, history kept, no "no zone" claim`, async () => {
+    const r = await collect(layerReply, before);
+    assert.deepEqual(r.degraded, ["avalanche"]);
+    assert.match(r.detail, /map layer could not be read/);
+    assert.deepEqual(r.noZone, {});
+    assert.deepEqual(r.kept, { in: hist, out: hist });
+    // the run after a failed one still knows these resorts had a zone
+    const next = await collect(reply([zoneOver]), { avalanche: {}, avalancheHistoryKept: r.kept });
+    assert.deepEqual(next.noZone, {});
+    assert.deepEqual(next.kept, { out: hist });
+  });
+}
+
+test("partial US map layer (a resort that had a zone is in none): no claim, history kept, degraded", async () => {
+  const r = await collect(reply([zoneOver]), before);
+  assert.deepEqual(Object.keys(r.out), ["in"]);
+  assert.deepEqual(r.noZone, {});
+  assert.deepEqual(r.kept, { out: hist });
+  assert.deepEqual(r.degraded, ["avalanche"]);
+  assert.match(r.detail, /looks partial: out had a zone before/);
+});
+
+test("a resort that never had a zone is recorded as no zone, with the unexpected-resort alert", async () => {
+  const r = await collect(reply([zoneOver]), { avalanche: {} });
+  assert.deepEqual(r.noZone, { out: { source: "avalanche.org" } });
+  assert.deepEqual(r.degraded, ["avalanche-no-zone"]);
+});
+
+test("region sheet: the no-zone line shows even when no resort on it is covered", async () => {
+  const { mkdtempSync, writeFileSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { createRequire } = await import("node:module");
+  const { build } = await import("esbuild");
+  const root = new URL("../", import.meta.url).pathname;
+  const dir = mkdtempSync(`${tmpdir()}/avr-`);
+  writeFileSync(`${dir}/e.jsx`, `import React from "react"; import { renderToStaticMarkup } from "react-dom/server";
+import { PlaceAvalanche } from ${JSON.stringify(`${root}src/components/Avalanche.jsx`)};
+export const render = (p) => renderToStaticMarkup(React.createElement(PlaceAvalanche, p));`);
+  await build({ entryPoints: [`${dir}/e.jsx`], outfile: `${dir}/o.cjs`, bundle: true, platform: "node", format: "cjs", jsx: "automatic", loader: { ".js": "jsx" }, logLevel: "silent", absWorkingDir: root, nodePaths: [`${root}node_modules`] });
+  const { render } = createRequire(import.meta.url)(`${dir}/o.cjs`);
+  assert.match(render({ zones: [], uncovered: ["Stowe"] }), /No avalanche forecast zone covers Stowe/);
+  assert.equal(render({ zones: [], uncovered: [] }), "");
 });

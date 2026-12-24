@@ -83,10 +83,18 @@ export default function AvalancheSection({ a, stormCm = null }) {
  *  so nothing reads as a rating for the whole region. `zones` comes from
  *  regionAvalanche(). */
 export function PlaceAvalanche({ zones, uncovered = [] }) {
-  if (!zones?.length) return null;
+  if (!zones?.length && !uncovered.length) return null;
   const outside = uncovered.length > 0 && (
     <p className="su-small ps-av-unrated">No avalanche forecast zone covers {uncovered.join(", ")}, so there is no rating to show there.</p>
   );
+  if (!zones?.length) {
+    return (
+      <section className="su-av rs-av ps-av" aria-label="Avalanche">
+        <h3>Avalanche</h3>
+        {outside}
+      </section>
+    );
+  }
   if (zones.length === 1) {
     const z = zones[0];
     return (

@@ -129,6 +129,8 @@ test("season.yml: a degraded run raises the deduped season-failure issue (not ju
     return fn(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1, eventName: "push", sha: "abc123def" }, { env }).then(() => captured);
   };
   return Promise.all([
+    decide({ DEGRADED: "avalanche-no-zone", DETAIL: "No zone for x.", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /no forecast zone/); assert.match(x.body, /WAS built and saved and nothing ran out of time\. No zone for x/); assert.doesNotMatch(x.body, /carried forward|not read fresh/); }),
+    decide({ DEGRADED: "cpc,avalanche-no-zone", DETAIL: "No zone for x.", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /not read fresh: cpc\. No zone for x/); }),
     decide({ DEGRADED: "cpc", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /WAS built and saved.*cpc/); }),
     decide({ DEGRADED: "", BUILD: "success", COMMIT: "success", REDEPLOY: "failure" }).then((x) => { assert.match(x.body, /WAS refreshed and pushed.*redeploy step failed/); assert.doesNotMatch(x.body, /was not refreshed/); }),
     decide({ DEGRADED: "", BUILD: "failure", COMMIT: "skipped", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed/); assert.match(x.title, /build failed/); }),
