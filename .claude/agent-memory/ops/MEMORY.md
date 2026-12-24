@@ -23,3 +23,4 @@
 - open-meteo-forecast archive rows carry no model run time; the nearest evidence is modelRuns in the committed public/blend-forecast.json.
 - 2026-12-23 evening: merged claude/anchor-terrain-maps (ab9d46c). Cause of failing Pages deploys from 00Z: dated test fixtures in blend-check-outage aging out; fixed. All nine new anchors confirmed in terrain-live (refresh run 51493754921) and on the live site.
 - Cloud sessions: curl to briantafel.github.io is refused, but WebFetch read forecast.json and terrain/index.json there (long files: use offset).
+- 2026-12-23: merged claude/temps-timeout (temps: 20 s per request, failures logged at once, 12 min step timeout below the 15 min job limit so the alert still opens). A push under scripts/temps/** starts temps.yml; that push-started path opens no alert on failure, check it by hand.
