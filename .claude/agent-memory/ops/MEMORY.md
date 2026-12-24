@@ -17,3 +17,5 @@
 - A new regional scene needs regional-map.yml dispatched after the merge (pushes do not start it). Its relief must already be committed (regional-scenes.yml).
 - Cloud sessions cannot reach briantafel.github.io (proxy 403): confirm publishes from the pages.yml log line "regional grids from regional-live: N scenes" and the regional-live branch.
 - Notes-only commits to main: put [skip ci] in the message so Pages does not redeploy.
+- Never put [skip ci] on the head commit of a push that also carries code: GitHub then skips Pages and every other workflow for the whole push.
+- 2026-12-24: merged claude/reports-shape (OnTheSnow parser; resort reports were 0 of 36 while season.yml stayed green).
