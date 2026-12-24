@@ -125,6 +125,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     test. Child of forecast.nbmSnowLine. File-only, off when missing. Read by scripts/blend and scripts/issued, not by the app.
  *   forecast.warmCapFar (2026-12-22) the warm snow-ratio cap at leads 4-6 too (scripts/blend/lib.js snowFrom). File-only, off when
  *     missing. Read by scripts/blend and scripts/issued, not by the app.
+ *   forecast.northeastFactorOne (2026-12-23, Brian) water factor 1.0 at leads 4-7 for the Vermont and New York resorts, which no station
+ *     fit covers (public/blend-factor-overrides.json leadRules has the list and the scoring dates). File-only, off when missing: off gives
+ *     the pooled factors back. Turning it off or on again also needs the rule's "issued" dates changed, or the scoring jobs stop with an
+ *     error. Read by scripts/blend and scripts/issued, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -177,6 +181,7 @@ export const FLAGS = Object.freeze([
   F("forecast.snowLineFar", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.snowLineWide", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.warmCapFar", "file", null),
+  F("forecast.northeastFactorOne", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
