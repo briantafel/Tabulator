@@ -64,3 +64,9 @@ test("gate: if GitHub cannot answer it pulls and warns", () => {
   assert.equal(r.skip, false);
   assert.match(r.message, /^::warning::/);
 });
+
+test("only a live pull of every network counts as completed for the 4 h skip", () => {
+  const cond = yml.split("- name: Live pull completed\n")[1].split("\n")[0];
+  assert.match(cond, /inputs\.net == 'all'/);
+  assert.match(cond, /!inputs\.station/);
+});

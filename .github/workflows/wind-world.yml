@@ -98,7 +98,7 @@ jobs:
         run: node scripts/archive/wind-world-run.js work
       # The gate looks for this step by name: it succeeds only after a real (not dry) live pull. A skipped run never counts.
       - name: Live pull completed
-        if: success() && steps.gate.outputs.skip != 'true' && (github.event_name == 'schedule' || (inputs.mode == 'live' && !inputs.dry_run))
+        if: success() && steps.gate.outputs.skip != 'true' && (github.event_name == 'schedule' || (inputs.mode == 'live' && !inputs.dry_run && inputs.net == 'all' && !inputs.station))
         run: echo "Live wind pull completed."
       - name: Open an issue on failure
         if: failure() && !inputs.dry_run
