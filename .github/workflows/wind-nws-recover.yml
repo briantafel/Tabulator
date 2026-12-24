@@ -1,0 +1,87 @@
+name: Recover NWS wind observations (dispatch-only, one-off)
+
+# For wind stations added to src/data/wind-stations.json that were never collected: NWS keeps about 7 days, the live
+# collector takes 6 h. About 300 requests (43 stations x 7 days). Drops every observation already in the archive, then
+# uploads as its own run. Own concurrency group, so it cannot delay the hourly runs. Default is a dry run.
+# The end of the range is now: a row the hourly run archives while this job runs could be written twice; readers already
+# de-duplicate wind-obs on station_id + variable + valid_end + period_label.
+on:
+  workflow_dispatch:
+    inputs:
+      stations:
+        description: "comma separated station ids; empty = the summit stations found 2026-12-23"
+        type: string
+        default: ""
+      dry_run:
+        description: "fetch, de-duplicate and print what would be written; upload nothing"
+        type: boolean
+        default: true
+permissions: { contents: read }
+defaults:
+  run:
+    shell: bash
+concurrency:
+  group: wind-nws-recover
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:   # settings only; the R2 secrets are given to the two steps that use them (download, upload) and to nothing else
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install duckdb==2.0.0 pytest
+      - name: Unit tests
+        run: |
+          node --test test/wind-nws-recover.test.js
+          python3 -m pytest -q scripts/archive/test_wind_dedupe.py
+      - name: Recover
+        id: recover
+        continue-on-error: true
+        env:
+          WR_STATIONS: ${{ inputs.stations }}
+        run: node scripts/archive/wind-nws-recover.js out
+      - name: Download the archive months the range can sit in (to de-duplicate against)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          # The hourly job files rows under the month they were fetched: the month of now-7d and the current one cover it.
+          for m in $(for d in "7 days ago" "now"; do date -u -d "$d" +%Y-%m; done | sort -u); do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=wind-obs/month=$m/" "existing/month=$m/" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+          done
+          echo "archive files compared: $(find existing -name '*.parquet' | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: De-duplicate against the archive and package
+        run: |
+          set -eo pipefail
+          test -f out/manifest.json || { echo "::error::no manifest: the recovery itself broke"; exit 1; }
+          python3 scripts/archive/wind_dedupe.py existing out/rows/wind-obs.ndjson.gz out/dedup | tee -a "$GITHUB_STEP_SUMMARY"
+          RUN_ID=$(jq -r .runId out/manifest.json); DATE=${RUN_ID:0:10}
+          mkdir -p up/runs "up/raw/source=wind-obs/date=$DATE"
+          shopt -s nullglob
+          for d in out/dedup/*/; do python3 scripts/archive/to_parquet.py "$d" up/archive "$RUN_ID" "$(basename "$d")"; done
+          [ -d out/raw/wind-obs ] && tar -cf "up/raw/source=wind-obs/date=$DATE/$RUN_ID.tar" -C out/raw/wind-obs .
+          cp out/manifest.json "up/runs/$RUN_ID.json"
+          find up -type f -printf '%p %s bytes\n' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload (live runs only)
+        if: ${{ inputs.dry_run == false }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          # Whatever was recovered is uploaded even if some requests failed: a rerun de-duplicates against it and fills the rest.
+          aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+      - name: Fail the run if anything was not recovered
+        if: steps.recover.outcome == 'failure'
+        run: echo "::error::some stations or windows were NOT recovered (named in the summary); NWS keeps about 7 days."; exit 1
