@@ -504,7 +504,7 @@ const inM=new Uint8Array(nx*ny);
   liftScaleM:450,              // ASSUMED: tracking falls off with distance from a lift, e-fold length in metres
   runDiff:{e:1,n:1,i:.8,a:.45,x:.25}, // ASSUMED: how heavily a run is skied by difficulty (easy/novice 1, intermediate .8, advanced .45, expert .25)
   runReachM:30,                // ASSUMED: cells within this distance of a run line take that run's factor
-  offPiste:.6,                 // ASSUMED: off-piste cells use the old slope factor times this
+  offPiste:.6,                 // ASSUMED: off-piste cells use the old slope factor times this, never more than the expert-run factor
   crowd:{weekday:1,weekend:1.3,holiday:1.5}}; // ASSUMED: multiplier on the tracking rate by day type
  // crowd factor from the forecast date (local calendar day, YYYY-MM-DD). Missing or odd date: 1, quietly.
  // (Resort popularity would multiply in here; only Big Sky exists in this viewer.)
@@ -521,7 +521,7 @@ const inM=new Uint8Array(nx*ny);
    for(let k=0;k<U.length;k++){stamp(U[k],V[k],f);if(k){const dx=U[k]-U[k-1],dy=V[k]-V[k-1],n=Math.ceil(Math.hypot(dx,dy)/(r*.5));for(let q=1;q<n;q++)stamp(U[k-1]+dx*q/n,V[k-1]+dy*q/n,f);}}
    if(t.z&&U.length>3){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let k=0;k<U.length;k++){a=Math.min(a,U[k]);b=Math.max(b,U[k]);c=Math.min(c,V[k]);d=Math.max(d,V[k]);}
     const ring=U.map((u,k)=>[u,V[k]]);for(let j=Math.max(0,Math.floor(c));j<=Math.min(ny-1,Math.ceil(d));j++)for(let i=Math.max(0,Math.floor(a));i<=Math.min(nx-1,Math.ceil(b));i++)if(pip(i,j,ring)){const k=j*nx+i;if(f>R[k])R[k]=f;}}} // glade zones are areas: fill them too
-  for(let k=0;k<nx*ny;k++)if(R[k]===0)R[k]=pop(P.sl[k])*SK.offPiste;return runF=R;};
+  for(let k=0;k<nx*ny;k++)if(R[k]===0)R[k]=Math.min(pop(P.sl[k])*SK.offPiste,SK.runDiff.x);return runF=R;};
  let trk={key:'',t:null};
  const trackedAt=(hr,S48)=>{if(!hwOn())return null;const w=smooth(2,10,S48);if(w<=0)return null;const hrs=Math.max(0,hr-9),key=hrs.toFixed(2);if(trk.key!==key){const D=lifts(),RF=runFactor(),rate=SK.rate*crowdF(WXD.date),t=trk.t||new Float32Array(nx*ny);for(let k=0;k<nx*ny;k++){const p=Math.exp(-D[k]/SK.liftScaleM)*RF[k];t[k]=1-Math.exp(-rate*hrs*p);}trk={key,t};}return{t:trk.t,w};};
  function update(){const m=+$('ctm').value,ms=localToMs(sd.value,m),sp=sunPos(ms),lo=+$('ctt').value,hi=Math.max(lo,+$('cth').value),hr=m/60,HV=hourAt(hr),
