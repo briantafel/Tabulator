@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-25T16:41:17.961Z",
+ "generatedAt": "2026-12-25T17:38:18.356Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T16:41:13.184Z",
+ "blendGeneratedAt": "2026-12-25T17:38:14.517Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-25T16:41:17.961Z",
@@ -30,47 +30,42 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 39\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Tuesday."
+   "text": "Cypress Mountain is forecast for about 37\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday and Monday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low offshore brings a round of snow and strong east winds Friday night into Saturday, then another storm Monday. Mt. Baker leads with 37 inches total and 16 inches Saturday. Winds could gust to 45 mph or more.",
-   "basis": "19odnh3"
+   "text": "Mt. Baker is forecast for about 37\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 27\", 16\" of it Monday. Stratton and Mount Snow follow. The National Weather Service has rain mixed in at Stratton Monday."
+   "text": "Whiteface is forecast for about 27\", 17\" of it Monday. Stratton and Sugarbush follow. The National Weather Service has rain mixed in at Stratton Monday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 24\", 12\" of it Saturday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Mammoth is forecast for about 25\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls in western Wyoming and Montana through the weekend, with a brief break Monday. Grand Targhee has 15 inches total, and Whitefish has 8 inches. Mountain passes are slick, and valley roads may ice after Saturday night.",
-   "basis": "qpm75z"
+   "text": "Grand Targhee is forecast for about 15\". Jackson Hole and Whitefish follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "A low-pressure system brings a shot of snow Saturday to the southern BC interior. Whitewater has 12 inches total, with 6 inches Saturday. A Snowfall Warning covers the area from Friday.",
-   "basis": "1kqx0e1"
+   "text": "Whitewater is forecast for about 12\", 6\" of it Saturday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Saturday. Snowfall Warning at Whitewater from Friday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow is expected Friday and again Sunday in the Wasatch, with a sunny break Saturday. Brighton, Solitude and Alta each show 8 inches total, with a few inches Friday.",
-   "basis": "31cdul"
+   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Alta follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow and flurries cover the Okanagan through the week. Big White has 7 inches total and 4 inches expected Saturday. Expect little else in the way of accumulation.",
-   "basis": "k8iha1"
+   "text": "Big White is forecast for about 6\", 4\" of it Saturday. Sun Peaks and SilverStar follow."
   },
   {
    "key": "the central Rockies",
@@ -83,7 +78,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T16:41:13.184Z"
+   "issuedAt": "2026-12-25T17:38:14.517Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -95,7 +90,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:19:00+00:00"
+   "issuedAt": "2026-12-25T17:01:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -115,7 +110,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T15:57:00+00:00"
+   "issuedAt": "2026-12-25T17:13:00+00:00"
   },
   {
    "name": "NWS MSO Area Forecast Discussion",
@@ -131,11 +126,11 @@
   },
   {
    "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:55:00+00:00"
+   "issuedAt": "2026-12-25T17:34:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T16:41:17.961Z"
+   "issuedAt": "2026-12-25T17:38:18.356Z"
   }
  ],
  "api": {
