@@ -1,92 +1,146 @@
 {
- "generatedAt": "2026-12-25T15:39:14.984Z",
+ "generatedAt": "2026-12-25T16:41:17.961Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T15:39:11.781Z",
+ "blendGeneratedAt": "2026-12-25T16:41:13.184Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-25T16:41:17.961Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-25",
   "to": "2026-12-29",
   "days": 5,
   "toLabel": "Tuesday Dec 29"
  },
- "overview": null,
+ "overview": "A storm track from the Gulf of Alaska keeps sending waves of snow into the West. The Sierra and Northern Rockies get the most, with Cascades and Coast Mountains close behind. The Northeast sees a possible Nor'easter Monday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 65\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Friday night and Saturday. Winter Storm Warning at Palisades from Thursday to Sunday."
+   "text": "Two waves of a cold front bring snow to the Sierra through Saturday. The second, heavier wave arrives late Friday and runs through Saturday, with gusts up to 60 mph in the mountains. Forecasters warn of very difficult mountain travel. Palisades leads with 65 inches total, with 24 inches expected Saturday.",
+   "basis": "12fm3az"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 61\". The National Weather Service has heavy snow at Bear Valley Christmas Day, Saturday and Tuesday. Winter Storm Warning at Bear Valley from Thursday to Sunday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 39\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
+   "text": "The same front and second wave hit the central Sierra, with heavy snow Friday and Saturday. Bear Valley shows 61 inches total, with 24 inches on Saturday. Expect winds gusting over 40 mph Saturday, and poor visibility.",
+   "basis": "kqrriq"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 38\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Monday and Tuesday."
+   "text": "Cypress Mountain is forecast for about 39\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Tuesday."
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A deep low offshore brings a round of snow and strong east winds Friday night into Saturday, then another storm Monday. Mt. Baker leads with 37 inches total and 16 inches Saturday. Winds could gust to 45 mph or more.",
+   "basis": "19odnh3"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 29\", 19\" of it Monday. Stratton and Mount Snow follow. The National Weather Service has rain mixed in at Stratton Monday."
+   "text": "Whiteface is forecast for about 27\", 16\" of it Monday. Stratton and Mount Snow follow. The National Weather Service has rain mixed in at Stratton Monday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 24\", 13\" of it Saturday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Mammoth is forecast for about 24\", 12\" of it Saturday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 15\". Jackson Hole and Whitefish follow."
+   "text": "Snow falls in western Wyoming and Montana through the weekend, with a brief break Monday. Grand Targhee has 15 inches total, and Whitefish has 8 inches. Mountain passes are slick, and valley roads may ice after Saturday night.",
+   "basis": "qpm75z"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 12\", 6\" of it Saturday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Saturday. Snowfall Warning at Whitewater from Friday."
+   "text": "A low-pressure system brings a shot of snow Saturday to the southern BC interior. Whitewater has 12 inches total, with 6 inches Saturday. A Snowfall Warning covers the area from Friday.",
+   "basis": "1kqx0e1"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Alta follow."
+   "text": "Light snow is expected Friday and again Sunday in the Wasatch, with a sunny break Saturday. Brighton, Solitude and Alta each show 8 inches total, with a few inches Friday.",
+   "basis": "31cdul"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 7\", 4\" of it Saturday. Sun Peaks and SilverStar follow."
+   "text": "Light snow and flurries cover the Okanagan through the week. Big White has 7 inches total and 4 inches expected Saturday. Expect little else in the way of accumulation.",
+   "basis": "k8iha1"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 8\", 4\" of it Sunday. Vail and Breckenridge follow. The NWS is calling for more at Steamboat: 6 to 13 inches Christmas Day through Sunday."
+   "text": "Snow showers come in Friday night and continue through Sunday, with sunny breaks between. Steamboat has 7 inches total, and the NWS calls for 6 to 13 inches. Vail and Arapahoe Basin see only light amounts.",
+   "basis": "uwnlsf"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T15:39:11.781Z"
+   "issuedAt": "2026-12-25T16:41:13.184Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-25T06:16:50.314Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-25T12:15:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:19:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-25T14:11:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:43:00+00:00"
+  },
+  {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:35:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-25T14:05:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-25T15:57:00+00:00"
+  },
+  {
+   "name": "NWS MSO Area Forecast Discussion",
+   "issuedAt": "2026-12-25T08:23:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:22:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:12:00+00:00"
+  },
+  {
+   "name": "NWS BOU Area Forecast Discussion",
+   "issuedAt": "2026-12-25T11:55:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T15:39:14.984Z"
+   "issuedAt": "2026-12-25T16:41:17.961Z"
   }
  ],
  "api": {
   "day": "2026-12-25",
-  "calls": 7
+  "calls": 8
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
