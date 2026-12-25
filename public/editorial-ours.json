@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-25T06:17:06.528Z",
+ "generatedAt": "2026-12-25T06:20:17.652Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T05:37:50.174Z",
+ "blendGeneratedAt": "2026-12-25T06:20:13.801Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-25T04:42:24.483Z",
+ "writtenAt": "2026-12-25T06:20:17.652Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-25",
@@ -13,70 +13,71 @@
   "days": 5,
   "toLabel": "Tuesday Dec 29"
  },
- "overview": "A series of quick systems crosses the West through the week. The Sierra and Tahoe get the heaviest snow Friday and again Saturday, with the Pacific Northwest, Wasatch and Rockies seeing smaller rounds. Forecasters say later storms are possible into the New Year, with details still uncertain.",
+ "overview": "A series of Pacific storms moves through the West this week. Systems arrive Friday, again Saturday, and more are expected into next week. Northwest and northern Rockies sites get the first and most frequent snow, while the Northeast sees a coastal system early next week.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A Christmas storm brings snow Friday, then a fast-moving system brings heavier mountain snow Saturday, with a Winter Storm Warning in effect through Sunday above 4,000 feet. Palisades has the most, with its biggest day Saturday at 28 inches. Snow continues Tuesday, and the Weather Prediction Center expects more storms after the weekend, though details are uncertain.",
-   "basis": "tufial"
+   "text": "A front brings rain and heavy mountain snow Friday, with a quick, stronger system Saturday. Winds are gusty through the weekend. Palisades has the most snow this week, with 36 inches Tuesday, and Sugar Bowl and Kirkwood follow, with Winter Storm Warnings through Sunday for the higher elevations.",
+   "basis": "17h4bjf"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A Christmas storm brings heavy snow Friday, with a quick system bringing more Saturday. Bear Valley projects 24 inches Saturday and 23 more Tuesday, with 60 inches in total. Snow levels rise late Friday, so mid-mountain snow continues through the weekend.",
-   "basis": "8d7itv"
-  },
-  {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Smugglers' Notch is forecast for about 38\", 22\" of it Monday. Jay Peak and Stowe follow."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 34\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
+   "text": "Heavy snow falls at Bear Valley Friday and again Saturday, with winds gusting to about 43 mph Saturday. The biggest day is Tuesday, with 38 inches forecast. Snow is the main precipitation type above the valleys.",
+   "basis": "1u6va12"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Friday and Saturday."
+   "text": "Cypress Mountain is forecast for about 41\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday and Monday."
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Pico is forecast for about 34\", 24\" of it Monday. Stratton and Killington follow. The National Weather Service has rain mixed in at Stratton Monday."
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A weak system brings showers and mountain snow Friday, then a deep low brings strong winds Saturday. Mt. Baker has the most snow here, 16 inches Saturday, and the NWS calls for more in Washington's Cascades through Friday night. Winds peak Saturday morning across the Cascade valleys.",
+   "basis": "uixtfc"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 25\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Gusty winds hit Mammoth Christmas Day and Friday night. Mammoth gets heavy snow Saturday, with the NWS calling for 35 to 56 inches Christmas Day through Tuesday night. June Mountain sees heavy snow Tuesday, and the NWS calls for 26 to 46 inches over the same period.",
+   "basis": "1873jla"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow returns to western Wyoming Friday morning and continues into the evening, mostly over the Tetons. Grand Targhee's biggest day is Friday at 7 inches. Snow showers continue through the weekend, and another system arrives Saturday into Sunday. Light snow is expected Monday, with a more active pattern later in the week.",
-   "basis": "1mc8vi1"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Light snow falls Christmas Day across Utah, with modest totals and some slushy roads in higher passes. Brighton, Solitude and Alta see about 4 to 5 inches Friday. Another quick system brings light snow Saturday night into Sunday. A wetter, milder system is possible midweek, though details are uncertain.",
-   "basis": "12u31ss"
+   "text": "Snow arrives Friday in western Wyoming, with the Tetons getting the most. Grand Targhee gets 7 inches Friday and 7 inches Sunday. Sun Valley sees snow Saturday, with the NWS calling for 10 to 19 inches Christmas Day through Tuesday night.",
+   "basis": "f1w60y"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow falls Friday, then steadier snow arrives Saturday. Whitewater's biggest day is Saturday at 4 inches. A Snowfall Warning is in effect from Friday, based on Environment Canada's forecast for Nelson, which is a town forecast, not the resort's.",
-   "basis": "x4vkgd"
+   "text": "Snow comes to the Kootenays Saturday, with RED Mountain expecting about 5 inches. A snowfall warning is in effect from Friday. Snow falls at Trail and Nelson, with periods of snow Monday and Tuesday.",
+   "basis": "m47ala"
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Light to moderate snow falls Friday, then a drier stretch Saturday. Snow returns Saturday night and Sunday. Brighton and Solitude each get about 5 inches Friday, with wind chills dipping to -3 Friday night.",
+   "basis": "vv7ghx"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow comes from quickly passing systems through the weekend, with the northern mountains getting the most. Steamboat's biggest day is Sunday at 5 inches. Warmer temperatures return through the last week of the year, with a mid-week storm and a stronger storm possible to ring in the New Year.",
-   "basis": "103lrnh"
+   "text": "Steamboat is forecast for about 9\", 5\" of it Sunday. Vail and Telluride follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T05:37:50.174Z"
+   "issuedAt": "2026-12-25T06:20:13.801Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -91,12 +92,20 @@
    "issuedAt": "2026-12-25T05:13:00+00:00"
   },
   {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-25T05:38:00+00:00"
+  },
+  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-25T04:43:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
    "issuedAt": "2026-12-25T05:12:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-25T05:33:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -120,7 +129,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T06:17:06.528Z"
+   "issuedAt": "2026-12-25T06:20:17.652Z"
   }
  ],
  "api": {
