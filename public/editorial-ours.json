@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-25T22:43:48.126Z",
+ "generatedAt": "2026-12-25T23:20:15.797Z",
  "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T22:43:43.936Z",
+ "blendGeneratedAt": "2026-12-25T23:20:12.151Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-25T21:43:48.397Z",
@@ -18,7 +18,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 166\", 104\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "Palisades is forecast for about 165\", 104\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Central Sierra",
@@ -49,19 +49,17 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A brief break Sunday gives way to an active pattern midweek. Sun Valley sees snow Saturday and Sunday, then a heavy Wednesday with 21\" expected. The NWS calls for 24 to 43 inches Saturday through Wednesday night. Winter Weather Advisory is in effect Saturday and Sunday.",
-   "basis": "1yhfj1s"
+   "text": "Sun Valley is forecast for about 28\", 21\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 43 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls in the Kootenays through Saturday and returns Wednesday. RED Mountain sees heavy snow Saturday and again Wednesday, with 18\" in total. Whitewater gets a heavy Saturday as well.",
-   "basis": "moi3sp"
+   "text": "RED Mountain is forecast for about 18\", 9\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday and Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 8\", 5\" of it Wednesday. Big White and SilverStar follow."
+   "text": "Big White is forecast for about 9\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Wasatch",
@@ -71,14 +69,14 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 7\". Vail and Telluride follow. The NWS is calling for more at Steamboat: 6 to 12 inches Christmas Day through Sunday."
+   "text": "Steamboat is forecast for about 7\". Vail and Crested Butte follow. The NWS is calling for more at Steamboat: 6 to 12 inches Christmas Day through Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T22:43:43.936Z"
+   "issuedAt": "2026-12-25T23:20:12.151Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -102,7 +100,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-25T18:47:00+00:00"
+   "issuedAt": "2026-12-25T22:50:00+00:00"
   },
   {
    "name": "NWS ALY Area Forecast Discussion",
@@ -118,7 +116,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T20:35:00+00:00"
+   "issuedAt": "2026-12-25T22:54:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -130,7 +128,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T22:43:48.126Z"
+   "issuedAt": "2026-12-25T23:20:15.797Z"
   }
  ],
  "api": {
