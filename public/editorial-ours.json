@@ -1,132 +1,82 @@
 {
- "generatedAt": "2026-12-25T19:20:02.967Z",
+ "generatedAt": "2026-12-25T20:38:10.724Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T19:19:59.522Z",
+ "blendGeneratedAt": "2026-12-25T20:38:07.847Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-25T18:45:44.162Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-25",
   "to": "2026-12-29",
   "days": 5,
   "toLabel": "Tuesday Dec 29"
  },
- "overview": "A storm track runs through the West this week. The Sierra and Shasta mountains get snow from a front on Christmas Day and again Saturday, then a bigger system from Monday into Tuesday. The Pacific Northwest and BC coast see waves of snow with wind on Saturday and Monday.",
+ "overview": null,
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Sugar Bowl is forecast for about 61\". Palisades and Kirkwood follow. The National Weather Service has heavy snow at Sugar Bowl Friday night, Saturday and Tuesday. Winter Storm Warning at Sugar Bowl from Thursday to Sunday."
+   "text": "Sugar Bowl is forecast for about 63\". Palisades and Kirkwood follow. The National Weather Service has heavy snow at Sugar Bowl Friday night, Saturday and Tuesday. Winter Storm Warning at Sugar Bowl from Thursday to Sunday."
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "The same front and second wave hit the central Sierra, with Saturday the biggest day and winds gusting to around 43 mph. Bear Valley's peak is 24 inches on Saturday. The National Weather Service is calling for more, 60 to 89 inches over Christmas Day through Tuesday night. A Winter Storm Warning runs through Sunday morning.",
-   "basis": "1a2yan5"
+   "text": "Bear Valley is forecast for about 57\". The National Weather Service has heavy snow at Bear Valley Christmas Day, Saturday and Tuesday. The NWS is calling for more at Bear Valley: 60 to 89 inches Christmas Day through Tuesday night. Winter Storm Warning at Bear Valley from Thursday to Sunday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A wet system brings snow to the BC coast on Friday and Saturday, with the snow line near 2,000 to 3,000 feet and some rain at the base on Sunday. Whistler's biggest day is Saturday at 13 inches, and Cypress Mountain's is Friday at 9 inches. Strong winds in the West Vancouver forecast Friday afternoon could also affect lifts.",
-   "basis": "1ohjqsj"
+   "text": "Cypress Mountain is forecast for about 41\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday and Monday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 36\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
+   "text": "Mt. Baker is forecast for about 35\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 27\", 17\" of it Monday. Stratton and Smugglers' Notch follow. The National Weather Service has rain mixed in at Stratton Monday."
+   "text": "Whiteface is forecast for about 27\", 17\" of it Monday. Smugglers' Notch and Stratton follow."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A gusty storm arrives Saturday with heavy snow in the Sierra. Mammoth's biggest day is Saturday at 12 inches, with winds gusting to 60 mph. The National Weather Service is calling for more, 35 to 56 inches over Christmas Day through Tuesday night at Mammoth. A Winter Weather Advisory covers Saturday into Saturday night.",
-   "basis": "18oewsr"
+   "text": "Mammoth is forecast for about 23\", 12\" of it Saturday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night and Tuesday night. The NWS is calling for more at Mammoth: 35 to 56 inches Christmas Day through Tuesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 14\", 7\" of it Friday. Jackson Hole and Whitefish follow."
+   "text": "Grand Targhee is forecast for about 15\". Sun Valley and Jackson Hole follow. The NWS is calling for more at Sun Valley: 10 to 19 inches Christmas Day through Tuesday night."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes to the BC Interior on Saturday, with Whitewater's biggest day at 6 inches. Revelstoke's snow runs from Saturday through Sunday, then turns to flurries Monday night into Tuesday. Snowfall Warnings cover the Kootenays from Friday.",
-   "basis": "1jnawx8"
+   "text": "Whitewater is forecast for about 11\", 7\" of it Saturday. Revelstoke and RED Mountain follow. Heavy snow at Whitewater Saturday. Snowfall Warning at Whitewater from Friday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Alta follow."
+   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Snowbird follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 7\". Vail and Arapahoe Basin follow. The NWS is calling for more at Steamboat: 6 to 13 inches Christmas Day through Sunday."
+   "text": "Steamboat is forecast for about 8\". Vail and Arapahoe Basin follow. The NWS is calling for more at Steamboat: 6 to 13 inches Christmas Day through Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T19:19:59.522Z"
+   "issuedAt": "2026-12-25T20:38:07.847Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-25T06:16:50.314Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T12:15:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:01:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-25T18:47:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:54:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:42:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-25T14:05:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:13:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T08:23:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-25T18:30:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:37:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:34:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T19:20:02.967Z"
+   "issuedAt": "2026-12-25T20:38:10.724Z"
   }
  ],
  "api": {
