@@ -32,6 +32,18 @@ def test_far_key_sees_only_what_moves_the_test():
     assert k != F.far_key(params(rule={"flag": "forecast.northeastFactorOne", "leads": [4], "resorts": ["alta"]}), s)
 
 
+def test_far_key_ignores_far_rules_that_are_off():
+    s, k = {"alta"}, F.far_key(params(), {"alta"})
+    doc = params()
+    doc["blend-factor-overrides.json"]["farRules"] = {"gfsLead": {"flag": "forecast.gfsFarFactor", "leads": [5, 6, 7], "useLead": 4, "issued": [["2026-12-26", None]]}}
+    assert F.far_key(doc, s) == k
+    doc["flags.forecast"] = {**FLAGS, "forecast.gfsFarFactor": "on"}
+    on = F.far_key(doc, s)
+    assert on != k
+    doc["blend-factor-overrides.json"]["farRules"]["gfsLead"]["issued"] = []
+    assert F.far_key(doc, s) == on   # dates and notes are not parameters
+
+
 def test_median_matches_the_app():
     sys.path.insert(0, str(F.HERE.parents[1] / "scripts/projections"))
     from build_dyn import pooled_quantiles

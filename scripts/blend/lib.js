@@ -7,7 +7,9 @@
  *      value is the hour ENDING at its timestamp, so it is dated by t − 1 h);
  *   2. × the model's wet/dry factor for the resort's region and lead
  *      (pooled factor when the region has none). Resorts named in public/blend-factor-overrides.json use 1.0
- *      instead, every model and lead (2026-12-23); its leadRules do the same at some leads only, each behind a switch;
+ *      instead, every model and lead (2026-12-23); its leadRules do the same at some leads only, each behind a switch.
+ *      Its farRules (2026-12-25, each behind a switch): GFS at leads 5-7 uses the region's lead-4 factor, and at leads 4-7 the
+ *      correction acts on the first 25 mm of the day only;
  *   3. weighted by the model's lead weight, re-normalised over the models
  *      present (missing is dropped, never zero);
  *   4. snow = water × SLR(T) ÷ 10, T = the models' mean precipitation-weighted
@@ -74,25 +76,28 @@ const nearestLead = (table, lead) => {
 };
 
 /** perModel: { model: { water, t } } for one resort-day → { water, t, models } or null. */
-/** factorOne: water factor 1.0 at every lead. factorOneLeads: a Set of FITTED leads with factor 1.0; a day past lead 7 borrows
+/** bigDay (farRules): { mm, leads: Set of FITTED leads }. The unfactored blend above mm is not multiplied.
+ *  factorOne: water factor 1.0 at every lead. factorOneLeads: a Set of FITTED leads with factor 1.0; a day past lead 7 borrows
  *  lead 7's parameters, so it follows lead 7 here too (as REFIT_GROUPS does). */
-export function blendDay(perModel, { lead, region, params, factorOne = false, factorOneLeads = null }) {
+export function blendDay(perModel, { lead, region, params, factorOne = false, factorOneLeads = null, bigDay = null }) {
   const key = nearestLead(params.weights, lead);
   if (key == null) return null;
   const one = factorOne || (factorOneLeads?.has(Number(key)) ?? false);
-  let wSum = 0, wWater = 0, tSum = 0, n = 0;
+  let wSum = 0, wWater = 0, wRaw = 0, tSum = 0, n = 0;
   const shapes = [];
   for (const [model, v] of Object.entries(perModel)) {
     const w = params.weights[key]?.[model];
     if (!(w > 0) || v?.water == null) continue;
     const f = one ? 1 : params.factors?.[`${model}|${key}|${region}`] ?? params.pooled_factors?.[`${model}|${key}`] ?? 1;
-    wSum += w; wWater += w * v.water * f; tSum += v.t; n++;
+    wSum += w; wWater += w * v.water * f; wRaw += w * v.water; tSum += v.t; n++;
     if (v.shape) shapes.push(v.shape);
   }
   if (!n) return null;
   // Trace floor (blend.py, promoted per lead): a blended day under F mm is called dry.
   const floor = params.trace_floor_promote?.[key] ? params.trace_floor_mm?.[key] ?? 0 : 0;
-  const water = wWater / wSum;
+  const raw = wRaw / wSum;
+  let water = wWater / wSum;
+  if (bigDay?.leads.has(Number(key)) && raw > bigDay.mm) water = raw + ((water - raw) * bigDay.mm) / raw;
   // Shape: the models' within-day shapes averaged with equal weight (as t is), or null if any is missing.
   const shape = shapes.length === n ? shapes.flatMap((sh) => sh.map(([s, a]) => [s / n, a])) : null;
   return { water: water < floor ? 0 : water, t: tSum / n, models: n, shape };
@@ -149,6 +154,38 @@ export function factorOneLeadRules(doc, knownIds, isOn) {
   return out;
 }
 
+/** public/blend-factor-overrides.json farRules → { gfsLead: { leads, useLead } | null, bigDay: { leads: Set, mm } | null }, null for a rule whose
+ *  switch is off. A missing or bad rule throws, on or off. */
+export function farRules(doc, isOn) {
+  const get = (name) => {
+    const r = doc?.farRules?.[name], bad = (why) => { throw new Error(`farRules.${name}: ${why}`); };
+    if (!r) bad("missing");
+    if (typeof r.flag !== "string" || typeof isOn(r.flag) !== "boolean") bad("flag is not a known switch");
+    if (!Array.isArray(r.leads) || !r.leads.length || r.leads.some((l) => !Number.isInteger(l) || l < 1 || l > 7)) bad("leads must be a list of 1 to 7");
+    return { r, on: isOn(r.flag), bad };
+  };
+  const g = get("gfsLead"), b = get("bigDay");
+  if (!Number.isInteger(g.r.useLead) || g.r.useLead < 1 || g.r.useLead > 7 || g.r.leads.includes(g.r.useLead)) g.bad("useLead must be another fitted lead");
+  if (!(Number.isFinite(b.r.mm) && b.r.mm > 0)) b.bad("mm must be a positive number");
+  return { gfsLead: g.on ? { leads: g.r.leads, useLead: g.r.useLead } : null, bigDay: b.on ? { leads: new Set(b.r.leads), mm: b.r.mm } : null };
+}
+
+/** The parameters with GFS's factors at rule.leads replaced by its factors at rule.useLead, region by region. Weights unchanged. */
+export function withGfsLead(params, rule) {
+  if (!rule) return params;
+  const M = "gfs_seamless", from = params.pooled_factors?.[`${M}|${rule.useLead}`];
+  if (!(from > 0)) throw new Error(`no pooled ${M} factor at lead ${rule.useLead}`);
+  const factors = { ...params.factors }, pooled = { ...params.pooled_factors };
+  for (const l of rule.leads) {
+    pooled[`${M}|${l}`] = from;
+    for (const k of Object.keys(factors)) {
+      const [m, lead, region] = k.split("|");
+      if (m === M && Number(lead) === l) factors[k] = params.factors[`${M}|${rule.useLead}|${region}`] ?? from;
+    }
+  }
+  return { ...params, factors, pooled_factors: pooled };
+}
+
 /** One resort: { model: hourly series } + time → [{ date, lead, water, snow, t, models }].
  *  nbm (2026-12-07, forecast.nbmSnowLine; null = off, and then nothing below runs): { midM, days: Map(date → NBM day line
  *  info, scripts/blend/nbm-line.js nbmDays), none: what to say for a date the map lacks }. For a day it decides, snow is 0 where the resort's mid height is below NBM's
@@ -157,7 +194,7 @@ export function factorOneLeadRules(doc, knownIds, isOn) {
  *  nbm.leadSet (vetoScope) replaces the default leads 1-3.
  *  capFar (2026-12-22, forecast.warmCapFar): the warm cap at leads 4-6 too, in the number and the band. Each such day then carries
  *  capFar: true and snowNoCap (the shown rule, veto included, without the far cap). snow2c never gets the far cap. */
-export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally(), capFar = false, factorOne = false, factorOneLeads = null }) {
+export function resortDays({ time, byModel, tz, region, issueDate, params, slr, resortId, bands = null, nbm = null, neg = negativeTally(), capFar = false, factorOne = false, factorOneLeads = null, bigDay = null }) {
   const daily = {};
   for (const [m, s] of Object.entries(byModel)) daily[m] = dailyFromHourly(time, s, tz, neg);
   const dates = [...new Set(Object.values(daily).flatMap((d) => [...d.keys()]))].sort();
@@ -168,7 +205,7 @@ export function resortDays({ time, byModel, tz, region, issueDate, params, slr, 
     if (lead < 0) continue;
     const perModel = {};
     for (const [m, d] of Object.entries(daily)) if (d.has(date)) perModel[m] = d.get(date);
-    const b = blendDay(perModel, { lead, region, params, factorOne, factorOneLeads });
+    const b = blendDay(perModel, { lead, region, params, factorOne, factorOneLeads, bigDay });
     if (!b) continue;
     const r1 = (x) => Math.round(x * 10) / 10;
     const dec = nbm ? nbmDecision(nbm.days.get(date) ?? nbm.none, nbm.midM, lead, { leadSet: nbm.leadSet }) : null;

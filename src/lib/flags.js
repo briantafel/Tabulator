@@ -133,6 +133,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     fit covers (public/blend-factor-overrides.json leadRules has the list and the scoring dates). File-only, off when missing: off gives
  *     the pooled factors back. Turning it off or on again also needs the rule's "issued" dates changed, or the scoring jobs stop with an
  *     error. Read by scripts/blend and scripts/issued, not by the app.
+ *   forecast.gfsFarFactor (2026-12-25) GFS water at leads 5-7 uses the region's lead-4 factor instead of the 2.0 learned from faulty rows.
+ *   forecast.bigDayFactorLimit (2026-12-25) at leads 4-7 the water factors act on the first 25 mm of a day only. Both: farRules in
+ *     public/blend-factor-overrides.json, file-only, off when missing (off is the old number exactly), and a flip also needs that rule's
+ *     "issued" dates changed or the scoring jobs stop. Read by scripts/blend and scripts/issued, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -187,6 +191,8 @@ export const FLAGS = Object.freeze([
   F("forecast.snowLineWide", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.warmCapFar", "file", null),
   F("forecast.northeastFactorOne", "file", null),
+  F("forecast.gfsFarFactor", "file", null),
+  F("forecast.bigDayFactorLimit", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
