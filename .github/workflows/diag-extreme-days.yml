@@ -1,0 +1,53 @@
+name: diag-extreme-days (one-off, read-only)
+# Lives only on branch diag/extreme-days-2026-12-25; never merge. Reads the private bucket, writes nothing to it, prints public-source numbers only.
+on:
+  push:
+    branches: [diag/extreme-days-2026-12-25]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz && npm ci --silent
+      - name: Per-model water in today's live pass
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/" --endpoint-url "$E" | tail -6
+          k=$(aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/" --endpoint-url "$E" | awk '{print $4}' | grep '^2026-12-25T23' | sort | tail -1)
+          echo "using $k"; mkdir -p live; aws s3 cp "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/$k" live.tar --endpoint-url "$E" --only-show-errors
+          tar -xf live.tar -C live; node scripts/diag/live_daily.mjs live
+      - name: Hour shape of GFS in the raw Previous Runs replies
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"; mkdir -p rawprev; P="s3://$R2_BUCKET/raw/source=open-meteo-previous-runs/backfill"
+          for r in palisades alta stowe; do for y in 2024 2025; do aws s3 cp "$P/om-$r-gfs_seamless-$y.json.gz" rawprev/ --endpoint-url "$E" --only-show-errors || echo "no $r $y"; done; done
+          aws s3 ls "$P/om-live-palisades-gfs_seamless" --endpoint-url "$E" | tail -9
+          for k in $(aws s3 ls "$P/om-live-palisades-gfs_seamless" --endpoint-url "$E" | awk '{print $4}'); do aws s3 cp "$P/$k" rawprev/ --endpoint-url "$E" --only-show-errors; done
+          python3 scripts/diag/gfs_hour_shape.py rawprev
+      - name: Download (read only)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
+          for m in 2024-10 2024-11 2024-12 2025-01 2025-02 2025-03 2025-04 2025-10 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04 2026-10 2026-11 2026-12; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=dynamical-ens/month=$m/" "archive/source=dynamical-ens/month=$m/" --endpoint-url "$E" --only-show-errors
+          done
+          sha256sum pairs.parquet
+      - name: Replay
+        run: python3 scripts/diag/extreme_days.py pairs.parquet archive | tee -a "$GITHUB_STEP_SUMMARY"
