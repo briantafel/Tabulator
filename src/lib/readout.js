@@ -590,7 +590,8 @@ export function dropClashing(text, clashes) {
  * biggest day. Otherwise the template says more. */
 function trimRegion(text, g) {
   const left = dropClashing(text, (s) => readoutClashes(s, g)), top = g?.resorts?.[0];
-  if (!left || !top || !namesResort(left, top)) return null;
+  /* namesResort drops the dot in "Mt."; the text has to match it. */
+  if (!left || !top || !namesResort(left.replace(/\b(Mt|St)\./g, "$1"), top)) return null;
   const figure = (n) => n != null && new RegExp(`(?<![\\d.])${n}\\s*(["”]|inch)`, "i").test(left);
   return figure(top.totalIn) || figure(top.peak?.in) ? left : null;
 }

@@ -62,3 +62,9 @@ test("a trimmed region ships only with its leader and figure, and stays marked",
   const prev = { writer: "claude", writtenAt: now.toISOString(), regions: [{ ...out.regions[0], basis: regionBasis(g) }] };
   assert.equal(carryForward(prev, facts, now).complete, false);
 });
+
+test('a region led by a "Mt." resort can be trimmed too', () => {
+  const g = rockies(8); g.resorts[0].name = "Mt. Baker"; g.resorts[0].totalIn = 47;
+  const out = salvageReadout([{ regions: [{ key: g.key, text: 'Mt. Baker leads with 47". Light snow at Mt. Baker Sunday.' }], overview: null, ahead: null }], { quiet: false, regions: [g] });
+  assert.equal(out.regions[0].text, 'Mt. Baker leads with 47".');
+});
