@@ -1,19 +1,17 @@
 {
- "generatedAt": "2026-12-25T14:40:15.999Z",
+ "generatedAt": "2026-12-25T15:39:14.984Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T14:40:12.199Z",
+ "blendGeneratedAt": "2026-12-25T15:39:11.781Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-25T13:41:45.809Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-25",
   "to": "2026-12-29",
   "days": 5,
   "toLabel": "Tuesday Dec 29"
  },
- "overview": "A string of Pacific storms reaches the West this week. Sierra and Cascade ranges get a sharp snow push Saturday, with a second system late in the week, while the Northeast looks to Monday for its main event.",
+ "overview": null,
  "regions": [
   {
    "key": "Tahoe",
@@ -23,7 +21,7 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 62\". The National Weather Service has heavy snow at Bear Valley Christmas Day, Saturday and Tuesday. Winter Storm Warning at Bear Valley from Thursday to Sunday."
+   "text": "Bear Valley is forecast for about 61\". The National Weather Service has heavy snow at Bear Valley Christmas Day, Saturday and Tuesday. Winter Storm Warning at Bear Valley from Thursday to Sunday."
   },
   {
    "key": "the Cascades",
@@ -33,7 +31,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 39\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Monday and Tuesday."
+   "text": "Cypress Mountain is forecast for about 38\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Monday and Tuesday."
   },
   {
    "key": "the Northeast",
@@ -53,12 +51,12 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 13\". RED Mountain and Revelstoke follow. Heavy snow at Whitewater Saturday. Snowfall Warning at Whitewater from Friday."
+   "text": "Whitewater is forecast for about 12\", 6\" of it Saturday. RED Mountain and Revelstoke follow. Heavy snow at Whitewater Saturday. Snowfall Warning at Whitewater from Friday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 8\", 4\" of it Friday. Solitude and Alta follow."
+   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Alta follow."
   },
   {
    "key": "the Okanagan",
@@ -68,67 +66,22 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "The central Rockies get light, scattered snow showers through the weekend. Steamboat expects 4 inches Sunday, and the National Weather Service projects 6 to 13 inches there from Christmas Day through Sunday. Vail and Arapahoe Basin see only a few inches.",
-   "basis": "10bpvsd"
+   "text": "Steamboat is forecast for about 8\", 4\" of it Sunday. Vail and Breckenridge follow. The NWS is calling for more at Steamboat: 6 to 13 inches Christmas Day through Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T14:40:12.199Z"
+   "issuedAt": "2026-12-25T15:39:11.781Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-25T06:16:50.314Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T12:15:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:19:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-25T14:11:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:43:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:35:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-25T14:05:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:24:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T08:23:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:22:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:12:00+00:00"
-  },
-  {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-25T11:55:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T14:40:15.999Z"
+   "issuedAt": "2026-12-25T15:39:14.984Z"
   }
  ],
  "api": {
