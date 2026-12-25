@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-25T18:45:44.162Z",
+ "generatedAt": "2026-12-25T19:20:02.967Z",
  "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T18:45:38.517Z",
+ "blendGeneratedAt": "2026-12-25T19:19:59.522Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-25T18:45:44.162Z",
@@ -18,8 +18,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front and an upper-level disturbance are bringing a second wave of snow to the Sierra, most of it falling late Saturday night through the morning. Sugar Bowl has 60 inches in the forecast, with its biggest day Saturday at 27 inches. Winter Storm Warnings run through Sunday morning, and the Sierra passes will be very hard to travel.",
-   "basis": "dw0b85"
+   "text": "Sugar Bowl is forecast for about 61\". Palisades and Kirkwood follow. The National Weather Service has heavy snow at Sugar Bowl Friday night, Saturday and Tuesday. Winter Storm Warning at Sugar Bowl from Thursday to Sunday."
   },
   {
    "key": "the Central Sierra",
@@ -36,8 +35,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Strong winds from a deep low offshore reach the Cascades late Friday into Saturday, with gusts near 47 mph at Mt. Baker. The next wave of snow, with the snow line near 2,400 to 3,000 feet, brings Mt. Baker 17 inches on Saturday. Mt. Hood Meadows' best day is also Saturday, at 18 inches. The Washington Winter Storm Warning runs Thursday night through Friday.",
-   "basis": "o31ncu"
+   "text": "Mt. Baker is forecast for about 36\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
   },
   {
    "key": "the Northeast",
@@ -53,8 +51,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold, unstable westerly flow brings snow showers to Wyoming and Montana through Christmas Day. Grand Targhee's biggest day is Friday at 7 inches, and Jackson Hole's is 4 inches. Another round of snow arrives Saturday night into Sunday. Gusty winds near Casper are forecast to ease through the day Christmas.",
-   "basis": "1fc5p53"
+   "text": "Grand Targhee is forecast for about 14\", 7\" of it Friday. Jackson Hole and Whitefish follow."
   },
   {
    "key": "the Kootenays",
@@ -65,21 +62,19 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow arrives Christmas Day and again Saturday night into Sunday, with little accumulation. Brighton, Solitude and Snowbird each see 8 inches in the forecast, with the biggest day Friday at 5 inches. Forecasters expect dry, warm weather Monday, with a wetter, milder system later next week.",
-   "basis": "trss9o"
+   "text": "Brighton is forecast for about 9\", 5\" of it Friday. Solitude and Alta follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow arrives in Colorado on Friday and continues through Sunday. Steamboat's biggest day is Sunday at 3 inches, with 7 inches in total, and the National Weather Service is calling for 6 to 13 inches. Vail and Breckenridge get light snow each day.",
-   "basis": "vnmsxr"
+   "text": "Steamboat is forecast for about 7\". Vail and Arapahoe Basin follow. The NWS is calling for more at Steamboat: 6 to 13 inches Christmas Day through Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T18:45:38.517Z"
+   "issuedAt": "2026-12-25T19:19:59.522Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -95,7 +90,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-25T14:11:00+00:00"
+   "issuedAt": "2026-12-25T18:47:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -131,7 +126,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T18:45:44.162Z"
+   "issuedAt": "2026-12-25T19:20:02.967Z"
   }
  ],
  "api": {
