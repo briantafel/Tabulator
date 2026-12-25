@@ -71,7 +71,7 @@ def load(con, pairs, blend):
                         any_value(fc_amount) AS fc, any_value(obs) AS obs FROM read_parquet('{pairs}')
                  WHERE source = 'open-meteo-previous-runs' AND NOT paid AND space = 'liquid' AND pair_quality = 'strict' AND tier = 'mid'
                    AND obs IS NOT NULL AND fc_amount IS NOT NULL AND lead_day BETWEEN 1 AND 7 AND split IN ('train', 'test', 'live')
-                   AND region <> 'Washington' AND local_date - lead_day <= DATE '2026-12-24' GROUP BY ALL)
+                   AND region <> 'Washington' AND local_date - CAST(lead_day AS INTEGER) <= DATE '2026-12-24' GROUP BY ALL)
       SELECT 'west' AS area, resort_id, any_value(region) AS region, local_date, any_value(split) AS split, lead,
              timezone(any_value(r.tz), CAST(local_date AS TIMESTAMP)) AS ws, timezone(any_value(r.tz), CAST(local_date AS TIMESTAMP) + INTERVAL 1 DAY) AS we,
              any_value(obs) AS obs, sum(w.w * fc) / sum(w.w) AS one,

@@ -27,20 +27,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz && npm ci --silent
-      - name: Per-model water in today's live pass
-        run: |
-          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/" --endpoint-url "$E" | tail -6
-          k=$(aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/" --endpoint-url "$E" | awk '{print $4}' | grep '^2026-12-25T23' | sort | tail -1)
-          echo "using $k"; mkdir -p live; aws s3 cp "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-25/$k" live.tar --endpoint-url "$E" --only-show-errors
-          tar -xf live.tar -C live; node scripts/diag/live_daily.mjs live
-      - name: Hour shape of GFS in the raw Previous Runs replies
-        run: |
-          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"; mkdir -p rawprev; P="s3://$R2_BUCKET/raw/source=open-meteo-previous-runs/backfill"
-          for r in palisades alta stowe; do for y in 2024 2025; do aws s3 cp "$P/om-$r-gfs_seamless-$y.json.gz" rawprev/ --endpoint-url "$E" --only-show-errors || echo "no $r $y"; done; done
-          aws s3 ls "$P/om-live-palisades-gfs_seamless" --endpoint-url "$E" | tail -9
-          for k in $(aws s3 ls "$P/om-live-palisades-gfs_seamless" --endpoint-url "$E" | awk '{print $4}'); do aws s3 cp "$P/$k" rawprev/ --endpoint-url "$E" --only-show-errors; done
-          python3 scripts/diag/gfs_hour_shape.py rawprev
       - name: Download (read only)
         run: |
           E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
