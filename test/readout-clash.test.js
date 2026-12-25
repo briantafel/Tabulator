@@ -102,15 +102,18 @@ test("the template passes its own check, and names our heavy days", () => {
   assert.deepEqual(validateReadout(t, facts()), []);
 });
 
-test("earlier text that clashes is not carried", () => {
+test("earlier text is carried only without its clashing sentences, and is not complete", () => {
   const f = facts();
   const prev = { writer: "claude", writtenAt: NOW.toISOString(), regions: [{ key: KEY, text: BAD_OURS, basis: regionBasis(f.regions[0]) }] };
-  assert.equal(carryForward(prev, f, NOW), null);
+  const c = carryForward(prev, f, NOW);
+  assert.deepEqual(readoutClashes(c.regions[0].text, coast()), []);
+  assert.ok(c.regions[0].text.length < BAD_OURS.length);
+  assert.equal(c.complete, false);
 });
 
 {
   const variant = "sf";
-  test(`${variant}: a clashing draft is retried once, then the template ships, with the clash named`, async () => {
+  test(`${variant}: a clashing draft is retried once, then ships without the clashing sentences, with the clash named`, async () => {
     const root = (await mkdtemp(`${tmpdir()}/readout-clash-`)) + "/";
     await mkdir(`${root}public`);
     await writeFile(`${root}public/forecast.json`, JSON.stringify({ generatedAt: "g", resorts: RESORTS }));
@@ -122,7 +125,7 @@ test("earlier text that clashes is not carried", () => {
     };
     const { editorial, status } = await run({ root, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl, gather: async () => [], log: () => {}, variant });
     assert.equal(calls, 2);
-    assert.equal(editorial.writer, "template");
+    assert.equal(editorial.writer, "claude");
     assert.deepEqual(readoutClashes(editorial.regions[0].text, coast()), []);
     assert.ok(status.warnings.some((w) => /contradicted our numbers.*attempt 1, the Coast Mountains: says rain/.test(w)), status.warnings.join("\n"));
     assert.doesNotMatch(await readFile(`${root}public/editorial.json`, "utf8"), /highest slopes/);
