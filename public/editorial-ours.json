@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-25T05:37:53.199Z",
- "forecastGeneratedAt": "2026-12-24T21:07:59.008Z",
+ "generatedAt": "2026-12-25T06:17:06.528Z",
+ "forecastGeneratedAt": "2026-12-25T06:08:06.122Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-25T05:37:50.174Z",
  "quiet": false,
@@ -13,12 +13,13 @@
   "days": 5,
   "toLabel": "Tuesday Dec 29"
  },
- "overview": "A series of Pacific storms moves through the West this week. Sierra and Tahoe peaks take the heaviest snow Friday and again Saturday, with more waves expected Tuesday into New Year's Day. Northwest mountains get snow Friday and Saturday, and the Rockies see lighter, quicker systems.",
+ "overview": "A series of quick systems crosses the West through the week. The Sierra and Tahoe get the heaviest snow Friday and again Saturday, with the Pacific Northwest, Wasatch and Rockies seeing smaller rounds. Forecasters say later storms are possible into the New Year, with details still uncertain.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 72\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Friday night and Saturday. Winter Storm Warning at Palisades from Thursday to Sunday."
+   "text": "A Christmas storm brings snow Friday, then a fast-moving system brings heavier mountain snow Saturday, with a Winter Storm Warning in effect through Sunday above 4,000 feet. Palisades has the most, with its biggest day Saturday at 28 inches. Snow continues Tuesday, and the Weather Prediction Center expects more storms after the weekend, though details are uncertain.",
+   "basis": "tufial"
   },
   {
    "key": "the Central Sierra",
@@ -34,7 +35,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 34\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday to Friday."
+   "text": "Mt. Baker is forecast for about 34\". Mt. Hood Meadows and Timberline follow. Winter Storm Warning at Mt. Baker from Thursday night to Friday."
   },
   {
    "key": "the Coast Mountains",
@@ -49,23 +50,25 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 16\". Jackson Hole and Sun Valley follow. The NWS is calling for more at Grand Targhee: 13 to 25 inches Christmas Day through Sunday."
+   "text": "Snow returns to western Wyoming Friday morning and continues into the evening, mostly over the Tetons. Grand Targhee's biggest day is Friday at 7 inches. Snow showers continue through the weekend, and another system arrives Saturday into Sunday. Light snow is expected Monday, with a more active pattern later in the week.",
+   "basis": "1mc8vi1"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow falls Christmas Day and again Saturday night into Sunday morning. Brighton and Solitude each project about 5 inches Friday. Snow amounts stay modest, and travel impacts are limited to higher passes.",
+   "text": "Light snow falls Christmas Day across Utah, with modest totals and some slushy roads in higher passes. Brighton, Solitude and Alta see about 4 to 5 inches Friday. Another quick system brings light snow Saturday night into Sunday. A wetter, milder system is possible midweek, though details are uncertain.",
    "basis": "12u31ss"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 8\", 4\" of it Saturday. RED Mountain and Revelstoke follow. Snowfall Warning at Whitewater from Thursday night to Friday."
+   "text": "Light snow falls Friday, then steadier snow arrives Saturday. Whitewater's biggest day is Saturday at 4 inches. A Snowfall Warning is in effect from Friday, based on Environment Canada's forecast for Nelson, which is a town forecast, not the resort's.",
+   "basis": "x4vkgd"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow is expected Christmas Day night and again Sunday. Steamboat projects 5 inches Sunday. The weekend stays cold, then temperatures warm toward next week.",
+   "text": "Light snow comes from quickly passing systems through the weekend, with the northern mountains getting the most. Steamboat's biggest day is Sunday at 5 inches. Warmer temperatures return through the last week of the year, with a mid-week storm and a stronger storm possible to ring in the New Year.",
    "basis": "103lrnh"
   }
  ],
@@ -77,7 +80,7 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-24T21:16:29.212Z"
+   "issuedAt": "2026-12-25T06:16:50.314Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -109,7 +112,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-25T04:17:00+00:00"
+   "issuedAt": "2026-12-25T05:41:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -117,12 +120,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T05:37:53.199Z"
+   "issuedAt": "2026-12-25T06:17:06.528Z"
   }
  ],
  "api": {
   "day": "2026-12-25",
-  "calls": 3
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
