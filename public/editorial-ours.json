@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-25T21:43:48.397Z",
+ "generatedAt": "2026-12-25T22:43:48.126Z",
  "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T21:43:44.050Z",
+ "blendGeneratedAt": "2026-12-25T22:43:43.936Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-25T21:43:48.397Z",
@@ -18,8 +18,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front and an upper-level wave bring heavy snow to the Sierra through Saturday, with strong winds Saturday afternoon. Palisades leads the region, with 104\" expected Wednesday and 166\" in total. Sugar Bowl and Kirkwood follow with similar big days. Winter Storm Warning is in effect Friday through Saturday night.",
-   "basis": "c8aa91"
+   "text": "Palisades is forecast for about 166\", 104\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Central Sierra",
@@ -30,24 +29,22 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong winds and heavy snow hit the Sierra Saturday, with ridge-top gusts above 100 mph. Mammoth has a second period of snow Monday through Tuesday, then a heavy Wednesday, and 98\" in total. Winter Weather Advisory is in effect Saturday and Saturday night.",
-   "basis": "zshzd"
+   "text": "Mammoth is forecast for about 99\", 75\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 52\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 54\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low offshore brings strong winds and mountain snow to the Cascades through Saturday. Mt. Baker peaks at 16\" on Saturday, with 42\" in total. Winter Weather Advisory is in effect Saturday and Sunday for Mt. Baker and Mt. Bachelor. A new round of snow arrives Wednesday.",
-   "basis": "1i7z6n0"
+   "text": "Mt. Baker is forecast for about 43\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 28\", 17\" of it Monday. Smugglers' Notch and Stowe follow."
+   "text": "Stratton is forecast for about 29\", 24\" of it Monday. Smugglers' Notch and Stowe follow. The National Weather Service has rain mixed in at Stratton Monday and Monday night."
   },
   {
    "key": "the northern Rockies",
@@ -62,29 +59,26 @@
    "basis": "moi3sp"
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Light snow arrives Friday and Saturday night, then snow returns Wednesday. Totals stay modest, around 10\" at Brighton and Solitude. The NWS calls for 8 to 21 inches at Brighton and 8 to 22 at Solitude over Christmas Day through Wednesday night.",
-   "basis": "1hmapom"
-  },
-  {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "The Okanagan gets light snow and flurries, with the heaviest snow Wednesday. Sun Peaks sees 5\" Wednesday and 9\" in total. Big White and SilverStar stay light.",
-   "basis": "ad70np"
+   "text": "Sun Peaks is forecast for about 8\", 5\" of it Wednesday. Big White and SilverStar follow."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 8\", 4\" of it Friday. Solitude and Alta follow. The NWS is calling for more at Brighton: 8 to 21 inches Christmas Day through Wednesday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Light snow showers arrive Friday and Sunday, then a slight chance returns Wednesday. Steamboat has the most snow here at 8\" in total, and the NWS calls for 6 to 12 inches Christmas Day through Sunday. Vail and Telluride stay light.",
-   "basis": "csukc2"
+   "text": "Steamboat is forecast for about 7\". Vail and Telluride follow. The NWS is calling for more at Steamboat: 6 to 12 inches Christmas Day through Sunday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T21:43:44.050Z"
+   "issuedAt": "2026-12-25T22:43:43.936Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -92,7 +86,7 @@
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T12:15:00+00:00"
+   "issuedAt": "2026-12-25T21:53:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -104,11 +98,15 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-25T18:12:00+00:00"
+   "issuedAt": "2026-12-25T22:02:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
    "issuedAt": "2026-12-25T18:47:00+00:00"
+  },
+  {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-25T19:31:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -132,7 +130,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T21:43:48.397Z"
+   "issuedAt": "2026-12-25T22:43:48.126Z"
   }
  ],
  "api": {
