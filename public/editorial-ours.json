@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-25T21:16:37.336Z",
+ "generatedAt": "2026-12-25T21:43:48.397Z",
  "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-25T20:38:07.847Z",
+ "blendGeneratedAt": "2026-12-25T21:43:44.050Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-25T21:16:37.336Z",
+ "writtenAt": "2026-12-25T21:43:48.397Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-25",
@@ -13,78 +13,78 @@
   "days": 6,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": "A string of storms drops out of the Gulf of Alaska through the week. The biggest hits land Saturday, a lull follows Sunday into Monday, and a stronger series arrives late Tuesday into New Year's Day, with the Northeast and Northern Rockies also getting their own shots.",
+ "overview": "A string of storms moves through the West this week. The Sierra and Pacific Northwest get the first systems, while Canada and the northern Rockies pick up snow from Wednesday. Snow reaches the Northeast on Monday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front and an upper-level disturbance bring a second wave of moderate to heavy snow Saturday, with winds to 60 mph on the mountains. Palisades is the one to watch: 166\" is the total, and Wednesday is the peak at 104\" with heavy snow at mid-mountain and top. The Winter Storm Warning runs from Friday through Saturday night.",
+   "text": "A cold front and an upper-level wave bring heavy snow to the Sierra through Saturday, with strong winds Saturday afternoon. Palisades leads the region, with 104\" expected Wednesday and 166\" in total. Sugar Bowl and Kirkwood follow with similar big days. Winter Storm Warning is in effect Friday through Saturday night.",
    "basis": "c8aa91"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley sits in the same storm track as Tahoe, with snow Friday and a heavy band Saturday morning. Its best day is Wednesday, at 100\" of heavy snow at mid-mountain and top. Expect snow on the mountain through much of the week.",
+   "text": "A cold front and an upper-level wave bring heavy snow to the Sierra through Saturday, with strong winds Saturday afternoon. Bear Valley sees heavy snow Saturday, then a large Wednesday, with 157\" expected in total. Winter Storm Warning runs Friday through Saturday night.",
    "basis": "1maktni"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A quick-moving storm brings heavier snow Saturday with strong winds, gusts to 100 mph on the ridgetops. Mammoth gets a break Sunday, then snow returns Monday. The strongest push arrives Tuesday night into Wednesday, with wind on top and Mammoth at 75\" on Wednesday.",
+   "text": "Strong winds and heavy snow hit the Sierra Saturday, with ridge-top gusts above 100 mph. Mammoth has a second period of snow Monday through Tuesday, then a heavy Wednesday, and 98\" in total. Winter Weather Advisory is in effect Saturday and Saturday night.",
    "basis": "zshzd"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 50\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 52\". Whistler follows. Heavy snow at Cypress Mountain Friday, Saturday, Sunday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low over the Pacific sends strong winds and a band of precipitation through the Cascades Friday night into Saturday. Mt. Baker gets 16\" on Saturday, with snow lines dropping to about 2400 feet. Mt. Bachelor gets 16\" on Saturday as well, and snow returns Tuesday and Wednesday. Mt. Hood Meadows sees its heaviest snow Saturday too, with the winter weather advisory running through Sunday.",
-   "basis": "jy2ja0"
+   "text": "A deep low offshore brings strong winds and mountain snow to the Cascades through Saturday. Mt. Baker peaks at 16\" on Saturday, with 42\" in total. Winter Weather Advisory is in effect Saturday and Sunday for Mt. Baker and Mt. Bachelor. A new round of snow arrives Wednesday.",
+   "basis": "1i7z6n0"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 27\", 17\" of it Monday. Smugglers' Notch and Stowe follow."
+   "text": "Whiteface is forecast for about 28\", 17\" of it Monday. Smugglers' Notch and Stowe follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls across the Central Mountains Christmas and again Saturday afternoon into Sunday. The National Weather Service is calling for more, 24 to 43 inches Saturday through Wednesday night, at Sun Valley. Wednesday is its peak at 21\". Grand Targhee also sees a higher NWS total, 21 to 39 inches Christmas Day through Wednesday night.",
+   "text": "A brief break Sunday gives way to an active pattern midweek. Sun Valley sees snow Saturday and Sunday, then a heavy Wednesday with 21\" expected. The NWS calls for 24 to 43 inches Saturday through Wednesday night. Winter Weather Advisory is in effect Saturday and Sunday.",
    "basis": "1yhfj1s"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Saturday and continues into Sunday, with winds gusting to 40 km/h and wind chill near minus 9 at Trail. RED Mountain gets 7\" Saturday and 9\" Wednesday.",
+   "text": "Snow falls in the Kootenays through Saturday and returns Wednesday. RED Mountain sees heavy snow Saturday and again Wednesday, with 18\" in total. Whitewater gets a heavy Saturday as well.",
    "basis": "moi3sp"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow falls Christmas and Friday night, then again Sunday and mid-week. The National Weather Service is calling for more, 8 to 21 inches at Brighton, Christmas Day through Wednesday night. Brighton's peak day is Friday at 5\", and Solitude is similar.",
+   "text": "Light snow arrives Friday and Saturday night, then snow returns Wednesday. Totals stay modest, around 10\" at Brighton and Solitude. The NWS calls for 8 to 21 inches at Brighton and 8 to 22 at Solitude over Christmas Day through Wednesday night.",
    "basis": "1hmapom"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow and flurries are the norm here, with Sun Peaks and Big White seeing a few inches at most. Sun Peaks gets its biggest day Wednesday at 5\".",
+   "text": "The Okanagan gets light snow and flurries, with the heaviest snow Wednesday. Sun Peaks sees 5\" Wednesday and 9\" in total. Big White and SilverStar stay light.",
    "basis": "ad70np"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat sees light snow showers through Sunday, with the National Weather Service calling for 6 to 12 inches Christmas Day through Sunday. Vail and Arapahoe Basin get only a dusting most days.",
-   "basis": "1wttyy3"
+   "text": "Light snow showers arrive Friday and Sunday, then a slight chance returns Wednesday. Steamboat has the most snow here at 8\" in total, and the NWS calls for 6 to 12 inches Christmas Day through Sunday. Vail and Telluride stay light.",
+   "basis": "csukc2"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-25T20:38:07.847Z"
+   "issuedAt": "2026-12-25T21:43:44.050Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -116,7 +116,7 @@
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:54:00+00:00"
+   "issuedAt": "2026-12-25T21:15:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -131,12 +131,8 @@
    "issuedAt": "2026-12-25T19:40:00+00:00"
   },
   {
-   "name": "NWS BOU Area Forecast Discussion",
-   "issuedAt": "2026-12-25T19:55:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T21:16:37.336Z"
+   "issuedAt": "2026-12-25T21:43:48.397Z"
   }
  ],
  "api": {
