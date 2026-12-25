@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readoutClashes, dropClashing } from "../src/lib/readout.js";
+import { readoutClashes, dropClashing, carryForward, regionBasis, salvageReadout } from "../src/lib/readout.js";
 
 const day = (dow, inches, base = "snow") => ({ date: "2026-12-27", dow, in: inches, tiers: { base, mid: "snow", top: "snow" } });
 const res = (name, days) => ({ name, days });
@@ -30,4 +30,35 @@ test("only the failing sentence, and one that leans on it, is dropped", () => {
     "Mt. Baker is cold. Winds are strong.");
   assert.equal(dropClashing("Light snow at Steamboat Sunday.", clashes), null);
   assert.equal(dropClashing("Winds are strong.", clashes), null);
+});
+
+test("base rain: no excuse for summit claims, snowy-base days or a snowy-base resort", () => {
+  const g = { key: "the Coast Mountains", resorts: [
+    res("Cypress Mountain", [day("Friday", 9, "mix"), day("Saturday", 8, "snow")]),
+    res("Whistler", [day("Friday", 7, "snow")])] };
+  for (const t of ["Rain falls from base to summit at Cypress Friday.", "Rain falls from top to bottom at Cypress Friday.",
+    "Rain at both the base and summit of Cypress Friday.", "Rain at the base of Cypress Friday and Saturday.",
+    "Rain at the base of Cypress all week.", "Rain at the base of Cypress and Whistler Friday.",
+    "Heavy rain at Cypress Friday washes out the base."]) assert.equal(readoutClashes(t, g).length, 1, t);
+  assert.deepEqual(readoutClashes("Rain at the base of Cypress Friday.", g), []);
+});
+
+test("light snow everywhere is judged on the leader", () => {
+  for (const t of ["Every resort sees light snow Sunday.", "Only light snow falls everywhere Sunday."])
+    assert.equal(readoutClashes(t, rockies(11)).length, 1, t);
+});
+
+test("a trimmed region ships only with its leader and figure, and stays marked", () => {
+  const g = rockies(8); g.resorts[0].totalIn = 10; g.resorts[0].peak = { dow: "Sunday", in: 8 };
+  const facts = { quiet: false, regions: [g] };
+  const good = 'Steamboat leads with 10". Light snow at Steamboat Sunday.';
+  const scrap = "Winds are strong. Light snow at Steamboat Sunday.";
+  const draft = (text) => ({ regions: [{ key: g.key, text }], overview: null, ahead: null });
+  assert.equal(salvageReadout([draft(scrap)], facts), null);
+  const out = salvageReadout([draft(good)], facts);
+  assert.equal(out.regions[0].text, 'Steamboat leads with 10".');
+  assert.equal(out.regions[0].trimmed, true);
+  const now = new Date("2026-12-27T00:00:00Z");
+  const prev = { writer: "claude", writtenAt: now.toISOString(), regions: [{ ...out.regions[0], basis: regionBasis(g) }] };
+  assert.equal(carryForward(prev, facts, now).complete, false);
 });
