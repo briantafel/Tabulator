@@ -1,76 +1,126 @@
 {
- "generatedAt": "2026-12-26T21:14:03.260Z",
- "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
+ "generatedAt": "2026-12-26T21:38:40.141Z",
+ "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-26T21:14:03.260Z",
+ "writtenAt": "2026-12-26T21:38:40.141Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-26",
-  "to": "2026-12-30",
-  "days": 5,
-  "toLabel": "Wednesday Dec 30"
+  "to": "2026-12-31",
+  "days": 6,
+  "toLabel": "Thursday Dec 31"
  },
- "overview": "A string of storms runs across the West this week. The strongest arrives Wednesday, and the Northeast gets a nor'easter Monday into Tuesday.",
+ "overview": "A string of storms moves in from the Pacific through the West next week, while a strong nor'easter brings snow to the Northeast Monday into Tuesday.",
  "regions": [
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Today's system brings heavy mountain snow through the evening, with winds gusting to 60 mph. Dry weather returns Sunday before the next storms. Kirkwood leads with 79 inches on the radar, and the big day is Wednesday at 45 inches. The NWS is calling for more, 114 to 154 inches Saturday through Wednesday night. A Winter Storm Warning runs through Saturday night.",
-   "basis": "1ntqjvf"
-  },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "The same system brings heavy mountain snow today and into tonight, with gusty south winds. Sunday is a brief lull. Sugar Bowl leads with 76 inches, and Wednesday is the big day at 44 inches. The NWS is calling for more, 101 to 135 inches over the same stretch. A Winter Storm Warning runs through Saturday night.",
-   "basis": "vgw7gk"
+   "text": "A quick system brought heavy snow and wind to the Sierra today, and it clears by Saturday night. Dry weather returns Sunday, a brief lull. Bear Valley leads with 114\" for the week, and its biggest day is Wednesday at 38\". The NWS is calling for more, 143 to 195 inches from Saturday through Thursday night. A Winter Storm Warning runs from Friday to Saturday night.",
+   "basis": "io0kl5"
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "The same Saturday front brings heavy snow, with strong winds. Kirkwood leads Tahoe at 123\" for the week, with its biggest day on Wednesday. The NWS is calling for more, 145 to 197 inches Saturday through Thursday night. Winter Storm Warning from Friday to Saturday night.",
+   "basis": "1mqmj8e"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A cold front brings snow and strong winds through this evening. Sunday through Monday morning is the best travel window of the week. Mammoth leads with 56 inches, with 38 inches on Wednesday. The NWS is calling for more, 83 to 111 inches through Wednesday night. A Winter Weather Advisory runs Saturday into Saturday night.",
-   "basis": "1aln733"
+   "text": "The NWS says Sunday and Monday morning are the best travel window of the week. After that, storms arrive from Tuesday through Thursday with heavy wet snow in the mountains. Mammoth leads with 87\" and its biggest day is Wednesday at 37\". Gusts on Wednesday could reach 80 mph. The NWS is calling for more, 120 to 160 inches from Saturday through Thursday night.",
+   "basis": "24qipn"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler's snow comes Saturday, with 10 inches on the radar. Cypress Mountain sees rain in West Vancouver with thunderstorms possible late Saturday. Snow is lighter Sunday and Tuesday, then heavier Wednesday at Whistler.",
-   "basis": "l3qvya"
+   "text": "Snow falls at Whistler and Cypress Mountain through Saturday, then comes in smaller bursts through Thursday. Whistler has the bigger total at 23\" and its biggest day is Saturday at 10\". In West Vancouver, the town forecast calls for a risk of thunderstorms Saturday afternoon, then rain Sunday.",
+   "basis": "1ff9qix"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low off the coast brings rain, mountain snow and strong winds today. Sunday is calmer before another system Monday. Mt. Baker leads with 15 inches, and Saturday is its big day at 8 inches. The NWS is calling for more, 13 to 28 inches through Wednesday night. Winter Weather Advisories run through Sunday.",
-   "basis": "f8x7ii"
+   "text": "A Pacific system brings snow to the Cascades today and into Saturday night. Monday through Friday brings several more rounds of rain and mountain snow, though the Northwest Weather Service office says the Cascade snow amounts stay modest. Mt. Bachelor leads with 17\" and its biggest day is Wednesday at 6\". Strong easterly winds hit the western Columbia River Gorge Monday and Tuesday.",
+   "basis": "fxrow3"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong nor'easter brings heavy snow to the Adirondacks and nearby Champlain Valley from Monday into Tuesday. Whiteface leads with 11 inches, with 10 inches on Monday. The NWS is calling for more, 20 to 34 inches Monday through Tuesday night. A Winter Storm Watch covers Monday into Tuesday.",
-   "basis": "duecr8"
+   "text": "Whiteface leads the region at 16\" for the week, with 13\" on Monday. The NWS is calling for more, 20 to 34 inches Monday through Tuesday night. A Winter Storm Watch is in place from Monday to Tuesday.",
+   "basis": "h4rakl",
+   "trimmed": true
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls in the Sawtooths and Sun Valley area through Sunday morning, with gusty winds. Monday and Tuesday are mild and dry. A stronger atmospheric river arrives Wednesday, bringing heavy snow to Sun Valley. Sun Valley leads with 15 inches, with 13 inches on Wednesday. The NWS is calling for more, 25 to 41 inches through Wednesday night.",
-   "basis": "1ewyxqz"
+   "text": "Snow falls in southeast Idaho and western Wyoming through the weekend, then a quiet Monday and Tuesday. An atmospheric river arrives Wednesday with mild air, so snow levels rise above 5,000 feet Wednesday and Thursday. Sun Valley leads with 17\" and its biggest day is Wednesday at 9\". The NWS is calling for more, 35 to 59 inches from Saturday through Thursday night. A Winter Weather Advisory runs through Sunday.",
+   "basis": "1kuxiyc"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls Saturday and Sunday, with the Trail forecast calling for rain in the area. Flurries follow Monday and Tuesday. RED Mountain leads with 6 inches, with 3 inches on Wednesday.",
-   "basis": "1w2ehkf"
+   "text": "Snow falls Saturday and Sunday, with flurries Monday and Tuesday. RED Mountain leads the region at 9\" for the week, with its biggest day on Thursday at 4\". Environment Canada forecasts periods of snow in Trail on Thursday.",
+   "basis": "v547wg"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a powerful storm will bring heavy snow to the Sierra from Tuesday through Thursday, with major impacts likely. The forecast runs through Saturday Jan 2.",
+  "sources": [
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-26T10:40:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-12-26T20:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-26T18:22:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS PQR Area Forecast Discussion",
+    "issuedAt": "2026-12-26T18:27:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-26T19:25:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-26T20:02:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-26T20:14:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-26T20:00:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-26T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-26T06:08:07.210Z"
+   "issuedAt": "2026-12-26T21:30:23.320Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-26T21:14:03.052Z"
+   "issuedAt": "2026-12-26T21:38:39.744Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
@@ -81,12 +131,12 @@
    "issuedAt": "2026-12-26T20:51:00+00:00"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T16:36:00+00:00"
-  },
-  {
    "name": "NWS PDT Area Forecast Discussion",
    "issuedAt": "2026-12-26T18:22:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-26T18:27:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -102,12 +152,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T21:14:03.260Z"
+   "issuedAt": "2026-12-26T21:38:40.141Z"
   }
  ],
  "api": {
   "day": "2026-12-26",
-  "calls": 4
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",

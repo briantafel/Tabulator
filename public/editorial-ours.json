@@ -1,74 +1,67 @@
 {
- "generatedAt": "2026-12-26T21:14:17.464Z",
- "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
+ "generatedAt": "2026-12-26T21:38:54.299Z",
+ "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
  "blendGeneratedAt": "2026-12-26T20:42:34.684Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-26T21:14:17.464Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-26",
-  "to": "2026-12-30",
-  "days": 5,
-  "toLabel": "Wednesday Dec 30"
+  "to": "2026-12-31",
+  "days": 6,
+  "toLabel": "Thursday Dec 31"
  },
- "overview": "A quick system brings snow to the Sierra and the Pacific Northwest today, then a dry break Sunday. Back-to-back storms follow from Monday through the middle of next week, favoring the Sierra, the Cascades and the Northeast.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A fast-moving cold front brings heavy mountain snow and gusty south winds today, with the heaviest snow winding down by around 10 pm. Dry weather returns Sunday, but the forecasters call it a brief lull. Bear Valley has the biggest totals at 138\" and a Winter Storm Warning runs through Saturday night. Snow is forecast again through Wednesday, with the biggest day, Wednesday, at 81\".",
-   "basis": "t0ox2n"
+   "text": "Bear Valley is forecast for about 197\". The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night and Wednesday. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same cold front that brings snow to the central Sierra brings heavy snow to Tahoe's peaks today. Palisades leads the region at 136\" and a Winter Storm Warning runs through Saturday night. Monday and Tuesday bring more snow, with Wednesday the biggest day at 84\".",
-   "basis": "k1h4te"
+   "text": "Palisades is forecast for about 189\". Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Saturday, Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavy snow and strong winds from the cold front continue into tonight. Sunday through early Monday is dry, the best travel window of the week. Forecasters expect a series of major storms from late Tuesday through at least Thursday, with heavy wet snow in the mountains. The NWS says Mammoth could get 83 to 111 inches from Saturday through Wednesday night.",
-   "basis": "eyecgt"
+   "text": "Mammoth is forecast for about 148\", 80\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Wednesday. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow and rain alternate here through the week, with the snow line dropping to near valley level on several days. Whistler and Cypress both see heavy snow Saturday, and the snow line drops to near 2,000 feet on Sunday. Environment Canada forecasts a thunderstorm risk near West Vancouver on Saturday.",
-   "basis": "d21ocu"
+   "text": "Whistler is forecast for about 44\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Tuesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low over the Pacific brings rain and mountain snow today, with strong southeast winds in the Cascade foothills. Mt. Baker and Mt. Bachelor both expect heavy snow Saturday. After a dry Sunday, the forecasters expect systems every day or two from Monday, with snow amounts in the Cascades modest. Strong easterly gap winds are likely in the western Gorge Monday and Tuesday.",
-   "basis": "s9z1rk"
+   "text": "Mt. Bachelor is forecast for about 42\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stowe is forecast for about 32\". Smugglers' Notch and Whiteface follow. Winter Storm Watch at Stowe from Monday to Tuesday."
+   "text": "Stowe is forecast for about 33\". Smugglers' Notch and Whiteface follow. Winter Storm Watch at Stowe from Monday to Tuesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A winter weather advisory covers the Sawtooths and Sun Valley through early Sunday. Monday and Tuesday are mild and dry, and the forecasters expect an atmospheric river from Wednesday. Sun Valley sees 17 inches Wednesday, and the NWS says 25 to 41 inches from Saturday through Wednesday night.",
-   "basis": "1ewtwtr",
-   "trimmed": true
+   "text": "Sun Valley is forecast for about 47\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Jackson Hole: 14 to 27 inches Saturday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Flurries are expected Monday and Tuesday. RED Mountain sees its biggest day, 7 inches, on Wednesday.",
-   "basis": "563ock",
-   "trimmed": true
+   "text": "RED Mountain is forecast for about 23\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday and Thursday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow falls this weekend, with the snow level rising to 700 metres near noon Saturday in Kelowna. Big White sees 3 inches Saturday. Kamloops expects a mix of sun and cloud into Tuesday, with Sun Peaks getting 4 inches Wednesday.",
-   "basis": "11t2cz0"
+   "text": "Big White is forecast for about 14\". Sun Peaks and SilverStar follow."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 6\". Powder Mountain and Snowbird follow. The NWS is calling for more at Brighton: 6 to 13 inches Wednesday through Thursday night."
   }
  ],
  "ahead": null,
@@ -79,43 +72,11 @@
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-26T21:14:03.052Z"
-  },
-  {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-26T10:40:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:51:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T16:36:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:22:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:27:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T19:25:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:02:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:14:00+00:00"
+   "issuedAt": "2026-12-26T21:38:39.744Z"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T21:14:17.464Z"
+   "issuedAt": "2026-12-26T21:38:54.299Z"
   }
  ],
  "api": {
