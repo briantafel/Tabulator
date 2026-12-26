@@ -1,87 +1,142 @@
 {
- "generatedAt": "2026-12-26T10:43:52.510Z",
+ "generatedAt": "2026-12-26T11:39:42.668Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T10:43:47.659Z",
+ "blendGeneratedAt": "2026-12-26T11:39:37.201Z",
+ "overviewTrimmed": true,
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-26T11:39:42.668Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-26",
   "to": "2026-12-30",
   "days": 5,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": null,
+ "overview": "A fast system brings snow to the Sierra and Cascades through Saturday, then a quick lull Sunday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 136\", 80\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "A fast-moving system with a southerly wind pushes through Saturday, bringing moderate to heavy mountain snow until about 10 pm and gusts near 60 mph. The forecast then turns very heavy midweek, with Wednesday the big day at Palisades, 80\". The Winter Storm Warning runs through Saturday night.",
+   "basis": "tc102y",
+   "trimmed": true
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 129\", 74\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "The same Saturday system brings heavy snow to the central Sierra, then the storms return Monday through Wednesday. Bear Valley leads the area with 129\" for the week, with Wednesday its biggest day at 74\". Forecasters describe the storms as heavier and windier from Tuesday into the coming weekend, so expect rough conditions on the high slopes.",
+   "basis": "1cqrysl"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 63\", 44\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. The NWS is calling for more at Mammoth: 85 to 116 inches Saturday through Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Strong southwest winds, 50 to 60 mph gusts, come with the Saturday storm, and forecasters say the Tahoe and Eastern Sierra areas could see ridge gusts over 100 mph. From Tuesday, the NWS expects a prolonged period of heavy snow with whiteout conditions. Mammoth's forecast is 116\" from Saturday through Wednesday night, the top end of the NWS range.",
+   "basis": "1r11ow7"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 35\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Monday and Wednesday."
+   "text": "Snow falls at Cypress and Whistler through the week, with warm air mixing in at the bases on some days. Cypress Mountain's peak day is Saturday at 10\", and Whistler sees 13\" that day. Environment Canada's forecast for West Vancouver includes thunderstorm risk and strong southeast winds Saturday, which are outside the mountains.",
+   "basis": "1w2oxxy"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 33\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
+   "text": "A deep low brings rain, mountain snow and strong southerly winds to Oregon and Washington Saturday, with the Cascade passes slippery and visibility poor. Mt. Bachelor's biggest day is Saturday at 15\", and Mt. Baker's is Saturday at 15\" too.",
+   "basis": "17u973m",
+   "trimmed": true
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Le Massif is forecast for about 28\", 21\" of it Tuesday. Stratton and Whiteface follow. Heavy snow at Le Massif Tuesday."
+   "text": "After a quiet Sunday, a strong nor'easter arrives Monday with heavy wet snow on the high terrain. Killington's Monday is its peak at 19\". Stratton sees 21\" on Monday. Forecasters are less certain about the valley ptypes, so expect a rain and snow mix below the high terrain.",
+   "basis": "1pdhiok"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 24\", 18\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "A Pacific system brings light to moderate snow to central Idaho and western Wyoming late Saturday into Sunday, with Galena Summit getting the most snow. Sun Valley's peak is Wednesday at 18\", and the NWS calls for 24 to 42 inches there through Wednesday night. Jackson Hole and Grand Targhee see lighter, showery totals.",
+   "basis": "1pr4yjt"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 13\", 7\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
+   "text": "Snow falls across the Kootenays Saturday, with heavy snow at RED Mountain and Whitewater. RED's Saturday total is 7\", and the snow returns Wednesday. Revelstoke sees lighter amounts, with its peak on Saturday at 3\". Environment Canada's Trail and Nelson forecasts show wind and wind chill for the Saturday snow.",
+   "basis": "dd0qg8"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 9\". Big White and SilverStar follow."
+   "text": "The Okanagan stays on the light side. Sun Peaks is the top resort at 10\" for the week, with Wednesday its peak at 5\". Big White and SilverStar see mostly flurries and light snow, and Kamloops has a chance of wet flurries Saturday night.",
+   "basis": "o4q4zb"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 9\". Brighton and Snowbird follow."
+   "text": "Light snow arrives Saturday night into Sunday, with modest mountain totals of a few inches. A stronger Pacific system brings snow back midweek, with Wednesday the main day at Alta, Brighton and Snowbird, each about 4\". Forecasters say the moisture is limited, so these are light totals.",
+   "basis": "12bff9r"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T10:43:47.659Z"
+   "issuedAt": "2026-12-26T11:39:37.201Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T06:16:53.029Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-26T10:40:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-26T08:42:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-26T05:54:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-26T10:41:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-26T05:51:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-26T11:25:00+00:00"
+  },
+  {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-26T11:33:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-26T09:53:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-26T10:00:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-26T11:34:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T10:43:52.510Z"
+   "issuedAt": "2026-12-26T11:39:42.668Z"
   }
  ],
  "api": {
   "day": "2026-12-26",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
