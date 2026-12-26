@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-26T01:42:30.891Z",
+ "generatedAt": "2026-12-26T02:44:02.786Z",
  "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T01:42:25.077Z",
+ "blendGeneratedAt": "2026-12-26T02:43:57.241Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -14,14 +14,14 @@
  "overview": null,
  "regions": [
   {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "Palisades is forecast for about 148\", 98\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
-  },
-  {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 145\", 97\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "Bear Valley is forecast for about 146\", 97\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Palisades is forecast for about 147\", 98\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
@@ -31,12 +31,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 45\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 43\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 36\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
+   "text": "Mt. Baker is forecast for about 35\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
@@ -46,7 +46,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 26\", 20\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "Sun Valley is forecast for about 25\", 20\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
@@ -68,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T01:42:25.077Z"
+   "issuedAt": "2026-12-26T02:43:57.241Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -76,7 +76,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T01:42:30.891Z"
+   "issuedAt": "2026-12-26T02:44:02.786Z"
   }
  ],
  "api": {
