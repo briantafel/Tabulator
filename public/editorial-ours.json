@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-26T16:43:35.536Z",
+ "generatedAt": "2026-12-26T17:20:12.670Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T16:43:31.783Z",
+ "blendGeneratedAt": "2026-12-26T17:20:09.222Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-26T16:43:35.536Z",
@@ -18,51 +18,42 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A fast system brings heavy mountain snow and gusty southerly winds through Saturday, with the heaviest snow clearing by 10 pm. Sunday is a brief lull. Bear Valley's big day is Wednesday, at 79 inches, with snow forecast through the week. Winter Storm Warning runs Friday to Saturday night.",
-   "basis": "yzg206"
+   "text": "Bear Valley is forecast for about 137\", 79\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades has the strongest snow in the region, with 82 inches on Wednesday. Kirkwood and Sugar Bowl are close behind. Saturday brings heavy snow and wind, and Monday's storm snow falls to about 4,900 feet. Winter Storm Warning runs Friday to Saturday night.",
-   "basis": "1wu40mg"
+   "text": "Palisades is forecast for about 135\", 82\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Strong winds and heavy snow arrive Saturday, then a quick break before a winter storm on Monday evening. Mammoth's biggest day is Wednesday, at 57 inches, with snow and strong winds all week. Winter Weather Advisory is in place for Saturday into Saturday night.",
-   "basis": "18e1qqt"
+   "text": "Mammoth is forecast for about 78\", 57\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. The NWS is calling for more at June Mountain: 70 to 101 inches Saturday through Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress has heavy snow at the top and mid-mountain, with snow levels near 2,600 to 3,000 feet on some days. Cypress's biggest day is Saturday, at 10 inches.",
-   "basis": "zgjlee",
-   "trimmed": true
+   "text": "Whistler is forecast for about 37\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep Pacific low brings rain, strong winds and mountain snow across Washington and Oregon. Snow ends briefly Sunday, then systems return Monday through Friday with Cascade snow. Mt. Baker and Mt. Bachelor have heavy snow Saturday, with Mt. Baker's biggest day at 14 inches. Winter Weather Advisory is in place Saturday into Sunday.",
-   "basis": "tq6z7g"
+   "text": "Mt. Baker is forecast for about 33\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong nor'easter tracks up the East Coast, bringing heavy wet snow to the Green Mountains. Snow starts Monday and runs into Tuesday, with some mix in the valleys. Stowe leads with 14 inches on Monday. Winter Storm Watch is in effect Monday to Tuesday afternoon for the Adirondacks and Greens.",
-   "basis": "1oxi3s0"
+   "text": "Stowe is forecast for about 29\". Smugglers' Notch and Stratton follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A system brings snow to the Sawtooths and Sun Valley through Saturday night, then drying Sunday. Sun Valley has heavy snow and wind chills near -4 on Saturday, with a larger storm Wednesday. The National Weather Service calls for 24 to 42 inches over Saturday through Wednesday night. Winter Weather Advisory runs Saturday to Sunday.",
-   "basis": "h323ig"
+   "text": "Sun Valley is forecast for about 22\", 15\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls through Saturday in the Kootenays and Interior, with wind chills down to minus 9 in Trail on Saturday morning. RED Mountain's biggest day is Saturday at 6 inches. Snow returns Wednesday, adding 6 inches at RED Mountain.",
-   "basis": "1xvuo3k"
+   "text": "RED Mountain is forecast for about 15\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday and Wednesday."
   },
   {
    "key": "the Wasatch",
@@ -73,8 +64,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow and flurries are the story here, with Big White seeing its biggest day Saturday, at 4 inches. Sun Peaks and SilverStar see little more through midweek. Wind is strong Saturday in Kelowna.",
-   "basis": "bffw8n"
+   "text": "Sun Peaks is forecast for about 10\". Big White and SilverStar follow."
   }
  ],
  "ahead": {
@@ -111,13 +101,18 @@
     "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
    },
    {
+    "name": "NWS ALY Area Forecast Discussion",
+    "issuedAt": "2026-12-26T11:33:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ALY&issuedby=ALY&product=AFD"
+   },
+   {
     "name": "NWS PIH Area Forecast Discussion",
     "issuedAt": "2026-12-26T12:14:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
    },
    {
     "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T10:00:00+00:00",
+    "issuedAt": "2026-12-26T17:08:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
    },
    {
@@ -140,7 +135,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T16:43:31.783Z"
+   "issuedAt": "2026-12-26T17:20:09.222Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -171,12 +166,16 @@
    "issuedAt": "2026-12-26T11:25:00+00:00"
   },
   {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-26T11:33:00+00:00"
+  },
+  {
    "name": "NWS PIH Area Forecast Discussion",
    "issuedAt": "2026-12-26T12:14:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T10:00:00+00:00"
+   "issuedAt": "2026-12-26T17:08:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -184,7 +183,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T16:43:35.536Z"
+   "issuedAt": "2026-12-26T17:20:12.670Z"
   }
  ],
  "api": {
