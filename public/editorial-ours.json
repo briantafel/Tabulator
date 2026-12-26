@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-26T04:36:05.700Z",
+ "generatedAt": "2026-12-26T05:43:04.120Z",
  "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T04:36:02.842Z",
+ "blendGeneratedAt": "2026-12-26T05:43:00.104Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-26T04:36:05.700Z",
@@ -24,8 +24,7 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Heavy snow arrives Saturday with winds gusting near 60 mph, and a winter storm warning covers the area through Saturday night. Snow continues Monday and Tuesday before a heavier round Tuesday night and Wednesday. Palisades' biggest day comes Wednesday, with 98\" of snow, and Sugar Bowl's is 92\".",
-   "basis": "h6kzs0"
+   "text": "Palisades is forecast for about 148\", 98\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
@@ -36,27 +35,22 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "A Pacific front brings heavy snow to the mountains Saturday, with rain at the lowest elevations near Vancouver. Cypress Mountain's biggest day is Saturday, with 11\" of snow. Whistler gets 13\" on the same day, with its snow line near 2,000 feet, and snow returns to both resorts midweek.",
-   "basis": "dkqxdg"
+   "text": "Cypress Mountain is forecast for about 40\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow and wind arrive together: a deep low brings strong easterly gusts to the Cascade foothills overnight, then a front brings snow to the Cascades through Saturday. Mt. Baker's biggest day is Saturday, with 14\" of snow, and Mt. Bachelor's is 15\". Snow in the Cascades continues into the coming week, and the Portland forecasters expect several rounds of rain and mountain snow from Monday through Thursday.",
-   "basis": "ttz7vc"
+   "text": "Mt. Baker is forecast for about 35\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Lake-effect snow continues Saturday in the northern Adirondacks, with light amounts at Whiteface. Stratton's biggest day is Monday, with 26\" of snow, and Whiteface's is 21\".",
-   "basis": "1rtorlf",
-   "trimmed": true
+   "text": "Stratton is forecast for about 32\", 24\" of it Monday. Mount Snow and Jay Peak follow. The National Weather Service has rain mixed in at Stratton Monday and Monday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls across western Wyoming Saturday night into Sunday, favoring the Tetons. Sun Valley's Wednesday is its biggest day, with 20\" of snow, and the NWS says its total could reach 24 to 42 inches Saturday through Wednesday night. Grand Targhee's biggest day is Sunday, with 6\" of snow, and the NWS sees 13 to 25 inches through Wednesday night.",
-   "basis": "1srt0f4"
+   "text": "Sun Valley is forecast for about 25\", 20\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
@@ -80,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T04:36:02.842Z"
+   "issuedAt": "2026-12-26T05:43:00.104Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -96,7 +90,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T00:02:00+00:00"
+   "issuedAt": "2026-12-26T04:59:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -108,7 +102,7 @@
   },
   {
    "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-25T23:21:00+00:00"
+   "issuedAt": "2026-12-26T05:37:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
@@ -116,7 +110,7 @@
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T00:06:00+00:00"
+   "issuedAt": "2026-12-26T05:02:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -124,11 +118,11 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-26T04:20:00+00:00"
+   "issuedAt": "2026-12-26T05:23:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T04:36:05.700Z"
+   "issuedAt": "2026-12-26T05:43:04.120Z"
   }
  ],
  "api": {
