@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-26T06:17:08.132Z",
+ "generatedAt": "2026-12-26T06:20:36.123Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T05:43:00.104Z",
+ "blendGeneratedAt": "2026-12-26T06:20:31.782Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-26T06:17:08.132Z",
+ "writtenAt": "2026-12-26T06:20:36.123Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-26",
@@ -13,136 +13,74 @@
   "days": 5,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": "A series of Pacific storms moves through the West this week. Sierra and Northern Rockies resorts get the first push Saturday, with a quick break Sunday and Monday before stronger systems arrive midweek. Cascades and Northeast see their main snow around Saturday and again Monday.",
+ "overview": "Storms arrive in quick succession across the West this week, favoring the Sierra first, then the Pacific Northwest and Rockies. Snow is heaviest in the Sierra through Saturday, with the strongest storm series building from Tuesday into New Year's Day.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A fast, potent system brings rain, strong southerly winds and heavy mountain snow Saturday, with a Winter Storm Warning above 4,000 feet through Saturday night. Palisades leads, with 24 inches Saturday. Wednesday is the bigger day, with 98 inches forecast at Palisades. Snow continues through Wednesday night.",
-   "basis": "75c601"
+   "text": "A fast storm moves through Saturday with southerly winds and heavy mountain snow, and a Winter Storm Warning runs through Saturday night above 4,000 feet. Forecasters expect several storms after that, with the strongest mid-week through New Year's. Bear Valley leads, with its biggest day projected for Wednesday, Dec 30, at 103 inches.",
+   "basis": "x2msjg"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Heavy mountain snow comes Saturday, with a Winter Storm Warning through Saturday night and strong southwest winds at the top. Palisades takes most of the early week, with 24 inches Saturday. Sugar Bowl and Kirkwood follow with similar Saturday totals. Wednesday brings the heaviest snow of the period at all three.",
-   "basis": "1k0j7yg"
+   "text": "Heavy mountain snow arrives Saturday from a southwesterly storm, with winds gusting to 69 mph at Palisades. Snow continues Monday and Tuesday, with heavier snow forecast Tuesday night and Wednesday. Palisades leads with 157 inches in total, and its biggest day is Wednesday, Dec 30, at 99 inches.",
+   "basis": "1gltl9d"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavier snow arrives Saturday with strong southwest winds, with gusts to 55 mph at Mammoth. A Winter Weather Advisory runs through Saturday night. Monday and Tuesday are lighter, then the strongest storm of the week brings heavy snow and gusts up to 75 mph Wednesday, with Mammoth forecast for 75 inches that day.",
-   "basis": "1cx0086"
+   "text": "Heavier snow reaches the Sierra Saturday with strong winds, and a Winter Weather Advisory covers Saturday night. A brief break follows Sunday into early Monday, then snow returns Monday. Mammoth's biggest day comes Wednesday, Dec 30, at 76 inches, with gusts up to 75 mph.",
+   "basis": "c32rif"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 40\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 36\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday and Monday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Wet, windy weather arrives Saturday, with snow above about 3,000 feet and a Winter Weather Advisory at Mt. Baker and Bachelor through Sunday. Mt. Bachelor and Mt. Hood Meadows both get heavy snow Saturday. Cascade passes will be slick, with reduced visibility Saturday.",
-   "basis": "fq9nxt"
+   "text": "Mt. Baker is forecast for about 32\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stratton is forecast for about 32\", 24\" of it Monday. Mount Snow and Jay Peak follow. The National Weather Service has rain mixed in at Stratton Monday and Monday night."
+   "text": "Lake effect snow continues in the Adirondacks into tonight. Stratton projects its biggest day on Monday, Dec 28, at 24 inches.",
+   "basis": "kf3ouz",
+   "trimmed": true
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls Saturday at Sun Valley, with a Winter Weather Advisory through Sunday morning, and the Wind Advisory covers the southern mountains. Wednesday brings the bigger storm to Sun Valley, with 20 inches forecast. The National Weather Service calls for 24 to 42 inches from Saturday through Wednesday night.",
-   "basis": "zistcf"
+   "text": "Snow falls across western Wyoming through tonight, with the Tetons favored. Another round arrives Saturday night into Sunday, then the week turns quiet until a system brings snow Wednesday. The National Weather Service calls for 24 to 42 inches at Sun Valley from Saturday through Wednesday night. Sun Valley faces a Winter Weather Advisory Saturday to Sunday.",
+   "basis": "cay7jo"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow starts Saturday at RED Mountain and Whitewater, with heavy snow at RED. Snow stays light Tuesday, then returns Wednesday, with RED forecast for 7 inches that day.",
-   "basis": "12e38h3"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Light snow falls Saturday at Sun Peaks and Big White, and conditions stay quiet Monday and Tuesday. Snow chances return Wednesday, with Big White forecast for only a few inches over the week.",
-   "basis": "1uthg7j"
+   "text": "RED Mountain projects its biggest day on Saturday, Dec 26, at 6 inches, with snow continuing through Wednesday.",
+   "basis": "1q8v47p",
+   "trimmed": true
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow is likely Saturday night into Sunday, but amounts stay modest. The National Weather Service expects a stronger Pacific system to arrive midweek, with more valley rain and mountain snow. Powder Mountain sees 5 inches Wednesday, and the agency calls for 6 to 11 inches there from Saturday night through Wednesday night.",
-   "basis": "1i1u0n8"
+   "text": "Light snow is possible Saturday night into Sunday, with modest accumulations. Forecasters expect a deepening Pacific system to bring unsettled weather from midweek into the weekend. Brighton, Solitude and Powder Mountain see their biggest day on Wednesday, Dec 30, with Brighton and Solitude at 6 inches.",
+   "basis": "1q2wpvs"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Light snow falls at Okanagan resorts this week, with few inches at most. Sun Peaks projects 3 inches Saturday, Dec 26, and Big White about 4 inches the same day, with flurries possible through Wednesday.",
+   "basis": "1ly3m0"
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says a series of storms may bring significant mountain snow to the Sierra and Northern California through New Year's, around Thursday Dec 31 to Friday Jan 1.",
-  "sources": [
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-25T21:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-12-25T20:14:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T04:59:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:54:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS PQR Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:51:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
-   },
-   {
-    "name": "NWS ALY Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:37:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ALY&issuedby=ALY&product=AFD"
-   },
-   {
-    "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-26T03:55:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:02:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T04:30:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:23:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-25T19:11:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-25T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T05:43:00.104Z"
+   "issuedAt": "2026-12-26T06:20:31.782Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -190,7 +128,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T06:17:08.132Z"
+   "issuedAt": "2026-12-26T06:20:36.123Z"
   }
  ],
  "api": {
