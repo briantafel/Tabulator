@@ -1,113 +1,113 @@
 {
- "generatedAt": "2026-12-25T21:16:21.757Z",
- "forecastGeneratedAt": "2026-12-25T21:08:03.188Z",
+ "generatedAt": "2026-12-26T06:16:53.328Z",
+ "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-25T21:16:21.757Z",
+ "writtenAt": "2026-12-26T06:16:53.328Z",
  "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-25",
+  "from": "2026-12-26",
   "to": "2026-12-30",
-  "days": 6,
+  "days": 5,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": "A strong storm track runs from the Gulf of Alaska into the West Coast next week, giving the Sierra, Cascades and Rockies snow on and off through the New Year. The Northeast gets a coastal storm Monday into Tuesday.",
+ "overview": "A quick low pushes from offshore into the Pacific Northwest Saturday, bringing strong winds and then snow to the Cascades and the Blues. A cold trough over the Eastern Pacific keeps systems coming through the new year.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front brought snow overnight, then a second wave arrives late Friday and runs through Saturday, with moderate to heavy mountain snow and gusts to 60 mph on the ridges. Kirkwood leads with 69\" in total, and Wednesday is the big day at 39\". The National Weather Service is calling for more, 102 to 140 inches from Friday night through Wednesday night. A Winter Storm Warning runs from Friday through Saturday night.",
-   "basis": "wwd214"
+   "text": "A fast, strong system brings heavy mountain snow Saturday, with gusty winds and rain at lower levels. A quick system follows Monday, then multiple storms from mid next week through New Year's. Kirkwood leads with 79 inches in total and a peak of 45 inches on Wednesday. The National Weather Service is calling for more, 101 to 137 inches from Saturday through Wednesday night. Winter Storm Warning runs through Saturday night.",
+   "basis": "8j0dka"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "The same storm track covers the central Sierra, with a second wave of heavy mountain snow Saturday and strong winds in the valleys. Bear Valley leads with 59\" in total, and Wednesday is the peak at 31\". The National Weather Service is calling for more, 98 to 134 inches from Friday night through Wednesday night. A Winter Storm Warning runs from Friday through Saturday night.",
-   "basis": "w32ad0"
+   "text": "The same Saturday system brings heavy snow to the Sierra, with a Winter Storm Warning through Saturday night. Snow levels rise above 5,000 feet, then more storms follow from Monday. Bear Valley has the region's highest total at 70 inches, with a 39-inch peak on Wednesday. The National Weather Service is calling for 97 to 133 inches from Saturday through Wednesday night.",
+   "basis": "1tr284f"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Saturday brings heavier snow to the Sierra with strong winds, with gusts of 50 to 60 mph on the eastern slopes and ridge-top gusts above 100 mph. Mammoth leads with 40\" in total, and Wednesday is the peak at 22\". The National Weather Service is calling for more, 85 to 116 inches from Saturday through Wednesday night. A Winter Weather Advisory is in effect Saturday night.",
-   "basis": "14wvs8w"
+   "text": "A storm arrives Saturday morning, with heavy mountain snow and strong winds gusting 50 to 60 mph near Mammoth. A break comes Sunday, then another round reaches the Sierra Monday afternoon or evening. The strongest set of storms arrives late Tuesday into New Year's Day. Mammoth tops the region with 56 inches in total and a 38-inch peak Wednesday. The National Weather Service is calling for 85 to 116 inches from Saturday through Wednesday night.",
+   "basis": "14s6uas"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls on the Coast Mountains Friday and again Saturday, with the heaviest of it on Saturday and gusty southeast winds in the valleys. Whistler leads at 32 inches in total, with its biggest day on Saturday at 11 inches. Cypress Mountain follows at 19 inches in total, and wind is the bigger concern for Vancouver-area roads.",
-   "basis": "rbbwnb"
+   "text": "Snow falls heavily at Whistler Saturday, with the best snow there then easing on Sunday. Another round of snow comes Wednesday. In Whistler's peak, 10 inches fall Saturday. Cypress Mountain sees rain in West Vancouver on Saturday, with the snow at its mountain top. Whistler's total is 27 inches.",
+   "basis": "l3qvya"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow is the story in the Cascades. A system brings snow to the passes late Friday into Saturday, and forecasters expect the heaviest snow above 3,500 feet. Timberline leads with 19\" in total, and Saturday is the biggest day at 6\". The National Weather Service is calling for more, 12 to 29 inches from Friday night through Wednesday night. A Winter Weather Advisory runs from Saturday through Sunday.",
-   "basis": "19ftri7"
+   "text": "A strong low moving north from offshore brings strong winds to the Cascade foothills Saturday, with heavy snow to the mountains. Snow falls in the Cascades through Saturday, with some areas also getting freezing rain in the lower Columbia Basin. Mt. Baker sees 8 inches on Saturday and is forecast 18 to 32 inches from Saturday through Wednesday night. Winter Weather Advisory runs from Saturday through Sunday.",
+   "basis": "1tjswfz"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Lake effect snow continues in northern New York tonight, while a coastal storm is expected Monday into Tuesday. Whiteface leads with 11\" in total, and Monday is the biggest day at 9\". The National Weather Service is calling for more, 18 to 28 inches from Christmas Day through Monday night. Snow levels will be low and winds gusty on the coast.",
-   "basis": "zttk3h"
+   "text": "Lake effect snow continues through Friday night in northern New York. A coastal storm arrives Monday into Tuesday, with heavy snow inland and heavy rain along the coast. The track is still uncertain, so the heaviest snow could shift. Whiteface sees the most snow on Monday, with 10 inches in total. The National Weather Service calls for 18 to 27 inches from Monday through Tuesday.",
+   "basis": "xf75cg"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls across western Wyoming and Idaho through Christmas, with a brief break Saturday morning and another round Saturday night into Sunday. Sun Valley leads with 12\" in total, and Wednesday is the peak at 8\". The National Weather Service is calling for more, 24 to 43 inches from Saturday through Wednesday night. A Winter Weather Advisory runs from Saturday through Sunday.",
-   "basis": "2a2st8"
+   "text": "Snow falls across the Tetons and western valleys through Christmas night, then a second shot arrives Saturday night into Sunday. Things quiet Sunday through Tuesday, then a system brings snow again Wednesday. Sun Valley sees the most in the region, with 15 inches in total and a 13-inch peak Wednesday. The National Weather Service calls for 24 to 42 inches from Saturday through Wednesday night. Winter Weather Advisory runs from Saturday through Sunday.",
+   "basis": "1dardtk"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow is in the forecast for the Kootenays through the weekend and into Wednesday. RED Mountain leads with 9\" in total, and Wednesday is its big day at 5\". Environment Canada forecasts snow in Trail on Saturday, with wind chill near minus 9.",
-   "basis": "1i75ll1"
+   "text": "Snow starts Saturday and continues on and off through the weekend, with gusty winds. Light snow returns Wednesday. RED Mountain and Whitewater have 6 inches each in total, with peaks of 3 inches on Wednesday and Saturday respectively.",
+   "basis": "1w2ehkf"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-25T21:08:03.188Z"
+   "issuedAt": "2026-12-26T06:08:07.210Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-25T21:16:21.508Z"
+   "issuedAt": "2026-12-26T06:16:53.029Z"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T12:15:00+00:00"
+   "issuedAt": "2026-12-25T21:53:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
    "issuedAt": "2026-12-25T20:14:00+00:00"
   },
   {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-25T18:47:00+00:00"
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-26T04:59:00+00:00"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:01:00+00:00"
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-26T05:54:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-25T19:18:00+00:00"
+   "issuedAt": "2026-12-26T03:55:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-25T17:54:00+00:00"
+   "issuedAt": "2026-12-26T05:02:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-25T20:35:00+00:00"
+   "issuedAt": "2026-12-26T04:30:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-25T21:16:21.757Z"
+   "issuedAt": "2026-12-26T06:16:53.328Z"
   }
  ],
  "api": {
-  "day": "2026-12-25",
-  "calls": 4
+  "day": "2026-12-26",
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
