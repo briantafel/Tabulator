@@ -1,24 +1,22 @@
 {
- "generatedAt": "2026-12-26T09:37:00.853Z",
+ "generatedAt": "2026-12-26T10:43:52.510Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T09:36:56.761Z",
+ "blendGeneratedAt": "2026-12-26T10:43:47.659Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-26T08:42:44.613Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-26",
   "to": "2026-12-30",
   "days": 5,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": "A series of Pacific systems sweeps the West through the week. The Sierra and Pacific Northwest take the first storm Saturday, then a deep trough brings repeated snow mid to late week. The Northeast gets a Nor'easter Monday.",
+ "overview": null,
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 138\", 80\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "Palisades is forecast for about 136\", 80\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Central Sierra",
@@ -33,18 +31,17 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 36\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Monday and Wednesday."
+   "text": "Whistler is forecast for about 35\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 32\". Mt. Hood Meadows and Mt. Baker follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
+   "text": "Mt. Bachelor is forecast for about 33\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong Nor'easter brings heavy wet snow to the Adirondacks and Greens Monday, with rain and snow mixing in the valleys. Snow levels are high at the base and lower on the high terrain. Le Massif has a heavy snow day Tuesday. Stratton and Whiteface show heavy snow Monday, with Stratton peaking at 22 inches.",
-   "basis": "1sios82"
+   "text": "Le Massif is forecast for about 28\", 21\" of it Tuesday. Stratton and Whiteface follow. Heavy snow at Le Massif Tuesday."
   },
   {
    "key": "the northern Rockies",
@@ -64,126 +61,22 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 8\", 4\" of it Wednesday. Brighton and Solitude follow. The NWS is calling for more at Alta: 5 to 13 inches Saturday night through Wednesday night."
+   "text": "Alta is forecast for about 9\". Brighton and Snowbird follow."
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says the Pacific trough stays in place through New Year's Day, with several more rounds of snow for the western mountains around Thursday Dec 31.",
-  "sources": [
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-25T21:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-12-26T08:42:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:54:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS PQR Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:51:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T04:59:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS ALY Area Forecast Discussion",
-    "issuedAt": "2026-12-26T07:10:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ALY&issuedby=ALY&product=AFD"
-   },
-   {
-    "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-26T07:44:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:02:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T07:37:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-26T05:23:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-26T08:27:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-25T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T09:36:56.761Z"
+   "issuedAt": "2026-12-26T10:43:47.659Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T06:16:53.029Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-25T21:53:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T08:42:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-26T05:54:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T05:51:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T04:59:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-26T07:10:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T07:44:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T05:02:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T07:37:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-26T05:23:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T09:37:00.853Z"
+   "issuedAt": "2026-12-26T10:43:52.510Z"
   }
  ],
  "api": {
