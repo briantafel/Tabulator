@@ -819,7 +819,7 @@
    "mt-hood-skibowl": 11
   },
   "2026-12-25": {
-   "palisades": 1,
+   "palisades": 0,
    "heavenly": 0,
    "kirkwood": 1,
    "sugar-bowl": 1,
@@ -831,9 +831,9 @@
    "june-mountain": 3,
    "bear-valley": 1,
    "mt-baker": 2,
-   "crystal": 9,
-   "stevens-pass": 5,
-   "mt-bachelor": 2,
+   "crystal": 10,
+   "stevens-pass": 6,
+   "mt-bachelor": 3,
    "telluride": 2,
    "crested-butte": 2,
    "aspen-highlands": 3,
@@ -845,28 +845,28 @@
    "alta": 3,
    "brighton": 4,
    "solitude": 4,
-   "park-city": 4,
-   "snowbasin": 4,
+   "park-city": 5,
+   "snowbasin": 3,
    "powder-mountain": 6,
-   "jackson-hole": 5,
+   "jackson-hole": 6,
    "grand-targhee": 8,
    "sun-valley": 3,
    "big-sky": 2,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 3,
-   "whistler": 7,
+   "whistler": 8,
    "lake-louise": 2,
-   "kicking-horse": 2,
+   "kicking-horse": 3,
    "fernie": 3,
    "red-mountain": 0,
    "whitewater": 1,
-   "panorama": 1,
+   "panorama": 0,
    "kimberley": 0,
    "big-white": 0,
    "silverstar": 0,
    "sun-peaks": 0,
-   "sunshine": 3,
+   "sunshine": 2,
    "norquay": 0,
    "marmot": 0,
    "cypress": 6,
@@ -886,9 +886,9 @@
    "smugglers-notch": 2,
    "mount-snow": 2,
    "pico": 1,
-   "mt-hood-meadows": 6,
-   "timberline": 6,
-   "mt-hood-skibowl": 5
+   "mt-hood-meadows": 7,
+   "timberline": 7,
+   "mt-hood-skibowl": 6
   }
  },
  "parts": {
@@ -5152,7 +5152,7 @@
    "palisades": {
     "am": 0,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "heavenly": {
     "am": 0,
@@ -5212,17 +5212,17 @@
    "crystal": {
     "am": 6,
     "pm": 0,
-    "night": 3
+    "night": 4
    },
    "stevens-pass": {
     "am": 3,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "mt-bachelor": {
     "am": 1,
     "pm": 0,
-    "night": 1
+    "night": 2
    },
    "telluride": {
     "am": 0,
@@ -5281,22 +5281,22 @@
    },
    "park-city": {
     "am": 0,
-    "pm": 2,
+    "pm": 3,
     "night": 2
    },
    "snowbasin": {
     "am": 0,
     "pm": 1,
-    "night": 3
+    "night": 2
    },
    "powder-mountain": {
     "am": 1,
-    "pm": 1,
-    "night": 4
+    "pm": 2,
+    "night": 3
    },
    "jackson-hole": {
     "am": 0,
-    "pm": 3,
+    "pm": 4,
     "night": 2
    },
    "grand-targhee": {
@@ -5331,7 +5331,7 @@
    },
    "whistler": {
     "am": 4,
-    "pm": 1,
+    "pm": 2,
     "night": 2
    },
    "lake-louise": {
@@ -5342,7 +5342,7 @@
    "kicking-horse": {
     "am": 1,
     "pm": 1,
-    "night": 0
+    "night": 1
    },
    "fernie": {
     "am": 1,
@@ -5361,7 +5361,7 @@
    },
    "panorama": {
     "am": 0,
-    "pm": 1,
+    "pm": 0,
     "night": 0
    },
    "kimberley": {
@@ -5386,7 +5386,7 @@
    },
    "sunshine": {
     "am": 1,
-    "pm": 1,
+    "pm": 0,
     "night": 1
    },
    "norquay": {
@@ -5487,19 +5487,19 @@
    "mt-hood-meadows": {
     "am": 4,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "timberline": {
     "am": 4,
     "pm": 0,
-    "night": 2
+    "night": 3
    },
    "mt-hood-skibowl": {
     "am": 3,
     "pm": 0,
-    "night": 2
+    "night": 3
    }
   }
  },
- "updatedAt": "2026-12-25T21:08:03.188Z"
+ "updatedAt": "2026-12-26T06:08:07.210Z"
 }
