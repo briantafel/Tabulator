@@ -1,116 +1,77 @@
 {
- "generatedAt": "2026-12-26T19:43:03.202Z",
+ "generatedAt": "2026-12-26T20:42:38.336Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T19:42:59.302Z",
+ "blendGeneratedAt": "2026-12-26T20:42:34.684Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-26T18:35:38.593Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-26",
   "to": "2026-12-30",
   "days": 5,
   "toLabel": "Wednesday Dec 30"
  },
- "overview": "A quick storm brings snow to the Sierra and Cascades today, with a short dry lull Sunday before a run of storms reaches the West Coast and Sierra from Monday into next week.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 137\", 81\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "Bear Valley is forecast for about 138\", 81\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 136\", 84\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "Palisades is forecast for about 136\", 84\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 68\", 48\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. The NWS is calling for more at Mammoth: 85 to 116 inches Saturday through Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Mammoth is forecast for about 69\", 48\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. The NWS is calling for more at Mammoth: 85 to 116 inches Saturday through Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 39\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Wednesday."
+   "text": "Whistler is forecast for about 39\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Tuesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 33\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
+   "text": "Mt. Baker is forecast for about 35\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Monday is the main event: a strong nor'easter brings heavy wet snow to the Vermont mountains, with a mix of rain and snow in the valleys. Stowe and Smugglers' Notch both show 16 inches on Monday, and Stratton leads with 26. Snow shows up again Tuesday and Wednesday.",
-   "basis": "1dx67q3"
+   "text": "Stowe is forecast for about 32\". Smugglers' Notch and Whiteface follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 23\", 15\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "Sun Valley is forecast for about 25\", 17\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 15\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 15\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 10\". Sun Peaks and SilverStar follow."
+   "text": "Big White is forecast for about 9\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T19:42:59.302Z"
+   "issuedAt": "2026-12-26T20:42:34.684Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T06:16:53.029Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-26T10:40:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T08:42:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T16:36:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:22:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:27:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T19:25:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-26T19:06:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:12:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T17:08:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T19:43:03.202Z"
+   "issuedAt": "2026-12-26T20:42:38.336Z"
   }
  ],
  "api": {
