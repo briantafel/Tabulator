@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-26T18:35:38.593Z",
+ "generatedAt": "2026-12-26T19:43:03.202Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T18:35:34.923Z",
+ "blendGeneratedAt": "2026-12-26T19:42:59.302Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-26T18:35:38.593Z",
@@ -18,32 +18,27 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A fast-moving system brings heavy mountain snow today, with gusts to 60 mph, and most of the heavy snow ends by 10 PM. Dry weather returns Sunday, but the lull is short. Bear Valley leads with 136 inches on the season and a big day Wednesday, when heavy snow is forecast for its top and mid-mountain. Winter Storm Warning from Friday through Saturday night.",
-   "basis": "1wy15i9"
+   "text": "Bear Valley is forecast for about 137\", 81\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same system brings heavy snow to Tahoe on Saturday, with strong southwest winds at the top. Palisades leads the area with 137 inches on the season. Sugar Bowl and Kirkwood follow with a heavy-snow day Wednesday and Tuesday. A Winter Storm Warning covers the area from Friday through Saturday night.",
-   "basis": "1g5t1pe"
+   "text": "Palisades is forecast for about 136\", 84\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavy snow and strong winds arrive Saturday, with gusts up to 55 mph at Mammoth. Snow returns Monday and Tuesday, then heavy snow and gusty winds from Tuesday night into Wednesday. The NWS is calling for more, 85 to 116 inches at Mammoth from Saturday through Wednesday night. Mammoth has a Winter Weather Advisory for Saturday.",
-   "basis": "1lv21ra"
+   "text": "Mammoth is forecast for about 68\", 48\" of it Wednesday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. The NWS is calling for more at Mammoth: 85 to 116 inches Saturday through Wednesday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls on the upper mountain at Whistler and Cypress through the week, with rain at the base on Monday. Rain is in West Vancouver, a town far below the resort, with a risk of thunderstorms and strong southeast winds on Saturday.",
-   "basis": "1nh92xt"
+   "text": "Whistler is forecast for about 39\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A deep low over the Pacific brings wind, rain and mountain snow on Saturday, with a Winter Weather Advisory at Mt. Baker and Mt. Bachelor. Mt. Baker shows 14 inches on Saturday. Sunday is quiet, and unsettled weather returns Monday. Mt. Bachelor expects heavy snow on Wednesday.",
-   "basis": "hc0li3"
+   "text": "Mt. Baker is forecast for about 33\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
@@ -54,27 +49,24 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow arrives Saturday afternoon and continues into Sunday morning. Sun Valley is under a Winter Weather Advisory from Saturday through Sunday. Sun Valley is forecast for 24 to 42 inches by the NWS from Saturday through Wednesday night. Jackson Hole and Grand Targhee see lighter snow showers through the week.",
-   "basis": "on38gr"
+   "text": "Sun Valley is forecast for about 23\", 15\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls Saturday, with wind and wind chill near minus 9 in Trail, a town far below the resort. More snow comes Wednesday. RED Mountain shows 8 inches on Wednesday, and Whitewater expects 4 inches.",
-   "basis": "1iczia6"
+   "text": "RED Mountain is forecast for about 15\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow showers and flurries keep the mountains at a modest pace. Sun Peaks and Big White expect a few inches on Saturday and Wednesday. SilverStar gets light snow on Wednesday.",
-   "basis": "ie4nl0"
+   "text": "Big White is forecast for about 10\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T18:35:34.923Z"
+   "issuedAt": "2026-12-26T19:42:59.302Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -102,11 +94,11 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T11:25:00+00:00"
+   "issuedAt": "2026-12-26T19:25:00+00:00"
   },
   {
    "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-26T17:20:00+00:00"
+   "issuedAt": "2026-12-26T19:06:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -118,7 +110,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T18:35:38.593Z"
+   "issuedAt": "2026-12-26T19:43:03.202Z"
   }
  ],
  "api": {
