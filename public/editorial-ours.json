@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-26T14:43:02.126Z",
+ "generatedAt": "2026-12-26T15:39:18.069Z",
  "forecastGeneratedAt": "2026-12-26T06:08:07.210Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T14:42:56.320Z",
+ "blendGeneratedAt": "2026-12-26T15:39:14.794Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-26T13:37:05.431Z",
@@ -18,7 +18,7 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 139\", 79\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "Bear Valley is forecast for about 137\", 79\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night, Wednesday and Wednesday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
@@ -34,12 +34,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 38\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 39\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 36\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
+   "text": "Mt. Baker is forecast for about 34\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
@@ -49,12 +49,12 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 23\", 15\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "Sun Valley is forecast for about 22\", 15\" of it Wednesday. Grand Targhee and Jackson Hole follow. The National Weather Service has heavy snow at Sun Valley Saturday. The NWS is calling for more at Sun Valley: 24 to 42 inches Saturday through Wednesday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 14\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday and Wednesday."
+   "text": "RED Mountain is forecast for about 14\", 7\" of it Saturday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday and Wednesday."
   },
   {
    "key": "the Wasatch",
@@ -64,7 +64,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 9\". Big White and SilverStar follow."
+   "text": "Big White is forecast for about 9\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": {
@@ -84,6 +84,11 @@
     "name": "NWS SEW Area Forecast Discussion",
     "issuedAt": "2026-12-26T10:41:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-26T11:37:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
    },
    {
     "name": "NWS PQR Area Forecast Discussion",
@@ -130,7 +135,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T14:42:56.320Z"
+   "issuedAt": "2026-12-26T15:39:14.794Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -147,6 +152,10 @@
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-26T10:41:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-26T11:37:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -174,7 +183,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T14:43:02.126Z"
+   "issuedAt": "2026-12-26T15:39:18.069Z"
   }
  ],
  "api": {
