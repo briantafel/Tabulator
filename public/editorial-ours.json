@@ -1,29 +1,27 @@
 {
- "generatedAt": "2026-12-26T22:44:24.069Z",
+ "generatedAt": "2026-12-26T23:35:03.850Z",
  "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T22:44:18.592Z",
+ "blendGeneratedAt": "2026-12-26T23:34:59.801Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-26T21:41:51.029Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-26",
   "to": "2026-12-31",
   "days": 6,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A storm train runs from Friday through Thursday. Systems hit the Sierra and Pacific Northwest first, then the Northeast and northern Rockies, with the Sierra and Eastern Sierra favored midweek.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 194\". The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night and Wednesday. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "Bear Valley is forecast for about 193\". The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night and Wednesday. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 185\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Saturday, Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "Palisades is forecast for about 184\", 92\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Saturday, Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
@@ -33,90 +31,52 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 42\". Cypress Mountain follows. Heavy snow at Whistler Saturday, Sunday, Monday and Tuesday."
+   "text": "Cypress Mountain is forecast for about 43\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 39\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
+   "text": "Mt. Bachelor is forecast for about 40\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls in Idaho and western Wyoming through Sunday, with strong wind in the wind-prone areas. Monday and Tuesday are mild and dry. An atmospheric river brings snow back from Wednesday through the end of the week, with snow levels above 5,000 feet midweek. Sun Valley leads with a total of 46\", and its biggest day is Thursday at 22\".",
-   "basis": "7zqrpc"
+   "text": "Sun Valley is forecast for about 46\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Jackson Hole: 14 to 27 inches Saturday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stowe is forecast for about 30\", 15\" of it Monday. Smugglers' Notch and Whiteface follow. Winter Storm Watch at Stowe from Monday to Tuesday."
+   "text": "Whiteface is forecast for about 30\", 20\" of it Monday. Stratton and Le Massif follow. Winter Storm Watch at Whiteface from Monday to Tuesday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls through Sunday, then light flurries Monday and Tuesday. Heavier snow returns Wednesday and Thursday. RED Mountain leads with a total of 23\", and its biggest day is Thursday at 8\".",
-   "basis": "68ls1d"
+   "text": "RED Mountain is forecast for about 23\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday, Wednesday and Thursday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 14\". Sun Peaks and SilverStar follow."
+   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 6\", 3\" of it Thursday. Brighton and Solitude follow. The NWS is calling for more at Powder Mountain: 6 to 14 inches Saturday night through Thursday night."
+   "text": "Powder Mountain is forecast for about 7\". Brighton and Solitude follow. The NWS is calling for more at Powder Mountain: 6 to 14 inches Saturday night through Thursday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T22:44:18.592Z"
+   "issuedAt": "2026-12-26T23:34:59.801Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T21:38:39.744Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:37:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:51:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:26:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:42:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:27:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:02:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:14:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T19:25:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-26T18:25:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T22:44:24.069Z"
+   "issuedAt": "2026-12-26T23:35:03.850Z"
   }
  ],
  "api": {
