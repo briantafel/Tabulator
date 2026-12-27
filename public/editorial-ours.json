@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T13:35:13.096Z",
+ "generatedAt": "2026-12-27T14:37:03.726Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T13:35:10.102Z",
+ "blendGeneratedAt": "2026-12-27T14:37:00.122Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T13:35:13.096Z",
@@ -18,38 +18,32 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A high wind watch covers the valley and foothills from Tuesday afternoon to Wednesday afternoon. The storms stack up with little break, bringing heavy mountain snow and periods of rain through New Year's Day. Bear Valley's biggest day is Wednesday, at 65 inches, and its total for the window is 149 inches. Palisades shows a similar build.",
-   "basis": "ccwbm5"
+   "text": "Bear Valley is forecast for about 147\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Storms stack up with little break from Monday through Thursday, with snow levels climbing and dropping. Palisades is forecast 75 inches on Wednesday, its peak day, and 146 inches total. Kirkwood's biggest day is Wednesday, at 58 inches, with snow at all elevations.",
-   "basis": "1j8gswb"
+   "text": "Palisades is forecast for about 146\", 74\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Monday morning is the best travel window of the week, but forecasters warn of major winter storms from late Tuesday through Thursday, with strong southwest winds and heavy wet snow. The NWS is calling for more, 114 to 150 inches Monday through Thursday night. Mammoth's biggest day is Thursday, at 40 inches, and its total is 87 inches.",
-   "basis": "1ian01r"
+   "text": "Mammoth is forecast for about 88\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong nor'easter tracks up the East Coast, bringing heavy wet snow to the Adirondacks and rain to the valleys. Whiteface is forecast 17 inches Monday, its biggest day, and 34 inches total. Winter Storm Watch from Monday to Tuesday. Temperatures near freezing mean rain and snow can mix at lower elevations.",
-   "basis": "1k563cy"
+   "text": "Whiteface is forecast for about 34\", 17\" of it Monday. Le Massif and Mount Snow follow. Winter Storm Watch at Whiteface from Monday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow is forecast each day through Thursday, with rain at the base of Whistler on Monday. Whistler's biggest day is Monday, at 9 inches, and its total is 27 inches. Cypress Mountain's biggest day is Tuesday, at 8 inches, and its total is 26 inches.",
-   "basis": "rio9yb"
+   "text": "Whistler is forecast for about 28\". Cypress Mountain follows. Heavy snow at Whistler Monday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A front crosses Monday with light mountain snow and gusty winds in the Blues. Another system follows Tuesday night. Mt. Bachelor's biggest day is Wednesday, at 8 inches, and its total is 24 inches. Mt. Baker is forecast 6 inches Sunday, its peak day, with 22 inches total.",
-   "basis": "1jop7iv"
+   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
   },
   {
    "key": "the northern Rockies",
@@ -61,8 +55,7 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Wind is the main story midweek, with gusts of 30 to 45 mph in the valleys Wednesday through Friday. Snow builds in the mountains from Wednesday on, with valley rain likely. Brighton's biggest day is Thursday, at 8 inches, and its total is 16 inches.",
-   "basis": "9vqop7"
+   "text": "Brighton is forecast for about 16\", 8\" of it Thursday. Solitude and Park City follow."
   },
   {
    "key": "the Kootenays",
@@ -81,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T13:35:10.102Z"
+   "issuedAt": "2026-12-27T14:37:00.122Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -104,16 +97,16 @@
    "issuedAt": "2026-12-27T11:25:00+00:00"
   },
   {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T11:04:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-27T10:41:00+00:00"
   },
   {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-27T11:04:00+00:00"
+  },
+  {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T12:20:00+00:00"
+   "issuedAt": "2026-12-27T13:35:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -129,7 +122,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T13:35:13.096Z"
+   "issuedAt": "2026-12-27T14:37:03.726Z"
   }
  ],
  "api": {
