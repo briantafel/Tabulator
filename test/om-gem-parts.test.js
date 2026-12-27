@@ -177,6 +177,16 @@ test("a model run is asked for at most MAX_TRIES times, and each try is written 
   assert.equal(unwritable.f.asked().length, 0);
 });
 
+test("one resort that keeps failing: green while tries remain, red on the last one", async () => {
+  const many = Array.from({ length: 12 }, (_, i) => ({ id: `r${i}`, latlon: [50 + i / 100, -122.95] }));
+  const over = (u) => (new URL(u).searchParams.get("latitude") === "50" ? { status: 500, text: "boom" } : null);
+  for (let tries = 0; tries < MAX_TRIES; tries++) {
+    const r = await go({ resorts: many, triesSoFar: () => tries }, fake({ over }));
+    assert.equal(r.code, tries === MAX_TRIES - 1 ? 1 : 0, `try ${tries + 1}`);
+    assert.deepEqual(r.marked("gem_global"), []);
+  }
+});
+
 test("a try count that cannot be read is never read as zero", () => {
   const env = { R2_BUCKET: "b", R2_ACCOUNT_ID: "a" };
   const p = triesPrefix("gem_global", "2026122706");

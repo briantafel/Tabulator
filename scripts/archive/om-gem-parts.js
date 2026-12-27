@@ -254,7 +254,8 @@ export async function run(outDir, { flags, resorts: all, elevations, env = proce
         await mkdir(`${outDir}/done/${part.model}`, { recursive: true });
         await writeFile(`${outDir}/done/${part.model}/${key}.json`, JSON.stringify({ runId, fetchedAt, ...sources[source] }));
       } else console.log(`::warning title=${source} incomplete::${oneLine(message)}. No done marker: ${tries + 1 < MAX_TRIES ? "the next pass fetches this run again" : `that was try ${MAX_TRIES} of ${MAX_TRIES}, the run is left as it is`}.`);
-      if (!ok) fail(source, message);
+      // The last try is red even when most resorts came: what is missing now stays missing.
+      if (!ok || (!complete && tries + 1 >= MAX_TRIES)) fail(source, message);
     } catch (e) {
       sources[source] = { ok: false, complete: false, rows: 0, failures: [e.message] };
       say(`FAILED: ${e.message}`);
