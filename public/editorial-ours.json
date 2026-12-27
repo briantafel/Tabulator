@@ -1,87 +1,139 @@
 {
- "generatedAt": "2026-12-26T23:35:03.850Z",
+ "generatedAt": "2026-12-27T00:37:59.370Z",
  "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-26T23:34:59.801Z",
+ "blendGeneratedAt": "2026-12-27T00:37:56.349Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-27T00:37:59.370Z",
+ "model": "claude-haiku-5-5",
  "window": {
-  "from": "2026-12-26",
+  "from": "2026-12-27",
   "to": "2026-12-31",
-  "days": 6,
+  "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": null,
+ "overview": "A quick warm front crosses the West Coast into Monday, then a series of storms moves in from the Pacific from Tuesday through the end of the week.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 193\". The National Weather Service has heavy snow at Bear Valley Saturday, Saturday night, Tuesday night and Wednesday. Winter Storm Warning at Bear Valley from Friday to Saturday night."
+   "text": "A strong storm is leaving the Sierra with a short lull Sunday before more systems arrive Sunday night into Monday. The bigger pattern takes hold mid-week, with several storms bringing heavy mountain snow, periods of rain and strong wind. Bear Valley projects the most, with 77 inches Wednesday and 78 Thursday.",
+   "basis": "14x20g8"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 184\", 92\" of it Wednesday. Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Saturday, Tuesday night and Wednesday. Winter Storm Warning at Palisades from Friday to Saturday night."
+   "text": "A short lull Sunday gives way to a quick system Monday, then a stronger pattern from midweek on, with heavy mountain snow and strong wind. Palisades has the top total at 181 inches. Its biggest day is Wednesday, with 88 inches, and Thursday is also heavy.",
+   "basis": "f7et41"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 132\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Wednesday. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
+   "text": "Sunday through Monday morning should be dry, the best travel window of the week. The pattern locks in from Tuesday through Thursday with heavy wet snow in the mountains and strong wind. Mammoth projects the biggest day, 82 inches Thursday, and a wind gust near 80 mph is possible Wednesday night.",
+   "basis": "2vu620"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 43\". Whistler follows. Heavy snow at Cypress Mountain Saturday, Sunday, Monday, Tuesday and Wednesday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 40\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
+   "text": "Snow is heavy on the Coast Mountains through Monday, with rain at the base of Whistler and Cypress on Monday. Cypress Mountain has the top total at 32 inches, with 7 inches on Monday. Snow tapers through the rest of the week.",
+   "basis": "13efvvw"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 46\". Jackson Hole and Grand Targhee follow. The NWS is calling for more at Jackson Hole: 14 to 27 inches Saturday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "A round of snow ends Sunday morning, then a quiet stretch Monday and Tuesday. An atmospheric river arrives Wednesday with warmer air. Snow levels rise above 5,000 feet Wednesday and Thursday, so precipitation may start as rain before turning to snow. Sun Valley projects 26 inches Thursday.",
+   "basis": "sccf3p"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 30\", 20\" of it Monday. Stratton and Le Massif follow. Winter Storm Watch at Whiteface from Monday to Tuesday."
+   "text": "A strong nor'easter brings heavy snow to the higher terrain Monday into Tuesday, with rain and a mix in the valleys. Whiteface has the top total at 30 inches, with 20 inches on Monday. Stratton and Killington see the most snow Monday, and winds gust to around 40 mph.",
+   "basis": "15l9odm"
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 23\". Whitewater and Revelstoke follow. Heavy snow at RED Mountain Saturday, Wednesday and Thursday."
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "Showers and mountain snow taper through Sunday, with a brief dry stretch before light rain returns Monday. Mt. Baker sees 7 inches Monday, with snow likely there and in the Cascades. Another system Tuesday into Wednesday brings more snow to the high Cascades and wind to the Gorge.",
+   "basis": "1qe9in4"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 7\". Brighton and Solitude follow. The NWS is calling for more at Powder Mountain: 6 to 14 inches Saturday night through Thursday night."
+   "text": "Light snow Sunday morning brings only an inch or two. Dry, mild weather holds through Tuesday. Stronger southwest winds build Wednesday and Thursday, with snow likely from Thursday. Brighton and Solitude each project 10 inches Thursday.",
+   "basis": "i1ex4q"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Light snow and flurries dominate most of the week in the BC Interior. RED Mountain sees its biggest day Wednesday, with 8 inches. Snow picks up again Thursday.",
+   "basis": "movzxv"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Light snow is expected through the week across the Okanagan ski areas. Sun Peaks sees its largest day Wednesday, with 4 inches, and snow continues Thursday.",
+   "basis": "1cp1wm4"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-26T23:34:59.801Z"
+   "issuedAt": "2026-12-27T00:37:56.349Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T21:38:39.744Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-26T22:37:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-26T20:51:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:30:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:03:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:48:00+00:00"
+  },
+  {
+   "name": "NWS ALY Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:06:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-26T22:42:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:45:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:10:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-27T00:10:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-26T23:35:03.850Z"
+   "issuedAt": "2026-12-27T00:37:59.370Z"
   }
  ],
  "api": {
-  "day": "2026-12-26",
-  "calls": 10
+  "day": "2026-12-27",
+  "calls": 2
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
