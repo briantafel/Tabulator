@@ -8,7 +8,9 @@
  *
  * <base> is the newest commit an earlier guard run finished checking. Commits after it are judged one by one along main's
  * first parent (a merge is one unit). Reverted: a change to a protected path without the approval trailer, and, when the
- * tests fail at head but pass at base, every unchecked code commit -- and only if they STILL fail on the newest main with
+ * tests fail at head but pass at base, the unchecked code commit, if there is EXACTLY ONE (with more, any of them may be
+ * innocent or approved: they are listed and left alone). A commit made by a bot identity is only ever reported. A test
+ * revert happens only if they STILL fail on the newest main with
  * nothing undone, and pass on that same snapshot with the commits undone (so data that recovers in between cannot get
  * innocent code undone). A revert is tested before it is pushed, is a new commit
  * (never a force push), and happens only when guard-paths.json says mode "revert"; in mode "report" it only alerts.
@@ -27,7 +29,6 @@ import { fileURLToPath } from "node:url";
 export const BRANCH = process.env.GUARD_BRANCH || "main";
 export const LABEL = "guard";
 export const REHEARSAL_LABEL = "guard-rehearsal";
-export const MAX_REVERT = 10;
 export const REVERT_TAG = "Guard-Revert:";
 export const RECORD_STEP = "Checked up to here";
 
@@ -61,13 +62,17 @@ export function judge(commit, cfg, duringRun) {
   const inner = (commit.merged ?? []).filter((m) => protectedOf(m).length > 0);
   const approved = (!commit.unit && hasTrailer(commit.message, cfg)) || (inner.length > 0 && inner.every((m) => hasTrailer(m.message, cfg)));
   const violation = protectedFiles.length > 0 && !approved && !bot && !guardRevert;
-  return { ...commit, protectedFiles, code: code && !bot, bot, tagged, guardRevert, violation };
+  // how many pieces of work undoing this commit would take away: a merge holds as many as it brought in
+  const codeCommits = (commit.merged ?? []).filter((m) => m.files.some((f) => !matches(f, cfg.data) || protectedOf(m).includes(f))).length || 1;
+  return { ...commit, protectedFiles, code: code && !bot, bot, botMade: botEmail && !commit.unit, codeCommits, tagged, guardRevert, violation };
 }
 
 /* Pure: what to do about the judged commits (oldest first). */
 export function decide(judged, { headTests, baseTests }) {
   const alerts = [], revert = new Set();
-  const never = (c) => c.tagged || c.unit;   // a guard revert, or a stretch of history that cannot be taken apart safely
+  // a guard revert, a stretch of history that cannot be taken apart safely, or a workflow's own commit (a re-run promotion
+  // falls outside its run's window and would look unapproved)
+  const never = (c) => c.tagged || c.unit || c.botMade;
   for (const c of judged.filter((x) => x.violation)) {
     if (!never(c)) revert.add(c.sha);
     alerts.push(`${c.sha.slice(0, 8)} "${c.subject}" changes protected files without the approval trailer: ${c.protectedFiles.join(", ")}${never(c) ? " (not reverted automatically)" : ""}`);
@@ -76,14 +81,19 @@ export function decide(judged, { headTests, baseTests }) {
   let forTests = false;   // does the plan undo anything because of failing tests?
   if (headTests === "recovered") alerts.push("Tests failed on the pushed commit but pass on the newest branch with nothing undone (the data changed since, or a test is flaky). Nothing was reverted for the tests.");
   if (headTests === "unexplained") alerts.push("Tests fail on the newest branch with these commits and also with them undone, so they are not the cause (bad data, or something older). Nothing was reverted for the tests: the branch needs a fix.");
+  if (headTests === "superseded") alerts.push("Tests fail, and more code landed while they were running, so there is no single commit to undo. Nothing was reverted for the tests: the branch needs a fix by hand.");
   if (headTests === "fail") {
-    const undo = code.filter((c) => !never(c));
+    // everything that could be to blame: the unchecked code, and any model file a workflow promoted in the same stretch
+    const suspects = judged.filter((c) => !c.guardRevert && (c.code || (c.bot && c.protectedFiles.length > 0)));
+    const count = suspects.reduce((n, c) => n + c.codeCommits, 0);
+    const named = suspects.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"${c.codeCommits > 1 ? ` (a merge of ${c.codeCommits} code commits)` : ""}`).join(", ");
     if (baseTests !== "pass") alerts.push("Tests fail, and they also fail at the last checked commit (or that could not be tested), so no commit here is to blame. Nothing was reverted for the tests: main needs a fix.");
-    else if (!code.length) alerts.push("Tests fail but no unchecked code commit exists (only data changed). Nothing was reverted for the tests: look at the data.");
-    else if (code.some((c) => c.unit)) alerts.push("Tests fail, but the new history does not sit on top of the last checked commit (a branch was fast-forwarded), so it is not reverted automatically.");
-    else if (!undo.length) alerts.push("Tests fail after a guard revert. It is never undone automatically: main needs a fix by hand.");
-    else if (undo.length > MAX_REVERT) alerts.push(`Tests fail across ${undo.length} unchecked code commits, too many to revert blindly (limit ${MAX_REVERT}). Nothing was reverted for the tests.`);
-    else { forTests = true; for (const c of undo) revert.add(c.sha); alerts.push(`Tests fail with these commits and passed before them: ${undo.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"`).join(", ")}`); }
+    else if (!suspects.length) alerts.push("Tests fail but no unchecked code commit exists (only data changed). Nothing was reverted for the tests: look at the data.");
+    else if (suspects.some((c) => c.unit)) alerts.push("Tests fail, but the new history does not sit on top of the last checked commit (a branch was fast-forwarded), so it is not reverted automatically.");
+    else if (count > 1) alerts.push(`Tests fail, and ${count} unchecked code commits could be the cause. The guard only undoes a single one, so nothing was reverted for the tests. Look at: ${named}`);
+    else if (suspects[0].tagged) alerts.push("Tests fail after a guard revert. It is never undone automatically: main needs a fix by hand.");
+    else if (suspects[0].botMade) alerts.push(`Tests fail and the only unchecked commit was made by a workflow, which is never undone automatically: ${named}`);
+    else { forTests = true; revert.add(suspects[0].sha); alerts.push(`Tests fail with this commit and passed before it: ${named}`); }
   }
   const list = judged.filter((c) => revert.has(c.sha)).reverse();   // newest first
   const workflowFiles = [...new Set(judged.filter((c) => revert.has(c.sha) || (c.violation && never(c))).flatMap((c) => c.files.filter(isWorkflow)))];
@@ -191,6 +201,13 @@ export function prepare({ cwd, judged, headTests, baseTests, cfg, runTests, remo
     plan = decide(judged, { headTests, baseTests });
   }
   // report mode pushes nothing, so there is no revert to test. A conflict is reported by `act`.
+  // code that landed since the tested commit is unchecked too: the one commit is no longer the only one
+  const head = judged.at(-1).sha;
+  const newer = plan.forTests && readCommits(cwd, head, now, cfg).some((c) => c.files.some((f) => !matches(f, cfg.data) || (c.protected ?? []).includes(f)));
+  if (newer) {
+    headTests = "superseded";
+    plan = decide(judged, { headTests, baseTests });
+  }
   if (!reverting || !plan.revert.length) return { headTests, tested: null };
   const build = () => { try { return buildRevert(cwd, plan.revert, cfg, { onto: now }); } catch (e) { log(`::warning::${e.message}`); return null; } };
   let made = build();
@@ -280,7 +297,7 @@ function main([cmd, ...rest], env = process.env) {
     return 0;
   }
   const results = { headTests: opt("head-tests"), baseTests: opt("base-tests") };
-  if (![results.headTests, results.baseTests].every((r) => ["pass", "fail", "skipped", "recovered", "unexplained"].includes(r)) && cmd !== "plan") { console.log("::error title=Guard::unknown test result"); return 1; }
+  if (![results.headTests, results.baseTests].every((r) => ["pass", "fail", "skipped", "recovered", "unexplained", "superseded"].includes(r)) && cmd !== "plan") { console.log("::error title=Guard::unknown test result"); return 1; }
   if (cmd === "prepare") {
     const script = join(dirname(fileURLToPath(import.meta.url)), "guard-tests.sh");
     const clean = { ...env }; delete clean.GH_TOKEN;

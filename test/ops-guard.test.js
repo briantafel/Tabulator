@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
-import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, prepare, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
+import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, prepare, readCommits, revertAndPush, RECORD_STEP } from "../scripts/ops/guard.mjs";
 import { GUARD_FILES, checkGuard } from "../scripts/ops/health-check.mjs";
 
 const shipped = loadConfig();
@@ -68,14 +68,13 @@ test("a merge counts as approved only if every merged commit that touches protec
   assert.equal(J({ files, merged: [{ files: ["a.js"], message: "m" }] }).violation, true);
 });
 
-test("tests: revert only when base passes; never the guard's own revert; too many commits is an alert", () => {
+test("tests: revert only when base passes; never the guard's own revert; two commits is an alert", () => {
   const code = J({ sha: "1", files: ["src/App.jsx"] });
   assert.deepEqual(decide([code], fail).revert, [code.sha]);
   assert.deepEqual(decide([code], { headTests: "fail", baseTests: "fail" }).revert, [], "already broken: not this push");
   assert.deepEqual(decide([code], { headTests: "fail", baseTests: "skipped" }).revert, []);
   assert.deepEqual(decide([{ ...code, guardRevert: true }], fail).revert, [], "no revert loop");
-  const many = Array.from({ length: MAX_REVERT + 1 }, (_, i) => J({ sha: i.toString(16), files: ["a.js"] }));
-  assert.deepEqual(decide(many, fail).revert, []);
+  assert.deepEqual(decide([code, J({ sha: "9", files: ["a.js"] })], fail).revert, []);
   assert.deepEqual(decide([J({ sha: "2", files: [".github/workflows/x.yml"] })], fail).workflowFiles, [".github/workflows/x.yml"]);
 });
 
@@ -104,12 +103,15 @@ test("multi-commit push with a data commit racing in: the code is reverted, the 
   r.commit(r.work, { "public/flags.json": "on\n" }, "flip a switch");
   const head = r.commit(r.work, { "src/a.js": "bad\n", ".github/workflows/w.yml": "v2\n" }, "break it");
   r.dataCommit("2\n");   // lands after the pushed head, before the revert
-  const plan = decide(r.judged(head), fail);
-  assert.equal(plan.revert.length, 2);
+  // two code commits: only the unapproved switch is undone, not whatever the tests are unhappy about
+  assert.equal(decide(r.judged(head), fail).revert.length, 1);
+  const alone = readCommits(r.work, `${head}^1`, head, cfg).map((x) => judge(x, cfg, () => true));
+  const plan = decide(alone, fail);
+  assert.deepEqual(plan.revert, [head]);
   assert.deepEqual(plan.workflowFiles, [".github/workflows/w.yml"]);
   const made = push(r.work, plan.revert);
   assert.ok(made);
-  assert.equal(r.read("public/flags.json"), "off\n");
+  assert.equal(r.read("public/flags.json"), "on\n");
   assert.equal(r.read("src/a.js"), "good\n");
   assert.equal(r.read("public/forecast.json"), "2\n", "the data commit is not lost");
   assert.equal(r.read(".github/workflows/w.yml"), "v2\n", "workflow files are left for a person");
@@ -404,4 +406,55 @@ test("the test step survives failing tests under GitHub's bash -e and records wh
   assert.deepEqual(testStep([1, 1, 1]), { status: 0, out: "head_tests=fail base_tests=fail" });
   assert.equal(testStep([3]).status, 1);
   assert.equal(testStep([1, 1, 3]).status, 1);
+});
+
+/* Verifier, 2026-12-27: one bad commit must not take innocent or approved work with it. */
+test("approved, innocent and bad commits together: nothing is undone for the tests, all three are listed", () => {
+  const r = repo();
+  const a = r.commit(r.work, { "public/blend.json": "1\n" }, "approved weights\n\nForecast-Change: approved-by-brian");
+  const b = r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const plan = decide(r.judged(head), fail);
+  assert.deepEqual(plan.revert, []);
+  for (const sha of [a, b, head]) assert.ok(plan.alerts[0].includes(sha.slice(0, 8)), plan.alerts[0]);
+  assert.equal(prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => assert.fail("nothing to undo, nothing to test"), log: quiet }).tested, null);
+});
+
+test("a merge of several code commits is not undone for the tests", () => {
+  const r = repo();
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  for (const [f, v] of [["src/b.js", "innocent\n"], ["src/a.js", "bad\n"]]) { writeFileSync(join(r.work, f), v); r.g(r.work, "add", "-A"); r.g(r.work, "commit", "-qm", f); }
+  r.g(r.work, "checkout", "-q", "main");
+  r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  const plan = decide(r.judged(r.g(r.work, "rev-parse", "HEAD")), fail);
+  assert.deepEqual(plan.revert, []);
+  assert.match(plan.alerts[0], /merge of 2 code commits/);
+});
+
+test("a re-run model promotion (outside its run's window) is reported, never reverted", () => {
+  const promo = { email: BOT, subject: "models: promote judged temperature / SLR", files: ["public/temp-model.json"] };
+  const rerun = J({ sha: "a", ...promo }, () => false);
+  assert.equal(rerun.violation, true);
+  for (const results of [pass, fail]) {
+    const plan = decide([rerun], results);
+    assert.deepEqual(plan.revert, []);
+    assert.match(plan.alerts.join(" "), /not reverted automatically/);
+  }
+});
+
+test("an accepted promotion beside one code commit makes two suspects: nothing is undone for the tests", () => {
+  const promo = J({ sha: "b", email: BOT, subject: "models: promote judged temperature / SLR", files: ["public/temp-model.json"] }, () => true);
+  assert.equal(promo.violation, false);
+  assert.deepEqual(decide([promo, J({ sha: "c", files: ["src/App.jsx"] })], fail).revert, []);
+  assert.deepEqual(decide([promo], fail).revert, []);
+});
+
+test("code landing while the tests run: the single commit is no longer the only one, so nothing is undone", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const judged = r.judged(head);
+  r.commit(r.work, { "src/b.js": "more\n" }, "more code");
+  assert.deepEqual(prepare({ cwd: r.work, judged, ...fail, cfg, runTests: () => 1, log: quiet }), { headTests: "superseded", tested: null });
+  assert.deepEqual(decide(judged, { headTests: "superseded", baseTests: "pass" }).revert, []);
 });

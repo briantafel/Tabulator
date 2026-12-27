@@ -42,3 +42,4 @@
 - Guard (guard.yml, scripts/ops/guard*): a step's shell is `bash -e`; to read a failing command's exit code use `set +e` first (found 2026-12-27 by rehearsal: the live guard died at the first failing test).
 - Guard rehearsal: branch from the guard branch, change guard.yml's push branches to tmp/guard-rehearsal-*, mode revert, add a test that can fail; it then guards that branch only (no deploys, issues labelled guard-rehearsal). Each failing run takes 8-15 min. 2026-12-27 branches tmp/guard-rehearsal-a..d are left for Brian to delete (403 here).
 - Protected paths now include workers/scheduler/index.js and a few shared files: changing them needs Brian's approval trailer. parse.js and scrape.js are left open on purpose.
+- Guard (verifier, 2026-12-27): for failing tests it undoes only when exactly one unchecked code commit exists, and never a bot commit; otherwise it alerts and lists them.
