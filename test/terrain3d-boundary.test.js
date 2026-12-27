@@ -99,3 +99,22 @@ test("no bundled run or lift lies mostly outside the ring, bar two unnamed stubs
   // the two unnamed intermediate stubs by the Shedhorn side were already outside the old ring; the two expert lines across Dakota Bowl are gone
   assert.deepEqual(out.map((t) => [t.d, t.n, t.p[0], t.p[1]]), [["i", "", 1105, -1694], ["i", "", 1205, -1838]]);
 });
+
+test("the viewer's live/saved OSM merge clips by LENGTH inside the ring, so the Dakota Bowl lines cannot come back", () => {
+  const src = readFileSync(new URL("../public/terrain3d/index.html", import.meta.url), "utf8");
+  const grab = (re) => { const m = src.match(re); assert.ok(m, `index.html no longer has ${re}`); return m[0]; };
+  const code = [grab(/function inPoly\(x,y\)\{.*\}\n/), grab(/const KEEP_OUT=\[.*\];/), grab(/function shareIn\(p\)\{[\s\S]*?return tot\?ins\/tot:0;\}/)].join("\n");
+  const { inPoly, shareIn, KEEP_OUT } = new Function("bnd", `${code}\nreturn {inPoly,shareIn,KEEP_OUT};`)(flat);
+  assert.deepEqual(KEEP_OUT, cfg.keep);                              // same keep list as the map ring file
+  assert.ok(inPoly(-240, -747) && !inPoly(-600, -500));
+  const toM = (g) => g.flatMap(({ lat, lon }) => { const [x, y] = toXY(lat, lon); return [Math.round(x), Math.round(y)]; });
+  const ways = json("public/terrain3d/osm_bigsky.json").elements.filter((w) => w.geometry && w.geometry.length > 1);
+  const gone = new Set(), kept = [];
+  for (const w of ways) {
+    const s = shareIn(toM(w.geometry));
+    if (!KEEP_OUT.includes((w.tags || {}).name) && s < 0.5) gone.add(w.id); else kept.push([w, s]);
+  }
+  assert.ok(gone.has(1461982321) && gone.has(1461982322), "the two unnamed Dakota Bowl expert ways are drawn again");
+  for (const [w, s] of kept) assert.ok(s >= 0.5 || KEEP_OUT.includes(w.tags.name), `${w.id} ${w.tags.name} is mostly outside the ring and still drawn`);
+  assert.ok(kept.some(([w]) => w.tags.name === "One and Only"), "the One and Only gondola must stay drawn");
+});

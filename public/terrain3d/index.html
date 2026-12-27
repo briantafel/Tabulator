@@ -218,6 +218,9 @@ trails.push({d:'b',n:'Resort boundary',p:await (await fetch('boundary.json')).js
 // East side of the resort: the bundled run data stops at X~2500 m, so fetch the rest live from OpenStreetMap (read-only).
 const bnd=trails[trails.length-1].p;
 function inPoly(x,y){let c=false;for(let i=0,j=bnd.length-2;i<bnd.length;i+=2){const xi=bnd[i],yi=bnd[i+1],xj=bnd[j],yj=bnd[j+1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;j=i;}return c;}
+const KEEP_OUT=['One and Only'];   // drawn although mostly outside the ring: the "keep" list in scripts/maps/boundaries/big-sky.json (Brian 2026-12-23)
+function shareIn(p){let tot=0,ins=0;for(let k=2;k<p.length;k+=2){const ax=p[k-2],ay=p[k-1],bx=p[k],by=p[k+1],n=Math.max(1,Math.round(Math.hypot(bx-ax,by-ay)/5));
+ for(let j=0;j<n;j++){tot++;if(inPoly(ax+(bx-ax)*(j+.5)/n,ay+(by-ay)*(j+.5)/n))ins++;}}return tot?ins/tot:0;}
 function dupB(p){const B=window.__B0||(window.__B0=trails.filter(t=>t.d!=='b'&&t.p&&t.p.length>=4));let hit=0,tot=0;
  for(let k=0;k<p.length;k+=2){tot++;const x=p[k],y=p[k+1];let ok=false;
   for(const t of B){const q=t.p;for(let i=0;i<q.length-2;i+=2){const ax=q[i],ay=q[i+1],dx=q[i+2]-ax,dy=q[i+3]-ay;
@@ -239,7 +242,7 @@ async function eastRuns(){
  for(const w of js.elements||[]){if(!w.geometry||w.geometry.length<2)continue;const tg=w.tags||{};
   const p=[];for(const g of w.geometry){p.push(Math.round(Rr*(g.lon-lon0)*Math.PI/180*cf),Math.round((Rr*Math.log(Math.tan(Math.PI/4+g.lat*Math.PI/360))-my0)*cf));}
   if(dupB(p))continue;            // already in the bundled west data (same line within 20 m)
-  let ins=0;for(let k=0;k<p.length;k+=2)if(inPoly(p[k],p[k+1]))ins++;if(ins<p.length/4)continue;   // drops neighbouring areas
+  if(!KEEP_OUT.includes(tg.name)&&shareIn(p)<.5)continue;   // drops neighbouring areas: under half of the LENGTH inside the ring (as scripts/maps/boundary.py does; it used to count vertices, which let a 2-vertex way across Dakota Bowl through)
   const lift=!!tg.aerialway;let d=lift?'l':(DIF[tg['piste:difficulty']]||'n');
   if(!lift){const L=Math.hypot(p[p.length-2]-p[0],p[p.length-1]-p[1]);let len=0;for(let k=2;k<p.length;k+=2)len+=Math.hypot(p[k]-p[k-2],p[k+1]-p[k-1]);
    if(tg.area==='yes'||(len>300&&L<0.15*len))continue;                                         // area outlines are not runs
