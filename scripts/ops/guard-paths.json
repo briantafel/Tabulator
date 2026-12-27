@@ -1,7 +1,7 @@
 {
   "_read_me": "What the guard (.github/workflows/guard.yml) protects on main. A push that changes a PROTECTED path is reverted unless the commit message has the trailer below, which only a change Brian approved may carry. Repair and health agents never add it.",
   "_mode": "\"report\" = alerts only, nothing is reverted. \"revert\" = undo offending commits (needs Brian).",
-  "mode": "report",
+  "mode": "revert",
   "trailer": "Forecast-Change: approved-by-brian",
 
   "protected": [
