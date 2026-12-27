@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T16:37:00.882Z",
+ "generatedAt": "2026-12-27T17:35:59.667Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T16:36:58.066Z",
+ "blendGeneratedAt": "2026-12-27T17:35:52.439Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T16:37:00.882Z",
@@ -36,24 +36,22 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong Nor'easter tracks up the East Coast from Monday into Tuesday, bringing heavy wet snow to the Adirondacks and the higher Greens. Valley areas will see rain or a mix before colder air brings snow Monday night. Whiteface leads with 34\" total and a peak of 18\" on Monday. Snow showers taper off through the week, with quiet weather expected after.",
-   "basis": "1aaumi5"
+   "text": "Whiteface is forecast for about 36\", 18\" of it Monday. Mount Snow and Le Massif follow. Winter Storm Watch at Whiteface from Monday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler is forecast for about 28\". Cypress Mountain follows. Heavy snow at Whistler Monday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 32\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 23\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
+   "text": "Mt. Baker is forecast for about 25\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A quiet start is followed by a shift to snow in Wyoming and Idaho from Wednesday. Forecasters expect an atmospheric river to reach central Idaho later in the week, with heavy snow possible. Sun Valley leads with 29\" total and a peak of 15\" on Thursday. The NWS is calling for more, 29 to 49 inches Tuesday night through Thursday night.",
-   "basis": "va6s89"
+   "text": "Sun Valley is forecast for about 29\", 15\" of it Thursday. Jackson Hole and Grand Targhee follow. The NWS is calling for more at Sun Valley: 29 to 49 inches Tuesday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Wasatch",
@@ -70,15 +68,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow stays light across the Okanagan ranges, with the heaviest falling Thursday. Sun Peaks leads with 9\" total and a peak of 4\" on Thursday. Big White and SilverStar see only light snow.",
-   "basis": "1ahzkeb"
+   "text": "Sun Peaks is forecast for about 10\". Big White and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T16:36:58.066Z"
+   "issuedAt": "2026-12-27T17:35:52.439Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -98,11 +95,11 @@
   },
   {
    "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T11:25:00+00:00"
+   "issuedAt": "2026-12-27T17:21:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:41:00+00:00"
+   "issuedAt": "2026-12-27T16:50:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -118,7 +115,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:10:00+00:00"
+   "issuedAt": "2026-12-27T17:05:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -126,7 +123,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T16:37:00.882Z"
+   "issuedAt": "2026-12-27T17:35:59.667Z"
   }
  ],
  "api": {
