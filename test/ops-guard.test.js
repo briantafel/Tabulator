@@ -458,3 +458,43 @@ test("code landing while the tests run: the single commit is no longer the only 
   assert.deepEqual(prepare({ cwd: r.work, judged, ...fail, cfg, runTests: () => 1, log: quiet }), { headTests: "superseded", tested: null });
   assert.deepEqual(decide(judged, { headTests: "superseded", baseTests: "pass" }).revert, []);
 });
+
+/* Verifier, 2026-12-27: an unapproved protected change inside a merge must not take the rest of the merge with it. */
+function mergeOf(r, commits) {
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  const shas = commits.map(([f, v, msg]) => { mkdirSync(dirname(join(r.work, f)), { recursive: true }); writeFileSync(join(r.work, f), v); r.g(r.work, "add", "-A"); r.g(r.work, "commit", "-qm", msg); return r.g(r.work, "rev-parse", "HEAD"); });
+  r.g(r.work, "checkout", "-q", "main");
+  r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  return { shas, head: r.g(r.work, "rev-parse", "HEAD") };
+}
+const onlyReported = (r, head, named, notNamed) => {
+  for (const results of [pass, fail]) {
+    const plan = decide(r.judged(head), results);
+    assert.deepEqual(plan.revert, []);
+    const about = plan.alerts[0].split("Without the trailer:")[1];
+    assert.match(plan.alerts[0], /not reverted automatically/);
+    for (const sha of named) assert.ok(about.includes(sha.slice(0, 8)), plan.alerts[0]);
+    for (const sha of notNamed) assert.ok(!about.includes(sha.slice(0, 8)), plan.alerts[0]);
+  }
+};
+const OK = "\n\nForecast-Change: approved-by-brian";
+
+test("approved, innocent and unapproved work in one merge: nothing is undone, only the unapproved commit is named", () => {
+  const r = repo();
+  const { shas: [a, b, c], head } = mergeOf(r, [["public/blend.json", "1\n", "approved weights" + OK], ["src/b.js", "innocent\n", "innocent work"], ["scripts/blend/x.js", "quiet\n", "quiet change"]]);
+  onlyReported(r, head, [c], [a, b]);
+});
+
+test("an approved change and its lint fix without the trailer, merged together: the approved change stays", () => {
+  const r = repo();
+  const { shas: [a, b], head } = mergeOf(r, [["scripts/blend/x.js", "const w = 1\n", "approved weights" + OK], ["scripts/blend/x.js", "const w = 1;\n", "lint fix"]]);
+  onlyReported(r, head, [b], [a]);
+});
+
+test("a single unapproved protected commit is still undone, merged or not", () => {
+  const r = repo();
+  const { head } = mergeOf(r, [["scripts/blend/x.js", "quiet\n", "quiet change"]]);
+  assert.deepEqual(decide(r.judged(head), pass).revert, [head]);
+  assert.deepEqual(decide([J({ sha: "d", files: ["public/blend.json"] })], pass).revert, ["d"]);
+});

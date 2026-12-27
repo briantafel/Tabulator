@@ -9,7 +9,9 @@
  * <base> is the newest commit an earlier guard run finished checking. Commits after it are judged one by one along main's
  * first parent (a merge is one unit). Reverted: a change to a protected path without the approval trailer, and, when the
  * tests fail at head but pass at base, the unchecked code commit, if there is EXACTLY ONE (with more, any of them may be
- * innocent or approved: they are listed and left alone). A commit made by a bot identity is only ever reported. A test
+ * innocent or approved: they are listed and left alone). The same holds for an unapproved protected change that arrived in a
+ * merge of several code commits: the merge is left alone and the inner commits lacking the trailer are named. A commit made
+ * by a bot identity is only ever reported. A test
  * revert happens only if they STILL fail on the newest main with
  * nothing undone, and pass on that same snapshot with the commits undone (so data that recovers in between cannot get
  * innocent code undone). A revert is tested before it is pushed, is a new commit
@@ -64,7 +66,8 @@ export function judge(commit, cfg, duringRun) {
   const violation = protectedFiles.length > 0 && !approved && !bot && !guardRevert;
   // how many pieces of work undoing this commit would take away: a merge holds as many as it brought in
   const codeCommits = (commit.merged ?? []).filter((m) => m.files.some((f) => !matches(f, cfg.data) || protectedOf(m).includes(f))).length || 1;
-  return { ...commit, protectedFiles, code: code && !bot, bot, botMade: botEmail && !commit.unit, codeCommits, tagged, guardRevert, violation };
+  const merged = commit.merged?.map((m) => ({ ...m, lacking: protectedOf(m).length > 0 && !hasTrailer(m.message, cfg) }));
+  return { ...commit, merged, protectedFiles, code: code && !bot, bot, botMade: botEmail && !commit.unit, codeCommits, tagged, guardRevert, violation };
 }
 
 /* Pure: what to do about the judged commits (oldest first). */
@@ -74,8 +77,12 @@ export function decide(judged, { headTests, baseTests }) {
   // falls outside its run's window and would look unapproved)
   const never = (c) => c.tagged || c.unit || c.botMade;
   for (const c of judged.filter((x) => x.violation)) {
-    if (!never(c)) revert.add(c.sha);
-    alerts.push(`${c.sha.slice(0, 8)} "${c.subject}" changes protected files without the approval trailer: ${c.protectedFiles.join(", ")}${never(c) ? " (not reverted automatically)" : ""}`);
+    // undoing a merge takes everything it brought in, approved and unrelated work included
+    const bundle = c.codeCommits > 1;
+    if (!never(c) && !bundle) revert.add(c.sha);
+    const lacking = (c.merged ?? []).filter((m) => m.lacking).map((m) => `${m.sha.slice(0, 8)} "${m.subject}"`);
+    const left = bundle && !never(c) ? ` (not reverted automatically: it is a merge of ${c.codeCommits} code commits. Without the trailer: ${lacking.join(", ") || "the merge commit's own changes"})` : never(c) ? " (not reverted automatically)" : "";
+    alerts.push(`${c.sha.slice(0, 8)} "${c.subject}" changes protected files without the approval trailer: ${c.protectedFiles.join(", ")}${left}`);
   }
   const code = judged.filter((c) => c.code && !c.guardRevert);
   let forTests = false;   // does the plan undo anything because of failing tests?
@@ -96,7 +103,7 @@ export function decide(judged, { headTests, baseTests }) {
     else { forTests = true; revert.add(suspects[0].sha); alerts.push(`Tests fail with this commit and passed before it: ${named}`); }
   }
   const list = judged.filter((c) => revert.has(c.sha)).reverse();   // newest first
-  const workflowFiles = [...new Set(judged.filter((c) => revert.has(c.sha) || (c.violation && never(c))).flatMap((c) => c.files.filter(isWorkflow)))];
+  const workflowFiles = [...new Set(judged.filter((c) => c.violation || revert.has(c.sha)).flatMap((c) => c.files.filter(isWorkflow)))];
   return { revert: list.map((c) => c.sha), workflowFiles, alerts, forTests };
 }
 
@@ -109,7 +116,8 @@ const content = (cwd, ref, path) => (blob(cwd, ref, path) ? git(cwd, ["show", `$
 const protectedIn = (cwd, a, b, files, cfg) => files.filter((f) => isProtected(f, cfg) && (!cfg.keyed?.[f] || keyedChange(content(cwd, a, f), content(cwd, b, f), cfg.keyed[f])));
 const oneCommit = (cwd, sha, cfg) => {
   const files = changed(cwd, `${sha}^1`, sha);
-  return { message: git(cwd, ["show", "-s", "--format=%B", sha]), files, protected: protectedIn(cwd, `${sha}^1`, sha, files, cfg) };
+  const [subject, ...body] = git(cwd, ["show", "-s", "--format=%s%n%B", sha]).split("\n");
+  return { sha, subject, message: body.join("\n"), files, protected: protectedIn(cwd, `${sha}^1`, sha, files, cfg) };
 };
 const meta = (cwd, sha) => {
   const [subject, email, date, parents, ...body] = git(cwd, ["show", "-s", "--format=%s%n%ce%n%cI%n%P%n%B", sha]).split("\n");
