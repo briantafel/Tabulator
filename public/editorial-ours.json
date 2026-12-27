@@ -1,57 +1,52 @@
 {
- "generatedAt": "2026-12-27T01:43:32.061Z",
+ "generatedAt": "2026-12-27T02:43:17.595Z",
  "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T01:43:26.302Z",
+ "blendGeneratedAt": "2026-12-27T02:43:12.098Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-27T00:37:59.370Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-27",
   "to": "2026-12-31",
   "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A quick warm front crosses the West Coast into Monday, then a series of storms moves in from the Pacific from Tuesday through the end of the week.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A strong storm is leaving the Sierra with a short lull Sunday before more systems arrive Sunday night into Monday. The bigger pattern takes hold mid-week, with several storms bringing heavy mountain snow, periods of rain and strong wind. Bear Valley projects the most, with 77 inches Wednesday and 78 Thursday.",
-   "basis": "14x20g8"
+   "text": "Bear Valley is forecast for about 186\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night. Winter Storm Warning at Bear Valley from Friday to Saturday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A short lull Sunday gives way to a quick system Monday, then a stronger pattern from midweek on, with heavy mountain snow and strong wind. Palisades has the top total at 181 inches. Its biggest day is Wednesday, with 88 inches, and Thursday is also heavy.",
-   "basis": "f7et41"
+   "text": "Palisades is forecast for about 189\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night. Winter Storm Warning at Palisades from Friday to Saturday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Sunday through Monday morning should be dry, the best travel window of the week. The pattern locks in from Tuesday through Thursday with heavy wet snow in the mountains and strong wind. Mammoth projects the biggest day, 82 inches Thursday, and a wind gust near 80 mph is possible Wednesday night.",
-   "basis": "2vu620"
+   "text": "Mammoth is forecast for about 157\", 95\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. Winter Weather Advisory at Mammoth from Saturday to Saturday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 35\". Whistler follows. Heavy snow at Cypress Mountain Monday, Tuesday and Wednesday."
-  },
-  {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 42\", 25\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "Cypress Mountain is forecast for about 35\". Whistler follows. Heavy snow at Cypress Mountain Sunday, Monday, Tuesday and Wednesday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stratton is forecast for about 31\", 25\" of it Monday. Whiteface and Le Massif follow. Winter Storm Watch at Stratton from Monday to Tuesday."
+   "text": "Stratton is forecast for about 31\", 25\" of it Monday. Killington and Sugarbush follow. Winter Storm Watch at Stratton from Monday to Tuesday."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Sun Valley is forecast for about 41\", 25\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 26\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
+   "text": "Mt. Bachelor is forecast for about 22\". Mt. Baker and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
   },
   {
    "key": "the Wasatch",
@@ -61,7 +56,7 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 15\", 9\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 14\", 9\" of it Wednesday. Revelstoke and Whitewater follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
@@ -73,55 +68,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T01:43:26.302Z"
+   "issuedAt": "2026-12-27T02:43:12.098Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-26T21:38:39.744Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:37:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T20:51:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:30:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:03:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:06:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:48:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:42:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:45:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:10:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-27T00:10:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T01:43:32.061Z"
+   "issuedAt": "2026-12-27T02:43:17.595Z"
   }
  ],
  "api": {
