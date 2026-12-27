@@ -35,7 +35,7 @@ from pathlib import Path  # noqa: E402
 
 cfg = json.loads((B.DIR / "big-sky.json").read_text())
 new_ring, osm_ring = B.load("big-sky"), [tuple(p) for p in cfg["ring_osm"]]
-assert len(osm_ring) == 131 and new_ring != osm_ring and cfg["official_line"]["margin_m"] >= 100
+assert len(osm_ring) == 131 and new_ring != osm_ring and cfg["official_line"]["result"]["clearance_to_fitted_line_m"]["min"] >= 10
 osm = json.loads((Path(__file__).resolve().parents[2] / "public/terrain3d/osm_bigsky.json").read_text())["elements"]
 
 

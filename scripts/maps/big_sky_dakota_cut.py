@@ -8,7 +8,7 @@ Why: the ring is OSM way 1254863688. Along the stretch from the summit gate to D
 outside the yellow Ski Area Boundary on the official 2026-27 South Face map (Dakota Bowl, Hanging Valley and Wyoming Bowl,
 printed "BACKCOUNTRY! USE EXTREME CAUTION"). The official line has no published coordinates; "official_line" is the painted
 yellow path (the PDF's vector path, not a hand trace) put on the DEM by a camera fit to OSM lifts and runs. See that block for
-the fit residuals and the margin. The line is pulled INWARD by margin_m so any fit error removes ground rather than keeps it.
+the fit residuals and clearances. The line is aimed margin_m INWARD so fit error tends to remove ground rather than keep it; the achieved clearance is smaller (see result).
 Named runs and lifts that the official map draws inside the line ("protect") are kept whole.
 """
 import json
@@ -99,6 +99,19 @@ def thin(new, old_xy, tol):
     return out + [out[0]]
 
 
+def clearance(cfg, old, new):
+    """How far the NEW stretch really sits from the fitted official line, sampled every 5 m (the margin is only the aim: protected
+    runs and the straight leg to the summit corner bring it closer). Whole metres, min rounded down."""
+    line = LineString([to_xy(*p) for p in cfg["official_line"]["line"]])
+    stretch = new.exterior.difference(old.exterior.buffer(0.7))
+    d = []
+    for g in getattr(stretch, "geoms", [stretch]):
+        d += [line.distance(g.interpolate(k * 5.0)) for k in range(int(g.length / 5) + 1)]
+    d.sort()
+    q = lambda f: round(d[int(f * (len(d) - 1))])  # noqa: E731
+    return {"min": math.floor(d[0]), "p10": q(0.1), "median": q(0.5), "p90": q(0.9), "stretch_m": round(stretch.length)}
+
+
 def main():
     cfg = json.loads(RING_FILE.read_text())
     old, new, ring_ll, old_xy = build(cfg)
@@ -115,7 +128,8 @@ def main():
             ring.append([round(la, 6), round(lo, 6)])
             viewer += [round(x), round(y)]
     cfg["ring"] = ring
-    cfg["official_line"]["result"] = {"removed_ha": round((old.area - new.area) / 1e4, 1), "ring_points": len(ring)}
+    cfg["official_line"]["result"] = {"removed_ha": round((old.area - new.area) / 1e4, 1), "ring_points": len(ring),
+                                      "clearance_to_fitted_line_m": clearance(cfg, old, new)}
     RING_FILE.write_text(json.dumps(cfg))
     VIEWER_FILE.write_text(json.dumps(viewer))
     print("removed ha", round((old.area - new.area) / 1e4, 1), "ring points", len(ring))
