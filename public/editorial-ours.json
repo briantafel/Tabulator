@@ -1,131 +1,82 @@
 {
- "generatedAt": "2026-12-27T11:20:42.741Z",
+ "generatedAt": "2026-12-27T12:43:22.141Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T11:20:39.017Z",
+ "blendGeneratedAt": "2026-12-27T12:43:16.798Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-27T11:20:42.741Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-27",
   "to": "2026-12-31",
   "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A series of Pacific storms moves through California and the Sierra from Monday, with the heaviest snow expected Wednesday. Further north, a system brings snow to the Northeast and Quebec on Monday and Tuesday, and the Pacific Northwest sees showers and mountain snow through mid-week.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A quick system arrives Monday, then several stronger storms follow with little break through New Year's Day. The Weather Prediction Center expects heavy mountain snow and gusty winds mid-week. Heaviest snow is forecast Wednesday, when Palisades projects 77\" and Kirkwood 61\". Bear Valley is also expected to see heavy snow Wednesday, and the Sierra is under High Wind Watch from Tuesday afternoon into Wednesday.",
-   "basis": "1ev22q4"
+   "text": "Bear Valley is forecast for about 145\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 146\", 77\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
+   "text": "Palisades is forecast for about 146\", 75\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Monday morning is the best travel window this week. From Tuesday, Sierra storms bring heavy wet snow and strong winds, with an atmospheric river feeding the range. The NWS is calling for more, 114 to 150 inches Monday through Thursday night. Mammoth projects 99\" total and its biggest day is Thursday at 50\". A Winter Weather Advisory covers part of the area, with blizzard conditions possible.",
-   "basis": "u6hqxm"
+   "text": "Mammoth is forecast for about 99\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong Nor'easter tracks up the East Coast Monday into Tuesday, bringing heavy wet snow to the mountains. Jay Peak's biggest day is Monday at 13\", with more on Tuesday, and Mount Snow peaks at 25\" on Monday. Winter Storm Warnings cover the Adirondacks, and valley areas may see rain before the snow arrives Monday night.",
-   "basis": "ihfu1z"
+   "text": "Le Massif is forecast for about 32\", 27\" of it Tuesday. Mount Snow and Stratton follow. Heavy snow at Le Massif Tuesday. Special Weather Statement at Le Massif from Tuesday to Wednesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow shifts to rain at lower elevations on Monday and Tuesday, with a mix possible through Wednesday. Whistler's biggest day is Monday at 10\" and Cypress peaks at 8\" on Tuesday. Rain in West Vancouver is forecast Sunday with gusty winds. The Thursday outlook is lighter, with flurries likely.",
-   "basis": "1asbg6y"
+   "text": "Whistler is forecast for about 27\". Cypress Mountain follows. Heavy snow at Whistler Monday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A quiet start to the week gives way to an atmospheric river on Wednesday, with the Central Mountains and northern Eastern Highlands likely to see the most snow. Sun Valley is forecast to see heavy snow Wednesday and Thursday, peaking at 19\" on Thursday. The NWS Pocatello office says the details of the second half of the week are still uncertain.",
-   "basis": "1y7yj57"
+   "text": "Sun Valley is forecast for about 33\". Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow showers continue in the Cascades through early Monday before a cold front arrives Monday night. Another system follows Tuesday night and more arrives Wednesday into Thursday. Mt. Baker's biggest day is Sunday at 7\", while Mt. Bachelor peaks at 9\" on Wednesday. Gusty east winds are expected near the passes Monday night into Monday.",
-   "basis": "14ok0eo"
+   "text": "Mt. Bachelor is forecast for about 24\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Saturday night to Sunday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow passes through Sunday and Monday and Tuesday are mostly dry. Snow chances increase on Wednesday, and the Wasatch is expected to get more substantial snow by the end of the week. Brighton's biggest day is Thursday at 6\". Strong winds are expected in valleys Wednesday through Friday.",
-   "basis": "rd5ppx"
+   "text": "Brighton is forecast for about 14\", 7\" of it Thursday. Solitude and Alta follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 14\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday and Thursday."
+   "text": "RED Mountain is forecast for about 14\", 9\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 10\". Big White and SilverStar follow."
+   "text": "Sun Peaks is forecast for about 9\". SilverStar and Big White follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T11:20:39.017Z"
+   "issuedAt": "2026-12-27T12:43:16.798Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-27T06:17:13.087Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:42:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T08:32:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:45:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:37:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-27T09:30:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:10:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:41:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T11:04:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:31:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:36:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T11:20:42.741Z"
+   "issuedAt": "2026-12-27T12:43:22.141Z"
   }
  ],
  "api": {
