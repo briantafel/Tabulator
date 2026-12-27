@@ -75,6 +75,7 @@ export function decide(judged, { headTests, baseTests }) {
   const code = judged.filter((c) => c.code && !c.guardRevert);
   let forTests = false;   // does the plan undo anything because of failing tests?
   if (headTests === "recovered") alerts.push("Tests failed on the pushed commit but pass on the newest branch with nothing undone (the data changed since, or a test is flaky). Nothing was reverted for the tests.");
+  if (headTests === "unexplained") alerts.push("Tests fail on the newest branch with these commits and also with them undone, so they are not the cause (bad data, or something older). Nothing was reverted for the tests: the branch needs a fix.");
   if (headTests === "fail") {
     const undo = code.filter((c) => !never(c));
     if (baseTests !== "pass") alerts.push("Tests fail, and they also fail at the last checked commit (or that could not be tested), so no commit here is to blame. Nothing was reverted for the tests: main needs a fix.");
@@ -82,7 +83,7 @@ export function decide(judged, { headTests, baseTests }) {
     else if (code.some((c) => c.unit)) alerts.push("Tests fail, but the new history does not sit on top of the last checked commit (a branch was fast-forwarded), so it is not reverted automatically.");
     else if (!undo.length) alerts.push("Tests fail after a guard revert. It is never undone automatically: main needs a fix by hand.");
     else if (undo.length > MAX_REVERT) alerts.push(`Tests fail across ${undo.length} unchecked code commits, too many to revert blindly (limit ${MAX_REVERT}). Nothing was reverted for the tests.`);
-    else { forTests = true; for (const c of undo) revert.add(c.sha); alerts.push(`Tests fail with these commits and pass without them: ${undo.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"`).join(", ")}`); }
+    else { forTests = true; for (const c of undo) revert.add(c.sha); alerts.push(`Tests fail with these commits and passed before them: ${undo.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"`).join(", ")}`); }
   }
   const list = judged.filter((c) => revert.has(c.sha)).reverse();   // newest first
   const workflowFiles = [...new Set(judged.filter((c) => revert.has(c.sha) || (c.violation && never(c))).flatMap((c) => c.files.filter(isWorkflow)))];
@@ -191,11 +192,18 @@ export function prepare({ cwd, judged, headTests, baseTests, cfg, runTests, remo
   }
   // report mode pushes nothing, so there is no revert to test. A conflict is reported by `act`.
   if (!reverting || !plan.revert.length) return { headTests, tested: null };
-  let made = null;
-  try { made = buildRevert(cwd, plan.revert, cfg, { onto: now }); } catch (e) { log(`::warning::${e.message}`); }
+  const build = () => { try { return buildRevert(cwd, plan.revert, cfg, { onto: now }); } catch (e) { log(`::warning::${e.message}`); return null; } };
+  let made = build();
   if (!made) return { headTests, tested: null };
   if (passes(made)) return { headTests, tested: codeHash(cwd, made, cfg) };
-  log("::error::the tests do not pass on the tree a revert would produce: nothing will be reverted");
+  log("::error::the tests do not pass on the tree a revert would produce: nothing will be reverted for them");
+  if (plan.forTests) {
+    headTests = "unexplained";
+    plan = decide(judged, { headTests, baseTests });
+    // commits without approval are still to be undone, on their own, if that passes
+    made = plan.revert.length ? build() : null;
+    if (made && passes(made)) return { headTests, tested: codeHash(cwd, made, cfg) };
+  }
   return { headTests, tested: null };
 }
 
@@ -272,7 +280,7 @@ function main([cmd, ...rest], env = process.env) {
     return 0;
   }
   const results = { headTests: opt("head-tests"), baseTests: opt("base-tests") };
-  if (![results.headTests, results.baseTests].every((r) => ["pass", "fail", "skipped", "recovered"].includes(r)) && cmd !== "plan") { console.log("::error title=Guard::unknown test result"); return 1; }
+  if (![results.headTests, results.baseTests].every((r) => ["pass", "fail", "skipped", "recovered", "unexplained"].includes(r)) && cmd !== "plan") { console.log("::error title=Guard::unknown test result"); return 1; }
   if (cmd === "prepare") {
     const script = join(dirname(fileURLToPath(import.meta.url)), "guard-tests.sh");
     const clean = { ...env }; delete clean.GH_TOKEN;

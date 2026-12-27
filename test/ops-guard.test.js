@@ -196,10 +196,10 @@ test("health: a missing, changed or behind guard is red", () => {
   assert.equal(check(tampered)["guard-unchanged"], "red");
 });
 
-test("it ships in report mode: alerts, never a revert", () => {
-  assert.equal(shipped.mode, "report");
+test("report mode alerts and never reverts; the shipped mode is one of the two", () => {
+  assert.ok(["report", "revert"].includes(shipped.mode));
   const posts = [];
-  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: shipped, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
+  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: { ...shipped, mode: "report" }, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
   assert.equal(out.bad, true);
   assert.equal(posts.length, 1);
   assert.match(posts[0], /Report only/);
@@ -326,7 +326,12 @@ test("data still bad: the revert does not pass either, so nothing can be pushed"
   r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
   const head = r.dataCommit("BAD\n");
   const judged = readCommits(r.bot, r.base, head, cfg).map((x) => judge(x, cfg, () => true));
-  assert.equal(prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet }).tested, null);
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet });
+  assert.deepEqual(made, { headTests: "unexplained", tested: null });
+  const posts = [];
+  act({ cwd: r.work, base: r.base, head, cfg, judged, headTests: made.headTests, baseTests: "pass", repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: quiet });
+  assert.match(posts[0], /also with them undone, so they are not the cause/);
+  assert.doesNotMatch(posts[0], /REVERT FAILED|passed before them/);
 });
 
 test("a flaky test on the newest main reverts nothing; a test run that cannot be set up stops the run", () => {

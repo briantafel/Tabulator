@@ -2,7 +2,7 @@ name: Guard main
 
 # 2026-12-27 (Brian). After code lands on main: run the tests, and check that protected paths (scripts/ops/guard-paths.json:
 # forecast weighting, scoring, gate, switches, this guard) changed only with the approval trailer. An issue is opened;
-# offending commits are reverted only when guard-paths.json says mode "revert" (it ships as "report": alerts only). Also started hourly by the Worker, which picks up pushes made with GITHUB_TOKEN (those
+# offending commits are reverted only when guard-paths.json says mode "revert" ("report": alerts only). Also started hourly by the Worker, which picks up pushes made with GITHUB_TOKEN (those
 # start no workflow) and anything a cancelled run left unchecked. Data-only commits cost a few seconds.
 #
 # The judging code is taken from the last checked commit, never from the commit being judged. This file itself cannot be
