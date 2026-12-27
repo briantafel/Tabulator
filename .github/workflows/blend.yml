@@ -266,6 +266,19 @@ jobs:
           aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
           aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
 
+      # GEM's component models, saved apart for later scoring (archive only, om-gem-parts.yml). Started here, after the
+      # blend is published and uploaded, as its own workflow: it can neither delay nor break the blend.
+      - name: Start the GEM component archive
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          on=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('ops.gemPartsArchive', 'off'))")
+          if [ "$on" != "on" ]; then echo "ops.gemPartsArchive is $on: not started"; exit 0; fi
+          gh workflow run om-gem-parts.yml --ref main || { echo "::error title=GEM component archive not started::om-gem-parts.yml could not be dispatched; the blend itself is unaffected"; exit 1; }
+
       - name: Fail the run if the pass or the projections fell short
         if: steps.collect.outcome == 'failure' || steps.projections.outcome == 'failure' || steps.projcommit.outcome == 'failure' || steps.readout_ours.outcome == 'failure'
         run: |
