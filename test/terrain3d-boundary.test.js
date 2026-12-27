@@ -106,6 +106,9 @@ test("the viewer's live/saved OSM merge clips by LENGTH inside the ring, so the 
   const code = [grab(/function inPoly\(x,y\)\{.*\}\n/), grab(/const KEEP_OUT=\[.*\];/), grab(/function shareIn\(p\)\{[\s\S]*?return tot\?ins\/tot:0;\}/)].join("\n");
   const { inPoly, shareIn, KEEP_OUT } = new Function("bnd", `${code}\nreturn {inPoly,shareIn,KEEP_OUT};`)(flat);
   assert.deepEqual(KEEP_OUT, cfg.keep);                              // same keep list as the map ring file
+  // eastRuns() must really use this rule (a vertex-count clip there once let the Dakota Bowl lines back in)
+  assert.ok(src.includes("if(!KEEP_OUT.includes(tg.name)&&shareIn(p)<.5)continue;"), "eastRuns() no longer clips fetched OSM ways by length with shareIn()");
+  assert.ok(!/ins<p\.length\/4/.test(src), "the old vertex-count clip is back in index.html");
   assert.ok(inPoly(-240, -747) && !inPoly(-600, -500));
   const toM = (g) => g.flatMap(({ lat, lon }) => { const [x, y] = toXY(lat, lon); return [Math.round(x), Math.round(y)]; });
   const ways = json("public/terrain3d/osm_bigsky.json").elements.filter((w) => w.geometry && w.geometry.length > 1);
