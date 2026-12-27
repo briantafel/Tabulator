@@ -1,57 +1,57 @@
 {
- "generatedAt": "2026-12-27T09:39:55.240Z",
+ "generatedAt": "2026-12-27T10:46:49.737Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T09:39:51.634Z",
+ "blendGeneratedAt": "2026-12-27T10:46:44.073Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-27T08:42:30.956Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-27",
   "to": "2026-12-31",
   "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A series of Pacific storms moves through California, Oregon and the Rockies this week, with the heaviest snow arriving midweek. The Northeast gets a separate Nor'easter Monday into Tuesday, and the Coast Mountains see a steadier run of systems.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 153\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
+   "text": "Bear Valley is forecast for about 154\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 157\", 87\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
+   "text": "Palisades is forecast for about 146\", 77\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 98\", 50\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
+   "text": "Mammoth is forecast for about 99\", 50\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong Nor'easter tracks up the East Coast Monday into Tuesday, bringing heavy wet snow to the higher terrain. Stratton and Mount Snow look for their biggest day Monday, about 28 inches at Stratton and 27 at Mount Snow, with a Winter Storm Watch in effect Monday to Tuesday. Temperatures are marginal in the valleys, so expect rain there early Monday. Snow tapers off late next week.",
-   "basis": "9u3v0w"
+   "text": "Jay Peak is forecast for about 37\". Le Massif and Smugglers' Notch follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Whistler and Cypress get heavy snow Tuesday and Wednesday, with the snow line dropping to about 2,100 to 2,900 feet by midweek. Whistler's peak is about 10 inches Monday, and Cypress's about 8 inches Wednesday.",
-   "basis": "1y63tky",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 36\", 19\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "Sun Valley is forecast for about 34\", 19\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Timberline follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
+   "text": "Mt. Bachelor is forecast for about 24\". Mt. Baker and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Saturday night to Sunday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Brighton is forecast for about 12\", 6\" of it Thursday. Solitude and Powder Mountain follow."
   },
   {
    "key": "the Kootenays",
@@ -59,70 +59,24 @@
    "text": "RED Mountain is forecast for about 15\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday and Thursday."
   },
   {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Brighton is forecast for about 12\", 6\" of it Thursday. Solitude and Park City follow."
-  },
-  {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow, not heavy, arrives midweek. Sun Peaks and Big White have the most, at about 4 inches on Thursday each. SilverStar sees about 3 inches on Thursday. Kelowna has a chance of flurries Thursday.",
-   "basis": "jj9pdb"
+   "text": "Sun Peaks is forecast for about 10\". Big White and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T09:39:51.634Z"
+   "issuedAt": "2026-12-27T10:46:44.073Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-27T06:17:13.087Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:37:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T08:32:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:45:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:37:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-27T09:30:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T08:57:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T04:50:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:02:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:31:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:36:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T09:39:55.240Z"
+   "issuedAt": "2026-12-27T10:46:49.737Z"
   }
  ],
  "api": {
