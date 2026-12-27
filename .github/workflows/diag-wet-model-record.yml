@@ -31,6 +31,13 @@ jobs:
           aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
           aws s3 ls "s3://$R2_BUCKET/verify/latest/pairs.parquet" --endpoint-url "$E"
           sha256sum pairs.parquet
-          aws s3 sync "s3://$R2_BUCKET/archive/source=open-meteo-previous-runs/" prev/ --endpoint-url "$E" --only-show-errors
-      - name: Follow-up (the record itself is on run 52136420774 and is not repeated)
-        run: python3 scripts/diag/wet_model_followup.py pairs.parquet prev
+          aws s3 sync "s3://$R2_BUCKET/raw/source=open-meteo-previous-runs/backfill/" gemraw/ --exclude "*" --include "om-*-gem_seamless-*.json.gz" --endpoint-url "$E" --only-show-errors
+          aws s3 sync "s3://$R2_BUCKET/archive/source=msc-hrdps/" hrdps/ --endpoint-url "$E" --only-show-errors
+          ls gemraw | wc -l
+      - name: Each lead on its own, and GEM by source model (runs 52136420774 and 52137856512 hold the earlier parts)
+        run: |
+          mkdir -p out
+          python3 -u scripts/diag/gem_by_lead_source.py pairs.parquet gemraw hrdps out 2>&1 | tee out/report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: gem-by-lead-source, path: out/, retention-days: 90, if-no-files-found: error}
