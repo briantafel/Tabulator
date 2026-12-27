@@ -87,6 +87,7 @@
     "A branch fast-forwarded onto main (history not on top of the last checked commit) only raises an alert, never a revert.",
     "Code that only fails together with today's data looks like bad code and is reverted.",
     "Pushed code runs in the test job; it has no write token, but it could fake that job's test verdict.",
+    "A revert is pushed only if the tests pass on the result. While they fail for another reason (bad data, say), even an unapproved protected change is only reported.",
     "Reverting undoes code, not data: bad numbers already published or archived stay until rewritten."
   ],
 
