@@ -52,10 +52,10 @@ jobs:
           git fetch --depth 1 origin main
           git show FETCH_HEAD:public/blend-forecast.json > newest-blend.json
           git diff --stat HEAD FETCH_HEAD -- public/blend.json public/blend-factor-overrides.json
-      - name: Lead 3 GEM factor and weight against the model that now feeds lead 3 (descriptive; earlier runs are not repeated)
+      - name: Which model is behind archived lead 3 this season (added after run 52186889525, which is not repeated)
         run: |
           mkdir -p out
-          python3 -u scripts/diag/gem_lead3_mismatch.py pairs.parquet gemraw live newest-blend.json out 2>&1 | tee out/report.txt
+          python3 -u scripts/diag/gem_lead3_which_model.py pairs.parquet gemraw live out 2>&1 | tee out/report.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: gem-lead3-mismatch, path: out/, retention-days: 90, if-no-files-found: error}
+        with: {name: gem-lead3-which-model, path: out/, retention-days: 90, if-no-files-found: error}
