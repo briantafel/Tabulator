@@ -28,6 +28,7 @@ jobs:
         timeout-minutes: 2
         with:
           ref: main
+          fetch-depth: 0   # the guard check reads history
       - uses: actions/setup-node@v4
         timeout-minutes: 2
         with:

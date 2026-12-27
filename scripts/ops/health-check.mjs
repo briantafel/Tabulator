@@ -13,11 +13,13 @@
  * checked goes into one shared issue. The repo is public: issue texts hold ages, counts of files and stations, never
  * values, error strings from a source, bucket names or endpoints; paid sources do not even get row counts. */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { RECORD_STEP, git, hasTrailer, judge, loadConfig, readCommits } from "./guard.mjs";
 import { allPages, defaultGh, defaultPost } from "./cancelled-runs.js";
-import { JOBS, PUBLIC_FILES, R2_CHECKS } from "./health-registry.mjs";
+import { JOBS, OBJECTS, PUBLIC_FILES, R2_CHECKS } from "./health-registry.mjs";
 import { NETWORKS, stationId } from "../archive/wind-world.js";
 
 const ROOT = new URL("../../", import.meta.url);
@@ -39,7 +41,7 @@ export const jobId = (file) => `job-${file.replace(/\.yml$/, "")}`;
 const FAILED = new Set(["failure", "timed_out", "startup_failure"]);
 export function judgeJob(job, { state, runs }, now) {
   const id = jobId(job.file);
-  if (state === "disabled_manually") return item(job, id, "off", "disabled by hand in GitHub Actions");
+  if (state === "disabled_manually" && !job.required) return item(job, id, "off", "disabled by hand in GitHub Actions");
   if (state !== "active") return red(job, id, `the workflow is "${state}": it cannot be started`);
   const done = runs.filter((r) => r.conclusion === "success" || FAILED.has(r.conclusion)).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   let streak = 0;
@@ -135,7 +137,7 @@ export function judgeFiles(spec, keys, now) {
 }
 
 export function judgeObject(spec, keys, now) {
-  if (!keys.length) return waiting(spec, now) ? item(spec, spec.id, "waiting", `not due until ${spec.notBefore}`) : red(spec, spec.id, `${spec.prefix} does not exist`);
+  if (!keys.length) return waiting(spec, now) ? item(spec, spec.id, "waiting", `not due until ${spec.notBefore}`) : red(spec, spec.id, `${spec.prefix} does not exist${spec.hint ? `. ${spec.hint}` : ""}`);
   const age = hrs(now, Math.max(...keys.map((k) => Date.parse(k.modified))));
   return age > spec.maxAgeH ? red(spec, spec.id, `${spec.prefix} last written ${h(age)} ago (limit ${spec.maxAgeH} h)`) : ok(spec, spec.id, `${h(age)} old`);
 }
@@ -205,6 +207,41 @@ export function awsR2(env = process.env) {
   };
 }
 
+/* ---------------- the guard on main: present, changed only with approval, and caught up with the newest code */
+export const GUARD_FILES = [".github/workflows/guard.yml", "scripts/ops/guard.mjs", "scripts/ops/guard-tests.sh", "scripts/ops/guard-paths.json"];
+export const GUARD_LAG_H = 3;
+const spec = { owner: "ops" };
+
+export function checkedSha({ repo, gh }) {
+  const { workflow_runs: runs } = gh([`repos/${repo}/actions/workflows/guard.yml/runs?branch=main&status=completed&per_page=40`]);
+  return runs.find((r) => gh([`repos/${repo}/actions/runs/${r.id}/jobs`]).jobs.some((j) => j.steps?.some((s) => s.name === RECORD_STEP && s.conclusion === "success")))?.head_sha ?? null;
+}
+
+export function checkGuard({ repo, now, cwd = fileURLToPath(ROOT), gh = defaultGh, cfg }) {
+  const missing = GUARD_FILES.filter((f) => !existsSync(join(cwd, f)));
+  if (missing.length) return [red(spec, "guard-present", `the guard is gone or incomplete: ${missing.join(", ")}`)];
+  const items = [ok(spec, "guard-present", "all guard files are there")];
+  try {
+    cfg ??= loadConfig(join(cwd, "scripts/ops/guard-paths.json"));
+    // every change to a guard file after the commit that installed it must carry the trailer
+    const installed = git(cwd, ["log", "--first-parent", "--diff-filter=A", "--format=%H", "--", GUARD_FILES[0]]).trim().split("\n").at(-1);
+    const later = installed ? git(cwd, ["log", "--first-parent", "-m", "--format=%H", `${installed}..HEAD`, "--", ...GUARD_FILES]).split("\n").filter(Boolean) : [];
+    const unapproved = later.filter((c) => !hasTrailer(git(cwd, ["show", "-s", "--format=%B", c]), cfg) && !git(cwd, ["show", "-s", "--format=%B", c]).includes("Guard-Revert:"));
+    items.push(!installed ? unknown(spec, "guard-unchanged", "the commit that installed the guard is not in the history here")
+      : unapproved.length ? red(spec, "guard-unchanged", `the guard was changed without the approval trailer by ${unapproved.map((c) => c.slice(0, 8)).join(", ")}`) : ok(spec, "guard-unchanged", "no unapproved change"));
+    const sha = checkedSha({ repo, gh });
+    if (!sha) items.push(red(spec, "guard-current", "no guard run has ever finished checking main"));
+    else {
+      const late = readCommits(cwd, sha, "HEAD", cfg).map((c) => judge(c, cfg, () => false)).filter((c) => c.code && hrs(now, Date.parse(c.date)) > GUARD_LAG_H);
+      items.push(late.length ? red(spec, "guard-current", `${late.length} code commit(s) on main unchecked for over ${GUARD_LAG_H} h, oldest ${late[0].sha.slice(0, 8)}`) : ok(spec, "guard-current", `checked up to ${sha.slice(0, 8)}`));
+    }
+  } catch (e) {
+    console.error(`guard check: ${String(e.stderr || e.message).slice(0, 200)}`);
+    items.push(unknown(spec, "guard-current", "the guard's state could not be read (see the run log)"));
+  }
+  return items;
+}
+
 /* ---------------- alerts */
 export const marker = (id) => `<!-- health:${id} -->`;
 const REMINDER = "<!-- health-reminder -->";
@@ -212,7 +249,7 @@ const body = (i, runUrl) => `**${i.id}** is broken.
 
 ${i.msg}
 
-Owner: \`${i.owner}\` agent. Check run: ${runUrl}
+Triage: \`data-health\` agent. Code owner: \`${i.owner}\` agent. Check run: ${runUrl}
 
 This issue closes itself when the check passes again. The limits are in scripts/ops/health-registry.mjs.
 
@@ -275,7 +312,12 @@ export function report(items) {
 
 export function main(argv = process.argv.slice(2), env = process.env) {
   const now = Date.now(), repo = env.REPO ?? "briantafel/tabulator";
-  const items = [...checkJobs({ repo, now }), ...checkPublic({ now }), ...checkR2({ r2: awsR2(env), now })];
+  const items = [...checkJobs({ repo, now }), ...checkPublic({ now }), ...checkR2({ r2: awsR2(env), now }), ...checkGuard({ repo, now })];
+  // a data folder whose workflow the owner disabled by hand is off, not broken
+  for (const s of OBJECTS) {
+    const i = items.find((x) => x.id === s.id);
+    if (s.workflow && items.find((x) => x.id === jobId(s.workflow))?.status === "off") Object.assign(i, { status: "off", msg: `${s.workflow} is disabled by hand` });
+  }
   const text = report(items);
   console.log(text);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, text);

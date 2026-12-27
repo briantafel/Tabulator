@@ -24,3 +24,8 @@ Rules
 Don't repeat work we already hold
 - Before any pull or scoring run, check what we already have (the archive in R2, public/ data files, Actions run logs and artifacts, saved reports, the Project docs via project_search). Read stored data instead of re-fetching it, and do not re-run a suite whose result for the same commit is already on record. State what you reused.
 - Independence beats reuse: re-derive each claim yourself from the stored data. Never accept a builder's recorded number or summary in place of your own check.
+
+## The guard on main (2026-12-27, Brian)
+- After a push to main, `.github/workflows/guard.yml` runs the tests and reverts code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
+- The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
+- Do not edit, disable or work around the guard or the health check.

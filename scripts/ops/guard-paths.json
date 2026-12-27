@@ -1,0 +1,31 @@
+{
+  "_read_me": "What the guard (.github/workflows/guard.yml) protects on main. A push that changes a PROTECTED path is reverted unless the commit message has the trailer below, which only a change Brian approved may carry. Repair and health agents never add it.",
+  "mode": "revert",
+  "trailer": "Forecast-Change: approved-by-brian",
+
+  "protected": [
+    "scripts/blend/**", "scripts/model/**", "scripts/verify/**", "scripts/issued/**", "scripts/longrange/**", "scripts/temps/**", "scripts/projections/**",
+    "src/lib/scoring.js", "src/lib/rank.js", "src/lib/constants.js", "src/lib/ensemble.js", "src/lib/ours.js", "src/lib/temps.js", "src/lib/projections.js", "src/lib/forecast.js", "src/lib/flags.js",
+    "scripts/ops/publish-gate.mjs", "scripts/ops/publish-gate.json", "scripts/ops/publish-gate-allow.json", "scripts/ops/gated-commit.sh", "scripts/ops/gate-issue.mjs",
+    "public/flags.json", "public/terrain3d/switches.json", "archive/switches.json",
+    "public/blend.json", "public/blend-refit.json", "public/blend-factor-overrides.json", "public/slr.json", "public/temp-model.json", "public/bands.json", "public/longrange-calib.json", "public/snow-line.json",
+    ".github/workflows/guard.yml", "scripts/ops/guard.mjs", "scripts/ops/guard-tests.sh", "scripts/ops/guard-paths.json"
+  ],
+
+  "_data": "Not code: a push that touches only these is not tested and never reverted. 'data' is also what is left in place when a commit is reverted.",
+  "data": [
+    "public/forecast.json", "public/history.json", "public/reports.json", "public/weather.json", "public/editorial.json", "public/editorial-ours.json", "public/blend-forecast.json",
+    "public/calibration.json", "public/projections.json", "public/projections-dyn.json", "public/longrange.json", "public/season.json", "public/temps.json", "public/refit-report.json",
+    "public/terrain3d/weather_today.json", "public/regional/**",
+    "src/data/sf-elevations.json", "scripts/season/enso-history.json", "scripts/season/normals.json.gz",
+    "**/*.md", ".claude/agent-memory/**"
+  ],
+
+  "_bots": "Protected files that a workflow itself writes. Accepted without the trailer only from the bot identity, with this subject, touching only these files, while a run of that workflow was going.",
+  "bots": [
+    { "workflow": "promote-temps.yml", "subject": "models: promote judged temperature / SLR", "files": ["public/temp-model.json", "public/slr.json", "public/blend.json", "public/bands.json"] },
+    { "workflow": "promote-longrange.yml", "subject": "models: promote judged long-range calibration", "files": ["public/longrange-calib.json"] },
+    { "workflow": "refit-blend.yml", "subject": "refit: weekly blend candidate", "files": ["public/blend-refit.json", "public/refit-report.json"] }
+  ],
+  "botEmails": ["actions@github.com", "41898282+github-actions[bot]@users.noreply.github.com"]
+}

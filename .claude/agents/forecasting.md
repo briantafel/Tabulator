@@ -31,3 +31,8 @@ Don't repeat work we already hold
 Memory
 - Your MEMORY.md loads automatically. When you finish, update it: what was tested and the result, thresholds and gates settled, sample sizes still needed, decisions Brian made, and what is still open. Keep it short and current: edit or delete stale lines rather than appending forever. Never store credentials.
 - Commit your MEMORY.md in the same commit or PR as your work, so the notes reach main with it. A session's checkout is lost when the session ends, so notes that are not committed and merged are lost. If only the notes changed, push them on a branch and say so. Keep the file short so merges stay simple.
+
+## The guard on main (2026-12-27, Brian)
+- After a push to main, `.github/workflows/guard.yml` runs the tests and reverts code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
+- The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
+- Do not edit, disable or work around the guard or the health check.
