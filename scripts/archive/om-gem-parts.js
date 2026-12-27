@@ -27,10 +27,15 @@
  * same row shape: 6-hour blocks plus hourly `temp`. Added: hourly `precip_1h`
  * (a separate variable, so summing `precip` never counts water twice).
  *
+ * No model run is asked for more than MAX_TRIES times. Each pass writes
+ * om-gem-parts/tries/<model>/<run>/<runId>.json BEFORE its first request, so a
+ * pass that dies or cannot upload still counts, and a bucket that cannot be
+ * written stops the model before anything is requested.
+ *
  * Requests, one weighted call each: 70 (app resorts today) per model run, HRDPS
  * and RDPS 4 runs a day, GDPS 2: 700 a day (free tier 10,000; 600 a minute,
- * 5,000 an hour), at most 210 in one pass, one every ~3 s. A model that stays
- * incomplete is fetched again at the next pass.
+ * 5,000 an hour), at most 210 in one pass, one every ~3 s. Worst case, every run
+ * incomplete three times: 2,100 a day, plus per-request retries on errors.
  * ------------------------------------------------------------------ */
 
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -54,12 +59,14 @@ export const SETTLE_S = 600;               // Open-Meteo: its servers agree on a
 export const STALE_H = 36;                 // GDPS runs are 12 h apart and arrive hours late; older than this is a dead id or feed
 export const MIN_OK_RATIO = 0.9;
 export const BUDGET_MS = 20 * 60e3;        // the pass stops here and uploads what it has (the job limit is 30 min)
+export const MAX_TRIES = 3;                // passes that may ask for one model run; then it is left as it is
 const OUTSIDE = "No data is available for this location";
 
 const iso = (unix) => new Date(unix * 1000).toISOString();
 export const runKey = (meta) => iso(meta.last_run_initialisation_time).slice(0, 13).replace(/[-T]/g, "");   // yyyymmddHH
 export const runLabel = (meta) => `latest_run=${iso(meta.last_run_initialisation_time).slice(0, 13)}Z`;
 export const markerKey = (model, run) => `om-gem-parts/done/${model}/${run}.json`;
+export const triesPrefix = (model, run) => `om-gem-parts/tries/${model}/${run}/`;
 
 export async function readMeta(part, fetchImpl = fetchText, delayMs = 5000) {
   const { status, text } = await fetchImpl(`https://api.open-meteo.com/data/${part.meta}/static/meta.json`, { retries: 3, delayMs, timeoutMs: 30000 });
@@ -158,10 +165,30 @@ export function markerExists(key, { env = process.env, exec = execFileSync } = {
   }
 }
 
+const s3 = (env, key) => [`s3://${env.R2_BUCKET}/${key}`, `--endpoint-url`, `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`];
+
+/** How many passes have already asked for this model run. Same rule as markerExists: only a silent exit 1 means none. */
+export function countTries(prefix, { env = process.env, exec = execFileSync } = {}) {
+  const [url, ...rest] = s3(env, prefix);
+  try {
+    const out = exec("aws", ["s3", "ls", url, ...rest], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return String(out).split("\n").filter((l) => l.trim().endsWith(".json")).length;
+  } catch (e) {
+    if (e.status === 1 && !String(e.stderr ?? "").trim() && !String(e.stdout ?? "").trim()) return 0;
+    throw new Error(`could not count earlier tries: ${String(e.stderr ?? e.message).trim().slice(0, 300)}`);
+  }
+}
+
+export function recordTry(key, { env = process.env, exec = execFileSync } = {}) {
+  const [url, ...rest] = s3(env, key);
+  exec("aws", ["s3", "cp", "-", url, ...rest, "--only-show-errors"], { input: "{}", encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
+}
+
 const oneLine = (s) => String(s).replace(/[\r\n]+/g, " ").slice(0, 400);
 
 /** Every model on its own: one that fails or has nothing new never stops the others. Returns { code, outputs, message }. */
 export async function run(outDir, { flags, resorts: all, elevations, env = process.env, fetchImpl = fetchText, hasMarker = markerExists,
+  triesSoFar = countTries, noteTry = recordTry,
   log = (s) => console.error(s), now = Date.now, timing = {} }) {
   if (flags?.[FLAG] !== "on") {
     const message = `switch ${FLAG} is not "on": nothing fetched`;
@@ -191,6 +218,13 @@ export async function run(outDir, { flags, resorts: all, elevations, env = proce
       if (now() / 1000 - meta.last_run_availability_time < SETTLE_S) { say(`skip: ${runLabel(meta)} became available under ${SETTLE_S / 60} min ago, the next pass takes it`); continue; }
       const key = runKey(meta);
       if (await hasMarker(markerKey(part.model, key), { env })) { say(`skip: run ${key} is already archived (${markerKey(part.model, key)})`); continue; }
+      const tries = await triesSoFar(triesPrefix(part.model, key), { env });
+      if (tries >= MAX_TRIES) {
+        say(`skip: run ${key} was asked for ${tries} times and is still incomplete: no more requests for it`);
+        console.log(`::warning title=${source} gave up::run ${key} is incomplete after ${tries} tries and will not be asked for again.`);
+        continue;
+      }
+      await noteTry(`${triesPrefix(part.model, key)}${runId}.json`, { env });
 
       const res = await collectPart({ part, resorts, elevations, rawDir: `${outDir}/raw/${source}`, fetchedAt, runId, log, fetchImpl, now, deadline, ...timing });
       rateLimited = res.rateLimited;
@@ -219,7 +253,7 @@ export async function run(outDir, { flags, resorts: all, elevations, env = proce
       if (complete) {
         await mkdir(`${outDir}/done/${part.model}`, { recursive: true });
         await writeFile(`${outDir}/done/${part.model}/${key}.json`, JSON.stringify({ runId, fetchedAt, ...sources[source] }));
-      } else console.log(`::warning title=${source} incomplete::${oneLine(message)}. No done marker: the next pass fetches this run again.`);
+      } else console.log(`::warning title=${source} incomplete::${oneLine(message)}. No done marker: ${tries + 1 < MAX_TRIES ? "the next pass fetches this run again" : `that was try ${MAX_TRIES} of ${MAX_TRIES}, the run is left as it is`}.`);
       if (!ok) fail(source, message);
     } catch (e) {
       sources[source] = { ok: false, complete: false, rows: 0, failures: [e.message] };

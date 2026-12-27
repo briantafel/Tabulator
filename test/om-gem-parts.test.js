@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { partToRows, run, markerExists, markerKey, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
+import { partToRows, run, markerExists, markerKey, countTries, triesPrefix, MAX_TRIES, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
 import { MODELS, HOURLY, URL_BASE } from "../scripts/archive/om-forecast.js";
 
 /* Reply shapes as captured from the live API on 2026-12-27 (probe run 52181052028): a model asked alone returns series
@@ -38,7 +38,7 @@ const read = (p) => (existsSync(p) ? gunzipSync(readFileSync(p)).toString().spli
 const go = async (opts = {}, f = fake()) => {
   const out = mkdtempSync(join(tmpdir(), "gem-")), logs = [];
   const r = await run(out, { flags: { [FLAG]: "on" }, resorts, elevations: { whistler: 1650 }, env: {}, fetchImpl: f.impl,
-    hasMarker: () => false, log: (m) => logs.push(m), now: () => NOW, timing, ...opts });
+    hasMarker: () => false, triesSoFar: () => 0, noteTry: () => {}, log: (m) => logs.push(m), now: () => NOW, timing, ...opts });
   const rows = (m) => read(`${out}/rows/${sourceOf(m)}.ndjson.gz`);
   const manifest = existsSync(`${out}/manifest.json`) ? JSON.parse(readFileSync(`${out}/manifest.json`, "utf8")) : null;
   const marked = (m) => (existsSync(`${out}/done/${m}`) ? readdirSync(`${out}/done/${m}`) : []);
@@ -155,6 +155,34 @@ test("a marker check that fails is never read as present or absent", () => {
   assert.equal(markerExists(key, { env, exec: () => "2026-12-27 10:00:00  12 2026122706.json\n" }), true);
   assert.equal(markerExists(key, { env, exec: () => { throw Object.assign(new Error("x"), { status: 1, stdout: "", stderr: "" }); } }), false);
   assert.throws(() => markerExists(key, { env, exec: () => { throw Object.assign(new Error("x"), { status: 255, stderr: "denied" }); } }), /denied/);
+});
+
+test("a model run is asked for at most MAX_TRIES times, and each try is written before the first request", async () => {
+  const store = [], f = fake({ over: (u) => (modelOf(u) === "gem_global" ? { status: 500, text: "boom" } : null) });
+  const opts = { triesSoFar: (p) => store.filter((k) => k.startsWith(p)).length,
+    noteTry: (k) => { if (!store.length) assert.equal(f.asked().length, 0, "written before any request"); store.push(k); },
+    hasMarker: (k) => !k.includes("/gem_global/") };
+  const asked = [];
+  for (let i = 0; i < MAX_TRIES + 2; i++) {
+    const before = f.asked().length;
+    const r = await go({ ...opts, env: { GITHUB_RUN_ID: String(i) } }, f);
+    asked.push(f.asked().length - before);
+    if (i >= MAX_TRIES) assert.match(r.logs, /open-meteo-gem_global: skip: run 2026122706 was asked for 3 times/);
+  }
+  assert.equal(store.length, MAX_TRIES);
+  assert.ok(asked.slice(0, MAX_TRIES).every((n) => n > 0));
+  assert.deepEqual(asked.slice(MAX_TRIES), [0, 0]);
+  const unwritable = await go({ noteTry: () => { throw new Error("denied"); } });
+  assert.equal(unwritable.code, 1);
+  assert.equal(unwritable.f.asked().length, 0);
+});
+
+test("a try count that cannot be read is never read as zero", () => {
+  const env = { R2_BUCKET: "b", R2_ACCOUNT_ID: "a" };
+  const p = triesPrefix("gem_global", "2026122706");
+  assert.equal(countTries(p, { env, exec: () => "2026-12-27 10:00:00  2 a.json\n2026-12-27 11:00:00  2 b.json\n" }), 2);
+  assert.equal(countTries(p, { env, exec: () => { throw Object.assign(new Error("x"), { status: 1, stdout: "", stderr: "" }); } }), 0);
+  assert.throws(() => countTries(p, { env, exec: () => { throw Object.assign(new Error("x"), { status: 255, stderr: "denied" }); } }), /denied/);
 });
 
 /* ---------------- existing readers and the live pull are unaffected */
