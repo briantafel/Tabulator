@@ -1,11 +1,7 @@
 // One-off, read-only, never merge: what do the single GEM models answer inside and outside their domains?
-import { readFile } from "node:fs/promises";
-const { resorts } = JSON.parse(await readFile("src/data/resorts.json", "utf8"));
-const app = resorts.filter((r) => !r.archiveOnly);
-const at = (r) => r.nws ?? r.latlon;
-const far = (f) => app.find((r) => f(at(r)));
-const pts = [app.find((r) => r.id === "palisades"), far(([a, o]) => a > 40 && o > -10 && o < 30), far(([a, o]) => o > 120), far(([a]) => a < 0)].filter(Boolean);
-console.log("points:", pts.map((r) => `${r.id} ${at(r)}`).join(" | "));
+const at = (r) => r.latlon;
+const pts = [{ id: "whistler", latlon: [50.06, -122.95] }, { id: "chamonix", latlon: [45.92, 6.87] }, { id: "niseko", latlon: [42.86, 140.7] }, { id: "portillo", latlon: [-32.84, -70.13] }];
+console.log("domain check");
 const MODELS = ["gem_global", "gem_regional", "gem_hrdps_continental"];
 async function ask(label, r, models) {
   const q = new URLSearchParams({ latitude: at(r)[0], longitude: at(r)[1], models: models.join(","), hourly: "precipitation,temperature_2m", forecast_days: "11", timezone: "GMT", timeformat: "iso8601" });
