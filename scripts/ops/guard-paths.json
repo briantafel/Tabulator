@@ -84,6 +84,9 @@
   "_limits": [
     "Honour system: anyone who can push can type the approval trailer. The guard catches mistakes, not someone who means to get round it.",
     "Workflow files (.github/workflows) cannot be restored: GitHub does not let the Actions token change them. The issue names them for a person to fix.",
+    "For failing tests it undoes only a single unchecked code commit. With two or more (or a merge of several) it lists them and reverts nothing.",
+    "A commit made by a workflow's bot identity is never reverted, only reported.",
+    "An unapproved protected change that arrives inside a merge takes the whole merge with it, approved and unrelated commits included.",
     "A branch fast-forwarded onto main (history not on top of the last checked commit) only raises an alert, never a revert.",
     "Code that only fails together with today's data looks like bad code and is reverted.",
     "Pushed code runs in the test job; it has no write token, but it could fake that job's test verdict.",
