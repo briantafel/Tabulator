@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { run, FLAG } from "../archive/om-gem-parts.js";
 const j = async (p) => JSON.parse(await readFile(p, "utf8"));
-const ids = ["whistler", "palisades", "chamonix", "portillo"];
+const ids = ["whistler", "palisades", "big-sky", "stowe"];
 const resorts = (await j("src/data/resorts.json")).resorts.filter((r) => ids.includes(r.id));
 console.log("resorts found:", resorts.map((r) => r.id).join(","));
 const r = await run("out", { flags: { [FLAG]: "on" }, resorts, elevations: await j("src/data/sf-elevations.json"), hasMarker: () => false });
