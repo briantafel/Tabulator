@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
 import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, prepare, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
 import { GUARD_FILES, checkGuard } from "../scripts/ops/health-check.mjs";
@@ -376,4 +377,26 @@ test("guard.yml pastes nothing into a shell, and pushed code never runs where th
   assert.equal(y.jobs.act.steps.find((s) => s.id === "act").env.BASE, "${{ needs.find.outputs.base }}");
   const sh = readFileSync(new URL("../scripts/ops/guard-tests.sh", import.meta.url), "utf8");
   assert.ok(sh.indexOf("unset GH_TOKEN") < sh.indexOf("npm ci"), "install scripts are pushed code too");
+});
+
+/* Found by the rehearsal on real Actions: GitHub runs a step with `bash -e`, so the first failing test ended the step. */
+function testStep(codes) {
+  const y = parse(readFileSync(new URL("../.github/workflows/guard.yml", import.meta.url), "utf8"));
+  const dir = mkdtempSync(join(tmpdir(), "guard-step-"));
+  mkdirSync(join(dir, "guard")); mkdirSync(join(dir, "bin"));
+  writeFileSync(join(dir, "codes"), codes.join("\n") + "\n");
+  writeFileSync(join(dir, "guard", "guard-tests.sh"), `c=$(head -1 "${dir}/codes"); sed -i 1d "${dir}/codes"; exit "$c"\n`);
+  writeFileSync(join(dir, "bin", "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  writeFileSync(join(dir, "out"), "");
+  const r = spawnSync("bash", ["-e", "-c", y.jobs.look.steps.find((s) => s.id === "test").run], { cwd: dir, encoding: "utf8",
+    env: { PATH: `${dir}/bin:${process.env.PATH}`, RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, "out"), NEEDS: "true", BASE: "b" } });
+  return { status: r.status, out: readFileSync(join(dir, "out"), "utf8").trim().split("\n").join(" ") };
+}
+test("the test step survives failing tests under GitHub's bash -e and records what happened", () => {
+  assert.deepEqual(testStep([0]), { status: 0, out: "head_tests=pass base_tests=skipped" });
+  assert.deepEqual(testStep([1, 0]), { status: 0, out: "head_tests=pass base_tests=skipped" });
+  assert.deepEqual(testStep([1, 1, 0]), { status: 0, out: "head_tests=fail base_tests=pass" });
+  assert.deepEqual(testStep([1, 1, 1]), { status: 0, out: "head_tests=fail base_tests=fail" });
+  assert.equal(testStep([3]).status, 1);
+  assert.equal(testStep([1, 1, 3]).status, 1);
 });

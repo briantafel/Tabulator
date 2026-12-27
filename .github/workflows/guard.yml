@@ -103,6 +103,8 @@ jobs:
           NEEDS: ${{ steps.plan.outputs.needs_tests }}
           BASE: ${{ needs.find.outputs.base }}
         run: |
+          # GitHub starts this shell with -e, which would end the step at the first failing test: the exit codes are read here
+          set +e
           set -uo pipefail
           try() { bash "$RUNNER_TEMP/guard/guard-tests.sh" "$PWD" "$BASE"; }
           head_tests=skipped; base_tests=skipped
