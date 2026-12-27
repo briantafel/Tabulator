@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { parse } from "yaml";
 import { SCHEDULE } from "../workers/scheduler/index.js";
 import { EXEMPT, FILE_SOURCES, JOBS, MANIFEST_SOURCES, PUBLIC_FILES, R2_CHECKS, STATES, UNWATCHED_SOURCES } from "../scripts/ops/health-registry.mjs";
-import { CANNOT, alert, checkJobs, checkPublic, checkR2, expectedStations, judgeFile, judgeFiles, judgeJob, judgeManifest, judgeState, marker } from "../scripts/ops/health-check.mjs";
+import { CANNOT, alert, checkJobs, checkPublic, checkR2, expectedStations, judgeFile, judgeFiles, judgeJob, judgeManifest, judgeObject, judgeState, marker } from "../scripts/ops/health-check.mjs";
 
 const at = (rel) => new URL(`../${rel}`, import.meta.url);
 const read = (rel) => readFileSync(at(rel), "utf8");
@@ -126,6 +126,23 @@ test("R2 absent or unreadable is unknown for every data check, never ok", () => 
   const items = checkR2({ r2: { list: boom, getJson: boom, manifests: boom }, now: NOW });
   assert.equal(items.length, R2_CHECKS.length);
   assert.ok(items.every((i) => i.status === "unknown" && !i.msg.includes("secret")));
+});
+
+test("a time that is unreadable or in the future is never ok, in any check", () => {
+  const spec = { id: "f", file: "public/x.json", owner: "ops", maxAgeH: 6 };
+  for (const bad of ["nonsense", null, undefined, ago(-48)]) {
+    assert.equal(judgeFile(spec, { generatedAt: bad }, { now: NOW, appResorts: 0 }).status, "red", `file ${bad}`);
+    assert.equal(judgeJob(job, { state: "active", runs: [{ created_at: bad, conclusion: "success", html_url: "u" }] }, NOW).status, "red", `job ${bad}`);
+    const past = [13, 25, 37, 49].map((h) => manifest(h));
+    assert.equal(judgeManifest(snotel, [{ ...manifest(1), fetchedAt: bad }, ...past], NOW).status, "red", `manifest ${bad}`);
+    assert.equal(judgeFiles(arch, [...week, { ...file(1), modified: bad }], NOW).status, "red", `archive file ${bad}`);
+    const obj = { id: "o", prefix: "p", owner: "ops", maxAgeH: 6 };
+    assert.equal(judgeObject(obj, [{ modified: bad }, { modified: ago(1) }], NOW).status, "red", `object ${bad}`);
+    const state = { id: "s", key: "k", field: "eccc", owner: "ops", maxAgeH: 6, maxStaleShare: 0 };
+    assert.equal(judgeState(state, { eccc: { a: bad } }, NOW).status, "red", `state ${bad}`);
+  }
+  assert.equal(judgeFiles(arch, [...week, file(1, 100, -48)], NOW).status, "red", "a model cycle in the future");
+  assert.equal(judgeFile(spec, { generatedAt: ago(-0.5) }, { now: NOW, appResorts: 0 }).status, "ok", "small clock skew is fine");
 });
 
 /* ---------------- alerts */

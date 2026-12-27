@@ -121,7 +121,7 @@ export const OBJECTS = [
   O("verify-pairs", "verify/latest/pairs.parquet", "forecasting", 30),
   O("issued-state", "issued/state.json", "forecasting", 192),
   O("forward-check-state", "issued/forward/check-state.json", "forecasting", 192, { notBefore: "2026-12-30T18:00:00Z" }),
-  O("synoptic-capture", "paid/synoptic/manifest/", "data-engineer", 48, { paid: true }),
+  O("synoptic-capture", "paid/synoptic/manifest/", "data-engineer", 48, { paid: true, workflow: "synoptic.yml", hint: "The daily run stays green and collects nothing while the SYNOPTIC_TOKEN secret is missing: add it, or disable the workflow if the trial is not wanted." }),
   O("terrain3d-scores", "terrain3d/scores/", "product-ux", 12),
 ];
 
