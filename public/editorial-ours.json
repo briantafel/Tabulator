@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T04:40:23.026Z",
+ "generatedAt": "2026-12-27T05:20:09.483Z",
  "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T04:40:18.415Z",
+ "blendGeneratedAt": "2026-12-27T05:20:05.995Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T04:40:23.026Z",
@@ -36,28 +36,22 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter tracks up the East Coast late Sunday night and Monday, and the forecasters expect a rain-to-snow changeover in the valleys Monday night. Stratton and Killington both see heavy snow Monday, with Stratton peaking near 29 inches. Gusty winds could bring downed trees and power outages. A Winter Storm Watch runs for Monday into Tuesday, with the heaviest totals on the Adirondack slopes and the Champlain Valley side.",
-   "basis": "1top10"
+   "text": "Stratton is forecast for about 36\", 29\" of it Monday. Whiteface and Mount Snow follow. Winter Storm Watch at Stratton from Monday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Environment Canada's Vancouver-area forecast shows rain in West Vancouver early in the week, and the mountain snow line is lower at the base than the top. Cypress Mountain leads with 35 inches on the season, with a 9-inch peak Tuesday. Expect mixed precipitation at the lowest elevations.",
-   "basis": "1adw0r3",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Sunday, Monday, Tuesday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "The Sawtooths and Sun Valley see another dry, quiet spell Sunday afternoon through Monday, then a strong atmospheric river starts Wednesday. Sun Valley leads with 42 inches on the season and a 25-inch peak expected Thursday. Winds gust hard around Sunday.",
-   "basis": "qwb29i",
-   "trimmed": true
+   "text": "Sun Valley is forecast for about 42\", 25\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A strong low off British Columbia brings strong winds to the Blue Mountain foothills and Oregon's central highlands. A brief dry window comes Sunday, then Monday brings light mountain snow. The mid-week system is the bigger threat, with advisory-level snow possible across the Cascades. Mt. Bachelor leads with 23 inches on the season and an 8-inch peak expected Tuesday. Coastal flooding and high surf are also expected.",
-   "basis": "1h063hn"
+   "text": "Mt. Bachelor is forecast for about 23\". Mt. Baker and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Saturday to Sunday."
   },
   {
    "key": "the Wasatch",
@@ -118,7 +112,7 @@
    },
    {
     "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-26T22:42:00+00:00",
+    "issuedAt": "2026-12-27T04:50:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
    },
    {
@@ -146,7 +140,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T04:40:18.415Z"
+   "issuedAt": "2026-12-27T05:20:05.995Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -182,7 +176,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-26T22:42:00+00:00"
+   "issuedAt": "2026-12-27T04:50:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -194,7 +188,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T04:40:23.026Z"
+   "issuedAt": "2026-12-27T05:20:09.483Z"
   }
  ],
  "api": {
