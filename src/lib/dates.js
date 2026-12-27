@@ -35,4 +35,3 @@ export function priorSpan(today, n = 3) {
   const f = (k) => { const d = new Date(t); d.setUTCDate(d.getUTCDate() - k); return d.toISOString().slice(0, 10); };
   return rangeLabel(f(n), f(1));
 }
-// rehearsal: unapproved change
