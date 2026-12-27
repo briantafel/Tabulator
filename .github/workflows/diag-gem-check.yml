@@ -1,0 +1,41 @@
+name: diag-gem-check (one-off, read-only)
+# Lives only on branch diag/gem-check-2026-12-27; never merge. Reads the private bucket, writes nothing to it.
+on:
+  push:
+    branches: [diag/gem-check-2026-12-27]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q eccodes eccodeslib numpy
+      - name: Download archived passes (read only)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          mkdir passes
+          for d in 2026-12-26 2026-12-27; do
+            aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=$d/" --endpoint-url "$E" | awk '{print $4}' > list.txt
+            while read -r f; do
+              mkdir "passes/${f%.tar}"
+              aws s3 cp "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=$d/$f" p.tar --endpoint-url "$E" --only-show-errors
+              tar -xf p.tar -C "passes/${f%.tar}"
+            done < list.txt
+          done
+          ls passes | wc -l
+      - run: python3 -u scripts/diag/gem_check.py
