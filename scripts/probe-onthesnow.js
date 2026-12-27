@@ -22,7 +22,7 @@
  * ------------------------------------------------------------------ */
 
 import { writeFile } from "node:fs/promises";
-import { flightRows } from "./parse-reports.js";
+import { findObject, flightRows } from "./parse-reports.js";
 
 const URL_ = process.argv[2]
   ?? "https://www.onthesnow.com/utah/snowbird/ski-report-reviews";
@@ -72,35 +72,15 @@ say("");
 
 /* --- what the history page actually holds -------------------------- */
 if (URL_.includes("historical")) {
-  const cut = (v, n = 600) => String(JSON.stringify(v)).slice(0, n);
   for (const [, body] of ldjson) if (/Dataset/.test(body)) say(`Dataset ld+json: ${body.trim().slice(0, 3000)}`);
   const rows = flightRows(html);
   say(`RSC rows: ${rows ? rows.size : "no stream"}`);
-  const shapes = new Map();
-  const walk = (v, path, depth) => {
-    if (!v || typeof v !== "object" || depth > 60) return;
-    if (!Array.isArray(v)) {
-      const keys = Object.keys(v);
-      if (keys.some((k) => /snow|month|season|depth|winter|^year|^date|histor/i.test(k))) {
-        const sig = keys.join(",");
-        const s = shapes.get(sig) ?? { n: 0, path, sample: [] };
-        s.n++;
-        if (s.sample.length < 3) s.sample.push(cut(v));
-        shapes.set(sig, s);
-      }
-    }
-    for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`, depth + 1);
-  };
-  for (const [id, v] of rows ?? []) walk(v, id, 0);
-  say(`object shapes with snow/month/season/date keys: ${shapes.size}`);
-  for (const [sig, s] of [...shapes].slice(0, 30)) {
-    say(`  x${s.n} at ${s.path.slice(-160)}\n    keys ${sig.slice(0, 300)}`);
-    for (const x of s.sample) say(`    ${x}`);
-  }
+  const o = rows && findObject(rows, ["snowfallInfoMonthly"]);
+  for (const k of ["snowfallInfoMonthly", "snowfallInfoAnnual", "ownAverage"]) say(`${k} (${o?.[k]?.length ?? "-"}): ${JSON.stringify(o?.[k])}`);
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  for (const word of ["Total Snowfall", "Snow Days", "Biggest", "Average", "2012"]) {
+  for (const word of ["Month by month", "Season by season"]) {
     const at = text.indexOf(word);
-    say(`text "${word}": ${at === -1 ? "absent" : text.slice(Math.max(0, at - 200), at + 600)}`);
+    say(`text "${word}": ${at === -1 ? "absent" : text.slice(Math.max(0, at - 200), at + 2500)}`);
   }
   say("");
 }
