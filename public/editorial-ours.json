@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-27T06:17:30.510Z",
+ "generatedAt": "2026-12-27T06:43:47.905Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T05:58:14.045Z",
+ "blendGeneratedAt": "2026-12-27T06:43:43.927Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-27T06:17:30.510Z",
+ "writtenAt": "2026-12-27T06:43:47.905Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-27",
@@ -13,77 +13,130 @@
   "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A string of Pacific systems runs through the West this week. The first crosses California on Sunday night and Monday, then a stronger series hits the Sierra, Cascades and Rockies from Tuesday through Thursday. The Northeast gets a nor'easter Monday into Tuesday.",
+ "overview": "Storms come in a steady series from the Pacific this week. The Sierra, Cascades and northern Rockies take the first hits, with the heaviest mountain snow expected mid-week into New Year's. The Northeast gets a separate nor'easter Monday into Tuesday.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A quick, wet system brings heavy snow to the Sierra through Saturday, then a dry lull Sunday. A stronger run of storms arrives mid next week with heavy mountain snow and gusty winds through New Year's. Bear Valley is the top pick, with a peak of 63 inches Wednesday. Palisades and Sugar Bowl look similar, with snow down to about 4,500 feet on Monday.",
-   "basis": "1jnnlet"
+   "text": "A quick system brings a brief lull Sunday, then a faster-moving storm arrives Sunday night and early Monday, followed by a larger one mid-week, with forecasters flagging potentially significant mountain snow and gusty winds through New Year's. Mid-week looks like the main event. Palisades leads the region with a 148-inch season total, and its heaviest day is Wednesday, when it could get 75 inches. Bear Valley also gets heavy snow Wednesday.",
+   "basis": "a5l58i"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Tahoe sits under the same Sierra storm track, which builds from Tuesday into Thursday. Palisades is the lead resort with a big-day peak of 72 inches Wednesday. Snow falls at mid-mountain on Tuesday and Wednesday, with wind gusts reaching 67 mph Monday night.",
-   "basis": "19qz70"
+   "text": "The same series of storms moves through Tahoe. The region has the sharpest wind of the week. Monday night gusts could reach 67 mph at Palisades. Snow is heavy from Tuesday through Thursday, with Wednesday the biggest day at Palisades. Kirkwood and Sugar Bowl are also in line for heavy snow through Thursday.",
+   "basis": "1f4p831"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Sunday through Monday morning looks like the best travel window of the week, with mostly dry weather. Heavier snow starts Tuesday and runs through Thursday under strong southwest winds. Mammoth is the top pick, with a peak of 60 inches Thursday and gusts to 80 mph Wednesday night.",
-   "basis": "amro2o"
+   "text": "Sunday through Monday morning should be dry, the best travel window of the week. Then a series of major winter storms is forecast from late Tuesday through at least Thursday, with heavy wet snow in the mountains and strong winds. Mammoth's heaviest days are Wednesday and Thursday, with gusts up to 80 mph Wednesday night. June Mountain sees heavy snow Tuesday through Thursday.",
+   "basis": "1bd5jin"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong nor'easter brings heavy snow to the mountains Monday into Tuesday, with a winter storm watch for Smugglers' Notch from Monday to Tuesday. Smugglers' Notch leads with 19 inches Monday. Lower valleys may see rain or a mix before changing to snow Monday night. Snow stays light Wednesday and Thursday.",
-   "basis": "1pc04yz"
+   "text": "Smugglers' Notch is forecast for about 37\", 19\" of it Monday. Jay Peak and Stowe follow. Winter Storm Watch at Smugglers' Notch from Monday to Tuesday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain and Whistler get rain at the base Monday and snow higher up, with heavy snow again Tuesday. Cypress has a peak of 9 inches on Tuesday, and Whistler 10 inches Monday. Environment Canada has rain in West Vancouver on Sunday.",
-   "basis": "u1a2jc",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley and Jackson Hole see a quiet spell Monday and Tuesday, then a moisture-rich pattern from Wednesday. Sun Valley peaks at 18 inches Thursday. The NWS calls for 12 to 23 inches at Jackson Hole over Sunday through Thursday night.",
-   "basis": "ih71en",
-   "trimmed": true
+   "text": "A quiet start to the week gives way to a major pattern change: an atmospheric river arrives Wednesday and warmer air pushes snow levels above 5,000 feet Wednesday and Thursday. Sun Valley and Jackson Hole see snow Wednesday through Thursday. The NWS is calling for more at Jackson Hole, 12 to 23 inches from Sunday through Thursday night.",
+   "basis": "ih71en"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor peaks at 9 inches Wednesday and Mt. Baker at 7 inches Sunday. Wind is strong along the eastern slopes Sunday night into Monday, and a winter weather advisory covers Mt. Bachelor and Mt. Baker through Sunday.",
-   "basis": "18y50bh",
-   "trimmed": true
+   "text": "Wind is the main story here Sunday night and Monday, with a deep low to the north bringing gusty winds to the foothills. Mt. Bachelor's heaviest snow comes Tuesday and Wednesday. Mt. Baker sees snow most days and carries a Winter Weather Advisory through Sunday.",
+   "basis": "vjyzsd"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow is light this weekend. The main push comes Wednesday, with RED Mountain peaking at 9 inches. Whitewater and Revelstoke both see steady snow Wednesday through Thursday, with Revelstoke's biggest day at 5 inches Thursday.",
-   "basis": "13140sy"
+   "text": "Snow is lighter here than farther south, with most of the heavier snow arriving Wednesday. RED Mountain could get 10 inches that day. Whitewater and Revelstoke both see snow Wednesday and Thursday, and Trail and Nelson expect periods of snow Thursday.",
+   "basis": "ndgt3f"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "The Wasatch stays quiet through Tuesday with only light snow Sunday. Strong southwest winds build from Wednesday across western Utah, then snow is likely through the end of the week. Brighton and Solitude both see 6 inches Thursday, and the NWS notes the mountain snow could turn out to be substantial.",
-   "basis": "1qxtpwp"
+   "text": "Brighton is forecast for about 10\", 6\" of it Thursday. Solitude and Park City follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow stays light in the Okanagan. Big White, Sun Peaks and SilverStar each see a few inches midweek, with Big White's biggest day at 5 inches Thursday. Kelowna has a chance of flurries Thursday.",
-   "basis": "1twai0p"
+   "text": "Snow is light through the week. Big White is the top resort, with snow Tuesday and Thursday, and it could get 5 inches on Thursday. Sun Peaks and SilverStar see light to moderate snow Tuesday through Thursday.",
+   "basis": "tg73jz"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says a storm may bring a return of snow to the western mountains around Friday Jan 1.",
+  "sources": [
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-26T22:37:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-12-26T20:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-27T06:36:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-27T05:50:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-27T05:15:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-27T06:02:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-27T04:50:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PQR Area Forecast Discussion",
+    "issuedAt": "2026-12-27T06:31:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-27T05:36:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-26T20:00:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-26T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T05:58:14.045Z"
+   "issuedAt": "2026-12-27T06:43:43.927Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -99,11 +152,7 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:19:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:21:00+00:00"
+   "issuedAt": "2026-12-27T06:36:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -123,7 +172,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:10:00+00:00"
+   "issuedAt": "2026-12-27T06:31:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -131,7 +180,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T06:17:30.510Z"
+   "issuedAt": "2026-12-27T06:43:47.905Z"
   }
  ],
  "api": {
