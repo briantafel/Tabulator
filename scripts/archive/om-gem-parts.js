@@ -35,7 +35,7 @@
  * Requests, one weighted call each: 70 (app resorts today) per model run, HRDPS
  * and RDPS 4 runs a day, GDPS 2: 700 a day (free tier 10,000; 600 a minute,
  * 5,000 an hour), at most 210 in one pass, one every ~3 s. Worst case, every run
- * incomplete three times: 2,100 a day, plus per-request retries on errors.
+ * incomplete three times and each pass going round twice: about 4,200 a day.
  * ------------------------------------------------------------------ */
 
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -207,7 +207,7 @@ export async function run(outDir, { flags, resorts: all, elevations, env = proce
     console.log(`::error title=archive source ${source} failed::${oneLine(message)}`);
   };
 
-  for (const part of PARTS) {
+  for (const [at, part] of PARTS.entries()) {
     const source = sourceOf(part.model);
     const say = (m) => { log(`${source}: ${m}`); messages.push(`${source}: ${m}`); };
     try {
@@ -224,9 +224,13 @@ export async function run(outDir, { flags, resorts: all, elevations, env = proce
         console.log(`::warning title=${source} gave up::run ${key} is incomplete after ${tries} tries and will not be asked for again.`);
         continue;
       }
+      // A try is charged only when requests can follow. Each model gets an equal share of the time left, so a slow one
+      // cannot use up the others' turns; time it does not use passes on.
+      if (now() >= deadline) throw new Error("not asked: the pass's time budget was spent before this model's turn");
+      const partDeadline = now() + (deadline - now()) / (PARTS.length - at);
       await noteTry(`${triesPrefix(part.model, key)}${runId}.json`, { env });
 
-      const res = await collectPart({ part, resorts, elevations, rawDir: `${outDir}/raw/${source}`, fetchedAt, runId, log, fetchImpl, now, deadline, ...timing });
+      const res = await collectPart({ part, resorts, elevations, rawDir: `${outDir}/raw/${source}`, fetchedAt, runId, log, fetchImpl, now, deadline: partDeadline, ...timing });
       rateLimited = res.rateLimited;
       // The label says which run Open-Meteo called newest. If that changed (or cannot be re-read) during the pass, rows may
       // be from either run: keep them, unlabelled, and leave the marker off so the next pass fetches the new run whole.

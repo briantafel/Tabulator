@@ -187,6 +187,24 @@ test("one resort that keeps failing: green while tries remain, red on the last o
   }
 });
 
+test("a slow model cannot spend the others' turns, and a try is charged only when requests can follow", async () => {
+  let clock = NOW;
+  const charged = [];
+  const slow = fake({ over: (u) => { if (modelOf(u) !== "gem_hrdps_continental") return null; clock += 30 * 60e3; return { status: 500, text: "slow" }; } });
+  const shared = await go({ now: () => clock, noteTry: (k) => charged.push(k), timing: { ...timing, budgetMs: 90 * 60e3 } }, slow);
+  assert.deepEqual(shared.marked("gem_regional"), ["2026122706.json"]);
+  assert.deepEqual(shared.marked("gem_global"), ["2026122706.json"]);
+  assert.equal(charged.length, 3);
+
+  clock = NOW; charged.length = 0;
+  const overrun = fake({ over: (u) => { if (modelOf(u) !== "gem_hrdps_continental") return null; clock += 60 * 60e3; return { status: 500, text: "slow" }; } });
+  const spent = await go({ now: () => clock, noteTry: (k) => charged.push(k), timing: { ...timing, budgetMs: 20 * 60e3 } }, overrun);
+  assert.equal(charged.length, 1);
+  assert.ok(!overrun.asked().some((u) => modelOf(u) !== "gem_hrdps_continental"));
+  assert.equal(spent.code, 1);
+  assert.match(spent.manifest.sources["open-meteo-gem_global"].failures[0], /not asked/);
+});
+
 test("a try count that cannot be read is never read as zero", () => {
   const env = { R2_BUCKET: "b", R2_ACCOUNT_ID: "a" };
   const p = triesPrefix("gem_global", "2026122706");
