@@ -31,5 +31,6 @@ jobs:
           aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
           aws s3 ls "s3://$R2_BUCKET/verify/latest/pairs.parquet" --endpoint-url "$E"
           sha256sum pairs.parquet
-      - name: Record
-        run: python3 scripts/diag/wet_model_record.py pairs.parquet
+          aws s3 sync "s3://$R2_BUCKET/archive/source=open-meteo-previous-runs/" prev/ --endpoint-url "$E" --only-show-errors
+      - name: Follow-up (the record itself is on run 52136420774 and is not repeated)
+        run: python3 scripts/diag/wet_model_followup.py pairs.parquet prev
