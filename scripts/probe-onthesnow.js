@@ -22,8 +22,6 @@
  * ------------------------------------------------------------------ */
 
 import { writeFile } from "node:fs/promises";
-import { findObject, flightRows } from "./parse-reports.js";
-import { historyToRows } from "./archive/onthesnow.js";
 
 const URL_ = process.argv[2]
   ?? "https://www.onthesnow.com/utah/snowbird/ski-report-reviews";
@@ -70,25 +68,6 @@ for (const [, body] of ldjson.slice(0, 3)) {
   } catch { say("  (unparseable)"); }
 }
 say("");
-
-/* --- what the history page actually holds -------------------------- */
-if (URL_.includes("historical")) {
-  for (const [, body] of ldjson) if (/Dataset/.test(body)) say(`Dataset ld+json: ${body.trim().slice(0, 3000)}`);
-  const rows = flightRows(html);
-  say(`RSC rows: ${rows ? rows.size : "no stream"}`);
-  const o = rows && findObject(rows, ["snowfallInfoMonthly"]);
-  for (const k of ["snowfallInfoMonthly", "snowfallInfoAnnual", "ownAverage"]) say(`${k} (${o?.[k]?.length ?? "-"}): ${JSON.stringify(o?.[k])}`);
-  const parsed = historyToRows(html, { resort: { id: "probe", tz: "America/Los_Angeles" }, fetchedAt: new Date().toISOString(), runId: "probe" });
-  const per = {};
-  for (const r of parsed) per[r.valid_start.slice(0, 7)] = (per[r.valid_start.slice(0, 7)] ?? 0) + 1;
-  say(`PARSED rows=${parsed.length} per month ${JSON.stringify(per)}`);
-  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  for (const word of ["Month by month", "Season by season"]) {
-    const at = text.indexOf(word);
-    say(`text "${word}": ${at === -1 ? "absent" : text.slice(Math.max(0, at - 200), at + 2500)}`);
-  }
-  say("");
-}
 
 /* --- images, which is what this is all for ------------------------- */
 const srcs = new Set();
