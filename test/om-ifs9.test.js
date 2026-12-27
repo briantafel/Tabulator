@@ -110,7 +110,8 @@ test("no reader of the archive asks for open-meteo-ifs9 or ecmwf_ifs", () => {
   const root = new URL("..", import.meta.url).pathname;
   const walk = (d) => readdirSync(join(root, d), { withFileTypes: true }).flatMap((e) => (e.name === "__pycache__" ? [] :
     e.isDirectory() ? walk(join(d, e.name)) : /\.(js|jsx|mjs|py|sh)$/.test(e.name) ? [join(d, e.name)] : []));
-  const files = ["scripts", "src", "workers"].flatMap(walk).filter((f) => !["scripts/archive/om-ifs9.js", "src/lib/flags.js", "workers/scheduler/index.js", "scripts/ops/cancelled-runs.js"].includes(f));
+  const files = ["scripts", "src", "workers"].flatMap(walk).filter((f) => !["scripts/archive/om-ifs9.js", "src/lib/flags.js", "workers/scheduler/index.js", "scripts/ops/cancelled-runs.js",
+    "scripts/ops/health-registry.mjs"].includes(f));   // the health check lists file names and sizes there, never rows
   const bad = files.filter((f) => /ifs9|ecmwf_ifs(?![0-9_])/i.test(readFileSync(join(root, f), "utf8")));
   assert.deepEqual(bad, []);
   assert.ok(!MODELS.includes(MODEL), "om-forecast.js (the blend's inputs) must not fetch it");
