@@ -37,36 +37,42 @@ def to_ll(x, y):
     return (math.degrees(2 * math.atan(math.exp((y / CF + M0) / RE)) - math.pi / 2), math.degrees(x / (RE * CF)) + LON0)
 
 
-def build(cfg):
-    ring_ll = [tuple(p) for p in cfg["ring_osm"]]
-    old_xy = [to_xy(*p) for p in ring_ll]
-    old = Polygon(old_xy)
-    ol = cfg["official_line"]
+def apply_cut(old, ol, ring_ll, prot_names, osm):
+    """Cut `old` (a shapely polygon in the viewer frame) back to the fitted official line `ol`, aimed ol["margin_m"] inward
+    (0 = exactly to the line). Named runs and lifts in `prot_names` are kept whole. Returns the cut polygon."""
     line = LineString([to_xy(*p) for p in ol["line"]])
     margin = ol["margin_m"]
-    inward = Point(to_xy(*ol["inward_probe"]))
-    off = line.offset_curve(margin)
-    if not off.distance(inward) < line.distance(inward):
-        off = line.offset_curve(-margin)
-    pts = list(off.coords)
-    if math.dist(pts[0], line.coords[0]) > math.dist(pts[-1], line.coords[0]):
-        pts.reverse()
-    top = to_xy(*ring_ll[ol["top_vertex"]])          # the ring vertex where the cut starts (summit corner)
-    d = (pts[-1][0] - pts[-5][0], pts[-1][1] - pts[-5][1])
-    n = math.hypot(*d)
-    ext = (pts[-1][0] + d[0] / n * 400, pts[-1][1] + d[1] / n * 400)
-    parts = list(split(old, LineString([top] + pts + [ext])).geoms)
+    if margin:
+        inward = Point(to_xy(*ol["inward_probe"]))
+        off = line.offset_curve(margin)
+        if not off.distance(inward) < line.distance(inward):
+            off = line.offset_curve(-margin)
+        pts = list(off.coords)
+        if math.dist(pts[0], line.coords[0]) > math.dist(pts[-1], line.coords[0]):
+            pts.reverse()
+    else:
+        pts = list(line.coords)
+
+    def extend(a, b, length):
+        n = math.dist(a, b)
+        return (b[0] + (b[0] - a[0]) / n * length, b[1] + (b[1] - a[1]) / n * length)
+
+    end_len = ol.get("extend_m", 400)
+    ext = extend(pts[-5], pts[-1], end_len)
+    if "top_vertex" in ol:
+        head = to_xy(*ring_ll[ol["top_vertex"]])          # the ring vertex where the cut starts (summit corner)
+    else:
+        head = extend(pts[4], pts[0], end_len)             # both ends run out past the ring so the split is clean
+    parts = list(split(old, LineString([head] + pts + [ext])).geoms)
     keep = max(parts, key=lambda p: p.area)
     removed = old.difference(keep)
-    # named runs and lifts drawn inside the official line stay whole
-    osm = json.loads(OSM_FILE.read_text())["elements"]
     prot = []
     for w in osm:
         t = w.get("tags", {})
-        if t.get("name") in ol["protect"] and w.get("geometry"):
+        if t.get("name") in prot_names and w.get("geometry"):
             xy = [to_xy(g["lat"], g["lon"]) for g in w["geometry"]]
             area = t.get("area") == "yes" and len(xy) > 3
-            prot.append(Polygon(xy).buffer(0) if area else LineString(xy).buffer(ol["protect_buffer_m"]))
+            prot.append(Polygon(xy).buffer(0) if area else LineString(xy).buffer(ol.get("protect_buffer_m", 15)))
     from shapely.ops import unary_union
     gone = removed.difference(unary_union(prot)).buffer(-3).buffer(3)   # drop slivers narrower than 6 m
     new = old.difference(gone)
@@ -74,6 +80,19 @@ def build(cfg):
         big = max(new.geoms, key=lambda g: g.area)
         assert sorted(g.area for g in new.geoms)[:-1] < [1] * (len(new.geoms) - 1), [g.area for g in new.geoms]
         new = big
+    return new
+
+
+def build(cfg):
+    ring_ll = [tuple(p) for p in cfg["ring_osm"]]
+    old_xy = [to_xy(*p) for p in ring_ll]
+    old = Polygon(old_xy)
+    osm = json.loads(OSM_FILE.read_text())["elements"]
+    west = cfg["official_line"]
+    new = apply_cut(old, west, ring_ll, west["protect"], osm)
+    south = cfg.get("official_line_south")
+    if south:                                                     # second cut: the south edge below Dakota 3, NO margin
+        new = apply_cut(new, south, ring_ll, west["protect"], osm)
     return old, new, ring_ll, old_xy
 
 
@@ -100,16 +119,25 @@ def thin(new, old_xy, tol):
 
 
 def clearance(cfg, old, new):
-    """How far the NEW stretch really sits from the fitted official line, sampled every 5 m (the margin is only the aim: protected
-    runs and the straight leg to the summit corner bring it closer). Whole metres, min rounded down."""
-    line = LineString([to_xy(*p) for p in cfg["official_line"]["line"]])
+    """How far each NEW stretch really sits from its fitted official line, sampled every 5 m (a margin is only the aim; protected
+    runs and the straight leg to the summit corner bring it closer; the south cut has margin 0 by design). Whole metres, min rounded down."""
+    lines = {"west": LineString([to_xy(*p) for p in cfg["official_line"]["line"]])}
+    if cfg.get("official_line_south"):
+        lines["south"] = LineString([to_xy(*p) for p in cfg["official_line_south"]["line"]])
     stretch = new.exterior.difference(old.exterior.buffer(0.7))
-    d = []
+    d = {k: [] for k in lines}
     for g in getattr(stretch, "geoms", [stretch]):
-        d += [line.distance(g.interpolate(k * 5.0)) for k in range(int(g.length / 5) + 1)]
-    d.sort()
-    q = lambda f: round(d[int(f * (len(d) - 1))])  # noqa: E731
-    return {"min": math.floor(d[0]), "p10": q(0.1), "median": q(0.5), "p90": q(0.9), "stretch_m": round(stretch.length)}
+        for k in range(int(g.length / 5) + 1):
+            pt = g.interpolate(k * 5.0)
+            near = min(lines, key=lambda n: lines[n].distance(pt))
+            d[near].append(lines[near].distance(pt))
+    out = {}
+    for n, v in d.items():
+        v.sort()
+        if v:
+            q = lambda f: round(v[int(f * (len(v) - 1))])  # noqa: E731
+            out[n] = {"min": math.floor(v[0]), "p10": q(0.1), "median": q(0.5), "p90": q(0.9), "stretch_m": len(v) * 5}
+    return out
 
 
 def main():
@@ -128,8 +156,11 @@ def main():
             ring.append([round(la, 6), round(lo, 6)])
             viewer += [round(x), round(y)]
     cfg["ring"] = ring
-    cfg["official_line"]["result"] = {"removed_ha": round((old.area - new.area) / 1e4, 1), "ring_points": len(ring),
-                                      "clearance_to_fitted_line_m": clearance(cfg, old, new)}
+    cl = clearance(cfg, old, new)
+    cfg["official_line"]["result"] = {"removed_ha_total": round((old.area - new.area) / 1e4, 1), "ring_points": len(ring),
+                                      "clearance_to_fitted_line_m": cl["west"]}
+    if "south" in cl:
+        cfg["official_line_south"]["result"] = {"clearance_to_fitted_line_m": cl["south"]}
     RING_FILE.write_text(json.dumps(cfg))
     VIEWER_FILE.write_text(json.dumps(viewer))
     print("removed ha", round((old.area - new.area) / 1e4, 1), "ring points", len(ring))

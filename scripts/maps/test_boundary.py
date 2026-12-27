@@ -13,7 +13,7 @@ class G:
 
 
 assert B.load("no-such-resort") is None
-assert len(B.load("big-sky")) == 156
+assert len(B.load("big-sky")) == 200
 assert B.share_inside([(2, 2), (8, 8)], RING) == 1.0
 assert B.share_inside([(20, 20), (30, 30)], RING) == 0.0
 assert 0.15 < B.share_inside([(5, 5), (5, 30)], RING) < 0.25       # by length, not by vertex
@@ -56,6 +56,12 @@ assert B.keep("big-sky") == {"One and Only"}
 # ground the official map prints as backcountry is out; Dakota 3 top is in (la, lo from the viewer frame)
 assert B.share_inside([(45.2708, -111.4537), (45.2709, -111.4537)], new_ring) == 1.0
 assert B.share_inside([(45.2735, -111.4590), (45.2736, -111.4590)], new_ring) == 0.0 and B.share_inside([(45.2735, -111.4590), (45.2736, -111.4590)], osm_ring) == 1.0
+# south edge: cut exactly to the fitted line, NO margin (Brian 2026-12-27); no named run or lift loses or gains status
+south = cfg["official_line_south"]
+assert south["margin_m"] == 0 and "NO MARGIN" in south["what"] and south["result"]["clearance_to_fitted_line_m"]["min"] == 0
+assert B.share_inside([(45.2622089, -111.454335), (45.2623, -111.454335)], new_ring) == 1.0     # Dakota 3 bottom terminal stays inside
+named_status = {w["id"]: (share(w, new_ring) >= B.MIN_INSIDE) == (share(w, osm_ring) >= B.MIN_INSIDE) for w in lines if w["tags"].get("name")}
+assert all(named_status.values()), [i for i, ok in named_status.items() if not ok]
 print("big sky official-line cut ok")
 
 # pinned OpenSkiMap areas: Meadows and Skibowl must never share one again (2026-12-24)

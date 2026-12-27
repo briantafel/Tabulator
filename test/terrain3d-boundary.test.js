@@ -29,15 +29,16 @@ test("the viewer ring and the map ring are the same ring", () => {
   });
 });
 
-test("the cut is only near Dakota 3: every ring vertex outside that stretch is the untouched OSM vertex", () => {
+test("the cuts are only the Dakota Bowl side and the south edge: every other ring vertex is the untouched OSM vertex", () => {
   const osm = new Set(cfg.ring_osm.map((p) => p.join(",")));
   const kept = cfg.ring.filter((p) => osm.has(p.join(",")));
-  assert.ok(kept.length >= 124, `only ${kept.length} OSM vertices kept`);
+  assert.ok(kept.length >= 120, `only ${kept.length} OSM vertices kept`);
   const gone = cfg.ring_osm.filter((p) => !cfg.ring.some((q) => q.join(",") === p.join(",")));
-  assert.ok(gone.length <= 4);
+  assert.ok(gone.length <= 10, `${gone.length} OSM vertices removed`);
   for (const [la, lo] of gone) {                                  // vertices removed all lie west of Dakota 3 and above its bottom terminal
     const [x, y] = toXY(la, lo);
-    assert.ok(x < -500 && y > -1500 && y < 0, `removed vertex ${la},${lo} is outside the Dakota Bowl stretch`);
+    const west = x < -500 && y > -1500 && y < 0, south = y < -1750 && x > -600 && x < 1100;   // Dakota Bowl side / the south edge below Dakota 3
+    assert.ok(west || south, `removed vertex ${la},${lo} is outside both cut stretches`);
   }
 });
 
@@ -55,32 +56,70 @@ const dseg = (p, a, b) => {
 };
 const distLine = (p, line) => Math.min(...line.slice(1).map((q, i) => dseg(p, line[i], q)));
 
-test("the new stretch really sits inside the fitted official line by the clearance the file states", () => {
-  const official = cfg.official_line.line.map(([la, lo]) => toXY(la, lo));
+test("each new stretch sits where the file says relative to its fitted official line (west: inside by the clearance; south: ON the line, no margin)", () => {
+  const lines = { west: cfg.official_line.line.map(([la, lo]) => toXY(la, lo)), south: cfg.official_line_south.line.map(([la, lo]) => toXY(la, lo)) };
   const oldXY = cfg.ring_osm.map(([la, lo]) => toXY(la, lo));
   const ring = cfg.ring.map(([la, lo]) => toXY(la, lo));
   const dOld = (p) => Math.min(...oldXY.slice(1).map((q, i) => dseg(p, oldXY[i], q)));
-  const d = [];
+  const d = { west: [], south: [] };
   for (let i = 1; i < ring.length; i++) {                         // sample every ~5 m along the segments that are not on the OSM ring
     const [a, b] = [ring[i - 1], ring[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
     for (let k = 0; k <= n; k++) {
       const p = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
-      if (dOld(p) > 0.7) d.push(distLine(p, official));
+      if (dOld(p) <= 0.7) continue;
+      const dw = distLine(p, lines.west), ds = distLine(p, lines.south);
+      if (dw <= ds) d.west.push(dw); else d.south.push(ds);
     }
   }
-  d.sort((x, y) => x - y);
-  const stated = cfg.official_line.result.clearance_to_fitted_line_m;
-  assert.ok(d.length > 300, `only ${d.length} samples on the new stretch`);
-  assert.ok(d[0] >= stated.min - 1, `closest approach ${d[0].toFixed(1)} m is under the stated minimum ${stated.min} m`);
-  assert.ok(Math.abs(d[Math.floor(d.length / 2)] - stated.median) <= 3, "stated median clearance is not what the ring has");
-  assert.ok(stated.min >= 10, "the stated minimum clearance fell below 10 m: the cut no longer errs inward");
+  for (const k of ["west", "south"]) d[k].sort((x, y) => x - y);
+  const W = cfg.official_line.result.clearance_to_fitted_line_m, S = cfg.official_line_south.result.clearance_to_fitted_line_m;
+  assert.ok(d.west.length > 300 && d.south.length > 300, `samples west ${d.west.length}, south ${d.south.length}`);
+  assert.ok(d.west[0] >= W.min - 1, `west closest approach ${d.west[0].toFixed(1)} m is under the stated minimum ${W.min} m`);
+  assert.ok(Math.abs(d.west[Math.floor(d.west.length / 2)] - W.median) <= 3, "stated west median clearance is not what the ring has");
+  assert.ok(W.min >= 10, "the stated west minimum clearance fell below 10 m");
+  // south: margin 0 on purpose. The stretch must lie on the fitted line (a few metres from simplification), not metres inside or outside it.
+  const med = d.south[Math.floor(d.south.length / 2)], p90 = d.south[Math.floor(0.9 * (d.south.length - 1))];
+  assert.equal(cfg.official_line_south.margin_m, 0);
+  assert.ok(med <= 2 && p90 <= 4, `south stretch is not on the fitted line (median ${med.toFixed(1)}, p90 ${p90.toFixed(1)})`);
+  assert.ok(S.min === 0 && Math.abs(S.median - med) <= 2, "stated south clearance is not what the ring has");
 });
 
-test("the margin is stated as an aim, with the real clearance and the fit error beside it, and the south edge is left to Brian", () => {
+test("the margins are stated honestly: west is an aim with measured clearance, south has NONE, official line is an estimate", () => {
   assert.match(cfg.official_line.what, /ESTIMATE/);
   assert.match(cfg.official_line.margin_note, /aim/);
   assert.match(cfg.official_line.margin_basis, /median about 10 px/);
-  assert.ok(cfg.open_issues.some((t) => /YOUR CALL, NOT CHANGED/.test(t) && /south edge/.test(t)));
+  assert.match(cfg.official_line_south.what, /NO MARGIN/);
+  assert.match(cfg.official_line_south.what, /ESTIMATE/);
+  assert.match(cfg.official_line_south.margin_note, /NO inward margin/);
+  assert.ok(cfg.official_line_south.variant_leftover_ha.worst_variant >= 1.5, "the worst-variant leftover beyond the south line must stay stated");
+  const south = cfg.open_issues.find((t) => /south edge/.test(t));
+  assert.ok(south && /NO safety margin/.test(south) && /estimate/.test(south) && !/NOT CHANGED/.test(south));
+});
+
+test("no named run or lift changes status: each is inside the ring by length exactly as it was inside the untouched OSM ring", () => {
+  const share = (geom, poly) => {
+    let inn = 0, n = 0;
+    for (let i = 1; i < geom.length; i++) {
+      const [a, b] = [geom[i - 1], geom[i]], k = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5));
+      for (let j = 0; j < k; j++, n++) if (inside([a[0] + ((b[0] - a[0]) * (j + 0.5)) / k, a[1] + ((b[1] - a[1]) * (j + 0.5)) / k], poly)) inn++;
+    }
+    return inn / n;
+  };
+  const oldPoly = cfg.ring_osm.map(([la, lo]) => toXY(la, lo));
+  let named = 0;
+  for (const w of json("public/terrain3d/osm_bigsky.json").elements) {
+    const t = w.tags || {};
+    if (!t.name || !w.geometry || w.geometry.length < 2 || t.area === "yes") continue;
+    const g = w.geometry.map(({ lat, lon }) => toXY(lat, lon));
+    named++;
+    const before = share(g, oldPoly) >= 0.5, after = share(g, view) >= 0.5;
+    assert.equal(after || cfg.keep.includes(t.name), before || cfg.keep.includes(t.name), `${t.name} (${w.id}) changed status`);
+  }
+  assert.ok(named > 150);
+  // Dakota 3's bottom terminal and the road along the south edge stay inside
+  assert.ok(inside(toXY(45.2622089, -111.454335), view), "Dakota 3 bottom terminal fell outside");
+  for (const [x, y] of [[-293, -1702], [-100, -1650], [300, -1700]]) assert.ok(inside([x, y], view), `${x},${y} fell outside`);
+  for (const [x, y] of [[-100, -1790], [300, -1850]]) assert.ok(!inside([x, y], view), `${x},${y} (south of the official line) is back inside`);
 });
 
 test("no bundled run or lift lies mostly outside the ring, bar two unnamed stubs that were outside before the cut", () => {
