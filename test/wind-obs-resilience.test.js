@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { collect, eccWindows, judgeGap, GRACE_H, CATCHUP_MAX_H } from "../scripts/archive/wind-obs.js";
+import { collect, eccWindows, judgeGap, badStation, GRACE_H, CATCHUP_MAX_H } from "../scripts/archive/wind-obs.js";
 
 const NOW = "2026-12-18T10:08:00.000Z", NOWMS = Date.parse(NOW), H = 3600e3;
 const iso = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
@@ -189,15 +189,57 @@ test("one impossible reading (-0.1, Revelstoke 2026-12-26): that value is droppe
   const mine = rows.filter((r) => r.station_id === `eccc:${f.properties["msc_id-value"]}` && r.kind === "observation");
   assert.deepEqual(mine.map((r) => r.variable), ["wind_gust_max"]);        // missing, never 0
   assert.equal(result.rejected.length, 1);                                 // both chunks see it, counted once
-  assert.match(result.rejected[0], /eccc revelstoke: 1 impossible speed value\(s\) dropped, e\.g\. implausible wind_speed_mean -0\.1/);
+  assert.match(result.rejected[0], /eccc:s\d+ \(near revelstoke\): 1 impossible speed value\(s\) dropped, e\.g\. implausible wind_speed_mean -0\.1/);
 });
 
-test("a station that mostly sends impossible speeds fails the run, keeps its good rows and still advances", async () => {
-  const state = { version: 1, eccc: { revelstoke: ago(1) } };
-  const features = Array.from({ length: 30 }, () => { const f = feature(51, -118); f.properties.avg_wnd_spd_10m_pst10mts = -99; return f; });
-  const { result, rows } = await run(() => okRes({ features }), { state, resorts: RESORTS.slice(0, 1) });
+/** `n` hourly-style readings of one station; `bad(i)` names the fields that are impossible in reading i. */
+const readings = (station, n, bad = () => [], lon = -118) => Array.from({ length: n }, (_, i) => {
+  const f = feature(51, lon);
+  f.properties["msc_id-value"] = station;
+  f.properties["date_tm-value"] = iso(NOWMS - (i + 1) * 600e3);
+  for (const k of bad(i)) f.properties[k] = -99;
+  return f;
+});
+const MEAN = "avg_wnd_spd_10m_pst10mts", GUST = "max_wnd_spd_10m_pst10mts";
+const once = (features, state = { version: 1, eccc: { revelstoke: ago(1) } }) => run(() => okRes({ features }), { state, resorts: RESORTS.slice(0, 1) });
+
+test("an hourly station that is entirely broken (14 values) fails the run, although it can never reach BAD_MIN", async () => {
+  const { result, rows } = await once([...readings("dead", 7, () => [MEAN, GUST]), ...readings("fine", 40)]);
   assert.equal(result.ok, false);
-  assert.ok(result.failures.some((t) => /^eccc-bad-values revelstoke: 30 speed values dropped/.test(t)));
-  assert.equal(rows.filter((r) => r.variable === "wind_gust_max").length, 30);
+  assert.equal(result.failures.length, 1);
+  assert.match(result.failures[0], /^eccc-bad-values eccc:dead \(near revelstoke\): 14 of 14 speed values dropped, most of them/);
+  assert.equal(rows.filter((r) => r.station_id === "eccc:fine" && r.variable === "wind_speed_mean").length, 40);   // good stations kept
   assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+});
+
+test("one dead sensor (every mean bad, every gust good) fails; a busy neighbour does not mask it", async () => {
+  const { result } = await once([...readings("half", 6, () => [MEAN]), ...readings("busy", 200)]);
+  assert.equal(result.ok, false);
+  assert.match(result.failures[0], /eccc:half .*6 of 6 wind_speed_mean values dropped/);
+});
+
+test("below the small minimum, or not mostly bad, stays a warning", async () => {
+  for (const features of [readings("few", 2, () => [MEAN, GUST]), readings("some", 14, (i) => (i < 5 ? [MEAN] : [])), readings("glitch", 7, (i) => (i ? [] : [MEAN]))]) {
+    const { result } = await once([...features, ...readings("fine", 3)]);
+    assert.equal(result.ok, true, result.failures.join());
+    assert.equal(result.rejected.length, 1);
+  }
+});
+
+test("badStation: the large share rule still applies per station", () => {
+  const tally = (bad, good) => new Map([["wind_speed_mean", { bad: { size: bad }, good: { size: good } }]]);
+  assert.equal(badStation(tally(20, 380)), null);            // exactly 5 %
+  assert.match(badStation(tally(21, 200)), /over 5 %/);
+  assert.equal(badStation(tally(19, 100)), null);
+  assert.equal(badStation(tally(4, 0)), null);
+  assert.match(badStation(tally(5, 0)), /most of them/);
+});
+
+test("the same broken station seen from two resort boxes is counted once", async () => {
+  const features = readings("shared", 3, () => [MEAN]);
+  const state = { version: 1, eccc: { revelstoke: ago(1), whistler: ago(1) } };
+  const { result } = await run(() => okRes({ features }), { state, resorts: RESORTS.slice(0, 2) });
+  assert.equal(result.ok, true);                              // 3 bad readings, not 6
+  assert.equal(result.rejected.length, 1);
+  assert.match(result.rejected[0], /3 impossible speed value/);
 });
