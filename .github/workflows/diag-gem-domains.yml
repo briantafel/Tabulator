@@ -8,9 +8,16 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
-      - run: node scripts/diag/gem_domains.mjs
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: node scripts/diag/gem_dry.mjs
+      - run: |
+          pip install -q duckdb==2.0.0
+          mkdir -p up && python3 scripts/archive/to_parquet.py out/rows up/archive dry 2026-12
+          python3 scripts/diag/gem_dry_read.py
+          du -b up/archive/*/*/*
