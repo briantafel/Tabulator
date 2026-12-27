@@ -17,6 +17,8 @@
 export const SCHEDULE = [
   { file: "watchdog.yml", every: 1, offset: 0 },
   { file: "dynamical-history.yml", every: 1, offset: 0 },
+  // 2026-12-27 (Brian): the hourly data health check (scripts/ops/health-check.mjs). Its own GitHub cron is the backup.
+  { file: "health.yml", every: 1, offset: 0 },
   // 2026-11-23: wind observations (ECCC keeps ~28 days; every missed hour is permanent). Each run re-takes the last 6 h.
   { file: "wind-obs.yml", every: 1, offset: 0 },
   // 2026-12-24: wind observations outside North America, the live pull at 02, 08, 14, 20 UTC. The workflow's own cron (:23 of

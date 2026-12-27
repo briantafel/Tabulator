@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
  * Brian already watches); the others get "<name>-failure", which GitHub creates on first use. `what` says what was lost. */
 const W = (workflow, label, title, what, mainOnly = false) => ({ workflow, label, title, what, mainOnly });
 export const WATCHED = [
+  W("health.yml", "health-check-failure", "Data health check run cancelled", "hourly data health check (the next hour's run repeats it)"),
   W("archive.yml", "archive-failure", "Forecast archive run failed", "archive pass (Snow-Forecast, SNOTEL, NWS, ... — cannot be refilled later)", true),
   W("forecast.yml", "scrape-failure", "Forecast scrape failed", "forecast scrape (the sheet's numbers)"),
   W("backfill.yml", "archive-failure", "Forecast archive backfill failed", "history backfill pass"),
