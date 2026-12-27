@@ -56,6 +56,13 @@
     "scripts/maps/regional_app.py",
     "scripts/maps/live_grid.py",
     "scripts/archive/om-forecast.js",
+    "scripts/archive/common.js",
+    "scripts/archive/dynamical_ens.py",
+    "scripts/archive/ensembles.js",
+    "src/lib/store.js",
+    "scripts/maps/terrain_pilot.py",
+    "scripts/ops/watchdog-issue.js",
+    "workers/scheduler/index.js",
     "scripts/ops/publish-whole-file*.js",
     "scripts/ops/health-check.mjs",
     "scripts/ops/health-registry.mjs",
@@ -70,6 +77,17 @@
     ".github/workflows/issued-score.yml",
     ".github/workflows/forward-check.yml",
     ".github/workflows/health.yml"
+  ],
+
+  "_unprotected_on_purpose": "scripts/parse.js and scripts/scrape.js are NOT protected on purpose: they are collectors, and a broken source must stay quickly repairable without waiting for approval.",
+
+  "_limits": [
+    "Honour system: anyone who can push can type the approval trailer. The guard catches mistakes, not someone who means to get round it.",
+    "Workflow files (.github/workflows) cannot be restored: GitHub does not let the Actions token change them. The issue names them for a person to fix.",
+    "A branch fast-forwarded onto main (history not on top of the last checked commit) only raises an alert, never a revert.",
+    "Code that only fails together with today's data looks like bad code and is reverted.",
+    "Pushed code runs in the test job; it has no write token, but it could fake that job's test verdict.",
+    "Reverting undoes code, not data: bad numbers already published or archived stay until rewritten."
   ],
 
   "_exempt": "Inside a protected folder but ships nothing: tested like other code, no trailer needed.",

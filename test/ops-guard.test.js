@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parse } from "yaml";
-import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
+import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, prepare, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
 import { GUARD_FILES, checkGuard } from "../scripts/ops/health-check.mjs";
 
 const shipped = loadConfig();
@@ -22,7 +22,7 @@ test("a data-only commit is never reverted, whoever made it and whatever the tes
     assert.equal(d.code, false);
     assert.equal(d.violation, false);
     assert.deepEqual(decide([d], fail).revert, []);
-    assert.deepEqual(decide([d], pass), { revert: [], workflowFiles: [], alerts: [] });
+    assert.deepEqual(decide([d], pass), { revert: [], workflowFiles: [], alerts: [], forTests: false });
   }
 });
 
@@ -275,4 +275,105 @@ test("flags.json needs the trailer only for forecast-changing keys; diagnostics 
   const arch = { email: BOT, subject: "projections: 2026-12-27T10:14Z", files: ["public/projections.json", "public/calibration.json", "src/data/sf-elevations.json"] };
   assert.equal(J(arch, (w) => w === "archive.yml").violation, false);
   assert.equal(J({ ...arch, email: "claude@x" }, () => true).violation, true);
+});
+
+/* ---------------- the second question: do the tests still fail on the newest main with nothing undone? */
+// stands in for the test run: fails on whatever is checked out if the code is broken or the data is bad
+const checks = (r, seen = []) => () => {
+  const at = (f) => readFileSync(join(r.work, f), "utf8");
+  seen.push(git(r.work, ["rev-parse", "HEAD"]).trim());
+  return at("src/a.js") === "bad\n" || at("public/forecast.json") === "BAD\n" ? 1 : 0;
+};
+const quiet = () => {};
+
+test("innocent code, then bad data, then good data before the revert is built: the innocent code is NOT undone", () => {
+  const r = repo();
+  r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.dataCommit("BAD\n");   // the tests fail here, and pass at base
+  const judged = readCommits(r.bot, r.base, head, cfg).map((x) => judge(x, cfg, () => true));
+  assert.equal(decide(judged, fail).revert.length, 1, "on those two results alone it would be reverted");
+  r.dataCommit("3\n");                  // good data arrives
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet });
+  assert.deepEqual(made, { headTests: "recovered", tested: null });
+  const posts = [];
+  const out = act({ cwd: r.work, base: r.base, head, cfg, judged, headTests: made.headTests, baseTests: "pass", repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: quiet });
+  assert.equal(out.reverted, null);
+  assert.equal(posts.length, 1, "still loud");
+  assert.match(posts[0], /pass on the newest branch with nothing undone/);
+  assert.equal(r.read("src/b.js"), "innocent\n");
+});
+
+test("bad code: fails on the newest main, passes undone, both asked of the same snapshot, then pushed", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  r.dataCommit("4\n");
+  const judged = r.judged(head), seen = [];
+  const run = checks(r, seen);
+  // more data lands while the tests run: the revert must still be built on the snapshot that was tested as failing
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: () => { const rc = run(); if (seen.length === 1) r.dataCommit("5\n"); return rc; }, log: quiet });
+  assert.equal(made.headTests, "fail");
+  assert.ok(made.tested);
+  assert.equal(seen.length, 3, "newest twice (it failed), then the revert");
+  assert.equal(git(r.work, ["rev-parse", `${seen[2]}^`]).trim(), seen[0]);
+  assert.ok(revertAndPush(r.work, [head], cfg, { tested: made.tested }));
+  assert.equal(r.read("src/a.js"), "good\n");
+  assert.equal(r.read("public/forecast.json"), "5\n");
+});
+
+test("data still bad: the revert does not pass either, so nothing can be pushed", () => {
+  const r = repo();
+  r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.dataCommit("BAD\n");
+  const judged = readCommits(r.bot, r.base, head, cfg).map((x) => judge(x, cfg, () => true));
+  assert.equal(prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet }).tested, null);
+});
+
+test("a flaky test on the newest main reverts nothing; a test run that cannot be set up stops the run", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  let n = 0;
+  assert.equal(prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => (n++ ? 0 : 1), log: quiet }).headTests, "recovered");
+  assert.throws(() => prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => 3, log: quiet }), /could not be set up/);
+});
+
+test("report mode asks the question too (so its alert is not wrong) but builds nothing", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const seen = [];
+  const made = prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg: { ...cfg, mode: "report" }, runTests: checks(r, seen), log: quiet });
+  assert.deepEqual(made, { headTests: "fail", tested: null });
+  assert.equal(seen.length, 2);
+});
+
+test("an unapproved protected change is still undone when the tests have recovered", () => {
+  const c1 = J({ sha: "6", files: ["public/blend.json"] }), c2 = J({ sha: "7", files: ["src/a.js"] });
+  assert.deepEqual(decide([c1, c2], { headTests: "recovered", baseTests: "pass" }).revert, [c1.sha]);
+});
+
+test("away from main (a rehearsal): own label, nobody assigned, no deploy started", () => {
+  const posts = [], asked = [];
+  act({ cwd: ".", base: "b".repeat(40), head: "8".repeat(40), cfg, judged: [J({ sha: "8", files: ["workers/scheduler/index.js"] })], ...fail, branch: "tmp/x", repo: "o/r", runUrl: "u", gh: (a) => (asked.push(a[0]), []), run: (a) => posts.push(a.join(" ")), push: () => "f".repeat(40), log: quiet });
+  assert.equal(posts.length, 1, "only the issue");
+  assert.match(posts[0], /labels\[\]=guard-rehearsal/);
+  assert.doesNotMatch(posts[0], /assignees|dispatches/);
+  assert.ok(asked[0].includes("labels=guard-rehearsal"));
+});
+
+test("what protected code imports is protected too; the two collectors stay open; no bot writes any of them", () => {
+  const added = ["scripts/archive/common.js", "scripts/archive/dynamical_ens.py", "scripts/archive/ensembles.js", "src/lib/store.js", "scripts/maps/terrain_pilot.py", "scripts/ops/watchdog-issue.js", "workers/scheduler/index.js"];
+  for (const f of added) {
+    assert.ok(isProtected(f, shipped), f);
+    assert.equal(matches(f, shipped.data), false, f);
+    assert.ok(!shipped.bots.some((b) => matches(f, b.files)), f);
+  }
+  for (const f of ["scripts/parse.js", "scripts/scrape.js"]) assert.equal(isProtected(f, shipped), false, f);
+});
+
+test("guard.yml pastes nothing into a shell, and pushed code never runs where the starting point is chosen", () => {
+  const y = parse(readFileSync(new URL("../.github/workflows/guard.yml", import.meta.url), "utf8"));
+  for (const [name, job] of Object.entries(y.jobs)) for (const s of job.steps) if (s.run) assert.ok(!s.run.includes("${{"), `${name}: ${s.name}`);
+  assert.ok(y.jobs.find.steps.every((s) => !s.uses), "no checkout in find");
+  assert.equal(y.jobs.act.steps.find((s) => s.id === "act").env.BASE, "${{ needs.find.outputs.base }}");
+  const sh = readFileSync(new URL("../scripts/ops/guard-tests.sh", import.meta.url), "utf8");
+  assert.ok(sh.indexOf("unset GH_TOKEN") < sh.indexOf("npm ci"), "install scripts are pushed code too");
 });

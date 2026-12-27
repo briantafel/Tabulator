@@ -4,22 +4,29 @@
  *   node guard.mjs plan --base <sha> --head <sha>     is there code to test? (prints, and writes GITHUB_OUTPUT)
  *   node guard.mjs act  --base <sha> --head <sha> --head-tests pass|fail|skipped --base-tests pass|fail|skipped
  *
- *   node guard.mjs prepare --base .. --head .. --head-tests .. --base-tests ..   build the revert locally, to be tested
+ *   node guard.mjs prepare --base .. --head .. --head-tests .. --base-tests ..   re-test the newest branch, build and test the revert
  *
  * <base> is the newest commit an earlier guard run finished checking. Commits after it are judged one by one along main's
  * first parent (a merge is one unit). Reverted: a change to a protected path without the approval trailer, and, when the
- * tests fail at head but pass at base, every unchecked code commit. A revert is tested before it is pushed, is a new commit
+ * tests fail at head but pass at base, every unchecked code commit -- and only if they STILL fail on the newest main with
+ * nothing undone, and pass on that same snapshot with the commits undone (so data that recovers in between cannot get
+ * innocent code undone). A revert is tested before it is pushed, is a new commit
  * (never a force push), and happens only when guard-paths.json says mode "revert"; in mode "report" it only alerts.
+ *
+ * It guards the branch the workflow runs on (GUARD_BRANCH, main unless set) and never writes any other. Anywhere but main
+ * (a rehearsal) it starts no deploy, assigns nobody and labels its issue "guard-rehearsal".
  *
  * The workflow runs the copy of this file from <base>, so a push cannot rewrite the judge of itself. It therefore must not
  * import anything from the repository. */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+export const BRANCH = process.env.GUARD_BRANCH || "main";
 export const LABEL = "guard";
+export const REHEARSAL_LABEL = "guard-rehearsal";
 export const MAX_REVERT = 10;
 export const REVERT_TAG = "Guard-Revert:";
 export const RECORD_STEP = "Checked up to here";
@@ -66,6 +73,8 @@ export function decide(judged, { headTests, baseTests }) {
     alerts.push(`${c.sha.slice(0, 8)} "${c.subject}" changes protected files without the approval trailer: ${c.protectedFiles.join(", ")}${never(c) ? " (not reverted automatically)" : ""}`);
   }
   const code = judged.filter((c) => c.code && !c.guardRevert);
+  let forTests = false;   // does the plan undo anything because of failing tests?
+  if (headTests === "recovered") alerts.push("Tests failed on the pushed commit but pass on the newest branch with nothing undone (the data changed since, or a test is flaky). Nothing was reverted for the tests.");
   if (headTests === "fail") {
     const undo = code.filter((c) => !never(c));
     if (baseTests !== "pass") alerts.push("Tests fail, and they also fail at the last checked commit (or that could not be tested), so no commit here is to blame. Nothing was reverted for the tests: main needs a fix.");
@@ -73,11 +82,11 @@ export function decide(judged, { headTests, baseTests }) {
     else if (code.some((c) => c.unit)) alerts.push("Tests fail, but the new history does not sit on top of the last checked commit (a branch was fast-forwarded), so it is not reverted automatically.");
     else if (!undo.length) alerts.push("Tests fail after a guard revert. It is never undone automatically: main needs a fix by hand.");
     else if (undo.length > MAX_REVERT) alerts.push(`Tests fail across ${undo.length} unchecked code commits, too many to revert blindly (limit ${MAX_REVERT}). Nothing was reverted for the tests.`);
-    else { for (const c of undo) revert.add(c.sha); alerts.push(`Tests fail with these commits and pass without them: ${undo.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"`).join(", ")}`); }
+    else { forTests = true; for (const c of undo) revert.add(c.sha); alerts.push(`Tests fail with these commits and pass without them: ${undo.map((c) => `${c.sha.slice(0, 8)} "${c.subject}"`).join(", ")}`); }
   }
   const list = judged.filter((c) => revert.has(c.sha)).reverse();   // newest first
   const workflowFiles = [...new Set(judged.filter((c) => revert.has(c.sha) || (c.violation && never(c))).flatMap((c) => c.files.filter(isWorkflow)))];
-  return { revert: list.map((c) => c.sha), workflowFiles, alerts };
+  return { revert: list.map((c) => c.sha), workflowFiles, alerts, forTests };
 }
 
 /* ---------------- git */
@@ -125,13 +134,14 @@ export function codeHash(cwd, rev, cfg) {
   return createHash("sha256").update(code.join("\n")).digest("hex");
 }
 
-/* Undo the commits (newest first) in a commit on top of the current main, checked out here; nothing is pushed. Left as
+/* Undo the commits (newest first) in a commit on top of the current branch (or `onto`), checked out here; nothing is pushed. Left as
    they are: data files (bots keep writing them) and .github/workflows (GITHUB_TOKEN may not change those). All or
    nothing: a conflict throws. */
-export function buildRevert(cwd, shas, cfg, { remote = "origin", branch = "main" } = {}) {
+const fetchTip = (cwd, remote, branch) => { git(cwd, ["fetch", "-q", remote, `refs/heads/${branch}`]); return git(cwd, ["rev-parse", "FETCH_HEAD"]).trim(); };
+
+export function buildRevert(cwd, shas, cfg, { remote = "origin", branch = BRANCH, onto } = {}) {
   const exclude = [".github/workflows/**", ...cfg.data].map((p) => `:(top,exclude,glob)${p}`);
-  git(cwd, ["fetch", "-q", remote, branch]);
-  git(cwd, ["checkout", "-q", "-f", "--detach", "FETCH_HEAD"]);
+  git(cwd, ["checkout", "-q", "-f", "--detach", onto ?? fetchTip(cwd, remote, branch)]);
   for (const sha of shas) {
     const patch = git(cwd, ["diff", "--binary", "--full-index", "--no-renames", sha, `${sha}^1`, "--", ".", ...exclude]);
     if (!patch.trim()) continue;
@@ -148,7 +158,7 @@ export function buildRevert(cwd, shas, cfg, { remote = "origin", branch = "main"
 }
 
 /* Push that revert, never forcing, and only if its code is exactly the code whose tests passed (`tested`). */
-export function revertAndPush(cwd, shas, cfg, { remote = "origin", branch = "main", tries = 5, tested } = {}) {
+export function revertAndPush(cwd, shas, cfg, { remote = "origin", branch = BRANCH, tries = 5, tested } = {}) {
   for (let t = 1; t <= tries; t++) {
     const made = buildRevert(cwd, shas, cfg, { remote, branch });
     if (!made) return null;
@@ -158,18 +168,49 @@ export function revertAndPush(cwd, shas, cfg, { remote = "origin", branch = "mai
   }
 }
 
+/* Before anything is undone. runTests() runs the checks on what is checked out: 0 pass, 1 fail, anything else = could not
+   run. One snapshot of the branch is used for both questions, so both are asked against the same data:
+   1. with nothing undone, do the tests still fail? (two goes; a pass on either means nothing is reverted for them)
+   2. with the commits undone, do they pass? (only then is `tested` set, and only `tested` code can be pushed) */
+export function prepare({ cwd, judged, headTests, baseTests, cfg, runTests, remote = "origin", branch = BRANCH, log = console.log }) {
+  let plan = decide(judged, { headTests, baseTests });
+  const reverting = cfg.mode === "revert";
+  if (!plan.forTests && !(reverting && plan.revert.length)) return { headTests, tested: null };
+  const now = fetchTip(cwd, remote, branch);
+  const passes = (rev) => {
+    git(cwd, ["checkout", "-q", "-f", "--detach", rev]);
+    git(cwd, ["clean", "-qfdx"]);
+    const rc = runTests();
+    if (rc !== 0 && rc !== 1) throw new Error(`the checks could not be set up on ${rev.slice(0, 8)}`);
+    return rc === 0;
+  };
+  if (plan.forTests && (passes(now) || passes(now))) {
+    log(`::warning::the tests pass on the newest ${branch} (${now.slice(0, 8)}) with nothing undone: nothing is reverted for them`);
+    headTests = "recovered";
+    plan = decide(judged, { headTests, baseTests });
+  }
+  // report mode pushes nothing, so there is no revert to test. A conflict is reported by `act`.
+  if (!reverting || !plan.revert.length) return { headTests, tested: null };
+  let made = null;
+  try { made = buildRevert(cwd, plan.revert, cfg, { onto: now }); } catch (e) { log(`::warning::${e.message}`); }
+  if (!made) return { headTests, tested: null };
+  if (passes(made)) return { headTests, tested: codeHash(cwd, made, cfg) };
+  log("::error::the tests do not pass on the tree a revert would produce: nothing will be reverted");
+  return { headTests, tested: null };
+}
+
 /* ---------------- GitHub */
 export const defaultGh = (args) => JSON.parse(execFileSync("gh", ["api", ...args], { encoding: "utf8", maxBuffer: 50e6 }) || "null");
 export function runWindows(repo, gh = defaultGh, now = () => Date.now()) {
   const cache = new Map();
   return (workflow, date) => {
-    if (!cache.has(workflow)) cache.set(workflow, gh([`repos/${repo}/actions/workflows/${workflow}/runs?branch=main&per_page=50`]).workflow_runs);
+    if (!cache.has(workflow)) cache.set(workflow, gh([`repos/${repo}/actions/workflows/${workflow}/runs?branch=${encodeURIComponent(BRANCH)}&per_page=50`]).workflow_runs);
     const t = Date.parse(date);
     return cache.get(workflow).some((r) => t >= Date.parse(r.run_started_at ?? r.created_at) - 60_000 && t <= (r.status === "completed" ? Date.parse(r.updated_at) : now()) + 60_000);
   };
 }
 
-export const issueBody = ({ base, head, plan, outcome, runUrl }) => `The guard on main found a problem in \`${base.slice(0, 8)}..${head.slice(0, 8)}\`.
+export const issueBody = ({ base, head, plan, outcome, runUrl, branch = BRANCH }) => `The guard on ${branch} found a problem in \`${base.slice(0, 8)}..${head.slice(0, 8)}\`.
 
 ${plan.alerts.map((a) => `- ${a}`).join("\n")}
 
@@ -178,32 +219,34 @@ ${plan.workflowFiles.length ? `\n**BY HAND, NOW:** these workflow files were cha
 Run: ${runUrl}
 <!-- guard:${head} -->`;
 
-export function act({ cwd, base, head, cfg, judged, headTests, baseTests, tested, repo, runUrl, gh = defaultGh, run = (a) => execFileSync("gh", a, { encoding: "utf8" }), push = revertAndPush, log = console.log }) {
+export function act({ cwd, base, head, cfg, judged, headTests, baseTests, tested, repo, runUrl, branch = BRANCH, gh = defaultGh, run = (a) => execFileSync("gh", a, { encoding: "utf8" }), push = revertAndPush, log = console.log }) {
   const plan = decide(judged, { headTests, baseTests });
   if (!plan.alerts.length) return { bad: false, plan, reverted: null };
   let outcome, reverted = null;
-  if (!plan.revert.length) outcome = "Nothing was reverted. main is as it was pushed.";
+  if (!plan.revert.length) outcome = "Nothing was reverted. The branch is as it was pushed.";
   else if (cfg.mode !== "revert") outcome = `Report only (mode "${cfg.mode}"): nothing was reverted.`;
   else {
     try {
       const files = judged.filter((c) => plan.revert.includes(c.sha)).flatMap((c) => c.files);
-      reverted = push(cwd, plan.revert, cfg, { tested });
+      reverted = push(cwd, plan.revert, cfg, { tested, branch });
       outcome = reverted ? `Reverted in ${reverted.slice(0, 8)}. To bring a change back once Brian approves it, commit it again with the trailer.` : "Nothing could be reverted (only workflow or data files were involved).";
       if (reverted) {
         // a push made with GITHUB_TOKEN starts nothing, but a workflow_dispatch made with it does
         for (const wf of ["pages.yml", ...(files.some((f) => f.startsWith("workers/scheduler/")) ? ["deploy-scheduler.yml"] : [])]) {
+          if (branch !== "main") { outcome += ` Rehearsal on ${branch}: ${wf} NOT started.`; continue; }
           try { run(["api", "-X", "POST", `repos/${repo}/actions/workflows/${wf}/dispatches`, "-f", "ref=main"]); outcome += ` Started ${wf}.`; }
           catch { outcome += ` COULD NOT start ${wf}: start it by hand, the live site or Worker may still run the reverted code.`; }
         }
       }
-    } catch (e) { outcome = `THE REVERT FAILED, main still holds the change: ${e.message}`; }
+    } catch (e) { outcome = `THE REVERT FAILED, ${branch} still holds the change: ${e.message}`; }
   }
   log(`::error title=Guard::${plan.alerts.join(" | ").slice(0, 500)}`);
   log(outcome);
-  const open = gh([`repos/${repo}/issues?state=open&labels=${LABEL}&per_page=100`]);
+  const real = branch === "main", label = real ? LABEL : REHEARSAL_LABEL;
+  const open = gh([`repos/${repo}/issues?state=open&labels=${label}&per_page=100`]);
   if (!open.some((i) => String(i.body ?? "").includes(`<!-- guard:${head} -->`))) {
-    run(["api", "-X", "POST", `repos/${repo}/issues`, "-f", `title=GUARD: ${plan.revert.length && reverted ? "a push to main was reverted" : "main needs attention"} (${head.slice(0, 8)})`,
-      "-f", `body=${issueBody({ base, head, plan, outcome, runUrl })}`, "-f", `labels[]=${LABEL}`, "-f", `assignees[]=${repo.split("/")[0]}`]);
+    run(["api", "-X", "POST", `repos/${repo}/issues`, "-f", `title=${real ? "" : "REHEARSAL "}GUARD: ${plan.revert.length && reverted ? `a push to ${branch} was reverted` : `${branch} needs attention`} (${head.slice(0, 8)})`,
+      "-f", `body=${issueBody({ base, head, plan, outcome, runUrl, branch })}`, "-f", `labels[]=${label}`, ...(real ? ["-f", `assignees[]=${repo.split("/")[0]}`] : [])]);
   }
   return { bad: true, plan, reverted };
 }
@@ -212,6 +255,8 @@ export function act({ cwd, base, head, cfg, judged, headTests, baseTests, tested
 function main([cmd, ...rest], env = process.env) {
   const opt = (n) => rest[rest.indexOf(`--${n}`) + 1];
   const cwd = process.cwd(), base = opt("base"), head = opt("head"), repo = env.REPO;
+  // these arrive from another job's outputs: take nothing but what they can legitimately be
+  for (const [n, v] of [["base", base], ["head", head]]) if (!/^[0-9a-f]{40}$/.test(v ?? "")) { console.log(`::error title=Guard::--${n} is not a commit id`); return 1; }
   const out = (k, v) => { if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${k}=${v}\n`); };
   const cfg = loadConfig();
   // main was rewritten: the last checked commit is no longer in it
@@ -227,15 +272,14 @@ function main([cmd, ...rest], env = process.env) {
     return 0;
   }
   const results = { headTests: opt("head-tests"), baseTests: opt("base-tests") };
+  if (![results.headTests, results.baseTests].every((r) => ["pass", "fail", "skipped", "recovered"].includes(r)) && cmd !== "plan") { console.log("::error title=Guard::unknown test result"); return 1; }
   if (cmd === "prepare") {
-    const plan = decide(judged, results);
-    let made = null;
-    // report mode pushes nothing, so there is nothing to test. A conflict is reported by `act`.
-    if (cfg.mode === "revert" && plan.revert.length) {
-      try { made = buildRevert(cwd, plan.revert, cfg); } catch (e) { console.log(`::warning::${e.message}`); }
-    }
-    out("revert_built", !!made);
-    if (made) out("revert_hash", codeHash(cwd, made, cfg));
+    const script = join(dirname(fileURLToPath(import.meta.url)), "guard-tests.sh");
+    const clean = { ...env }; delete clean.GH_TOKEN;
+    const runTests = () => spawnSync("bash", [script, cwd, base], { stdio: "inherit", env: clean }).status ?? 3;
+    const made = prepare({ cwd, judged, ...results, cfg, runTests });
+    out("head_tests", made.headTests);
+    out("tested", made.tested ?? "");
     return 0;
   }
   const r = act({ cwd, base, head, cfg, judged, ...results, tested: opt("tested"), repo, runUrl: env.RUN_URL });
