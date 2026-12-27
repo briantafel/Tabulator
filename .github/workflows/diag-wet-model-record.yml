@@ -1,0 +1,35 @@
+name: diag-wet-model-record (one-off, read-only)
+# Lives only on branch diag/wet-model-record-2026-12-27; never merge. Reads the private bucket, writes nothing to it, prints public-source numbers only.
+on:
+  push:
+    branches: [diag/wet-model-record-2026-12-27]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz
+      - name: Download the pairs we already hold (read only; nothing pulled from any provider)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/verify/latest/pairs.parquet" --endpoint-url "$E"
+          sha256sum pairs.parquet
+      - name: Record
+        run: python3 scripts/diag/wet_model_record.py pairs.parquet
