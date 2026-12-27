@@ -1,12 +1,10 @@
 {
- "generatedAt": "2026-12-27T22:43:11.353Z",
+ "generatedAt": "2026-12-27T23:20:09.993Z",
  "forecastGeneratedAt": "2026-12-27T21:08:00.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T22:43:07.461Z",
+ "blendGeneratedAt": "2026-12-27T23:20:06.256Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-27T21:45:39.355Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-27",
   "to": "2027-01-01",
@@ -33,7 +31,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 35\", 19\" of it Monday. Mount Snow and Stratton follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
+   "text": "Whiteface is forecast for about 36\", 19\" of it Monday. Mount Snow and Jay Peak follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
   },
   {
    "key": "the northern Rockies",
@@ -43,12 +41,12 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 33\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Mt. Hood Meadows follow."
+   "text": "Mt. Bachelor is forecast for about 23\". Mt. Baker and Mt. Hood Meadows follow. The National Weather Service has rain mixed in at Mt. Baker Wednesday night."
   },
   {
    "key": "the Wasatch",
@@ -58,68 +56,27 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Heavier snow arrives midweek with some rain or wet flurries at lower elevations. RED Mountain leads with 14\" in total, with 7\" peaking on Wednesday. Snow is possible through the New Year's Day weekend.",
-   "basis": "dvjfh6"
+   "text": "RED Mountain is forecast for about 14\", 7\" of it Wednesday. Revelstoke and Whitewater follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
+   "text": "Big White is forecast for about 12\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T22:43:07.461Z"
+   "issuedAt": "2026-12-27T23:20:06.256Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-27T21:16:25.995Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:17:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T20:52:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T19:55:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T19:47:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-27T19:48:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T20:23:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:09:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T17:52:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T21:52:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-27T19:48:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T22:43:11.353Z"
+   "issuedAt": "2026-12-27T23:20:09.993Z"
   }
  ],
  "api": {
