@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T14:37:03.726Z",
+ "generatedAt": "2026-12-27T15:44:31.793Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T14:37:00.122Z",
+ "blendGeneratedAt": "2026-12-27T15:44:25.886Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T13:35:13.096Z",
@@ -43,14 +43,12 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
+   "text": "Mt. Baker is forecast for about 25\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A quiet start Monday and Tuesday, then an atmospheric river arrives Wednesday. Sun Valley's biggest day is Thursday, at 15 inches, and its total is 30 inches. The NWS is calling for more, 29 to 49 inches Tuesday night through Thursday night.",
-   "basis": "cwr8n",
-   "trimmed": true
+   "text": "Sun Valley is forecast for about 30\", 15\" of it Thursday. Jackson Hole and Grand Targhee follow. The NWS is calling for more at Sun Valley: 29 to 49 inches Tuesday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Wasatch",
@@ -74,7 +72,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T14:37:00.122Z"
+   "issuedAt": "2026-12-27T15:44:25.886Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -122,7 +120,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T14:37:03.726Z"
+   "issuedAt": "2026-12-27T15:44:31.793Z"
   }
  ],
  "api": {
