@@ -1,0 +1,49 @@
+name: diag-bigday-near (one-off, read-only)
+# Lives only on branch diag/bigday-near-2026-12-27; never merge. Reads the private bucket, writes nothing to it, prints public-source numbers only.
+on:
+  push:
+    branches: [diag/bigday-near-2026-12-27]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz && npm ci --silent
+      - name: Download (read only)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
+      - name: Download (read only; nothing pulled from any provider)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" pairs.parquet --endpoint-url "$E" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/verify/latest/pairs.parquet" --endpoint-url "$E"
+          sha256sum pairs.parquet
+          aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-27/" --endpoint-url "$E" | awk '{print $1,$2,$4}'
+          K=$(jq -r '.fetchedAt[11:16]|sub(":";"-?")' public/blend-forecast.json)
+          F=$(aws s3 ls "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-27/" --endpoint-url "$E" | awk '{print $4}' | grep -E "T$K" | head -1)
+          echo "pass used: $F"; mkdir raw
+          aws s3 cp "s3://$R2_BUCKET/raw/source=open-meteo-forecast/date=2026-12-27/$F" raw.tar --endpoint-url "$E" --only-show-errors && tar -xf raw.tar -C raw
+      - name: Replay
+        run: python3 scripts/diag/bigday_near.py pairs.parquet
+      - name: The forecast now in the app
+        if: always()
+        run: node scripts/diag/bigday_live.mjs raw
