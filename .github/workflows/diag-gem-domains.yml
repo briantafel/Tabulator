@@ -1,0 +1,16 @@
+name: diag-gem-domains (one-off, read-only)
+# Lives only on branch diag/gem-domains-2026-12-27; never merge. No secrets.
+on:
+  push:
+    branches: [diag/gem-domains-2026-12-27]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: node scripts/diag/gem_domains.mjs
