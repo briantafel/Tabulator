@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T00:37:59.370Z",
+ "generatedAt": "2026-12-27T01:43:32.061Z",
  "forecastGeneratedAt": "2026-12-26T21:30:23.320Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T00:37:56.349Z",
+ "blendGeneratedAt": "2026-12-27T01:43:26.302Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T00:37:59.370Z",
@@ -36,51 +36,44 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow is heavy on the Coast Mountains through Monday, with rain at the base of Whistler and Cypress on Monday. Cypress Mountain has the top total at 32 inches, with 7 inches on Monday. Snow tapers through the rest of the week.",
-   "basis": "13efvvw"
+   "text": "Cypress Mountain is forecast for about 35\". Whistler follows. Heavy snow at Cypress Mountain Monday, Tuesday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A round of snow ends Sunday morning, then a quiet stretch Monday and Tuesday. An atmospheric river arrives Wednesday with warmer air. Snow levels rise above 5,000 feet Wednesday and Thursday, so precipitation may start as rain before turning to snow. Sun Valley projects 26 inches Thursday.",
-   "basis": "sccf3p"
+   "text": "Sun Valley is forecast for about 42\", 25\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A strong nor'easter brings heavy snow to the higher terrain Monday into Tuesday, with rain and a mix in the valleys. Whiteface has the top total at 30 inches, with 20 inches on Monday. Stratton and Killington see the most snow Monday, and winds gust to around 40 mph.",
-   "basis": "15l9odm"
+   "text": "Stratton is forecast for about 31\", 25\" of it Monday. Whiteface and Le Massif follow. Winter Storm Watch at Stratton from Monday to Tuesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Showers and mountain snow taper through Sunday, with a brief dry stretch before light rain returns Monday. Mt. Baker sees 7 inches Monday, with snow likely there and in the Cascades. Another system Tuesday into Wednesday brings more snow to the high Cascades and wind to the Gorge.",
-   "basis": "1qe9in4"
+   "text": "Mt. Baker is forecast for about 26\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday to Sunday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow Sunday morning brings only an inch or two. Dry, mild weather holds through Tuesday. Stronger southwest winds build Wednesday and Thursday, with snow likely from Thursday. Brighton and Solitude each project 10 inches Thursday.",
-   "basis": "i1ex4q"
+   "text": "Brighton is forecast for about 16\", 10\" of it Thursday. Solitude and Park City follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow and flurries dominate most of the week in the BC Interior. RED Mountain sees its biggest day Wednesday, with 8 inches. Snow picks up again Thursday.",
-   "basis": "movzxv"
+   "text": "RED Mountain is forecast for about 15\", 9\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow is expected through the week across the Okanagan ski areas. Sun Peaks sees its largest day Wednesday, with 4 inches, and snow continues Thursday.",
-   "basis": "1cp1wm4"
+   "text": "Big White is forecast for about 8\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T00:37:56.349Z"
+   "issuedAt": "2026-12-27T01:43:26.302Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -103,12 +96,12 @@
    "issuedAt": "2026-12-26T23:03:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-26T23:48:00+00:00"
-  },
-  {
    "name": "NWS ALY Area Forecast Discussion",
    "issuedAt": "2026-12-26T23:06:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-26T23:48:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -128,7 +121,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T00:37:59.370Z"
+   "issuedAt": "2026-12-27T01:43:32.061Z"
   }
  ],
  "api": {
