@@ -29,7 +29,10 @@ export const LOOKBACK_DAYS = 10;
 export const CANNOT = "cannot-check";
 const HOUR = 3600_000;
 
-const hrs = (now, t) => (now - t) / HOUR;
+// Age in hours. A time that cannot be read, or lies in the future (beyond clock skew), is NaN: it is never "fresh".
+export const FUTURE_SLACK_H = 1;
+const hrs = (now, t) => { const a = (now - t) / HOUR; return a >= -FUTURE_SLACK_H ? a : NaN; };
+const BAD_TIME = "a time that cannot be read or lies in the future";
 const h = (x) => `${x.toFixed(1)} h`;
 export const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const item = (spec, id, status, msg) => ({ id, owner: spec.owner, paid: !!spec.paid, status, msg });
@@ -50,6 +53,7 @@ export function judgeJob(job, { state, runs }, now) {
   const age = good ? hrs(now, Date.parse(good.created_at)) : null;
   const why = [];
   if (job.failLimit && streak >= job.failLimit) why.push(`the last ${streak} finished run(s) failed (newest: ${done[0].html_url})`);
+  if (good && Number.isNaN(age)) why.push(`the newest successful run has ${BAD_TIME}`);
   if (job.maxAgeH != null) {
     if (age == null && waiting(job, now)) return item(job, id, "waiting", `first run not due until ${job.notBefore}`);
     if (age == null) why.push(`no successful run among the newest ${runs.length}`);
@@ -75,7 +79,7 @@ export function checkJobs({ repo, gh = defaultGh, now, jobs = JOBS }) {
 /* ---------------- public files */
 export function judgeFile(spec, json, { now, appResorts }) {
   const field = spec.field ?? "generatedAt", at = Date.parse(json?.[field]);
-  if (Number.isNaN(at)) return red(spec, spec.id, `${spec.file} has no readable ${field}`);
+  if (Number.isNaN(hrs(now, at))) return red(spec, spec.id, `${spec.file}: ${field} is ${BAD_TIME}`);
   const why = [], age = hrs(now, at);
   if (age > spec.maxAgeH) why.push(`${h(age)} old (limit ${spec.maxAgeH} h)`);
   const n = json.resorts == null ? 0 : Array.isArray(json.resorts) ? json.resorts.length : Object.keys(json.resorts).length;
@@ -96,8 +100,9 @@ export function checkPublic({ now, specs = PUBLIC_FILES, read = (f) => readFileS
 /* ---------------- R2: run manifests */
 export function judgeManifest(spec, manifests, now) {
   if (!manifests.length) return unknown(spec, spec.id, "no run manifests could be listed");
-  const mine = manifests.filter((m) => m.sources?.[spec.source] && (!spec.idMatch || spec.idMatch.test(m.runId ?? "")) && !Number.isNaN(Date.parse(m.fetchedAt)))
-    .sort((a, b) => Date.parse(b.fetchedAt) - Date.parse(a.fetchedAt));
+  const all = manifests.filter((m) => m.sources?.[spec.source] && (!spec.idMatch || spec.idMatch.test(m.runId ?? "")));
+  if (all.some((m) => Number.isNaN(hrs(now, Date.parse(m.fetchedAt))))) return red(spec, spec.id, `a run manifest has ${BAD_TIME}`);
+  const mine = all.sort((a, b) => Date.parse(b.fetchedAt) - Date.parse(a.fetchedAt));
   const good = mine.filter((m) => m.sources[spec.source].ok === true && m.sources[spec.source].rows > 0);
   if (!good.length) return red(spec, spec.id, `no successful collection in the last ${LOOKBACK_DAYS} days (${mine.length} attempt(s) recorded)`);
   const age = hrs(now, Date.parse(good[0].fetchedAt)), why = [], noBase = [];
@@ -118,14 +123,16 @@ export function judgeManifest(spec, manifests, now) {
 
 /* ---------------- R2: archive files. keys = [{key, size, modified}] for this month and last month. */
 const CYCLE = /^(\d{4}-\d\d-\d\d)T(\d\d)(\d\d)Z/;
+const cycleAt = (name) => { const [, d, H, M] = name.match(CYCLE); return Date.parse(`${d}T${H}:${M}:00Z`); };
 export function judgeFiles(spec, keys, now) {
   const mine = keys.map((k) => ({ ...k, name: k.key.split("/").pop(), at: Date.parse(k.modified) }))
     .filter((k) => CYCLE.test(k.name) && (!spec.match || spec.match.test(k.name)));
   if (!mine.length) return red(spec, spec.id, `no archive files for ${spec.source} this month or last`);
+  if (mine.some((k) => Number.isNaN(hrs(now, k.at)) || Number.isNaN(hrs(now, cycleAt(k.name))))) return red(spec, spec.id, `an archive file has ${BAD_TIME}`);
   const why = [];
   const age = hrs(now, Math.max(...mine.map((k) => k.at)));
   if (age > spec.maxAgeH) why.push(`nothing uploaded for ${h(age)} (limit ${spec.maxAgeH} h)`);
-  const cycle = hrs(now, Math.max(...mine.map((k) => { const [, d, H, M] = k.name.match(CYCLE); return Date.parse(`${d}T${H}:${M}:00Z`); })));
+  const cycle = hrs(now, Math.max(...mine.map((k) => cycleAt(k.name))));
   if (cycle > spec.maxCycleAgeH) why.push(`newest model run held is ${h(cycle)} old (limit ${spec.maxCycleAgeH} h)`);
   const W = spec.windowH * HOUR;
   const sum = (i) => mine.filter((k) => k.at > now - (i + 1) * W && k.at <= now - i * W).reduce((t, k) => t + k.size, 0);
@@ -138,7 +145,9 @@ export function judgeFiles(spec, keys, now) {
 
 export function judgeObject(spec, keys, now) {
   if (!keys.length) return waiting(spec, now) ? item(spec, spec.id, "waiting", `not due until ${spec.notBefore}`) : red(spec, spec.id, `${spec.prefix} does not exist${spec.hint ? `. ${spec.hint}` : ""}`);
-  const age = hrs(now, Math.max(...keys.map((k) => Date.parse(k.modified))));
+  const ages = keys.map((k) => hrs(now, Date.parse(k.modified)));
+  if (ages.some(Number.isNaN)) return red(spec, spec.id, `${spec.prefix} has ${BAD_TIME}`);
+  const age = Math.min(...ages);
   return age > spec.maxAgeH ? red(spec, spec.id, `${spec.prefix} last written ${h(age)} ago (limit ${spec.maxAgeH} h)`) : ok(spec, spec.id, `${h(age)} old`);
 }
 
@@ -148,7 +157,7 @@ export function judgeState(spec, json, now, expected) {
   const ids = [...new Set([...(expected ?? []), ...Object.keys(times)])];
   const behind = ids.filter((id) => !(hrs(now, Date.parse(times[id])) <= spec.maxAgeH));
   if (behind.length / ids.length <= spec.maxStaleShare) return ok(spec, spec.id, `${behind.length} of ${ids.length} behind (allowed)`);
-  const list = behind.slice(0, 40).map((id) => `${id} (${times[id] ?? "never"})`).join(", ");
+  const list = behind.slice(0, 40).map((id) => `${id} (${times[id] == null ? "never" : Number.isNaN(Date.parse(times[id])) ? "unreadable" : new Date(times[id]).toISOString()})`).join(", ");
   return red(spec, spec.id, `${behind.length} of ${ids.length} more than ${spec.maxAgeH} h behind: ${list}${behind.length > 40 ? ", ..." : ""}`);
 }
 
