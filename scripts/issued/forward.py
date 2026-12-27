@@ -91,6 +91,10 @@ def far_key(doc: dict, sample: set[str]) -> str:
             "one": sorted(sample & set(o.get("waterFactorOne", []))),
             "rules": sorted([sorted(set(r["resorts"]) & sample), r["leads"]] for r in o.get("leadRules", [])
                             if flags.get(r["flag"]) in ("on", True) and set(r["resorts"]) & sample)}
+    # farRules (2026-12-25): only what is switched on, so a record from before them, or with them off, keeps its key.
+    live = {k: {n: v for n, v in r.items() if n in ("leads", "useLead", "mm")} for k, r in (o.get("farRules") or {}).items() if flags.get(r["flag"]) in ("on", True)}
+    if live:
+        keep["far"] = live
     return hashlib.sha256(json.dumps(keep, sort_keys=True).encode()).hexdigest()[:16]
 
 

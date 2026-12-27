@@ -156,7 +156,7 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
   assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.ensembleWarning": "ensembleWarning", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "radar.regionalWideStill": "regionalWideStill" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 31);
+  assert.equal(FLAGS.length, 33);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -240,6 +240,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "forecast.blendRefitFar": false, // not in today's file: off; read by scripts/blend/build.js only
       "forecast.nbmSnowLine": false, // file-only; not in this fixture, so off (the live file turns it on); read by scripts/blend/build.js only
       "forecast.snowLineFar": false, "forecast.snowLineWide": false, "forecast.warmCapFar": false,   // file-only, not in this fixture
+      "forecast.gfsFarFactor": false, "forecast.bigDayFactorLimit": false,   // as the next one
       "forecast.northeastFactorOne": false, // file-only, not in this fixture; read by scripts/blend and scripts/issued only
       "radar.regionalMap": false,   // not in today's file: off
       "season.staleReports": false, // not in today's file: off
