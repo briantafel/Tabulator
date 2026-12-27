@@ -12,6 +12,7 @@
 const J = (file, owner, everyH, maxAgeH, failLimit, extra = {}) => ({ file, owner, everyH, maxAgeH, failLimit, ...extra });
 export const JOBS = [
   J("watchdog.yml", "ops", 1, 3, 3),
+  J("guard.yml", "ops", 1, 3, 2, { required: true }),
   J("dynamical-history.yml", "data-engineer", 1, 6, 3),
   J("wind-obs.yml", "data-engineer", 1, 3, 3),
   J("wind-world.yml", "data-engineer", 6, 14, 2),

@@ -41,8 +41,8 @@ test("B: thresholds: workflow dispatch > 3 h, forecast.json > 30 h, previous wat
 function histGh(tick) {
   return ([path]) => {
     let m;
-    // health.yml (2026-12-27) did not exist in the recorded period, so the replay treats it as not there
-    if (/workflows\/health\.yml\/runs\?event=workflow_dispatch/.test(path)) return { workflow_runs: [{ id: 0, created_at: new Date(tick).toISOString() }] };
+    // health.yml and guard.yml (2026-12-27) did not exist in the recorded period: the replay treats them as on time
+    if (/workflows\/(health|guard)\.yml\/runs\?event=workflow_dispatch/.test(path)) return { workflow_runs: [{ id: 0, created_at: new Date(tick).toISOString() }] };
     if (/workflows\/[\w.-]+$/.test(path)) return { state: "active" };
     if ((m = path.match(/workflows\/([\w.-]+)\/runs\?event=workflow_dispatch&per_page=5/))) {
       return { workflow_runs: (hist.dispatch[m[1]] ?? []).filter((r) => Date.parse(r.at) <= tick).slice(-5).reverse().map((r) => ({ id: r.id, created_at: r.at })) };

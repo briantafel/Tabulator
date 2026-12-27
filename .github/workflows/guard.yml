@@ -1,0 +1,186 @@
+name: Guard main
+
+# 2026-12-27 (Brian). After code lands on main: run the tests, and check that protected paths (scripts/ops/guard-paths.json:
+# forecast weighting, scoring, gate, switches, this guard) changed only with the approval trailer. An issue is opened;
+# offending commits are reverted only when guard-paths.json says mode "revert" (it ships as "report": alerts only). Also started hourly by the Worker, which picks up pushes made with GITHUB_TOKEN (those
+# start no workflow) and anything a cancelled run left unchecked. Data-only commits cost a few seconds.
+#
+# The judging code is taken from the last checked commit, never from the commit being judged. This file itself cannot be
+# protected that way: the health check and the watchdog notice if it is changed, removed or stops running.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      base: ${{ steps.base.outputs.base }}
+      head_tests: ${{ steps.test.outputs.head_tests }}
+      base_tests: ${{ steps.test.outputs.base_tests }}
+      tested: ${{ steps.revert.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 3
+        with:
+          fetch-depth: 0
+          persist-credentials: false   # the code under test runs in this job: give it no way to push
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Find the last checked commit
+        id: base
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          base=""
+          runs=$(gh api "repos/$REPO/actions/workflows/guard.yml/runs?branch=main&status=completed&per_page=40" --jq ".workflow_runs[] | select(.id != $RUN_ID) | \"\(.id) \(.head_sha)\"")
+          while read -r id sha; do
+            [ -n "$id" ] || continue
+            done_=$(gh api "repos/$REPO/actions/runs/$id/jobs" --jq '[.jobs[].steps[]? | select(.name == "Checked up to here" and .conclusion == "success")] | length')
+            if [ "$done_" != "0" ]; then base=$sha; break; fi
+          done <<< "$runs"
+          # many runs and none that finished checking: do not guess a starting point and skip code
+          if [ -z "$base" ] && [ "$(grep -c . <<< "$runs")" -ge 40 ]; then echo "::error::none of the last 40 guard runs finished checking"; exit 1; fi
+          # first runs ever: the commit before this push; a hand start with no history checks nothing and records
+          [ -n "$base" ] || base="${BEFORE:-$GITHUB_SHA}"
+          echo "base=$base" | tee -a "$GITHUB_OUTPUT"
+      - name: Take the guard from that commit
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/guard"
+          from=${{ steps.base.outputs.base }}
+          git cat-file -e "$from:scripts/ops/guard.mjs" 2>/dev/null || { echo "::warning::no guard at $from yet (first install): nothing is judged"; from=$GITHUB_SHA; echo "FIRST_INSTALL=1" >> "$GITHUB_ENV"; }
+          for f in guard.mjs guard-paths.json guard-tests.sh; do git show "$from:scripts/ops/$f" > "$RUNNER_TEMP/guard/$f"; done
+      - name: Is there code to test?
+        if: env.FIRST_INSTALL != '1'
+        id: plan
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node "$RUNNER_TEMP/guard/guard.mjs" plan --base ${{ steps.base.outputs.base }} --head $GITHUB_SHA
+      - name: Run the tests
+        id: test
+        timeout-minutes: 36
+        env:
+          NEEDS: ${{ steps.plan.outputs.needs_tests }}
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          set -uo pipefail
+          try() { bash "$RUNNER_TEMP/guard/guard-tests.sh" "$PWD" "$BASE"; }
+          head_tests=skipped; base_tests=skipped
+          if [ "$NEEDS" = "true" ]; then
+            try; rc=$?
+            # one more go before blaming anyone: a flaky test must not get a good commit reverted
+            [ $rc = 1 ] && { echo "::warning::tests failed once; running them again"; try; rc=$?; }
+            [ $rc = 3 ] && { echo "::error::the checks could not be set up; nothing was judged"; exit 1; }
+            if [ $rc = 0 ]; then head_tests=pass; else
+              head_tests=fail
+              git checkout -q -f "$BASE" && git clean -qfdx
+              try; rc=$?
+              [ $rc = 3 ] && { echo "::error::the checks could not be set up at the last checked commit"; exit 1; }
+              [ $rc = 0 ] && base_tests=pass || base_tests=fail
+            fi
+          fi
+          echo "head_tests=$head_tests" >> "$GITHUB_OUTPUT"
+          echo "base_tests=$base_tests" >> "$GITHUB_OUTPUT"
+      # The tree a revert would produce (today's data, the offending code undone) is tested before anything is pushed.
+      - name: Test what a revert would produce
+        id: revert
+        if: env.FIRST_INSTALL != '1'
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ steps.base.outputs.base }}
+        run: |
+          set -euo pipefail
+          git checkout -q -f "$GITHUB_SHA" && git clean -qfdx
+          node "$RUNNER_TEMP/guard/guard.mjs" prepare --base "$BASE" --head "$GITHUB_SHA" \
+            --head-tests "${{ steps.test.outputs.head_tests }}" --base-tests "${{ steps.test.outputs.base_tests }}"
+          built=$(grep '^revert_built=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)
+          [ "$built" = "true" ] || exit 0
+          hash=$(grep '^revert_hash=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2)
+          if bash "$RUNNER_TEMP/guard/guard-tests.sh" "$PWD" "$BASE"; then echo "tested=$hash" >> "$GITHUB_OUTPUT"
+          else echo "::error::the tests do not pass on the tree a revert would produce: nothing will be reverted"; fi
+
+  act:
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      done: ${{ steps.record.outputs.done }}
+    permissions:
+      contents: write   # revert commits only, never a force push
+      issues: write
+      actions: write    # start pages.yml / deploy-scheduler.yml after a revert
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 3
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Revert and report
+        id: act
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BASE: ${{ needs.look.outputs.base }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/guard"
+          # the push that installs the guard has no earlier guard to judge it: it is only recorded
+          git cat-file -e "$BASE:scripts/ops/guard.mjs" 2>/dev/null || { echo "::warning::first install: nothing judged"; exit 0; }
+          for f in guard.mjs guard-paths.json; do git show "$BASE:scripts/ops/$f" > "$RUNNER_TEMP/guard/$f"; done
+          node "$RUNNER_TEMP/guard/guard.mjs" act --base "$BASE" --head "$GITHUB_SHA" \
+            --head-tests "${{ needs.look.outputs.head_tests }}" --base-tests "${{ needs.look.outputs.base_tests }}" \
+            --tested "${{ needs.look.outputs.tested }}"
+      - name: Checked up to here
+        id: record
+        run: |
+          echo "checked up to $GITHUB_SHA"
+          echo "done=true" >> "$GITHUB_OUTPUT"
+      - name: Red if anything was wrong
+        if: steps.act.outputs.bad == 'true'
+        run: exit 1
+  alarm:
+    needs: [look, act]
+    if: always() && (needs.look.result != 'success' || (needs.act.result != 'success' && needs.act.outputs.done != 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          open=$(gh api "repos/$REPO/issues?state=open&labels=guard&per_page=100" --jq '[.[] | select(.body // "" | contains("<!-- guard:red -->"))] | length')
+          [ "$open" = "0" ] || exit 0
+          gh api -X POST "repos/$REPO/issues" -f title="GUARD: the guard run did not pass" -f "labels[]=guard" -f "assignees[]=${REPO%%/*}" \
+            -f body="Run: $RUN_URL. The guard could not do its job, so the newest code on main is unchecked. Close by hand once understood. <!-- guard:red -->" >/dev/null

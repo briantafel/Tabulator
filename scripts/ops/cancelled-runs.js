@@ -55,7 +55,7 @@ export const WATCHED = [
 /* Scheduled on purpose NOT watched. watchdog.yml: it runs this very script, a cancelled one is a displaced duplicate of another
  * watchdog run (the Worker and the GitHub cron both start it), and its own health is watched by watchdog-issue.js and
  * scheduler-stall.js. */
-export const EXEMPT = { "watchdog.yml": "runs this script; its health is watched by watchdog-issue.js and scheduler-stall.js" };
+export const EXEMPT = { "guard.yml": "a newer push displaces a waiting run by design: the next run checks everything since the last checked commit; the health check watches that nothing stays unchecked", "watchdog.yml": "runs this script; its health is watched by watchdog-issue.js and scheduler-stall.js" };
 export const LOOKBACK_HOURS = 26;
 export const marker = (id) => `cancelled-run:${id}`;
 

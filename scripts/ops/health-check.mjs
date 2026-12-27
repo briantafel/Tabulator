@@ -13,9 +13,11 @@
  * checked goes into one shared issue. The repo is public: issue texts hold ages, counts of files and stations, never
  * values, error strings from a source, bucket names or endpoints; paid sources do not even get row counts. */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { RECORD_STEP, git, hasTrailer, judge, loadConfig, readCommits } from "./guard.mjs";
 import { allPages, defaultGh, defaultPost } from "./cancelled-runs.js";
 import { JOBS, OBJECTS, PUBLIC_FILES, R2_CHECKS } from "./health-registry.mjs";
 import { NETWORKS, stationId } from "../archive/wind-world.js";
@@ -214,6 +216,55 @@ export function awsR2(env = process.env) {
   };
 }
 
+/* ---------------- the guard on main: present, changed only with approval, and caught up with the newest code */
+export const GUARD_FILES = [".github/workflows/guard.yml", "scripts/ops/guard.mjs", "scripts/ops/guard-tests.sh", "scripts/ops/guard-paths.json"];
+export const GUARD_LAG_H = 3;
+const spec = { owner: "ops" };
+
+export function checkedSha({ repo, gh }) {
+  const { workflow_runs: runs } = gh([`repos/${repo}/actions/workflows/guard.yml/runs?branch=main&status=completed&per_page=40`]);
+  return runs.find((r) => gh([`repos/${repo}/actions/runs/${r.id}/jobs`]).jobs.some((j) => j.steps?.some((s) => s.name === RECORD_STEP && s.conclusion === "success")))?.head_sha ?? null;
+}
+
+/* A first-parent change carries approval if it has the trailer itself, or, for a merge, if every merged commit that
+ * touched a guard file has it (and at least one did). */
+export function approvedChange(cwd, sha, cfg) {
+  const body = (c) => git(cwd, ["show", "-s", "--format=%B", c]);
+  if (hasTrailer(body(sha), cfg)) return true;
+  if (git(cwd, ["show", "-s", "--format=%P", sha]).trim().split(" ").length < 2) return false;
+  const inner = git(cwd, ["log", "--no-merges", "--format=%H", `${sha}^1..${sha}^2`, "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+  return inner.length > 0 && inner.every((c) => hasTrailer(body(c), cfg));
+}
+
+export function checkGuard({ repo, now, cwd = fileURLToPath(ROOT), gh = defaultGh, cfg }) {
+  const missing = GUARD_FILES.filter((f) => !existsSync(join(cwd, f)));
+  if (missing.length) return [red(spec, "guard-present", `the guard is gone or incomplete: ${missing.join(", ")}`)];
+  const items = [ok(spec, "guard-present", "all guard files are there")];
+  try {
+    cfg ??= loadConfig(join(cwd, "scripts/ops/guard-paths.json"));
+    // the guard files must hold what they held after the last change that was allowed: the commit that installed them,
+    // or a later one with approval. (A change that was put back is therefore fine again.)
+    const installed = git(cwd, ["log", "--first-parent", "--diff-filter=A", "--format=%H", "--", GUARD_FILES[0]]).trim().split("\n").at(-1);
+    if (!installed) items.push(unknown(spec, "guard-unchanged", "the commit that installed the guard is not in the history here"));
+    else {
+      const later = git(cwd, ["log", "--first-parent", "-m", "--format=%H", `${installed}..HEAD`, "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+      const approved = [...new Set(later)].find((c) => approvedChange(cwd, c, cfg)) ?? installed;
+      const drift = git(cwd, ["diff", "--name-only", approved, "HEAD", "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+      items.push(drift.length ? red(spec, "guard-unchanged", `changed without the approval trailer since ${approved.slice(0, 8)}: ${drift.join(", ")}`) : ok(spec, "guard-unchanged", "no unapproved change"));
+    }
+    const sha = checkedSha({ repo, gh });
+    if (!sha) items.push(red(spec, "guard-current", "no guard run has ever finished checking main"));
+    else {
+      const late = readCommits(cwd, sha, "HEAD", cfg).map((c) => judge(c, cfg, () => false)).filter((c) => c.code && hrs(now, Date.parse(c.date)) > GUARD_LAG_H);
+      items.push(late.length ? red(spec, "guard-current", `${late.length} code commit(s) on main unchecked for over ${GUARD_LAG_H} h, oldest ${late[0].sha.slice(0, 8)}`) : ok(spec, "guard-current", `checked up to ${sha.slice(0, 8)}`));
+    }
+  } catch (e) {
+    console.error(`guard check: ${String(e.stderr || e.message).slice(0, 200)}`);
+    items.push(unknown(spec, "guard-current", "the guard's state could not be read (see the run log)"));
+  }
+  return items;
+}
+
 /* ---------------- alerts */
 export const marker = (id) => `<!-- health:${id} -->`;
 const REMINDER = "<!-- health-reminder -->";
@@ -284,7 +335,7 @@ export function report(items) {
 
 export function main(argv = process.argv.slice(2), env = process.env) {
   const now = Date.now(), repo = env.REPO ?? "briantafel/tabulator";
-  const items = [...checkJobs({ repo, now }), ...checkPublic({ now }), ...checkR2({ r2: awsR2(env), now })];
+  const items = [...checkJobs({ repo, now }), ...checkPublic({ now }), ...checkR2({ r2: awsR2(env), now }), ...checkGuard({ repo, now })];
   // a data folder whose workflow the owner disabled by hand is off, not broken
   for (const s of OBJECTS) {
     const i = items.find((x) => x.id === s.id);

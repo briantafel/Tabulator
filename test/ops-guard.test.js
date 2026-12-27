@@ -1,0 +1,278 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { parse } from "yaml";
+import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
+import { GUARD_FILES, checkGuard } from "../scripts/ops/health-check.mjs";
+
+const shipped = loadConfig();
+const cfg = { ...shipped, mode: "revert" };   // the logic is tested with reverts on; the shipped mode is checked below
+const push = (work, shas) => revertAndPush(work, shas, cfg, { tested: codeHash(work, buildRevert(work, shas, cfg), cfg) });
+const BOT = "actions@github.com";
+const c = (o) => ({ sha: (o.sha ?? "a").repeat(40).slice(0, 40), subject: "x", message: "x", email: "claude@x", date: "2026-12-27T10:00:00Z", files: [], ...o });
+const J = (o, during = () => false) => judge(c(o), cfg, during);
+const pass = { headTests: "pass", baseTests: "skipped" }, fail = { headTests: "fail", baseTests: "pass" };
+
+test("a data-only commit is never reverted, whoever made it and whatever the tests say", () => {
+  for (const email of [BOT, "claude@x"]) {
+    const d = J({ email, files: ["public/forecast.json", "public/blend-forecast.json", "claude/state.md"] });
+    assert.equal(d.code, false);
+    assert.equal(d.violation, false);
+    assert.deepEqual(decide([d], fail).revert, []);
+    assert.deepEqual(decide([d], pass), { revert: [], workflowFiles: [], alerts: [] });
+  }
+});
+
+test("every file a workflow commits to main is data, or a named bot's protected file", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  const written = new Set();
+  for (const f of readdirSync(dir)) {
+    const text = readFileSync(new URL(f, dir), "utf8");
+    for (const m of text.matchAll(/^\s*(?:if \[[^\n]*then )?git add ((?:(?:public|scripts|src)\/[^\s;]+ ?)+)/gm)) for (const p of m[1].trim().split(/\s+/)) written.add(p);
+    if (text.includes("publish-whole-file.js")) for (const m of text.matchAll(/^\s+((?:public\/[\w./-]+\.json ?)+)\s*\\?$/gm)) for (const p of m[1].trim().split(/\s+/)) written.add(p);
+  }
+  const bots = new Set(cfg.bots.flatMap((b) => b.files));
+  assert.ok(written.size > 15, [...written].join(" "));
+  // regional-scenes-build.yml commits to the branch it was started on, never main
+  for (const p of ["public/regional/*-relief.webp", "public/regional/scenes.json"]) written.delete(p);
+  const unsafe = [...written].map((p) => p.replace("*-relief.webp", "x-relief.webp")).filter((p) => !(matches(p, cfg.data) && !isProtected(p, cfg)) && !matches(p, [...bots]));
+  assert.deepEqual(unsafe, [], "a bot writes these, and the guard would revert them");
+});
+
+test("protected paths need the exact trailer; code outside them does not", () => {
+  for (const f of ["scripts/blend/lib.js", "scripts/verify/build.py", "src/lib/rank.js", "public/flags.json", "public/blend.json", ".github/workflows/guard.yml", "scripts/ops/guard-paths.json"]) {
+    assert.equal(J({ files: [f] }).violation, true, f);
+    assert.equal(J({ files: [f], message: "fix\n\nForecast-Change: approved-by-brian\n" }).violation, false, f);
+    assert.equal(J({ files: [f], message: "I did not add Forecast-Change: approved-by-brian here" }).violation, true, f);
+  }
+  assert.equal(J({ files: ["scripts/archive/nbm.py"] }).violation, false);
+  assert.equal(J({ files: ["scripts/archive/nbm.py"] }).code, true);
+});
+
+test("a promote or refit bot is accepted only with its identity, subject, files and a run going", () => {
+  const good = { email: BOT, subject: "refit: weekly blend candidate", files: ["public/blend-refit.json", "public/refit-report.json"] };
+  assert.equal(J(good, (w) => w === "refit-blend.yml").violation, false);
+  assert.equal(J(good).violation, true, "no run going");
+  assert.equal(J({ ...good, email: "claude@x" }, () => true).violation, true);
+  assert.equal(J({ ...good, files: [...good.files, "public/blend.json"] }, () => true).violation, true);
+});
+
+test("a merge counts as approved only if every merged commit that touches protected files is", () => {
+  const files = ["scripts/blend/lib.js"], yes = { files, message: "Forecast-Change: approved-by-brian" }, no = { files, message: "m" };
+  assert.equal(J({ files, merged: [yes, { files: ["a.js"], message: "m" }] }).violation, false);
+  assert.equal(J({ files, merged: [yes, no] }).violation, true);
+  assert.equal(J({ files, merged: [{ files: ["a.js"], message: "m" }] }).violation, true);
+});
+
+test("tests: revert only when base passes; never the guard's own revert; too many commits is an alert", () => {
+  const code = J({ sha: "1", files: ["src/App.jsx"] });
+  assert.deepEqual(decide([code], fail).revert, [code.sha]);
+  assert.deepEqual(decide([code], { headTests: "fail", baseTests: "fail" }).revert, [], "already broken: not this push");
+  assert.deepEqual(decide([code], { headTests: "fail", baseTests: "skipped" }).revert, []);
+  assert.deepEqual(decide([{ ...code, guardRevert: true }], fail).revert, [], "no revert loop");
+  const many = Array.from({ length: MAX_REVERT + 1 }, (_, i) => J({ sha: i.toString(16), files: ["a.js"] }));
+  assert.deepEqual(decide(many, fail).revert, []);
+  assert.deepEqual(decide([J({ sha: "2", files: [".github/workflows/x.yml"] })], fail).workflowFiles, [".github/workflows/x.yml"]);
+});
+
+/* ---------------- real git */
+function repo() {
+  const root = mkdtempSync(join(tmpdir(), "guard-"));
+  const origin = join(root, "origin.git"), work = join(root, "work"), bot = join(root, "bot");
+  execFileSync("git", ["init", "-q", "--bare", "-b", "main", origin]);
+  execFileSync("git", ["clone", "-q", origin, work], { stdio: "ignore" });
+  const g = (dir, ...a) => git(dir, ["-c", "user.name=t", "-c", "user.email=t@x", ...a]).trim();
+  const commit = (dir, files, msg) => {
+    for (const [f, v] of Object.entries(files)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), v); }
+    g(dir, "add", "-A"); g(dir, "commit", "-q", "-m", msg); g(dir, "push", "-q", "origin", "HEAD:main");
+    return g(dir, "rev-parse", "HEAD");
+  };
+  const base = commit(work, { "scripts/ops/guard.mjs": "g\n", "public/flags.json": "off\n", "public/forecast.json": "1\n", "src/a.js": "good\n", ".github/workflows/w.yml": "v1\n" }, "base");
+  execFileSync("git", ["clone", "-q", origin, bot], { stdio: "ignore" });
+  const dataCommit = (v) => { g(bot, "pull", "-q", "origin", "main"); return commit(bot, { "public/forecast.json": v }, `forecast: ${v.trim()}`); };
+  const read = (f) => { g(bot, "pull", "-q", "origin", "main"); return readFileSync(join(bot, f), "utf8"); };
+  const judged = (head) => readCommits(work, base, head, cfg).map((x) => judge(x, cfg, () => true));
+  return { work, bot, base, g, commit, dataCommit, read, judged };
+}
+
+test("multi-commit push with a data commit racing in: the code is reverted, the data stays, nothing is forced", () => {
+  const r = repo();
+  r.commit(r.work, { "public/flags.json": "on\n" }, "flip a switch");
+  const head = r.commit(r.work, { "src/a.js": "bad\n", ".github/workflows/w.yml": "v2\n" }, "break it");
+  r.dataCommit("2\n");   // lands after the pushed head, before the revert
+  const plan = decide(r.judged(head), fail);
+  assert.equal(plan.revert.length, 2);
+  assert.deepEqual(plan.workflowFiles, [".github/workflows/w.yml"]);
+  const made = push(r.work, plan.revert);
+  assert.ok(made);
+  assert.equal(r.read("public/flags.json"), "off\n");
+  assert.equal(r.read("src/a.js"), "good\n");
+  assert.equal(r.read("public/forecast.json"), "2\n", "the data commit is not lost");
+  assert.equal(r.read(".github/workflows/w.yml"), "v2\n", "workflow files are left for a person");
+  // the next run judges the revert itself: not a violation, so no loop
+  const next = readCommits(r.work, head, made, cfg).map((x) => judge(x, cfg, () => true));
+  assert.ok(next.every((x) => !x.violation));
+  assert.deepEqual(decide(next, fail).revert, []);
+});
+
+test("a commit that only pretends to be a guard revert is still a violation", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "public/flags.json": "sneaky\n" }, `guard: revert\n\nGuard-Revert: ${r.base}`);
+  assert.equal(r.judged(head)[0].violation, true);
+});
+
+test("merge commits are reverted as one unit", () => {
+  const r = repo();
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  r.g(r.work, "commit", "-q", "--allow-empty", "-m", "empty");
+  writeFileSync(join(r.work, "src/a.js"), "bad\n"); r.g(r.work, "commit", "-qam", "side change");
+  r.g(r.work, "checkout", "-q", "main");
+  r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  const judged = r.judged(r.g(r.work, "rev-parse", "HEAD"));
+  assert.equal(judged.length, 1);
+  push(r.work, decide(judged, fail).revert);
+  assert.equal(r.read("src/a.js"), "good\n");
+});
+
+test("a revert conflict leaves main alone and raises the alarm", () => {
+  const r = repo();
+  const bad = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  r.commit(r.work, { "src/a.js": "built on top\n" }, "later work");
+  const posts = [];
+  const judged = r.judged(bad);
+  const out = act({ cwd: r.work, base: r.base, head: bad, cfg, judged, ...fail, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), log: () => {} });
+  assert.equal(out.bad, true);
+  assert.equal(out.reverted, null);
+  assert.equal(r.read("src/a.js"), "built on top\n");
+  assert.equal(posts.length, 1);
+  assert.match(posts[0], /THE REVERT FAILED/);
+});
+
+test("after a revert: pages (and the Worker deploy) are started by dispatch, and one issue is opened", () => {
+  const posts = [];
+  const judged = [J({ sha: "3", files: ["workers/scheduler/index.js"] })];
+  act({ cwd: ".", base: "b".repeat(40), head: "3".repeat(40), cfg, judged, ...fail, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => "f".repeat(40), log: () => {} });
+  assert.ok(posts.some((p) => p.includes("pages.yml/dispatches")));
+  assert.ok(posts.some((p) => p.includes("deploy-scheduler.yml/dispatches")));
+  assert.equal(posts.filter((p) => p.includes("repos/o/r/issues")).length, 1);
+});
+
+test("the workflow records its progress under the name the script and health check look for, and never force pushes", () => {
+  const text = readFileSync(new URL("../.github/workflows/guard.yml", import.meta.url), "utf8");
+  const y = parse(text);
+  assert.ok(y.jobs.act.steps.some((s) => s.name === RECORD_STEP));
+  assert.ok(text.includes(`select(.name == "${RECORD_STEP}"`));
+  assert.equal(y.jobs.look.permissions.contents, "read", "tested code gets no write token");
+  assert.doesNotMatch(readFileSync(new URL("../scripts/ops/guard.mjs", import.meta.url), "utf8"), /--force|push", "-q?f/);
+  for (const f of GUARD_FILES) assert.ok(matches(f, cfg.protected), f);
+});
+
+test("the guard's Python tests are the ones python-tests.yml runs", () => {
+  const sh = readFileSync(new URL("../scripts/ops/guard-tests.sh", import.meta.url), "utf8");
+  const yml = readFileSync(new URL("../.github/workflows/python-tests.yml", import.meta.url), "utf8");
+  for (const [p] of yml.matchAll(/scripts\/(?:archive|maps|issued)[\w/]*(?:\.py)?/g)) assert.ok(sh.includes(p), p);
+});
+
+test("health: a missing, changed or behind guard is red", () => {
+  const r = repo();
+  const gh = (sha) => ([p]) => (p.includes("/runs?") ? { workflow_runs: [{ id: 1, head_sha: sha }] } : { jobs: [{ steps: [{ name: RECORD_STEP, conclusion: "success" }] }] });
+  const check = (sha) => Object.fromEntries(checkGuard({ repo: "o/r", now: Date.now() + 4 * 3600_000, cwd: r.work, gh: gh(sha), cfg }).map((i) => [i.id, i.status]));
+  assert.deepEqual(check(r.base), { "guard-present": "red" });
+  r.g(r.work, "rm", "-q", "scripts/ops/guard.mjs"); r.g(r.work, "commit", "-qm", "clear"); r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  const installed = r.commit(r.work, Object.fromEntries(GUARD_FILES.map((f) => [f, f.endsWith(".json") ? JSON.stringify(cfg) : "v1\n"])), "install");
+  assert.deepEqual(check(installed), { "guard-present": "ok", "guard-unchanged": "ok", "guard-current": "ok" });
+  assert.equal(check(r.base)["guard-current"], "red", "code on main that no run has checked");
+  // a merge whose inner commit carries the trailer is approved
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  writeFileSync(join(r.work, "scripts/ops/guard-tests.sh"), "v2\n"); r.g(r.work, "commit", "-qam", "approved edit\n\nForecast-Change: approved-by-brian");
+  r.g(r.work, "checkout", "-q", "main"); r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side"); r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  assert.equal(check(installed)["guard-unchanged"], "ok");
+  const tampered = r.commit(r.work, { ".github/workflows/guard.yml": "off\n" }, "quietly");
+  assert.equal(check(tampered)["guard-unchanged"], "red");
+});
+
+test("it ships in report mode: alerts, never a revert", () => {
+  assert.equal(shipped.mode, "report");
+  const posts = [];
+  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: shipped, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
+  assert.equal(out.bad, true);
+  assert.equal(posts.length, 1);
+  assert.match(posts[0], /Report only/);
+});
+
+test("a branch that merged main and was fast-forwarded onto it: main's own work is neither judged nor reverted", () => {
+  const r = repo();
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  writeFileSync(join(r.work, "src/a.js"), "branch work\n"); r.g(r.work, "commit", "-qam", "branch work");
+  r.g(r.work, "checkout", "-q", "main");
+  r.commit(r.work, { "public/flags.json": "approved on main\n" }, "switch\n\nForecast-Change: approved-by-brian");
+  const checked = r.commit(r.work, { "scripts/blend/x.js": "w\n" }, "weights\n\nForecast-Change: approved-by-brian");
+  r.g(r.work, "checkout", "-q", "side");
+  r.g(r.work, "merge", "-q", "--no-ff", "main", "-m", "merge main into side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  const judged = readCommits(r.work, checked, r.g(r.work, "rev-parse", "HEAD"), cfg).map((x) => judge(x, cfg, () => true));
+  assert.equal(judged.length, 1);
+  assert.equal(judged[0].unit, true);
+  assert.deepEqual(judged[0].files, ["src/a.js"], "only the branch's own change");
+  assert.equal(judged[0].violation, false);
+  assert.deepEqual(decide(judged, fail).revert, []);
+  // the same shape with an unapproved protected change on top is reported, not reverted
+  const sneaky = r.commit(r.work, { "public/blend.json": "1\n" }, "quiet weights");
+  const two = readCommits(r.work, checked, sneaky, cfg).map((x) => judge(x, cfg, () => true));
+  assert.equal(two[0].violation, true);
+  assert.deepEqual(decide(two, pass).revert, []);
+  assert.equal(decide(two, pass).alerts.length, 1);
+});
+
+test("the guard's own revert is never reverted, even when it cannot be confirmed", () => {
+  const c1 = J({ sha: "5", files: ["public/blend.json"], email: BOT, message: `guard: revert\n\nGuard-Revert: ${"a".repeat(40)}` });
+  assert.equal(c1.guardRevert, false);
+  assert.equal(c1.violation, true, "still reported");
+  assert.deepEqual(decide([c1], fail).revert, []);
+  assert.deepEqual(decide([c1], pass).revert, []);
+});
+
+test("first install: a last checked commit without the guard judges nothing", () => {
+  const r = repo();
+  assert.equal(firstInstall(r.work, r.base), false);
+  r.g(r.work, "rm", "-q", "scripts/ops/guard.mjs"); r.g(r.work, "commit", "-qm", "no guard yet");
+  assert.equal(firstInstall(r.work, "HEAD"), true);
+});
+
+test("a revert is pushed only if exactly its code was tested; data arriving meanwhile does not matter", () => {
+  const r = repo();
+  const bad = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const tested = codeHash(r.work, buildRevert(r.work, [bad], cfg), cfg);
+  r.dataCommit("7\n");
+  assert.throws(() => revertAndPush(r.work, [bad], cfg, {}), /not tested/);
+  assert.ok(revertAndPush(r.work, [bad], cfg, { tested }));
+  assert.equal(r.read("public/forecast.json"), "7\n");
+  assert.equal(r.read("src/a.js"), "good\n");
+  // code that landed after the test means the tested tree is no longer what would be pushed
+  const bad2 = r.commit(r.bot, { "src/a.js": "bad again\n" }, "break it again");
+  r.g(r.work, "fetch", "-q", "origin");
+  const t2 = codeHash(r.work, buildRevert(r.work, [bad2], cfg), cfg);
+  r.commit(r.bot, { "src/b.js": "new\n" }, "more code");
+  assert.throws(() => revertAndPush(r.work, [bad2], cfg, { tested: t2 }), /not tested/);
+});
+
+test("flags.json needs the trailer only for forecast-changing keys; diagnostics are exempt; the archive bot is accepted", () => {
+  const keys = cfg.keyed["public/flags.json"];
+  assert.equal(keyedChange('{"terrainMap":"on","temps":"on"}', '{"terrainMap":"off","temps":"on"}', keys), false);
+  for (const k of ["forecast.bands", "temps", "ops.publishGate", "weather.skyOurs", "season.observedDepth", "longRange"]) assert.equal(keyedChange("{}", `{"${k}":"on"}`, keys), true, k);
+  assert.equal(keyedChange('{"a":1}', "not json", keys), true);
+  const r = repo();
+  const flags = (o, msg) => { const sha = r.commit(r.work, { "public/flags.json": JSON.stringify(o) }, msg); return judge(readCommits(r.work, `${sha}^1`, sha, cfg)[0], cfg, () => true); };
+  flags({ terrainMap: "on" }, "first\n\nForecast-Change: approved-by-brian");
+  assert.equal(flags({ terrainMap: "off" }, "map switch").violation, false);
+  assert.equal(flags({ terrainMap: "off", "forecast.bands": "on" }, "bands").violation, true);
+  for (const f of ["scripts/model/bias_diag.py", "scripts/model/test_neighbour_shrink.py", "scripts/verify/yesterday.js", "public/terrain3d/switches.json", "scripts/ops/gate-issue.mjs"]) assert.equal(J({ files: [f] }).violation, false, f);
+  for (const f of ["src/data/resorts.json", "public/regional/scenes.json", "src/lib/units.js", "scripts/maps/anchor.py", "scripts/ops/publish-whole-file-lib.js", ".github/workflows/promote-temps.yml", ".claude/agents/verifier.md"]) assert.equal(J({ files: [f] }).violation, true, f);
+  const arch = { email: BOT, subject: "projections: 2026-12-27T10:14Z", files: ["public/projections.json", "public/calibration.json", "src/data/sf-elevations.json"] };
+  assert.equal(J(arch, (w) => w === "archive.yml").violation, false);
+  assert.equal(J({ ...arch, email: "claude@x" }, () => true).violation, true);
+});
