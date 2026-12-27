@@ -34,10 +34,10 @@ jobs:
           aws s3 sync "s3://$R2_BUCKET/raw/source=open-meteo-previous-runs/backfill/" gemraw/ --exclude "*" --include "om-*-gem_seamless-*.json.gz" --endpoint-url "$E" --only-show-errors
           aws s3 sync "s3://$R2_BUCKET/archive/source=msc-hrdps/" hrdps/ --endpoint-url "$E" --only-show-errors
           ls gemraw | wc -l
-      - name: Each lead on its own, and GEM by source model (runs 52136420774 and 52137856512 hold the earlier parts)
+      - name: GEM by source model, corrected class (run 52182472518 holds each lead on its own and is not repeated)
         run: |
           mkdir -p out
-          python3 -u scripts/diag/gem_by_lead_source.py pairs.parquet gemraw hrdps out 2>&1 | tee out/report.txt
+          python3 -u scripts/diag/gem_source_followup.py pairs.parquet gemraw hrdps out 2>&1 | tee out/report.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: gem-by-lead-source, path: out/, retention-days: 90, if-no-files-found: error}
+        with: {name: gem-source-followup, path: out/, retention-days: 90, if-no-files-found: error}
