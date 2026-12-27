@@ -20,14 +20,14 @@
       "why": "GFS at leads 5-7 had factor 2.0 (the limit) in almost every region. It was fitted on 2024-25 Previous Runs rows that hold about a third of the GFS water from the 3-hourly steps on (day 5 and later). The live feed has all of it, so the factor doubled sound water. The region's lead-4 factor is the last one fitted on sound rows of the same winter. A repair of a proven input fault, not a shown score gain.",
       "leads": [5, 6, 7],
       "useLead": 4,
-      "issued": [["2026-12-26", null]]
+      "issued": [["2026-12-27", null]]
     },
     "bigDay": {
       "flag": "forecast.bigDayFactorLimit",
       "why": "One factor is fitted on all days, nearly all of them small. On very wet days it over-corrects: water = raw + (factor - 1) x min(raw, 25 mm), raw = the unfactored blend.",
       "leads": [4, 5, 6, 7],
       "mm": 25,
-      "issued": [["2026-12-26", null]]
+      "issued": [["2026-12-27", null]]
     }
   }
 }
