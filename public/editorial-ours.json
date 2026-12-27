@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-27T15:44:31.793Z",
+ "generatedAt": "2026-12-27T16:37:00.882Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T15:44:25.886Z",
+ "blendGeneratedAt": "2026-12-27T16:36:58.066Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-27T13:35:13.096Z",
+ "writtenAt": "2026-12-27T16:37:00.882Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-27",
@@ -13,27 +13,31 @@
   "days": 5,
   "toLabel": "Thursday Dec 31"
  },
- "overview": "A series of Pacific storms is lined up to hit the western mountains from Tuesday through the end of the week, with the heaviest snow expected Wednesday. The Northeast gets a separate nor'easter Monday into Tuesday, and the Cascades see a quick system before a steadier wet pattern.",
+ "overview": "Several storms come in from the Pacific through the week, with the strongest from Tuesday night into Thursday. Forecasters expect them to reach the Sierra, the Cascades and the interior ranges in waves, and the Northeast gets a separate Nor'easter on Monday and Tuesday.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 147\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
+   "text": "A quick system arrives Monday, then stronger storms follow with little break from midweek through New Year's Day. Forecasters expect heavy mountain snow, heavy rain at lower elevations and damaging gusts. High wind watches cover the valleys and foothills from Tuesday afternoon to Wednesday afternoon. Bear Valley leads with 153\" total and a peak of 73\" on Wednesday.",
+   "basis": "3kbs01"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 146\", 74\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
+   "text": "The same storm series runs over Tahoe, with snow at all levels Monday through Thursday. Winds are strong, with Monday night gusts near 46 mph. Kirkwood leads with 142\" total and a peak of 70\" on Wednesday, when snow reaches down to about 6,600 feet.",
+   "basis": "1hwog75"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 88\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
+   "text": "Monday morning offers the best travel window of the week before the storms return. Major storms arrive late Tuesday and run through Thursday, with heavy wet snow in the mountains and strong southwest winds. Mammoth leads with 89\" total and a peak of 40\" on Thursday. The NWS is calling for more, 114 to 150 inches Monday through Thursday night.",
+   "basis": "ix10tx"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Whiteface is forecast for about 34\", 17\" of it Monday. Le Massif and Mount Snow follow. Winter Storm Watch at Whiteface from Monday to Tuesday."
+   "text": "A strong Nor'easter tracks up the East Coast from Monday into Tuesday, bringing heavy wet snow to the Adirondacks and the higher Greens. Valley areas will see rain or a mix before colder air brings snow Monday night. Whiteface leads with 34\" total and a peak of 18\" on Monday. Snow showers taper off through the week, with quiet weather expected after.",
+   "basis": "1aaumi5"
   },
   {
    "key": "the Coast Mountains",
@@ -43,36 +47,38 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 25\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
+   "text": "Mt. Baker is forecast for about 23\". Mt. Bachelor and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 30\", 15\" of it Thursday. Jackson Hole and Grand Targhee follow. The NWS is calling for more at Sun Valley: 29 to 49 inches Tuesday night through Thursday night. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
+   "text": "A quiet start is followed by a shift to snow in Wyoming and Idaho from Wednesday. Forecasters expect an atmospheric river to reach central Idaho later in the week, with heavy snow possible. Sun Valley leads with 29\" total and a peak of 15\" on Thursday. The NWS is calling for more, 29 to 49 inches Tuesday night through Thursday night.",
+   "basis": "va6s89"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 16\", 8\" of it Thursday. Solitude and Park City follow."
+   "text": "Light snow Sunday brings little accumulation. The week turns windy, with gusts of 30 to 45 mph in western and central valleys from Wednesday to Friday. Snow becomes likely in the mountains from Wednesday, and the Brighton and Solitude peak of 8 inches is set for Thursday.",
+   "basis": "9vqop7"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow Sunday, then a stronger pulse on Wednesday. RED Mountain's biggest day is Wednesday, at 9 inches, and its total is 13 inches. Whitewater's biggest day is Wednesday, at 4 inches.",
-   "basis": "c0tawl"
+   "text": "Snow comes in waves through the week, with the heaviest falling Wednesday and Thursday. RED Mountain leads with 14\" total and a peak of 9\" on Wednesday. Whitewater and Revelstoke see lighter snow.",
+   "basis": "b9hj4l"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow comes in Tuesday through Thursday, with lower totals than the western ranges. Sun Peaks is forecast 4 inches Thursday, its peak day, with 10 inches total. Big White's total is 6 inches.",
-   "basis": "wg4fw8"
+   "text": "Snow stays light across the Okanagan ranges, with the heaviest falling Thursday. Sun Peaks leads with 9\" total and a peak of 4\" on Thursday. Big White and SilverStar see only light snow.",
+   "basis": "1ahzkeb"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T15:44:25.886Z"
+   "issuedAt": "2026-12-27T16:36:58.066Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -120,12 +126,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T15:44:31.793Z"
+   "issuedAt": "2026-12-27T16:37:00.882Z"
   }
  ],
  "api": {
   "day": "2026-12-27",
-  "calls": 7
+  "calls": 8
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
