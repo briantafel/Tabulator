@@ -243,3 +243,31 @@ test("the same broken station seen from two resort boxes is counted once", async
   assert.equal(result.rejected.length, 1);
   assert.match(result.rejected[0], /3 impossible speed value/);
 });
+
+/* ---- network-wide: stations too quiet to fail one by one ---- */
+const bothBad = () => [MEAN, GUST];
+
+test("every ECCC station sending at most 4 speeds, all impossible, fails the run; good directions are kept and the state advances", async () => {
+  const { result, rows } = await once(["a", "b", "c"].flatMap((id) => readings(id, 2, bothBad)));   // same times at each station: all count
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.failures, ["eccc-bad-values all stations together: 12 of 12 speed values dropped, most of them: check the feed or units"]);
+  assert.equal(result.rejected.length, 3);
+  assert.ok(!rows.some((r) => r.kind === "observation" && r.station_id.startsWith("eccc:") && r.unit === "km/h"));   // missing, never 0
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+});
+
+test("every NWS station sending at most 4 speeds, all impossible, fails although ECCC is healthy", async () => {
+  const { root, rawDir } = await setup();
+  await writeFile(`${root}src/data/wind-stations.json`, JSON.stringify({ nws: { x: ["KA", "KB"].map((id) => ({ id, name: id, elev: 1, km: 1 })) } }));
+  const real = globalThis.fetch, rows = [];
+  globalThis.fetch = async (u) => okRes({ features: String(u).includes("api.weather.gov")
+    ? [0, 1, 2].map((i) => ({ geometry: { coordinates: [-119.9, 39.3] }, properties: { timestamp: iso(NOWMS - i * H), windSpeed: { value: -99, unitCode: "wmoUnit:km_h-1" }, windDirection: { value: 90 } } }))
+    : readings("fine", 40) });
+  try {
+    const r = await collect({ resorts: RESORTS.slice(0, 1), sink: { write: (x) => rows.push(x) }, rawDir, fetchedAt: NOW, runId: "r", log() {}, root, net: NO_WAIT });
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.failures, ["nws-bad-values all stations together: 6 of 6 speed values dropped, most of them: check the feed or units"]);
+    assert.ok(rows.some((x) => x.station_id === "eccc:fine" && x.variable === "wind_speed_mean"));
+    assert.ok(rows.some((x) => x.station_id === "nws:KA" && x.variable === "wind_dir_mean"));
+  } finally { globalThis.fetch = real; }
+});

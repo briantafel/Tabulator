@@ -85,6 +85,20 @@ export function badStation(tallies) {
   return null;
 }
 
+/** All of one network's stations pooled, for badStation: stations too quiet to fail on their own (<= BAD_FEW - 1 speeds, all bad)
+ *  must not leave a broken feed green. A reading is station + time, so equal times at different stations all count. */
+export function networkTallies(speeds, network) {
+  const out = new Map();
+  for (const [station, tallies] of speeds) {
+    if (station.split(":")[0] !== network) continue;
+    for (const [variable, t] of tallies) {
+      const n = out.get(variable) ?? out.set(variable, { good: new Set(), bad: new Set() }).get(variable);
+      for (const kind of ["good", "bad"]) for (const at of t[kind]) n[kind].add(`${station}|${at}`);
+    }
+  }
+  return out;
+}
+
 /** One SWOB-ML feature → rows. A value ECCC flags as bad (-qa below 0 = missing/erroneous) is dropped. */
 export function swobRows(f, ctx) {
   const { fetchedAt, runId } = ctx;
@@ -362,6 +376,12 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
     rejected.push(t); log(`  ! wind-obs ${t}`);
     const why = badStation(tallies);
     if (why) { badShare = true; failures.push(`${station.split(":")[0]}-bad-values ${where}: ${why}: check the sensor or units`); }
+  }
+  for (const network of ["eccc", "nws"]) {
+    const why = badStation(networkTallies(speeds, network));
+    if (!why) continue;
+    const t = `${network}-bad-values all stations together: ${why}: check the feed or units`;
+    badShare = true; failures.push(t); log(`  ✗ wind-obs ${t}`);
   }
   const ecCount = [...ecStations].filter((x) => x.startsWith("eccc:")).length;
   log(`wind-obs: network ${JSON.stringify(stats)} (retries = waits before a retry, recovered = served after a failure, gave_up = requests that used all tries); fullest ECCC response ${maxFeatures}/${SWOB_LIMIT} features`);
