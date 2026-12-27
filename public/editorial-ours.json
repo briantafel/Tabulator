@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T08:42:30.956Z",
+ "generatedAt": "2026-12-27T09:39:55.240Z",
  "forecastGeneratedAt": "2026-12-27T06:08:53.608Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T08:42:25.197Z",
+ "blendGeneratedAt": "2026-12-27T09:39:51.634Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T08:42:30.956Z",
@@ -18,21 +18,17 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A fast front brings heavy mountain snow Saturday into early Sunday, then a brief dry lull. The Sierra then gets a series of wetter systems from Sunday night into next week, with the strongest midweek. Bear Valley is the strongest bet: about 68 inches are forecast on Wednesday alone, and 158 inches in total for the window.",
-   "basis": "cx6hts",
-   "trimmed": true
+   "text": "Bear Valley is forecast for about 153\". The National Weather Service has heavy snow at Bear Valley Tuesday night, Wednesday and Thursday night."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Tahoe sits under the same series of storms. Palisades is the high point of this group, with about 89 inches of snow forecast on Wednesday and 160 inches in total. Kirkwood and Sugar Bowl are close behind. The snow line rises to about 6,400 feet midweek, so lower slopes may get rain at times.",
-   "basis": "16i839g"
+   "text": "Palisades is forecast for about 157\", 87\" of it Wednesday. Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Tuesday night, Wednesday, Thursday and Thursday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Monday morning is the best travel window of the week, with dry weather and areas of freezing fog. Major storms arrive late Tuesday and run through at least Thursday, with strong southwest winds and heavy wet snow. Mammoth is forecast to get about 48 inches Wednesday and 55 inches Thursday, 114 inches in total. The NWS warns of prolonged travel disruptions into the New Year holiday.",
-   "basis": "1cjhdky"
+   "text": "Mammoth is forecast for about 98\", 50\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Thursday and Thursday night. The NWS is calling for more at Mammoth: 114 to 150 inches Monday through Thursday night."
   },
   {
    "key": "the Northeast",
@@ -50,26 +46,22 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Mild and dry conditions hold Monday and Tuesday before a Pacific atmospheric river arrives Wednesday. Snow levels rise above 5,000 feet midweek, so the early precipitation may fall as rain at lower elevations. Sun Valley's biggest day is Thursday at about 19 inches, with 36 inches in total. Jackson Hole has no significant snow until midweek.",
-   "basis": "m8tc61"
+   "text": "Sun Valley is forecast for about 36\", 19\" of it Thursday. Jackson Hole and Grand Targhee follow. Winter Weather Advisory at Sun Valley from Saturday to Sunday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Strong winds sweep the eastern Cascades on Sunday night and Monday, then a stronger winter system brings another round of snow Tuesday and Wednesday. Mt. Bachelor and Timberline are the snowiest here, with about 9 and 6 inches on Wednesday. The Yakima and Kittitas valleys have a 30 to 50 percent chance of advisory-level snow midweek.",
-   "basis": "15akrjw"
+   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Timberline follow. Winter Weather Advisory at Mt. Baker from Saturday night to Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow is light on Sunday and Tuesday, then heavier from Wednesday. RED Mountain is the strongest here, with about 8 inches on Wednesday and 15 inches in total. Whitewater and Revelstoke see lighter totals. Expect flurries in Trail and Nelson on Monday and Tuesday, with periods of snow Thursday.",
-   "basis": "jwvz6t"
+   "text": "RED Mountain is forecast for about 15\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday and Thursday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Light snow Sunday brings little accumulation. Monday and Tuesday stay dry and mild. Snow picks up from Wednesday, and strong southwest winds with gusts of 30 to 45 mph hit western Utah valleys midweek. Brighton, Solitude and Park City each see modest totals, around 9 to 10 inches for the window.",
-   "basis": "1j98r8q"
+   "text": "Brighton is forecast for about 12\", 6\" of it Thursday. Solitude and Park City follow."
   },
   {
    "key": "the Okanagan",
@@ -82,7 +74,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T08:42:25.197Z"
+   "issuedAt": "2026-12-27T09:39:51.634Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -106,19 +98,19 @@
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:50:00+00:00"
+   "issuedAt": "2026-12-27T09:30:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T05:15:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T06:02:00+00:00"
+   "issuedAt": "2026-12-27T08:57:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-27T04:50:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-27T06:02:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -130,7 +122,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T08:42:30.956Z"
+   "issuedAt": "2026-12-27T09:39:55.240Z"
   }
  ],
  "api": {
