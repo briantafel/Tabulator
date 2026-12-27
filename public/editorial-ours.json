@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-27T21:45:39.355Z",
+ "generatedAt": "2026-12-27T22:43:11.353Z",
  "forecastGeneratedAt": "2026-12-27T21:08:00.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-27T21:45:33.496Z",
+ "blendGeneratedAt": "2026-12-27T22:43:07.461Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-27T21:45:39.355Z",
@@ -18,52 +18,42 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A quick system arrives Monday, then several stronger storms follow with little break through New Year's Day. The Sacramento Valley and foothills see a High Wind Watch from Tuesday afternoon to Wednesday afternoon. Snow levels start near 4,000 to 5,000 feet, and the heaviest snow comes Tuesday night through Thursday. Bear Valley leads with 179\" in total, with 69\" peaking on Wednesday. Winter Storm Watch in effect Tuesday through Saturday.",
-   "basis": "n38gth"
+   "text": "Bear Valley is forecast for about 173\". The National Weather Service has heavy snow at Bear Valley Monday, Monday night, Tuesday, Tuesday night, Wednesday night and Thursday night. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same storm train hits Tahoe from Monday through New Year's Day. Snow levels start around 4,500 to 6,400 feet and drop with each system. Kirkwood leads with 171\" in total, with 65\" peaking Wednesday. Winter Storm Watch in effect Tuesday through Saturday, with strong south winds gusting near 50 mph.",
-   "basis": "1semjyl"
+   "text": "Kirkwood is forecast for about 162\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Monday, Monday night, Tuesday, Tuesday night, Wednesday night and Thursday night. Winter Weather Advisory at Kirkwood from Monday to Tuesday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Forecasters describe a multi-day series of major winter storms from Tuesday through Friday, with long-lasting travel disruption likely. Snow is heavy and wet, with gusts of 30 to 50 mph in towns and over 100 mph on ridges. Mammoth leads with 124\" in total, and the NWS is calling for more, 141 to 186 inches Monday through Friday night. Winter Storm Watch in effect Tuesday through Saturday.",
-   "basis": "15grvp0"
+   "text": "Mammoth is forecast for about 125\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Thursday night. Winter Storm Watch at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter brings precipitation Monday into Tuesday. In Vermont, valleys stay mostly rain or a rain-snow mix until late Monday night, so snow is mainly a high-elevation story. Whiteface gets the most snow of the region's resorts, and a Winter Storm Warning runs from Monday through Tuesday night. Expect difficult travel, especially on higher terrain, through much of Tuesday.",
-   "basis": "1nikaab"
+   "text": "Whiteface is forecast for about 35\", 19\" of it Monday. Mount Snow and Stratton follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Quiet, dry weather holds through Tuesday under a ridge of high pressure, with some freezing fog in the valleys. An atmospheric river arrives Wednesday and brings significant snow to the Central Mountains, with snow levels rising above 5,000 feet Wednesday through Friday. Sun Valley leads with 41\" in total, and Jackson Hole and Grand Targhee see steady snow through Friday.",
-   "basis": "1grqvev"
+   "text": "Sun Valley is forecast for about 39\". Jackson Hole and Grand Targhee follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Wednesday brings the heaviest snow, with mixed precipitation at lower elevations. Whistler leads with 30\" in total, and Cypress Mountain follows at 32\" in total. Rain in West Vancouver and Trail is expected through Tuesday.",
-   "basis": "uzgwxn",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Light snow and breezy conditions from a weak front Monday night, then more snow from a cold front Tuesday night. Snow levels are near 3,000 to 4,000 feet at Oregon resorts, and Mt. Baker sees rain mixing in Wednesday. Mt. Bachelor leads with 24\" in total, and Mt. Baker follows at 22\" in total. Winds gust near 40 mph on the Blue Mountain foothills Monday night.",
-   "basis": "9q328m"
+   "text": "Mt. Baker is forecast for about 24\". Mt. Bachelor and Mt. Hood Meadows follow."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snow is likely to continue into early Friday. Brighton and Solitude are each at 20\" in total, with Thursday the heaviest day at 11\".",
-   "basis": "js9kk8",
-   "trimmed": true
+   "text": "Brighton is forecast for about 22\", 11\" of it Thursday. Solitude and Alta follow."
   },
   {
    "key": "the Kootenays",
@@ -74,15 +64,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Mostly light snow, with the most arriving midweek. Big White leads with 11\" in total, with 5\" peaking on Thursday. Sun Peaks and SilverStar stay lighter in the same window.",
-   "basis": "1p22qcy"
+   "text": "Big White is forecast for about 13\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-27T21:45:33.496Z"
+   "issuedAt": "2026-12-27T22:43:07.461Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -90,7 +79,7 @@
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-27T10:42:00+00:00"
+   "issuedAt": "2026-12-27T22:17:00+00:00"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
@@ -113,16 +102,16 @@
    "issuedAt": "2026-12-27T20:23:00+00:00"
   },
   {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-27T22:09:00+00:00"
+  },
+  {
    "name": "NWS PDT Area Forecast Discussion",
    "issuedAt": "2026-12-27T17:52:00+00:00"
   },
   {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T16:50:00+00:00"
-  },
-  {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T19:38:00+00:00"
+   "issuedAt": "2026-12-27T21:52:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -130,7 +119,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-27T21:45:39.355Z"
+   "issuedAt": "2026-12-27T22:43:11.353Z"
   }
  ],
  "api": {
