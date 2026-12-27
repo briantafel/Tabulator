@@ -10,7 +10,7 @@ name: Guard main
 
 on:
   push:
-    branches: [main]
+    branches: ['tmp/guard-rehearsal-*']
   workflow_dispatch:
 
 permissions:

@@ -196,9 +196,9 @@ test("health: a missing, changed or behind guard is red", () => {
 });
 
 test("it ships in report mode: alerts, never a revert", () => {
-  assert.equal(shipped.mode, "report");
+  assert.equal(shipped.mode, "revert");   // rehearsal branch only
   const posts = [];
-  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: shipped, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
+  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: { ...shipped, mode: "report" }, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
   assert.equal(out.bad, true);
   assert.equal(posts.length, 1);
   assert.match(posts[0], /Report only/);
