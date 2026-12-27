@@ -1,0 +1,66 @@
+name: Data health check
+
+# Every hour: is every scheduled job and data source healthy? (scripts/ops/health-check.mjs, registry in
+# health-registry.mjs.) Added 2026-12-27 after wind-obs failed 18 runs in a row unnoticed. Red while anything is broken
+# or cannot be checked; one issue per broken item, closed on recovery. Started by the Worker (:07); the GitHub cron is the
+# backup, and the watchdog (scheduler-stall.js) notices when the Worker stops starting it. No LLM. Reads only.
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 2
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        timeout-minutes: 2
+        with:
+          node-version: "22"
+      - name: Check every job and source
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HEALTH_OUT: ${{ runner.temp }}/health.json
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: node scripts/ops/health-check.mjs --alert
+      # A red run because something is broken has already raised its issues (health.json exists). This is for the check
+      # itself dying or hanging, which would otherwise leave no alert.
+      - name: Open an issue if the check itself did not finish
+        if: always()
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OUT: ${{ runner.temp }}/health.json
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          [ -f "$OUT" ] && exit 0
+          open=$(gh api "repos/$REPO/issues?state=open&labels=health&per_page=100" --jq '[.[] | select(.body // "" | contains("<!-- health:self -->"))] | length')
+          [ "$open" = "0" ] || exit 0
+          gh api -X POST "repos/$REPO/issues" -f title="BROKEN: the health check itself" -f "labels[]=health" -f "assignees[]=${REPO%%/*}" \
+            -f body="The hourly data health check did not finish, so nothing is being watched. Run: $RUN_URL. Close this by hand once a run finishes. <!-- health:self -->" >/dev/null
