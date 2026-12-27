@@ -23,6 +23,7 @@
 
 import { writeFile } from "node:fs/promises";
 import { findObject, flightRows } from "./parse-reports.js";
+import { historyToRows } from "./archive/onthesnow.js";
 
 const URL_ = process.argv[2]
   ?? "https://www.onthesnow.com/utah/snowbird/ski-report-reviews";
@@ -77,6 +78,10 @@ if (URL_.includes("historical")) {
   say(`RSC rows: ${rows ? rows.size : "no stream"}`);
   const o = rows && findObject(rows, ["snowfallInfoMonthly"]);
   for (const k of ["snowfallInfoMonthly", "snowfallInfoAnnual", "ownAverage"]) say(`${k} (${o?.[k]?.length ?? "-"}): ${JSON.stringify(o?.[k])}`);
+  const parsed = historyToRows(html, { resort: { id: "probe", tz: "America/Los_Angeles" }, fetchedAt: new Date().toISOString(), runId: "probe" });
+  const per = {};
+  for (const r of parsed) per[r.valid_start.slice(0, 7)] = (per[r.valid_start.slice(0, 7)] ?? 0) + 1;
+  say(`PARSED rows=${parsed.length} per month ${JSON.stringify(per)}`);
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   for (const word of ["Month by month", "Season by season"]) {
     const at = text.indexOf(word);
