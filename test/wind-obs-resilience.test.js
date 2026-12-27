@@ -179,3 +179,25 @@ test("a listed station NWS puts over 5 km from the listed position is rejected l
     assert.ok(!rows.some((x) => x.station_id === "nws:FAR"));
   } finally { globalThis.fetch = realFetch; }
 });
+
+test("one impossible reading (-0.1, Revelstoke 2026-12-26): that value is dropped and reported, the rest is kept and the state advances", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(8) } };
+  const f = feature(51, -118); f.properties.avg_wnd_spd_10m_pst10mts = -0.1;
+  const { result, rows } = await run(() => okRes({ features: [f] }), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, true);
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+  const mine = rows.filter((r) => r.station_id === `eccc:${f.properties["msc_id-value"]}` && r.kind === "observation");
+  assert.deepEqual(mine.map((r) => r.variable), ["wind_gust_max"]);        // missing, never 0
+  assert.equal(result.rejected.length, 1);                                 // both chunks see it, counted once
+  assert.match(result.rejected[0], /eccc revelstoke: 1 impossible speed value\(s\) dropped, e\.g\. implausible wind_speed_mean -0\.1/);
+});
+
+test("a station that mostly sends impossible speeds fails the run, keeps its good rows and still advances", async () => {
+  const state = { version: 1, eccc: { revelstoke: ago(1) } };
+  const features = Array.from({ length: 30 }, () => { const f = feature(51, -118); f.properties.avg_wnd_spd_10m_pst10mts = -99; return f; });
+  const { result, rows } = await run(() => okRes({ features }), { state, resorts: RESORTS.slice(0, 1) });
+  assert.equal(result.ok, false);
+  assert.ok(result.failures.some((t) => /^eccc-bad-values revelstoke: 30 speed values dropped/.test(t)));
+  assert.equal(rows.filter((r) => r.variable === "wind_gust_max").length, 30);
+  assert.equal(result.state.eccc.revelstoke, iso(NOWMS));
+});

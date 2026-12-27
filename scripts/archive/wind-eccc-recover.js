@@ -103,7 +103,7 @@ export async function recover({ resorts, fromMs, toMs, windowH = 2, sink, rawDir
         for (const [i, p] of pieces.entries()) await saveRaw(`${rawDir}/eccc-${r.id}-${iso(p.t0).replace(/[-:]/g, "")}-${i}.json.gz`, p.text);
         for (const f of features) {
           const g = f.geometry?.coordinates; if (!g || km(c, [g[1], g[0]]) > RADIUS_KM) continue;
-          const out = swobRows(f, { fetchedAt, runId });
+          const out = swobRows(f, { fetchedAt, runId, onReject: (msg) => { const w = `${r.id} ${iso(t0)}/${iso(t1)} feature ${f.id ?? "?"}: impossible value dropped: ${msg}`; warnings.push(w); log(`::warning title=wind-eccc-recover impossible reading::${w.slice(0, 300)}`); } });
           // Same rule as the hourly job: a feature whose partner/gust fields cannot be read keeps its base 10-minute rows, is counted and
           // listed loudly, and does NOT fail the window (only a failed base fetch does). Nothing is written in place of the missing fields.
           try { out.push(...swobExtraRows(f, { fetchedAt, runId })); }

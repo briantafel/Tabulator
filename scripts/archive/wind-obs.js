@@ -62,8 +62,15 @@ export const SWOB_EXTRA_FIELDS = [
 ];
 const num = (v) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
+/** An impossible speed. With ctx.onReject the one value is dropped (missing, never 0 or clamped) and reported, and the rest of
+ *  the feature and the window are kept: a single -0.1 at Revelstoke stopped that resort archiving for 18 runs (2026-12-26/27).
+ *  Without a handler it throws, as before. */
+function reject(ctx, msg) { if (!ctx.onReject) throw new Error(msg); ctx.onReject(msg); }
+export const BAD_SHARE = 0.05, BAD_MIN = 20;   // more than this share (and count) of one resort's or station's speeds dropped fails the run
+
 /** One SWOB-ML feature → rows. A value ECCC flags as bad (-qa below 0 = missing/erroneous) is dropped. */
-export function swobRows(f, { fetchedAt, runId }) {
+export function swobRows(f, ctx) {
+  const { fetchedAt, runId } = ctx;
   const p = f.properties ?? {}, g = f.geometry?.coordinates;
   const end = new Date(p["date_tm-value"] ?? p.obs_date_tm);
   if (!g || Number.isNaN(end.getTime())) throw new Error(`swob feature without time or position: ${f.id}`);
@@ -77,7 +84,7 @@ export function swobRows(f, { fetchedAt, runId }) {
     if (qa !== null && qa < 0) continue;
     const unit = isSpeed ? "km/h" : "deg";
     if (isSpeed) v = Number(toKmh(v, p[`${field}-uom`]).toFixed(2));
-    if (isSpeed && (v < 0 || v > 400)) throw new Error(`implausible ${variable} ${v} at ${id}`);
+    if (isSpeed && (v < 0 || v > 400)) { reject(ctx, `implausible ${variable} ${v} at ${id}`); continue; }
     rows.push({
       source: "wind-obs", kind: "observation", resort_id: null, tier: null, station_id: `eccc:${id}`, lat: g[1], lon: g[0],
       elevation_m: num(p["stn_elev-value"]) !== null ? Math.round(num(p["stn_elev-value"])) : (Number.isFinite(g[2]) ? Math.round(g[2]) : null),
@@ -91,7 +98,8 @@ export function swobRows(f, { fetchedAt, runId }) {
 
 /** Same feature, the extra fields only. Kept apart from swobRows so a bad value or unit here is reported without
  *  discarding the 10-minute rows. Throws on an unknown unit or an implausible speed. */
-export function swobExtraRows(f, { fetchedAt, runId }) {
+export function swobExtraRows(f, ctx) {
+  const { fetchedAt, runId } = ctx;
   const p = f.properties ?? {}, g = f.geometry?.coordinates;
   const end = new Date(p["date_tm-value"] ?? p.obs_date_tm);
   if (!g || Number.isNaN(end.getTime())) throw new Error(`swob feature without time or position: ${f.id}`);
@@ -104,7 +112,7 @@ export function swobExtraRows(f, { fetchedAt, runId }) {
     const qa = num(p[`${field}-qa`]);
     if (qa !== null && qa < 0) continue;
     if (isSpeed) v = Number(toKmh(v, p[`${field}-uom`]).toFixed(2));
-    if (isSpeed && (v < 0 || v > 400)) throw new Error(`implausible ${variable} ${v} at ${id}`);
+    if (isSpeed && (v < 0 || v > 400)) { reject(ctx, `implausible ${variable} ${v} at ${id}`); continue; }
     rows.push({
       source: "wind-obs", kind: "observation", resort_id: null, tier: null, station_id: `eccc:${id}`, lat: g[1], lon: g[0],
       elevation_m: num(p["stn_elev-value"]) !== null ? Math.round(num(p["stn_elev-value"])) : (Number.isFinite(g[2]) ? Math.round(g[2]) : null),
@@ -132,7 +140,8 @@ export function parsePkWnd(raw, obsIso) {
 }
 
 /** One NWS observation feature → rows. The period is not stated by NWS, so period_label is "obs". */
-export function nwsRows(f, station, { fetchedAt, runId }) {
+export function nwsRows(f, station, ctx) {
+  const { fetchedAt, runId } = ctx;
   const p = f.properties ?? {};
   const end = new Date(p.timestamp);
   if (Number.isNaN(end.getTime())) throw new Error(`nws observation without timestamp at ${station.id}`);
@@ -140,7 +149,7 @@ export function nwsRows(f, station, { fetchedAt, runId }) {
   for (const [field, variable, isSpeed] of [["windSpeed", "wind_speed_mean", true], ["windGust", "wind_gust_max", true], ["windDirection", "wind_dir_mean", false]]) {
     let v = num(p[field]?.value);
     if (v === null) continue;
-    if (isSpeed) { v = Number(toKmh(v, p[field].unitCode).toFixed(2)); if (v < 0 || v > 400) throw new Error(`implausible ${variable} ${v} at ${station.id}`); }
+    if (isSpeed) { v = Number(toKmh(v, p[field].unitCode).toFixed(2)); if (v < 0 || v > 400) { reject(ctx, `implausible ${variable} ${v} at ${station.id}`); continue; } }
     rows.push({
       source: "wind-obs", kind: "observation", resort_id: null, tier: null, station_id: `nws:${station.id}`, lat: station.lat ?? null, lon: station.lon ?? null,
       elevation_m: station.elev != null ? Math.round(station.elev) : null,
@@ -224,6 +233,11 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   const from = iso(now - WINDOW_H * 3600e3), to = iso(now);   // NWS keeps the plain 6 h window
   let rows = 0, extraRows = 0, extraFails = 0, ecStations = new Set(), ecQueries = 0, ecOk = 0, maxFeatures = 0, consecutive = 0, tripped = false, recovered = [];
 
+  // Dropped values per resort (ECCC) or station (NWS): `seen` distinct readings, so overlapping windows count once.
+  const bad = new Map(), speeds = new Map();
+  const onReject = (key, at) => (msg) => (bad.get(key) ?? bad.set(key, new Map()).get(key)).set(`${msg} @ ${at}`, msg);
+  const countSpeed = (key, row) => { if (row.unit === "km/h") (speeds.get(key) ?? speeds.set(key, new Set()).get(key)).add(`${row.station_id}|${row.variable}|${row.valid_end}`); };
+
   // --- ECCC: one box query per Canadian resort and WINDOW_H window, stations then picked by distance.
   for (const r of resorts.filter((x) => x.region === "Canada")) {
     const c = coordsOf(r); if (!c) continue;
@@ -246,11 +260,13 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
           const g = f.geometry?.coordinates; if (!g) continue;
           const dist = km(c, [g[1], g[0]]);
           if (dist > RADIUS_KM) continue;
-          for (const row of swobRows(f, { fetchedAt, runId })) {
+          const ctx = { fetchedAt, runId, onReject: onReject(`eccc ${r.id}`, f.id ?? f.properties?.["date_tm-value"]) };
+          for (const row of swobRows(f, ctx)) {
+            countSpeed(`eccc ${r.id}`, row);
             if (!ecStations.has(row.station_id)) { ecStations.add(row.station_id); }
             sink.write(row); rows++;
           }
-          try { for (const row of swobExtraRows(f, { fetchedAt, runId })) { ecStations.add(row.station_id); sink.write(row); rows++; extraRows++; } }
+          try { for (const row of swobExtraRows(f, ctx)) { countSpeed(`eccc ${r.id}`, row); ecStations.add(row.station_id); sink.write(row); rows++; extraRows++; } }
           catch (e) { extraFails++; failures.push(`eccc-extra ${r.id}: ${e.message}`); log(`  ✗ wind-obs eccc extra fields ${r.id} — ${e.message}`); }
           const id = `eccc:${f.properties?.["msc_id-value"]}`;
           if (!ecStations.has(`map:${r.id}:${id}`)) {
@@ -305,7 +321,7 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
         if (/\bPK WND\b/.test(raw)) nwsPk++;
         const g = f.geometry?.coordinates;
         const st = { ...s, lat: g?.[1] ?? null, lon: g?.[0] ?? null };
-        for (const row of nwsRows(f, st, { fetchedAt, runId })) { sink.write(row); rows++; }
+        for (const row of nwsRows(f, st, { fetchedAt, runId, onReject: onReject(`nws ${id}`, f.properties?.timestamp) })) { countSpeed(`nws ${id}`, row); sink.write(row); rows++; }
       }
       for (const [resort, dist] of resortsOf.get(id)) sink.write({ source: "wind-obs", kind: "mapping", resort_id: resort, station_id: `nws:${id}`, elevation_m: s.elev != null ? Math.round(s.elev) : null,
         fetched_at: fetchedAt, variable: "candidate_distance", value: dist, unit: "km", value_text: s.name, model: "nws", run_id: runId, parser_version: PARSER_VERSION });
@@ -315,6 +331,13 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
       if (e.transient && ++nwsConsecutive >= BREAKER + 2) nwsTripped = true;
     }
     await sleep(150);
+  }
+  const rejected = [];
+  let badShare = false;
+  for (const [key, m] of bad) {
+    const t = `${key}: ${m.size} impossible speed value(s) dropped, e.g. ${[...m.values()][0]}`;
+    rejected.push(t); log(`  ! wind-obs ${t}`);
+    if (m.size >= BAD_MIN && m.size > BAD_SHARE * (m.size + (speeds.get(key)?.size ?? 0))) { badShare = true; failures.push(`${key.replace(" ", "-bad-values ")}: ${m.size} speed values dropped, over ${BAD_SHARE * 100} % of them: check the sensor or units`); }
   }
   const ecCount = [...ecStations].filter((x) => x.startsWith("eccc:")).length;
   log(`wind-obs: network ${JSON.stringify(stats)} (retries = waits before a retry, recovered = served after a failure, gave_up = requests that used all tries); fullest ECCC response ${maxFeatures}/${SWOB_LIMIT} features`);
@@ -328,6 +351,6 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   // Loud about ECCC: a resort is a hard failure unless its gap is a short network blip the next run re-takes (see judgeGap).
   // The old "80 % of queries" rule is gone: one uncovered resort with an unrecoverable window must fail the run, 19 good ones do not excuse it.
   const eccHard = failures.filter((f) => f.startsWith("eccc "));
-  const ok = ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && wrongPlace.length === 0 && rows > 0;
-  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, recovered, netStats: stats, maxFeatures, state: stateOut };
+  const ok = !badShare && ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && wrongPlace.length === 0 && rows > 0;
+  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, rejected, recovered, netStats: stats, maxFeatures, state: stateOut };
 }

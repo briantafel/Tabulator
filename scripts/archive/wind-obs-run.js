@@ -28,10 +28,12 @@ await sink.close();
 const { state: stateOut, ...manifestResult } = result;
 await writeFile(`${outDir}/manifest.json`, JSON.stringify({ runId, fetchedAt, sources: { "wind-obs": { ...manifestResult, rows: sink.count } } }, null, 1));
 if (stateOut) await writeFile(`${outDir}/state.json`, JSON.stringify(stateOut, null, 1));   // the workflow uploads it after the data, never on a dry run
-const warnings = result.warnings ?? [], failures = result.failures ?? [];
+const warnings = result.warnings ?? [], failures = result.failures ?? [], rejected = result.rejected ?? [];
+for (const t of rejected) if (process.env.GITHUB_ACTIONS) console.log(`::warning title=wind-obs impossible reading dropped::${t.replace(/[\r\n]+/g, " ").slice(0, 400)}`);
 for (const w of warnings) if (process.env.GITHUB_ACTIONS) console.log(`::warning title=wind-obs ECCC gap (re-taken by next run)::${w.replace(/[\r\n]+/g, " ").slice(0, 400)}`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   const lines = ["### wind-obs run summary", "", `- network: \`${JSON.stringify(result.netStats ?? {})}\` (retries / recovered / gave_up)`,
+    `- impossible readings dropped: ${rejected.join("; ") || "none"}`,
     `- recovered by catch-up: ${(result.recovered ?? []).join(", ") || "none"}`,
     `- ECCC gaps still open but inside the ${wind.GRACE_H} h grace (next run re-takes them): ${warnings.length ? "\n" + warnings.map((w) => `  - ${w}`).join("\n") : "none"}`,
     `- FAILED (gap the next run cannot be shown to heal, or not a network error): ${failures.length ? "\n" + failures.map((w) => `  - ${w}`).join("\n") : "none"}`, ""];
