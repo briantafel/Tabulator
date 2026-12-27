@@ -28,5 +28,5 @@ Limits
 - Credentials are entered by Brian in GitHub Secrets or Cloudflare, never asked for in chat. The repo and logs are public: no paid values.
 
 ## The guard on main (2026-12-27, Brian)
-- After a push to main, `.github/workflows/guard.yml` runs the tests and reverts code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`).
+- After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`).
 - Do not edit, disable or work around the guard. If a repair needs a protected path, stop and ask Brian.

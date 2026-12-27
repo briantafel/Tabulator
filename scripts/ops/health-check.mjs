@@ -226,18 +226,32 @@ export function checkedSha({ repo, gh }) {
   return runs.find((r) => gh([`repos/${repo}/actions/runs/${r.id}/jobs`]).jobs.some((j) => j.steps?.some((s) => s.name === RECORD_STEP && s.conclusion === "success")))?.head_sha ?? null;
 }
 
+/* A first-parent change carries approval if it has the trailer itself, or, for a merge, if every merged commit that
+ * touched a guard file has it (and at least one did). */
+export function approvedChange(cwd, sha, cfg) {
+  const body = (c) => git(cwd, ["show", "-s", "--format=%B", c]);
+  if (hasTrailer(body(sha), cfg)) return true;
+  if (git(cwd, ["show", "-s", "--format=%P", sha]).trim().split(" ").length < 2) return false;
+  const inner = git(cwd, ["log", "--no-merges", "--format=%H", `${sha}^1..${sha}^2`, "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+  return inner.length > 0 && inner.every((c) => hasTrailer(body(c), cfg));
+}
+
 export function checkGuard({ repo, now, cwd = fileURLToPath(ROOT), gh = defaultGh, cfg }) {
   const missing = GUARD_FILES.filter((f) => !existsSync(join(cwd, f)));
   if (missing.length) return [red(spec, "guard-present", `the guard is gone or incomplete: ${missing.join(", ")}`)];
   const items = [ok(spec, "guard-present", "all guard files are there")];
   try {
     cfg ??= loadConfig(join(cwd, "scripts/ops/guard-paths.json"));
-    // every change to a guard file after the commit that installed it must carry the trailer
+    // the guard files must hold what they held after the last change that was allowed: the commit that installed them,
+    // or a later one with approval. (A change that was put back is therefore fine again.)
     const installed = git(cwd, ["log", "--first-parent", "--diff-filter=A", "--format=%H", "--", GUARD_FILES[0]]).trim().split("\n").at(-1);
-    const later = installed ? git(cwd, ["log", "--first-parent", "-m", "--format=%H", `${installed}..HEAD`, "--", ...GUARD_FILES]).split("\n").filter(Boolean) : [];
-    const unapproved = later.filter((c) => !hasTrailer(git(cwd, ["show", "-s", "--format=%B", c]), cfg) && !git(cwd, ["show", "-s", "--format=%B", c]).includes("Guard-Revert:"));
-    items.push(!installed ? unknown(spec, "guard-unchanged", "the commit that installed the guard is not in the history here")
-      : unapproved.length ? red(spec, "guard-unchanged", `the guard was changed without the approval trailer by ${unapproved.map((c) => c.slice(0, 8)).join(", ")}`) : ok(spec, "guard-unchanged", "no unapproved change"));
+    if (!installed) items.push(unknown(spec, "guard-unchanged", "the commit that installed the guard is not in the history here"));
+    else {
+      const later = git(cwd, ["log", "--first-parent", "-m", "--format=%H", `${installed}..HEAD`, "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+      const approved = [...new Set(later)].find((c) => approvedChange(cwd, c, cfg)) ?? installed;
+      const drift = git(cwd, ["diff", "--name-only", approved, "HEAD", "--", ...GUARD_FILES]).split("\n").filter(Boolean);
+      items.push(drift.length ? red(spec, "guard-unchanged", `changed without the approval trailer since ${approved.slice(0, 8)}: ${drift.join(", ")}`) : ok(spec, "guard-unchanged", "no unapproved change"));
+    }
     const sha = checkedSha({ repo, gh });
     if (!sha) items.push(red(spec, "guard-current", "no guard run has ever finished checking main"));
     else {

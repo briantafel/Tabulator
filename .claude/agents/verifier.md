@@ -26,6 +26,6 @@ Don't repeat work we already hold
 - Independence beats reuse: re-derive each claim yourself from the stored data. Never accept a builder's recorded number or summary in place of your own check.
 
 ## The guard on main (2026-12-27, Brian)
-- After a push to main, `.github/workflows/guard.yml` runs the tests and reverts code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
+- After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
 - The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
 - Do not edit, disable or work around the guard or the health check.
