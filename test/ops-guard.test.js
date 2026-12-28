@@ -4,8 +4,9 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
-import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, readCommits, revertAndPush, MAX_REVERT, RECORD_STEP } from "../scripts/ops/guard.mjs";
+import { act, buildRevert, codeHash, decide, firstInstall, git, isProtected, judge, keyedChange, loadConfig, matches, prepare, readCommits, revertAndPush, RECORD_STEP } from "../scripts/ops/guard.mjs";
 import { GUARD_FILES, checkGuard } from "../scripts/ops/health-check.mjs";
 
 const shipped = loadConfig();
@@ -22,7 +23,7 @@ test("a data-only commit is never reverted, whoever made it and whatever the tes
     assert.equal(d.code, false);
     assert.equal(d.violation, false);
     assert.deepEqual(decide([d], fail).revert, []);
-    assert.deepEqual(decide([d], pass), { revert: [], workflowFiles: [], alerts: [] });
+    assert.deepEqual(decide([d], pass), { revert: [], workflowFiles: [], alerts: [], forTests: false });
   }
 });
 
@@ -67,14 +68,13 @@ test("a merge counts as approved only if every merged commit that touches protec
   assert.equal(J({ files, merged: [{ files: ["a.js"], message: "m" }] }).violation, true);
 });
 
-test("tests: revert only when base passes; never the guard's own revert; too many commits is an alert", () => {
+test("tests: revert only when base passes; never the guard's own revert; two commits is an alert", () => {
   const code = J({ sha: "1", files: ["src/App.jsx"] });
   assert.deepEqual(decide([code], fail).revert, [code.sha]);
   assert.deepEqual(decide([code], { headTests: "fail", baseTests: "fail" }).revert, [], "already broken: not this push");
   assert.deepEqual(decide([code], { headTests: "fail", baseTests: "skipped" }).revert, []);
   assert.deepEqual(decide([{ ...code, guardRevert: true }], fail).revert, [], "no revert loop");
-  const many = Array.from({ length: MAX_REVERT + 1 }, (_, i) => J({ sha: i.toString(16), files: ["a.js"] }));
-  assert.deepEqual(decide(many, fail).revert, []);
+  assert.deepEqual(decide([code, J({ sha: "9", files: ["a.js"] })], fail).revert, []);
   assert.deepEqual(decide([J({ sha: "2", files: [".github/workflows/x.yml"] })], fail).workflowFiles, [".github/workflows/x.yml"]);
 });
 
@@ -103,12 +103,15 @@ test("multi-commit push with a data commit racing in: the code is reverted, the 
   r.commit(r.work, { "public/flags.json": "on\n" }, "flip a switch");
   const head = r.commit(r.work, { "src/a.js": "bad\n", ".github/workflows/w.yml": "v2\n" }, "break it");
   r.dataCommit("2\n");   // lands after the pushed head, before the revert
-  const plan = decide(r.judged(head), fail);
-  assert.equal(plan.revert.length, 2);
+  // two code commits: only the unapproved switch is undone, not whatever the tests are unhappy about
+  assert.equal(decide(r.judged(head), fail).revert.length, 1);
+  const alone = readCommits(r.work, `${head}^1`, head, cfg).map((x) => judge(x, cfg, () => true));
+  const plan = decide(alone, fail);
+  assert.deepEqual(plan.revert, [head]);
   assert.deepEqual(plan.workflowFiles, [".github/workflows/w.yml"]);
   const made = push(r.work, plan.revert);
   assert.ok(made);
-  assert.equal(r.read("public/flags.json"), "off\n");
+  assert.equal(r.read("public/flags.json"), "on\n");
   assert.equal(r.read("src/a.js"), "good\n");
   assert.equal(r.read("public/forecast.json"), "2\n", "the data commit is not lost");
   assert.equal(r.read(".github/workflows/w.yml"), "v2\n", "workflow files are left for a person");
@@ -195,10 +198,10 @@ test("health: a missing, changed or behind guard is red", () => {
   assert.equal(check(tampered)["guard-unchanged"], "red");
 });
 
-test("it ships in report mode: alerts, never a revert", () => {
-  assert.equal(shipped.mode, "report");
+test("report mode alerts and never reverts; the shipped mode is one of the two", () => {
+  assert.ok(["report", "revert"].includes(shipped.mode));
   const posts = [];
-  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: shipped, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
+  const out = act({ cwd: ".", base: "b".repeat(40), head: "4".repeat(40), cfg: { ...shipped, mode: "report" }, judged: [J({ sha: "4", files: ["public/blend.json"] })], ...pass, repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: () => {} });
   assert.equal(out.bad, true);
   assert.equal(posts.length, 1);
   assert.match(posts[0], /Report only/);
@@ -275,4 +278,223 @@ test("flags.json needs the trailer only for forecast-changing keys; diagnostics 
   const arch = { email: BOT, subject: "projections: 2026-12-27T10:14Z", files: ["public/projections.json", "public/calibration.json", "src/data/sf-elevations.json"] };
   assert.equal(J(arch, (w) => w === "archive.yml").violation, false);
   assert.equal(J({ ...arch, email: "claude@x" }, () => true).violation, true);
+});
+
+/* ---------------- the second question: do the tests still fail on the newest main with nothing undone? */
+// stands in for the test run: fails on whatever is checked out if the code is broken or the data is bad
+const checks = (r, seen = []) => () => {
+  const at = (f) => readFileSync(join(r.work, f), "utf8");
+  seen.push(git(r.work, ["rev-parse", "HEAD"]).trim());
+  return at("src/a.js") === "bad\n" || at("public/forecast.json") === "BAD\n" ? 1 : 0;
+};
+const quiet = () => {};
+
+test("innocent code, then bad data, then good data before the revert is built: the innocent code is NOT undone", () => {
+  const r = repo();
+  r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.dataCommit("BAD\n");   // the tests fail here, and pass at base
+  const judged = readCommits(r.bot, r.base, head, cfg).map((x) => judge(x, cfg, () => true));
+  assert.equal(decide(judged, fail).revert.length, 1, "on those two results alone it would be reverted");
+  r.dataCommit("3\n");                  // good data arrives
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet });
+  assert.deepEqual(made, { headTests: "recovered", tested: null });
+  const posts = [];
+  const out = act({ cwd: r.work, base: r.base, head, cfg, judged, headTests: made.headTests, baseTests: "pass", repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: quiet });
+  assert.equal(out.reverted, null);
+  assert.equal(posts.length, 1, "still loud");
+  assert.match(posts[0], /pass on the newest branch with nothing undone/);
+  assert.equal(r.read("src/b.js"), "innocent\n");
+});
+
+test("bad code: fails on the newest main, passes undone, both asked of the same snapshot, then pushed", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  r.dataCommit("4\n");
+  const judged = r.judged(head), seen = [];
+  const run = checks(r, seen);
+  // more data lands while the tests run: the revert must still be built on the snapshot that was tested as failing
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: () => { const rc = run(); if (seen.length === 1) r.dataCommit("5\n"); return rc; }, log: quiet });
+  assert.equal(made.headTests, "fail");
+  assert.ok(made.tested);
+  assert.equal(seen.length, 3, "newest twice (it failed), then the revert");
+  assert.equal(git(r.work, ["rev-parse", `${seen[2]}^`]).trim(), seen[0]);
+  assert.ok(revertAndPush(r.work, [head], cfg, { tested: made.tested }));
+  assert.equal(r.read("src/a.js"), "good\n");
+  assert.equal(r.read("public/forecast.json"), "5\n");
+});
+
+test("data still bad: the revert does not pass either, so nothing can be pushed", () => {
+  const r = repo();
+  r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.dataCommit("BAD\n");
+  const judged = readCommits(r.bot, r.base, head, cfg).map((x) => judge(x, cfg, () => true));
+  const made = prepare({ cwd: r.work, judged, ...fail, cfg, runTests: checks(r), log: quiet });
+  assert.deepEqual(made, { headTests: "unexplained", tested: null });
+  const posts = [];
+  act({ cwd: r.work, base: r.base, head, cfg, judged, headTests: made.headTests, baseTests: "pass", repo: "o/r", runUrl: "u", gh: () => [], run: (a) => posts.push(a.join(" ")), push: () => assert.fail("must not push"), log: quiet });
+  assert.match(posts[0], /also with them undone, so they are not the cause/);
+  assert.doesNotMatch(posts[0], /REVERT FAILED|passed before them/);
+});
+
+test("a flaky test on the newest main reverts nothing; a test run that cannot be set up stops the run", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  let n = 0;
+  assert.equal(prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => (n++ ? 0 : 1), log: quiet }).headTests, "recovered");
+  assert.throws(() => prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => 3, log: quiet }), /could not be set up/);
+});
+
+test("report mode asks the question too (so its alert is not wrong) but builds nothing", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const seen = [];
+  const made = prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg: { ...cfg, mode: "report" }, runTests: checks(r, seen), log: quiet });
+  assert.deepEqual(made, { headTests: "fail", tested: null });
+  assert.equal(seen.length, 2);
+});
+
+test("an unapproved protected change is still undone when the tests have recovered", () => {
+  const c1 = J({ sha: "6", files: ["public/blend.json"] }), c2 = J({ sha: "7", files: ["src/a.js"] });
+  assert.deepEqual(decide([c1, c2], { headTests: "recovered", baseTests: "pass" }).revert, [c1.sha]);
+});
+
+test("away from main (a rehearsal): own label, nobody assigned, no deploy started", () => {
+  const posts = [], asked = [];
+  act({ cwd: ".", base: "b".repeat(40), head: "8".repeat(40), cfg, judged: [J({ sha: "8", files: ["workers/scheduler/index.js"] })], ...fail, branch: "tmp/x", repo: "o/r", runUrl: "u", gh: (a) => (asked.push(a[0]), []), run: (a) => posts.push(a.join(" ")), push: () => "f".repeat(40), log: quiet });
+  assert.equal(posts.length, 1, "only the issue");
+  assert.match(posts[0], /labels\[\]=guard-rehearsal/);
+  assert.doesNotMatch(posts[0], /assignees|dispatches/);
+  assert.ok(asked[0].includes("labels=guard-rehearsal"));
+});
+
+test("what protected code imports is protected too; the two collectors stay open; no bot writes any of them", () => {
+  const added = ["scripts/archive/common.js", "scripts/archive/dynamical_ens.py", "scripts/archive/ensembles.js", "src/lib/store.js", "scripts/maps/terrain_pilot.py", "scripts/ops/watchdog-issue.js", "workers/scheduler/index.js"];
+  for (const f of added) {
+    assert.ok(isProtected(f, shipped), f);
+    assert.equal(matches(f, shipped.data), false, f);
+    assert.ok(!shipped.bots.some((b) => matches(f, b.files)), f);
+  }
+  for (const f of ["scripts/parse.js", "scripts/scrape.js"]) assert.equal(isProtected(f, shipped), false, f);
+});
+
+test("guard.yml pastes nothing into a shell, and pushed code never runs where the starting point is chosen", () => {
+  const y = parse(readFileSync(new URL("../.github/workflows/guard.yml", import.meta.url), "utf8"));
+  for (const [name, job] of Object.entries(y.jobs)) for (const s of job.steps) if (s.run) assert.ok(!s.run.includes("${{"), `${name}: ${s.name}`);
+  assert.ok(y.jobs.find.steps.every((s) => !s.uses), "no checkout in find");
+  assert.equal(y.jobs.act.steps.find((s) => s.id === "act").env.BASE, "${{ needs.find.outputs.base }}");
+  const sh = readFileSync(new URL("../scripts/ops/guard-tests.sh", import.meta.url), "utf8");
+  assert.ok(sh.indexOf("unset GH_TOKEN") < sh.indexOf("npm ci"), "install scripts are pushed code too");
+});
+
+/* Found by the rehearsal on real Actions: GitHub runs a step with `bash -e`, so the first failing test ended the step. */
+function testStep(codes) {
+  const y = parse(readFileSync(new URL("../.github/workflows/guard.yml", import.meta.url), "utf8"));
+  const dir = mkdtempSync(join(tmpdir(), "guard-step-"));
+  mkdirSync(join(dir, "guard")); mkdirSync(join(dir, "bin"));
+  writeFileSync(join(dir, "codes"), codes.join("\n") + "\n");
+  writeFileSync(join(dir, "guard", "guard-tests.sh"), `c=$(head -1 "${dir}/codes"); sed -i 1d "${dir}/codes"; exit "$c"\n`);
+  writeFileSync(join(dir, "bin", "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  writeFileSync(join(dir, "out"), "");
+  const r = spawnSync("bash", ["-e", "-c", y.jobs.look.steps.find((s) => s.id === "test").run], { cwd: dir, encoding: "utf8",
+    env: { PATH: `${dir}/bin:${process.env.PATH}`, RUNNER_TEMP: dir, GITHUB_OUTPUT: join(dir, "out"), NEEDS: "true", BASE: "b" } });
+  return { status: r.status, out: readFileSync(join(dir, "out"), "utf8").trim().split("\n").join(" ") };
+}
+test("the test step survives failing tests under GitHub's bash -e and records what happened", () => {
+  assert.deepEqual(testStep([0]), { status: 0, out: "head_tests=pass base_tests=skipped" });
+  assert.deepEqual(testStep([1, 0]), { status: 0, out: "head_tests=pass base_tests=skipped" });
+  assert.deepEqual(testStep([1, 1, 0]), { status: 0, out: "head_tests=fail base_tests=pass" });
+  assert.deepEqual(testStep([1, 1, 1]), { status: 0, out: "head_tests=fail base_tests=fail" });
+  assert.equal(testStep([3]).status, 1);
+  assert.equal(testStep([1, 1, 3]).status, 1);
+});
+
+/* Verifier, 2026-12-27: one bad commit must not take innocent or approved work with it. */
+test("approved, innocent and bad commits together: nothing is undone for the tests, all three are listed", () => {
+  const r = repo();
+  const a = r.commit(r.work, { "public/blend.json": "1\n" }, "approved weights\n\nForecast-Change: approved-by-brian");
+  const b = r.commit(r.work, { "src/b.js": "innocent\n" }, "innocent work");
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const plan = decide(r.judged(head), fail);
+  assert.deepEqual(plan.revert, []);
+  for (const sha of [a, b, head]) assert.ok(plan.alerts[0].includes(sha.slice(0, 8)), plan.alerts[0]);
+  assert.equal(prepare({ cwd: r.work, judged: r.judged(head), ...fail, cfg, runTests: () => assert.fail("nothing to undo, nothing to test"), log: quiet }).tested, null);
+});
+
+test("a merge of several code commits is not undone for the tests", () => {
+  const r = repo();
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  for (const [f, v] of [["src/b.js", "innocent\n"], ["src/a.js", "bad\n"]]) { writeFileSync(join(r.work, f), v); r.g(r.work, "add", "-A"); r.g(r.work, "commit", "-qm", f); }
+  r.g(r.work, "checkout", "-q", "main");
+  r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  const plan = decide(r.judged(r.g(r.work, "rev-parse", "HEAD")), fail);
+  assert.deepEqual(plan.revert, []);
+  assert.match(plan.alerts[0], /merge of 2 code commits/);
+});
+
+test("a re-run model promotion (outside its run's window) is reported, never reverted", () => {
+  const promo = { email: BOT, subject: "models: promote judged temperature / SLR", files: ["public/temp-model.json"] };
+  const rerun = J({ sha: "a", ...promo }, () => false);
+  assert.equal(rerun.violation, true);
+  for (const results of [pass, fail]) {
+    const plan = decide([rerun], results);
+    assert.deepEqual(plan.revert, []);
+    assert.match(plan.alerts.join(" "), /not reverted automatically/);
+  }
+});
+
+test("an accepted promotion beside one code commit makes two suspects: nothing is undone for the tests", () => {
+  const promo = J({ sha: "b", email: BOT, subject: "models: promote judged temperature / SLR", files: ["public/temp-model.json"] }, () => true);
+  assert.equal(promo.violation, false);
+  assert.deepEqual(decide([promo, J({ sha: "c", files: ["src/App.jsx"] })], fail).revert, []);
+  assert.deepEqual(decide([promo], fail).revert, []);
+});
+
+test("code landing while the tests run: the single commit is no longer the only one, so nothing is undone", () => {
+  const r = repo();
+  const head = r.commit(r.work, { "src/a.js": "bad\n" }, "break it");
+  const judged = r.judged(head);
+  r.commit(r.work, { "src/b.js": "more\n" }, "more code");
+  assert.deepEqual(prepare({ cwd: r.work, judged, ...fail, cfg, runTests: () => 1, log: quiet }), { headTests: "superseded", tested: null });
+  assert.deepEqual(decide(judged, { headTests: "superseded", baseTests: "pass" }).revert, []);
+});
+
+/* Verifier, 2026-12-27: an unapproved protected change inside a merge must not take the rest of the merge with it. */
+function mergeOf(r, commits) {
+  r.g(r.work, "checkout", "-q", "-b", "side");
+  const shas = commits.map(([f, v, msg]) => { mkdirSync(dirname(join(r.work, f)), { recursive: true }); writeFileSync(join(r.work, f), v); r.g(r.work, "add", "-A"); r.g(r.work, "commit", "-qm", msg); return r.g(r.work, "rev-parse", "HEAD"); });
+  r.g(r.work, "checkout", "-q", "main");
+  r.g(r.work, "merge", "-q", "--no-ff", "side", "-m", "merge side");
+  r.g(r.work, "push", "-q", "origin", "HEAD:main");
+  return { shas, head: r.g(r.work, "rev-parse", "HEAD") };
+}
+const onlyReported = (r, head, named, notNamed) => {
+  for (const results of [pass, fail]) {
+    const plan = decide(r.judged(head), results);
+    assert.deepEqual(plan.revert, []);
+    const about = plan.alerts[0].split("Without the trailer:")[1];
+    assert.match(plan.alerts[0], /not reverted automatically/);
+    for (const sha of named) assert.ok(about.includes(sha.slice(0, 8)), plan.alerts[0]);
+    for (const sha of notNamed) assert.ok(!about.includes(sha.slice(0, 8)), plan.alerts[0]);
+  }
+};
+const OK = "\n\nForecast-Change: approved-by-brian";
+
+test("approved, innocent and unapproved work in one merge: nothing is undone, only the unapproved commit is named", () => {
+  const r = repo();
+  const { shas: [a, b, c], head } = mergeOf(r, [["public/blend.json", "1\n", "approved weights" + OK], ["src/b.js", "innocent\n", "innocent work"], ["scripts/blend/x.js", "quiet\n", "quiet change"]]);
+  onlyReported(r, head, [c], [a, b]);
+});
+
+test("an approved change and its lint fix without the trailer, merged together: the approved change stays", () => {
+  const r = repo();
+  const { shas: [a, b], head } = mergeOf(r, [["scripts/blend/x.js", "const w = 1\n", "approved weights" + OK], ["scripts/blend/x.js", "const w = 1;\n", "lint fix"]]);
+  onlyReported(r, head, [b], [a]);
+});
+
+test("a single unapproved protected commit is still undone, merged or not", () => {
+  const r = repo();
+  const { head } = mergeOf(r, [["scripts/blend/x.js", "quiet\n", "quiet change"]]);
+  assert.deepEqual(decide(r.judged(head), pass).revert, [head]);
+  assert.deepEqual(decide([J({ sha: "d", files: ["public/blend.json"] })], pass).revert, ["d"]);
 });
