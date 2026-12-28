@@ -257,7 +257,7 @@ def test_an_all_empty_nrcs_answer_is_a_fault_only_when_it_is_a_real_share(monkey
     ids = {f"{i}:CO:SNTL" for i in range(held + asked)}
     monkeypatch.setattr(X, "archive_query", lambda *a, **k: [])
     monkeypatch.setattr(X, "read", lambda store, key, work: "{}")
-    run = lambda: X.snotel_readings(None, have, tmp_path, {2025: ids}, {s: -8.0 for s in ids}, get=lambda url: "[]")
+    run = lambda: X.snotel_readings(None, have, tmp_path, {2025: ids}, {s: -8.0 for s in ids}, get=lambda url: [])
     if stops:
         with pytest.raises(X.Failed):
             run()
