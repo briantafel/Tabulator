@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "rockies-north": {
+   "readoutKey": "the northern Rockies",
+   "title": "Northern Rockies",
+   "snowLevel": "pending",
+   "scenes": [
+    "rockies-tetons"
+   ],
+   "still": "rockies-tetons"
   }
  },
  "scenes": [
@@ -713,6 +722,41 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "rockies-tetons",
+   "region": "rockies-north",
+   "title": "Jackson Hole + Targhee",
+   "tab": "Tetons",
+   "relief": "rockies-tetons-relief.webp",
+   "bbox_lonlat": [
+    -111.044954,
+    43.42854,
+    -110.750046,
+    43.892388
+   ],
+   "frame_m": [
+    23750.0,
+    51635.6
+   ],
+   "chips": [
+    {
+     "id": "jackson-hole",
+     "name": "Jackson Hole",
+     "dot_css": [
+      263.0,
+      565.7
+     ]
+    },
+    {
+     "id": "grand-targhee",
+     "name": "Grand Targhee",
+     "dot_css": [
+      142.3,
+      203.7
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
