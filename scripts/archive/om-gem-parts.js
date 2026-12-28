@@ -53,9 +53,12 @@ export const PARTS = [
   { model: "gem_global", meta: "cmc_gem_gdps_15km", regional: false },
 ];
 // Which resorts a regional model MUST cover. For these, "no data for this location" is a failure, never "outside".
-// RDPS covers all of the North American ski country. HRDPS stops somewhere south of 45 N; the four named resorts south of
-// that line are on its grid in our own msc-hrdps records.
-export const HRDPS_SOUTH_OF_45 = new Set(["big-sky", "jackson-hole", "grand-targhee", "sun-valley"]);
+// RDPS covers all of the North American ski country. HRDPS stops somewhere south of 45 N; the named resorts south of that
+// line are inside it (the first four are on its grid in our own msc-hrdps records; the rest sit well inside the published
+// grid, verifier check 2026-12-27).
+export const HRDPS_SOUTH_OF_45 = new Set(["big-sky", "jackson-hole", "grand-targhee", "sun-valley",
+  "mt-bachelor", "blue-mountain", "whiteface", "gore", "stowe", "killington", "pico", "jay-peak", "stratton", "sugarbush",
+  "smugglers-notch", "mount-snow"]);
 export function mustCover(model, resort, [lat, lon]) {
   if (!(lat >= 30 && lat <= 70 && lon >= -170 && lon <= -50)) return model === "gem_global";
   return model !== "gem_hrdps_continental" || lat >= 45 || HRDPS_SOUTH_OF_45.has(resort.id);

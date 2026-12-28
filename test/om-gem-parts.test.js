@@ -5,8 +5,9 @@ import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { partToRows, run, markerExists, mustCover, markerKey, countTries, triesPrefix, MAX_TRIES, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
+import { partToRows, run, markerExists, mustCover, HRDPS_SOUTH_OF_45, markerKey, countTries, triesPrefix, MAX_TRIES, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
 import { MODELS, HOURLY, URL_BASE } from "../scripts/archive/om-forecast.js";
+import { coordsOf } from "../scripts/archive/common.js";
 
 /* Reply shapes as captured from the live API on 2026-12-27 (probe run 52181052028): a model asked alone returns series
  * WITHOUT a model suffix; a point outside a regional model's domain is HTTP 400 with this body; hours past the model's
@@ -214,6 +215,12 @@ test("a resort the regional model must cover is never accepted as outside its ar
   assert.equal(mustCover("gem_hrdps_continental", { id: "sun-valley" }, [43.7, -114.4]), true);
   assert.equal(mustCover("gem_hrdps_continental", { id: "whistler" }, [50.1, -123]), true);
   assert.equal(mustCover("gem_regional", { id: "chamonix" }, [45.9, 6.9]), false);
+  // every named resort exists, and the app resorts HRDPS may leave out are the 28 to the south
+  const app = JSON.parse(text("src/data/resorts.json")).resorts.filter((x) => !x.archiveOnly);
+  for (const id of HRDPS_SOUTH_OF_45) assert.ok(app.some((x) => x.id === id), id);
+  const free = app.filter((x) => !mustCover("gem_hrdps_continental", x, coordsOf(x)));
+  assert.equal(free.length, 28);
+  assert.ok(free.every((x) => coordsOf(x)[0] < 41.5), free.map((x) => x.id).join(" "));
 });
 
 test("a try count that cannot be read is never read as zero", () => {
