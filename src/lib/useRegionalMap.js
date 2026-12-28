@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels, sheetSources } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, frameProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels, sheetSources } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -69,6 +69,8 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
       if (shape) return { cfg: s, problem: shape };
       const d = live[s.id];
       if (!d || d.error) return { cfg: s, problem: d?.error ?? "no data" };
+      const frame = frameProblem(s, d.L);
+      if (frame) return { cfg: s, problem: frame };
       const w = sceneWindow(d.L, sheets, now);
       if (w.problem) return { cfg: s, problem: w.problem };
       return { cfg: s, L: d.L, grids: d.grids, win: w };

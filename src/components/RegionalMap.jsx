@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import {
   bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R,
+  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, stillCrop, CHIP_FS, NUM_FS, DOT_R,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -125,12 +125,7 @@ export function RegionalStill({ rm, onOpen, loop = false }) {
   const lay = useMemo(() => layout(sc, day, 1, 0, 0, bounds), [sc, day, bounds]);
   /* a loop keeps one crop, the last day's, so the picture never shifts between frames */
   const cropLay = useMemo(() => (loop ? layout(sc, last, 1, 0, 0, bounds, true) : lay), [loop, sc, last, bounds, lay]);
-  const y0 = useMemo(() => {
-    const lay = cropLay;
-    const ys = lay.placed.flatMap((p) => [p.box[1], p.box[3]]).concat(lay.chips.map((c) => c.y));
-    const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
-    return Math.max(0, Math.min(fh - fw, mid - fw / 2));
-  }, [cropLay, fw, fh]);
+  const y0 = useMemo(() => stillCrop(cropLay.placed, cropLay.chips, fw, fh), [cropLay, fw, fh]);
   /* contour numbers that fall inside the crop and clear of the play button */
   const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + fw - 8 && !(n.x > fw - 56 && n.y > y0 + fw - 56)
     && !(loop && n.x < 130 && n.y < y0 + 48));
