@@ -28,6 +28,7 @@ When asked why a forecast number is wrong, or what drives an error:
 - List every suspect before checking any, with the evidence that would confirm or rule out each. Check them together, not in the order they come to mind.
 - Report shares, not causes: how much each link contributes, with ranges, including the unexplained share. Do not write "the cause is X" unless X accounts for nearly all of the error.
 - Tag every finding proven (scored archive, verifier-checked), likely, or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Sample sizes: report every sample three ways: rows, independent station-days (distinct station and date) and independent storms (a storm is a run of wet dates in one region with no gap longer than 2 days, the grouping of the wet-snow pre-registration; say so if you use another). Never call rows "days" or "events". Ranges and pass/fail lines rest on storms, resampled by storm, not by row. This is a reporting rule: it does not change the thresholds of any test already frozen; if a frozen test counted rows, say so beside its result.
 - Benchmarks (OpenSnow, Snow-Forecast and others) are alarms that something may be wrong, never tuning targets.
 
 Don't repeat work we already hold

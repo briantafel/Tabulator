@@ -27,6 +27,7 @@ When the work explains why a forecast number is wrong, also check:
 - Suspects: were all suspects listed, each with the evidence that would confirm or rule it out, before any was checked? Name any suspect the work never considered.
 - Shares: do the stated contributions, with the unexplained share, add up to the whole gap? FAIL "the cause is X" unless X accounts for nearly all of it.
 - Labels: is each finding tagged proven, likely or guess, and does the evidence support the tag? Say which you rechecked yourself.
+- Sample sizes: is each sample given as rows, independent station-days and independent storms or dates, and do the ranges rest on storms? Recount the independent sample yourself. FAIL a claim whose stated sample is rows presented as days or events. A storm is a run of wet dates in one region with no gap longer than 2 days unless the work states another grouping. This is a reporting rule: frozen tests keep their own thresholds and resampling.
 - Benchmarks (OpenSnow, Snow-Forecast and others) are alarms that something may be wrong, never tuning targets. FAIL any change fitted to one.
 
 Don't repeat work we already hold
