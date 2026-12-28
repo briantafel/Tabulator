@@ -241,3 +241,5 @@ All dated 2026-12-28, made after the build was checked and before any outcome wa
 - **A5. NBM fetching is 34 messages a cycle, about 12,500 in all, not 16 and 5,800.** 17 six-hour blocks (the boards' day needs one more) of two fields: water, and the snow that today's pattern needs.
 
 A change after an outcome has been opened is not allowed on these winters.
+
+**A6 (2026-12-28, before any data was opened).** Replaces the rerun rule under "Stop conditions". The score job writes a one-time "started" marker to R2 before computing. Any crash after the marker blocks a rerun until Brian decides, even if no result was printed. If saving to R2 fails, the result is recovered from the run's uploaded file, never recomputed.
