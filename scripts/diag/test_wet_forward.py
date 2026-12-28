@@ -86,7 +86,7 @@ for args, today, word in ((["look", "1", *f], D.date(2027, 4, 30), "runs from"),
     out = run(args, today)
     assert word in out and not W.RECORD.exists(), out
 out = run(["look", "1", *f], FIRST)
-assert "TEST A: TOO HIGH" in out and record()[0]["test_a"] == "TOO HIGH" and record()[0]["test_b"] in ("PASS", "FAIL"), out
+assert "boards on the pooled line" in out and "TEST A: TOO HIGH" in out and record()[0]["test_a"] == "TOO HIGH" and record()[0]["test_b"] in ("PASS", "FAIL"), out
 assert "already on record" in run(["look", "1", *f], FIRST)
 out = run(["look", "2", *f], SECOND)
 assert "not scored again" in out and "observed snow" not in out and "acted days" not in out and len(record()) == 2, out
@@ -94,7 +94,32 @@ assert "not scored again" in out and "observed snow" not in out and "acted days"
 # truth that stops early: refused, nothing recorded
 fresh("b")
 g = make("SHORT", D.date(2026, 12, 1), 60, 8)
-assert "station truth ends" in run(["look", "1", *g], FIRST) and not W.RECORD.exists()
+g8 = make("SHORTB", D.date(2026, 12, 1), 100, 8)   # ends 2027-03-10, as in the verifier's case
+for files, word in ((g, "the frozen boards end"), ((f[0], g8[1]), "the frozen boards end 2027-03-10"), ((g8[0], f[1]), "the frozen stations end 2027-03-10"), ((f[0], str(TMP / "none.parquet")), None)):
+    try:
+        out = run(["look", "1", *files], FIRST)
+    except duckdb.Error:
+        out = ""
+    assert not W.RECORD.exists() and (word is None or word in out) and "TEST A" not in out, out
+# boards may lag by the slack, not more
+for lag, ok in ((3, True), (4, False)):
+    fresh("lag")
+    b = make("LAG", D.date(2026, 12, 1), (D.date(2027, 4, 24) - D.date(2026, 12, 1)).days + 1 - lag, 8)
+    assert W.RECORD.exists() is False
+    run(["look", "1", f[0], b[1]], FIRST)
+    assert W.RECORD.exists() is ok, lag
+# only new stations in the file: refused in both modes
+fresh("n")
+keep = W.P
+for t in ("a", "b"):
+    W.P = {**keep, f"stations_{t}": {"palisades": ["X-1"]}}
+    for args in (["count", *f], ["look", "1", *f]):
+        out = run(args, FIRST)
+        assert f"no frozen pair of test {t.upper()}" in out and not W.RECORD.exists(), out
+W.P = {**keep, "stations_a": {**keep["stations_a"], "kirkwood": ["S-gone"]}}
+out = run(["count", *f], FIRST)
+assert "2 of 3 frozen pairs found" in out and "kirkwood/S-gone NONE" in out and "palisades/S-palisades 20" in out, out
+W.P = keep
 
 # a crash after the start is on record and is not scored again
 fresh("c")

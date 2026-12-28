@@ -3,7 +3,7 @@
     python3 scripts/diag/wet_forward.py count <pairs.parquet> <wpairs.parquet>
     python3 scripts/diag/wet_forward.py look 1|2 <pairs.parquet> <wpairs.parquet>
 count  any day: sample sizes only, never a score or what fell.
-look   exactly two exist (wet_forward_params.json), each with a fixed last valid day and a 30-day window to run in. Every look is written to wet_forward_looks.json BEFORE
+look   exactly two exist (wet_forward_params.json), each with a fixed last valid day and a 30-day window to run in, and only if the frozen boards AND stations reach that day. Every look is written to wet_forward_looks.json BEFORE
        anything is scored; commit that file with the result. A look on record is refused, and a test with a verdict on record is never scored again. A test under its minimum prints
        NOT ENOUGH DATA and no score. Parameters, resorts and stations come from wet_forward_params.json, never from public/ or from what the data happens to hold."""
 import json
@@ -20,6 +20,7 @@ RECORD = HERE / "wet_forward_looks.json"
 DONE = ("TOO HIGH", "NOT TOO HIGH", "UNRESOLVED", "PASS", "FAIL")
 BIG, SEED, N_BOOT, MIN_DATES, MIN_STORMS, MIN_LEAD = 25.0, 20261228, 2000, 30, 12, 20
 SIERRA = ("California", "Nevada")
+LINE_SIERRA = ("California", "Nevada", "Oregon", "Washington")
 sub = lambda x, m: {k: v[m] for k, v in x.items()}  # noqa: E731
 aln = lambda f, o: abs(np.log(f / o))  # noqa: E731
 
@@ -69,7 +70,7 @@ def table(rows, names):
 # ------------------------------------------------------------------ test A: is slr-v3 too fluffy on wet days?
 def line(region):
     s = P["slr"]
-    macro = "Sierra & Cascades" if region in ("California", "Nevada", "Oregon", "Washington") else "Rockies"
+    macro = "Sierra & Cascades" if region in LINE_SIERRA else "Rockies"
     e = s["regions"].get(macro, {})
     return e if e.get("promoted") else s
 
@@ -128,6 +129,10 @@ def test_a(x, scores):
     r = boot(x["d"], lambda a, b: 10 * a / b, x["s"], x["w"] * x["line"])
     c = q(sub(x, si))
     print(f"observed snow / snow slr-v3 gives for the measured water: West {q(x):.2f} (90% range {r[0]:.2f} to {r[1]:.2f}); California + Nevada {c:.2f} (point value, no range)")
+    own = np.isin(x["reg"], LINE_SIERRA)
+    for name, m in (("boards on the Sierra & Cascades line", own), ("boards on the pooled line", ~own)):
+        y = sub(x, m)
+        print(f"reading, {name}: {bdays(y)} board-days" + (f", {nstorm(y['d'])} storms, observed / slr-v3 {q(y):.2f} (no range, no verdict)" if len(y["w"]) else ""))
     for t in (25., 40., 50.):
         y = sub(x, x["F"] >= t)
         if len(y["w"]):
@@ -239,6 +244,20 @@ def save_record(rec):
     RECORD.write_text(json.dumps({"_what": "Every look of claude/prereg-wet-snow-2026-12-28.md. Written by wet_forward.py. Never delete an entry.", "looks": rec}, indent=1) + "\n")
 
 
+def coverage(con, test, f):
+    """Newest day of every frozen pair with both the station value and a Previous Runs forecast at leads 1-3. Prints days only, never amounts.
+    A board day is the local day of the middle of its window, as in boards(): start + 12 h, less 8 h for the West."""
+    day, extra = ("CAST(ws + INTERVAL 4 HOUR AS DATE)", "truth_source = 'cocorahs' AND space = 'snow'") if test == "a" else ("local_date", "space = 'liquid' AND tier = 'mid' AND pair_quality = 'strict'")
+    got = dict(((a, b), d) for a, b, d in con.execute(f"""SELECT resort_id, station_id, max({day}) FROM read_parquet('{f}')
+        WHERE source = 'open-meteo-previous-runs' AND NOT paid AND lead_day BETWEEN 1 AND 3 AND obs IS NOT NULL AND {extra} GROUP BY ALL""").fetchall())
+    want = [(a, s) for a, ss in P[f"stations_{test}"].items() for s in ss]
+    found = {k: got[k] for k in want if k in got}
+    print(f"\nTest {test.upper()}: {len(found)} of {len(want)} frozen pairs found; newest day: " + ", ".join(f"{a}/{s} {found.get((a, s), 'NONE')}" for a, s in want))
+    if not found:
+        raise SystemExit(f"REFUSED: no frozen pair of test {test.upper()} is in {f}")
+    return max(found.values())
+
+
 def permit(n, rec, today, newest):
     """The look's settings, or a refusal."""
     look = next((k for k in P["looks"] if k["look"] == n), None)
@@ -251,8 +270,9 @@ def permit(n, rec, today, newest):
     first = date.fromisoformat(look["date"])
     if not first <= today <= first + timedelta(days=30):
         raise SystemExit(f"REFUSED: look {n} runs from {first} to {first + timedelta(days=30)}")
-    if newest is None or newest < date.fromisoformat(look["last_valid_day"]):
-        raise SystemExit(f"REFUSED: station truth ends {newest}, before this look's last valid day {look['last_valid_day']}")
+    for test, slack in (("a", P["board_slack_days"]), ("b", 0)):
+        if newest[test] < date.fromisoformat(look["last_valid_day"]) - timedelta(days=slack):
+            raise SystemExit(f"REFUSED: the frozen {'boards' if test == 'a' else 'stations'} end {newest[test]}, before this look's last valid day {look['last_valid_day']} (slack {slack} days)")
     return look
 
 
@@ -266,16 +286,16 @@ def main(args, today=None):
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     rec, entry = load_record(), None
-    if mode == "look":
-        newest = con.execute(f"SELECT max(local_date) FROM read_parquet('{pairs}') WHERE tier = 'mid' AND obs_swe_gain_mm IS NOT NULL").fetchone()[0]
-        last = permit(n, rec, today, newest)["last_valid_day"]
-        entry = {"look": n, "run_on": today.isoformat(), "last_valid_day": last, "test_a": "started", "test_b": "started"}
-        save_record([*rec, entry])
-    else:
-        last = next((k for k in P["looks"] if today.isoformat() <= k["date"]), P["looks"][-1])["last_valid_day"]
-    print(f"{mode}: valid days {P['first_valid_day']} to {last}")
+    newest = {"a": coverage(con, "a", wpairs), "b": coverage(con, "b", pairs)}
+    look = permit(n, rec, today, newest) if mode == "look" else next((k for k in P["looks"] if today.isoformat() <= k["date"]), P["looks"][-1])
+    last = look["last_valid_day"]
     tz = [(r["id"], r["tz"]) for r in json.loads((HERE.parents[1] / "src/data/resorts.json").read_text())["resorts"]]
-    for name, run in (("test_a", lambda: test_a(boards(con, pairs, wpairs, tz, last), mode == "look")), ("test_b", lambda: test_b(days(con, pairs, last), mode == "look"))):
+    a, b = boards(con, pairs, wpairs, tz, last), days(con, pairs, last)   # both files are read in full before a look is recorded
+    if mode == "look":
+        entry = {"look": n, "run_on": today.isoformat(), "last_valid_day": last, "newest_board_day": str(newest["a"]), "newest_station_day": str(newest["b"]), "test_a": "started", "test_b": "started"}
+        save_record([*rec, entry])
+    print(f"{mode}: valid days {P['first_valid_day']} to {last}")
+    for name, run in (("test_a", lambda: test_a(a, mode == "look")), ("test_b", lambda: test_b(b, mode == "look"))):
         old = next((e[name] for e in rec if e.get(name) in (*DONE, "started")), None)
         if old:
             print(f"\n{name}: '{old}' is on record from an earlier look; not scored again")
