@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "rockies-north": {
+   "readoutKey": "the northern Rockies",
+   "title": "Northern Rockies",
+   "snowLevel": "pending",
+   "scenes": [
+    "rockies-sunvalley"
+   ],
+   "still": "rockies-sunvalley"
   }
  },
  "scenes": [
@@ -713,6 +722,33 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "rockies-sunvalley",
+   "region": "rockies-north",
+   "title": "Sun Valley",
+   "tab": "Sun Valley",
+   "relief": "rockies-sunvalley-relief.webp",
+   "bbox_lonlat": [
+    -114.465698,
+    43.523527,
+    -114.304302,
+    43.777423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "sun-valley",
+     "name": "Sun Valley",
+     "dot_css": [
+      203.0,
+      391.0
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
