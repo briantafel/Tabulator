@@ -23,9 +23,11 @@ Rules
 
 ## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
 When the work explains why a forecast number is wrong, also check:
-- Coverage: is every link in the chain accounted for (raw water per model, region and lead factors, weights and blend, rain-or-snow call, snow ratio, grid cell and elevation, summing days, limits of the truth data), each marked measured, partly measured or not measured? FAIL an explanation that names a cause while a link is blank and unacknowledged.
+- Coverage: is every link in the chain accounted for (raw water per model, region and lead factors, weights and blend, rain-or-snow call, snow ratio, grid cell and elevation, summing days, limits of the truth data), each marked measured, partly measured or not measured? FAIL an explanation that names a cause while a link is blank.
+- Suspects: were all suspects listed, each with the evidence that would confirm or rule it out, before any was checked? Name any suspect the work never considered.
 - Shares: do the stated contributions, with the unexplained share, add up to the whole gap? FAIL "the cause is X" unless X accounts for nearly all of it.
 - Labels: is each finding tagged proven, likely or guess, and does the evidence support the tag? Say which you rechecked yourself.
+- Benchmarks (OpenSnow, Snow-Forecast and others) are alarms that something may be wrong, never tuning targets. FAIL any change fitted to one.
 
 Don't repeat work we already hold
 - Before any pull or scoring run, check what we already have (the archive in R2, public/ data files, Actions run logs and artifacts, saved reports, the Project docs via project_search). Read stored data instead of re-fetching it, and do not re-run a suite whose result for the same commit is already on record. State what you reused.

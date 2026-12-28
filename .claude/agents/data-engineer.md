@@ -45,6 +45,7 @@ When asked why something is wrong (a number, a stale screen, a failed or silent 
 - List every suspect before checking any, with the evidence that would confirm or rule out each, and check them together.
 - Report how much each link contributes and what is still unexplained. Do not write "the cause is X" unless X accounts for nearly all of it.
 - Tag every finding proven, likely or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Benchmarks (other forecasts, other apps) are alarms that something may be wrong, never targets to tune to.
 - Why a forecast number is wrong is the forecasting agent's question: hand it over with what you found about your own link.
 
 ## The guard on main (2026-12-27, Brian)
