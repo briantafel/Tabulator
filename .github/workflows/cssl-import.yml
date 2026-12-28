@@ -1,0 +1,51 @@
+name: Snow Lab history import (one time)
+# 2026-12-28. Central Sierra Snow Laboratory daily history into the archive, with licence and citation
+# (scripts/archive/cssl-import.js). Started by hand only. Skips a dataset already imported.
+# dry_run=true fetches and prints the header and first rows, and writes nothing to the bucket.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "zenodo (1971-2019, CC0) or dryad (to 2025; files first put under imports/cssl/)"
+        type: choice
+        options: [zenodo, dryad]
+        default: zenodo
+      dry_run:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cssl-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install DuckDB
+        run: pip install -q duckdb==2.0.0
+      - name: Import
+        env:
+          DATASET: ${{ inputs.dataset }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node scripts/archive/cssl-import.js "$DATASET" out $DRY
