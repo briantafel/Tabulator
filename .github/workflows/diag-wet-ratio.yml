@@ -31,5 +31,5 @@ jobs:
           for f in pairs wpairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
           true
           sha256sum pairs.parquet wpairs.parquet
-      - name: List stations (ids only)
-        run: python3 scripts/diag/wet_list.py pairs.parquet wpairs.parquet
+      - name: Count stations with complete rows in late April (days only)
+        run: python3 scripts/diag/wet_april.py pairs.parquet wpairs.parquet
