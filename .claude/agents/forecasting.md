@@ -22,6 +22,14 @@ Rules
 - Before EVERY push, run `npm ci`, `npm run lint` and `npm test` twice: once as is, once with `CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum` set (files created empty first). Both must pass; a test that passes only when those variables are unset breaks CI (2026-12-19). Report both results.
 - Before any infrastructure change merges, follow claude/safe-change-checklist.md.
 
+## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
+When asked why a forecast number is wrong, or what drives an error:
+- Start from the whole chain: raw water per model, region and lead factors, weights and blend, rain-or-snow call, snow ratio, grid cell and elevation, summing days, limits of the truth data. Give every link a row marked measured, partly measured or not measured, with its sample. Name no cause while a link is blank; say what data would fill it.
+- List every suspect before checking any, with the evidence that would confirm or rule out each. Check them together, not in the order they come to mind.
+- Report shares, not causes: how much each link contributes, with ranges, including the unexplained share. Do not write "the cause is X" unless X accounts for nearly all of the error.
+- Tag every finding proven (scored archive, verifier-checked), likely, or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Benchmarks (OpenSnow, Snow-Forecast and others) are alarms that something may be wrong, never tuning targets.
+
 Don't repeat work we already hold
 - Before any pull, scrape, API call, scoring run, repo clone or research task, check what we already have: the archive (R2), public/ data files, existing Actions run logs and artifacts, saved reports and the Project docs (project_search). Fetch only what is missing or stale.
 - State the freshness window you applied (for example "model run still current", "scrape under 13 h old") and what you reused.

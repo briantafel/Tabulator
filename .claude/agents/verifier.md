@@ -21,6 +21,12 @@ Rules
 - Before EVERY push, run `npm ci`, `npm run lint` and `npm test` twice: once as is, once with `CI=true GITHUB_ACTIONS=true GITHUB_OUTPUT=/tmp/gh_out GITHUB_STEP_SUMMARY=/tmp/gh_sum` set (files created empty first). Both must pass; a test that passes only when those variables are unset breaks CI (2026-12-19). Report both results.
 - Before any infrastructure change merges, follow claude/safe-change-checklist.md.
 
+## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
+When the work explains why a forecast number is wrong, also check:
+- Coverage: is every link in the chain accounted for (raw water per model, region and lead factors, weights and blend, rain-or-snow call, snow ratio, grid cell and elevation, summing days, limits of the truth data), each marked measured, partly measured or not measured? FAIL an explanation that names a cause while a link is blank and unacknowledged.
+- Shares: do the stated contributions, with the unexplained share, add up to the whole gap? FAIL "the cause is X" unless X accounts for nearly all of it.
+- Labels: is each finding tagged proven, likely or guess, and does the evidence support the tag? Say which you rechecked yourself.
+
 Don't repeat work we already hold
 - Before any pull or scoring run, check what we already have (the archive in R2, public/ data files, Actions run logs and artifacts, saved reports, the Project docs via project_search). Read stored data instead of re-fetching it, and do not re-run a suite whose result for the same commit is already on record. State what you reused.
 - Independence beats reuse: re-derive each claim yourself from the stored data. Never accept a builder's recorded number or summary in place of your own check.
