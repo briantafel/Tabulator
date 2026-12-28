@@ -24,19 +24,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz pandas
       - name: Download (read only; nothing pulled from any provider)
         run: |
           E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          for f in pairs wpairs temp_pairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
+          for f in pairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
           aws s3 sync "s3://$R2_BUCKET/archive/source=snotel/" archive/source=snotel/ --endpoint-url "$E" --only-show-errors
-          sha256sum pairs.parquet wpairs.parquet
-      # Runs 52229403921 (budget) and 52232680906 (place, pillow, alarms) are not repeated.
-      - name: Snow chain on boards
-        run: python3 -u scripts/diag/snow_chain.py pairs.parquet wpairs.parquet -
-      - name: Record cases
-        if: always()
-        run: python3 -u scripts/diag/record_cases.py pairs.parquet - archive
-      - name: Independent samples
-        if: always()
-        run: python3 -W ignore -u scripts/diag/sample_audit.py .
+          sha256sum pairs.parquet
+      # Earlier steps ran in 52229403921, 52232680906 and 52243011004; not repeated.
+      - name: Verifier's independent code, unchanged
+        run: python3 -W ignore -u scripts/diag/indep.py pairs.parquet 'archive/source=snotel/**/*.parquet' .
