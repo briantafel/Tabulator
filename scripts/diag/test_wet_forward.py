@@ -15,7 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wet_forward as W  # noqa: E402
 
 TMP = Path(tempfile.mkdtemp())
-W.P = {**W.P, "stations_a": {"palisades": ["S-palisades"], "alta": ["S-alta"]}, "stations_b": {"palisades": ["T-palisades"], "alta": ["T-alta"]}}
+W.P = {**W.P, "stations_a": {"palisades": ["S-palisades"], "alta": ["S-alta"]}, "stations_b": {"palisades": ["T-palisades"], "alta": ["T-alta"]},
+       "fresh": {k: {**v, "min_current": 2} for k, v in W.P["fresh"].items()}}   # the made-up data has two of each
 MODELS = ("ecmwf_ifs025", "gem_seamless", "gfs_seamless")
 FIRST, SECOND = D.date(2027, 5, 1), D.date(2028, 5, 1)
 
@@ -91,34 +92,57 @@ assert "already on record" in run(["look", "1", *f], FIRST)
 out = run(["look", "2", *f], SECOND)
 assert "not scored again" in out and "observed snow" not in out and "acted days" not in out and len(record()) == 2, out
 
-# truth that stops early: refused, nothing recorded
+# what a look needs from the data. Rows after the last valid day never help, and a refused look leaves no record.
+def cut(tag, src, where):
+    out = str(TMP / f"{tag}.parquet")
+    duckdb.connect().execute(f"SET TimeZone='UTC'; COPY (SELECT * FROM read_parquet('{src}') WHERE NOT ({where})) TO '{out}' (FORMAT parquet)")
+    return out
+
+
+LATE_P, LATE_W = "local_date > DATE '2027-03-10'", "ws > TIMESTAMPTZ '2027-03-11 00:00Z'"
+GEM = "source_label LIKE '%gem_seamless' AND "
+IN_APRIL_P, IN_APRIL_W = "local_date BETWEEN '2027-03-11' AND '2027-04-24'", "ws BETWEEN '2027-03-11 00:00Z' AND '2027-04-25 00:00Z'"
+cases = {
+    "boards stop": (f[0], cut("c1", f[1], LATE_W), "test A's newest complete day is 2027-03-10"),
+    "one model stops at the boards": (f[0], cut("c2", f[1], GEM + LATE_W), "test A's newest complete day is 2027-03-10"),
+    "water readings stop": (f[0], cut("c3", f[1], "space = 'liquid' AND " + LATE_W), "test A's newest complete day is 2027-03-10"),
+    "snow readings stop": (f[0], cut("c4", f[1], "space = 'snow' AND " + LATE_W), "test A's newest complete day is 2027-03-10"),
+    "stations stop": (cut("c5", f[0], LATE_P), f[1], "test B's newest complete day is 2027-03-10"),
+    "one model stops at the stations": (cut("c6", f[0], GEM + LATE_P), f[1], "test B's newest complete day is 2027-03-10"),
+    "one lead stops": (cut("c7", f[0], "lead_day = 3 AND " + LATE_P), f[1], "test B's newest complete day is 2027-03-10"),
+    "gap before the cutoff, rows after it": (cut("c8", f[0], IN_APRIL_P), cut("c9", f[1], IN_APRIL_W), "test A's newest complete day is 2027-03-10"),
+    "one board stops": (f[0], cut("c10", f[1], "station_id = 'S-alta' AND " + LATE_W), "only 1 of test A's 2 frozen stations are current"),
+    "one station stops": (cut("c11", f[0], "station_id = 'T-alta' AND " + LATE_P), f[1], "only 1 of test B's 2 frozen stations are current"),
+}
+con = duckdb.connect()
+con.execute("SET TimeZone='UTC'")
+con.execute(f"COPY (SELECT * REPLACE (CASE WHEN {GEM + LATE_P} THEN NULL ELSE fc_temp_c END AS fc_temp_c) FROM read_parquet('{f[0]}')) TO '{TMP / 'c12.parquet'}' (FORMAT parquet)")
+cases["one model's temperature stops"] = (str(TMP / "c12.parquet"), f[1], "test A's newest complete day is 2027-03-10")
 fresh("b")
-g = make("SHORT", D.date(2026, 12, 1), 60, 8)
-g8 = make("SHORTB", D.date(2026, 12, 1), 100, 8)   # ends 2027-03-10, as in the verifier's case
-for files, word in ((g, "the frozen boards end"), ((f[0], g8[1]), "the frozen boards end 2027-03-10"), ((g8[0], f[1]), "the frozen stations end 2027-03-10"), ((f[0], str(TMP / "none.parquet")), None)):
-    try:
-        out = run(["look", "1", *files], FIRST)
-    except duckdb.Error:
-        out = ""
-    assert not W.RECORD.exists() and (word is None or word in out) and "TEST A" not in out, out
-# boards may lag by the slack, not more
-for lag, ok in ((3, True), (4, False)):
+for name, (a, b, word) in cases.items():
+    out = run(["look", "1", a, b], FIRST)
+    assert "REFUSED" in out and word in out and not W.RECORD.exists() and "TEST A" not in out, (name, out)
+    assert "would be refused" in run(["count", a, b], FIRST), name
+try:
+    run(["look", "1", f[0], str(TMP / "none.parquet")], FIRST)
+    raise AssertionError("a missing file must stop the look")
+except duckdb.Error:
+    assert not W.RECORD.exists()
+# the newest board may lag by the slack, not more
+for lag, ok in ((W.P["fresh"]["a"]["slack_days"], True), (W.P["fresh"]["a"]["slack_days"] + 1, False)):
     fresh("lag")
-    b = make("LAG", D.date(2026, 12, 1), (D.date(2027, 4, 24) - D.date(2026, 12, 1)).days + 1 - lag, 8)
-    assert W.RECORD.exists() is False
-    run(["look", "1", f[0], b[1]], FIRST)
+    run(["look", "1", f[0], cut("lag", f[1], f"ws > TIMESTAMPTZ '{D.date(2027, 4, 25) - D.timedelta(lag)} 00:00Z'")], FIRST)
     assert W.RECORD.exists() is ok, lag
-# only new stations in the file: refused in both modes
+# only stations that are not frozen
 fresh("n")
 keep = W.P
 for t in ("a", "b"):
     W.P = {**keep, f"stations_{t}": {"palisades": ["X-1"]}}
-    for args in (["count", *f], ["look", "1", *f]):
-        out = run(args, FIRST)
-        assert f"no frozen pair of test {t.upper()}" in out and not W.RECORD.exists(), out
+    out = run(["look", "1", *f], FIRST)
+    assert f"no frozen station of test {t.upper()}" in out and not W.RECORD.exists(), out
 W.P = {**keep, "stations_a": {**keep["stations_a"], "kirkwood": ["S-gone"]}}
 out = run(["count", *f], FIRST)
-assert "2 of 3 frozen pairs found" in out and "kirkwood/S-gone NONE" in out and "palisades/S-palisades 20" in out, out
+assert "2 of 3 frozen stations have complete rows, 2 of them" in out and "S-gone NONE" in out and "S-palisades 2027-04-24" in out, out
 W.P = keep
 
 # a crash after the start is on record and is not scored again

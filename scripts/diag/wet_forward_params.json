@@ -652,5 +652,16 @@
   ]
  },
  "stations_source": "run 52247830867, pairs sha 346bf97, wpairs sha 33cc788, newest station day 2026-12-26",
- "board_slack_days": 3
+ "fresh": {
+  "a": {
+   "slack_days": 3,
+   "window_days": 7,
+   "min_current": 11
+  },
+  "b": {
+   "slack_days": 0,
+   "window_days": 3,
+   "min_current": 25
+  }
+ }
 }
