@@ -134,6 +134,32 @@ test("per-resort and per-station state: one behind resort is red; missing expect
   assert.equal(judgeState(spec, {}, NOW).status, "red");
 });
 
+test("wind-world-stations: Météo-France (mf:) gets 36 h, every other station stays 24 h (Brian, 2026-12-28)", () => {
+  const spec = STATES.find((s) => s.id === "wind-world-stations");
+  assert.equal(spec.maxAgeH, 24);
+  assert.deepEqual(spec.maxAgeByPrefix, { "mf:": 36 });
+  assert.equal(spec.maxStaleShare, 0.1);
+  const ids = expectedStations(spec.expected, read);
+  const mf = ids.filter((id) => id.startsWith("mf:"));
+  assert.equal(mf.length, 29);
+  const check = (when, mfEnd, over = {}) => {
+    const now = Date.parse(when), fresh = new Date(now - 6 * 3600_000).toISOString();
+    return judgeState(spec, { stations: { ...Object.fromEntries(ids.map((id) => [id, mf.includes(id) ? mfEnd : fresh])), ...over } }, now, ids);
+  };
+  // issue #73: yesterday's file, checked before and as the once-a-day pull runs (at most ~29 h old)
+  for (const when of ["2026-12-28T04:07Z", "2026-12-28T08:07Z"]) assert.equal(check(when, "2026-12-27T03:00Z").msg, "0 of " + ids.length + " behind (allowed)", when);
+  // exactly 36 h is not behind; a missed publication turns red
+  assert.equal(check("2026-12-28T15:00Z", "2026-12-27T03:00Z").msg, "0 of " + ids.length + " behind (allowed)");
+  const red = check("2026-12-28T16:07Z", "2026-12-27T03:00Z");
+  assert.equal(red.status, "red");
+  assert.match(red.msg, /^29 of \d+ more than 24 h; mf: 36 h behind: mf:/);
+  // other networks keep 24 h
+  const others = ids.filter((id) => !mf.includes(id));
+  const day = (h) => Object.fromEntries(others.map((id) => [id, new Date(Date.parse("2026-12-28T08:07Z") - h * 3600_000).toISOString()]));
+  assert.equal(check("2026-12-28T08:07Z", "2026-12-27T03:00Z", day(25)).status, "red");
+  assert.equal(check("2026-12-28T08:07Z", "2026-12-27T03:00Z", day(23)).status, "ok");
+});
+
 test("R2 absent or unreadable is unknown for every data check, never ok", () => {
   assert.ok(checkR2({ r2: null, now: NOW }).every((i) => i.status === "unknown"));
   const boom = () => { throw new Error("AccessDenied https://secret.endpoint"); };

@@ -157,10 +157,14 @@ export function judgeState(spec, json, now, expected) {
   const times = json?.[spec.field];
   if (!times || typeof times !== "object" || !Object.keys(times).length) return red(spec, spec.id, `${spec.key} holds no "${spec.field}" entries`);
   const ids = [...new Set([...(expected ?? []), ...Object.keys(times)])];
-  const behind = ids.filter((id) => !(hrs(now, Date.parse(times[id])) <= spec.maxAgeH));
+  // some networks publish less often: maxAgeByPrefix {"mf:": 36} gives ids with that prefix their own limit
+  const own = Object.entries(spec.maxAgeByPrefix ?? {});
+  const limit = (id) => own.find(([p]) => id.startsWith(p))?.[1] ?? spec.maxAgeH;
+  const behind = ids.filter((id) => !(hrs(now, Date.parse(times[id])) <= limit(id)));
   if (behind.length / ids.length <= spec.maxStaleShare) return ok(spec, spec.id, `${behind.length} of ${ids.length} behind (allowed)`);
   const list = behind.slice(0, 40).map((id) => `${id} (${times[id] == null ? "never" : Number.isNaN(Date.parse(times[id])) ? "unreadable" : new Date(times[id]).toISOString()})`).join(", ");
-  return red(spec, spec.id, `${behind.length} of ${ids.length} more than ${spec.maxAgeH} h behind: ${list}${behind.length > 40 ? ", ..." : ""}`);
+  const limits = [`${spec.maxAgeH} h`, ...own.map(([p, v]) => `${p} ${v} h`)].join("; ");
+  return red(spec, spec.id, `${behind.length} of ${ids.length} more than ${limits} behind: ${list}${behind.length > 40 ? ", ..." : ""}`);
 }
 
 export const expectedStations = (path, read) => JSON.parse(read(path)).stations.filter((s) => NETWORKS[s.net]?.live && !NETWORKS[s.net].key).map(stationId);
