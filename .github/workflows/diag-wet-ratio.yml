@@ -1,0 +1,35 @@
+name: diag-wet-ratio (one-off, read-only)
+# Lives only on branch diag/wet-snow-ratio-2026-12-28; never merge. Reads the private bucket, writes nothing to it, prints public-source numbers only.
+on:
+  push:
+    branches: [diag/wet-snow-ratio-2026-12-28]
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q duckdb==2.0.0 "numpy>=2,<3" pytz
+      - name: Download (read only; nothing pulled from any provider)
+        run: |
+          E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for f in pairs wpairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
+          for s in cocorahs snotel; do aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "archive/source=$s/" --endpoint-url "$E" --only-show-errors; done
+          sha256sum pairs.parquet wpairs.parquet; du -sh archive/*
+      - name: Count and fit
+        run: python3 scripts/diag/wet_ratio.py pairs.parquet wpairs.parquet archive
