@@ -75,12 +75,44 @@
   },
   "sierra-east": {
    "sheetOf": "the Sierra",
+   "readoutKey": "the Eastern Sierra",
    "title": "Eastern Sierra",
    "snowLevel": "unscored",
    "scenes": [
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "sierra-central": {
+   "readoutKey": "the Central Sierra",
+   "title": "Central Sierra",
+   "snowLevel": "unscored",
+   "scenes": [
+    "sierra-central"
+   ],
+   "still": "sierra-central"
+  },
+  "northeast": {
+   "readoutKey": "the Northeast",
+   "title": "Northeast",
+   "snowLevel": "unscored",
+   "scenes": [
+    "ne-stowe",
+    "ne-jay",
+    "ne-whiteface"
+   ],
+   "still": "ne-stowe",
+   "wideStill": "ne-vermont"
+  },
+  "rockies-north": {
+   "readoutKey": "the northern Rockies",
+   "title": "Northern Rockies",
+   "snowLevel": "unscored",
+   "scenes": [
+    "rockies-tetons",
+    "rockies-sunvalley"
+   ],
+   "still": "rockies-tetons"
   }
  },
  "scenes": [
@@ -713,6 +745,242 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "sierra-central",
+   "region": "sierra-central",
+   "title": "Central Sierra",
+   "tab": "Central Sierra",
+   "relief": "sierra-central-relief.webp",
+   "bbox_lonlat": [
+    -120.18874,
+    38.340143,
+    -119.93026,
+    38.779578
+   ],
+   "frame_m": [
+    22500.0,
+    48917.9
+   ],
+   "chips": [
+    {
+     "id": "bear-valley",
+     "name": "Bear Valley",
+     "dot_css": [
+      225.7,
+      565.0
+     ]
+    },
+    {
+     "id": "kirkwood",
+     "name": "Kirkwood",
+     "dot_css": [
+      176.3,
+      203.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ne-stowe",
+   "region": "northeast",
+   "title": "Stowe + Smugglers",
+   "tab": "Stowe",
+   "relief": "ne-stowe-relief.webp",
+   "bbox_lonlat": [
+    -72.875929,
+    44.418527,
+    -72.712071,
+    44.672423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "stowe",
+     "name": "Stowe",
+     "dot_css": [
+      183.7,
+      472.3
+     ]
+    },
+    {
+     "id": "smugglers-notch",
+     "name": "Smugglers' Notch",
+     "dot_css": [
+      189.0,
+      343.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ne-jay",
+   "region": "northeast",
+   "title": "Jay Peak",
+   "tab": "Jay Peak",
+   "relief": "ne-jay-relief.webp",
+   "bbox_lonlat": [
+    -72.597458,
+    44.790527,
+    -72.432542,
+    45.044423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "jay-peak",
+     "name": "Jay Peak",
+     "dot_css": [
+      189.0,
+      389.0
+     ]
+    }
+   ],
+   "dem": "copernicus"
+  },
+  {
+   "id": "ne-whiteface",
+   "region": "northeast",
+   "title": "Whiteface",
+   "tab": "Whiteface",
+   "relief": "ne-whiteface-relief.webp",
+   "bbox_lonlat": [
+    -73.961649,
+    44.218527,
+    -73.798351,
+    44.472423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "whiteface",
+     "name": "Whiteface",
+     "dot_css": [
+      195.7,
+      389.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ne-vermont",
+   "region": "northeast",
+   "title": "Northern Vermont",
+   "tab": "Northern Vermont",
+   "relief": "ne-vermont-relief.webp",
+   "bbox_lonlat": [
+    -73.340109,
+    44.085844,
+    -72.079891,
+    44.984156
+   ],
+   "frame_m": [
+    100000.0,
+    100000.0
+   ],
+   "chips": [
+    {
+     "id": "jay-peak",
+     "name": "Jay Peak",
+     "dot_css": [
+      261.7,
+      23.7
+     ]
+    },
+    {
+     "id": "stowe",
+     "name": "Stowe",
+     "dot_css": [
+      171.7,
+      201.7
+     ]
+    },
+    {
+     "id": "sugarbush",
+     "name": "Sugarbush",
+     "dot_css": [
+      136.3,
+      375.7
+     ]
+    }
+   ],
+   "stillOnly": true,
+   "css": [
+    402,
+    402
+   ],
+   "marginCss": 14
+  },
+  {
+   "id": "rockies-tetons",
+   "region": "rockies-north",
+   "title": "Jackson Hole + Targhee",
+   "tab": "Tetons",
+   "relief": "rockies-tetons-relief.webp",
+   "bbox_lonlat": [
+    -111.044954,
+    43.42854,
+    -110.750046,
+    43.892388
+   ],
+   "frame_m": [
+    23750.0,
+    51635.6
+   ],
+   "chips": [
+    {
+     "id": "jackson-hole",
+     "name": "Jackson Hole",
+     "dot_css": [
+      263.0,
+      565.7
+     ]
+    },
+    {
+     "id": "grand-targhee",
+     "name": "Grand Targhee",
+     "dot_css": [
+      142.3,
+      203.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rockies-sunvalley",
+   "region": "rockies-north",
+   "title": "Sun Valley",
+   "tab": "Sun Valley",
+   "relief": "rockies-sunvalley-relief.webp",
+   "bbox_lonlat": [
+    -114.465698,
+    43.523527,
+    -114.304302,
+    43.777423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "sun-valley",
+     "name": "Sun Valley",
+     "dot_css": [
+      203.0,
+      391.0
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {

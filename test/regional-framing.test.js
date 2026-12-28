@@ -61,8 +61,8 @@ function stillProblems(s, p, loop) {
 for (const s of cfg.scenes) {
   test(`no resort is cut off: ${s.id}`, () => {
     const regions = Object.values(cfg.regions);
-    /* only the read-out's ranges (no sheetOf) ever loop with a day pill */
-    const loops = regions.some((r) => !r.sheetOf && (r.scenes.includes(s.id) || r.wideStill === s.id));
+    /* only the read-out's ranges (a readoutKey) ever loop with a day pill */
+    const loops = regions.some((r) => r.readoutKey && (r.scenes.includes(s.id) || r.wideStill === s.id));
     const out = [];
     for (const p of PHONES) {
       if (!s.stillOnly) out.push(...fullscreenProblems(s, p).map((m) => `${p.w}x${p.h} fullscreen: ${m}`));

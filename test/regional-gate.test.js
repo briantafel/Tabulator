@@ -66,11 +66,11 @@ test("preview: only pending opens; failed, missing and nonsense stay off; previe
 
 test("preview on the real scenes.json with the ranges reverted to pending: preview off fetches the Wasatch only, as before", () => {
   const cfg = structuredClone(JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8")));
-  for (const r of ["tahoe", "coast", "cascades"]) cfg.regions[r].snowLevel = "pending";
+  for (const r of ["tahoe", "coast", "cascades", "sierra-central", "northeast", "rockies-north"]) cfg.regions[r].snowLevel = "pending";
   assert.deepEqual(openScenes(cfg, { preview: false }), openScenes(cfg));
   assert.deepEqual([...new Set(openScenes(cfg).map((s) => s.region))], ["wasatch"]);
   assert.deepEqual(openScenes(cfg, { preview: true, sheet: true }).map((s) => s.id), cfg.scenes.map((s) => s.id));
-  assert.deepEqual(Object.keys(cfg.regions).filter((r) => isPreviewRegion(cfg.regions[r], true)), ["tahoe", "coast", "cascades"]);
+  assert.deepEqual(Object.keys(cfg.regions).filter((r) => isPreviewRegion(cfg.regions[r], true)), ["tahoe", "coast", "cascades", "sierra-central", "northeast", "rockies-north"]);
   const c = structuredClone(cfg);
   c.regions.cascades.snowLevel = "failed";
   assert.ok(!openScenes(c, { preview: true }).some((s) => s.region === "cascades"), "a failed range never opens, preview or not");
