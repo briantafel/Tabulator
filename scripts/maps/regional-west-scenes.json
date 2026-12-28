@@ -5,7 +5,7 @@
     "ne-jay": {"region": "northeast", "regionTitle": "Northeast", "readoutKey": "the Northeast", "title": "Jay Peak", "tab": "Jay Peak", "frame_width_km": 13.0, "dem": "copernicus", "resorts": ["jay-peak"]},
     "ne-stowe": {"region": "northeast", "regionTitle": "Northeast", "readoutKey": "the Northeast", "title": "Stowe + Smugglers", "tab": "Stowe", "frame_width_km": 13.0, "resorts": ["stowe", "smugglers-notch"]},
     "ne-whiteface": {"region": "northeast", "regionTitle": "Northeast", "readoutKey": "the Northeast", "title": "Whiteface", "tab": "Whiteface", "frame_width_km": 13.0, "resorts": ["whiteface"]},
-    "ne-vermont": {"region": "northeast", "regionTitle": "Northeast", "readoutKey": "the Northeast", "title": "Northern Vermont", "tab": "Northern Vermont", "still_only": true, "frame_width_km": 100.0, "margin_css": 14, "resorts": ["jay-peak", "smugglers-notch", "stowe", "sugarbush"]},
+    "ne-vermont": {"region": "northeast", "regionTitle": "Northeast", "readoutKey": "the Northeast", "title": "Northern Vermont", "tab": "Northern Vermont", "still_only": true, "frame_width_km": 100.0, "margin_css": 14, "resorts": ["jay-peak", "stowe", "sugarbush"]},
     "rockies-tetons": {"region": "rockies-north", "regionTitle": "Northern Rockies", "readoutKey": "the northern Rockies", "title": "Jackson Hole + Targhee", "tab": "Tetons", "resorts": ["jackson-hole", "grand-targhee"]},
     "rockies-sunvalley": {"region": "rockies-north", "regionTitle": "Northern Rockies", "readoutKey": "the northern Rockies", "title": "Sun Valley", "tab": "Sun Valley", "frame_width_km": 13.0, "resorts": ["sun-valley"]},
   "wasatch-s2": {"region": "wasatch", "regionTitle": "Wasatch", "readoutKey": "the Wasatch", "title": "Snowbasin + Powder Mtn", "tab": "Snowbasin",
