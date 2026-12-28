@@ -1,0 +1,462 @@
+rows 105231 2024-11-01 to 2026-12-25 truth {'bc-asws': 8673, 'snotel': 96558}
+
+## A. Inventory: rows with all three models and SWE truth, by region, lead and size (rows/dates/storms)
+| region | winter | resorts | leads | all days | F 25+ | F 50+ | gauge 25+ | gauge 50+ |
+|---|---|---|---|---|---|---|---|---|
+| West | train | 29 | 1-3 | 15573/179/1 | 548/42/16 | 129/13/8 | 648/43/14 | 117/11/7 |
+| West | train | 29 | 4 | 5191/179/1 | 168/25/12 | 37/7/3 | 216/43/14 | 39/11/7 |
+| West | train | 29 | 5-7 | 15573/179/1 | 290/28/10 | 23/5/3 | 648/43/14 | 117/11/7 |
+| West | test | 30 | 1-3 | 15993/179/1 | 604/44/17 | 166/15/8 | 708/39/16 | 228/18/9 |
+| West | test | 30 | 4 | 5331/179/1 | 199/36/17 | 49/12/5 | 236/39/16 | 76/18/9 |
+| West | test | 30 | 5-7 | 15573/179/1 | 303/36/15 | 30/6/2 | 685/39/16 | 225/18/9 |
+| West | live | 33 | 1-3 | 4752/55/1 | 193/15/7 | 41/4/3 | 216/19/6 | 30/5/3 |
+| West | live | 33 | 4 | 1584/55/1 | 61/15/7 | 5/3/2 | 72/19/6 | 10/5/3 |
+| West | live | 33 | 5-7 | 4752/55/1 | 111/18/5 | 4/2/2 | 216/19/6 | 30/5/3 |
+| California | train | 8 | 1-3 | 4296/179/1 | 342/27/10 | 120/12/7 | 390/30/9 | 81/8/5 |
+| California | train | 8 | 4 | 1432/179/1 | 112/19/10 | 36/7/3 | 130/30/9 | 27/8/5 |
+| California | train | 8 | 5-7 | 4296/179/1 | 233/24/8 | 23/5/3 | 390/30/9 | 81/8/5 |
+| California | test | 8 | 1-3 | 4296/179/1 | 352/26/10 | 155/13/7 | 450/26/10 | 177/14/7 |
+| California | test | 8 | 4 | 1432/179/1 | 121/20/10 | 48/11/5 | 150/26/10 | 59/14/7 |
+| California | test | 8 | 5-7 | 4184/179/1 | 229/23/9 | 30/6/2 | 429/26/10 | 174/14/7 |
+| California | live | 8 | 1-3 | 1167/55/1 | 72/5/4 | 18/2/1 | 81/6/4 | 15/2/1 |
+| California | live | 8 | 4 | 389/55/1 | 24/6/5 | 0/0/0 | 27/6/4 | 5/2/1 |
+| California | live | 8 | 5-7 | 1167/55/1 | 56/10/6 | 0/0/0 | 81/6/4 | 15/2/1 |
+| Nevada | train | 1 | 1-3 | 537/179/1 | 31/14/9 | 7/3/3 | 48/16/8 | 15/5/4 |
+| Nevada | test | 1 | 1-3 | 537/179/1 | 24/10/5 | 8/4/3 | 48/16/7 | 18/6/4 |
+| Nevada | live | 1 | 1-3 | 165/55/1 | 8/3/2 | 2/1/1 | 15/5/4 | 3/1/1 |
+| Oregon | test | 0 strict |
+| Oregon | live | 3 | 1-3 | 63/7/1 | 31/4/2 | 8/1/1 | 24/3/1 | 6/1/1 |
+| Utah | train | 7 | 1-3 | 3759/179/1 | 120/11/8 | 1/1/1 | 150/13/10 | 21/4/4 |
+| Utah | test | 7 | 1-3 | 3759/179/1 | 163/20/11 | 0/0/0 | 153/16/10 | 27/5/5 |
+| Utah | live | 7 | 1-3 | 1146/55/1 | 64/4/4 | 10/1/1 | 69/7/4 | 3/1/1 |
+| Colorado | train | 7 | 1-3 | 3759/179/1 | 30/10/7 | 1/1/1 | 39/6/5 | 0/0/0 |
+| Colorado | test | 8 | 1-3 | 4296/179/1 | 32/8/6 | 2/1/1 | 21/5/4 | 3/1/1 |
+| Colorado | live | 8 | 1-3 | 1320/55/1 | 12/3/2 | 3/1/1 | 18/5/3 | 3/1/1 |
+| Wyoming | train | 2 | 1-3 | 1074/179/1 | 20/8/5 | 0/0/0 | 18/6/5 | 0/0/0 |
+| Wyoming | test | 2 | 1-3 | 957/179/1 | 25/10/7 | 1/1/1 | 21/5/4 | 0/0/0 |
+| Wyoming | live | 2 | 1-3 | 330/55/1 | 5/2/1 | 0/0/0 | 3/1/1 | 0/0/0 |
+| Idaho | train | 1 | 1-3 | 537/179/1 | 2/2/2 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Idaho | test | 1 | 1-3 | 537/179/1 | 5/2/2 | 0/0/0 | 9/3/3 | 0/0/0 |
+| Idaho | live | 1 | 1-3 | 165/55/1 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Montana | train | 1 | 1-3 | 537/179/1 | 1/1/1 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Montana | test | 1 | 1-3 | 537/179/1 | 1/1/1 | 0/0/0 | 0/0/0 | 0/0/0 |
+| Montana | live | 1 | 1-3 | 165/55/1 | 0/0/0 | 0/0/0 | 0/0/0 | 0/0/0 |
+| New Mexico | train | 2 | 1-3 | 1074/179/1 | 2/2/2 | 0/0/0 | 3/1/1 | 0/0/0 |
+| New Mexico | test | 2 | 1-3 | 1074/179/1 | 2/1/1 | 0/0/0 | 6/1/1 | 3/1/1 |
+| New Mexico | live | 2 | 1-3 | 231/55/1 | 1/1/1 | 0/0/0 | 6/2/1 | 0/0/0 |
+| Washington | train | 2 | 1-3 | 1074/179/1 | 95/31/15 | 11/8/5 | 102/25/14 | 9/3/3 |
+| Washington | test | 2 | 1-3 | 1074/179/1 | 130/41/16 | 32/17/9 | 105/28/15 | 27/7/5 |
+| Washington | live | 3 | 1-3 | 441/55/1 | 61/20/8 | 2/2/2 | 45/10/6 | 0/0/0 |
+| Canada | train | 2 | 1-3 | 1074/180/1 | 5/4/4 | 0/0/0 | 15/5/5 | 0/0/0 |
+| Canada | test | 2 | 1-3 | 1074/180/1 | 5/3/3 | 1/1/1 | 30/9/6 | 9/3/2 |
+| Canada | live | 2 | 1-3 | 282/47/1 | 0/0/0 | 0/0/0 | 3/1/1 | 0/0/0 |
+| Vermont | test | 0 strict |
+| New York | test | 0 strict |
+
+## B. The water budget. x1.00 = no error; the five middle columns multiply to TOTAL
+
+### West, judged, leads 1-3: 20601 rows, 33 resorts, 29 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 20601/234/2 | 3.9 / 3.4 / 3.9 / 3.5 | x1.13 (1.03-1.25) | x1.12 (1.03-1.23) | x1.17 (1.15-1.19) | x0.99 (0.98-0.99) | x0.87 (0.83-0.92) | x1.00 (1.00-1.00) | x1.01 (0.96-1.06) | nan | nan |
+| 25 | 795/59/24 | 41.9 / 36.6 / 39.4 / 35.7 | x1.17 (1.01-1.39) | x1.10 (0.98-1.27) | x1.14 (1.12-1.18) | x0.99 (0.99-1.00) | x0.81 (0.74-0.88) | x1.15 (1.10-1.22) | x1.06 (1.01-1.13) | 0.86 | 0.82 |
+| 50 | 207/19/11 | 65.7 / 59.6 / 57.8 / 48.8 | x1.34 (1.07-1.65) | x1.18 (0.96-1.42) | x1.10 (1.09-1.14) | x1.00 (0.98-1.01) | x0.86 (0.77-0.91) | x1.21 (1.17-1.31) | x1.14 (1.07-1.21) | 0.80 | 0.75 |
+by model, all mm: gauge 3.9, F-gauge +0.0 | ECMWF raw 2.9, weighted excess raw -0.4, factored +0.0 ; GFS raw 3.8, weighted excess raw -0.0, factored -0.0 ; GEM raw 3.4, weighted excess raw -0.1, factored +0.0 | F/gauge without GEM on the same days 1.00
+by model, 25 mm: gauge 39.4, F-gauge +2.5 | ECMWF raw 31.7, weighted excess raw -3.1, factored +0.5 ; GFS raw 44.0, weighted excess raw +1.6, factored +0.6 ; GEM raw 34.7, weighted excess raw -1.3, factored +1.4 | F/gauge without GEM on the same days 1.04
+by model, 50 mm: gauge 57.8, F-gauge +7.9 | ECMWF raw 51.2, weighted excess raw -2.6, factored +0.7 ; GFS raw 72.4, weighted excess raw +5.0, factored +2.2 ; GEM raw 56.0, weighted excess raw -0.5, factored +5.0 | F/gauge without GEM on the same days 1.07
+
+### West, leads 4-7 (lead 4 judged, 5-7 this season): 11532 rows, 33 resorts, 29 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 11532/234/2 | 4.0 / 3.2 / 4.1 / 3.7 | x1.07 (0.94-1.23) | x1.10 (1.02-1.22) | x1.25 (1.24-1.27) | x0.99 (0.99-1.00) | x0.78 (0.70-0.87) | x1.00 (1.00-1.00) | x0.97 (0.88-1.07) | nan | nan |
+| 25 | 368/57/23 | 38.5 / 32.4 / 35.1 / 31.2 | x1.23 (1.05-1.53) | x1.13 (0.97-1.35) | x1.19 (1.15-1.24) | x0.99 (0.98-1.01) | x0.72 (0.64-0.82) | x1.29 (1.19-1.42) | x1.10 (1.01-1.25) | 0.70 | 0.67 |
+| 50 | 58/15/7 | 62.7 / 58.3 / 55.0 / 42.4 | x1.48 (1.07-1.96) | x1.30 (0.94-1.72) | x1.08 (1.06-1.12) | x0.99 (0.97-1.02) | x0.79 (0.67-0.86) | x1.36 (1.26-1.49) | x1.14 (1.01-1.28) | 0.50 | 0.61 |
+by model, all mm: gauge 4.1, F-gauge -0.1 | ECMWF raw 2.9, weighted excess raw -0.5, factored +0.1 ; GFS raw 3.5, weighted excess raw -0.2, factored -0.1 ; GEM raw 3.2, weighted excess raw -0.2, factored -0.0 | F/gauge without GEM on the same days 0.99
+by model, 25 mm: gauge 35.1, F-gauge +3.4 | ECMWF raw 29.4, weighted excess raw -2.3, factored +2.8 ; GFS raw 37.1, weighted excess raw +0.6, factored +0.4 ; GEM raw 31.3, weighted excess raw -1.0, factored +1.6 | F/gauge without GEM on the same days 1.13
+by model, 50 mm: gauge 55.0, F-gauge +7.7 | ECMWF raw 49.8, weighted excess raw -2.1, factored +3.5 ; GFS raw 64.8, weighted excess raw +3.1, factored +1.1 ; GEM raw 62.7, weighted excess raw +2.3, factored +8.3 | F/gauge without GEM on the same days 1.12
+
+### West, 2025-26 only, leads 1-3: 15936 rows, 30 resorts, 27 stations, 179 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 15936/179/1 | 3.8 / 3.2 / 3.7 / 3.3 | x1.14 (1.02-1.29) | x1.13 (1.02-1.27) | x1.17 (1.15-1.19) | x0.99 (0.98-0.99) | x0.87 (0.82-0.93) | x1.00 (1.00-1.00) | x1.01 (0.95-1.08) | nan | nan |
+| 25 | 602/44/17 | 42.4 / 37.3 / 41.1 / 36.7 | x1.15 (0.95-1.42) | x1.12 (0.96-1.35) | x1.14 (1.11-1.18) | x1.00 (0.99-1.00) | x0.79 (0.69-0.87) | x1.16 (1.10-1.26) | x1.03 (0.97-1.08) | 0.85 | 0.79 |
+| 50 | 166/15/8 | 67.3 / 61.8 / 60.3 / 50.5 | x1.33 (0.99-1.69) | x1.19 (0.94-1.49) | x1.09 (1.08-1.11) | x1.00 (0.97-1.01) | x0.86 (0.77-0.92) | x1.19 (1.16-1.25) | x1.12 (1.04-1.16) | 0.73 | 0.75 |
+by model, all mm: gauge 3.7, F-gauge +0.0 | ECMWF raw 2.8, weighted excess raw -0.4, factored +0.0 ; GFS raw 3.7, weighted excess raw -0.0, factored -0.0 ; GEM raw 3.3, weighted excess raw -0.1, factored +0.1 | F/gauge without GEM on the same days 0.99
+by model, 25 mm: gauge 41.1, F-gauge +1.3 | ECMWF raw 32.5, weighted excess raw -3.4, factored -0.1 ; GFS raw 44.8, weighted excess raw +1.3, factored +0.1 ; GEM raw 35.1, weighted excess raw -1.6, factored +1.2 | F/gauge without GEM on the same days 1.00
+by model, 50 mm: gauge 60.3, F-gauge +7.0 | ECMWF raw 52.9, weighted excess raw -2.9, factored -0.2 ; GFS raw 75.3, weighted excess raw +5.1, factored +1.9 ; GEM raw 57.8, weighted excess raw -0.7, factored +5.3 | F/gauge without GEM on the same days 1.04
+
+### West, this season only, leads 1-3: 4665 rows, 33 resorts, 29 stations, 55 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 4665/55/1 | 4.4 / 3.8 / 4.4 / 4.0 | x1.10 (0.98-1.30) | x1.08 (0.98-1.26) | x1.18 (1.16-1.20) | x0.99 (0.98-1.00) | x0.87 (0.81-0.94) | x1.00 (1.00-1.00) | x1.01 (0.96-1.08) | nan | nan |
+| 25 | 193/15/7 | 40.3 / 34.4 / 34.0 / 32.6 | x1.24 (1.07-1.64) | x1.05 (0.81-1.35) | x1.17 (1.13-1.24) | x0.99 (0.97-1.00) | x0.92 (0.85-1.09) | x1.11 (1.07-1.21) | x1.18 (1.08-1.44) | 0.89 | 0.94 |
+| 50 | 41/4/3 | 59.1 / 50.9 / 47.8 / 42.0 | x1.41 (1.16-1.98) | x1.14 (0.85-1.59) | x1.16 (1.10-1.26) | x1.00 (0.98-1.01) | x0.87 (0.81-1.00) | x1.22 (1.12-1.39) | x1.24 (1.09-1.56) | 1.37 | 0.79 |
+by model, all mm: gauge 4.4, F-gauge +0.1 | ECMWF raw 3.2, weighted excess raw -0.5, factored +0.0 ; GFS raw 4.4, weighted excess raw +0.0, factored +0.0 ; GEM raw 3.8, weighted excess raw -0.2, factored -0.0 | F/gauge without GEM on the same days 1.02
+by model, 25 mm: gauge 34.0, F-gauge +6.3 | ECMWF raw 29.2, weighted excess raw -1.9, factored +2.1 ; GFS raw 41.6, weighted excess raw +2.6, factored +2.3 ; GEM raw 33.6, weighted excess raw -0.3, factored +1.9 | F/gauge without GEM on the same days 1.18
+by model, 50 mm: gauge 47.8, F-gauge +11.4 | ECMWF raw 44.3, weighted excess raw -1.4, factored +4.1 ; GFS raw 60.4, weighted excess raw +4.4, factored +3.4 ; GEM raw 48.5, weighted excess raw +0.2, factored +3.8 | F/gauge without GEM on the same days 1.22
+
+### West, 2024-25 (factors fitted here), leads 1-3: 15573 rows, 29 resorts, 26 stations, 179 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 15573/179/1 | 4.2 / 3.6 / 4.1 / 4.1 | x1.03 (0.92-1.17) | x0.99 (0.93-1.05) | x1.16 (1.14-1.17) | x0.99 (0.99-0.99) | x0.91 (0.84-0.98) | x1.00 (1.00-1.00) | x1.04 (0.96-1.12) | nan | nan |
+| 25 | 548/42/16 | 42.9 / 38.3 / 37.2 / 37.5 | x1.14 (0.92-1.37) | x0.99 (0.87-1.13) | x1.12 (1.10-1.14) | x1.00 (0.99-1.01) | x0.88 (0.78-0.94) | x1.17 (1.13-1.23) | x1.15 (1.04-1.25) | 0.85 | 0.86 |
+| 50 | 129/13/8 | 72.8 / 67.3 / 57.0 / 53.3 | x1.37 (0.96-1.86) | x1.07 (0.84-1.35) | x1.08 (1.08-1.08) | x1.01 (1.00-1.02) | x0.96 (0.83-1.03) | x1.23 (1.11-1.72) | x1.28 (1.14-1.66) | 1.10 | 0.78 |
+by model, all mm: gauge 4.1, F-gauge +0.2 | ECMWF raw 3.2, weighted excess raw -0.4, factored +0.1 ; GFS raw 4.2, weighted excess raw +0.1, factored +0.0 ; GEM raw 3.6, weighted excess raw -0.1, factored +0.1 | F/gauge without GEM on the same days 1.03
+by model, 25 mm: gauge 37.2, F-gauge +5.7 | ECMWF raw 34.2, weighted excess raw -1.3, factored +1.8 ; GFS raw 47.2, weighted excess raw +3.4, factored +2.0 ; GEM raw 33.5, weighted excess raw -1.0, factored +1.8 | F/gauge without GEM on the same days 1.14
+by model, 50 mm: gauge 57.0, F-gauge +15.7 | ECMWF raw 60.3, weighted excess raw +1.3, factored +4.5 ; GFS raw 86.0, weighted excess raw +9.9, factored +6.2 ; GEM raw 54.5, weighted excess raw -0.8, factored +5.1 | F/gauge without GEM on the same days 1.26
+
+### California, judged, leads 1-3: 5445 rows, 8 resorts, 7 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 5445/234/2 | 5.8 / 5.4 / 6.1 / 4.9 | x1.18 (0.97-1.44) | x1.24 (1.06-1.50) | x1.08 (1.07-1.08) | x1.01 (1.00-1.01) | x0.87 (0.79-0.95) | x1.00 (1.00-1.00) | x0.95 (0.86-1.03) | nan | nan |
+| 25 | 424/31/14 | 48.0 / 44.6 / 45.2 / 39.3 | x1.22 (0.99-1.48) | x1.15 (0.97-1.39) | x1.08 (1.07-1.08) | x1.00 (0.99-1.01) | x0.89 (0.77-0.96) | x1.11 (1.07-1.18) | x1.06 (0.97-1.13) | 0.80 | 0.85 |
+| 50 | 173/15/8 | 66.6 / 61.5 / 58.1 / 49.5 | x1.34 (1.03-1.69) | x1.17 (0.94-1.43) | x1.08 (1.08-1.10) | x1.00 (0.98-1.01) | x0.91 (0.81-0.97) | x1.17 (1.13-1.25) | x1.15 (1.07-1.20) | 0.90 | 0.81 |
+by model, all mm: gauge 6.1, F-gauge -0.3 | ECMWF raw 5.0, weighted excess raw -0.4, factored -0.2 ; GFS raw 6.4, weighted excess raw +0.1, factored -0.2 ; GEM raw 4.5, weighted excess raw -0.4, factored +0.1 | F/gauge without GEM on the same days 0.91
+by model, 25 mm: gauge 45.2, F-gauge +2.9 | ECMWF raw 40.0, weighted excess raw -2.0, factored -0.0 ; GFS raw 54.9, weighted excess raw +3.3, factored +0.6 ; GEM raw 38.6, weighted excess raw -1.8, factored +2.3 | F/gauge without GEM on the same days 1.02
+by model, 50 mm: gauge 58.1, F-gauge +8.5 | ECMWF raw 52.9, weighted excess raw -2.1, factored +0.5 ; GFS raw 74.7, weighted excess raw +5.7, factored +2.1 ; GEM raw 57.6, weighted excess raw -0.2, factored +5.8 | F/gauge without GEM on the same days 1.06
+
+### California, leads 4-7 (lead 4 judged, 5-7 this season): 2964 rows, 8 resorts, 7 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 2964/234/2 | 5.4 / 4.8 / 5.8 / 4.9 | x1.09 (0.86-1.42) | x1.18 (1.04-1.39) | x1.13 (1.11-1.14) | x0.99 (0.98-1.00) | x0.83 (0.69-0.97) | x1.00 (1.00-1.00) | x0.93 (0.78-1.08) | nan | nan |
+| 25 | 200/31/16 | 41.8 / 38.3 / 37.3 / 32.3 | x1.29 (1.03-1.69) | x1.15 (0.98-1.38) | x1.09 (1.08-1.11) | x0.99 (0.98-1.00) | x0.82 (0.72-0.94) | x1.26 (1.15-1.44) | x1.12 (0.98-1.34) | 0.78 | 0.71 |
+| 50 | 48/11/5 | 63.7 / 60.2 / 56.6 / 43.6 | x1.46 (0.97-2.13) | x1.30 (0.91-1.83) | x1.06 (1.05-1.06) | x0.98 (0.97-1.00) | x0.86 (0.78-0.92) | x1.25 (1.15-1.36) | x1.12 (1.05-1.17) | 0.61 | 0.69 |
+by model, all mm: gauge 5.8, F-gauge -0.4 | ECMWF raw 4.3, weighted excess raw -0.6, factored -0.1 ; GFS raw 5.6, weighted excess raw -0.1, factored -0.3 ; GEM raw 4.5, weighted excess raw -0.4, factored +0.1 | F/gauge without GEM on the same days 0.91
+by model, 25 mm: gauge 37.3, F-gauge +4.4 | ECMWF raw 32.7, weighted excess raw -1.8, factored +1.5 ; GFS raw 46.9, weighted excess raw +3.0, factored +1.3 ; GEM raw 36.4, weighted excess raw -0.3, factored +3.4 | F/gauge without GEM on the same days 1.10
+by model, 50 mm: gauge 56.6, F-gauge +7.0 | ECMWF raw 47.3, weighted excess raw -3.7, factored +0.4 ; GFS raw 70.8, weighted excess raw +4.5, factored +1.9 ; GEM raw 66.0, weighted excess raw +2.7, factored +9.6 | F/gauge without GEM on the same days 1.06
+
+### California, 2025-26 only, leads 1-3: 4296 rows, 8 resorts, 7 stations, 179 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 4296/179/1 | 5.9 / 5.5 / 6.3 / 4.9 | x1.21 (0.96-1.54) | x1.29 (1.05-1.60) | x1.08 (1.07-1.09) | x1.01 (1.00-1.01) | x0.87 (0.76-0.97) | x1.00 (1.00-1.00) | x0.94 (0.83-1.05) | nan | nan |
+| 25 | 352/26/10 | 49.3 / 45.8 / 47.5 / 39.7 | x1.24 (0.97-1.57) | x1.20 (0.99-1.53) | x1.08 (1.07-1.09) | x1.00 (0.99-1.01) | x0.87 (0.74-0.95) | x1.11 (1.07-1.18) | x1.04 (0.92-1.11) | 0.78 | 0.83 |
+| 50 | 155/13/7 | 67.7 / 62.5 / 59.4 / 49.5 | x1.37 (1.01-1.78) | x1.20 (0.95-1.52) | x1.08 (1.08-1.11) | x0.99 (0.98-1.01) | x0.91 (0.80-0.97) | x1.17 (1.12-1.25) | x1.14 (1.05-1.20) | 0.88 | 0.81 |
+by model, all mm: gauge 6.3, F-gauge -0.4 | ECMWF raw 5.1, weighted excess raw -0.5, factored -0.2 ; GFS raw 6.6, weighted excess raw +0.1, factored -0.2 ; GEM raw 4.7, weighted excess raw -0.4, factored +0.1 | F/gauge without GEM on the same days 0.90
+by model, 25 mm: gauge 47.5, F-gauge +1.8 | ECMWF raw 40.8, weighted excess raw -2.6, factored -0.6 ; GFS raw 56.0, weighted excess raw +2.9, factored +0.1 ; GEM raw 40.2, weighted excess raw -2.0, factored +2.3 | F/gauge without GEM on the same days 0.98
+by model, 50 mm: gauge 59.4, F-gauge +8.3 | ECMWF raw 53.6, weighted excess raw -2.3, factored +0.3 ; GFS raw 75.8, weighted excess raw +5.6, factored +2.0 ; GEM raw 59.1, weighted excess raw -0.2, factored +6.0 | F/gauge without GEM on the same days 1.05
+
+### California, this season only, leads 1-3: 1149 rows, 8 resorts, 7 stations, 55 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1149/55/1 | 5.2 / 4.8 / 5.4 / 5.0 | x1.04 (0.93-1.26) | x1.08 (0.96-1.36) | x1.07 (1.06-1.08) | x1.02 (1.01-1.02) | x0.89 (0.79-0.97) | x1.00 (1.00-1.00) | x0.96 (0.86-1.05) | nan | nan |
+| 25 | 72/5/4 | 42.0 / 39.2 / 34.0 / 37.7 | x1.11 (1.03-1.51) | x0.90 (0.61-1.00) | x1.07 (1.07-1.10) | x1.01 (0.99-1.02) | x1.05 (1.00-1.33) | x1.08 (1.03-1.33) | x1.24 (1.12-1.64) | 0.89 | 0.98 |
+| 50 | 18/2/1 | 56.7 / 52.7 / 47.0 / 49.7 | x1.14 (nan-nan) | x0.95 (nan-nan) | x1.08 (nan-nan) | x1.01 (nan-nan) | x0.96 (nan-nan) | x1.16 (nan-nan) | x1.21 (nan-nan) | 1.20 | 0.90 |
+by model, all mm: gauge 5.4, F-gauge -0.2 | ECMWF raw 4.6, weighted excess raw -0.3, factored -0.1 ; GFS raw 6.0, weighted excess raw +0.2, factored -0.1 ; GEM raw 3.7, weighted excess raw -0.4, factored -0.1 | F/gauge without GEM on the same days 0.96
+by model, 25 mm: gauge 34.0, F-gauge +8.0 | ECMWF raw 36.2, weighted excess raw +0.9, factored +2.7 ; GFS raw 49.8, weighted excess raw +5.4, factored +3.1 ; GEM raw 30.4, weighted excess raw -1.0, factored +2.3 | F/gauge without GEM on the same days 1.23
+by model, 50 mm: gauge 47.0, F-gauge +9.7 | ECMWF raw 46.5, weighted excess raw -0.1, factored +2.3 ; GFS raw 65.7, weighted excess raw +6.4, factored +3.1 ; GEM raw 44.7, weighted excess raw -0.6, factored +4.4 | F/gauge without GEM on the same days 1.15
+
+### California, 2024-25 (factors fitted here), leads 1-3: 4296 rows, 8 resorts, 7 stations, 179 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 4296/179/1 | 6.3 / 5.9 / 6.2 / 5.8 | x1.08 (0.89-1.32) | x1.06 (0.95-1.19) | x1.07 (1.07-1.08) | x1.01 (1.00-1.02) | x0.94 (0.81-1.06) | x1.00 (1.00-1.00) | x1.02 (0.88-1.15) | nan | nan |
+| 25 | 342/27/10 | 48.4 / 45.3 / 39.7 / 38.4 | x1.26 (0.99-1.53) | x1.03 (0.87-1.21) | x1.07 (1.06-1.08) | x1.01 (1.00-1.03) | x0.99 (0.86-1.08) | x1.14 (1.09-1.22) | x1.22 (1.08-1.37) | 0.88 | 0.93 |
+| 50 | 120/12/7 | 73.4 / 68.4 / 54.8 / 51.1 | x1.44 (1.00-1.97) | x1.07 (0.82-1.39) | x1.07 (1.07-1.08) | x1.00 (0.99-1.02) | x1.06 (0.95-1.14) | x1.17 (1.07-1.46) | x1.34 (1.20-1.61) | 1.48 | 0.92 |
+by model, all mm: gauge 6.2, F-gauge +0.1 | ECMWF raw 5.5, weighted excess raw -0.3, factored +0.0 ; GFS raw 7.2, weighted excess raw +0.4, factored +0.0 ; GEM raw 4.7, weighted excess raw -0.4, factored +0.1 | F/gauge without GEM on the same days 1.00
+by model, 25 mm: gauge 39.7, F-gauge +8.8 | ECMWF raw 42.2, weighted excess raw +1.0, factored +3.0 ; GFS raw 56.0, weighted excess raw +5.5, factored +2.8 ; GEM raw 36.2, weighted excess raw -0.9, factored +2.9 | F/gauge without GEM on the same days 1.20
+by model, 50 mm: gauge 54.8, F-gauge +18.6 | ECMWF raw 60.9, weighted excess raw +2.4, factored +5.4 ; GFS raw 86.6, weighted excess raw +10.8, factored +6.7 ; GEM raw 57.1, weighted excess raw +0.4, factored +6.6 | F/gauge without GEM on the same days 1.30
+
+### California, judged, lead 1: 1815 rows, 8 resorts, 7 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1815/234/2 | 5.9 / 5.5 / 6.1 / 4.9 | x1.20 (1.02-1.43) | x1.24 (1.06-1.50) | x1.07 (1.06-1.07) | x1.02 (1.01-1.02) | x0.89 (0.82-0.96) | x1.00 (1.00-1.00) | x0.96 (0.90-1.04) | nan | nan |
+| 25 | 160/30/13 | 45.7 / 42.9 / 43.8 / 38.5 | x1.19 (0.98-1.41) | x1.14 (0.95-1.36) | x1.07 (1.06-1.08) | x1.01 (1.00-1.02) | x0.90 (0.80-0.96) | x1.09 (1.06-1.12) | x1.04 (0.96-1.11) | 0.90 | 0.88 |
+| 50 | 56/15/8 | 65.1 / 60.7 / 56.2 / 52.5 | x1.24 (1.03-1.45) | x1.07 (0.90-1.23) | x1.07 (1.06-1.09) | x1.00 (0.99-1.01) | x0.89 (0.78-0.95) | x1.22 (1.15-1.41) | x1.16 (1.12-1.24) | 0.88 | 0.79 |
+by model, all mm: gauge 6.1, F-gauge -0.2 | ECMWF raw 5.1, weighted excess raw -0.4, factored -0.0 ; GFS raw 7.0, weighted excess raw +0.3, factored -0.2 ; GEM raw 4.1, weighted excess raw -0.5, factored +0.0 | F/gauge without GEM on the same days 0.95
+by model, 25 mm: gauge 43.8, F-gauge +1.9 | ECMWF raw 37.2, weighted excess raw -2.7, factored +0.0 ; GFS raw 56.4, weighted excess raw +4.3, factored +0.0 ; GEM raw 34.1, weighted excess raw -2.5, factored +1.9 | F/gauge without GEM on the same days 1.00
+by model, 50 mm: gauge 56.2, F-gauge +8.9 | ECMWF raw 51.2, weighted excess raw -2.0, factored +1.7 ; GFS raw 79.2, weighted excess raw +7.7, factored +1.8 ; GEM raw 51.6, weighted excess raw -1.2, factored +5.4 | F/gauge without GEM on the same days 1.08
+
+### California, judged, lead 2: 1815 rows, 8 resorts, 7 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1815/234/2 | 5.7 / 5.5 / 6.1 / 4.9 | x1.17 (0.94-1.46) | x1.24 (1.06-1.50) | x1.05 (1.05-1.06) | x1.01 (1.00-1.02) | x0.88 (0.78-0.97) | x1.00 (1.00-1.00) | x0.94 (0.83-1.03) | nan | nan |
+| 25 | 135/27/13 | 49.4 / 46.9 / 45.1 / 39.0 | x1.27 (1.03-1.52) | x1.16 (0.97-1.41) | x1.05 (1.04-1.07) | x1.01 (0.99-1.02) | x0.91 (0.76-1.00) | x1.14 (1.07-1.26) | x1.09 (1.00-1.16) | 0.76 | 0.85 |
+| 50 | 57/12/6 | 69.0 / 65.4 / 58.7 / 51.9 | x1.33 (0.99-1.69) | x1.13 (0.92-1.37) | x1.06 (1.05-1.08) | x1.00 (0.97-1.01) | x0.96 (0.85-1.04) | x1.16 (1.10-1.25) | x1.18 (1.07-1.25) | 0.89 | 0.83 |
+by model, all mm: gauge 6.1, F-gauge -0.4 | ECMWF raw 5.1, weighted excess raw -0.4, factored -0.2 ; GFS raw 6.2, weighted excess raw +0.0, factored -0.3 ; GEM raw 4.8, weighted excess raw -0.3, factored +0.1 | F/gauge without GEM on the same days 0.90
+by model, 25 mm: gauge 45.1, F-gauge +4.3 | ECMWF raw 42.2, weighted excess raw -1.2, factored +0.5 ; GFS raw 54.5, weighted excess raw +3.4, factored +0.5 ; GEM raw 43.1, weighted excess raw -0.4, factored +3.2 | F/gauge without GEM on the same days 1.03
+by model, 50 mm: gauge 58.7, F-gauge +10.3 | ECMWF raw 55.6, weighted excess raw -1.3, factored +1.0 ; GFS raw 76.3, weighted excess raw +6.5, factored +2.4 ; GEM raw 65.1, weighted excess raw +1.4, factored +6.9 | F/gauge without GEM on the same days 1.07
+
+### California, judged, lead 3: 1815 rows, 8 resorts, 7 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1815/234/2 | 5.7 / 5.1 / 6.1 / 4.9 | x1.16 (0.95-1.45) | x1.24 (1.06-1.50) | x1.12 (1.10-1.13) | x0.99 (0.99-1.00) | x0.84 (0.74-0.93) | x1.00 (1.00-1.00) | x0.94 (0.82-1.04) | nan | nan |
+| 25 | 129/24/14 | 49.5 / 44.5 / 47.0 / 40.7 | x1.22 (0.95-1.52) | x1.15 (0.97-1.42) | x1.11 (1.10-1.13) | x0.99 (0.99-1.00) | x0.86 (0.73-0.94) | x1.11 (1.07-1.20) | x1.05 (0.94-1.13) | 0.73 | 0.83 |
+| 50 | 60/12/6 | 65.6 / 58.5 / 59.2 / 44.4 | x1.48 (1.05-2.02) | x1.33 (1.03-1.85) | x1.12 (1.11-1.14) | x0.99 (0.98-1.00) | x0.88 (0.78-0.95) | x1.14 (1.09-1.17) | x1.11 (0.99-1.17) | 0.94 | 0.82 |
+by model, all mm: gauge 6.1, F-gauge -0.4 | ECMWF raw 4.8, weighted excess raw -0.5, factored -0.3 ; GFS raw 6.1, weighted excess raw -0.0, factored -0.1 ; GEM raw 4.6, weighted excess raw -0.5, factored +0.0 | F/gauge without GEM on the same days 0.90
+by model, 25 mm: gauge 47.0, F-gauge +2.6 | ECMWF raw 41.3, weighted excess raw -2.2, factored -0.7 ; GFS raw 53.6, weighted excess raw +2.0, factored +1.4 ; GEM raw 39.3, weighted excess raw -2.4, factored +1.9 | F/gauge without GEM on the same days 1.02
+by model, 50 mm: gauge 59.2, F-gauge +6.4 | ECMWF raw 51.9, weighted excess raw -2.8, factored -1.0 ; GFS raw 69.1, weighted excess raw +3.0, factored +2.2 ; GEM raw 56.3, weighted excess raw -0.9, factored +5.2 | F/gauge without GEM on the same days 1.03
+
+### Utah, judged, leads 1-3: 4893 rows, 7 resorts, 5 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 4893/234/2 | 4.4 / 3.2 / 3.9 / 3.7 | x1.20 (1.07-1.40) | x1.07 (1.00-1.17) | x1.38 (1.36-1.39) | x0.97 (0.96-0.98) | x0.84 (0.78-0.91) | x1.00 (1.00-1.00) | x1.12 (1.04-1.22) | nan | nan |
+| 25 | 227/24/15 | 32.6 / 23.5 / 29.7 / 28.6 | x1.14 (0.96-1.49) | x1.04 (0.94-1.23) | x1.39 (1.37-1.41) | x0.98 (0.97-0.99) | x0.67 (0.60-0.77) | x1.20 (1.11-1.31) | x1.10 (0.99-1.27) | 1.02 | 0.78 |
+| 50 | 10/1/1 | 53.2 / 38.7 / 37.6 / 20.3 | x2.62 (nan-nan) | x1.85 (nan-nan) | x1.38 (nan-nan) | x0.98 (nan-nan) | x0.59 (nan-nan) | x1.77 (nan-nan) | x1.41 (nan-nan) | 0.33 | 0.50 |
+by model, all mm: gauge 3.9, F-gauge +0.5 | ECMWF raw 2.5, weighted excess raw -0.6, factored +0.3 ; GFS raw 3.7, weighted excess raw -0.1, factored +0.1 ; GEM raw 3.8, weighted excess raw -0.0, factored +0.1 | F/gauge without GEM on the same days 1.12
+by model, 25 mm: gauge 29.7, F-gauge +3.0 | ECMWF raw 18.8, weighted excess raw -4.3, factored +2.2 ; GFS raw 27.8, weighted excess raw -0.7, factored +0.8 ; GEM raw 25.3, weighted excess raw -1.2, factored -0.0 | F/gauge without GEM on the same days 1.14
+by model, 50 mm: gauge 37.6, F-gauge +15.6 | ECMWF raw 30.0, weighted excess raw -3.0, factored +7.7 ; GFS raw 40.4, weighted excess raw +1.1, factored +2.0 ; GEM raw 48.3, weighted excess raw +3.0, factored +5.9 | F/gauge without GEM on the same days 1.36
+
+### Colorado, judged, leads 1-3: 5583 rows, 8 resorts, 8 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 5583/234/2 | 2.3 / 1.9 / 2.1 / 2.1 | x1.09 (1.01-1.18) | x1.00 (0.93-1.08) | x1.17 (1.17-1.17) | x0.99 (0.98-0.99) | x0.95 (0.90-1.00) | x1.00 (1.00-1.00) | x1.09 (1.04-1.15) | nan | nan |
+| 25 | 44/11/8 | 36.6 / 31.5 / 34.6 / 30.7 | x1.19 (1.00-1.51) | x1.13 (0.83-1.52) | x1.16 (1.14-1.17) | x0.98 (0.94-0.99) | x0.83 (0.74-1.02) | x1.13 (1.08-1.23) | x1.06 (0.94-1.33) | 1.13 | 0.81 |
+| 50+ | 5 rows: too few |
+by model, all mm: gauge 2.1, F-gauge +0.2 | ECMWF raw 1.8, weighted excess raw -0.1, factored +0.1 ; GFS raw 2.0, weighted excess raw -0.0, factored +0.1 ; GEM raw 2.1, weighted excess raw -0.0, factored +0.0 | F/gauge without GEM on the same days 1.12
+by model, 25 mm: gauge 34.6, F-gauge +2.0 | ECMWF raw 25.6, weighted excess raw -3.6, factored -0.7 ; GFS raw 34.0, weighted excess raw -0.2, factored +1.7 ; GEM raw 37.4, weighted excess raw +0.6, factored +0.9 | F/gauge without GEM on the same days 1.04
+
+### Wyoming, judged, leads 1-3: 1224 rows, 2 resorts, 2 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1224/234/2 | 4.7 / 4.1 / 3.8 / 4.1 | x1.15 (1.04-1.32) | x0.94 (0.88-1.01) | x1.14 (1.11-1.17) | x0.93 (0.91-0.94) | x1.16 (1.05-1.30) | x1.00 (1.00-1.00) | x1.22 (1.12-1.37) | nan | nan |
+| 25 | 28/11/8 | 31.0 / 29.3 / 26.2 / 29.8 | x1.04 (0.98-1.18) | x0.88 (0.75-0.96) | x1.06 (1.02-1.10) | x0.90 (0.87-0.92) | x0.98 (0.94-1.12) | x1.28 (1.13-1.59) | x1.18 (1.07-1.49) | 1.17 | 0.73 |
+| 50+ | 1 rows: too few |
+by model, all mm: gauge 3.8, F-gauge +0.9 | ECMWF raw 2.5, weighted excess raw -0.5, factored +0.2 ; GFS raw 4.2, weighted excess raw +0.1, factored +0.2 ; GEM raw 6.6, weighted excess raw +0.7, factored +0.4 | F/gauge without GEM on the same days 1.15
+by model, 25 mm: gauge 26.2, F-gauge +4.8 | ECMWF raw 12.7, weighted excess raw -5.4, factored -1.5 ; GFS raw 28.1, weighted excess raw +0.6, factored +0.7 ; GEM raw 57.2, weighted excess raw +7.9, factored +5.6 | F/gauge without GEM on the same days 0.96
+
+### Oregon, judged, leads 1-3: 63 rows, 3 resorts, 2 stations, 7 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 63/7/1 | 26.6 / 23.8 / 18.4 / 19.8 | x1.34 (1.20-2.51) | x0.93 (0.90-1.12) | x1.12 (1.11-1.12) | x0.97 (0.96-0.97) | x1.33 (1.22-2.11) | x1.00 (1.00-1.00) | x1.45 (1.33-2.25) | nan | nan |
+| 25 | 31/4/2 | 44.5 / 39.7 / 29.1 / 34.9 | x1.28 (1.17-2.74) | x0.83 (0.83-0.93) | x1.12 (1.11-1.12) | x0.97 (0.96-0.97) | x1.34 (1.26-2.58) | x1.05 (1.03-1.08) | x1.53 (1.42-2.95) | 1.29 | 1.31 |
+| 50 | 8/1/1 | 63.8 / 56.2 / 26.7 / 41.9 | x1.52 (nan-nan) | x0.64 (nan-nan) | x1.13 (nan-nan) | x0.99 (nan-nan) | x1.20 (nan-nan) | x1.76 (nan-nan) | x2.39 (nan-nan) | 1.33 | 0.81 |
+by model, all mm: gauge 18.4, F-gauge +8.2 | ECMWF raw 19.9, weighted excess raw +0.6, factored +2.8 ; GFS raw 26.6, weighted excess raw +2.8, factored +2.4 ; GEM raw 26.9, weighted excess raw +1.9, factored +3.0 | F/gauge without GEM on the same days 1.39
+by model, 25 mm: gauge 29.1, F-gauge +15.4 | ECMWF raw 33.5, weighted excess raw +1.7, factored +5.5 ; GFS raw 41.5, weighted excess raw +4.3, factored +3.5 ; GEM raw 48.1, weighted excess raw +4.6, factored +6.4 | F/gauge without GEM on the same days 1.42
+by model, 50 mm: gauge 26.7, F-gauge +37.1 | ECMWF raw 55.1, weighted excess raw +11.2, factored +17.3 ; GFS raw 61.1, weighted excess raw +11.8, factored +11.2 ; GEM raw 53.6, weighted excess raw +6.6, factored +8.7 | F/gauge without GEM on the same days 2.45
+
+### Idaho+Montana, judged, leads 1-3: 1401 rows, 2 resorts, 2 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1401/234/2 | 2.3 / 2.1 / 2.3 / 2.3 | x1.03 (0.93-1.18) | x1.03 (0.96-1.11) | x1.09 (1.08-1.11) | x1.00 (1.00-1.01) | x0.91 (0.84-1.01) | x1.00 (1.00-1.00) | x1.00 (0.92-1.12) | nan | nan |
+| 25+ | 6 rows: too few |
+| 50+ | 0 rows: too few |
+by model, all mm: gauge 2.3, F-gauge +0.0 | ECMWF raw 2.2, weighted excess raw -0.1, factored +0.1 ; GFS raw 2.1, weighted excess raw -0.1, factored -0.1 ; GEM raw 2.1, weighted excess raw -0.1, factored -0.0 | F/gauge without GEM on the same days 1.01
+
+### New Mexico, judged, leads 1-3: 1296 rows, 2 resorts, 2 stations, 233 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1296/233/2 | 1.1 / 1.2 / 1.9 / 1.6 | x0.72 (0.60-0.87) | x1.18 (1.08-1.33) | x0.95 (0.94-0.96) | x0.97 (0.97-0.98) | x0.66 (0.56-0.75) | x1.00 (1.00-1.00) | x0.61 (0.52-0.70) | nan | nan |
+| 25+ | 3 rows: too few |
+| 50+ | 0 rows: too few |
+by model, all mm: gauge 1.9, F-gauge -0.7 | ECMWF raw 0.9, weighted excess raw -0.4, factored -0.3 ; GFS raw 1.5, weighted excess raw -0.1, factored -0.2 ; GEM raw 1.3, weighted excess raw -0.2, factored -0.2 | F/gauge without GEM on the same days 0.59
+
+### Nevada, judged, leads 1-3: 696 rows, 1 resorts, 1 stations, 232 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 696/232/2 | 4.0 / 3.1 / 6.2 / 5.3 | x0.75 (0.67-0.85) | x1.16 (1.06-1.28) | x1.27 (1.26-1.29) | x1.04 (1.03-1.05) | x0.49 (0.44-0.54) | x1.00 (1.00-1.00) | x0.65 (0.58-0.72) | nan | nan |
+| 25 | 32/13/7 | 42.4 / 33.9 / 61.1 / 54.3 | x0.78 (0.70-0.84) | x1.13 (1.04-1.18) | x1.25 (1.23-1.28) | x1.05 (1.04-1.06) | x0.50 (0.46-0.53) | x1.06 (1.01-1.16) | x0.69 (0.66-0.72) | 0.51 | 0.60 |
+| 50 | 10/5/4 | 59.5 / 48.4 / 80.0 / 64.5 | x0.92 (0.78-1.07) | x1.24 (1.03-1.49) | x1.23 (1.19-1.27) | x1.05 (1.02-1.08) | x0.54 (0.49-0.59) | x1.07 (1.00-1.09) | x0.74 (0.64-0.85) | 0.48 | 0.56 |
+by model, all mm: gauge 6.2, F-gauge -2.2 | ECMWF raw 3.5, weighted excess raw -1.1, factored -0.7 ; GFS raw 4.1, weighted excess raw -0.7, factored -0.6 ; GEM raw 1.5, weighted excess raw -1.3, factored -0.9 | F/gauge without GEM on the same days 0.72
+by model, 25 mm: gauge 61.1, F-gauge -18.7 | ECMWF raw 36.0, weighted excess raw -10.0, factored -6.0 ; GFS raw 46.9, weighted excess raw -4.7, factored -3.9 ; GEM raw 14.1, weighted excess raw -12.5, factored -8.9 | F/gauge without GEM on the same days 0.78
+by model, 50 mm: gauge 80.0, F-gauge -20.5 | ECMWF raw 44.5, weighted excess raw -14.4, factored -9.3 ; GFS raw 73.2, weighted excess raw -2.5, factored -1.5 ; GEM raw 20.9, weighted excess raw -14.8, factored -9.7 | F/gauge without GEM on the same days 0.82
+
+### Canada (BC pillows), judged, leads 1-3: 1278 rows, 2 resorts, 2 stations, 226 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 1278/226/2 | 3.4 / 3.0 / 4.6 / 4.3 | x0.79 (0.72-0.88) | x1.08 (0.96-1.24) | x1.12 (1.11-1.13) | x0.96 (0.96-0.97) | x0.68 (0.59-0.77) | x1.00 (1.00-1.00) | x0.73 (0.63-0.83) | nan | nan |
+| 25+ | 5 rows: too few |
+| 50+ | 1 rows: too few |
+by model, all mm: gauge 4.6, F-gauge -1.2 | ECMWF raw 2.4, weighted excess raw -0.9, factored -0.5 ; GFS raw 2.7, weighted excess raw -0.6, factored -0.6 ; GEM raw 4.2, weighted excess raw -0.1, factored -0.1 | F/gauge without GEM on the same days 0.68
+
+### West without Grand Targhee, judged, leads 1-3: 20076 rows, 32 resorts, 28 stations, 234 dates
+| days | rows/dates/storms | F / raw / gauge / swe mean mm | TOTAL F/swe | pillow | factors | weights | size | placement | F/gauge | freq bias (F>=t over gauge>=t) | gauge fell on gauge>=t days: F/gauge |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 20076/234/2 | 3.9 / 3.3 / 3.9 / 3.4 | x1.13 (1.03-1.25) | x1.13 (1.04-1.25) | x1.17 (1.16-1.19) | x0.99 (0.99-1.00) | x0.86 (0.82-0.90) | x1.00 (1.00-1.00) | x1.00 (0.95-1.05) | nan | nan |
+| 25 | 778/55/22 | 42.1 / 36.7 / 39.7 / 35.8 | x1.17 (1.01-1.39) | x1.11 (0.97-1.28) | x1.15 (1.12-1.18) | x1.00 (0.99-1.00) | x0.81 (0.74-0.88) | x1.14 (1.10-1.22) | x1.06 (1.01-1.12) | 0.86 | 0.82 |
+| 50 | 206/18/11 | 65.7 / 59.6 / 57.9 / 48.9 | x1.34 (1.07-1.65) | x1.18 (0.96-1.42) | x1.10 (1.09-1.14) | x1.00 (0.98-1.01) | x0.85 (0.77-0.91) | x1.21 (1.17-1.31) | x1.14 (1.07-1.21) | 0.80 | 0.75 |
+by model, all mm: gauge 3.9, F-gauge -0.0 | ECMWF raw 2.9, weighted excess raw -0.4, factored +0.0 ; GFS raw 3.8, weighted excess raw -0.0, factored -0.0 ; GEM raw 3.2, weighted excess raw -0.2, factored +0.0 | F/gauge without GEM on the same days 0.99
+by model, 25 mm: gauge 39.7, F-gauge +2.4 | ECMWF raw 32.1, weighted excess raw -3.0, factored +0.5 ; GFS raw 44.5, weighted excess raw +1.6, factored +0.7 ; GEM raw 33.9, weighted excess raw -1.6, factored +1.2 | F/gauge without GEM on the same days 1.04
+by model, 50 mm: gauge 57.9, F-gauge +7.8 | ECMWF raw 51.4, weighted excess raw -2.6, factored +0.7 ; GFS raw 72.6, weighted excess raw +5.0, factored +2.2 ; GEM raw 55.5, weighted excess raw -0.7, factored +4.9 | F/gauge without GEM on the same days 1.07
+
+## California, judged, leads 1-3, F 50+: each storm: dates, rows, resorts, F / raw / gauge / swe mean mm
+  2025-11-13..2025-11-13 9 rows 6 resorts: 61 / 56 / 52 / 0
+  2025-12-21..2025-12-26 73 rows 8 resorts: 76 / 70 / 63 / 46
+  2026-01-03..2026-01-04 26 rows 6 resorts: 60 / 54 / 53 / 56
+  2026-02-16..2026-02-17 31 rows 7 resorts: 61 / 57 / 60 / 72
+  2026-02-24..2026-02-24 14 rows 6 resorts: 63 / 55 / 61 / 39
+  2026-04-12..2026-04-12 1 rows 1 resorts: 57 / 54 / 36 / 33
+  2026-04-21..2026-04-21 1 rows 1 resorts: 53 / 51 / 13 / 15
+  2026-11-18..2026-11-19 18 rows 6 resorts: 57 / 53 / 47 / 50
+
+## C1. Persistent place errors (resort point, grid cell, station height and distance): learned on 2024-25, checked on judged days, leads 1-3
+site bear-valley (California, 356:CA:SNTL, 17 km, station +155 m): F/gauge 2024-25 1.91, judged 1.81
+site brighton (Utah, 814:UT:SNTL, 6 km, station -112 m): F/gauge 2024-25 1.51, judged 1.60
+site grand-targhee (Wyoming, 1082:WY:SNTL, 1 km, station +50 m): F/gauge 2024-25 1.29, judged 1.39
+site steamboat (Colorado, 457:CO:SNTL, 9 km, station -149 m): F/gauge 2024-25 1.13, judged 1.34
+site solitude (Utah, 366:UT:SNTL, 2 km, station -67 m): F/gauge 2024-25 1.31, judged 1.34
+site crested-butte (Colorado, 380:CO:SNTL, 1 km, station -46 m): F/gauge 2024-25 1.27, judged 1.31
+site powder-mountain (Utah, 1300:UT:SNTL, 1 km, station +74 m): F/gauge 2024-25 1.19, judged 1.18
+site aspen-highlands (Colorado, 1101:CO:SNTL, 23 km, station +71 m): F/gauge 2024-25 1.23, judged 1.17
+site park-city (Utah, 366:UT:SNTL, 6 km, station +105 m): F/gauge 2024-25 1.05, judged 1.10
+site vail (Colorado, 842:CO:SNTL, 1 km, station +150 m): F/gauge 2024-25 1.02, judged 1.10
+site jackson-hole (Wyoming, 689:WY:SNTL, 10 km, station -64 m): F/gauge 2024-25 1.05, judged 1.10
+site big-sky (Montana, 590:MT:SNTL, 1 km, station -48 m): F/gauge 2024-25 1.15, judged 1.06
+site palisades (California, 784:CA:SNTL, 1 km, station +133 m): F/gauge 2024-25 1.21, judged 1.06
+site heavenly (California, 518:CA:SNTL, 1 km, station +68 m): F/gauge 2024-25 0.97, judged 1.03
+site arapahoe-basin (Colorado, 602:CO:SNTL, 5 km, station -66 m): F/gauge 2024-25 0.94, judged 1.02
+site breckenridge (Colorado, 485:CO:SNTL, 15 km, station +28 m): F/gauge 2024-25 0.92, judged 1.01
+site kirkwood (California, 1331:CA:SNTL, 11 km, station -49 m): F/gauge 2024-25 1.06, judged 0.96
+site alta (Utah, 766:UT:SNTL, 3 km, station -191 m): F/gauge 2024-25 0.90, judged 0.96
+site snowbird (Utah, 766:UT:SNTL, 1 km, station -63 m): F/gauge 2024-25 0.90, judged 0.96
+site snowbasin (Utah, 332:UT:SNTL, 20 km, station -42 m): F/gauge 2024-25 0.87, judged 0.96
+site sierra-at-tahoe (California, 463:CA:SNTL, 6 km, station -28 m): F/gauge 2024-25 0.99, judged 0.96
+site sun-valley (Idaho, 537:ID:SNTL, 19 km, station +51 m): F/gauge 2024-25 1.16, judged 0.94
+site wolf-creek (Colorado, 874:CO:SNTL, 0 km, station -53 m): F/gauge 2024-25 1.08, judged 0.88
+site sugar-bowl (California, 428:CA:SNTL, 3 km, station -226 m): F/gauge 2024-25 0.93, judged 0.86
+site homewood (California, 848:CA:SNTL, 7 km, station -93 m): F/gauge 2024-25 0.72, judged 0.70
+site northstar (California, 784:CA:SNTL, 15 km, station +159 m): F/gauge 2024-25 0.80, judged 0.67
+site mt-rose (Nevada, 652:NV:SNTL, 1 km, station +3 m): F/gauge 2024-25 0.70, judged 0.65
+site taos (New Mexico, 1168:NM:SNTL, 1 km, station +156 m): F/gauge 2024-25 0.96, judged 0.61
+site ski-santa-fe (New Mexico, 922:NM:SNTL, 3 km, station +91 m): F/gauge 2024-25 0.98, judged 0.60
+resorts 29: correlation of ln(F/gauge) between winters 0.83; spread (sd of ln) 0.21, 0.26; against station height offset r -0.09, slope per +100 m -0.024; against km r 0.12
+West judged, F >= 0: F/gauge 1.003 -> with last winter's resort factor (same days) 1.019, (days picked anew) 1.019; mean abs miss 2.18 -> 2.04
+West judged, F >= 25: F/gauge 1.050 -> with last winter's resort factor (same days) 1.069, (days picked anew) 1.068; mean abs miss 14.52 -> 12.34
+West judged, F >= 50: F/gauge 1.114 -> with last winter's resort factor (same days) 1.107, (days picked anew) 1.129; mean abs miss 21.19 -> 16.02
+California judged, F >= 0: F/gauge 0.946 -> with last winter's resort factor (same days) 0.980, (days picked anew) 0.980; mean abs miss 2.84 -> 2.55
+California judged, F >= 25: F/gauge 1.064 -> with last winter's resort factor (same days) 1.074, (days picked anew) 1.071; mean abs miss 16.40 -> 13.66
+California judged, F >= 50: F/gauge 1.146 -> with last winter's resort factor (same days) 1.112, (days picked anew) 1.137; mean abs miss 21.15 -> 15.92
+
+## C5. Truth missing on big forecast days (judged, West)
+F >= 0: rows 50085, no swe 2100, no gauge 2436, fault flag 0; mean F with swe 3.7, without 6.0
+F >= 25: rows 1600, no swe 129, no gauge 134, fault flag 0; mean F with swe 39.8, without 36.9
+F >= 50: rows 307, no swe 12, no gauge 12, fault flag 0; mean F with swe 64.6, without 59.6
+F >= 100: rows 10, no swe 0, no gauge 0, fault flag 0; mean F with swe 109.9, without nan
+
+SNOTEL archive: 79 stations; first day 2020-11-01 ; with coordinates 79
+
+## C2. Truth limits: what a PERFECT forecast would look like
+Same station, gauge against pillow (6 winters, raw daily gains, 0 to 150 mm):
+  gauge >= 25: n 3491, swe/gauge 0.85; swe >= 25: n 3302, gauge/swe 0.88; all days swe/gauge 0.92
+  gauge >= 50: n 734, swe/gauge 0.74; swe >= 50: n 694, gauge/swe 0.85; all days swe/gauge 0.92
+Gains over 150 mm in a day (thrown out of the truth), with the other instrument:
+   2021-01-11 642:WA:SNTL precip_accum 201 None
+   2022-02-27 642:WA:SNTL swe 163 112
+   2022-02-27 791:WA:SNTL swe 292 142
+   2022-11-03 651:OR:SNTL precip_accum 152 -25
+   2022-12-29 463:CA:SNTL precip_accum 234 168
+   2022-12-29 463:CA:SNTL swe 168 234
+   2022-12-29 848:CA:SNTL precip_accum 157 8
+   2022-12-30 463:CA:SNTL precip_accum 163 36
+   2025-12-09 909:WA:SNTL precip_accum 155 -18
+  total 9; days 100 to 150 mm: gauge 48, swe 45 of 81281
+A second station standing in as a perfect forecast (gauge both sides; long-run ratio between the two removed; both directions):
+| area | km apart | height apart m | pairs | says >= mm | n | dates | storms | fell / said |
+|---|---|---|---|---|---|---|---|---|
+| West | 0-12 | <=300 | 28 | 25 | 2043 | 317 | 99 | 0.90 |
+| West | 0-12 | <=300 | 28 | 50 | 405 | 107 | 66 | 0.89 |
+| West | 12-25 | <=300 | 45 | 25 | 4859 | 546 | 111 | 0.90 |
+| West | 12-25 | <=300 | 45 | 50 | 1315 | 224 | 100 | 0.84 |
+| West | 25-40 | <=300 | 28 | 25 | 2539 | 211 | 88 | 0.90 |
+| West | 25-40 | <=300 | 28 | 50 | 703 | 87 | 51 | 0.83 |
+| California+Nevada | 0-12 | <=300 | 10 | 25 | 1053 | 138 | 66 | 0.95 |
+| California+Nevada | 0-12 | <=300 | 10 | 50 | 308 | 63 | 40 | 0.90 |
+| California+Nevada | 12-25 | <=300 | 26 | 25 | 3525 | 191 | 79 | 0.92 |
+| California+Nevada | 12-25 | <=300 | 26 | 50 | 1038 | 87 | 48 | 0.86 |
+| California+Nevada | 25-40 | <=300 | 18 | 25 | 2411 | 173 | 77 | 0.91 |
+| California+Nevada | 25-40 | <=300 | 18 | 50 | 695 | 83 | 48 | 0.83 |
+
+## C3. Rain or snow at the station height: our 2 C rule, before NBM's line and the warm cap. Truth = snow_level_check v2 (gauge 5 mm+; depth rise; station day mean 1 C or more for rain)
+| area | leads | F >= | rows called snow | dates | rain | mixed | no rise but cold | snow | no truth | share of our snow water that was RAIN | plus MIXED at half |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| West | 1-3 | 10 | 2515 | 124 | 101 | 99 | 263 | 762 | 1290 | 0.08 | 0.12 |
+| West | 1-3 | 25 | 806 | 67 | 35 | 39 | 119 | 333 | 280 | 0.07 | 0.11 |
+| West | 1-3 | 50 | 197 | 22 | 11 | 12 | 24 | 113 | 37 | 0.07 | 0.11 |
+| West | 4 | 10 | 870 | 114 | 32 | 31 | 85 | 273 | 449 | 0.09 | 0.14 |
+| West | 4 | 25 | 261 | 55 | 16 | 18 | 37 | 110 | 80 | 0.10 | 0.16 |
+| West | 4 | 50 | 49 | 15 | 7 | 5 | 5 | 25 | 7 | 0.16 | 0.22 |
+| California | 1-3 | 10 | 784 | 50 | 74 | 48 | 81 | 281 | 300 | 0.12 | 0.17 |
+| California | 1-3 | 25 | 392 | 31 | 32 | 19 | 52 | 181 | 108 | 0.10 | 0.14 |
+| California | 1-3 | 50 | 159 | 16 | 11 | 8 | 24 | 95 | 21 | 0.08 | 0.12 |
+| California | 4 | 10 | 250 | 45 | 24 | 12 | 25 | 93 | 96 | 0.16 | 0.21 |
+| California | 4 | 25 | 137 | 26 | 16 | 10 | 18 | 66 | 27 | 0.16 | 0.21 |
+| California | 4 | 50 | 43 | 11 | 7 | 5 | 5 | 21 | 5 | 0.17 | 0.25 |
+| Utah | 1-3 | 10 | 769 | 56 | 20 | 47 | 92 | 234 | 376 | 0.04 | 0.12 |
+| Utah | 1-3 | 25 | 223 | 23 | 3 | 20 | 37 | 85 | 78 | 0.02 | 0.10 |
+| Utah | 1-3 | 50 | 10 | 1 | 0 | 4 | 0 | 0 | 6 | 0.00 | 0.50 |
+| Utah | 4 | 10 | 301 | 55 | 6 | 15 | 28 | 91 | 161 | 0.03 | 0.10 |
+| Utah | 4 | 25 | 66 | 16 | 0 | 7 | 12 | 20 | 27 | 0.00 | 0.10 |
+
+## C4. Adding days up: totals from one issue, against gauge totals. Threshold is per day on average
+| area | winters | days | mean per day >= | totals | issues | storms | F / gauge | F / swe | gauge reached F | F above every total the station has had in the period (rows used) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| West | test+live | 3 | 0 | 6677 | 230 | 2 | 1.01 | 1.12 | 55% | max F 238, max gauge 244 |
+| West | test+live | 3 | 25 | 137 | 27 | 9 | 1.08 | 1.20 | 41% | max F 238, max gauge 244 |
+| West | test+live | 3 | 40 | 53 | 13 | 4 | 1.22 | 1.43 | 28% | max F 238, max gauge 244 |
+| West | test+live | 4 | 0 | 6585 | 228 | 2 | 1.01 | 1.12 | 52% | max F 254, max gauge 307 |
+| West | test+live | 4 | 25 | 127 | 23 | 6 | 1.07 | 1.21 | 43% | max F 254, max gauge 307 |
+| West | test+live | 4 | 40 | 37 | 10 | 3 | 1.26 | 1.54 | 27% | max F 254, max gauge 307 |
+| West | live | 5 | 0 | 1318 | 51 | 1 | 0.99 | 1.02 | 53% | max F 133, max gauge 150 |
+| West | live | 5 | 25 | 5 | 2 | 2 | 1.19 | 1.11 | 0% | max F 133, max gauge 150 |
+| West | live | 5 | 40 | 0 |
+| West | live | 7 | 0 | 1211 | 49 | 1 | 0.97 | 0.98 | 52% | max F 178, max gauge 193 |
+| West | live | 7 | 25 | 1 |
+| West | live | 7 | 40 | 0 |
+| California | test+live | 3 | 0 | 1771 | 230 | 2 | 0.94 | 1.18 | 68% | max F 238, max gauge 244 |
+| California | test+live | 3 | 25 | 113 | 23 | 7 | 1.11 | 1.25 | 38% | max F 238, max gauge 244 |
+| California | test+live | 3 | 40 | 50 | 12 | 3 | 1.24 | 1.46 | 26% | max F 238, max gauge 244 |
+| California | test+live | 4 | 0 | 1749 | 228 | 2 | 0.93 | 1.16 | 65% | max F 254, max gauge 307 |
+| California | test+live | 4 | 25 | 114 | 21 | 5 | 1.10 | 1.25 | 40% | max F 254, max gauge 307 |
+| California | test+live | 4 | 40 | 37 | 10 | 3 | 1.26 | 1.54 | 27% | max F 254, max gauge 307 |
+| California | live | 5 | 0 | 327 | 51 | 1 | 0.95 | 1.01 | 58% | max F 131, max gauge 142 |
+| California | live | 5 | 25 | 2 |
+| California | live | 5 | 40 | 0 |
+| California | live | 7 | 0 | 301 | 49 | 1 | 0.99 | 1.03 | 47% | max F 178, max gauge 180 |
+| California | live | 7 | 25 | 1 |
+| California | live | 7 | 40 | 0 |
+
+## D. Largest gains on record in our archive (2020-21 on, winters only), mm, by period length, gauge / swe; for the alarm
+record bear-valley 356:CA:SNTL: 1d 84/84, 2d 137/142, 3d 157/170, 5d 213/211, 7d 272/295
+record heavenly 518:CA:SNTL: 1d 107/119, 2d 137/150, 3d 147/168, 5d 203/211, 7d 218/231
+record homewood 848:CA:SNTL: 1d 147/107, 2d 216/190, 3d 318/249, 5d 422/320, 7d 432/335
+record kirkwood 1331:CA:SNTL: 1d 109/137, 2d 147/224, 3d 173/264, 5d 257/320, 7d 297/348
+record mt-rose 652:NV:SNTL: 1d 122/119, 2d 178/178, 3d 224/224, 5d 302/269, 7d 333/297
+record northstar 784:CA:SNTL: 1d 135/140, 2d 249/188, 3d 262/213, 5d 351/340, 7d 353/343
+record palisades 784:CA:SNTL: 1d 135/140, 2d 249/188, 3d 262/213, 5d 351/340, 7d 353/343
+record sierra-at-tahoe 463:CA:SNTL: 1d 104/124, 2d 251/203, 3d 414/244, 5d 518/348, 7d 536/396
+record sugar-bowl 428:CA:SNTL: 1d 127/107, 2d 208/168, 3d 226/218, 5d 312/338, 7d 335/391
+
+## C6. Independent water truth: CoCoRaHS gauges, own 24 h window, leads 1-3 (each station-window-lead once). Water only for 2025-26 and this season
+| area | height class | winters | F >= | rows/dates/storms | stations | F / gauge (90% by storm) | raw / gauge |
+|---|---|---|---|---|---|---|---|
+| California+Nevada | slope/upper | judged | 0 | 666/222/2 | 1 | 1.35 (1.23-1.50) | 1.27 |
+| California+Nevada | slope/upper | judged | 25 | 57/24/13 | 1 | 1.30 (1.21-1.38) | 1.23 |
+| California+Nevada | slope/upper | judged | 50 | 14/7/5 | 1 | 1.41 (1.33-1.48) | 1.34 |
+| California+Nevada | slope/upper | 2024-25 | 0 | 540/180/1 | 1 | 1.47 (1.29-1.67) | 1.40 |
+| California+Nevada | slope/upper | 2024-25 | 25 | 38/17/7 | 1 | 1.58 (1.43-1.81) | 1.52 |
+| California+Nevada | slope/upper | 2024-25 | 50 | 15/5/5 | 1 | 1.76 (1.61-1.93) | 1.70 |
+| California+Nevada | base/valley | judged | 0 | 525/154/8 | 3 | 1.44 (1.26-1.61) | 1.33 |
+| California+Nevada | base/valley | judged | 25 | 60/18/10 | 2 | 1.49 (1.37-1.69) | 1.40 |
+| California+Nevada | base/valley | judged | 50 | 19/8/5 | 2 | 1.92 (1.74-2.03) | 1.79 |
+| California+Nevada | base/valley | 2024-25 | 0 | 609/180/1 | 2 | 1.93 (1.56-2.35) | 1.80 |
+| California+Nevada | base/valley | 2024-25 | 25 | 61/22/11 | 2 | 2.11 (1.61-2.62) | 1.97 |
+| California+Nevada | base/valley | 2024-25 | 50 | 26/10/5 | 2 | 2.35 (1.71-3.06) | 2.18 |
+| Rockies | slope/upper | judged | 0 | 1077/226/2 | 3 | 1.24 (1.08-1.50) | 1.05 |
+| Rockies | slope/upper | 2024-25 | 0 | 918/180/1 | 2 | 1.33 (1.09-1.77) | 1.13 |
+| Rockies | base/valley | judged | 0 | 4371/226/2 | 11 | 1.80 (1.68-1.94) | 1.54 |
+| Rockies | base/valley | judged | 25 | 86/28/19 | 8 | 1.84 (1.55-2.20) | 1.56 |
+| Rockies | base/valley | 2024-25 | 0 | 3615/180/1 | 11 | 2.02 (1.91-2.15) | 1.77 |
+| Rockies | base/valley | 2024-25 | 25 | 38/18/9 | 6 | 2.33 (1.95-2.95) | 2.01 |
+| Northeast | slope/upper | judged | 0 | 105/35/7 | 2 | 1.10 (0.88-1.28) | 0.97 |
+| Northeast | slope/upper | judged | 25 | 10/4/3 | 1 | 1.26 (0.92-1.42) | 1.12 |
+| Northeast | base/valley | judged | 0 | 2052/226/2 | 6 | 1.31 (1.22-1.42) | 1.16 |
+| Northeast | base/valley | judged | 25 | 38/12/11 | 6 | 1.25 (1.16-1.72) | 1.10 |
+| Northeast | base/valley | judged | 50 | 12/1/1 | 5 | 1.16 (1.16-1.16) | 1.01 |
+| Northeast | base/valley | 2024-25 | 0 | 1101/180/1 | 3 | 1.42 (1.35-1.50) | 1.26 |
+| Northeast | base/valley | 2024-25 | 25 | 32/9/9 | 3 | 1.49 (1.42-1.64) | 1.30 |
+| Washington+Oregon | base/valley | judged | 0 | 1305/226/2 | 3 | 2.03 (1.81-2.28) | 2.06 |
+| Washington+Oregon | base/valley | judged | 25 | 194/69/25 | 3 | 1.70 (1.50-1.97) | 1.77 |
+| Washington+Oregon | base/valley | judged | 50 | 31/18/11 | 3 | 1.28 (1.01-1.95) | 1.31 |
+| Washington+Oregon | base/valley | 2024-25 | 0 | 1047/180/1 | 3 | 2.25 (2.05-2.46) | 2.25 |
+| Washington+Oregon | base/valley | 2024-25 | 25 | 115/47/14 | 2 | 2.09 (1.89-2.33) | 2.13 |
+| Washington+Oregon | base/valley | 2024-25 | 50 | 21/12/8 | 2 | 1.71 (1.40-2.21) | 1.73 |
+
+## C7. Snow chain on boards, WINTER 2024-25 ONLY (the ratio line was fitted on it, so this is in-sample): cm called / cm on the board, split into water and centimetres per water
+| area | F >= | rows/dates/storms | stations | cm called / board (90% by storm) | water called / gauge | cm per water called / measured | share of our cm on boards with under 1 cm per 10 mm | same cm-per-water, T <= 0 and snow only |
+|---|---|---|---|---|---|---|---|---|
+| California+Nevada | 0 | 1119/180/1 | 3 | 1.59 (1.31-1.94) | 1.73 | 0.92 | 0.02 | 1.02 (n 90) |
+| California+Nevada | 25 | 98/22/11 | 3 | 1.96 (1.62-2.54) | 1.88 | 1.04 | 0.01 | 1.04 (n 29) |
+| California+Nevada | 50 | 41/10/5 | 3 | 1.85 (1.44-3.31) | 2.11 | 0.88 | 0.00 | 0.81 (n 9) |
+| West | 0 | 3762/180/1 | 11 | 1.37 (1.23-1.54) | 1.64 | 0.83 | 0.01 | 0.92 (n 493) |
+| West | 25 | 105/25/13 | 7 | 1.79 (1.43-2.34) | 1.83 | 0.98 | 0.01 | 1.01 (n 35) |
+| West | 50 | 41/10/5 | 3 | 1.85 (1.44-3.31) | 2.11 | 0.88 | 0.00 | 0.81 (n 9) |
+| Northeast | 0 | 1005/179/1 | 3 | 1.45 (1.19-1.80) | 1.39 | 1.04 | 0.15 | 1.09 (n 142) |
+| Northeast | 25 | 30/9/9 | 3 | 2.05 (1.00-3.72) | 1.49 | 1.37 | 0.18 | 1.73 (n 6) |
