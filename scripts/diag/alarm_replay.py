@@ -34,6 +34,7 @@ con.execute("INSERT INTO q SELECT rid, d, i, timezone(tz, CAST(d AS TIMESTAMP)),
 ens = {}
 for md in sorted(Path(arch, "source=dynamical-ens").glob("month=*")):
     fs = [str(p) for p in sorted(md.glob("*.parquet"))]
+    if not fs: continue
     r = con.execute(f"""WITH b AS (SELECT resort_id rid, model, member, CAST(issued_at AS TIMESTAMPTZ) init, CAST(valid_start AS TIMESTAMPTZ) vs, CAST(valid_end AS TIMESTAMPTZ) ve, arg_max(value, CAST(fetched_at AS TIMESTAMPTZ)) v
           FROM read_parquet({fs}, union_by_name = true, hive_partitioning = false) WHERE kind = 'forecast' AND variable = 'precip' AND value IS NOT NULL AND model IN ('ecmwf_ifs_ens','gefs') AND hour(CAST(issued_at AS TIMESTAMPTZ)) = 0
           AND resort_id IN (SELECT rid FROM q) GROUP BY ALL),
