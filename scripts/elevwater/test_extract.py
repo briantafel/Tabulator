@@ -87,7 +87,7 @@ def make_store(root):
     nbm = [{"source": "nbm", "resort_id": "stevens-pass", "variable": var, "value": v, "parser_version": "nbm-3", "issued_at": "2025-10-31T12:00:00Z",
             "valid_start": f"2025-11-02T{h:02d}:00:00Z", "fetched_at": "2025-10-31T18:00:00Z"}
            for h in (6, 12, 18) for var, v in (("precip", 2.0), ("snow_level_min", 900.0), ("snow_level_max", 1100.0))]
-    nbm += [{**r, "valid_start": "2025-11-03T00:00:00Z"} for r in nbm[:3]]
+    nbm += [{**r, "valid_start": f"2025-11-03T{h}:00:00Z"} for h in ("00", "06") for r in nbm[:3]]
     parquet(root / "archive/source=nbm/month=2025-11/a.parquet", nbm)
     # Previous Runs replies, hourly
     times = [(datetime(2025, 10, 30) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(24 * 9)]
@@ -112,13 +112,14 @@ def inputs(tmp):
              "boards": [{"id": b, "source": "cocorahs", "elev_m": e, "lat": p[0], "lon": p[1], "resort": r}
                         for b, e, p, r in ((BOARD, 1900, JH, "jackson-hole"), (BOARD_WA, 900, SP, "stevens-pass"))]}
     (tmp / "lists.json").write_text(json.dumps(lists))
+    (tmp / "boards.json").write_text("[]")
     (tmp / "stations.json").write_text(json.dumps([{"stationTriplet": s["id"], "dataTimeZone": -8.0} for s in st]))
     return lists
 
 
 def args(tmp, out):
     return argparse.Namespace(lists=str(tmp / "lists.json"), stations=str(tmp / "stations.json"), store=str(tmp / "store"),
-                              out=str(tmp / out), work=str(tmp / f"work-{out}"), time_budget_min=None)
+                              out=str(tmp / out), work=str(tmp / f"work-{out}"), time_budget_min=None, boards=None)
 
 
 def rows(path):
@@ -130,6 +131,7 @@ def test_end_to_end_then_nothing_is_pulled_again(tmp_path, monkeypatch):
     monkeypatch.setattr(X, "CLIMO_YEARS", (2023,))
     make_store(tmp_path / "store")
     lists = inputs(tmp_path)
+    monkeypatch.setattr(X, "check_lists", lambda *a: None)          # these lists are made by hand; checked on its own below
     asked, board_jobs = [], []
 
     def awdb(url):
@@ -161,6 +163,10 @@ def test_end_to_end_then_nothing_is_pulled_again(tmp_path, monkeypatch):
     # Stevens Pass base is under NBM's 1,000 m line that day at lead 2: today's rule gives no snow there, in both arms
     wa = next(r for r in guard if r["station"] == BOARD_WA and r["date"] == "2025-11-02" and r["lead"] == "2")
     assert float(wa["live_snow_in"]) == 0.0 == float(wa["fix_snow_in"])
+    done = json.loads((out / "_done.json").read_text())
+    assert done["lists_sha256"] == X.sha256(tmp_path / "lists.json") and done["rules_sha256"] == X.sha256(X.HERE / "ewg-1.json")
+    assert done["replay"]["board replay days"] > 0 and done["replay"]["board replay days with fewer than 3 models"] == 0
+    assert done["replay"]["board replay days on the 2 C snow-line fallback"] > 0            # Stevens: one archived cycle only
     D = S.load(out, lists)
     assert len(D["lines"]) == len(lines) and len(D["guard"]) == len(guard)
 
@@ -201,3 +207,44 @@ globalThis.fetch = async (url) => new Response(String(url).includes("cocorahs") 
     assert {r["variable"] for r in got["cocorahs-WY-2025-11"]} == {"precip_24h", "new_snow_24h"}
     assert {(r["station_id"], r["variable"]) for r in got["nws-coop-WY-2025-11"]} == {("coop:486428", "new_snow_24h"), ("coop:486428", "precip_24h")}
     assert all(r["period_label"] == "24h" for r in got["nws-coop-WY-2025-11"])
+
+
+def test_the_boards_day_runs_seven_to_seven(tmp_path):
+    """Water that falls at 03:00 local belongs to the board report of that morning, i.e. to the day before."""
+    store = tmp_path / "store"
+    make_store(store)
+    times = [(datetime(2025, 10, 30) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(24 * 9)]
+    hourly, units = {"time": times}, {}
+    for L in X.LEADS:       # 10:00 UTC on 3 November (the hour ending then) = 03:00 Mountain standard time
+        hourly[f"precipitation_previous_day{L}"] = [20.0 if t == "2025-11-03T10:00" else 0.0 for t in times]
+        hourly[f"temperature_2m_previous_day{L}"] = [-6.0] * len(times)
+        units |= {f"precipitation_previous_day{L}": "mm", f"temperature_2m_previous_day{L}": "°C"}
+    for m in X.MODELS[:2]:
+        (store / f"raw/source=open-meteo-previous-runs/backfill/om-jackson-hole-{m}-2025.json.gz").write_bytes(
+            gzip.compress(json.dumps({"hourly": hourly, "hourly_units": units}).encode()))
+    lost = store / f"raw/source=open-meteo-previous-runs/backfill/om-jackson-hole-{X.MODELS[2]}-2025.json.gz"
+    short = {"hourly": {k: v[:24] for k, v in hourly.items()}, "hourly_units": units}          # third model: one day only
+    lost.write_bytes(gzip.compress(json.dumps(short).encode()))
+    (work := tmp_path / "work").mkdir()
+    cal, board = X.replay_blend(X.Store(str(store)), set(), work, [X.resort_table()["jackson-hole"]], 2025, {}, ["jackson-hole"])
+    key = lambda d: ("jackson-hole", d, 2)                                                     # noqa: E731
+    assert cal[key("2025-11-03")]["water"] > 0 and cal[key("2025-11-02")]["water"] == 0
+    assert board[key("2025-11-02")]["water"] > 0 and board[key("2025-11-03")]["water"] == 0
+    counts = X.replay_counts(board, (date(2025, 11, 1), date(2025, 11, 4)), "board")
+    assert counts["board replay days with fewer than 3 models"] == counts["board replay days"] > 0
+
+
+def test_lists_must_be_what_both_saved_station_lists_give(tmp_path):
+    st = [{"stationTriplet": f"{n}:WY:SNTL", "name": str(n), "latitude": 43.6 + n / 100, "longitude": -110.82, "elevation": 6500 + 2000 * n,
+           "beginDate": "1980-10-01 00:00", "endDate": "2100-01-01 00:00"} for n in (1, 2)]
+    boards = [{"id": "WY-TT-1", "source": "cocorahs", "name": "t", "state": "WY", "lat": 43.59, "lon": -110.83, "elevation_m": 1900}]
+    paths = [tmp_path / n for n in ("lists.json", "stations.json", "boards.json")]
+    paths[1].write_text(json.dumps(st))
+    paths[2].write_text(json.dumps(boards))
+    doc = X.F.build(st, boards)
+    doc["inputs_sha256"] = {"snotel": X.sha256(paths[1]), "boards": X.sha256(paths[2])}
+    paths[0].write_text(json.dumps(doc, indent=1))
+    X.check_lists(*paths)
+    paths[2].write_text(json.dumps([{**boards[0], "elevation_m": 1800}]))                      # only the board list moved
+    with pytest.raises(SystemExit, match="boards"):
+        X.check_lists(*paths)

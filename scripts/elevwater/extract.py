@@ -4,6 +4,8 @@
         --store s3://<bucket> --out DATA [--work DIR] [--time-budget-min N]
 
 --lists     the frozen lists (freeze_lists.py);  --stations  pull_metadata.py's AWDB list (each station's UTC offset)
+--boards    pull_metadata.py's board list (default: boards.json beside --stations). The lists are rebuilt from the two saved
+            station lists first; any difference in pairs, guard or boards stops the run.
 --store     the archive bucket, or a folder with the same keys. It is read first; only what is missing is asked of a source.
 
 Saved as it goes under elevwater/ewg-1/ so that no pull is repeated: the western NBM APCP and ASNOW cut-outs (one file per
@@ -17,7 +19,8 @@ Choices the rules do not spell out (each is printed in _done.json under "choices
   * NBM water at a pair's midpoint (the day's weight) = the nearest NBM cell.
   * A SNOTEL station-winter is taken from the archive only if PREC, WTEQ and TMAX cover every day; else all of it from AWDB.
   * climo.csv = summed daily gains on the days both gauges have, 2014-15 to 2023-24.
-  * A board report counts only if read 05:00-10:59 local; its day is the day before. Board blend water is the local day.
+  * A board report counts only if read 05:00-10:59 local; its day is the day before. The board's blend water, temperature,
+    snow and snow line are for 07:00 to 07:00 local; every hour of it uses the series of the same lead (previous_dayL).
   * rho_live is the map's ratio at the station, without the map's blur (it cannot be reproduced at one point).
 """
 from __future__ import annotations
@@ -584,9 +587,10 @@ def board_state(board) -> str:
 
 
 # ------------------------------------------------------------------ the blend replay
-def replay_blend(store, have, work, resorts, year: int, nbm_levels, leads=LEADS) -> dict:
-    """{(resort, local date, lead): day} from the archived Previous Runs hourly replies, through the live JS."""
-    job = {"leads": leads, "resorts": [], "nbm": nbm_levels}
+def replay_blend(store, have, work, resorts, year: int, nbm_levels, board_resorts=(), leads=LEADS) -> tuple[dict, dict]:
+    """({(resort, local date, lead): day}, the same for the boards' 07:00-07:00 days) from the archived Previous Runs hourly
+    replies, through the live JS."""
+    job = {"leads": leads, "resorts": [], "nbm": nbm_levels, "boardResorts": sorted(board_resorts)}
     lost = []
     for r in resorts:
         raw = {}
@@ -605,7 +609,31 @@ def replay_blend(store, have, work, resorts, year: int, nbm_levels, leads=LEADS)
     node("replay_blend.mjs", job, work, out)
     doc = json.loads(Path(out).read_text())
     log(f"blend replay: {len(doc['resorts'])} resorts, setup {doc['setup']}")
-    return {(rid, d["date"], d["lead"]): d for rid, ds in doc["resorts"].items() for d in ds}
+    return tuple({(rid, d["date"], d["lead"]): d for rid, ds in doc[k].items() for d in ds} for k in ("resorts", "boardDays"))
+
+
+def replay_counts(days_by_key: dict, winter, label: str) -> dict:
+    """Of the replayed days inside the winter: how many had fewer than every model, and how many fell back to the 2 C rule."""
+    a, b = (d.isoformat() for d in winter)
+    used = [d for (_, when, _), d in days_by_key.items() if a <= when <= b]
+    return {f"{label} replay days": len(used), f"{label} replay days with fewer than {len(MODELS)} models": sum(d["models"] < len(MODELS) for d in used),
+            f"{label} replay days on the 2 C snow-line fallback": sum(d.get("snowSrc") == "2c-fallback" for d in used)}
+
+
+def sha256(path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def check_lists(lists_path, stations_path, boards_path):
+    """The frozen lists must be exactly what the picker makes from the saved station lists: pairs, guard AND boards."""
+    frozen = json.loads(Path(lists_path).read_text())
+    again = F.build(json.loads(Path(stations_path).read_text()), json.loads(Path(boards_path).read_text()))
+    again["inputs_sha256"] = {"snotel": sha256(stations_path), "boards": sha256(boards_path)}
+    again = json.loads(json.dumps(again))
+    differs = sorted(k for k in set(again) | set(frozen) if again.get(k) != frozen.get(k))
+    if differs:
+        raise Failed(f"lists.json is not what the saved station lists give; differs in: {', '.join(differs)}. Nothing extracted")
+    log("lists.json rebuilt from both saved station lists: identical")
 
 
 def nbm_snow_levels(store, ids, winter):
@@ -664,7 +692,9 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
     out.mkdir(parents=True, exist_ok=True)
     work = Path(a.work or tempfile.mkdtemp(prefix="ewg-"))
     work.mkdir(parents=True, exist_ok=True)
-    stamp = input_hash([a.lists, a.stations])
+    boards_json = Path(a.boards or Path(a.stations).with_name("boards.json"))
+    check_lists(a.lists, a.stations, boards_json)
+    stamp = input_hash([a.lists, a.stations, boards_json])
     if (out / "_done.json").exists() and json.loads((out / "_done.json").read_text())["inputs"] == stamp:
         log(f"extract: {out} already holds the result for these inputs ({stamp}); nothing to do")
         return 0
@@ -721,7 +751,10 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
 
     # guard inputs that do not come from NBM grids
     veto_ids = sorted({b["resort"] for b in boards})
-    blend = replay_blend(store, have, work, [resorts[r] for r in guard_resorts], decide[0].year, nbm_snow_levels(store, veto_ids, decide[:2])) if guard_resorts else {}
+    blend, board_blend = replay_blend(store, have, work, [resorts[r] for r in guard_resorts], decide[0].year,
+                                      nbm_snow_levels(store, veto_ids, decide[:2]), veto_ids) if guard_resorts else ({}, {})
+    replayed = {**replay_counts(blend, decide[:2], "calendar"), **replay_counts(board_blend, decide[:2], "board")}
+    log("blend replay: " + "; ".join(f"{v} {k}" for k, v in replayed.items()))
     obs_board = board_readings(store, have, work, boards, decide[:2], boards_fetch) if boards else {}
     slr = json.loads((ROOT / "public/slr.json").read_text())
 
@@ -778,7 +811,7 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
             board_water = day_sum(fields, "apcp", ends_12z(L))
             for b in boards:
                 rid = b["resort"]
-                day, ln = blend.get((rid, d.isoformat(), L)), resort_line(rid, board_water, "12z")
+                day, ln = board_blend.get((rid, d.isoformat(), L)), resort_line(rid, board_water, "12z")
                 if day is None or ln is None:
                     count["board guard rows not written: NBM or blend missing"] += 1
                     continue
@@ -794,7 +827,7 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
     write_csv(out / "lines.csv", "pair date lead nbm_version water_mid_mm ok a b lo_m hi_m mid_m", lines)
     write_csv(out / "guard.csv", "station kind date lead paid water_mm g rho_live rho_fix obs_mm obs_snow_in live_snow_in fix_snow_in type", guard)
     log(f"lines.csv: {len(lines)} rows; guard.csv: {len(guard)} rows; " + "; ".join(f"{v} {k}" for k, v in sorted(count.items())))
-    done = {"inputs": stamp, "rows": {"readings": len(rows), "lines": len(lines), "guard": len(guard)}, "not_written": dict(count),
+    done = {"inputs": stamp, "lists_sha256": sha256(a.lists), "rules_sha256": sha256(HERE / "ewg-1.json"), "replay": replayed, "rows": {"readings": len(rows), "lines": len(lines), "guard": len(guard)}, "not_written": dict(count),
             "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "choices": __doc__.split("Choices", 1)[1].strip()}
     (out / "_done.json").write_text(json.dumps(done, indent=1) + "\n")
     for name in (*OUTPUTS, "_done.json"):                   # the marker last: it means the rest is there
@@ -808,6 +841,7 @@ def main(argv=None) -> int:
     for k in ("--lists", "--stations", "--store", "--out"):
         ap.add_argument(k, required=True)
     ap.add_argument("--work")
+    ap.add_argument("--boards")
     ap.add_argument("--time-budget-min", type=int)
     return extract(ap.parse_args(argv))
 
