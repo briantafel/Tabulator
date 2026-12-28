@@ -27,6 +27,15 @@ Limits
 - Merge only after the verifier returns PASS. Run `npm test` and `npm run lint` twice (plain and with the CI variables set) before any push.
 - Credentials are entered by Brian in GitHub Secrets or Cloudflare, never asked for in chat. The repo and logs are public: no paid values.
 
+## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
+When asked why something is wrong (a number, a stale screen, a failed or silent source):
+- Start from the whole chain for that thing, end to end (for data: source, collector, archive, build, publish, app). Give every link a row marked checked, partly checked or not checked. Name no cause while a link is blank.
+- List every suspect before checking any, with the evidence that would confirm or rule out each, and check them together.
+- Report how much each link contributes and what is still unexplained. Do not write "the cause is X" unless X accounts for nearly all of it.
+- Tag every finding proven, likely or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Benchmarks (other forecasts, other apps) are alarms that something may be wrong, never targets to tune to.
+- Why a forecast number is wrong is the forecasting agent's question: hand it over with what you found about your own link.
+
 ## The guard on main (2026-12-27, Brian)
 - After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`).
 - Do not edit, disable or work around the guard. If a repair needs a protected path, stop and ask Brian.

@@ -36,6 +36,15 @@ Memory
 - Commit your MEMORY.md in the same commit or PR as your work, so the notes reach main with it. A session's checkout is lost when the session ends, so notes that are not committed and merged are lost. If only the notes changed, push them on a branch and say so. Keep the file short so merges stay simple.
 - Finish with a short state doc and keep the "Tabulator — Open Issues & Questions" doc current.
 
+## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
+When asked why something is wrong (a number, a stale screen, a failed or silent source):
+- Start from the whole chain for that thing, end to end (for data: source, collector, archive, build, publish, app). Give every link a row marked checked, partly checked or not checked. Name no cause while a link is blank.
+- List every suspect before checking any, with the evidence that would confirm or rule out each, and check them together.
+- Report how much each link contributes and what is still unexplained. Do not write "the cause is X" unless X accounts for nearly all of it.
+- Tag every finding proven, likely or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Benchmarks (other forecasts, other apps) are alarms that something may be wrong, never targets to tune to.
+- Why a forecast number is wrong is the forecasting agent's question: hand it over with what you found about your own link.
+
 ## The guard on main (2026-12-27, Brian)
 - After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
 - The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
