@@ -112,6 +112,20 @@ test("archive files: nothing new, an old model run, or a collapsed volume is red
   assert.equal(judgeFiles(arch, [], NOW).status, "red");
 });
 
+test("a new file source waits instead of alarming: no files before notBefore, short history before historyFrom", async () => {
+  const { FILE_SOURCES } = await import("../scripts/ops/health-registry.mjs");
+  const gem = FILE_SOURCES.filter((s) => s.id.startsWith("source-open-meteo-gem_"));
+  assert.equal(gem.length, 3);
+  for (const spec of gem) {
+    assert.equal(judgeFiles(spec, [], Date.parse("2026-12-28T00:00:00Z")).status, "waiting");
+    assert.equal(judgeFiles(spec, [], Date.parse("2026-12-30T00:00:00Z")).status, "red");
+    const one = (now) => [{ key: `x/${new Date(now - 3600e3).toISOString().slice(0, 13)}00Z-a.parquet`, size: 10, modified: new Date(now - 3600e3).toISOString() }];
+    const early = Date.parse("2026-12-30T12:00:00Z"), late = Date.parse(spec.historyFrom) + 3600e3;
+    assert.equal(judgeFiles(spec, one(early), early).status, "waiting");
+    assert.equal(judgeFiles(spec, one(late), late).status, "unknown");
+  }
+});
+
 test("per-resort and per-station state: one behind resort is red; missing expected stations count", () => {
   const spec = { id: "s", key: "k", field: "eccc", owner: "data-engineer", maxAgeH: 6, maxStaleShare: 0 };
   assert.equal(judgeState(spec, { eccc: { a: ago(1), b: ago(2) } }, NOW).status, "ok");

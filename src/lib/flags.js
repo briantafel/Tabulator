@@ -150,6 +150,8 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     row. Off, or when that scene fails any check: the range's own still, as before. Child of radar.regionalMap.
  *   ops.ifsHresArchive (2026-12-22, Brian) the ECMWF 9 km archive collector (scripts/archive/om-ifs9.js, om-ifs9.yml) fetches only
  *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
+ *   ops.gemPartsArchive (2026-12-27, Brian) GEM's component models are archived apart (scripts/archive/om-gem-parts.js,
+ *     om-gem-parts.yml, started by blend.yml) only when this is "on". Archive only: the blend still reads gem_seamless.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
  *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
@@ -199,6 +201,7 @@ export const FLAGS = Object.freeze([
   F("radar.regionalWideStill", "row", null, { storage: "regionalWideStill", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
+  F("ops.gemPartsArchive", "file", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

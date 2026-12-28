@@ -1,0 +1,102 @@
+name: GEM component models (Open-Meteo), archive only
+# 2026-12-27. Saves GEM's three component models apart (GDPS, RDPS, HRDPS: source=open-meteo-gem_global, -gem_regional,
+# -gem_hrdps_continental) so they can be scored later. ARCHIVE ONLY: the blend still reads gem_seamless
+# (scripts/archive/om-gem-parts.js). Switch: flags.json ops.gemPartsArchive. Started by blend.yml after the blend is
+# published, so it can neither delay nor break it; a model whose newest run is already archived is skipped.
+# 70 requests per model run (one per app resort), 700 a day.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: om-gem-parts
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check the bucket secrets are set
+        run: |
+          missing=""
+          for v in R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!v}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secret(s):$missing"
+            exit 1
+          fi
+
+      - name: Collect (skips each model run already archived)
+        id: collect
+        continue-on-error: true
+        run: node scripts/archive/om-gem-parts.js out
+
+      - uses: actions/setup-python@v5
+        if: steps.collect.outputs.collected == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Package and upload to R2
+        if: steps.collect.outputs.record == 'true'
+        env:
+          RUN_ID: ${{ steps.collect.outputs.run_id }}
+          COLLECTED: ${{ steps.collect.outputs.collected }}
+        run: |
+          mkdir -p up/runs
+          if [ "$COLLECTED" = "true" ]; then
+            pip install -q duckdb==2.0.0
+            python3 scripts/archive/to_parquet.py out/rows up/archive "$RUN_ID" "${RUN_ID:0:7}"
+          fi
+          for dir in out/raw/*/; do
+            [ -d "$dir" ] || continue
+            src=$(basename "$dir")
+            mkdir -p "up/raw/source=$src/date=${RUN_ID:0:10}"
+            tar -cf "up/raw/source=$src/date=${RUN_ID:0:10}/$RUN_ID.tar" -C "$dir" .
+          done
+          cp out/manifest.json "up/runs/$RUN_ID.json"
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp up "s3://$R2_BUCKET/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/runs/$RUN_ID.json" --endpoint-url "$ENDPOINT"
+          # Markers last, and only for a model fetched whole: anything short is fetched again, up to 3 passes in all.
+          if [ -d out/done ]; then
+            aws s3 cp out/done "s3://$R2_BUCKET/om-gem-parts/done/" --recursive --endpoint-url "$ENDPOINT" --only-show-errors
+          fi
+
+      - name: Fail the run if a model fell short
+        if: steps.collect.outcome == 'failure'
+        run: |
+          echo "::error::GEM component collection failed — see the Collect step, which names the model. Anything fetched was still uploaded."
+          exit 1
+
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "GEM component archive run failed";
+            const LABEL = "om-gem-parts-failure";
+            const body = `Run: ${runUrl}\n\nSources open-meteo-gem_global / gem_regional / gem_hrdps_continental (archive only; the app, blend and scores do not use them). A model run that is not saved before the next one replaces it is gone from the live API.`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: LABEL });
+            if (open.data.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: [LABEL] });

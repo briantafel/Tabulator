@@ -21,6 +21,7 @@ export const JOBS = [
   J("nbm.yml", "data-engineer", 3, 10, 2),
   J("upper-air.yml", "data-engineer", 3, 10, 2),
   J("om-ifs9.yml", "data-engineer", 2, 8, 2),
+  J("om-gem-parts.yml", "data-engineer", 1, 6, 3, { notBefore: "2026-12-29T00:00:00Z" }),   // started by blend.yml
   J("extra-models.yml", "data-engineer", 1, 4, 3),
   J("ensembles-om.yml", "data-engineer", 24, 30, 1),
   J("projections-dyn.yml", "ops", 24, 30, 1),
@@ -101,6 +102,9 @@ export const MANIFEST_SOURCES = [
 const A = (id, source, owner, maxAgeH, maxCycleAgeH, windowH, extra = {}) => ({ type: "files", id: `source-${id}`, source, owner, maxAgeH, maxCycleAgeH, windowH, minRatio: 0.4, ...extra });
 export const FILE_SOURCES = [
   A("open-meteo-ifs9", "open-meteo-ifs9", "data-engineer", 14, 30, 24),
+  A("open-meteo-gem_hrdps_continental", "open-meteo-gem_hrdps_continental", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
+  A("open-meteo-gem_regional", "open-meteo-gem_regional", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
+  A("open-meteo-gem_global", "open-meteo-gem_global", "data-engineer", 24, 36, 48, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-07T00:00:00Z" }),
   A("nbm", "nbm", "data-engineer", 14, 20, 24, { match: /-nbm-/ }),
   A("nbm-gust", "nbm", "data-engineer", 14, 20, 24, { match: /-nbmgust-/ }),
   A("hrrr-surface", "noaa-hrrr", "data-engineer", 14, 20, 24, { match: /-hrrr-sfc-/ }),
