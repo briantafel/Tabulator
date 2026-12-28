@@ -8,7 +8,7 @@
 
 It drives the pilot's portrait code (branch regional-map-pilot: scripts/maps/regional_map.py, regional_portrait.py, regional_anim.py),
 which the workflow regional-scenes-build.yml overlays onto the checkout; nothing from the pilot is merged. The frame rule is the pilot's:
-the narrowest portrait frame (0.25 km steps) in which every dot and its label sit in the safe zone (x 16-386, y 72-684 css px on the
+the narrowest portrait frame (0.25 km steps) in which every dot and its label sit in the safe zone (x 16-386, y 72-570 css px on the
 402 x 874 frame) with the labels not overlapping, the dots snapped to the terrain height of the resort's blend height, the frame centre
 moved 50 css px south (as Wasatch). Labels are laid out with a two-digit total ("99"), the widest they get. Frames over 100 km on the
 long side are refused loudly (src/lib/regionalDraw.js MAX_FRAME_M); nothing is rendered for them.
@@ -38,7 +38,10 @@ sys.path.insert(0, str(HERE))
 CSS = (402, 874)
 DPR = 3
 SAFE_X = (16, 386)
-SAFE_Y = (72, 684)
+# Bottom 570, was 684 (Brian, 2026-12-27: Kirkwood under the legend). On real phones the tabs and card start 180-260 css px above the
+# bottom (not 190), and the square stills crop to 402 tall, so the dots of one scene may span about 360 css px at most.
+# test/regional-framing.test.js holds every scene to the measured legend.
+SAFE_Y = (72, 570)
 MAX_FRAME_KM = 100.0
 MIN_DOT_GAP_CSS = 24.0
 SHIFT_SOUTH_CSS = 50.0            # as the Wasatch scenes
@@ -121,7 +124,11 @@ def merge(fragment, scenes_json, defs_=None):
     region is added gated (pending); an existing region keeps its snowLevel. Returns the dict."""
     D = defs_ if defs_ is not None else defs()
     for e in fragment:
-        scenes_json["scenes"] = [s for s in scenes_json["scenes"] if s["id"] != e["id"]] + [e]
+        ids = [s["id"] for s in scenes_json["scenes"]]
+        if e["id"] in ids:
+            scenes_json["scenes"][ids.index(e["id"])] = e      # in place: the list order is the tab order
+        else:
+            scenes_json["scenes"].append(e)
         rid, rg = e["region"], scenes_json["regions"]
         if rid not in rg:
             rg[rid] = region_entry(D[e["id"]], [])  # scenes list filled just below
@@ -168,6 +175,7 @@ def geometry(sid, d, out):
     import regional_portrait as P
     import terrain_pilot as tp
     P.CENTRE_SHIFT_SOUTH_CSS = SHIFT_SOUTH_CSS
+    P.SAFE_TOP_PX, P.SAFE_BOTTOM_PX = SAFE_Y[0] * DPR, (CSS[1] - SAFE_Y[1]) * DPR     # the pilot's own band (72..684) is out of date
     rec = resort_rows(sid, d)
     # one-resort scenes: a fixed width (no search); every other scene searches the narrowest fit
     P.FIXED_WIDTH_M = d["frame_width_km"] * 1000.0 if d.get("frame_width_km") else None
