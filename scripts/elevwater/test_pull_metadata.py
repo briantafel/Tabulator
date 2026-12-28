@@ -9,10 +9,10 @@ import pull_metadata as P
 
 def fake(url, body=None):
     if "awdbRestApi" in url:
-        st = url.split("*:")[1].split(":")[0]
+        assert "stationTriplets=*:*:SNTL" in url
         return json.dumps([{"stationTriplet": f"{n}:{st}:SNTL", "name": f"s{n}", "latitude": 43.6 + n / 100, "longitude": -110.8, "elevation": 6500 + n * 1500,
                             "beginDate": "1980-10-01 00:00", "endDate": "2100-01-01 00:00", "dataTimeZone": -8, "somethingNew": 1,
-                            "stationElements": [{"elementCode": e, "storedUnitCode": "in", "newKey": 1} for e in ("PREC", "WTEQ")]} for n in (1, 2)])
+                            "stationElements": [{"elementCode": e, "storedUnitCode": "in", "newKey": 1} for e in ("PREC", "WTEQ")]} for st in P.STATES + ["AK"] for n in (1, 2)])
     if "cocorahs" in url:
         st = url.split("State=")[1][:2]
         return f"StationNumber,StationName,Latitude,Longitude,Elevation,StationStatus\n{st}-AA-1,Town,43.59,-110.83,6000,Closed\n{st}-AA-2,NoHeight,43.6,-110.8,0,Reporting\n"
@@ -30,6 +30,7 @@ def test_output_is_what_the_picker_reads(tmp_path, monkeypatch):
     assert {x["id"] for x in b} >= {"WY-AA-1", "coop:486428"}
     doc = F.build(st, b)                                    # the picker accepts both files as they are
     assert doc["counts"]["stations"] > 0
+    assert not any(x["stationTriplet"].split(":")[1] == "AK" for x in st)     # outside the ten states
     # a second run takes the saved copy and asks nobody
     P.main(["--out", str(tmp_path / "again"), "--store", str(store)], get=lambda *a: pytest.fail("a source was asked"))
     assert (tmp_path / "again" / "boards.json").read_bytes() == (out / "boards.json").read_bytes()

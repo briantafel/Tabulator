@@ -55,7 +55,10 @@ def http(url: str, body: bytes | None = None, retries: int = 3) -> str:
                 return r.read().decode("utf-8-sig", errors="replace")
         except urllib.error.HTTPError as e:
             if e.code in (400, 401, 403, 404):
-                raise Failed(f"{url.split('?')[0]}: HTTP {e.code}; refused, not retried")
+                why = ""
+                if e.code == 400:      # a public metadata service; its reason is safe to print and is the only clue
+                    why = " " + " ".join(e.read(600).decode("utf-8", errors="replace").split()) + f" (request: {url})"
+                raise Failed(f"{url.split('?')[0]}: HTTP {e.code}; refused, not retried{why}")
             last = f"HTTP {e.code}"
         except Exception as e:  # noqa: BLE001
             last = str(e)[:200]
@@ -64,9 +67,13 @@ def http(url: str, body: bytes | None = None, retries: int = 3) -> str:
 
 def snotel(get=http) -> list[dict]:
     out, dropped = [], set()
+    # One request for the whole network, the form the archive collector uses; the per-state wildcard was refused (HTTP 400).
+    every = json.loads(get(f"{AWDB}/stations?stationTriplets=*:*:SNTL&returnStationElements=true"))
+    if not isinstance(every, list):
+        raise Failed("AWDB stations: an unexpected reply")
     for st in STATES:
-        rows = json.loads(get(f"{AWDB}/stations?stationTriplets=*:{st}:SNTL&returnStationElements=true"))
-        if not isinstance(rows, list) or not rows:
+        rows = [r for r in every if str(r.get("stationTriplet", "")).split(":")[1:2] == [st]]
+        if not rows:
             raise Failed(f"AWDB stations {st}: an empty or unexpected reply")
         for r in rows:
             els = r.get("stationElements") or []
