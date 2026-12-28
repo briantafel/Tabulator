@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-28T04:37:24.198Z",
+ "generatedAt": "2026-12-28T05:39:28.010Z",
  "forecastGeneratedAt": "2026-12-27T21:08:00.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-28T04:37:20.431Z",
+ "blendGeneratedAt": "2026-12-28T05:39:24.402Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-28T04:37:24.198Z",
@@ -42,8 +42,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter brings snow and rain Monday through Tuesday, with the rain line well up the Vermont valleys. Whiteface leads at 17 inches on Monday, and Mount Snow reaches 22 inches that day, with a Winter Weather Advisory from Monday to Tuesday. Whiteface is under a Winter Storm Warning from Monday to Tuesday night. Upslope snow showers follow through the end of the week.",
-   "basis": "1egb0vp"
+   "text": "Mount Snow is forecast for about 31\", 23\" of it Monday. Whiteface and Sugarbush follow. Winter Weather Advisory at Mount Snow from Monday to Tuesday."
   },
   {
    "key": "the northern Rockies",
@@ -54,14 +53,12 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Quiet conditions hold through Tuesday. Strong southwest winds then build Wednesday through Friday, with gusts of 30 to 45 mph in the western valleys. Snow levels climb to 6,000 to 7,000 feet midweek before dropping around Friday or Saturday. Brighton leads with a peak of 14 inches on Thursday.",
-   "basis": "z711fi"
+   "text": "Brighton is forecast for about 22\", 14\" of it Thursday. Solitude and Park City follow."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Windy weather arrives late Monday into Tuesday with a Wind Advisory and gusts of 45 to 65 mph at the base of the Blue Mountains. Another system brings snow to the Cascades Tuesday and Wednesday, with Mt. Bachelor leading at 23 inches over the period. Mt. Baker sees a peak of 5 inches on Tuesday. Snow levels run around 4,000 feet, and rain is likely in the lowlands midweek.",
-   "basis": "1x168ne"
+   "text": "Mt. Bachelor is forecast for about 23\". Mt. Baker and Mt. Hood Meadows follow. The National Weather Service has rain mixed in at Mt. Baker Wednesday night."
   },
   {
    "key": "the Kootenays",
@@ -80,7 +77,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-28T04:37:20.431Z"
+   "issuedAt": "2026-12-28T05:39:24.402Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -95,12 +92,12 @@
    "issuedAt": "2026-12-27T20:52:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T23:52:00+00:00"
-  },
-  {
    "name": "NWS ALY Area Forecast Discussion",
    "issuedAt": "2026-12-27T23:39:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-27T23:52:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -108,11 +105,11 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-28T00:44:00+00:00"
+   "issuedAt": "2026-12-28T05:17:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-28T00:09:00+00:00"
+   "issuedAt": "2026-12-28T05:20:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -120,7 +117,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:09:00+00:00"
+   "issuedAt": "2026-12-28T04:51:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -128,7 +125,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-28T04:37:24.198Z"
+   "issuedAt": "2026-12-28T05:39:28.010Z"
   }
  ],
  "api": {
