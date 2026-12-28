@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "northeast": {
+   "readoutKey": "the Northeast",
+   "title": "Northeast",
+   "snowLevel": "pending",
+   "scenes": [
+    "ne-stowe"
+   ],
+   "still": "ne-stowe"
   }
  },
  "scenes": [
@@ -713,6 +722,41 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "ne-stowe",
+   "region": "northeast",
+   "title": "Stowe + Smugglers",
+   "tab": "Stowe",
+   "relief": "ne-stowe-relief.webp",
+   "bbox_lonlat": [
+    -72.875929,
+    44.418527,
+    -72.712071,
+    44.672423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "stowe",
+     "name": "Stowe",
+     "dot_css": [
+      183.7,
+      472.3
+     ]
+    },
+    {
+     "id": "smugglers-notch",
+     "name": "Smugglers' Notch",
+     "dot_css": [
+      189.0,
+      343.0
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
