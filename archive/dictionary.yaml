@@ -329,6 +329,18 @@ sources:
       - station_id is coop:<6-digit COOP id>. Every COOP station within 30 km of a western US app resort; all are mapped with candidate_distance.
       - A window is the 24 h ending at the station's observation hour (local). period_label 24h-hour-unknown when none is given (stamped to the end of the local date); multi-day for accumulated totals. valid_start is empty for multi-day and hour-unknown rows: never pair them with a day.
       - "Nothing is filtered. value_text tags, ;-separated: T trace (value 0), S counted in a later total (no value), flag=<ACIS flag>, suspect=snow_without_water | snow_water_ratio_over_40 | snow_water_ratio_under_3 (archive marks, not a scoring rule)."
+  cssl:
+    name: Central Sierra Snow Laboratory daily history (Donner Pass, 2102 m)
+    kind: observation (ground truth, Sierra) and mapping
+    url: "https://doi.org/10.6078/D1941T (Zenodo record 5016181; later version on Dryad)"
+    cadence: one-time import (cssl-import.yml). cssl.berkeley.edu is not scraped
+    since: "2026-12-28 (data from water year 1971)"
+    raw: the files exactly as published, with LICENCE-AND-CITATION.json, under raw/source=cssl/dataset=<zenodo|dryad>/
+    variables: new_snow_24h (cm), and where the file has them with units, new_snow_water_24h, swe, precip_24h (mm), snow_depth (cm), temp_max, temp_min (C)
+    licence: "Zenodo version CC0 1.0. Cite: Osterhuber, R. and Schwartz, A. (2021), https://doi.org/10.6078/D1941T"
+    notes:
+      - "The reading hour is not in the dataset description: valid_end is the end of the local date, valid_start is empty, period_label 24h-hour-unknown (instant-hour-unknown for depth and SWE). Never pair these rows with a 24 h window."
+      - "The two datasets overlap (1971-2019). Do not pool them: take one per date."
   snodas:
     name: NOAA NOHRSC SNODAS (Snow Data Assimilation System), NSIDC G02158 unmasked
     kind: analysis (gridded ~1 km snowpack analysis; second-tier truth)

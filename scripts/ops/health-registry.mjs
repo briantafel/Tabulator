@@ -149,6 +149,7 @@ export const STATES = [
 
 /* Source names that are NOT watched for freshness, with the reason (the test reads this). */
 export const UNWATCHED_SOURCES = {
+  cssl: "one-time import of a published dataset (cssl-import.yml), nothing to keep fresh",
   "open-meteo-previous-runs": "backfill.yml itself checks every resort x model up to yesterday and fails when behind",
 };
 
