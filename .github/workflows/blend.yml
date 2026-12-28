@@ -1,7 +1,7 @@
 name: Our forecast (live blend, whenever a model has a new run)
 # 2026-11-16 (Brian). Fetches today's ECMWF / GFS / GEM from Open-Meteo's
 # forecast API (one request per app resort, all three models: ~56 calls,
-# paced 10 s apart, ~10 min), archives them exactly as fetched, and builds
+# paced 3 s apart, ~4 min), archives them exactly as fetched, and builds
 # public/blend-forecast.json: blend-v1 water x our snow-to-liquid ratio
 # (scripts/blend). The app draws it as a light mark on days 1-6.
 # Started by the Cloudflare scheduler at 07:07 UTC (after the 00z runs, an
@@ -109,7 +109,10 @@ jobs:
         continue-on-error: true
         env:
           ONLY_SOURCES: open-meteo-forecast
-          OM_DELAY_MS: "10000"
+          # 3 s, the same pace as om-ifs9.js and om-gem-parts.js (2026-12-27; was 10 s). Since about 12-07 a pass spaced 10 s apart
+          # took 25-38 of this job's 40 minutes on most runners, while those 3 s passes stayed normal. Same requests, same
+          # number of them; the step's "requests:" log line says how long they really took.
+          OM_DELAY_MS: "3000"
         run: node scripts/archive/collect.js out
 
       # NBM's own snow level for the sheet's Cascades, Coast Mountains and Tahoe snow (flags.json forecast.nbmSnowLine, 2026-12-07).
