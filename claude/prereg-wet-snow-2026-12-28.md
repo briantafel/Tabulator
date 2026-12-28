@@ -30,6 +30,8 @@ There is no candidate formula, so this measures the error; it does not choose a 
 - **Settled depth is not truth here.** SNOTEL depth gain per water in the Sierra was 5 to 7 at every storm size in both past winters, about half of what boards read, because snow settles and the old pack sinks. It cannot tell 9:1 from 12:1. SNOTEL is used for water only (Test B).
 - **Readings, no verdict:** the same at 40 and 50 mm; water fell / forecast; CSI and frequency bias of our snow at 15 and 30 cm.
 - **Limits:** three boards stand for California and Nevada, all volunteers. Gauges under-catch in wind, which makes observed ratios run high.
+- **What the ratio means:** measured water is all precipitation, rain included, as in slr-v3's own fit. A day that starts as rain therefore reads as dense snow. That matches how the app uses the ratio (all our water x ratio), so TOO HIGH means our water-to-snow step gives too much snow. It does not by itself prove the snow was dense: any fix must first separate the two with the boards' own snow-water reading (new_snow_water_24h, archived, unused so far).
+- **Independent days:** rows repeat a board-day at up to three leads. Minimums count board-days and storms, never rows, and ranges resample dates. slr-v3's "504 days" for the Sierra and Cascades are rows too: about 56 board-days.
 
 ## Test B: the 25 mm limit at leads 1-3
 
