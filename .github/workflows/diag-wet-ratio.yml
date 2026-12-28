@@ -29,7 +29,7 @@ jobs:
         run: |
           E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
           for f in pairs wpairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
-          for s in cocorahs snotel; do aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "archive/source=$s/" --endpoint-url "$E" --only-show-errors; done
-          sha256sum pairs.parquet wpairs.parquet; du -sh archive/*
-      - name: Count and fit
-        run: python3 scripts/diag/wet_ratio.py pairs.parquet wpairs.parquet archive
+          true
+          sha256sum pairs.parquet wpairs.parquet
+      - name: List stations (ids only)
+        run: python3 scripts/diag/wet_list.py pairs.parquet wpairs.parquet
