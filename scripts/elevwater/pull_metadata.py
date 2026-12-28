@@ -35,6 +35,7 @@ PREFIX = "elevwater/ewg-1/meta/"
 STATES = sorted(set(F.STATE.values()))
 BOARD_PERIOD = ("2024-11-01", "2026-04-30")      # the two past winters; CoCoRaHS lists keep closed stations for the same reason
 FT_TO_M = 0.3048
+BATCH = 10                                        # stations per element-detail request
 
 
 class Failed(SystemExit):
@@ -65,16 +66,29 @@ def http(url: str, body: bytes | None = None, retries: int = 3) -> str:
     raise Failed(f"{url.split('?')[0]}: failed after {retries} retries: {last}")
 
 
-def snotel(get=http) -> list[dict]:
+def snotel(get=http, pause=lambda: time.sleep(1.0)) -> list[dict]:
     out, dropped = [], set()
-    # One request for the whole network, the form the archive collector uses; the per-state wildcard was refused (HTTP 400).
-    every = json.loads(get(f"{AWDB}/stations?stationTriplets=*:*:SNTL&returnStationElements=true"))
+    # The service refuses element detail for many stations at once (HTTP 400, "number of station elements exceeds the amount
+    # allowed"): list the network without it, then ask for the ten states' stations in small batches.
+    every = json.loads(get(f"{AWDB}/stations?stationTriplets=*:*:SNTL"))
     if not isinstance(every, list):
         raise Failed("AWDB stations: an unexpected reply")
+    wanted = {}
+    for r in every:
+        t = str(r.get("stationTriplet", ""))
+        if t.split(":")[1:2] and t.split(":")[1] in STATES:
+            wanted.setdefault(t.split(":")[1], []).append(t)
     for st in STATES:
-        rows = [r for r in every if str(r.get("stationTriplet", "")).split(":")[1:2] == [st]]
-        if not rows:
-            raise Failed(f"AWDB stations {st}: an empty or unexpected reply")
+        ids = sorted(wanted.get(st, []))
+        rows = []
+        for k in range(0, len(ids), BATCH):
+            part = json.loads(get(f"{AWDB}/stations?stationTriplets={','.join(ids[k:k + BATCH])}&returnStationElements=true"))
+            if not isinstance(part, list) or not part:
+                raise Failed(f"AWDB stations {st}: an empty or unexpected reply")
+            rows += part
+            pause()
+        if not rows or {r.get("stationTriplet") for r in rows} != set(ids):
+            raise Failed(f"AWDB stations {st}: {len(rows)} detail rows for {len(ids)} listed stations")
         for r in rows:
             els = r.get("stationElements") or []
             for extra in (set(r) - F.SNOTEL_KEYS) | {f"stationElements.{k}" for e in els for k in set(e) - F.ELEMENT_KEYS}:
