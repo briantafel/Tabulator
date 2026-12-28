@@ -40,6 +40,9 @@ test("scenes.json: a wide still is square, holds every resort of its range, and 
     assert.equal(sceneShapeProblem(s), null);
     const all = r.scenes.flatMap((id) => cfg.scenes.find((x) => x.id === id).chips.map((c) => c.id));
     if (r.sheetOf) for (const id of all) assert.ok(s.chips.some((c) => c.id === id), `${id} is in the sheet's picture`);
+    /* The Northeast cannot fit one 100 km square (Quebec to Ontario): its picture is the snowiest area, northern Vermont, and need not
+       hold every tab's resort (Brian, 2026-12-28: the region's snowiest area). */
+    else if (rid === "northeast") assert.ok(s.chips.length >= 2, "an area, not one resort");
     else assert.deepEqual(s.chips.map((c) => c.id).sort(), all.sort(), "every resort of the tabs is in the picture");
     const m = s.marginCss ?? 32;
     for (const c of s.chips) for (const v of c.dot_css) assert.ok(v >= m && v <= 402 - m, `${c.id} is comfortably inside`);

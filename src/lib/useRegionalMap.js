@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadGrids } from "./terrainGrids.js";
 import { computeRegionalWindow } from "./regionalField.js";
-import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, frameProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, dataLevels, sheetSources } from "./regionalDraw.js";
+import { drawGeometry, sceneWindow, peakIn, MIN_PEAK_IN, sceneShapeProblem, frameProblem, regionGate, openScenes, isPreviewRegion, pickStill, pickWideStill, areaLevels, sheetSources } from "./regionalDraw.js";
 
 /* The regional snowfall map's data (switch radar.regionalMap).
 
@@ -227,16 +227,23 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
           relief: (s) => `${B}regional/${s.cfg.relief}`,
         };
       };
-      regions[rid] = scaledTo(dataLevels(maxIn));
-      scales.set(rid, { maxIn, scaledTo });
+      regions[rid] = null;   // drawn below, once every area's scale is known; this keeps the regions' order
+      const finals = good.map((s) => [s.cfg.id, day(s.cfg.id, s.win.dates.length - 1).F]);
+      scales.set(rid, { maxIn, finals, scaledTo });
     }
+    /* Regions that share a "scaleGroup" (the Sierra: Kirkwood is on two of its maps) share one scale. */
+    const areaOf = (rid) => cfg.regions[rid].scaleGroup ?? rid;
+    const levelsFor = (rid) => {
+      const members = [...scales].filter(([other]) => areaOf(other) === areaOf(rid)).map(([, v]) => v);
+      const finals = new Map(members.flatMap((v) => v.finals));
+      return areaLevels([...finals.values()], Math.max(...members.map((v) => v.maxIn)));
+    };
+    for (const rid of scales.keys()) regions[rid] = scales.get(rid).scaledTo(levelsFor(rid));
     /* One colour scale for the pictures that sit together on a range's sheet, so the same blue is the same snow in both. A sheet
        region that borrows its fallback's picture gets it under its own id, rescaled; the fallback's own entry is not touched. */
     const sources = sheetSources(regions);
     for (const [rid, from] of Object.entries(sources)) {
-      const group = Object.entries(sources).filter(([other]) => cfg.regions[other].sheetOf === cfg.regions[rid].sheetOf);
-      const levels = dataLevels(Math.max(...group.map(([, src]) => scales.get(src).maxIn)));
-      const drawn = scales.get(from).scaledTo(levels);
+      const drawn = scales.get(from).scaledTo(levelsFor(from));
       if (drawn.state === "ready") regions[rid] = { ...drawn, id: rid, status: regions[rid].status, region: { ...drawn.region, sheetOf: cfg.regions[rid].sheetOf } };
     }
     /* previewed: the ranges this phone sees only through the preview switch (whatever their state), each marked preview: true for the

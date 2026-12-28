@@ -15,11 +15,12 @@ test("every Sierra resort is in one of the sheet's two pictures", () => {
   assert.deepEqual([...shown].sort(), sierra.sort());
 });
 
-test("without the sheet option neither Sierra scene is fetched, and no sheet region is in the read-out", () => {
-  assert.ok(!openScenes(cfg).some((s) => s.id.startsWith("sierra-")));
+test("without the sheet option neither Sierra scene is fetched, and only the Eastern Sierra is also in the read-out", () => {
+  assert.ok(!openScenes(cfg).some((s) => cfg.regions[s.region]?.sheetOf));
   const on = openScenes(cfg, { sheet: true }).map((s) => s.id);
   assert.ok(on.includes("sierra-tahoe") && on.includes("sierra-mammoth"));
-  for (const [rid, r] of sheetRegions) assert.equal(r.readoutKey, undefined, rid);
+  /* 2026-12-28 (Brian): the Eastern Sierra is a read-out section too, so its sheet picture also answers to that key */
+  assert.deepEqual(sheetRegions.map(([, r]) => r.readoutKey), [undefined, "the Eastern Sierra"]);
 });
 
 test("until the wide picture can be drawn, Tahoe's stands in; the Eastern Sierra has no stand-in", () => {

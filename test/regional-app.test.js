@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { readPng } from "../scripts/maps/png.mjs";
 import { readGrids } from "../src/lib/terrainField.js";
 import { computeRegionalWindow, solveExact, capWeight } from "../src/lib/regionalField.js";
-import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, pickStill, dataLevels, bandFill, BAND, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
+import { sceneDrawing, sceneWindow, chipLabel, rangeText, LEVELS_IN, pickStill, dataLevels, closeLevels, areaLevels, lowIn, bandFill, BAND, MAX_DAYS, dayMatches, peakIn, MIN_PEAK_IN, sceneShapeProblem, MAX_FRAME_M, MIN_DOT_GAP_CSS } from "../src/lib/regionalDraw.js";
 
 const FX = new URL("./fixtures/regional-app/", import.meta.url).pathname;
 const L = JSON.parse(readFileSync(FX + "index.json", "utf8"));
@@ -108,6 +108,31 @@ test("window: hidden when the map is stale, the numbers differ, the sheet is not
   assert.match(sceneWindow(L, sheetsFrom(L, { drop: L.dates[1] }), NOW).problem, /no snow/);
   const later = { ...L, dates: L.dates.map((d) => d.replace("2026-12-0", "2026-12-1")) };
   assert.match(sceneWindow(later, sheetsFrom(L), NOW).problem, /stale|include/);
+});
+
+test("window: a viewer still on yesterday sees a map that starts on the resorts' today, and no other older map", () => {
+  const built = { ...L, tz: "America/New_York", dates: L.dates.slice(1), resorts: L.resorts.map((r) => ({ ...r, day_cm: r.day_cm.slice(1) })) };
+  const at = Date.parse(`${L.dates[1]}T05:45:00Z`); // 00:45 at the resorts, the evening before in the west
+  const fresh = { ...built, nbm_cycle: new Date(at - 3 * 3.6e6).toISOString() };
+  const w = sceneWindow(fresh, sheetsFrom(L), at);
+  assert.ok(!w.problem, w.problem);
+  assert.equal(w.dates[0], L.dates[1]);
+  assert.match(sceneWindow({ ...fresh, tz: "America/Los_Angeles" }, sheetsFrom(L), at).problem, /stale/);
+});
+
+test("scale: an area's steps start at 2 in and spread over what it ends on; a mostly bare one keeps the curve", () => {
+  assert.deepEqual(closeLevels(21, 41), [2, 10, 20, 25, 30, 35, 40]);
+  for (const [low, max] of [[21, 41], [69, 180], [15, 35], [4, 12]]) {
+    const lv = closeLevels(low, max);
+    assert.equal(lv[0], 2);
+    assert.ok(lv.length <= BAND.length && lv.every((v, i) => v < max && (!i || v > lv[i - 1])), `${lv}`);
+  }
+  const flat = (v) => new Float64Array(100).fill(v);
+  assert.deepEqual(areaLevels([flat(21), flat(41)], 41), [2, 10, 20, 25, 30, 35, 40]);
+  assert.deepEqual(areaLevels([flat(0)], 125), dataLevels(125));
+  assert.equal(closeLevels(3, 30), null);
+  assert.equal(closeLevels(6, 9), null);
+  assert.equal(lowIn(Float64Array.from({ length: 100 }, (_, i) => i)), 5);
 });
 
 test("labels and small rules", () => {

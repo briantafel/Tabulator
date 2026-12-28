@@ -36,6 +36,25 @@ export function dataLevels(maxIn) {
   }
   return out;
 }
+/* One scale per geographic area, so the same blue is the same snow on every tab and picture of it (Brian, 2026-12-28), spread over
+   what that area ends on: 2 in first, so every day with snow is coloured, one step halfway, then five even steps.
+   Null (dataLevels) when too much of the area is bare to spread. */
+export function closeLevels(low, maxIn) {
+  const under = (v) => ROUND_IN.filter((r) => r <= v).at(-1);
+  const lo = under(low);
+  if (!(maxIn > 10) || !(lo >= 4)) return null;
+  const step = ROUND_IN.find((r) => r >= (maxIn - lo) / 5) ?? ROUND_IN.at(-1);
+  const half = under(lo / 2);
+  return [...new Set([LEVELS_IN[0], half, lo, ...[1, 2, 3, 4].map((i) => lo + step * i)])].filter((v) => v < maxIn);
+}
+/** The value 1 cell in 20 falls under: one low pixel does not decide the scale. */
+export const lowIn = (F) => Float64Array.from(F).sort()[Math.floor(F.length / 20)];
+/** finals: every open scene's last-day field in the area; maxIn: the most any day of it draws. */
+export function areaLevels(finals, maxIn) {
+  const all = new Float64Array(finals.reduce((n, F) => n + F.length, 0));
+  finals.reduce((at, F) => { all.set(F, at); return at + F.length; }, 0);
+  return closeLevels(lowIn(all), maxIn) ?? dataLevels(maxIn);
+}
 /** The fill for level t of a scale: the same seven blues, lightest to deepest, spread over however many levels the scale has. LEVELS_IN itself (the twin tests) maps one to one. */
 export const bandFill = (scale, t) => (scale === LEVELS_IN ? BAND[LEVELS_IN.indexOf(t)]
   : BAND[Math.round((scale.indexOf(t) * (BAND.length - 1)) / Math.max(1, scale.length - 1))]);
@@ -107,8 +126,12 @@ export function drawGeometry(F, gw, gh, k, scale = LEVELS_IN) {
   return { levels, bands, lines, maxIn: mx, scale };
 }
 
+/** What a still draws over its own square crop (top y0), in picture units: the play button and, on a loop, the day pill.
+ *  Sized for the narrowest phone; a label placed clear of these is clear on every width. */
+export const stillKeepOut = (fw, y0, loop) => [[fw - 44, y0 + fw - 44, fw, y0 + fw], ...(loop ? [[0, y0, 118, y0 + 43]] : [])];
+
 /** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
-export function layoutChips(chips, bounds, fs = CHIP_FS) {
+export function layoutChips(chips, bounds, fs = CHIP_FS, avoid = []) {
   const k = fs / CHIP_FS;
   const dots = chips.map((c) => [c.x - DOT_R - 1, c.y - DOT_R - 1, c.x + DOT_R + 1, c.y + DOT_R + 1]);
   const boxes = [], placed = [];
@@ -125,7 +148,7 @@ export function layoutChips(chips, bounds, fs = CHIP_FS) {
       if (side > 0) { tx = c.x + CHIP_DX * k; box = [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2]; }
       else { tx = c.x - CHIP_DX * k; box = [tx - w, ty - (CHIP_H * k) / 2, tx, ty + (CHIP_H * k) / 2]; }
       if (box[0] < b[0] || box[2] > b[2] || box[1] < b[1] || box[3] > b[3]) continue;
-      if (boxes.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
+      if (boxes.some((o) => hit(box, o, 1)) || avoid.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
       pick = { id: c.id, x: tx, y: ty, anchor: side > 0 ? "start" : "end", box };
       break;
     }
@@ -333,12 +356,15 @@ export function sceneWindow(L, sheets, now = Date.now()) {
   if (!(cyc > 0)) return { problem: "the map has no NBM run time" };
   const age = (now - cyc) / 3.6e6;
   if (age > MAX_NBM_AGE_H) return { problem: `the NBM run is ${age.toFixed(1)} h old (limit ${MAX_NBM_AGE_H} h)` };
+  /* A viewer west of the resorts can still be on yesterday after the map's build has dropped that day. When the map starts on
+     today at the resorts, sheet days before that are over and are ignored; a map starting on any other day is judged as before. */
+  const over = L.tz && L.dates[0] === new Intl.DateTimeFormat("en-CA", { timeZone: L.tz }).format(now) ? L.dates[0] : "";
   let first = null, days = null;
   for (const r of L.resorts) {
     const sh = sheets?.[r.id];
     if (!sh) return { problem: `${r.id}: no sheet` };
     if (sh.snowfall !== "tabulator") return { problem: `${r.id}: the sheet is not showing the Tabulator blend` };
-    const sd = (sh.days ?? []).filter((d) => !d.projected);
+    const sd = (sh.days ?? []).filter((d) => !d.projected && d.date >= over);
     if (!sd.length) return { problem: `${r.id}: the sheet has no days` };
     if (first == null) first = sd[0].date;
     if (sd[0].date !== first) return { problem: `${r.id}: its sheet starts ${sd[0].date}, another ${first}` };
