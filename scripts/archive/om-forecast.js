@@ -30,6 +30,7 @@ export const FORECAST_DAYS = 11;
 export const PAST_DAYS = 1;
 const DELAY_MS = Number(process.env.OM_DELAY_MS) || 10000;
 const MIN_OK_RATIO = 0.9;
+const SLOW_MS = 5000;   // an attempt longer than this is counted in the pass's summary line
 
 /** One multi-model response → { model: { time, precipitation[], temperature_2m[] } }. */
 export function splitModels(json, models = MODELS) {
@@ -96,6 +97,19 @@ export async function collect({ resorts: all, elevations, sink, rawDir, fetchedA
   let ok = 0, tried = 0, stopped = false;
   const failures = [];
   const failedResorts = [];
+  /* 2026-12-27: fetchText retries inside one request without a word, and this pass grew from 10 to over 35 minutes with
+     nothing in the log to say why. Every failed attempt now prints, and the pass ends with where the time went. */
+  const seen = { attempts: 0, failed: 0, slow: 0, ms: 0, maxMs: 0 };
+  const watch = (id) => (a) => {
+    const ms = a.ms ?? 0;
+    seen.attempts++; seen.ms += ms; seen.maxMs = Math.max(seen.maxMs, ms);
+    if (ms > SLOW_MS) seen.slow++;
+    if (a.error || a.status !== 200) {
+      seen.failed++;
+      const why = a.error ? (a.error.cause?.code ?? a.error.cause?.message ?? a.error.message) : `HTTP ${a.status}`;
+      log(`  ! open-meteo-forecast ${id}: attempt ${a.try} failed after ${(ms / 1000).toFixed(1)} s (${why})`);
+    }
+  };
 
   // One resort: true on success. A rate limit stops the whole run (stopped = true).
   async function one(resort, attempt) {
@@ -108,7 +122,7 @@ export async function collect({ resorts: all, elevations, sink, rawDir, fetchedA
     });
     if (elevation) q.set("elevation", String(elevation));
     try {
-      const { status, text } = await fetchText(`${URL_BASE}?${q}`, { retries: 3, delayMs: retryDelayMs, retry429: false });
+      const { status, text } = await fetchText(`${URL_BASE}?${q}`, { retries: 3, delayMs: retryDelayMs, retry429: false, onAttempt: watch(resort.id) });
       if (status !== 200) throw new Error(`HTTP ${status}: ${text.slice(0, 200)}`);
       const json = JSON.parse(text);
       const rows = forecastToRows(json, { resort, elevation, fetchedAt, runId });
@@ -147,6 +161,8 @@ export async function collect({ resorts: all, elevations, sink, rawDir, fetchedA
       await sleep(gapMs);
     }
   }
+  log(`open-meteo-forecast requests: ${seen.attempts} attempts, ${seen.failed} failed, ${seen.slow} over ${SLOW_MS / 1000} s; ` +
+    `${(seen.ms / 1000).toFixed(0)} s spent waiting on Open-Meteo, slowest ${(seen.maxMs / 1000).toFixed(1)} s`);
   log(`open-meteo-forecast: ${ok}/${resorts.length} resorts`);
   return { ok: ok / Math.max(resorts.length, 1) >= MIN_OK_RATIO, requests: ok, tried, failures };
 }

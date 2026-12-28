@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dailyFromHourly, blendDay, snowFrom, resortDays, chooseParams, negativeTally } from "../scripts/blend/lib.js";
@@ -174,6 +175,10 @@ test("om-forecast collect: a resort that times out once is retried at the end; a
     assert.equal(res.requests, 2);                       // a (second pass) and c
     assert.deepEqual(res.failures.map((f) => f.split(":")[0]), ["b"]);
     assert.ok(logs.some((l) => l.includes("retrying after")));
+    // no quiet retries: every failed attempt is printed, and the pass says what the requests cost (a: 4+1, b: 4+4, c: 1)
+    assert.equal(logs.filter((l) => /: attempt \d failed after/.test(l)).length, 12);
+    assert.ok(logs.some((l) => l.includes("a: attempt 1 failed") && l.includes("UND_ERR_CONNECT_TIMEOUT")));
+    assert.ok(logs.some((l) => l.startsWith("open-meteo-forecast requests: 14 attempts, 12 failed, 0 over 5 s;")));
   } finally { globalThis.fetch = realFetch; }
 });
 
@@ -213,4 +218,10 @@ test("a tiny negative hour is set to 0 and counted; one past -0.5 mm drops the d
   const neg = negativeTally();
   dailyFromHourly(time, { precipitation: time.map((_, i) => (i === 1 ? -50 : 0)), temperature_2m: t.map((v, i) => (i === 1 ? null : v)) }, "UTC", neg);
   assert.equal(neg.broken, 1);
+});
+
+test("blend.yml paces the Open-Meteo pass at 2-3 s: at 10 s apart it took up to 38 of the job's 40 minutes (2026-12-27)", async () => {
+  const yml = await readFile(new URL("../.github/workflows/blend.yml", import.meta.url), "utf8");
+  const gap = Number(yml.match(/OM_DELAY_MS: "(\d+)"/)?.[1]);
+  assert.ok(gap >= 2000 && gap <= 3000, `OM_DELAY_MS is ${gap}`);   // under 2 s Open-Meteo dropped connections (ensembles.js)
 });
