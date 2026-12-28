@@ -28,14 +28,15 @@ jobs:
       - name: Download (read only; nothing pulled from any provider)
         run: |
           E="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          for f in pairs wpairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
-          for s in snotel; do aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "archive/source=$s/" --endpoint-url "$E" --only-show-errors; done
-          for m in 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04 2026-05 2026-10 2026-11 2026-12 2027-01; do for s in dynamical-ens nbm; do case $s-$m in nbm-202[56]-0*|nbm-2025*|nbm-2026-1[01]) continue;; esac; aws s3 sync "s3://$R2_BUCKET/archive/source=$s/month=$m/" "archive/source=$s/month=$m/" --endpoint-url "$E" --only-show-errors; done; done
-          sha256sum pairs.parquet wpairs.parquet; du -sh archive/*
-      # error_budget.py ran in 52229403921 (db4ecb5); not repeated.
-      - name: Place on big days, and what the pillow misses
-        run: python3 -u scripts/diag/place_big.py pairs.parquet - archive
-
-      - name: Alarm replay
+          for f in pairs wpairs temp_pairs; do aws s3 cp "s3://$R2_BUCKET/verify/latest/$f.parquet" $f.parquet --endpoint-url "$E" --only-show-errors; done
+          aws s3 sync "s3://$R2_BUCKET/archive/source=snotel/" archive/source=snotel/ --endpoint-url "$E" --only-show-errors
+          sha256sum pairs.parquet wpairs.parquet
+      # Runs 52229403921 (budget) and 52232680906 (place, pillow, alarms) are not repeated.
+      - name: Snow chain on boards
+        run: python3 -u scripts/diag/snow_chain.py pairs.parquet wpairs.parquet -
+      - name: Record cases
         if: always()
-        run: python3 -u scripts/diag/alarm_replay.py pairs.parquet archive scripts/diag/alarm_live.json
+        run: python3 -u scripts/diag/record_cases.py pairs.parquet - archive
+      - name: Independent samples
+        if: always()
+        run: python3 -W ignore -u scripts/diag/sample_audit.py .
