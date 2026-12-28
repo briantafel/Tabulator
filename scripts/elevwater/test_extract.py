@@ -248,3 +248,18 @@ def test_lists_must_be_what_both_saved_station_lists_give(tmp_path):
     paths[2].write_text(json.dumps([{**boards[0], "elevation_m": 1800}]))                      # only the board list moved
     with pytest.raises(SystemExit, match="boards"):
         X.check_lists(*paths)
+
+
+@pytest.mark.parametrize("held, asked, stops", [(100, 3, False), (10, 3, True), (0, 3, True)])
+def test_an_all_empty_nrcs_answer_is_a_fault_only_when_it_is_a_real_share(monkeypatch, tmp_path, held, asked, stops):
+    """A rerun asks only for the stations still missing; if those few have nothing, that is not a broken source."""
+    have = {f"{X.PREFIX}awdb/2025/{i}_CO_SNTL.json" for i in range(held)}
+    ids = {f"{i}:CO:SNTL" for i in range(held + asked)}
+    monkeypatch.setattr(X, "archive_query", lambda *a, **k: [])
+    monkeypatch.setattr(X, "read", lambda store, key, work: "{}")
+    run = lambda: X.snotel_readings(None, have, tmp_path, {2025: ids}, {s: -8.0 for s in ids}, get=lambda url: "[]")
+    if stops:
+        with pytest.raises(X.Failed):
+            run()
+    else:
+        assert len(run()) == held

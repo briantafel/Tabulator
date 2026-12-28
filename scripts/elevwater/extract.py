@@ -65,6 +65,7 @@ WINTERS = {k: (date.fromisoformat(w["from"]), date.fromisoformat(w["to"]), w["nb
            for k, w in RULES["winters"].items() if w["role"] != "forward"}
 CLIMO_YEARS = tuple(range(2014, 2024))
 ELEMENTS = ("PREC", "WTEQ", "TMAX")
+MAX_EMPTY_SHARE = 0.05                           # of station-winters wanted: above this, an all-empty NRCS answer is a fault
 CUT_BOX = (-125.0, 31.0, -102.0, 49.5)          # W, S, E, N: the ten western states' mountains
 BLOCK_ENDS = tuple(range(24, 121, 6))           # 06Z days at leads 1-4 end 24..114, the boards' 12Z days 30..120
 SCALE = {"apcp": 100.0, "asnow": 10000.0}       # stored as uint16: 0.01 mm, 0.1 mm of snow depth
@@ -464,7 +465,7 @@ def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[
                 missing[year].append(sid)
     n = sum(map(len, missing.values()))
     log(f"SNOTEL: {len(out)} station-winters from the archive or saved earlier; {n} to ask NRCS for")
-    empty = 0
+    empty = []
     for year, ids in sorted(missing.items()):
         a, b = winter_span(year)
         for i in range(0, len(ids), 20):
@@ -476,11 +477,13 @@ def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[
                     out[sid, year] = got[sid]
                     put(store, f"{PREFIX}awdb/{year}/{sid.replace(':', '_')}.json", json.dumps(got[sid]).encode(), have)
                 else:
-                    empty += 1              # not saved: asked again next run
+                    empty.append(f"{sid} {year}")     # not saved: asked again next run
     if empty:
-        log(f"SNOTEL: {empty} station-winters with no readings at all (missing, not zero)")
-    if n and empty == n:
-        raise Failed("NRCS AWDB: every station asked for came back without readings")
+        log(f"SNOTEL: {len(empty)} station-winters with no readings at all (missing, not zero): {', '.join(empty)}")
+    # A rerun asks only for what is still missing, so "all empty" is expected when that is the few stations with nothing
+    # to give. It is a fault only when it is also a real share of everything wanted.
+    if n and len(empty) == n and n > MAX_EMPTY_SHARE * (n + len(out)):
+        raise Failed(f"NRCS AWDB: every station asked for came back without readings ({n} of {n + len(out)} station-winters)")
     return out
 
 
