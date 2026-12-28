@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "northeast": {
+   "readoutKey": "the Northeast",
+   "title": "Northeast",
+   "snowLevel": "pending",
+   "scenes": [
+    "ne-jay"
+   ],
+   "still": "ne-jay"
   }
  },
  "scenes": [
@@ -713,6 +722,34 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "ne-jay",
+   "region": "northeast",
+   "title": "Jay Peak",
+   "tab": "Jay Peak",
+   "relief": "ne-jay-relief.webp",
+   "bbox_lonlat": [
+    -72.597458,
+    44.790527,
+    -72.432542,
+    45.044423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "jay-peak",
+     "name": "Jay Peak",
+     "dot_css": [
+      189.0,
+      389.0
+     ]
+    }
+   ],
+   "dem": "copernicus"
   }
  ],
  "rangeRule": {
