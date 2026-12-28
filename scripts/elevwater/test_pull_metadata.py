@@ -1,0 +1,42 @@
+"""The station-list pull on made-up replies (no network): the output is what freeze_lists.py reads, and no reading gets through."""
+import json
+
+import pytest
+
+import freeze_lists as F
+import pull_metadata as P
+
+
+def fake(url, body=None):
+    if "awdbRestApi" in url:
+        st = url.split("*:")[1].split(":")[0]
+        return json.dumps([{"stationTriplet": f"{n}:{st}:SNTL", "name": f"s{n}", "latitude": 43.6 + n / 100, "longitude": -110.8, "elevation": 6500 + n * 1500,
+                            "beginDate": "1980-10-01 00:00", "endDate": "2100-01-01 00:00", "dataTimeZone": -8, "somethingNew": 1,
+                            "stationElements": [{"elementCode": e, "storedUnitCode": "in", "newKey": 1} for e in ("PREC", "WTEQ")]} for n in (1, 2)])
+    if "cocorahs" in url:
+        st = url.split("State=")[1][:2]
+        return f"StationNumber,StationName,Latitude,Longitude,Elevation,StationStatus\n{st}-AA-1,Town,43.59,-110.83,6000,Closed\n{st}-AA-2,NoHeight,43.6,-110.8,0,Reporting\n"
+    return json.dumps({"meta": [{"name": "Coop", "sids": ["486428 2", "X 7"], "ll": [-110.82, 43.6], "elev": 6200, "state": "WY"}]})
+
+
+def test_output_is_what_the_picker_reads(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.time, "sleep", lambda s: None)
+    out, store = tmp_path / "o", tmp_path / "store"
+    store.mkdir()
+    P.main(["--out", str(out), "--store", str(store)], get=fake)
+    st, b = (json.loads((out / n).read_text()) for n in ("stations.json", "boards.json"))
+    assert all(set(s) <= F.SNOTEL_KEYS and set(e) <= F.ELEMENT_KEYS for s in st for e in s["stationElements"])
+    assert all(set(x) == F.BOARD_KEYS for x in b)
+    assert {x["id"] for x in b} >= {"WY-AA-1", "coop:486428"}
+    doc = F.build(st, b)                                    # the picker accepts both files as they are
+    assert doc["counts"]["stations"] > 0
+    # a second run takes the saved copy and asks nobody
+    P.main(["--out", str(tmp_path / "again"), "--store", str(store)], get=lambda *a: pytest.fail("a source was asked"))
+    assert (tmp_path / "again" / "boards.json").read_bytes() == (out / "boards.json").read_bytes()
+
+
+def test_readings_stop_the_pull():
+    def bad(url, body=None):
+        return json.dumps([{"stationTriplet": "1:CA:SNTL", "data": [1]}])
+    with pytest.raises(SystemExit, match="station lists only"):
+        P.snotel(bad)

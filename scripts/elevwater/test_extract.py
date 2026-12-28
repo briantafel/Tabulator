@@ -1,0 +1,203 @@
+"""The extractor end to end on a made-up store and made-up sources (no network, no real reading): the four CSVs load in the
+scorer, a second run pulls nothing, a missing NBM block writes no row, and the board parsers are the live collectors'."""
+import argparse
+import csv
+import gzip
+import json
+import math
+import subprocess
+from datetime import date, datetime, timedelta, timezone
+
+import numpy as np
+import pytest
+
+import core
+import extract as X
+import score_pairs as S
+
+W = {"2024-25": (date(2024, 11, 1), date(2024, 11, 4), "v4.2", "replicate"), "2025-26": (date(2025, 11, 1), date(2025, 11, 4), "v4.3", "decide")}
+JH, SP = (43.5875, -110.828), (47.7462, -121.0859)          # Jackson Hole, Stevens Pass
+LO, HI, G = "1:WY:SNTL", "2:WY:SNTL", "3:WA:SNTL"
+BOARD, BOARD_WA = "WY-TT-1", "WA-KG-1"
+
+
+def grid():
+    lat, lon = [], []
+    for la, lo in (JH, SP):
+        for i in range(-18, 19):
+            for j in range(-18, 19):
+                lat.append(la + i * 0.0225)
+                lon.append(lo + j * 0.031)
+    return {"lat": np.array(lat), "lon": np.array(lon), "idx": np.arange(len(lat)), "n_full": np.array(len(lat))}
+
+
+def height(lat, lon):
+    return 2400 + 600 * np.sin(lon * 90) * np.cos(lat * 70)
+
+
+def fake_fetch(skip=()):
+    def fetch(cycle, g):
+        g = g or grid()
+        z = height(g["lat"], g["lon"])
+        f = {}
+        for e in X.BLOCK_ENDS:
+            if (cycle.day, e) in skip:
+                continue
+            f["apcp", e] = np.maximum(0, 3 + (z - 2400) / 400)
+            f["asnow", e] = f["apcp", e] * 0.012
+        return f, g
+    return fetch
+
+
+def fake_awdb(url):
+    q = dict(p.split("=", 1) for p in url.split("?")[1].split("&"))
+    a, b = date.fromisoformat(q["beginDate"]), date.fromisoformat(q["endDate"])
+    ds = [a + timedelta(days=i) for i in range((b - a).days + 1)]
+    return [{"stationTriplet": s, "data": [{"stationElement": {"elementCode": e, "storedUnitCode": "degF" if e == "TMAX" else "in"},
+                                            "values": [{"date": d.isoformat(), "value": 25 if e == "TMAX" else round(10 + 0.3 * i, 2)} for i, d in enumerate(ds)]}
+                                           for e in X.ELEMENTS]} for s in q["stationTriplets"].split(",")]
+
+
+def parquet(path, rows):
+    import duckdb
+    cols = ["source", "station_id", "resort_id", "variable", "period_label", "value", "issued_at", "fetched_at", "valid_start", "valid_end", "parser_version"]
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    types = {"value": "DOUBLE", "issued_at": "TIMESTAMPTZ", "fetched_at": "TIMESTAMPTZ", "valid_start": "TIMESTAMPTZ", "valid_end": "TIMESTAMPTZ"}
+    con.execute("CREATE TABLE t(" + ", ".join(f"{c} {types.get(c, 'VARCHAR')}" for c in cols) + ")")
+    con.executemany("INSERT INTO t VALUES (" + ", ".join("?" * len(cols)) + ")", [[r.get(c) for c in cols] for r in rows])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con.execute(f"COPY t TO '{path}' (FORMAT parquet)")
+
+
+def make_store(root):
+    # one station's 2025-26 winter is already in the archive: NRCS must not be asked for it
+    rows = []
+    for i in range(182):
+        d = date(2025, 11, 1) + timedelta(days=i)
+        for var, v in (("precip_accum", 500 + 12.0 * i), ("swe", 100 + 12.0 * i), ("temp_max", -4.0)):
+            rows.append({"source": "snotel", "station_id": LO, "variable": var, "period_label": "daily", "value": v,
+                         "valid_start": f"{d}T08:00:00Z", "fetched_at": "2026-05-02T00:00:00Z"})
+    for m in sorted({r["valid_start"][:7] for r in rows}):
+        parquet(root / f"archive/source=snotel/month={m}/a.parquet", [r for r in rows if r["valid_start"].startswith(m)])
+    # a morning report (7 am Mountain = 14Z) for the board; new snow 10 cm, water 9 mm
+    parquet(root / "archive/source=cocorahs/month=2025-11/a.parquet",
+            [{"source": "cocorahs", "station_id": b, "variable": var, "period_label": "24h", "value": v, "valid_end": "2025-11-03T15:00:00Z",
+              "fetched_at": "2026-05-02T00:00:00Z"} for b in (BOARD, BOARD_WA) for var, v in (("precip_24h", 9.0), ("new_snow_24h", 10.16))])
+    nbm = [{"source": "nbm", "resort_id": "stevens-pass", "variable": var, "value": v, "parser_version": "nbm-3", "issued_at": "2025-10-31T12:00:00Z",
+            "valid_start": f"2025-11-02T{h:02d}:00:00Z", "fetched_at": "2025-10-31T18:00:00Z"}
+           for h in (6, 12, 18) for var, v in (("precip", 2.0), ("snow_level_min", 900.0), ("snow_level_max", 1100.0))]
+    nbm += [{**r, "valid_start": "2025-11-03T00:00:00Z"} for r in nbm[:3]]
+    parquet(root / "archive/source=nbm/month=2025-11/a.parquet", nbm)
+    # Previous Runs replies, hourly
+    times = [(datetime(2025, 10, 30) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(24 * 9)]
+    hourly, units = {"time": times}, {}
+    for L in X.LEADS:
+        hourly[f"precipitation_previous_day{L}"] = [0.5] * len(times)
+        hourly[f"temperature_2m_previous_day{L}"] = [-6.0] * len(times)
+        units |= {f"precipitation_previous_day{L}": "mm", f"temperature_2m_previous_day{L}": "°C"}
+    for rid in ("jackson-hole", "stevens-pass"):
+        for m in X.MODELS:
+            p = root / f"raw/source=open-meteo-previous-runs/backfill/om-{rid}-{m}-2025.json.gz"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(gzip.compress(json.dumps({"hourly": hourly, "hourly_units": units}).encode()))
+
+
+def inputs(tmp):
+    st = [{"id": LO, "elev_m": 2150.0, "lat": JH[0] + .02, "lon": JH[1]}, {"id": HI, "elev_m": 2800.0, "lat": JH[0] - .03, "lon": JH[1] - .02},
+          {"id": G, "elev_m": 1250.0, "lat": SP[0] + .01, "lon": SP[1]}]
+    lists = {"stations": st,
+             "pairs": [{"id": f"{LO}~{HI}", "range": "Wyoming", "low": LO, "high": HI, "mid_lat": JH[0], "mid_lon": JH[1] - .01, "mid_m": 2475.0, "forward_only": False}],
+             "guard": [{"id": s, "resort": r, "tier": "below", "forward_only": False} for s, r in ((LO, "jackson-hole"), (G, "stevens-pass"))],
+             "boards": [{"id": b, "source": "cocorahs", "elev_m": e, "lat": p[0], "lon": p[1], "resort": r}
+                        for b, e, p, r in ((BOARD, 1900, JH, "jackson-hole"), (BOARD_WA, 900, SP, "stevens-pass"))]}
+    (tmp / "lists.json").write_text(json.dumps(lists))
+    (tmp / "stations.json").write_text(json.dumps([{"stationTriplet": s["id"], "dataTimeZone": -8.0} for s in st]))
+    return lists
+
+
+def args(tmp, out):
+    return argparse.Namespace(lists=str(tmp / "lists.json"), stations=str(tmp / "stations.json"), store=str(tmp / "store"),
+                              out=str(tmp / out), work=str(tmp / f"work-{out}"), time_budget_min=None)
+
+
+def rows(path):
+    return list(csv.DictReader(open(path)))
+
+
+def test_end_to_end_then_nothing_is_pulled_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "WINTERS", W)
+    monkeypatch.setattr(X, "CLIMO_YEARS", (2023,))
+    make_store(tmp_path / "store")
+    lists = inputs(tmp_path)
+    asked, board_jobs = [], []
+
+    def awdb(url):
+        asked.append(url)
+        return fake_awdb(url)
+
+    def no_boards(job, work):
+        board_jobs.append(job)
+        return {}
+
+    X.extract(args(tmp_path, "a"), fetch=fake_fetch(skip={(1, 42)}), dem=lambda lat, lon, need: height(lat[need], lon[need]), awdb=awdb,
+              boards_fetch=no_boards)
+    out = tmp_path / "a"
+    lines, guard, read = rows(out / "lines.csv"), rows(out / "guard.csv"), rows(out / "readings.csv")
+    # 8 days x 4 leads, less the one block the cycle of 1 November 2025 (and 2024) lacks: lead 1 of 2 November, both winters
+    assert len(lines) == 8 * 4 - 2
+    assert not [r for r in lines if r["date"] == "2025-11-02" and r["lead"] == "1"]
+    assert {r["ok"] for r in lines} == {"1"} and {r["nbm_version"] for r in lines} == {"v4.2", "v4.3"}
+    assert {r["paid"] for r in guard} == {"0"} and {r["kind"] for r in guard} == {"snotel", "board"}
+    assert not [r for r in guard if r["date"] == "2025-11-02" and r["lead"] == "1" and r["kind"] == "snotel"]
+    assert all(r["date"].startswith("2025-") for r in guard)
+    assert all(r["rho_live"] and r["rho_fix"] and r["water_mm"] for r in guard if r["kind"] == "snotel")
+    one = next(r for r in read if r["station"] == LO and r["date"] == "2025-11-01")
+    assert float(one["prec_gain_mm"]) == 12.0 and float(one["tmax_c"]) == -4.0        # from the archive
+    assert all(LO not in u for u in asked if "beginDate=2025" in u)
+    hit = [r for r in guard if r["station"] == BOARD and r["date"] == "2025-11-02" and r["obs_mm"]]
+    assert sorted(r["lead"] for r in hit) == ["2", "3", "4"] and float(hit[0]["obs_snow_in"]) == 4.0 and float(hit[0]["live_snow_in"]) > 0
+    assert float(hit[0]["fix_snow_in"]) == pytest.approx(float(hit[0]["live_snow_in"]) * float(hit[0]["g"]), abs=.01)
+    # Stevens Pass base is under NBM's 1,000 m line that day at lead 2: today's rule gives no snow there, in both arms
+    wa = next(r for r in guard if r["station"] == BOARD_WA and r["date"] == "2025-11-02" and r["lead"] == "2")
+    assert float(wa["live_snow_in"]) == 0.0 == float(wa["fix_snow_in"])
+    D = S.load(out, lists)
+    assert len(D["lines"]) == len(lines) and len(D["guard"]) == len(guard)
+
+    def never(*a, **k):
+        raise AssertionError("a source was asked again")
+
+    n = len(board_jobs)
+    assert X.extract(args(tmp_path, "b"), fetch=never, dem=never, awdb=never, boards_fetch=never) == 0
+    assert (tmp_path / "b" / "lines.csv").read_bytes() == (out / "lines.csv").read_bytes() and len(board_jobs) == n
+
+
+def test_the_point_downscale_and_triangle_are_linear():
+    g = grid()
+    pt = X.Point(JH[0] + .005, JH[1] + .007, g["lat"], g["lon"])
+    assert float(np.dot(pt.bary, g["lat"][pt.tri])) == pytest.approx(JH[0] + .005)
+    assert float(np.dot(pt.bary, g["lon"][pt.tri])) == pytest.approx(JH[1] + .007)
+    z = height(g["lat"], g["lon"])
+    base, grad, zbar = X.map_downscale(pt, 1.0 + z * 3.28084 / 1000, z)          # 1 in per 1,000 ft, no noise
+    assert grad == pytest.approx(1.0) and base == pytest.approx(1.0 + zbar)
+
+
+def test_cut_out_keeps_missing_as_missing():
+    v = np.array([0.0, 12.34, np.nan])
+    got = X.unpack_cut(X.pack_cut({("apcp", 24): v}), np.arange(3))["apcp", 24]
+    assert got[:2].tolist() == [0.0, 12.34] and math.isnan(got[2])
+
+
+def test_board_fetch_uses_the_live_parsers(tmp_path, monkeypatch):
+    stub = tmp_path / "stub.mjs"
+    stub.write_text("""
+const csv = "ObservationDate,ObservationTime,StationNumber,TotalPrecipAmt,NewSnowDepth,NewSnowSWE,TotalSnowDepth,TotalSnowSWE\\n2025-11-03,02:00 PM,WY-TT-1,0.35,4.0,NA,NA,NA\\n";
+const coop = { data: [{ meta: { name: "C", sids: ["486428 2"], ll: [-110.82, 43.6], elev: 6200 }, data: [[["4.0", " ", "7"], ["0.35", " ", "7"], ["M", " ", "-1"]]] }] };
+globalThis.fetch = async (url) => new Response(String(url).includes("cocorahs") ? csv : String(url).endsWith("robots.txt") ? "" : JSON.stringify(coop), { status: 200 });
+""")
+    monkeypatch.setenv("NODE_OPTIONS", f"--import {stub}")
+    got = X.fetch_boards({"cocorahs": [{"state": "WY", "from": "2025-11-03", "to": "2025-11-03", "stations": {BOARD: {"lat": 43.6, "lon": -110.8, "elevation_m": 1900}}}],
+                          "coop": [{"state": "WY", "from": "2025-11-03", "to": "2025-11-03"}]}, tmp_path)
+    assert {r["variable"] for r in got["cocorahs-WY-2025-11"]} == {"precip_24h", "new_snow_24h"}
+    assert {(r["station_id"], r["variable"]) for r in got["nws-coop-WY-2025-11"]} == {("coop:486428", "new_snow_24h"), ("coop:486428", "precip_24h")}
+    assert all(r["period_label"] == "24h" for r in got["nws-coop-WY-2025-11"])
