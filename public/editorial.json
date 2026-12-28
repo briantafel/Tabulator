@@ -1,130 +1,172 @@
 {
- "generatedAt": "2026-12-28T06:16:05.202Z",
- "forecastGeneratedAt": "2026-12-28T06:07:58.421Z",
+ "generatedAt": "2026-12-28T21:16:32.599Z",
+ "forecastGeneratedAt": "2026-12-28T21:07:56.627Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-28T06:16:05.202Z",
+ "writtenAt": "2026-12-28T21:16:32.599Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-28",
-  "to": "2027-01-01",
-  "days": 5,
-  "toLabel": "Friday Jan 1"
+  "to": "2027-01-02",
+  "days": 6,
+  "toLabel": "Saturday Jan 2"
  },
- "overview": "A series of Pacific storms runs through the West from Tuesday into the weekend. The Sierra takes the strongest hits first. The northern Rockies and Cascades get a warm-then-wet pattern midweek. The Northeast gets a nor'easter Monday and Tuesday and then upslope snow showers.",
+ "overview": "A long stretch of storms is set to hit the Sierra and the Great Basin from Tuesday through New Year's Day, with the heaviest snow on the Sierra crest. Storms also reach the northern Rockies and the Northeast this week, and the Pacific Northwest stays wet and breezy into Wednesday.",
  "regions": [
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A series of storms hits the Sierra from late Tuesday through Friday, and the National Weather Service calls it major to extreme. The snow will be heavy and wet, with winds gusting to 100 mph on the ridges and blizzard conditions even in towns. Mammoth tops the list at 95\". Forecasters say the storm is more likely than not to produce 141 to 186 inches Monday through Friday night. A winter storm watch runs Tuesday through Saturday.",
-   "basis": "1slwp47"
+   "text": "A major winter storm moves in late Tuesday and stays through New Year's Day, with waves of heavy snow and strong winds on the crest. Ridgelines could gust past 100 mph. Mammoth has the most snow in the forecast, and the blizzard warning runs Tuesday through Saturday. The NWS is calling for more, 136 to 181 inches Monday night through Saturday.",
+   "basis": "19820md"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Snow starts Monday, then a series of stronger systems brings heavy mountain snow, strong winds and rain at lower elevations from Tuesday through New Year's Day. Kirkwood leads at 94\". The National Weather Service calls for 161 to 213 inches over the same stretch. Winds could reach 79 mph, and the Weather Service warns of blizzard conditions Tuesday through New Year's Day.",
-   "basis": "1f8t4j6"
+   "text": "A powerful atmospheric river arrives Tuesday afternoon and runs through Friday, bringing heavy mountain snow, rain in the valleys and damaging winds. Blizzard conditions are possible at times, especially Tuesday night into Thursday. Kirkwood has the most snow of the Tahoe-area resorts, at 95 inches. The NWS is calling for more, 157 to 207 inches Monday through Saturday.",
+   "basis": "yzphx1"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "The same chain of storms that reaches Tahoe hits the central Sierra, with heavy mountain snow and gusty winds Tuesday through New Year's Day. Bear Valley is the top resort at 87\". The National Weather Service expects 152 to 204 inches Monday through Friday night. Winter storm watches cover the period from Tuesday to Saturday.",
-   "basis": "phnmhb"
+   "text": "The same atmospheric river hits the central Sierra from Tuesday through Friday, with the heaviest snow Wednesday and Thursday. Blizzard warnings cover the period. Bear Valley could see 30 inches on Thursday alone. The NWS is calling for more, 156 to 205 inches Monday through Saturday.",
+   "basis": "1224ioo"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A ridge of high pressure keeps the region quiet through Tuesday. An atmospheric river then arrives Wednesday and brings significant snow to the Central Mountains. Sun Valley has the most, 28\" so far, with its biggest day on Wednesday. Snow levels rise above 5,000 feet Wednesday through Friday, so valley areas may see rain.",
-   "basis": "1wib4vw",
-   "trimmed": true
+   "text": "Dry weather holds through Tuesday, then a long moist system brings heavy snow to the mountains from Wednesday through Friday night, with a mix of rain and snow in the lower valleys. Snow is strongest where southerly winds push air up the slopes. Sun Valley has the most snow in the region at 28 inches. The NWS is calling for more, 38 to 68 inches Tuesday night through Saturday.",
+   "basis": "1hlpae6"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls on the coast Monday, with Whistler at 19\" in the three-day stretch. Environment Canada forecasts rain or flurries in Whistler's town on Thursday, and rain showers in West Vancouver. Those are town forecasts, not the mountain's weather.",
-   "basis": "cwlabi"
+   "text": "Whistler could get 8 inches Monday, with more snow Tuesday and again Wednesday. By Thursday and Friday the forecast is a mix of sun and cloud. Cypress Mountain is lower and sees the same pattern, with snow rather than heavy snow.",
+   "basis": "pakdad",
+   "trimmed": true
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter brings widespread precipitation Monday and Tuesday. Valleys in Vermont stay mostly rain or slush until late Monday night, so Vermont's lower slopes see little snow. Whiteface leads the region at 16\", and the National Weather Service expects 22 to 36 inches Monday through Wednesday, under a winter storm warning. Upslope snow showers linger through the end of the week.",
-   "basis": "238wjf"
+   "text": "A nor'easter brings a mix of rain and snow Monday, trending to all snow before it ends Tuesday. Whiteface could see 14 inches Monday, and the high peaks of the Adirondacks are most affected. Winter Storm Warning runs from Monday through Tuesday night. Light snow returns Tuesday night into Wednesday.",
+   "basis": "1lk4rbd"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A weak front Monday brings rising snow levels and little snow to pass level, then another front Tuesday brings rain and light snow in the high Cascades. Thursday is the biggest day at Mt. Bachelor and Timberline, with heavier snow. Mt. Bachelor reaches 13\" in total, and the NWS is calling for more, 12 to 24 inches Monday through New Year's Day.",
-   "basis": "1rdn98k"
+   "text": "Breezy east winds and a High Wind Warning in the northern Blues persist through Tuesday, with mostly dry skies. Another front brings mountain snow Monday night through Wednesday, with rain likely at lower elevations Wednesday. Mt. Bachelor's biggest day is Wednesday at 5 inches. Snow levels rise to 4,500 to 5,000 feet midweek, so the totals stay light.",
+   "basis": "mzdec0"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow comes and goes through the week, with Environment Canada calling for periods of snow in Revelstoke on Wednesday and Thursday. RED Mountain leads at 9\", with the heaviest day on Friday at 5\". Revelstoke gets snow on Thursday. Most of these are town forecasts, not the mountain's weather.",
-   "basis": "d3xi4r"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "A weak disturbance Tuesday brings little to Utah. Wednesday through Friday brings a Pacific system. Snow likely falls in the mountains, with rain in the valleys. Brighton leads at 6\". The National Weather Service expects 14 to 29 inches Tuesday night through Friday night. Snow levels climb to around 6,000 feet Wednesday, then drop by the weekend.",
-   "basis": "irujj6"
-  },
-  {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Light snow flurries are forecast Tuesday and Thursday with cold, mostly dry days in between. Big White leads at 6\", with its biggest day on Friday. Environment Canada forecasts a chance of flurries in Kelowna on Tuesday and Friday. These are town forecasts, not the mountain's weather.",
-   "basis": "1kcb5c4"
+   "text": "Snow is light here. RED Mountain is the most snowy, with about 5 inches on Wednesday. Revelstoke sees light flurries through Wednesday, and Whitewater is similar. Trail and Revelstoke forecasts show chances of flurries and a mix of sun and cloud through Friday.",
+   "basis": "1n0tfvt"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center says the wet pattern may persist into the first week of January, with unsettled weather likely into Jan 3 through 9.",
+  "sources": [
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-12-28T21:00:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-28T08:37:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-28T20:03:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-28T20:25:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-28T20:41:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-28T17:40:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS PQR Area Forecast Discussion",
+    "issuedAt": "2026-12-28T17:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-28T19:23:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-28T19:24:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-28T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-28T06:07:58.421Z"
+   "issuedAt": "2026-12-28T21:07:56.627Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-28T06:16:04.943Z"
+   "issuedAt": "2026-12-28T21:16:32.357Z"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T20:52:00+00:00"
+   "issuedAt": "2026-12-28T21:00:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:17:00+00:00"
+   "issuedAt": "2026-12-28T08:37:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-28T05:42:00+00:00"
+   "issuedAt": "2026-12-28T20:03:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-28T05:17:00+00:00"
+   "issuedAt": "2026-12-28T20:25:00+00:00"
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T23:52:00+00:00"
+   "issuedAt": "2026-12-28T20:41:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-28T05:51:00+00:00"
+   "issuedAt": "2026-12-28T17:40:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-28T05:56:00+00:00"
+   "issuedAt": "2026-12-28T17:51:00+00:00"
   },
   {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-28T05:20:00+00:00"
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-28T19:23:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-28T06:16:05.202Z"
+   "issuedAt": "2026-12-28T21:16:32.599Z"
   }
  ],
  "api": {
   "day": "2026-12-28",
-  "calls": 2
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
