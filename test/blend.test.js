@@ -229,7 +229,7 @@ test("blend.yml paces the Open-Meteo pass at 2-3 s: at 10 s apart it took up to 
 test("om-forecast collect: a 429 is logged with its reply, waited out twice in a pass at most, then stops the pass", async () => {
   const realFetch = globalThis.fetch;
   const good = (lat) => new Response(JSON.stringify({ latitude: +lat, longitude: 0, hourly: { time: ["2026-11-25T00:00"], precipitation_ecmwf_ifs025: [1], temperature_2m_ecmwf_ifs025: [-2] } }), { status: 200 });
-  const limited = () => new Response('{"error":true,\n"reason":"Minutely API request limit exceeded."}', { status: 429 });
+  const limited = () => new Response('{"error":true,\n"reason":"Minutely API request limit exceeded."}', { status: 429, headers: { "retry-after": "60" } });
   const run = async (refuse) => {
     let calls = 0; const logs = [];
     globalThis.fetch = async (url) => (refuse(++calls) ? limited() : good(new URL(url).searchParams.get("latitude")));
@@ -241,7 +241,8 @@ test("om-forecast collect: a 429 is logged with its reply, waited out twice in a
     const cleared = await run((n) => n === 1);
     assert.equal(cleared.res.requests, 2);
     assert.deepEqual(cleared.res.failures, []);
-    assert.ok(cleared.logs.some((l) => l.includes('429 reply: {"error":true, "reason":"Minutely API request limit exceeded."}; Retry-After: none')));
+    assert.ok(cleared.logs.some((l) => l.includes('429 reply: {"error":true, "reason":"Minutely API request limit exceeded."}; Retry-After: 60')));
+    assert.ok(cleared.logs.some((l) => l.includes("waiting 0.001 s")));   // the wait it was given is the wait it takes
     const stuck = await run(() => true);
     assert.equal(stuck.calls, 3);                        // the first request and two more, then nothing for b
     assert.equal(stuck.res.ok, false);
