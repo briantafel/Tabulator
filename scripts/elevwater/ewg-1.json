@@ -1,0 +1,42 @@
+{
+  "_note": "Machine-readable copy of claude/prereg-elevation-water-2026-12-28.md (test id ewg-1), written before any test outcome was opened. The text explains; this file is what score.py obeys. After it is on main a number changes only by a dated amendment made before the look it affects.",
+  "id": "ewg-1",
+  "written": "2026-12-28",
+  "amendments": [],
+  "arithmetic": {
+    "radius_km": 10.0, "sigma_km": 5.0, "min_cells": 8, "min_height_var_kft2": 0.05,
+    "min_mid_water_mm": 2.5, "soften_mm": 1.27, "g_limits": [0.5, 2.0], "rho_max": 1.5
+  },
+  "lists": {
+    "pair_min_height_ft": 1000, "pair_max_km": 15, "resort_max_km": 75,
+    "guard_resort_max_km": 15, "board_resort_max_km": 15, "tier_offset_m": 150,
+    "station_active_from": "2023-10-01", "station_active_to": "2027-04-30",
+    "ranges": {
+      "Sierra": ["CA", "NV"], "Cascades": ["WA", "OR"], "Northern Rockies": ["ID", "MT"],
+      "Wyoming": ["WY"], "Colorado": ["CO"], "New Mexico": ["NM"], "Utah": ["UT"]
+    },
+    "forward_only_ranges": ["Utah"],
+    "board_excluded_states": ["CA", "NV", "UT"],
+    "guard_excluded_resorts_until_yardstick_fixed": ["bear-valley", "northstar", "homewood"]
+  },
+  "qc": { "drop_below_mm": -5.0, "drop_above_mm": 150.0, "keep_above_if_both_over_mm": 100.0 },
+  "storm": {
+    "station_gain_mm": 2.5, "min_station_share": 0.5, "min_reporting_stations": 3, "merge_gap_days": 1,
+    "max_days": 5, "pair_mean_total_mm": 10.0, "cold_tmax_c": 1.0
+  },
+  "leads": { "near": [1, 2, 3], "far": [4], "near_applies_to": [0, 1, 2, 3], "far_applies_to": [4] },
+  "winters": {
+    "2024-25": { "from": "2024-11-01", "to": "2025-04-30", "nbm": "v4.2", "role": "replicate" },
+    "2025-26": { "from": "2025-11-01", "to": "2026-04-30", "nbm": "v4.3", "role": "decide" },
+    "2026-27": { "from": "2026-11-01", "to": "2027-04-30", "nbm": "v5.0", "role": "forward", "look": "2027-05-01" }
+  },
+  "bootstrap": { "seed": 20261228, "draws": 2000, "conf_main": 0.95, "conf_guard": 0.90, "blocks_days": [7, 3], "max_undefined_draw_share": 0.05 },
+  "minimums": {
+    "decide_event_weeks": 20, "replicate_event_weeks": 12, "range_storms": 15, "pairs": 25, "ranges": 4,
+    "usable_pair_storm_share": 0.70, "cycle_presence": 0.90, "cold_range_storms": 5,
+    "guard_events_10mm": 30, "guard_event_weeks": 12,
+    "board_event_weeks": 20, "boards": 15, "board_discordant_4in": 30, "range_flat_min_storms": 8
+  },
+  "verdict": { "min_relative_gain": 0.10, "guard_csi_harm": 0.02, "max_log_bias_rise": 0.05, "max_top_wet_bias_rise": 0.05 },
+  "thresholds": { "water_mm": [10, 20], "water_mm_print_only": [40], "snow_in": [4, 6], "snow_in_print_only": [12] }
+}
