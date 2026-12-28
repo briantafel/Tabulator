@@ -2,7 +2,13 @@
   "_note": "Machine-readable copy of claude/prereg-elevation-water-2026-12-28.md (test id ewg-1), written before any test outcome was opened. The text explains; this file is what score.py obeys. After it is on main a number changes only by a dated amendment made before the look it affects.",
   "id": "ewg-1",
   "written": "2026-12-28",
-  "amendments": [],
+  "amendments": [
+    { "date": "2026-12-28", "before_any_outcome": true, "what": "Brier is the yes/no error rate, not from the bands" },
+    { "date": "2026-12-28", "before_any_outcome": true, "what": "results by side of a crest dropped" },
+    { "date": "2026-12-28", "before_any_outcome": true, "what": "set L harm is judged at 4 and 6 in; clearing below mid needs 4 in" },
+    { "date": "2026-12-28", "before_any_outcome": true, "what": "boards are scored on the 7 am to 7 am day in both arms" },
+    { "date": "2026-12-28", "before_any_outcome": true, "what": "NBM fetching is 34 messages a cycle, about 12,500 in all" }
+  ],
   "arithmetic": {
     "radius_km": 10.0, "sigma_km": 5.0, "min_cells": 8, "min_height_var_kft2": 0.05,
     "min_mid_water_mm": 2.5, "soften_mm": 1.27, "g_limits": [0.5, 2.0], "rho_max": 1.5
@@ -38,5 +44,5 @@
     "board_event_weeks": 20, "boards": 15, "board_discordant_4in": 30, "range_flat_min_storms": 8
   },
   "verdict": { "min_relative_gain": 0.10, "guard_csi_harm": 0.02, "max_log_bias_rise": 0.05, "max_top_wet_bias_rise": 0.05 },
-  "thresholds": { "water_mm": [10, 20], "water_mm_print_only": [40], "snow_in": [4, 6], "snow_in_print_only": [12] }
+  "thresholds": { "water_mm": [10, 20], "water_mm_print_only": [40], "snow_in": [4, 6], "snow_in_harm": [4, 6], "snow_in_clear": 4, "snow_in_print_only": [12] }
 }

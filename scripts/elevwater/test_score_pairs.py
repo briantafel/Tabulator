@@ -22,7 +22,7 @@ def world(tmp, seed=1, truth_slope=0.25, nbm=1.0, noise=0.10, winters=("2024-25"
         for i in range(6):
             lo, hi = f"{r[:3]}{i}L", f"{r[:3]}{i}H"
             stations += [{"id": lo, "elev_m": 2000.0}, {"id": hi, "elev_m": 2600.0}]
-            pairs.append({"id": f"{lo}~{hi}", "range": r, "low": lo, "high": hi, "forward_only": False})
+            pairs.append({"id": f"{lo}~{hi}", "range": r, "low": lo, "high": hi, "km": 2.0 + 2 * i, "forward_only": False})
             guard += [{"id": lo, "tier": "below", "forward_only": False}, {"id": hi, "tier": "above", "forward_only": False}]
             boards.append({"id": f"B{r[:3]}{i}"})
     lists = {"pairs": pairs, "stations": stations, "guard": guard, "boards": boards}
@@ -126,6 +126,41 @@ def test_missing_reading_drops(tmp_path):
     x = S.pair_storms(D, "2025-26", [1])[0][0]
     D["obs"][x["pair"].split("~")[0], date.fromordinal(x["day"])]["prec"] = None
     assert len(S.pair_storms(D, "2025-26", [1])[0]) == n - 1
+
+
+def test_what_is_printed_beside_the_verdict(tmp_path):
+    D = S.load(tmp_path, world(tmp_path))
+    k = next(k for k, (w, ln) in D["lines"].items() if ln.ok and k[2] == 1 and k[1].year == 2026)
+    D["lines"][k] = (15.0, core.Line(False, "x"))
+    for r in D["guard"]:
+        r["rho_live"] = 1.5
+    r = S.run(D)["near"]
+    p = r["printed_only"]
+    assert sum(p["source_share"].values()) == pytest.approx(1) and p["source_share"]["flat: no-fit"] == pytest.approx(1 / p["pair_day_leads"])
+    assert p["g_limit_binds"] == 0 and set(p["by_range"]) == set(RANGES)
+    assert [p["by_distance_km"][b]["pairs"] for b in ("0-5", "5-10", "10-15")] == [10, 15, 5]
+    assert r["tiers"]["above"]["binds"] == {"g": 0.0, "rho_live": 1.0, "rho_fix": 0.0}
+
+
+def test_limits_that_bind_are_counted(tmp_path):
+    p = S.run(S.load(tmp_path, world(tmp_path, truth_slope=1.6)))["near"]["printed_only"]
+    assert p["g_limit_binds"] == 1.0
+
+
+def test_brier_is_the_error_rate():
+    s = S.skill([12, 12, 0, 0, 0], [12, 0, 12, 0, 0], 10)
+    assert s["brier"] == pytest.approx(2 / 5) and s["csi"] == pytest.approx(1 / 3)
+
+
+def test_boards_harm_at_6_in_alone_turns_below_mid_off(tmp_path):
+    """4 in unchanged by hand, 6 in lost: that is a harm (amendment of 2026-12-28)."""
+    D = S.load(tmp_path, world(tmp_path))
+    for r in D["guard"]:
+        if r["kind"] == "board":
+            big = r["date"].toordinal() % 3 > 0
+            r["obs_snow_in"], r["live_snow_in"], r["fix_snow_in"] = (7, 7, 5) if big else (1, 5, 1)
+    L = S.low_boards(D, "2025-26", [1, 2, 3])
+    assert L["status"] == "harm" and any("CSI at 6" in w for w in L["why"]) and not any("CSI at 4" in w for w in L["why"])
 
 
 def test_no_boards_means_below_mid_is_preview_only(tmp_path):

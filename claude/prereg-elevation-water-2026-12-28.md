@@ -92,8 +92,8 @@ Blocks before the cycle start do not exist for today; the blocks that do exist a
 - **Picking pairs uses station lists only, never readings.** Each station is used once: take the largest height gap first, ties by distance. The list is frozen in a committed file before any reading is joined.
 - **Truth for water: the SNOTEL precipitation gauge (PREC).** Rain counts, so the melt rule that sank dsg-1's data gate (0.449 usable against 0.8) is not needed. The pillow (WTEQ) is the second truth, used only on storms with both stations' daily high at or below 1 C on every storm day.
 - **Getting it with NRCS blocked here:** one manual Actions job. It reads our R2 archive first, then fetches only the missing stations from NRCS (AWDB). An Actions run reached AWDB on 2026-12-02. Our archive keeps at most three stations per resort, so many low partners will be new.
-- **NBM water:** the archive has one point per resort, which cannot give a slope. The job reads the free NOAA grids once, cuts out the western boxes and saves them to R2, so no later test repeats the pull. Size: 12Z cycle, four forecast days, 16 messages a cycle, about 362 cycles, so about 5,800 messages. The 2026-12-02 run fetched about 970 in 275 s, so about 27 minutes of fetching.
-- **Day edges do not line up, stated and not corrected.** NBM days run 06Z to 06Z. AWDB daily readings close at 08Z in Utah, where stations report in UTC-8; the job must print each station's offset. Whole-storm totals soften the 2-hour gap. CoCoRaHS and COOP boards are read around 7 am, so their NBM days are summed 12Z to 12Z.
+- **NBM water:** the archive has one point per resort, which cannot give a slope. The job reads the free NOAA grids once, cuts out the western boxes and saves them to R2, so no later test repeats the pull. Size: 12Z cycle, four forecast days, 34 messages a cycle, about 12,500 in all (amendment A5). At the 2026-12-02 speed (about 970 in 275 s) that is about an hour of fetching.
+- **Day edges do not line up, stated and not corrected.** NBM days run 06Z to 06Z. AWDB daily readings close at 08Z in Utah, where stations report in UTC-8; the job must print each station's offset. Whole-storm totals soften the 2-hour gap. CoCoRaHS and COOP boards are read around 7 am, so NBM water and the blend's water are both taken over that 7 am to 7 am day (amendment A4).
 - **Daily checks:** a missing reading drops that station-day and is counted. Drops below -5 mm and gains over 150 mm are dropped, except that a gain over 150 mm is kept when gauge and pillow both exceed 100 mm. If either station misses a storm day, or NBM misses a day or lead, the pair-storm is dropped.
 
 ## 5. The test
@@ -111,12 +111,12 @@ Blocks before the cycle start do not exist for today; the blocks that do exist a
 `gain = |ln R - ln LIVE| - |ln R - ln FIX|`. Positive means FIX is closer.
 Range: 95%, 2,000 draws of whole 7-day blocks shared by all ranges, seed 20261228. Use the wider of 7-day blocks with the small-sample widening and 3-day blocks (the `score.py` rule). Station-days never count as independent.
 
-**Guard measures (yes/no, by lead, tier and storm type).** At stations within 15 km of a western resort: LIVE = blend water; FIX = blend water x g. Water thresholds 10 and 20 mm (roughly 4 and 8 in at 10:1); 40 mm printed only. At set L boards: actual new snow at 4 and 6 in; 12 in printed only. POD, FAR, CSI, frequency bias, and Brier from the shipped bands scaled by g. Tiers: below mid by 150 m or more, near mid, above by 150 m or more. At each SNOTEL guard station the map's own value, water x g x rho, is printed beside today's. Storm types: cold (daily mean at mid below -1 C) and warm.
+**Guard measures (yes/no, by lead, tier and storm type).** At stations within 15 km of a western resort: LIVE = blend water; FIX = blend water x g. Water thresholds 10 and 20 mm (roughly 4 and 8 in at 10:1); 40 mm printed only. At set L boards: actual new snow at 4 and 6 in; 12 in printed only. POD, FAR, CSI, frequency bias and Brier (for a yes/no forecast this is the error rate: misses plus false alarms over all cases) (amendments A1, A3). Tiers: below mid by 150 m or more, near mid, above by 150 m or more. At each SNOTEL guard station the map's own value, water x g x rho, is printed beside today's. Storm types: cold (daily mean at mid below -1 C) and warm.
 - Leads 1 to 4 only for past winters. Past GFS rows at leads 5 to 7 are known to be bad, so those wait for set F.
 - Judged on 2025-26 only, because the blend's weights were fitted on 2024-25.
 - All arms use public inputs. No paid value is read, so the paid-off score is the only score.
 
-**Also printed:** pooled high/low ratio (observed, LIVE, FIX, CLIMO); average signed error; how often the limits and the 1.5 pattern cap bind; how often each source label is used; results by range, by distance, and for pairs on opposite sides of a crest.
+**Also printed:** pooled high/low ratio (observed, LIVE, FIX, CLIMO); average signed error; how often the g limits bind at the pairs, and the g limits and the 1.5 pattern cap at the guard stations; the share of pair-days with each source label; the gain by range and by distance (0-5, 5-10, 10-15 km). None of these carries a verdict (amendments A1, A2).
 
 ### Enough data?
 
@@ -151,7 +151,7 @@ With 20 weeks we can detect (80% power) an average gain of about 0.63 of its wee
 
 **By range:** after a PASS, a range with 8 or more storms and a negative average gain keeps g = 1. A range with no pairs follows the pooled result and is labelled "not checked here".
 
-**Below mid (set L).** g = 1 below mid **unless all of these hold**: set L meets its minimums; the below-mid SNOTEL tier is checked and unharmed; FIX's average log error on base water is lower than LIVE's; CSI at 4 in is not lower. Average log error = mean of |ln((forecast + 1.27) / (observed + 1.27))| over board-days where LIVE, FIX or the board has 2.5 mm or more. If any is not met, the below-mid half is preview only. If set L shows harm by rule 6, it is off.
+**Below mid (set L).** g = 1 below mid **unless all of these hold**: set L meets its minimums; the below-mid SNOTEL tier is checked and unharmed; FIX's average log error on base water is lower than LIVE's; CSI at 4 in is not lower. Average log error = mean of |ln((forecast + 1.27) / (observed + 1.27))| over board-days where LIVE, FIX or the board has 2.5 mm or more. If any is not met, the below-mid half is preview only. If set L shows harm, it is off. **Harm at set L** = snow CSI at 4 in **or at 6 in** worse by 0.02 or more with its 90% range wholly below 0, or |ln(forecast/observed base water)| up by more than 0.05. To clear, only 4 in is asked, because 6 in days may be too few to show a gain (amendment A3).
 
 **Set F, one look on 2027-05-01.** Same rules, all of November to April, live NBM v5.0. FAIL = switch off. UNINFORMATIVE = leave the switch where it is, no accuracy claim, next look 2028-05-01. NBM versions are never pooled for a verdict.
 Before "on", one check that uses no observations: the median |ln g| at base and top in v5.0 must be within half to twice v4.3's, **compared over the same calendar months** (for example January 2027 with January 2026). If not, wait for set F.
@@ -230,6 +230,14 @@ Required by the verifier:
 Smaller: what Jackson shaped; 26 weeks, not 30; same-month NBM comparison; the 08Z / 06Z day edges.
 Added by the forecasting agent: near now scores leads 1, 2 and 3 instead of letting lead 1 stand for all three. Same reason as change 5.
 
-## Amendments after registration
+## Amendments
 
-None.
+All dated 2026-12-28, made after the build was checked and before any outcome was opened.
+
+- **A1. Brier is the yes/no error rate.** It was going to come from the shipped bands scaled by g. The replay does not carry bands to the stations, and Brier has no part in the verdict. This gives up a check of the probability ranges at height: nothing here tests them.
+- **A2. No results by side of a crest.** Station lists do not say which side a station is on, and sorting pairs by hand would be a choice we could bend. So this test cannot tell height from rain shadow, as section 6 says. Limits, source labels, range and distance are printed.
+- **A3. 6 in counts for harm at set L.** The text named 4 and 6 in as guard thresholds, but the rule and the scorer used only 4 in. Harm is now judged at both; clearing still needs only 4 in.
+- **A4. Boards use the 7 am day, for the blend as well as NBM.** Before, the blend's water was the midnight-to-midnight day while the board and NBM ran 7 am to 7 am. Both arms get the same day, so this lowers noise and favours neither.
+- **A5. NBM fetching is 34 messages a cycle, about 12,500 in all, not 16 and 5,800.** 17 six-hour blocks (the boards' day needs one more) of two fields: water, and the snow that today's pattern needs.
+
+A change after an outcome has been opened is not allowed on these winters.

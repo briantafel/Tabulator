@@ -9,7 +9,7 @@ DATA is a folder of CSVs (empty cell = missing; a missing reading or NBM day DRO
   lines.csv     pair, date, lead, nbm_version, water_mid_mm, ok, a, b, lo_m, hi_m, mid_m
                 one row per pair, local day and lead (core.fit_line at the pair's midpoint). NBM block missing = no row. ok = 0: no fit, g = 1
   guard.csv     station, kind (snotel | board), date, lead, paid, water_mm (blend at mid), g, rho_live, rho_fix, obs_mm,
-                obs_snow_in, live_snow_in, fix_snow_in, type (cold | warm) [, p_live_10, p_fix_10, p_live_20, p_fix_20]
+                obs_snow_in, live_snow_in, fix_snow_in, type (cold | warm)
   climo.csv     pair, ratio                                                 reference only, optional
 
 Independent unit: the week. Range-storms are averaged first, then whole weeks are resampled across all ranges."""
@@ -109,10 +109,10 @@ def load(folder, lists, forward=False):
             if r["paid"].strip() != "0":
                 raise Refused(f"guard row {i}: a paid source; no paid value may enter this test")
             guard.append({**r, "date": date.fromisoformat(r["date"]), "lead": int(r["lead"]),
-                          **{k: num(r.get(k), "guard") for k in ("water_mm", "g", "rho_live", "rho_fix", "obs_mm", "obs_snow_in", "live_snow_in", "fix_snow_in",
-                                                                  "p_live_10", "p_fix_10", "p_live_20", "p_fix_20")}})
+                          **{k: num(r.get(k), "guard") for k in ("water_mm", "g", "rho_live", "rho_fix", "obs_mm", "obs_snow_in", "live_snow_in", "fix_snow_in")}})
     pairs = [p for p in lists["pairs"] if forward or not p["forward_only"]]
     return {"obs": obs, "lines": lines, "climo": climo, "guard": guard, "pairs": pairs, "elev": {s["id"]: s["elev_m"] for s in lists["stations"]},
+            "km": {p["id"]: p.get("km") for p in lists["pairs"]},
             "tier": {g["id"]: g["tier"] for g in lists["guard"] if forward or not g["forward_only"]}, "boards": {b["id"] for b in lists["boards"]}}
 
 
@@ -232,7 +232,8 @@ def skill(f, o, thr):
     h, u, fy, oy = hits(f, o, thr)
     H, U, F, O = (int(x.sum()) for x in (h, u, fy, oy))
     div = lambda a, b: a / b if b else None  # noqa: E731
-    return {"n": len(oy), "events": O, "pod": div(H, O), "far": div(F - H, F), "csi": div(H, U), "freq_bias": div(F, O)}
+    return {"n": len(oy), "events": O, "pod": div(H, O), "far": div(F - H, F), "csi": div(H, U), "freq_bias": div(F, O),
+            "brier": div(U - H, len(oy))}                     # yes/no forecasts: Brier is the error rate (misses + false alarms) / n
 
 
 def csi_change(live, fix, o, day, thr):
@@ -300,12 +301,10 @@ def tiers(D, winter, leads):
         for name, sel in [("all", lambda x: True)] + [(f"lead {k}", lambda x, k=k: x["lead"] == k) for k in leads] + [(k, lambda x, k=k: x["type"] == k) for k in ("cold", "warm")]:
             m = np.array([sel(x) for x in r])
             detail[name] = {f"{thr} mm": {"live": skill(live[m], o[m], thr), "fix": skill(fix[m], o[m], thr)} for thr in T["water_mm"] + T["water_mm_print_only"]}
-        brier = {}
-        for thr in (10, 20):
-            if all(x[f"p_{a}_{thr}"] is not None for x in r for a in ("live", "fix")):
-                brier[f"{thr} mm"] = {a: float(np.mean((col(r, lambda x, a=a: x[f"p_{a}_{thr}"]) - (o >= thr)) ** 2)) for a in ("live", "fix")}
+        e["binds"] = {"g": share([at(x["g"], *RULES["arithmetic"]["g_limits"]) for x in r]),
+                      **{k: share([at(x[k], RULES["arithmetic"]["rho_max"]) for x in r]) for k in ("rho_live", "rho_fix")}}
         out[t] = {**e, "status": "harm" if why else "ok", "why": why, "log_bias_live": log_bias(live, o), "log_bias_fix": log_bias(fix, o),
-                  "csi_change": ch, "skill": detail, "brier": brier}
+                  "csi_change": ch, "skill": detail}
     return out, dropped
 
 
@@ -314,7 +313,7 @@ def low_boards(D, winter, leads):
     M, T, V = RULES["minimums"], RULES["thresholds"], RULES["verdict"]
     r, dropped = guard_rows(D, winter, leads, "board")
     snow_o, sl, sf = (col(r, lambda x, k=k: x[k]) for k in ("obs_snow_in", "live_snow_in", "fix_snow_in"))
-    four = T["snow_in"][0]
+    four = T["snow_in_clear"]
     e = {"rows": len(r), "dropped": dropped, "boards": len({x["station"] for x in r}),
          "event_weeks": len({x["date"].toordinal() // 7 for x in r if x["obs_snow_in"] >= four}),
          "discordant": len({(x["station"], x["date"]) for x in r if (x["live_snow_in"] >= four) != (x["fix_snow_in"] >= four)})}
@@ -322,7 +321,7 @@ def low_boards(D, winter, leads):
         return {**e, "status": "not checked"}
     o, day = col(r, lambda x: x["obs_mm"]), col(r, lambda x: x["date"].toordinal()).astype(int)
     live, fix = col(r, lambda x: x["water_mm"]), col(r, lambda x: x["water_mm"] * x["g"])
-    why, ch = harm(sl, sf, snow_o, day, [four])
+    why, ch = harm(sl, sf, snow_o, day, T["snow_in_harm"])
     rise = bias_rise(live, fix, o)
     if rise is None or rise > V["max_log_bias_rise"]:
         why.append("base water is further from the gauge by more than the limit")
@@ -332,9 +331,42 @@ def low_boards(D, winter, leads):
     if not err[1] < err[0]:
         short.append("average log error on base water is not lower")
     if ch[str(four)]["value"] is None or ch[str(four)]["value"] < 0:
-        short.append("CSI at 4 in is lower")
+        short.append(f"CSI at {four} in is lower")
     return {**e, "status": "harm" if why else "not better" if short else "clear", "why": why + short, "log_error_live": err[0], "log_error_fix": err[1], "csi_change": ch,
             "skill": {f"{t} in": {"live": skill(sl, snow_o, t), "fix": skill(sf, snow_o, t)} for t in T["snow_in"] + T["snow_in_print_only"]}}
+
+
+# ------------------------------------------------------------------ printed only: never part of a verdict
+def share(flags):
+    return float(np.mean(flags)) if len(flags) else None
+
+
+def at(v, *limits):
+    return any(abs(v - x) < 1e-4 for x in limits)             # the extractor rounds to 5 places
+
+
+def printed(D, winter, leads, ps):
+    """Where the numbers came from (source labels, limits) and the gain by range and by the pair's distance."""
+    n = {"nbm-day": 0, "flat: no-fit": 0, "missing (dropped)": 0}
+    binds = []
+    for rng in sorted({p["range"] for p in D["pairs"]}):
+        for days in storms(D, rng, winter):
+            for p in (q for q in D["pairs"] if q["range"] == rng):
+                for x in (D["lines"].get((p["id"], d, k)) for d in days for k in leads):
+                    n["missing (dropped)" if x is None else "nbm-day" if x[1].ok else "flat: no-fit"] += 1
+                    if x is not None and x[1].ok:
+                        binds.append(any(at(float(core.factor(x[1], D["elev"][p[s]])), *RULES["arithmetic"]["g_limits"]) for s in ("low", "high")))
+    total = sum(n.values())
+
+    def group(sel):
+        g = [x for x in ps if sel(x)]
+        v = by_storm(g, gain)[0] if g else []
+        return {"pairs": len({x["pair"] for x in g}), "range_storms": len(v), "gain": float(np.mean(v)) if len(v) else None}
+    km = D["km"]
+    return {"pair_day_leads": total, "source_share": {k: v / total if total else None for k, v in n.items()}, "g_limit_binds": share(binds),
+            "by_range": {r: group(lambda x, r=r: x["range"] == r) for r in sorted({x["range"] for x in ps})},
+            "by_distance_km": {**{f"{a}-{b}": group(lambda x, a=a, b=b: km[x["pair"]] is not None and a < km[x["pair"]] <= b) for a, b in ((0, 5), (5, 10), (10, 15))},
+                               "not given": group(lambda x: km[x["pair"]] is None)}}
 
 
 # ------------------------------------------------------------------ verdict
@@ -389,7 +421,7 @@ def evaluate(D, leads, forward=False):
             "pooled_ratio": {"observed": sum(x["hi"] for x in ps) / max(1e-9, sum(x["lo"] for x in ps)), "live": 1.0,
                              "fix": float(np.exp(np.mean([np.mean(x["fix"]) for x in ps])))},
             "gain_over_climo": mean_range(*by_storm(clim, lambda x: float(np.mean([abs(x["R"] - x["climo"]) - abs(x["R"] - f) for f in x["fix"]])))[:2]) if clim else None,
-            "tiers": t, "guard_rows_dropped": dropped, "low_boards": L}
+            "printed_only": printed(D, main, leads, ps), "tiers": t, "guard_rows_dropped": dropped, "low_boards": L}
 
 
 def run(D, forward=False):
