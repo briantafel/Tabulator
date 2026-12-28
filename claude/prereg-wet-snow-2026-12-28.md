@@ -1,6 +1,6 @@
 # Pre-registration: snow ratio on wet days, and the 25 mm limit at leads 1-3
 
-Written 2026-12-28 UTC (late 12-27 Eastern), before any observation for valid day 2026-12-29. Brian asked for the work on 2026-12-27 ("Do what you think will get us the most accurate outcome"). Tests only: nothing live changes, and a PASS is a proposal to Brian, not a release. Code: `scripts/diag/wet_forward.py`. Settings frozen in `scripts/diag/wet_forward_params.json`.
+Written 2026-12-28 UTC (late 12-27 Eastern), before any observation for valid day 2026-12-29. Brian asked for the work on 2026-12-27 ("Do what you think will get us the most accurate outcome"). Tests only: nothing live changes, and a PASS is a proposal to Brian, not a release. Code: `scripts/diag/wet_forward.py`. Settings frozen in `scripts/diag/wet_forward_params.json`. **Amended 2026-12-28 after the verifier's check; the text below is the amended rule, and the last section lists every change.**
 
 Not fitted to, or scored against, OpenSnow or Snow-Forecast. All paid rows are filtered out. What prompted it: a big Sierra forecast on 12-27 that stood far above two competitors. That is a reason to look, not evidence.
 
@@ -13,8 +13,11 @@ Not fitted to, or scored against, OpenSnow or Snow-Forecast. All paid rows are f
 ## Dates, both tests
 
 - First valid day 2026-12-29. The storm of 12-29 to 01-01 is the first one and counts as one storm. A storm = dates no more than 2 days apart.
-- First look 2027-05-01. A test under its minimum then prints NOT ENOUGH DATA and no score, and is carried to one last look on 2028-05-01. A test scored at the first look is not scored again. No other look, threshold or region.
+- **Exactly two looks, enforced in code.** Look 1: from 2027-05-01, valid days to 2027-04-24. Look 2: from 2028-05-01, valid days to 2028-04-24. Each may be run once, within 30 days of its date, and only when station truth reaches its last valid day.
+- Every look is written to `scripts/diag/wet_forward_looks.json` before anything is scored. That file must be committed with the result: a run that is not committed cannot be blocked later. A look on record is refused. A test with a verdict on record is not scored again. A test under its minimum prints NOT ENOUGH DATA and no score, and waits for look 2.
+- A look 1 that was never run must be entered by hand as missed, with the reason, before look 2 can run. A crash after the start stays on record as "started", and clearing it takes a dated note here.
 - `count` may be run any day: it prints sample sizes only.
+- **Resorts and stations are frozen by id** (`stations_a`, `stations_b`): the pairs in the archive on 2026-12-28 (run 52247830867, ids only, newest station day 2026-12-26). Test A: 33 resorts on 22 boards. Test B: 35 resorts on 31 stations, among them Fernie and SilverStar in British Columbia. A resort or station added later, or a resort moved to another station, is not scored. A frozen pair that stops reporting only loses rows.
 - **No verdict from this storm alone.** Each test needs at least 12 storms, so at least 11 more after this one.
 
 ## Test A: is slr-v3 too fluffy on wet days?
@@ -24,20 +27,21 @@ There is no candidate formula, so this measures the error; it does not choose a 
 - **Rows:** CoCoRaHS boards paired to our western resorts, snow and water over the same 24 h window, leads 1-3, one row per station, window and lead. Our water 25 mm+, measured water 2.5 mm+, snow above 0, forecast temperature at the board 0 C or colder, ratio 1-50.
 - **Why our water picks the days:** measured water is the divisor of the ratio, so picking on it makes wet days look dense by itself.
 - **Measure:** observed snow / (measured water x slr-v3). 1.00 is right; 0.75 means 12:1 should be 9:1.
-- **Verdict:** TOO HIGH if the West's 90% range is wholly below 0.90 and California + Nevada alone is below 0.90. NOT TOO HIGH if the range is wholly above 0.90. Otherwise UNRESOLVED.
-- **Minimum:** 30 board-days and 12 storms in the West, with 10 and 5 in California + Nevada. At 13 to 23 board-days a winter, expect two winters.
+- **Verdict:** TOO HIGH if the West's 90% range is wholly below 0.90 and California + Nevada is below 0.90. NOT TOO HIGH if the West's range is wholly above 0.90 and California + Nevada is 0.90 or more. Otherwise UNRESOLVED. The range is for the West only. California + Nevada is a point value with no range, from perhaps ten board-days, so it can be wrong by chance.
+- **Minimum:** 30 board-days and 12 storms in the West, with 10 and 5 in California + Nevada. The past two winters gave 23 board-days in 11 storms and 13 in 7, so expect two winters.
+- **Which line is tested:** every California, Nevada, Oregon and Washington board is judged against the promoted Sierra & Cascades line. In the live app five resorts there are missing from slr.json's region list and use the pooled line instead: Bear Valley, June Mountain, Mt. Hood Meadows, Timberline and Mt. Hood Skibowl. Near -2 C the two lines differ by about 2%. A verdict is about the Sierra line, not about those five resorts' live numbers.
 - **After TOO HIGH:** a formula may be fitted on these days, and then needs its own test on later ones.
 - **Settled depth is not truth here.** SNOTEL depth gain per water in the Sierra was 5 to 7 at every storm size in both past winters, about half of what boards read, because snow settles and the old pack sinks. It cannot tell 9:1 from 12:1. SNOTEL is used for water only (Test B).
 - **Readings, no verdict:** the same at 40 and 50 mm; water fell / forecast; CSI and frequency bias of our snow at 15 and 30 cm.
-- **Limits:** three boards stand for California and Nevada, all volunteers. Gauges under-catch in wind, which makes observed ratios run high.
+- **Limits:** four volunteer boards stand for California and Nevada, and only three gave usable days so far. Gauges under-catch in wind, which makes observed ratios run high.
 - **What the ratio means:** measured water is all precipitation, rain included, as in slr-v3's own fit. A day that starts as rain therefore reads as dense snow. That matches how the app uses the ratio (all our water x ratio), so TOO HIGH means our water-to-snow step gives too much snow. It does not by itself prove the snow was dense: any fix must first separate the two with the boards' own snow-water reading (new_snow_water_24h, archived, unused so far).
-- **Independent days:** rows repeat a board-day at up to three leads. Minimums count board-days and storms, never rows, and ranges resample dates. slr-v3's "504 days" for the Sierra and Cascades are rows too: about 56 board-days.
+- **Independent days:** rows repeat a board-day at up to three leads. Minimums count board-days and storms, never rows, and ranges resample dates. slr-v3's "504 days" for the Sierra and Cascades are rows too: 38 board-days where all three models are present, counted in run 52226436800.
 
 ## Test B: the 25 mm limit at leads 1-3
 
-- **Arms:** v1 = the frozen factors as live now. L = raw + (v1 - raw) x 25 / raw when raw is above 25 mm, else v1. raw = the unfactored blend. Cypress and Whistler keep factor 1.0.
-- **Rows:** western resorts without Washington, strict mid-mountain SNOTEL or BC stations, daily SWE gain, archived Previous Runs, leads 1-3. "Acted" = raw above 25 mm and the arms at least 1 mm apart.
-- **Minimum (line 1):** acted days on 30 dates and 12 storms, and 20 dates at each lead. Fewer = NOT ENOUGH DATA.
+- **Arms:** v1 = the frozen factors as live now. L = raw + (v1 - raw) x 25 / raw when raw is above 25 mm, else v1. raw = the unfactored blend. Cypress and Whistler keep factor 1.0, but neither is on the frozen list. Resorts that share a station count separately, as in the first test; ranges resample dates.
+- **Rows:** the frozen resorts (western, without Washington; no Vermont or New York), strict mid-mountain SNOTEL or BC stations, daily SWE gain, archived Previous Runs, leads 1-3. "Acted" = raw above 25 mm and the arms at least 1 mm apart.
+- **Minimum (line 1):** acted days on 30 dates and 12 storms, and 20 dates at each lead. Every lead must also have at least one measured day and one v1 forecast at 10, 20 and 40 mm. Otherwise NOT ENOUGH DATA, never FAIL.
 - **PASS needs every line, as in the first test:**
   - 2. Acted days: mean absolute miss smaller, range wholly good; mean squared miss smaller, at each lead too.
   - 3. Acted days: abs ln(fell / forecast) smaller, at each lead too.
@@ -57,3 +61,19 @@ There is no candidate formula, so this measures the error; it does not choose a 
 - A row missing a model, a temperature or truth is dropped, never set to zero.
 - Any change to this text or the code: a dated note here before the look, seen by the verifier. A rerun only for a documented error.
 - Ranges are 90%, 2,000 draws of whole date blocks, the wider of 7-day and 3-day, seed 20261228.
+
+## What to expect (the verifier's estimates, not computed here)
+
+- Neither test is likely to reach its minimum by look 1, 2027-05-01.
+- Test A would probably detect only an error of about 25% or more. UNRESOLVED would not show that 12:1 is right.
+
+## Amendment, 2026-12-28
+
+Made after the verifier checked commits 37d7be0f and 892aca46. No observation valid on 2026-12-29 or later existed, and no competitor number was used. The frozen weights, factors, slr-v3 numbers, thresholds and minimum counts are unchanged.
+
+1. Looks: the code let a look run on any later day, with no cutoff and no block on scoring twice. Now two looks with fixed last valid days, recorded and enforced.
+2. Resorts and stations: Test B left out only Washington, so Vermont rows got in, and new stations would have joined. Both lists are now frozen by id.
+3. Test A could say NOT TOO HIGH with California + Nevada below 0.90. That is now UNRESOLVED. The text says which number has a range.
+4. Said which five resorts use another line in the live app.
+5. Test B with no 40 mm day at a lead now says NOT ENOUGH DATA. The same goes for 10 and 20 mm, and for a lead where v1 never forecast the amount.
+6. Record corrected: "about 56 board-days" was 504 / 9 and never counted. The log shows 38.

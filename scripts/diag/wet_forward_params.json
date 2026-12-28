@@ -1,5 +1,5 @@
 {
- "_what": "Frozen for claude/prereg-wet-snow-2026-12-28.md. Never edit.",
+ "_what": "Frozen for claude/prereg-wet-snow-2026-12-28.md (weights, factors and slr on 2026-12-28; looks and lists by the amendment of the same day). Never edit after 2026-12-29 07:00Z.",
  "commit": "484ec4c9b685a66e3ae8b159421d9db0710c97df",
  "weights": {
   "7": {
@@ -432,7 +432,224 @@
  },
  "first_valid_day": "2026-12-29",
  "looks": [
-  "2027-05-01",
-  "2028-05-01"
- ]
+  {
+   "look": 1,
+   "date": "2027-05-01",
+   "last_valid_day": "2027-04-24"
+  },
+  {
+   "look": 2,
+   "date": "2028-05-01",
+   "last_valid_day": "2028-04-24"
+  }
+ ],
+ "stations_a": {
+  "heavenly": [
+   "CA-ED-35"
+  ],
+  "homewood": [
+   "CA-ED-9"
+  ],
+  "kirkwood": [
+   "CA-ED-35"
+  ],
+  "northstar": [
+   "NV-WH-209"
+  ],
+  "palisades": [
+   "CA-NV-51"
+  ],
+  "sierra-at-tahoe": [
+   "CA-ED-35"
+  ],
+  "sugar-bowl": [
+   "CA-NV-51"
+  ],
+  "arapahoe-basin": [
+   "CO-SU-67"
+  ],
+  "aspen-highlands": [
+   "CO-GN-18"
+  ],
+  "breckenridge": [
+   "CO-SU-67"
+  ],
+  "crested-butte": [
+   "CO-GN-18"
+  ],
+  "steamboat": [
+   "CO-GR-103"
+  ],
+  "telluride": [
+   "CO-SM-25"
+  ],
+  "vail": [
+   "CO-SU-61"
+  ],
+  "wolf-creek": [
+   "CO-MN-8"
+  ],
+  "sun-valley": [
+   "ID-BN-7"
+  ],
+  "big-sky": [
+   "MT-GN-21"
+  ],
+  "whitefish": [
+   "MT-FH-11"
+  ],
+  "mt-rose": [
+   "NV-WH-209"
+  ],
+  "ski-santa-fe": [
+   "NM-SF-76"
+  ],
+  "taos": [
+   "NM-TS-33"
+  ],
+  "mt-bachelor": [
+   "OR-DS-74"
+  ],
+  "alta": [
+   "UT-SM-17"
+  ],
+  "brighton": [
+   "UT-SM-17"
+  ],
+  "park-city": [
+   "UT-SM-17"
+  ],
+  "powder-mountain": [
+   "UT-WB-23"
+  ],
+  "snowbasin": [
+   "UT-WB-23"
+  ],
+  "snowbird": [
+   "UT-SM-17"
+  ],
+  "solitude": [
+   "UT-SM-17"
+  ],
+  "mt-baker": [
+   "WA-WC-70"
+  ],
+  "stevens-pass": [
+   "WA-CH-29"
+  ],
+  "grand-targhee": [
+   "ID-TT-1"
+  ],
+  "jackson-hole": [
+   "WY-TT-22"
+  ]
+ },
+ "stations_b": {
+  "bear-valley": [
+   "356:CA:SNTL"
+  ],
+  "heavenly": [
+   "518:CA:SNTL"
+  ],
+  "homewood": [
+   "848:CA:SNTL"
+  ],
+  "kirkwood": [
+   "1331:CA:SNTL"
+  ],
+  "northstar": [
+   "784:CA:SNTL"
+  ],
+  "palisades": [
+   "784:CA:SNTL"
+  ],
+  "sierra-at-tahoe": [
+   "463:CA:SNTL"
+  ],
+  "sugar-bowl": [
+   "428:CA:SNTL"
+  ],
+  "fernie": [
+   "2C09Q"
+  ],
+  "silverstar": [
+   "2F10P"
+  ],
+  "arapahoe-basin": [
+   "602:CO:SNTL"
+  ],
+  "aspen-highlands": [
+   "1101:CO:SNTL"
+  ],
+  "breckenridge": [
+   "485:CO:SNTL"
+  ],
+  "crested-butte": [
+   "380:CO:SNTL"
+  ],
+  "steamboat": [
+   "457:CO:SNTL"
+  ],
+  "telluride": [
+   "1344:CO:SNTL"
+  ],
+  "vail": [
+   "842:CO:SNTL"
+  ],
+  "wolf-creek": [
+   "874:CO:SNTL"
+  ],
+  "sun-valley": [
+   "537:ID:SNTL"
+  ],
+  "big-sky": [
+   "590:MT:SNTL"
+  ],
+  "mt-rose": [
+   "652:NV:SNTL"
+  ],
+  "ski-santa-fe": [
+   "922:NM:SNTL"
+  ],
+  "taos": [
+   "1168:NM:SNTL"
+  ],
+  "mt-hood-meadows": [
+   "1314:OR:SNTL"
+  ],
+  "mt-hood-skibowl": [
+   "655:OR:SNTL"
+  ],
+  "timberline": [
+   "1314:OR:SNTL"
+  ],
+  "alta": [
+   "766:UT:SNTL"
+  ],
+  "brighton": [
+   "814:UT:SNTL"
+  ],
+  "park-city": [
+   "366:UT:SNTL"
+  ],
+  "powder-mountain": [
+   "1300:UT:SNTL"
+  ],
+  "snowbasin": [
+   "332:UT:SNTL"
+  ],
+  "snowbird": [
+   "766:UT:SNTL"
+  ],
+  "solitude": [
+   "366:UT:SNTL"
+  ],
+  "grand-targhee": [
+   "1082:WY:SNTL"
+  ],
+  "jackson-hole": [
+   "689:WY:SNTL"
+  ]
+ },
+ "stations_source": "run 52247830867, pairs sha 346bf97, wpairs sha 33cc788, newest station day 2026-12-26"
 }
