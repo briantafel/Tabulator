@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "sierra-central": {
+   "readoutKey": "the Central Sierra",
+   "title": "Central Sierra",
+   "snowLevel": "pending",
+   "scenes": [
+    "sierra-central"
+   ],
+   "still": "sierra-central"
   }
  },
  "scenes": [
@@ -713,6 +722,41 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "sierra-central",
+   "region": "sierra-central",
+   "title": "Central Sierra",
+   "tab": "Central Sierra",
+   "relief": "sierra-central-relief.webp",
+   "bbox_lonlat": [
+    -120.18874,
+    38.340143,
+    -119.93026,
+    38.779578
+   ],
+   "frame_m": [
+    22500.0,
+    48917.9
+   ],
+   "chips": [
+    {
+     "id": "bear-valley",
+     "name": "Bear Valley",
+     "dot_css": [
+      225.7,
+      565.0
+     ]
+    },
+    {
+     "id": "kirkwood",
+     "name": "Kirkwood",
+     "dot_css": [
+      176.3,
+      203.7
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
