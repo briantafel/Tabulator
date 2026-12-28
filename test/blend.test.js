@@ -225,3 +225,30 @@ test("blend.yml paces the Open-Meteo pass at 2-3 s: at 10 s apart it took up to 
   const gap = Number(yml.match(/OM_DELAY_MS: "(\d+)"/)?.[1]);
   assert.ok(gap >= 2000 && gap <= 3000, `OM_DELAY_MS is ${gap}`);   // under 2 s Open-Meteo dropped connections (ensembles.js)
 });
+
+test("om-forecast collect: a 429 is logged with its reply, waited out twice in a pass at most, then stops the pass", async () => {
+  const realFetch = globalThis.fetch;
+  const good = (lat) => new Response(JSON.stringify({ latitude: +lat, longitude: 0, hourly: { time: ["2026-11-25T00:00"], precipitation_ecmwf_ifs025: [1], temperature_2m_ecmwf_ifs025: [-2] } }), { status: 200 });
+  const limited = () => new Response('{"error":true,\n"reason":"Minutely API request limit exceeded."}', { status: 429 });
+  const run = async (refuse) => {
+    let calls = 0; const logs = [];
+    globalThis.fetch = async (url) => (refuse(++calls) ? limited() : good(new URL(url).searchParams.get("latitude")));
+    const res = await omCollect({ resorts: [{ id: "a", latlon: [1, 0] }, { id: "b", latlon: [2, 0] }], elevations: {}, sink: { write: () => {} },
+      rawDir: "/tmp/om-429-test", fetchedAt: "2026-11-25T05:00:00Z", runId: "t", log: (m) => logs.push(m), timing: { retryDelayMs: 1, pauseMs: 1, gapMs: 1, rateWaitMs: 1 } });
+    return { res, logs, calls };
+  };
+  try {
+    const cleared = await run((n) => n === 1);
+    assert.equal(cleared.res.requests, 2);
+    assert.deepEqual(cleared.res.failures, []);
+    assert.ok(cleared.logs.some((l) => l.includes('429 reply: {"error":true, "reason":"Minutely API request limit exceeded."}; Retry-After: none')));
+    const stuck = await run(() => true);
+    assert.equal(stuck.calls, 3);                        // the first request and two more, then nothing for b
+    assert.equal(stuck.res.ok, false);
+    assert.deepEqual(stuck.res.failures, ["RATE LIMITED at a: stopped"]);
+    const shared = await run((n) => n !== 3);            // a uses both waits, so b's first refusal stops the pass
+    assert.equal(shared.calls, 4);
+    assert.equal(shared.res.requests, 1);
+    assert.deepEqual(shared.res.failures, ["RATE LIMITED at b: stopped"]);
+  } finally { globalThis.fetch = realFetch; }
+});
