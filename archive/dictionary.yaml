@@ -329,6 +329,7 @@ sources:
       - station_id is coop:<6-digit COOP id>. Every COOP station within 30 km of a western US app resort; all are mapped with candidate_distance.
       - A window is the 24 h ending at the station's observation hour (local). period_label 24h-hour-unknown when none is given (stamped to the end of the local date); multi-day for accumulated totals.
       - "Nothing is filtered. value_text tags, ;-separated: T trace (value 0), S counted in a later total (no value), flag=<ACIS flag>, suspect=snow_without_water | snow_water_ratio_over_40 | snow_water_ratio_under_3 (archive marks, not a scoring rule)."
+  snodas:
     name: NOAA NOHRSC SNODAS (Snow Data Assimilation System), NSIDC G02158 unmasked
     kind: analysis (gridded ~1 km snowpack analysis; second-tier truth)
     url: https://noaadata.apps.nsidc.org/NOAA/G02158/unmasked/YYYY/MM_Mon/SNODAS_unmasked_YYYYMMDD.tar
