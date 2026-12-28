@@ -156,7 +156,7 @@ test("table integrity: parents exist, come first, no cycles, names unique, no re
   const storage = Object.fromEntries(FLAGS.filter((f) => f.storage).map((f) => [f.key, f.storage]));
   assert.deepEqual(storage, { [P]: "projections", "forecast.snowfall": "snowfall", "forecast.ensembleWarning": "ensembleWarning", "weather.skyOurs": "skyOurs", "forecast.temps": "temps", weatherSource: "wxSource", "season.shapingUp": "season", "season.staleReports": "staleReports", "season.observedDepth": "observedDepth", "radar.regionalMap": "regionalMap", "terrain.onMountain": "onMountain", "radar.regionalPreview": "regionalPreview", "radar.regionalWideStill": "regionalWideStill" });
   assert.deepEqual(FLAGS.filter((f) => f.retiring).map((f) => f.key), ["weatherSource"]);
-  assert.equal(FLAGS.length, 34);
+  assert.equal(FLAGS.length, 35);
 });
 
 test("ops.publishGate: a server-side switch. Off by default, three-way in the file, no Settings row, never read by a phone", () => {
@@ -251,6 +251,7 @@ test("today's flags.json resolves exactly as the old inline App.jsx logic did", 
       "radar.regionalWideStill": false, // not in today's file: off
       "ops.ifsHresArchive": false, // file-only, not in this fixture; read by scripts/archive/om-ifs9.js only
       "ops.gemPartsArchive": false, // file-only, not in this fixture; read by scripts/archive/om-gem-parts.js and blend.yml
+      "ops.nwsCoopArchive": false, // file-only, not in this fixture; read by scripts/archive/nws-coop.js and archive.yml
       "ops.publishGate": false,         // not in this fixture: off (and read by scripts/ops only)
     };
   };

@@ -152,6 +152,8 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
  *   ops.gemPartsArchive (2026-12-27, Brian) GEM's component models are archived apart (scripts/archive/om-gem-parts.js,
  *     om-gem-parts.yml, started by blend.yml) only when this is "on". Archive only: the blend still reads gem_seamless.
+ *   ops.nwsCoopArchive (2026-12-28, Brian) NWS COOP daily snowfall and precipitation are archived (scripts/archive/nws-coop.js,
+ *     nws-coop.yml, started by archive.yml) only when this is "on". Truth data, archive only: nothing shown or scored reads it.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
  *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
@@ -202,6 +204,7 @@ export const FLAGS = Object.freeze([
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
   F("ops.gemPartsArchive", "file", null),
+  F("ops.nwsCoopArchive", "file", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a
