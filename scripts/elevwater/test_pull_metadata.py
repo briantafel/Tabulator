@@ -47,3 +47,22 @@ def test_readings_stop_the_pull():
         return json.dumps([{"stationTriplet": "1:CA:SNTL", "data": [1]}])
     with pytest.raises(SystemExit, match="station lists only"):
         P.snotel(bad)
+
+
+def test_a_refused_batch_keeps_the_earlier_ones(tmp_path):
+    store = tmp_path / "store"
+    store.mkdir()
+    asked = []
+
+    def stops(url, body=None):
+        if "returnStationElements" in url and len(asked) == 3:
+            raise P.Failed("HTTP 403")
+        if "returnStationElements" in url:
+            asked.append(url)
+        return fake(url, body)
+
+    with pytest.raises(SystemExit):
+        P.snotel(stops, pause=lambda: None, keep=P.Parts(P.Store(str(store))))
+    again = []
+    rows = P.snotel(lambda url, body=None: again.append(url) or fake(url, body), pause=lambda: None, keep=P.Parts(P.Store(str(store))))
+    assert len(rows) == 2 * len(P.STATES) and not set(asked) & set(again)

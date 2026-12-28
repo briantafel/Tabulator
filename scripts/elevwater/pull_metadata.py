@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import sys
@@ -66,7 +67,7 @@ def http(url: str, body: bytes | None = None, retries: int = 3) -> str:
     raise Failed(f"{url.split('?')[0]}: failed after {retries} retries: {last}")
 
 
-def snotel(get=http, pause=lambda: time.sleep(1.0)) -> list[dict]:
+def snotel(get=http, pause=lambda: time.sleep(3.0), keep=None) -> list[dict]:
     out, dropped = [], set()
     # The service refuses element detail for many stations at once (HTTP 400, "number of station elements exceeds the amount
     # allowed"): list the network without it, then ask for the ten states' stations in small batches.
@@ -82,11 +83,20 @@ def snotel(get=http, pause=lambda: time.sleep(1.0)) -> list[dict]:
         ids = sorted(wanted.get(st, []))
         rows = []
         for k in range(0, len(ids), BATCH):
-            part = json.loads(get(f"{AWDB}/stations?stationTriplets={','.join(ids[k:k + BATCH])}&returnStationElements=true"))
+            url = f"{AWDB}/stations?stationTriplets={','.join(ids[k:k + BATCH])}&returnStationElements=true"
+            name = f"snotel-{hashlib.sha256(url.encode()).hexdigest()[:16]}.json"
+            text = keep.load(name) if keep else None
+            fresh = text is None
+            if fresh:
+                text = get(url)
+            part = json.loads(text)
             if not isinstance(part, list) or not part:
                 raise Failed(f"AWDB stations {st}: an empty or unexpected reply")
+            if fresh:
+                if keep:
+                    keep.save(name, text)         # kept at once, so a refused later batch never costs this one again
+                pause()
             rows += part
-            pause()
         if not rows or {r.get("stationTriplet") for r in rows} != set(ids):
             raise Failed(f"AWDB stations {st}: {len(rows)} detail rows for {len(ids)} listed stations")
         for r in rows:
@@ -102,6 +112,25 @@ def snotel(get=http, pause=lambda: time.sleep(1.0)) -> list[dict]:
     if dropped:
         print(f"AWDB stations: fields not kept: {sorted(dropped)}")
     return sorted({s["stationTriplet"]: s for s in out}.values(), key=lambda s: s["stationTriplet"])
+
+
+class Parts:
+    """Replies already taken, one saved object each, so a run that is refused part way asks only for the rest."""
+
+    def __init__(self, store):
+        self.store, self.have = store, set(store.list(PREFIX + "parts/"))
+
+    def load(self, name):
+        if PREFIX + "parts/" + name not in self.have:
+            return None
+        with tempfile.TemporaryDirectory() as d:
+            self.store.get(PREFIX + "parts/" + name, p := Path(d) / name)
+            return p.read_text()
+
+    def save(self, name, text):
+        with tempfile.TemporaryDirectory() as d:
+            (p := Path(d) / name).write_text(text)
+            self.store.put_new(PREFIX + "parts/" + name, p)
 
 
 def cocorahs(get=http, pause=1.0) -> list[dict]:
@@ -183,7 +212,7 @@ def main(argv=None, get=http) -> int:
     out.mkdir(parents=True, exist_ok=True)
     store = Store(a.store) if a.store else None
     have = set(store.list(PREFIX)) if store else set()
-    for name, pull in (("stations.json", lambda: snotel(get)), ("boards.json", lambda: boards(get))):
+    for name, pull in (("stations.json", lambda: snotel(get, keep=Parts(store) if store else None)), ("boards.json", lambda: boards(get))):
         if PREFIX + name in have:
             store.get(PREFIX + name, out / name)
             print(f"{name}: already saved at {PREFIX}{name}; downloaded it, no source was asked")
