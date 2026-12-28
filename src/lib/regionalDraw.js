@@ -107,8 +107,12 @@ export function drawGeometry(F, gw, gh, k, scale = LEVELS_IN) {
   return { levels, bands, lines, maxIn: mx, scale };
 }
 
+/** What a still draws over its own square crop (top y0), in picture units: the play button and, on a loop, the day pill.
+ *  Sized for the narrowest phone; a label placed clear of these is clear on every width. */
+export const stillKeepOut = (fw, y0, loop) => [[fw - 44, y0 + fw - 44, fw, y0 + fw], ...(loop ? [[0, y0, 118, y0 + 43]] : [])];
+
 /** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
-export function layoutChips(chips, bounds, fs = CHIP_FS) {
+export function layoutChips(chips, bounds, fs = CHIP_FS, avoid = []) {
   const k = fs / CHIP_FS;
   const dots = chips.map((c) => [c.x - DOT_R - 1, c.y - DOT_R - 1, c.x + DOT_R + 1, c.y + DOT_R + 1]);
   const boxes = [], placed = [];
@@ -125,7 +129,7 @@ export function layoutChips(chips, bounds, fs = CHIP_FS) {
       if (side > 0) { tx = c.x + CHIP_DX * k; box = [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2]; }
       else { tx = c.x - CHIP_DX * k; box = [tx - w, ty - (CHIP_H * k) / 2, tx, ty + (CHIP_H * k) / 2]; }
       if (box[0] < b[0] || box[2] > b[2] || box[1] < b[1] || box[3] > b[3]) continue;
-      if (boxes.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
+      if (boxes.some((o) => hit(box, o, 1)) || avoid.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
       pick = { id: c.id, x: tx, y: ty, anchor: side > 0 ? "start" : "end", box };
       break;
     }
