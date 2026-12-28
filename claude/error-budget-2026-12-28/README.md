@@ -1,24 +1,31 @@
 # Error budget for the snow forecast, 2026-12-28
 
-Read-only. Nothing live changed. Public inputs only (paid rows filtered out). Observations read: valid to 2026-12-25 (issued to 12-24, so the registered forward test is untouched).
+Read-only. Nothing live changed. Public inputs only (paid rows filtered out). Observations used: valid to 2026-12-25 (the board script's filter allowed 12-26; the newest board in the table is 12-25) (issued to 12-24, so the registered forward test is untouched).
 **This describes dates we have already seen. It is not proof, and no fix below is proven by it.**
 
-Runs, all on `diag/error-budget-2026-12-28` (never merge): 52229403921 (`db4ecb5`: budget, place, truth limits, phase, totals), 52232680906 (`e22f92b`: place on big days, pillow split, alarms), 52243011004 (`7060ef5`: snow boards, Bear Valley, sample audit). Tables: `pairs.parquet` sha `346bf978…`, `wpairs.parquet` sha `33cc7885…`. Full outputs are beside this file.
+Runs, all on `diag/error-budget-2026-12-28` (never merge): 52229403921 (`db4ecb5`: budget, place, truth limits, phase, totals; **the run ended in failure**: its budget step finished, its alarm step crashed and was redone in the next run), 52232680906 (`e22f92b`: place on big days, pillow split, alarms), 52243011004 (`7060ef5`: snow boards, Bear Valley, sample audit), 52252790186 (`c78d3ea`: the verifier's own code). Tables: `pairs.parquet` sha `346bf978…`, `wpairs.parquet` sha `33cc7885…`. Full outputs are beside this file.
 
-## The answer
+## What the numbers support
 
-1. **Water totals are not too high on average.** Against the rain gauge, leads 1-3, 2025-26 and this season: West x1.01, California x0.95.
-2. **On days we call 50 mm or more, we are x1.34 over the snow pillow but only x1.15 (California) or x1.14 (West) over the gauge beside it.** The rest is water the pillow never gained, nearly all of it on days that were rain or mixed at the station. The factors add x1.08 (California) to x1.10.
-3. **Most of the x1.15 is one resort.** Bear Valley is scored on a station 17 km away and reads x1.8 to x1.9 in both winters. Without it, California is x1.03 (0.94-1.08) and the West x1.04 (0.97-1.12).
-4. **A perfect forecast would look x1.11 to x1.19 too high here too.** Take one gauge as the forecast for another: on its 50 mm days the neighbour gets 0.90 (within 12 km) to 0.84-0.86 (12-25 km).
-5. **The boards do not show that the snow ratio is too high.** Outside its fitting winter it made 0.79 (0.73-0.85) of the cm per mm that boards measured on 25 mm+ days. Very few boards.
-6. **We already call too few big days.** At 50 mm we call 0.8 to 0.9 as many as fall, and on days that did reach 50 mm we forecast 0.75 to 0.81 of it. Shaving big numbers makes this worse, which is why the 25 mm limit failed.
+Tags: **likely** = clear in our numbers and the range agrees; **guess** = few storms, or the range allows the opposite. **Nothing here is proven.** All of it is seen dates.
+"Over" = our water / what was measured, leads 1-3, 2025-26 and this season, unless said otherwise.
 
-So the earlier single causes (GEM, factors, raw water, ratio) were each partly right, and none was the main one. The two largest are rain counted as snow water, and the right amount put in the wrong place. **None of this says the 12-28 to 01-01 totals are wrong.** They are larger than nearly anything we have scored (largest 4-day forecast in the archive: 254 mm, Bear Valley; on 12-27 our 5-day totals were 295 to 350 mm at Palisades and 356 to 386 mm at Bear Valley), so the archive cannot vouch for them either.
+1. **Water is not too high on average in California or over the West together. [likely]** Over the gauge: California x0.95 (0.86-1.03), West x1.01 (0.96-1.06). **But the West hides wet regions:** Wyoming x1.22 (1.12-1.37), Utah x1.12 (1.04-1.22), Colorado x1.09 (1.04-1.15).
+2. **On days we call 50 mm+ we run too high. [likely]** Over the snow pillow x1.34 in both; over the gauge x1.15 (1.07-1.20) California, x1.14 (1.07-1.21) West. **How much is unsure:** one storm, 12-21 to 12-26 of 2025, is 73 of California's 173 rows. Without it California is x1.16 over the pillow and x1.10 over the gauge.
+3. **Part of the gauge excess belongs to one resort, and we cannot say how much is real. [guess]** Bear Valley is scored on a station 17 km away and reads x1.8 to x1.9 in both winters. Without it, 50 mm+ calls are x1.03 (0.94-1.08) in California, x1.04 (0.97-1.12) in the West. That does not clear us: California resorts with a station within 5 km still read x1.11 (0.95-1.21). Dropping Northstar and Homewood as well, whose stations make us look too DRY, gives x1.10 over the gauge and x1.20 over the pillow. Which resorts are left out moves the answer.
+4. **Much of the gap between pillow and gauge is water that fell on rain or mixed days. [likely that it is these days; guess on the size]** On California 50 mm+ calls it is 0.21 of the gauge water. One storm carries much of it: without 12-21 to 12-26, gauge over pillow is x1.05, not x1.17.
+5. **A perfect forecast would look too high here too. [likely]** Take one gauge as the forecast for another: on its 50 mm days the neighbour gets 0.90 (within 12 km) to 0.84-0.86 (12-25 km), so x1.11 to x1.19. The verifier's own code gives the same figures.
+6. **The boards do not settle the snow ratio. [guess, both ways]** Calls of 25 mm+ in the winter after the fit and this season: we made 0.79 (0.73-0.85) of the cm per mm the boards measured, so too low. Cold snow days in 2024-25, California and Nevada, our water 25 to 50 mm: boards measured 0.75 of what the line gives, so too high (12 board-days); above 50 mm, 1.13 (5 board-days) (run 52226436800). The first number counts warm days and our rain rule; the second does not. Three boards.
+7. **At 50 mm we call fewer days than fall: 0.80 (West) and 0.90 (California) as many. [guess]** Near stations in California it is 1.08, so this is not a general fact. On days that did reach 50 mm we forecast 0.75 to 0.81 of it, which any imperfect forecast does. Cutting big numbers lost 40 and 60 mm hits in run 52130394408; that test failed. It does not show that every cut must fail.
+8. **Big totals are worse than big days. [guess, 3 to 4 storms]** 3-day totals of 120 mm+: x1.43 (West) and x1.46 (California) over the pillow, x1.22 and x1.24 over the gauge.
+
+**No single link explains the big-day excess.** For California 50 mm+ over the pillow: pillow gap x1.17, placement x1.17, factors x1.08, size x0.91. The first two are the largest columns, but their ranges overlap 1 (pillow 0.94-1.43) or match what a perfect forecast would lose (placement), so neither is shown to be a fault we can fix. GEM is the largest model share of the excess, through its factor.
+
+**None of this says the 12-28 to 01-01 totals are right or wrong.** They are larger than nearly anything we have scored (largest 4-day forecast in the archive: 254 mm, Bear Valley; on 12-27 our 5-day totals were 295 to 350 mm at Palisades and 356 to 386 mm at Bear Valley). The nearest cases we have, item 8, ran high.
 
 ## B. The budget (water)
 
-Leads 1-3, 2025-26 and this season. x1.00 = no error. The five columns multiply to the total. 90% ranges resample storms.
+Leads 1-3, 2025-26 and this season. x1.00 = no error. The five columns multiply to the total. 90% ranges resample storms for 25 and 50 mm+, and 7-day blocks for all days.
 
 | Days we call | independent station-days / dates / storms | Total over pillow | Pillow misses | Factors | Weights | Size | Placement | Over gauge |
 |---|---|---|---|---|---|---|---|---|
@@ -50,14 +57,14 @@ Raw: GFS 75, GEM 58, ECMWF 53. Share of the 8.5 mm excess after factors: **GEM +
 
 | Link | What the archive shows | How sure |
 |---|---|---|
-| Rain or snow | On California 50 mm+ calls, 0.28 of the gauge water fell on days that were rain or mixed at the station, and 0.21 of the total never entered the pillow. Our 2 C rule called about half of the rain days snow: 8% of our "snow" water there was rain, 12% with mixed days at half (lead 4: 17% and 25%). Before NBM's line, which removes some. | 21 rain rows. Weak. |
-| Pillow on snow days | It gains 0.05 to 0.07 MORE than the gauge (gauges miss blown snow). So the pillow is not simply reading low. | Fair |
-| Snow ratio | CA + NV boards, 25 mm+ calls, 2025-26 and this season: cm called / cm measured **1.11 (1.00-1.19)** = water 1.40 x cm-per-mm **0.79 (0.73-0.85)**. 50 mm+: 1.35 (1.07-1.56) = 1.71 x 0.79 (0.68-0.93). Cold snow days only: 0.95 and 0.78. 2024-25 (fitted there): 25 mm+ 1.96 = 1.88 x 1.04. | 25 dates, 3 boards; 10 dates at 50 mm. Two boards sit below the resort, so their water reads high. No formula is proposed. |
-| Place (point, cell, height, distance) | Errors repeat: correlation 0.83 between winters over 29 resorts. Extremes: Bear Valley 1.81, Brighton 1.60; Mt Rose 0.65, Northstar 0.67, Homewood 0.70. Height offset and distance do not explain them (r -0.09 and 0.12). | Strong that it repeats. We cannot tell our error from the station not being the resort. |
-| Adding days | 3-day totals of 75 mm+: x1.08 West, x1.11 California over gauge. 120 mm+: x1.22, x1.24 (3 to 4 storms). Adding does not create error; choosing the biggest totals does. | Weak above 120 mm |
-| 150 mm cut | 9 daily gains over 150 mm in 6 winters at 79 stations. On 2022-12-29 at Sierra-at-Tahoe both instruments agree (234 and 168 mm): **a real day was thrown away.** None on our judged days. | Fair |
-| Missing truth | 25 mm+ calls: 129 of 1,600 rows have no pillow value, and are a little smaller than the rest. No sign of bias. | Fair |
-| Settled depth | Sierra SNOTEL depth rises 5 to 7 cm per 10 mm at every storm size; boards about 11 to 12. Depth sensors cannot judge the ratio. (run 52226436800) | Fair |
+| Rain or snow | On California 50 mm+ calls, 0.28 of the gauge water fell on days that were rain or mixed at the station, and 0.21 of the total never entered the pillow. Our 2 C rule called about half of the rain days snow: 8% of our "snow" water there was rain, 12% with mixed days at half (lead 4: 17% and 25%). Before NBM's line, which removes some. | 21 rain rows. **Guess.** |
+| Pillow on snow days | It gains 0.05 to 0.07 MORE than the gauge (gauges miss blown snow). So the pillow is not simply reading low. | **Likely** |
+| Snow ratio | CA + NV boards, 25 mm+ calls, 2025-26 and this season: cm called / cm measured **1.11 (1.00-1.19)** = water 1.40 x cm-per-mm **0.79 (0.73-0.85)**. 50 mm+: 1.35 (1.07-1.56) = 1.71 x 0.79 (0.68-0.93). Cold snow days only: 0.95 and 0.78. 2024-25 (fitted there): 25 mm+ 1.96 = 1.88 x 1.04. The cold-snow count (run 52226436800) points the other way for 2024-25 at 25 to 50 mm: boards at 0.75 of our line. | 25 dates, 3 boards; 10 dates at 50 mm. Two boards sit below the resort, so their water reads high. **Guess.** No formula is proposed. |
+| Place (point, cell, height, distance) | Errors repeat: correlation 0.83 between winters over 29 resorts. Extremes: Bear Valley 1.81, Brighton 1.60; Mt Rose 0.65, Northstar 0.67, Homewood 0.70. Height offset and distance do not explain them (r -0.09 and 0.12). | **Likely** that it repeats. We cannot tell our error from the station not being the resort. |
+| Adding days | 3-day totals of 75 mm+: x1.08 West, x1.11 California over gauge. 120 mm+: x1.22, x1.24 over gauge, x1.43, x1.46 over pillow (3 to 4 storms). Adding does not create error; choosing the biggest totals does. | **Guess** above 120 mm |
+| 150 mm cut | 9 daily gains over 150 mm in 6 winters at 79 stations. On 2022-12-29 at Sierra-at-Tahoe both instruments agree (234 and 168 mm): **a real day was thrown away.** None on our judged days. | **Likely** |
+| Missing truth | 25 mm+ calls: 129 of 1,600 rows have no pillow value, and are a little smaller than the rest. No sign of bias. | **Likely** |
+| Settled depth | Sierra SNOTEL depth rises 5 to 7 cm per 10 mm at every storm size; boards about 11 to 12. Depth sensors cannot judge the ratio. (run 52226436800) | **Likely** |
 | App against archive | The app's day 3 GEM is a mix of two GEM models; every score uses one of them. Live / archived 1.17 West, 1.01 California. Not in this budget. (run 52188262282) | Open |
 
 Other regions, 25 mm+, leads 1-3, over gauge: Utah x1.10 (0.99-1.27; factors x1.39, size x0.67), Colorado x1.06 (0.94-1.33, 8 storms), Wyoming x1.18 (1.07-1.49, 8 storms, mostly Grand Targhee GEM). Oregon has 7 dates. Idaho and Montana 6 rows. Vermont and New York have no strict station; their boards read x1.25 (1.16-1.72), 12 dates, mostly valley.
@@ -98,7 +105,7 @@ Independent = one station on one day.
 **What it does to the Sierra line.** Resampling whole storms across all boards (13 groups; 26 weeks give nearly the same), the ratio is 11.5 (10.6-12.3) at -1 C, 12.2 (11.5-13.7) at -3 C, 13.6 (11.7-17.1) at -6 C and 15.4 (11.9-22.0) at -10 C. Rows as days would give 12.4 (11.8-13.0) at -3 C, about half as wide. Two settings used the row count:
 - An own line needs 150 "days". With 62 it should never have been fitted.
 - It is pulled toward the all-region line by n / (n + 200): 0.72 with rows, 0.24 with board-days.
-- The Sierra line minus the shared line is 0.1 (-1.2 to 1.4) at -3 C: **no difference shown.** On today's table the code no longer promotes it. The app would change by about 1% at -3 C, so it is not a cause of the totals.
+- The Sierra line minus the shared line is 0.1 (-1.2 to 1.4) at -3 C: **no difference shown.** On today's table the code as written no longer promotes it, **but with each board counted once it IS still promoted** (+0.00 to +0.01 CSI at 10 cm, on 21 board-days). The choice is a coin flip. The app would change by about 1% at -3 C, so it is not a cause of the totals.
 
 **Did any published range treat rows as independent? No.** Every bootstrap in the chain resamples dates. The real fault is smaller: `blend.py`, `slr.py`, `temps.py`, `bands.py`, `refit.py`, `ensmean.py`, `blend_hrrr.py` and `digest.py` resample single dates, as if day 2 of a storm were a new storm. I re-ran the first four with 7-day blocks and one resort per station. Of 21 blend cells, the 2.5 mm gain at lead 2 is no longer clear of zero, and the 20 mm gain at lead 3 is not when each station counts once. The two lift-hours results above also go. Everything else holds. Not re-run: refit, ensmean, blend_hrrr, digest.
 
@@ -125,16 +132,16 @@ Dates assume a winter like the last two: about 17 western storms with a 25 mm ca
 | # | Fix | Why | Test, written first, new dates | Decide |
 |---|---|---|---|---|
 | 1 | **Fix the yardstick.** Re-pair or drop Bear Valley, Northstar and Homewood; score water with a gauge-and-pillow rule; keep days over 150 mm when both agree; count station-days | Every later test reads this. Hours of work | None: written rule, both versions printed side by side | January |
-| 2 | **Rain or snow by 6-hour block**, using NBM's own min and max line, no fitted number | Largest removable link on big days. 0.28 of 50 mm+ water in California is on rain or mixed days | 40 rain and 40 snow station-days on 10+ warm dates per range; FAR 0.15, POD 0.85 | First look 2027-05-01; the Sierra may need 2028 |
-| 3 | **Add NBM (leads 1-3) and HRRR (lead 1) for 20 mm+ days** | The only fix here aimed at placement. Seen once: +0.012 (0.005-0.019) and +0.027 (0.011-0.046) CSI at 20 mm. Both FAILED their 10 mm gate, and most of the gain went when an older run was used (NBM 0.001, HRRR 0.009) | 20 mm CSI as the main line, both NBM runs, 300 resort-days, 20 storms | 2027-05-01 |
+| 2 | **Rain or snow by 6-hour block**, using NBM's own min and max line, no fitted number | 0.28 of the gauge water on California 50 mm+ calls is on rain or mixed days. **How much a better split would remove is not shown**: NBM's line already removes some, and we have not measured what is left | 40 rain and 40 snow station-days on 10+ warm dates per range; FAR 0.15, POD 0.85 | First look 2027-05-01; the Sierra may need 2028 |
+| 3 | **Add NBM (leads 1-3) and HRRR (lead 1) for 20 mm+ days** | The only fix here aimed at placement. Seen once: +0.012 (0.005-0.019) and +0.027 (0.011-0.046) CSI at 20 mm. Both FAILED their 10 mm gate, and most of the gain went when an older run was used (NBM 0.001, HRRR 0.009). That test was on NBM v4.3; the live NBM is v5.0 | On live v5.0 pairs only. 20 mm CSI as the main line, both NBM runs, 300 resort-days, 20 storms | 2027-05-01 |
 | 4 | **GEM's factor and weight on big days** | Largest share of the excess after factors | Factor 1 for GEM above 25 mm, or less weight when it stands alone. 12+ storms, no loss at 40 mm | 2027-05-01 for the first; lone-GEM storms come about 4 a winter, so 2029 or later |
-| 5 | **Per-resort amounts** | 25 mm CSI +0.050 (0.018-0.088), miss -1.8 mm. **Within 5 km of the station the miss barely moves: -0.3 mm (-0.7 to +0.1).** Most of the gain is learning a distant station | Only after 1, stations within 5 km | 2027-05-01 |
+| 5 | **Per-resort amounts** | 25 mm CSI +0.050 (0.018-0.088), miss -1.8 mm. **Within 5 km of the station neither gain is clear: CSI +0.038 (-0.010 to +0.095), miss -0.3 mm (-0.7 to +0.1).** Much of the gain may be learning a distant station | Only after 1, stations within 5 km | 2027-05-01 |
 | 6 | Snow ratio on wet days (Test A) | Not shown to be too high | Registered | 2028-05-01 |
-| 7 | 25 mm limit at leads 1-3 (Test B) | Failed once; we call too few big days already | Registered | 2027-05-01; expect a second FAIL |
+| 7 | 25 mm limit at leads 1-3 (Test B) | Failed once: it lost 40 mm hits | Registered | 2027-05-01; expect a second FAIL |
 
 Not worth time: lead weights, a cap at the top ensemble member, another flat shave.
 
-**Correction to a note in circulation:** NBM HAS been scored as a benchmark (run 45450719859, 2025-26). Our blend beat it at 10 mm, leads 1-3, by 0.027 (0.008-0.046) CSI. At 20 mm there was no clear difference.
+**Correction to a note in circulation:** NBM HAS been scored as a benchmark (run 45450719859, 2025-26). Our blend beat it at 10 mm, leads 1-3, by 0.027 (0.008-0.046) CSI. At 20 mm there was no clear difference. That was NBM v4.3 (fitted on v4.2). The live NBM has been v5.0 since about 2026-05-05 and has not been scored against us.
 
 ## D. Sanity alarm (design only)
 
@@ -142,22 +149,26 @@ Not worth time: lead weights, a cap at the top ensemble member, another flat sha
 
 | Alarm | Fires when | Replay, West, both winters | Use |
 |---|---|---|---|
-| NBM | Our day 25 mm+ and 2 x NBM | Leads 1-3: 37 of 591 rows, 15 storms, fell 0.79 of ours (0.61-0.95); others 1.04. Leads 4-7: 0.64 (0.53-0.81); others 0.98 | **Best separator.** US and southern Canada |
+| NBM | Our day 25 mm+ and 2 x NBM | Leads 1-3: 37 of 591 rows, 15 storms, fell 0.79 of ours (0.61-0.95); others 1.04. Leads 4-7: 0.64 (0.53-0.81); others 0.98. **California, leads 1-3: 5 fires, 2 storms, and 1.01 of ours fell; the alarm was wrong there** (others 1.06). California 4-7: 0.58 (0.21-0.98), 5 storms | Widest gap over the whole West. **Not shown for California days 1-3.** US and southern Canada |
 | Median | 25 mm+ and 2.5 x the 82-member median | Leads 4-7: 0.74 (0.57-0.92); others 1.02. Leads 1-3: 0.86 against 0.96 | Leads 4-7 only |
 | Top member, day | 25 mm+ and above all 82 | Leads 4-7: 0.73 (0.56-0.92); others 0.95. Leads 1-3: fires 129 times, 0.89 against 0.96 | Exists in snow (`ensCheck`), preview. Weak on days 1-3 |
 | Top member, 3 days | 50 mm+ and above every member's own total | 65 of 308, 0.88 (0.73-1.01); others 1.00 | Log only |
 | Station record | 1 to 5-day total above the station's largest since 2020 | 2 to 4-day: 15 of 16 are Bear Valley. The other, Sun Valley, fell MORE than we said | Only where the station is within 5 km. **Untested** |
 | Paid benchmarks | We are 2 x theirs | Not run here | In the sealed report only; the alert may say "far from a benchmark", no name or value |
 
-**On 12-27** (water, mm):
+**On the 12-27 Sierra forecasts** (water, mm). Five alarms as in the table; "top" = highest of 82 members.
 
-| Pass (UTC) | What would have fired |
-|---|---|
-| 05:30 | Palisades 12-30: 153, top member 143. Palisades and Sugar Bowl 3-day above all members. Bear Valley 5-day 362, record 213 |
-| 14:08 | Palisades 12-30: 155 against 143; 3-day 213 against 176. Bear Valley again. NBM alarm for 01-01 at 10 of 11 Sierra resorts (Bear Valley just under 2 x) |
-| 22:08 | Only 01-01 (NBM, all 11 resorts; 51 against 19 at Palisades) and Bear Valley's record |
+| Pass (UTC) | Top member, day | Top member, 3 days | Station record | NBM x2 | Median x2.5 |
+|---|---|---|---|---|---|
+| 12-27 05:30 | Palisades 12-30 (153, top 143); Bear Valley 12-29 (64, top 58) | Palisades, Sugar Bowl, Bear Valley | Bear Valley 3 and 5-day | Mt Rose 12-29 (30 against 14) | none |
+| 12-27 14:08 | Palisades 12-30 (155, top 143) | Palisades (213, top 176), Bear Valley | Bear Valley 3 and 5-day | Mt Rose 12-29; 01-01 at 10 of 11 resorts (Bear Valley just under) | 01-01: Heavenly, Mt Rose, Mammoth |
+| 12-27 22:08 | none | none | Bear Valley 3 and 5-day | 01-01 at all 11 | 01-01: Heavenly, Kirkwood, Mt Rose, Mammoth |
+| 12-28 04:08 | Bear Valley 12-30 (162, top 160) | none | Bear Valley 3 and 5-day; Sugar Bowl 3-day (226, record 226) | Mt Rose 12-29 (31 against 14); 01-01 at all 11 | 01-01: Heavenly, Kirkwood, Mt Rose, Mammoth, June |
 
-**After 22:08 no alarm questions the main days.** Palisades at 22:08 said 296 mm in 5 days. The top member said 338, the median 205, NBM 238. High, but inside the range. The 05:30 row uses the 00Z ensemble, which the app did not have yet.
+- **Replay, not history.** Every row uses the 12-27 00Z ensemble and the 12-27 12Z NBM. At 05:30 neither had reached us: the 12Z NBM run did not exist yet. So the 05:30 row could not have fired as shown. For 14:08 I did not check that the 12Z NBM was in the archive by then.
+- **The main days were questioned in two passes at Palisades, and off and on at Bear Valley, Sugar Bowl and Mt Rose.** At 22:08 only Bear Valley's record touched them; at 04:08 three resorts did (the Bear Valley day and the Sugar Bowl total by 2 mm or less).
+- **For most resorts the totals were high but inside the ensemble.** Palisades at 22:08: 296 mm in 5 days; top member 338, median 205, NBM 238.
+- Record alarms at Bear Valley mean little while its station is 17 km away.
 
 ## E. What I could not establish
 - Whether the 12-28 to 01-01 totals are too high. No scored storm is this large, and I did not look at it.
@@ -168,12 +179,18 @@ Not worth time: lead weights, a cap at the top ensemble member, another flat sha
 - The error of day 3 as the app really shows it.
 - Leads 5-7 in past winters.
 
-## For the verifier
-Check out `7060ef5`. Re-run nothing unless a number looks wrong: outputs are here.
-1. The California 50 mm+ row: 173 rows; F 66.6, raw 61.5, gauge 58.1, pillow 49.5 mm. 1.17 x 1.08 x 1.00 x 0.91 x 1.17 = 1.34.
-2. The same without Bear Valley: 142 rows, F 64.5, gauge 62.7, so 1.03.
-3. 504 rows, 62 board-days, 38 dates, from `wpairs.parquet` with `slr.py`'s own filter.
-4. The neighbour test (section C2 of the first run): independent code, please.
-5. That no row valid after 2026-12-25, or issued after 12-24, was used.
-6. The 12-27 alarms, against `scripts/diag/alarm_live.json` and the 00Z ensemble.
-7. **Unit trap:** the "top member ... mm" in run 52130394408 is centimetres of snow. Compare it with our cm only.
+## Checks
+- The verifier reran the 50 mm+ row and the neighbour test with its own code (`scripts/diag/indep.py`, run 52252790186). One change was needed: lead 0 left out, which has no weights and stopped the first try (run 52250748047).
+
+| California, 50 mm+, leads 1-3 | Rows | Station-days / dates / storms | Ours / raw / gauge / pillow, mm | Over gauge | Over pillow |
+|---|---|---|---|---|---|
+| All | 173 | 70 / 15 / 8 | 66.6 / 61.5 / 58.1 / 49.5 | 1.15 | 1.34 |
+| Without Bear Valley | 142 | 57 / 12 / 6 | 64.5 / 60.0 / 62.7 / 52.6 | 1.03 | 1.23 |
+| Without Bear Valley, Northstar, Homewood | 117 | 47 / 12 / 6 | 65.5 / 60.6 / 59.4 / 54.5 | 1.10 | 1.20 |
+| Without 2025-12-21 to 12-26 | 100 | 42 / 10 / 7 | 60.1 / 55.1 / 54.7 / 51.9 | 1.10 | 1.16 |
+
+All four rows and every fell/said figure of the neighbour test match ours. Its pair counts are 27 and 44 where ours say 28 and 45: ours counted two pairs with too few shared days to be used.
+
+- Product checks: 1.17 x 1.08 x 1.00 x 0.91 x 1.17 = 1.34.
+- **Unit trap:** the "top member ... mm" in run 52130394408 is centimetres of snow. Compare it with our cm only.
+- Checkout for the code: the diag branch at `c78d3ea`.

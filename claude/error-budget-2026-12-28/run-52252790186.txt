@@ -1,0 +1,17 @@
+Verifier's code (scripts/diag/indep.py), California 50 mm+: ours, raw, gauge, pillow mm; then the neighbour test
+CA 50+ 173 rows [66.6, 61.5, 58.1, 49.5] station-days 70 dates 15 storms 8
+no Bear Valley 142 rows [64.5, 60.0, 62.7, 52.6] station-days 57 dates 12 storms 6
+no Bear/Northstar/Homewood 117 rows [65.5, 60.6, 59.4, 54.5] station-days 47 dates 12 storms 6
+no 2025-12-21..26 100 rows [60.1, 55.1, 54.7, 51.9] station-days 42 dates 10 storms 7
+all 0 12 pairs 27.0 t 25 n 2043 fell/said 0.9
+all 0 12 pairs 27.0 t 50 n 405 fell/said 0.89
+all 12 25 pairs 44.0 t 25 n 4859 fell/said 0.9
+all 12 25 pairs 44.0 t 50 n 1315 fell/said 0.84
+all 25 40 pairs 28.0 t 25 n 2539 fell/said 0.9
+all 25 40 pairs 28.0 t 50 n 703 fell/said 0.83
+CA+NV 0 12 pairs 10.0 t 25 n 1053 fell/said 0.95
+CA+NV 0 12 pairs 10.0 t 50 n 308 fell/said 0.9
+CA+NV 12 25 pairs 26.0 t 25 n 3525 fell/said 0.92
+CA+NV 12 25 pairs 26.0 t 50 n 1038 fell/said 0.86
+CA+NV 25 40 pairs 18.0 t 25 n 2411 fell/said 0.91
+CA+NV 25 40 pairs 18.0 t 50 n 695 fell/said 0.83
