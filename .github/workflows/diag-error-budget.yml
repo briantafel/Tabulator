@@ -32,5 +32,5 @@ jobs:
           aws s3 sync "s3://$R2_BUCKET/archive/source=snotel/" archive/source=snotel/ --endpoint-url "$E" --only-show-errors
           sha256sum pairs.parquet
       # Earlier steps ran in 52229403921, 52232680906 and 52243011004; not repeated.
-      - name: Verifier's independent code, unchanged
+      - name: Verifier's independent code (lead 0 left out)
         run: python3 -W ignore -u scripts/diag/indep.py pairs.parquet 'archive/source=snotel/**/*.parquet' .

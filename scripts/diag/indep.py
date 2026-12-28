@@ -1,10 +1,10 @@
-"""Verifier's own code. usage: indep.py pairs.parquet snotel_glob repo_root"""
+"""Verifier's own code. One change by forecasting: lead 0 left out (it has no weights and stopped run 52250748047). usage: indep.py pairs.parquet snotel_glob repo_root"""
 import sys, json, duckdb, pandas as pd, numpy as np
 P,S,R=sys.argv[1:4]
 b=json.load(open(R+'/public/blend.json'))
 c=duckdb.connect(); c.execute("set timezone='UTC'")
 q=c.execute(f"""select resort_id r,region g,local_date d,lead_day l,split sp,split_part(source_label,':',2) m,station_id st,obs_swe_gain_mm s,obs_precip_gain_mm o,fc_amount f
- from '{P}' where source='open-meteo-previous-runs' and not paid and space='liquid' and pair_quality='strict' and tier='mid' and region='California' and lead_day<=3 and split in('test','live') and local_date<='2026-12-25'""").df()
+ from '{P}' where source='open-meteo-previous-runs' and not paid and space='liquid' and pair_quality='strict' and tier='mid' and region='California' and lead_day between 1 and 3 and split in('test','live') and local_date<='2026-12-25'""").df()
 w=q.pivot_table(index=['r','d','l','sp','st','s','o'],columns='m',values='f').dropna().reset_index()
 F=raw=0
 for m in ('ecmwf_ifs025','gfs_seamless','gem_seamless'):
