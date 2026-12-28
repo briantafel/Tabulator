@@ -113,16 +113,19 @@ export function layoutChips(chips, bounds, fs = CHIP_FS) {
   const dots = chips.map((c) => [c.x - DOT_R - 1, c.y - DOT_R - 1, c.x + DOT_R + 1, c.y + DOT_R + 1]);
   const boxes = [], placed = [];
   let ok = true;
+  /* Second pass (2026-12-27): on a 430-wide phone the picture is cropped at the sides, so a dot can sit past the side margin; its label
+     may then end right beside the dot instead of being pushed off the screen. Only x is relaxed: never under the header or the card. */
   chips.forEach((c, i) => {
     const w = estWidth(c.label, fs);
     let pick = null;
-    for (const [side, dy] of LADDER) {
+    const wide = [Math.min(bounds[0], c.x), bounds[1], Math.max(bounds[2], c.x), bounds[3]];
+    for (const [side, dy, b] of [...LADDER.map((l) => [...l, bounds]), ...LADDER.map((l) => [...l, wide])]) {
       const ty = c.y + (CHIP_DY + dy) * k;
       let tx, box;
       if (side > 0) { tx = c.x + CHIP_DX * k; box = [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2]; }
       else { tx = c.x - CHIP_DX * k; box = [tx - w, ty - (CHIP_H * k) / 2, tx, ty + (CHIP_H * k) / 2]; }
-      if (box[0] < bounds[0] || box[2] > bounds[2] || box[1] < bounds[1] || box[3] > bounds[3]) continue;
-      if (boxes.some((b) => hit(box, b, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
+      if (box[0] < b[0] || box[2] > b[2] || box[1] < b[1] || box[3] > b[3]) continue;
+      if (boxes.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
       pick = { id: c.id, x: tx, y: ty, anchor: side > 0 ? "start" : "end", box };
       break;
     }
@@ -135,6 +138,12 @@ export function layoutChips(chips, bounds, fs = CHIP_FS) {
     placed.push(pick);
   });
   return { placed, ok };
+}
+
+/** The square still's crop of a taller scene: y of its top, centred on the dots and their labels, never past the picture's edges. */
+export function stillCrop(placed, chips, fw, fh) {
+  const ys = placed.flatMap((p) => [p.box[1], p.box[3]]).concat(chips.map((c) => c.y));
+  return Math.max(0, Math.min(fh - fw, (Math.min(...ys) + Math.max(...ys)) / 2 - fw / 2));
 }
 
 /** Contour numbers inside the SAFE BAND, clear of `taken` boxes and of each other. */
@@ -215,6 +224,14 @@ export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) 
    this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
 export const MIN_PEAK_IN = 4;
 export const peakIn = (win) => Math.max(0, ...(win?.totals?.at(-1) ?? [0]));
+/* The grids are built for one frame (scenes.json bbox_lonlat). After a scene is re-framed the app and its relief go live before the next
+   grid build does: old grids on the new relief would put every band and number in the wrong place, so they are refused until rebuilt. */
+export const FRAME_TOL_DEG = 1e-5;
+export function frameProblem(cfg, L) {
+  const a = cfg?.bbox_lonlat, b = L?.bbox_lonlat;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 4 || b.length !== 4) return "the map's frame cannot be checked (no bounding box)";
+  return a.every((v, i) => Math.abs(v - b[i]) <= FRAME_TOL_DEG) ? null : "the grids are for the map's old frame (not rebuilt yet)";
+}
 /* Scene shape (Brian, 2026-12-07: frames up to 100 km tall; a scene needs 1+ resort, and a one-resort scene is the Cascades' and Coast Mountains' answer to the 100 km cap). A bigger frame keeps the same
    terrain detail (the relief is rendered for the frame) and gets more forecast cells, not fewer; what it costs is pin spacing on the
    phone, so every pair of resort dots must stay at least MIN_DOT_GAP_CSS apart on the 402 x 874 frame. A scene that breaks either is

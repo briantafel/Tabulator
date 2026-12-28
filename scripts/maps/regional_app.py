@@ -390,7 +390,9 @@ def layout_chips(chips, bounds, fs=CHIP_FS):
     for i, c in enumerate(chips):
         w = est_width(c["label"], fs)
         pick = None
-        for side, dy in LADDER:
+        # second pass (twin of regionalDraw.layoutChips): x may reach the dot itself when the dot sits past the side margin
+        wide = (min(bounds[0], c["x"]), bounds[1], max(bounds[2], c["x"]), bounds[3])
+        for side, dy, lim in [(s, d, bounds) for s, d in LADDER] + [(s, d, wide) for s, d in LADDER]:
             ty = c["y"] + (CHIP_DY + dy) * k
             if side > 0:
                 tx = c["x"] + CHIP_DX * k
@@ -398,7 +400,7 @@ def layout_chips(chips, bounds, fs=CHIP_FS):
             else:
                 tx = c["x"] - CHIP_DX * k
                 box = [tx - w, ty - CHIP_H * k / 2, tx, ty + CHIP_H * k / 2]
-            if box[0] < bounds[0] or box[2] > bounds[2] or box[1] < bounds[1] or box[3] > bounds[3]:
+            if box[0] < lim[0] or box[2] > lim[2] or box[1] < lim[1] or box[3] > lim[3]:
                 continue
             if any(hit(box, b, 1) for b in boxes) or any(hit(box, d, 1) for q, d in enumerate(dots) if q != i):
                 continue

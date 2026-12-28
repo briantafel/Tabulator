@@ -15,7 +15,7 @@ assert "over the 100 km" in B.frame_problem([40000, 100001], chips)
 chips[1]["dot_css"] = [43.0, 100.0]
 assert "23.0 css px" in B.frame_problem([40000, 87000], chips)
 m = B.safe_margins(chips, [[20, 90, 120, 110]])
-assert m == {"left": 4.0, "right": 186.0, "top": 18.0, "bottom": 284.0}, m
+assert m == {"left": 4.0, "right": 186.0, "top": 18.0, "bottom": 170.0}, m
 assert B.safe_margins([{"id": "x", "dot_css": [10.0, 700.0]}])["left"] == -6.0     # outside is negative
 
 # the definitions agree with the read-out table and with resorts.json
@@ -37,7 +37,7 @@ one = [{"id": "w", "name": "W", "dot_css": [201.0, 387.0]}]
 assert B.dot_gaps(one) == [] and B.frame_problem([13000.0, 28263.7], one) is None
 assert "one-resort frame" in B.frame_problem([13000.0, 36000.0], one) and "one-resort frame" in B.frame_problem([8000.0, 17400.0], one)
 assert B.frame_problem([44500.0, 96753.7], chips[:1]) is not None            # a two-resort-sized frame is not a one-resort frame
-assert B.safe_margins(one, [[206.0, 380.0, 290.0, 394.0]]) == {"left": 185.0, "right": 96.0, "top": 308.0, "bottom": 290.0}
+assert B.safe_margins(one, [[206.0, 380.0, 290.0, 394.0]]) == {"left": 185.0, "right": 96.0, "top": 308.0, "bottom": 176.0}
 D = B.defs()
 single = {k: v for k, v in D.items() if len(v["resorts"]) == 1}
 assert sorted(single) == ["cascades-bachelor", "cascades-baker", "cascades-crystal", "cascades-stevens", "coast-cypress", "coast-whistler"], sorted(single)
