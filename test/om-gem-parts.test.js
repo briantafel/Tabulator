@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { partToRows, run, markerExists, markerKey, countTries, triesPrefix, MAX_TRIES, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
+import { partToRows, run, markerExists, mustCover, markerKey, countTries, triesPrefix, MAX_TRIES, sourceOf, PARTS, FLAG } from "../scripts/archive/om-gem-parts.js";
 import { MODELS, HOURLY, URL_BASE } from "../scripts/archive/om-forecast.js";
 
 /* Reply shapes as captured from the live API on 2026-12-27 (probe run 52181052028): a model asked alone returns series
@@ -203,6 +203,17 @@ test("a slow model cannot spend the others' turns, and a try is charged only whe
   assert.ok(!overrun.asked().some((u) => modelOf(u) !== "gem_hrdps_continental"));
   assert.equal(spent.code, 1);
   assert.match(spent.manifest.sources["open-meteo-gem_global"].failures[0], /not asked/);
+});
+
+test("a resort the regional model must cover is never accepted as outside its area", async () => {
+  const r = await go({}, fake({ over: (u) => (modelOf(u) !== "gem_global" && !isChamonix(u) ? OUTSIDE : null) }));
+  assert.equal(r.code, 1);
+  for (const m of ["gem_regional", "gem_hrdps_continental"]) assert.deepEqual(r.marked(m), []);
+  assert.equal(mustCover("gem_regional", { id: "palisades" }, [39.2, -120.2]), true);
+  assert.equal(mustCover("gem_hrdps_continental", { id: "palisades" }, [39.2, -120.2]), false);
+  assert.equal(mustCover("gem_hrdps_continental", { id: "sun-valley" }, [43.7, -114.4]), true);
+  assert.equal(mustCover("gem_hrdps_continental", { id: "whistler" }, [50.1, -123]), true);
+  assert.equal(mustCover("gem_regional", { id: "chamonix" }, [45.9, 6.9]), false);
 });
 
 test("a try count that cannot be read is never read as zero", () => {

@@ -127,7 +127,7 @@ const cycleAt = (name) => { const [, d, H, M] = name.match(CYCLE); return Date.p
 export function judgeFiles(spec, keys, now) {
   const mine = keys.map((k) => ({ ...k, name: k.key.split("/").pop(), at: Date.parse(k.modified) }))
     .filter((k) => CYCLE.test(k.name) && (!spec.match || spec.match.test(k.name)));
-  if (!mine.length) return red(spec, spec.id, `no archive files for ${spec.source} this month or last`);
+  if (!mine.length) return waiting(spec, now) ? item(spec, spec.id, "waiting", `not due until ${spec.notBefore}`) : red(spec, spec.id, `no archive files for ${spec.source} this month or last`);
   if (mine.some((k) => Number.isNaN(hrs(now, k.at)) || Number.isNaN(hrs(now, cycleAt(k.name))))) return red(spec, spec.id, `an archive file has ${BAD_TIME}`);
   const why = [];
   const age = hrs(now, Math.max(...mine.map((k) => k.at)));
@@ -139,6 +139,8 @@ export function judgeFiles(spec, keys, now) {
   const past = [1, 2, 3, 4, 5, 6, 7].map(sum).filter((x) => x > 0);
   if (past.length >= 3 && sum(0) < spec.minRatio * median(past)) why.push(`the last ${spec.windowH} h brought ${Math.round((100 * sum(0)) / median(past))}% of the usual volume (floor ${spec.minRatio * 100}%)`);
   if (why.length) return red(spec, spec.id, why.join("; "));
+  // A new source has no history to compare with until historyFrom; after that, too little history is unknown again.
+  if (past.length < 3 && spec.historyFrom && now < Date.parse(spec.historyFrom)) return item(spec, spec.id, "waiting", `collecting history until ${spec.historyFrom}`);
   if (past.length < 3) return unknown(spec, spec.id, "too little history to compare the volume with");
   return ok(spec, spec.id, `uploaded ${h(age)} ago`);
 }

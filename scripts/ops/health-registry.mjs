@@ -102,9 +102,9 @@ export const MANIFEST_SOURCES = [
 const A = (id, source, owner, maxAgeH, maxCycleAgeH, windowH, extra = {}) => ({ type: "files", id: `source-${id}`, source, owner, maxAgeH, maxCycleAgeH, windowH, minRatio: 0.4, ...extra });
 export const FILE_SOURCES = [
   A("open-meteo-ifs9", "open-meteo-ifs9", "data-engineer", 14, 30, 24),
-  A("open-meteo-gem_hrdps_continental", "open-meteo-gem_hrdps_continental", "data-engineer", 14, 20, 24),
-  A("open-meteo-gem_regional", "open-meteo-gem_regional", "data-engineer", 14, 20, 24),
-  A("open-meteo-gem_global", "open-meteo-gem_global", "data-engineer", 24, 36, 48),
+  A("open-meteo-gem_hrdps_continental", "open-meteo-gem_hrdps_continental", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
+  A("open-meteo-gem_regional", "open-meteo-gem_regional", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
+  A("open-meteo-gem_global", "open-meteo-gem_global", "data-engineer", 24, 36, 48, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-07T00:00:00Z" }),
   A("nbm", "nbm", "data-engineer", 14, 20, 24, { match: /-nbm-/ }),
   A("nbm-gust", "nbm", "data-engineer", 14, 20, 24, { match: /-nbmgust-/ }),
   A("hrrr-surface", "noaa-hrrr", "data-engineer", 14, 20, 24, { match: /-hrrr-sfc-/ }),

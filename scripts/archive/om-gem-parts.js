@@ -52,6 +52,14 @@ export const PARTS = [
   { model: "gem_regional", meta: "cmc_gem_rdps_10km", regional: true },
   { model: "gem_global", meta: "cmc_gem_gdps_15km", regional: false },
 ];
+// Which resorts a regional model MUST cover. For these, "no data for this location" is a failure, never "outside".
+// RDPS covers all of the North American ski country. HRDPS stops somewhere south of 45 N; the four named resorts south of
+// that line are on its grid in our own msc-hrdps records.
+export const HRDPS_SOUTH_OF_45 = new Set(["big-sky", "jackson-hole", "grand-targhee", "sun-valley"]);
+export function mustCover(model, resort, [lat, lon]) {
+  if (!(lat >= 30 && lat <= 70 && lon >= -170 && lon <= -50)) return model === "gem_global";
+  return model !== "gem_hrdps_continental" || lat >= 45 || HRDPS_SOUTH_OF_45.has(resort.id);
+}
 export const sourceOf = (model) => `open-meteo-${model}`;
 export const HOURLY = ["precipitation", "temperature_2m"];
 export const FORECAST_DAYS = 11;
@@ -128,7 +136,7 @@ export async function collectPart({ part, resorts, elevations, rawDir, fetchedAt
       if (elevation) q.set("elevation", String(elevation));
       try {
         const { status, text } = await fetchImpl(`${URL_BASE}?${q}`, { retries: 2, delayMs: retryDelayMs, retry429: false, timeoutMs: 30000 });
-        if (status === 400 && part.regional && text.includes(OUTSIDE)) {
+        if (status === 400 && part.regional && text.includes(OUTSIDE) && !mustCover(part.model, resort, c)) {
           outside.add(resort.id);
           errors.delete(resort.id);
         } else {
