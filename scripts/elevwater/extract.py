@@ -36,6 +36,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -465,24 +466,38 @@ def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[
                 missing[year].append(sid)
     n = sum(map(len, missing.values()))
     log(f"SNOTEL: {len(out)} station-winters from the archive or saved earlier; {n} to ask NRCS for")
-    empty = []
+    empty, refused = [], None
+    # NRCS refusing (403/429) is survivable only when what is left to ask is a small share: ask no more and say which.
+    small = n <= MAX_EMPTY_SHARE * (n + len(out))
     for year, ids in sorted(missing.items()):
         a, b = winter_span(year)
         for i in range(0, len(ids), 20):
             chunk = ids[i:i + 20]
             q = f"stationTriplets={','.join(chunk)}&duration=DAILY&elements={','.join(ELEMENTS)}&beginDate={a}&endDate={b + timedelta(days=1)}"
-            got = parse_awdb(get(f"{AWDB}/data?{q}"), set(chunk))
+            if refused is None:
+                try:
+                    reply = get(f"{AWDB}/data?{q}")
+                except urllib.error.HTTPError as e:
+                    if e.code not in (403, 429) or not small:
+                        raise
+                    refused = e.code
+            if refused is not None:
+                empty += [f"{sid} {year}" for sid in chunk]
+                continue
+            got = parse_awdb(reply, set(chunk))
             for sid in chunk:
                 if sid in got and any(got[sid].values()):
                     out[sid, year] = got[sid]
                     put(store, f"{PREFIX}awdb/{year}/{sid.replace(':', '_')}.json", json.dumps(got[sid]).encode(), have)
                 else:
                     empty.append(f"{sid} {year}")     # not saved: asked again next run
+    if refused is not None:
+        log(f"SNOTEL: NRCS refused the request (HTTP {refused}); not asked again. Those still unanswered are counted as missing")
     if empty:
         log(f"SNOTEL: {len(empty)} station-winters with no readings at all (missing, not zero): {', '.join(empty)}")
     # A rerun asks only for what is still missing, so "all empty" is expected when that is the few stations with nothing
     # to give. It is a fault only when it is also a real share of everything wanted.
-    if n and len(empty) == n and n > MAX_EMPTY_SHARE * (n + len(out)):
+    if n and len(empty) == n and not small:
         raise Failed(f"NRCS AWDB: every station asked for came back without readings ({n} of {n + len(out)} station-winters)")
     return out
 
