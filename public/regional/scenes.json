@@ -81,6 +81,15 @@
     "sierra-mammoth"
    ],
    "still": "sierra-mammoth"
+  },
+  "northeast": {
+   "readoutKey": "the Northeast",
+   "title": "Northeast",
+   "snowLevel": "pending",
+   "scenes": [
+    "ne-whiteface"
+   ],
+   "still": "ne-whiteface"
   }
  },
  "scenes": [
@@ -713,6 +722,33 @@
     "june-mountain"
    ],
    "awaitsUntil": "2026-12-27"
+  },
+  {
+   "id": "ne-whiteface",
+   "region": "northeast",
+   "title": "Whiteface",
+   "tab": "Whiteface",
+   "relief": "ne-whiteface-relief.webp",
+   "bbox_lonlat": [
+    -73.961649,
+    44.218527,
+    -73.798351,
+    44.472423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "whiteface",
+     "name": "Whiteface",
+     "dot_css": [
+      195.7,
+      389.0
+     ]
+    }
+   ]
   }
  ],
  "rangeRule": {
