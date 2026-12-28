@@ -1,7 +1,7 @@
 {
   "_read_me": "What the guard (.github/workflows/guard.yml) protects on main. A push that changes a PROTECTED path is reverted unless the commit message has the trailer below, which only a change Brian approved may carry. Repair and health agents never add it.",
   "_mode": "\"report\" = alerts only, nothing is reverted. \"revert\" = undo offending commits (needs Brian).",
-  "mode": "report",
+  "mode": "revert",
   "trailer": "Forecast-Change: approved-by-brian",
 
   "protected": [
@@ -56,6 +56,13 @@
     "scripts/maps/regional_app.py",
     "scripts/maps/live_grid.py",
     "scripts/archive/om-forecast.js",
+    "scripts/archive/common.js",
+    "scripts/archive/dynamical_ens.py",
+    "scripts/archive/ensembles.js",
+    "src/lib/store.js",
+    "scripts/maps/terrain_pilot.py",
+    "scripts/ops/watchdog-issue.js",
+    "workers/scheduler/index.js",
     "scripts/ops/publish-whole-file*.js",
     "scripts/ops/health-check.mjs",
     "scripts/ops/health-registry.mjs",
@@ -70,6 +77,21 @@
     ".github/workflows/issued-score.yml",
     ".github/workflows/forward-check.yml",
     ".github/workflows/health.yml"
+  ],
+
+  "_unprotected_on_purpose": "scripts/parse.js and scripts/scrape.js are NOT protected on purpose: they are collectors, and a broken source must stay quickly repairable without waiting for approval.",
+
+  "_limits": [
+    "Honour system: anyone who can push can type the approval trailer. The guard catches mistakes, not someone who means to get round it.",
+    "Workflow files (.github/workflows) cannot be restored: GitHub does not let the Actions token change them. The issue names them for a person to fix.",
+    "For failing tests it undoes only a single unchecked code commit. With two or more (or a merge of several) it lists them and reverts nothing.",
+    "A commit made by a workflow's bot identity is never reverted, only reported.",
+    "An unapproved protected change inside a merge of several code commits is only reported (the commits lacking the trailer are named), never reverted: undo it by hand.",
+    "A branch fast-forwarded onto main (history not on top of the last checked commit) only raises an alert, never a revert.",
+    "Code that only fails together with today's data looks like bad code and is reverted.",
+    "Pushed code runs in the test job; it has no write token, but it could fake that job's test verdict.",
+    "A revert is pushed only if the tests pass on the result. While they fail for another reason (bad data, say), even an unapproved protected change is only reported.",
+    "Reverting undoes code, not data: bad numbers already published or archived stay until rewritten."
   ],
 
   "_exempt": "Inside a protected folder but ships nothing: tested like other code, no trailer needed.",
