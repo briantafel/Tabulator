@@ -1,198 +1,82 @@
 {
- "generatedAt": "2026-12-28T01:20:25.102Z",
+ "generatedAt": "2026-12-28T02:36:36.090Z",
  "forecastGeneratedAt": "2026-12-27T21:08:00.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-28T01:20:21.314Z",
+ "blendGeneratedAt": "2026-12-28T02:36:31.797Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-28T00:43:36.502Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-28",
   "to": "2027-01-01",
   "days": 5,
   "toLabel": "Friday Jan 1"
  },
- "overview": "A series of Pacific systems runs from Monday through New Year's Day, with the heaviest and most persistent snow in the Sierra from Tuesday onward. The Northeast gets a nor'easter Monday and Tuesday, and the Rockies and Cascades see a mix of troughs and fronts.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A quick system arrives Monday, then a series of stronger storms from Tuesday through New Year's Day, with strong winds and possible blizzard conditions. Bear Valley has the biggest snow day, Wednesday, with 67\" forecast. Kirkwood is not far behind at 163\" for the stretch. The NWS is warning of an unsettled pattern into Jan 3 to 9.",
-   "basis": "1us9d8q"
+   "text": "Bear Valley is forecast for about 180\". The National Weather Service has heavy snow at Bear Valley Monday, Monday night, Tuesday, Tuesday night, Wednesday night and Thursday night. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same series of storms that hits Bear Valley reaches Tahoe from Monday into Tuesday, with the heaviest snow arriving Tuesday night and continuing through Thursday. Kirkwood leads the area at 163\", and Palisades is at 144\". Wind gusts near 50 mph at mid-mountain are likely to cause problems on ridges.",
-   "basis": "145bflx"
+   "text": "Kirkwood is forecast for about 169\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Monday, Monday night, Tuesday, Tuesday night, Wednesday night and Thursday night. Winter Weather Advisory at Kirkwood from Monday to Tuesday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A long run of major winter storms hits the Sierra from late Tuesday through Friday, with the NWS calling the impacts major to extreme. Mammoth leads with 124\" over the stretch, and the NWS expects 141 to 186 inches, Monday through Friday night. The snow will be heavy and wet, and winds may gust to 70 mph Wednesday.",
-   "basis": "12h1kk2"
+   "text": "Mammoth is forecast for about 136\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Thursday night. Winter Storm Watch at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter brings snow to the mountains Monday into Tuesday, though valleys near Vermont's ski areas start as rain. Whiteface leads at 36\" over the three days, and the area above 1,500 feet gets the heaviest snow. The forecasters say the storm will be wet and heavy, with some power outages possible.",
-   "basis": "842lxv"
+   "text": "Whiteface is forecast for about 33\", 17\" of it Monday. Mount Snow and Jay Peak follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Dry, mild weather holds through Tuesday before a moist atmospheric river arrives Wednesday. Snow levels rise above 5,000 feet Wednesday through Friday, so the valleys turn to rain while the high country stays snowy. Sun Valley leads at 38\" for the period, and Jackson Hole gets 18\" with snow showers through Friday.",
-   "basis": "1xn3vif"
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Heavier snow is possible Wednesday and Thursday as an upper trough moves in. Mt. Bachelor leads with 24\" for the week, its biggest day Wednesday at 8\".",
-   "basis": "2cuvhw",
-   "trimmed": true
+   "text": "Sun Valley is forecast for about 39\". Jackson Hole and Grand Targhee follow."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Monday and Tuesday stay quiet. Strong southwest winds, with gusts of 40 to 70 percent chance over 45 mph, develop Wednesday and Thursday. Snow comes Wednesday and Thursday, and Brighton leads with 21\" for the week, its biggest day Thursday at 12\".",
-   "basis": "9rcc3e"
+   "text": "Brighton is forecast for about 22\", 13\" of it Thursday. Solitude and Park City follow."
+  },
+  {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "Mt. Bachelor is forecast for about 22\". Mt. Baker and Mt. Hood Meadows follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow and rain mix through Tuesday, then the region sees mostly snow Wednesday through Friday. RED Mountain leads with 14\" for the week, its biggest day Wednesday at 6\". Trail forecasts periods of snow or rain Tuesday.",
-   "basis": "dxckma"
+   "text": "RED Mountain is forecast for about 14\", 7\" of it Wednesday. Revelstoke and Whitewater follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow arrives Wednesday and continues through Friday, with light amounts. Big White leads with 12\" for the week, its biggest day Wednesday at 4\". Kelowna sees wind gusting to 40 km/h Monday morning.",
-   "basis": "10helar"
+   "text": "Sun Peaks is forecast for about 9\", 5\" of it Wednesday. Big White and SilverStar follow."
   }
  ],
- "ahead": {
-  "text": "The Weather Prediction Center says the pattern stays unsettled into the first week of January, with more storms likely around Jan 3 to 9.",
-  "sources": [
-   {
-    "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2026-12-27T22:17:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
-   },
-   {
-    "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2026-12-27T20:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
-   },
-   {
-    "name": "NWS BTV Area Forecast Discussion",
-    "issuedAt": "2026-12-27T23:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
-   },
-   {
-    "name": "NWS ALY Area Forecast Discussion",
-    "issuedAt": "2026-12-27T23:39:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=ALY&issuedby=ALY&product=AFD"
-   },
-   {
-    "name": "NWS PIH Area Forecast Discussion",
-    "issuedAt": "2026-12-27T23:53:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
-   },
-   {
-    "name": "NWS RIW Area Forecast Discussion",
-    "issuedAt": "2026-12-28T00:44:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
-   },
-   {
-    "name": "NWS PDT Area Forecast Discussion",
-    "issuedAt": "2026-12-27T22:55:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
-   },
-   {
-    "name": "NWS SEW Area Forecast Discussion",
-    "issuedAt": "2026-12-27T22:09:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
-   },
-   {
-    "name": "NWS PQR Area Forecast Discussion",
-    "issuedAt": "2026-12-27T21:52:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
-   },
-   {
-    "name": "NWS SLC Area Forecast Discussion",
-    "issuedAt": "2026-12-28T00:09:00+00:00",
-    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
-   },
-   {
-    "name": "WPC Extended Forecast Discussion",
-    "issuedAt": "2026-12-27T19:58:00.000Z",
-    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
-   },
-   {
-    "name": "CPC 6–10 and 8–14 Day Discussion",
-    "issuedAt": "2026-12-27T20:00:00.000Z",
-    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
-   }
-  ]
- },
+ "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-28T01:20:21.314Z"
+   "issuedAt": "2026-12-28T02:36:31.797Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-27T21:16:25.995Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:17:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T20:52:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-27T23:52:00+00:00"
-  },
-  {
-   "name": "NWS ALY Area Forecast Discussion",
-   "issuedAt": "2026-12-27T23:39:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-27T23:53:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-28T00:44:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:55:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-27T22:09:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-27T21:52:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-28T00:09:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-28T01:20:25.102Z"
+   "issuedAt": "2026-12-28T02:36:36.090Z"
   }
  ],
  "api": {
