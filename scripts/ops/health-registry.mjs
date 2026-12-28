@@ -4,11 +4,18 @@
  * entry in SOURCES watches. Plain arithmetic only; limits are hours.
  *
  * owner = the standing agent who fixes it (.claude/agents/<owner>.md). */
+import { readFileSync } from "node:fs";
 
 /* ---------------- jobs: the newest SUCCESSFUL run on main must be younger than maxAgeH, and fewer than failLimit of the
  * newest finished runs in a row may have failed. maxAgeH null = started by events, not a clock: only failures count.
  * notBefore: a job that has never been due yet (shown as "waiting", not as healthy). A green run is not proof of data:
  * SOURCES below checks what arrived. */
+/* A collector behind a switch that is off must not go red: failures of hand-started runs still count. */
+const FLAGS_JSON = JSON.parse(readFileSync(new URL("../../public/flags.json", import.meta.url), "utf8"));
+export const coopChecks = (on) => on
+  ? { job: [40, { notBefore: "2026-12-31T00:00:00Z" }], files: [40, 48, { notBefore: "2026-12-31T00:00:00Z", historyFrom: "2027-01-08T00:00:00Z" }] }
+  : { job: [null, {}], files: [Infinity, Infinity, { notBefore: "9999-01-01T00:00:00Z", historyFrom: "9999-01-01T00:00:00Z", minRatio: 0 }] };
+const COOP = coopChecks(FLAGS_JSON["ops.nwsCoopArchive"] === "on");
 const J = (file, owner, everyH, maxAgeH, failLimit, extra = {}) => ({ file, owner, everyH, maxAgeH, failLimit, ...extra });
 export const JOBS = [
   J("watchdog.yml", "ops", 1, 3, 3),
@@ -22,6 +29,7 @@ export const JOBS = [
   J("upper-air.yml", "data-engineer", 3, 10, 2),
   J("om-ifs9.yml", "data-engineer", 2, 8, 2),
   J("om-gem-parts.yml", "data-engineer", 1, 6, 3, { notBefore: "2026-12-29T00:00:00Z" }),   // started by blend.yml
+  J("nws-coop.yml", "data-engineer", 12, COOP.job[0], 2, COOP.job[1]),   // started by archive.yml
   J("extra-models.yml", "data-engineer", 1, 4, 3),
   J("ensembles-om.yml", "data-engineer", 24, 30, 1),
   J("projections-dyn.yml", "ops", 24, 30, 1),
@@ -105,6 +113,7 @@ export const FILE_SOURCES = [
   A("open-meteo-gem_hrdps_continental", "open-meteo-gem_hrdps_continental", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
   A("open-meteo-gem_regional", "open-meteo-gem_regional", "data-engineer", 14, 20, 24, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-04T00:00:00Z" }),
   A("open-meteo-gem_global", "open-meteo-gem_global", "data-engineer", 24, 36, 48, { notBefore: "2026-12-29T00:00:00Z", historyFrom: "2027-01-07T00:00:00Z" }),
+  A("nws-coop", "nws-coop", "data-engineer", COOP.files[0], COOP.files[1], 48, { match: /-nwscoop-/, ...COOP.files[2] }),
   A("nbm", "nbm", "data-engineer", 14, 20, 24, { match: /-nbm-/ }),
   A("nbm-gust", "nbm", "data-engineer", 14, 20, 24, { match: /-nbmgust-/ }),
   A("hrrr-surface", "noaa-hrrr", "data-engineer", 14, 20, 24, { match: /-hrrr-sfc-/ }),

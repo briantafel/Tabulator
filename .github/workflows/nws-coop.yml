@@ -1,0 +1,72 @@
+name: NWS COOP daily reports, archive only
+# 2026-12-28. Measured daily snowfall and precipitation from NWS Cooperative Observers near western resorts, through
+# RCC-ACIS (scripts/archive/nws-coop.js). Truth data: archive only, nothing reads it yet. Switch: flags.json
+# ops.nwsCoopArchive. Started by archive.yml after its upload; a pass whose 12-hour slot is already collected is skipped.
+# mode=backfill (by hand) loads the two past winters, one month at a time, and resumes where it stopped.
+# dry_run=true fetches and prints, and touches nothing in the bucket.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "daily, or backfill (two past winters, month by month)"
+        type: choice
+        options: [daily, backfill]
+        default: daily
+      dry_run:
+        description: "Fetch and print only; write nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nws-coop
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50   # the script stops itself at 40
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install DuckDB
+        run: pip install -q duckdb==2.0.0
+
+      - name: Collect and upload
+        env:
+          MODE: ${{ inputs.mode || 'daily' }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node scripts/archive/nws-coop.js "$MODE" out $DRY
+
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = "NWS COOP collection failed";
+            const LABEL = "nws-coop-failure";
+            const body = `Run: ${runUrl}\n\nSource nws-coop (measured snowfall and water, archive only; the app, blend and scores do not use it). The run log names the state that failed. COOP history can be fetched again later.`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: "open", labels: LABEL });
+            if (open.data.length) await github.rest.issues.createComment({ ...context.repo, issue_number: open.data[0].number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: [LABEL] });
