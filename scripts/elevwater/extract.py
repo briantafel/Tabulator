@@ -438,7 +438,7 @@ def parse_awdb(reply, ids) -> dict[str, dict[str, dict[str, float]]]:
     return out
 
 
-def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[str, float], get=awdb_get):
+def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[str, float], get=awdb_get, unanswered=None):
     """want = {winter start year: stations}. -> {(station, year): {element: {date: value}}}. Archive first, then saved
     AWDB station-winters, then NRCS."""
     VAR = {"precip_accum": "PREC", "swe": "WTEQ", "temp_max": "TMAX"}
@@ -467,7 +467,7 @@ def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[
     n = sum(map(len, missing.values()))
     log(f"SNOTEL: {len(out)} station-winters from the archive or saved earlier; {n} to ask NRCS for")
     empty, refused = [], None
-    # NRCS refusing (403/429) is survivable only when what is left to ask is a small share: ask no more and say which.
+    # NRCS refusing (403) is survivable only when what is left to ask is a small share: ask no more and say which.
     small = n <= MAX_EMPTY_SHARE * (n + len(out))
     for year, ids in sorted(missing.items()):
         a, b = winter_span(year)
@@ -478,11 +478,13 @@ def snotel_readings(store, have, work, want: dict[int, set[str]], offsets: dict[
                 try:
                     reply = get(f"{AWDB}/data?{q}")
                 except urllib.error.HTTPError as e:
-                    if e.code not in (403, 429) or not small:
+                    if e.code != 403 or not small:
                         raise
                     refused = e.code
             if refused is not None:
                 empty += [f"{sid} {year}" for sid in chunk]
+                if unanswered is not None:
+                    unanswered += [f"{sid} {year} (HTTP {refused})" for sid in chunk]
                 continue
             got = parse_awdb(reply, set(chunk))
             for sid in chunk:
@@ -741,7 +743,8 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
     # readings
     pair_ids = {x for p in pairs for x in (p["low"], p["high"])}
     want = {w[0].year: set(test_ids) for w in WINTERS.values()} | {y: set(pair_ids) for y in CLIMO_YEARS}
-    readings = snotel_readings(store, have, work, want, offsets, awdb)
+    unanswered = []
+    readings = snotel_readings(store, have, work, want, offsets, awdb, unanswered)
     rows, blank = [], 0
     for _, (first, last, *_rest) in sorted(WINTERS.items()):
         for sid in test_ids:
@@ -845,7 +848,7 @@ def extract(a, fetch=fetch_cycle, dem=dem_cell_heights, awdb=awdb_get, boards_fe
     write_csv(out / "lines.csv", "pair date lead nbm_version water_mid_mm ok a b lo_m hi_m mid_m", lines)
     write_csv(out / "guard.csv", "station kind date lead paid water_mm g rho_live rho_fix obs_mm obs_snow_in live_snow_in fix_snow_in type", guard)
     log(f"lines.csv: {len(lines)} rows; guard.csv: {len(guard)} rows; " + "; ".join(f"{v} {k}" for k, v in sorted(count.items())))
-    done = {"inputs": stamp, "lists_sha256": sha256(a.lists), "rules_sha256": sha256(HERE / "ewg-1.json"), "replay": replayed, "rows": {"readings": len(rows), "lines": len(lines), "guard": len(guard)}, "not_written": dict(count),
+    done = {"inputs": stamp, "snotel_refused": unanswered, "lists_sha256": sha256(a.lists), "rules_sha256": sha256(HERE / "ewg-1.json"), "replay": replayed, "rows": {"readings": len(rows), "lines": len(lines), "guard": len(guard)}, "not_written": dict(count),
             "at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "choices": __doc__.split("Choices", 1)[1].strip()}
     (out / "_done.json").write_text(json.dumps(done, indent=1) + "\n")
     for name in (*OUTPUTS, "_done.json"):                   # the marker last: it means the rest is there
