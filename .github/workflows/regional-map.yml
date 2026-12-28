@@ -90,7 +90,12 @@ jobs:
           python3 scripts/maps/refresh_publish.py --regional-only live stage || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           if ! ls live/regional/*.json >/dev/null 2>&1; then echo "::error::no regional scene to publish"; exit 1; fi
-          if [ "$DRY" = "true" ]; then echo "dry run: built and folded, nothing pushed"; ls -l live/regional | head -20; exit 0; fi
+          if [ "$DRY" = "true" ]; then   # TEMPORARY BRANCH ONLY: hand the dry-run grids back for screenshots
+            mkdir -p tmpgrids && cp live/regional/* tmpgrids/
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f tmpgrids && git commit -q -m "dry-run grids for screenshots" && git push -q origin "HEAD:${{ github.ref_name }}"
+            echo "dry run: nothing published"; exit 0
+          fi
           cd live
           git init -q -b regional-live
           git config user.name "github-actions[bot]"
