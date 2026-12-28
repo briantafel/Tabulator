@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-28T18:12:12.824Z",
+ "generatedAt": "2026-12-28T19:11:55.626Z",
  "forecastGeneratedAt": "2026-12-28T06:07:58.421Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-28T18:12:09.406Z",
+ "blendGeneratedAt": "2026-12-28T19:11:51.068Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-28T18:12:12.824Z",
@@ -18,8 +18,7 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A powerful atmospheric river brings a long, heavy snow event from Tuesday afternoon through Friday. Snow ramps up Tuesday evening and stays steady into Friday, with winds gusting up to 75 mph and whiteout conditions possible. Bear Valley is the top resort, with heavy snow each day and 66\" on Wednesday. Expect travel to be difficult to impossible on the passes.",
-   "basis": "52bayz"
+   "text": "Bear Valley is forecast for about 170\". The National Weather Service has heavy snow at Bear Valley Monday, Monday night, Tuesday, Tuesday night, Wednesday night and Thursday night. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
@@ -30,8 +29,7 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavy snow and strong southwest winds arrive Tuesday evening and continue through Friday. Gusts reach 70 to 75 mph on the ridges. Mammoth leads with 126\" and 44\" on Wednesday. The National Weather Service calls for 114 to 157 inches at June Mountain from Monday through Friday night, with a Winter Storm Watch in effect through Friday night.",
-   "basis": "1hztrrk"
+   "text": "Mammoth is forecast for about 127\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Thursday night. The NWS is calling for more at June Mountain: 114 to 157 inches Monday through Friday night. Winter Storm Watch at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the northern Rockies",
@@ -43,14 +41,12 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A nor'easter brings a mix of rain and snow from Monday into Tuesday, with heavy wet snow on the higher terrain. Whiteface leads with 32\" and 16\" on Monday, and the National Weather Service has a Winter Storm Warning there through Tuesday night. Strong northeast winds add to the impacts.",
-   "basis": "131ory5",
-   "trimmed": true
+   "text": "Whiteface is forecast for about 32\", 17\" of it Monday. Mount Snow and Le Massif follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 28\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Wasatch",
@@ -61,7 +57,7 @@
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Baker is forecast for about 22\". Mt. Bachelor and Mt. Hood Meadows follow."
+   "text": "Mt. Baker is forecast for about 21\". Mt. Bachelor and Mt. Hood Meadows follow."
   },
   {
    "key": "the Kootenays",
@@ -72,15 +68,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "The Okanagan sees light snow with a few flurries. Big White leads with 8\" for the week, and Sun Peaks follows with snow on Tuesday and Wednesday. Expect rain showers at lower elevations in Kamloops. Temperatures hover near seasonal levels, and the snow is mostly light.",
-   "basis": "iabrl7"
+   "text": "Sun Peaks is forecast for about 8\", 5\" of it Wednesday. Big White and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-28T18:12:09.406Z"
+   "issuedAt": "2026-12-28T19:11:51.068Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -128,7 +123,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-28T18:12:12.824Z"
+   "issuedAt": "2026-12-28T19:11:55.626Z"
   }
  ],
  "api": {
