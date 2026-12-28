@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-28T02:36:36.090Z",
+ "generatedAt": "2026-12-28T03:20:25.311Z",
  "forecastGeneratedAt": "2026-12-27T21:08:00.229Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-28T02:36:31.797Z",
+ "blendGeneratedAt": "2026-12-28T03:20:21.787Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -29,14 +29,14 @@
    "text": "Mammoth is forecast for about 136\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night and Thursday night. Winter Storm Watch at Mammoth from Tuesday to Saturday."
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "Whiteface is forecast for about 33\", 17\" of it Monday. Mount Snow and Jay Peak follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
-  },
-  {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
    "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Whiteface is forecast for about 33\", 17\" of it Monday. Mount Snow and Jay Peak follow. Winter Storm Warning at Whiteface from Monday to Tuesday night."
   },
   {
    "key": "the northern Rockies",
@@ -68,7 +68,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-28T02:36:31.797Z"
+   "issuedAt": "2026-12-28T03:20:21.787Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -76,7 +76,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-28T02:36:36.090Z"
+   "issuedAt": "2026-12-28T03:20:25.311Z"
   }
  ],
  "api": {
