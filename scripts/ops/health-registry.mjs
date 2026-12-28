@@ -143,8 +143,10 @@ export const OBJECTS = [
 export const STATES = [
   // every resort that the collector tracks must be current
   { type: "state", id: "wind-obs-resorts", key: "wind-obs-state/eccc.json", field: "eccc", owner: "data-engineer", maxAgeH: 6, maxStaleShare: 0 },
-  // about 70 stations in several countries; single stations go quiet, so red only when more than a tenth are behind
-  { type: "state", id: "wind-world-stations", key: "wind-world-state/live.json", field: "stations", owner: "data-engineer", maxAgeH: 24, maxStaleShare: 0.1, expected: "scripts/archive/wind-world-stations.json" },
+  // over 200 stations in several countries; single stations go quiet, so red only when more than a tenth are behind.
+  // maxAgeByPrefix (Brian approved 2026-12-28): Météo-France (mf:) only. It publishes once a day, ~06:45-07:10 UTC, data to
+  // 03-04 UTC, so a healthy station is up to ~29 h old at the 08:07 check (same minute as the pull). Others stay 24 h.
+  { type: "state", id: "wind-world-stations", key: "wind-world-state/live.json", field: "stations", owner: "data-engineer", maxAgeH: 24, maxAgeByPrefix: { "mf:": 36 }, maxStaleShare: 0.1, expected: "scripts/archive/wind-world-stations.json" },
 ];
 
 /* Source names that are NOT watched for freshness, with the reason (the test reads this). */
