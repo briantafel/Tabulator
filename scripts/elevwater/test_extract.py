@@ -276,10 +276,12 @@ def test_a_refusing_nrcs_is_survived_only_for_a_small_leftover(tmp_path, monkeyp
     have = {f"{X.PREFIX}awdb/2025/{i}_CO_SNTL.json" for i in range(held)}
     monkeypatch.setattr(X, "read", lambda store, key, work: b"{}")
     monkeypatch.setattr(X, "archive_query", lambda *a, **k: [])
-    run = lambda: X.snotel_readings(None, have, tmp_path, {2025: ids}, {s: -8.0 for s in ids}, get=get)
+    unanswered = []
+    run = lambda: X.snotel_readings(None, have, tmp_path, {2025: ids}, {s: -8.0 for s in ids}, get=get, unanswered=unanswered)
     if stops:
         with pytest.raises(urllib.error.HTTPError):
             run()
     else:
         assert len(run()) == held
+        assert len(unanswered) == asked
     assert len(calls) == 1
