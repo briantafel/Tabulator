@@ -1,10 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { replyToRows, readCell, suspectDay, resortsByState, requestFor, robotsForbids, monthsFrom, spanOfMonth, slotKey, markerExists, withRetries, run, FLAG } from "../scripts/archive/nws-coop.js";
+import { coopChecks } from "../scripts/ops/health-registry.mjs";
+import { judgeFiles, judgeJob } from "../scripts/ops/health-check.mjs";
+import { replyToRows, readCell, suspectDay, resortsByState, requestFor, robotsForbids, monthsFrom, spanOfMonth, slotKey, markerExists, withRetries, collectSpan, run, FLAG } from "../scripts/archive/nws-coop.js";
 
 /* The reply shape here is built from the ACIS documentation, NOT recorded from the service (this session cannot reach it).
  * The first dry run on a runner is the real check; a different shape throws. */
@@ -130,4 +132,69 @@ test("workflow: dispatched by archive.yml after its upload, in its own group, ne
   assert.ok(at > names.indexOf("Upload to R2"));
   assert.equal(steps[at]["continue-on-error"], true);
   assert.equal(parse(text(".github/workflows/nws-coop.yml")).concurrency.group, "nws-coop");
+});
+
+test("dictionary: nws-coop and snodas are two entries (a repeated key throws)", () => {
+  const d = parse(readFileSync(new URL("../archive/dictionary.yaml", import.meta.url), "utf8"));
+  assert.match(d.sources["nws-coop"].name, /Cooperative/);
+  assert.match(d.sources.snodas.name, /SNODAS/);
+});
+
+test("a station in two state boxes is written once, mapped to resorts of both states", async () => {
+  const lake = resorts.filter((r) => ["heavenly", "palisades", "mt-rose"].includes(r.id));
+  const by = resortsByState(lake);
+  assert.deepEqual([...by.keys()], ["CA", "NV"]);
+  const both = async () => ({ status: 200, text: JSON.stringify(reply(Array(3).fill([cell("1"), cell("0.1"), cell("3")]), { ll: [-120.0, 39.1] })) });
+  const got = await collectSpan({ byState: by, from: "2026-12-21", to: "2026-12-23", fetchedAt: opts.fetchedAt, runId: "r",
+    rawDir: mkdtempSync(join(tmpdir(), "coop-")), log: () => {}, post: both, gapMs: 0, retryDelayMs: 0 });
+  assert.deepEqual(got.failures, []);
+  const obs = got.rows.filter((r) => r.kind === "observation");
+  assert.equal(obs.length, 9);
+  assert.equal(new Set(obs.map((r) => `${r.station_id} ${r.valid_end} ${r.variable}`)).size, 9);
+  const maps = got.rows.filter((r) => r.kind === "mapping").map((r) => r.resort_id);
+  assert.equal(new Set(maps).size, maps.length);
+  assert.ok(maps.includes("heavenly") && maps.includes("mt-rose"), String(maps));
+});
+
+test("multi-day and unknown-hour rows have no start, so they cannot be paired as one day", () => {
+  const { rows } = replyToRows(reply([
+    [cell("S"), cell("1.0A"), cell("3")],
+    [cell("9A"), cell("0.5", " ", "-1"), cell("3", " ", "-1")],
+    [cell("1"), cell("0.1"), cell("3")],
+  ]), opts);
+  const obs = rows.filter((r) => r.kind === "observation");
+  for (const r of obs) {
+    if (["multi-day", "24h-hour-unknown"].includes(r.period_label)) assert.equal(r.valid_start, null);
+    else assert.ok(r.valid_start && ["24h", "instant", "instant-hour-unknown"].includes(r.period_label), r.period_label);
+  }
+  assert.equal(obs.filter((r) => r.period_label === "multi-day").length, 3);
+  assert.equal(obs.filter((r) => r.period_label === "24h-hour-unknown").length, 1);
+});
+
+test("newest days missing is a failure even when older days arrive; refused replies are still uploaded", async () => {
+  const out = () => mkdtempSync(join(tmpdir(), "coop-"));
+  const stale = async () => ({ status: 200, text: JSON.stringify(reply([...Array(7).fill([cell("1"), cell("0.1"), cell("3")]), ...Array(3).fill([cell("M"), cell("M"), cell("M")])])) });
+  const uploads = [], base = { ...quiet, flags: { [FLAG]: "on" }, resorts: heavenly, hasMarker: () => false, upload: (u) => uploads.push(u), now };
+  const r = await run("daily", out(), { ...base, post: stale });
+  assert.equal(r.code, 1);
+  assert.match(r.summary, /no snow or water reading newer than 2026-12-25/);
+  assert.equal(uploads[0].marker, null);
+  uploads.length = 0;
+  const dir = out();
+  assert.equal((await run("daily", dir, { ...base, post: async () => ({ status: 403, text: "no" }) })).code, 1);
+  assert.equal(uploads.length, 1);
+  assert.equal(uploads[0].record.rows, 0);
+  assert.ok(existsSync(join(uploads[0].dir, "raw", "CA-2026-12-19-2026-12-28.json.gz")));
+});
+
+test("the switch ships off, and an off switch cannot turn health red", () => {
+  assert.equal(JSON.parse(readFileSync(new URL("../public/flags.json", import.meta.url), "utf8"))[FLAG], "off");
+  const off = coopChecks(false), at = Date.parse("2027-03-01T00:00:00Z");
+  const job = { file: "nws-coop.yml", maxAgeH: off.job[0], failLimit: 2, ...off.job[1] };
+  const runs = [{ conclusion: "success", created_at: "2026-12-29T00:00:00Z" }];
+  for (const x of [[], runs]) assert.notEqual(judgeJob(job, { state: "active", runs: x }, at).status, "red");
+  const spec = { id: "s", source: "nws-coop", maxAgeH: off.files[0], maxCycleAgeH: off.files[1], windowH: 48, minRatio: 0.4, ...off.files[2] };
+  const old = Array.from({ length: 12 }, (_, i) => new Date(at - (10 + i) * 86400e3).toISOString())
+    .map((t) => ({ key: `a/${t.slice(0, 13)}00Z-nwscoop-1.parquet`, size: 10, modified: t }));
+  for (const keys of [[], old]) assert.notEqual(judgeFiles(spec, keys, at).status, "red");
 });

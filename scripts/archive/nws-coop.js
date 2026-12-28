@@ -18,7 +18,9 @@
  * before the next, so a stopped job resumes where it was.
  *
  * Stations: every station with a COOP id within RADIUS_KM of a western US app
- * resort (one request per state, a box round that state's resorts).
+ * resort (one request per state, a box round that state's resorts). Boxes
+ * overlap, so a station is kept from the first reply that holds it, and its
+ * distance is worked out against every western resort.
  *
  * NOTHING IS FILTERED. value_text carries, ";"-separated:
  *   T                 trace (value 0, as for CoCoRaHS)
@@ -26,6 +28,8 @@
  *   flag=<x>          ACIS flag as sent (A = multi-day total)
  *   suspect=<reason>  a mark for whoever scores it, never a removal
  * Missing ("M") is no row, never a zero.
+ * valid_start is EMPTY for a multi-day total and for a reading whose hour is
+ * not given: neither is a known 24 h window, so neither can be paired with one.
  * ------------------------------------------------------------------ */
 
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -40,6 +44,7 @@ export const RADIUS_KM = 30;
 export const DAYS = 10;
 export const BACKFILL_FROM = "2024-10";        // winters 2024-25 and 2025-26, and this one so far
 export const BUDGET_MS = 40 * 60e3;
+export const MAX_LAG_DAYS = 2;                  // daily: every state must have a reading this recent
 
 export const STATE = {
   California: "CA", Nevada: "NV", Washington: "WA", Oregon: "OR", Colorado: "CO", Utah: "UT",
@@ -114,12 +119,14 @@ export function suspectDay(snow, pcpn) {
 const coopId = (sids) => (sids ?? []).map((s) => String(s).split(" ")).find(([, type]) => type === "2")?.[0] ?? null;
 
 /** One MultiStnData reply -> archive rows (observations and resort mappings). */
-export function replyToRows(json, { resorts, fetchedAt, runId, from, to }) {
+export function replyToRows(json, { resorts, fetchedAt, runId, from, to, seen = new Set(), within = resorts }) {
   if (json?.error) throw new Error(`ACIS error: ${String(json.error).slice(0, 200)}`);
   if (!Array.isArray(json?.data)) throw new Error("reply has no data array");
   const dates = [];
   for (let t = Date.parse(`${from}T00:00:00Z`); t <= Date.parse(`${to}T00:00:00Z`); t += 86400e3) dates.push(new Date(t).toISOString().slice(0, 10));
   const rows = [], stations = [], suspects = [];
+  const local = new Set(within.map((r) => r.id));
+  let found = 0, newest = null;   // stations with a reading near THIS state's resorts, repeats included
   for (const st of json.data) {
     const id = coopId(st.meta?.sids), ll = st.meta?.ll;
     if (!id || !Array.isArray(ll)) continue;
@@ -133,33 +140,42 @@ export function replyToRows(json, { resorts, fetchedAt, runId, from, to }) {
     const base = { source: SOURCE, kind: "observation", station_id: `coop:${id}`, lat, lon, elevation_m: elevation,
       fetched_at: fetchedAt, run_id: runId, parser_version: PARSER_VERSION };
     let count = 0;
+    const repeat = seen.has(id), mine = [], marks = [];
     st.data.forEach((day, i) => {
       if (!Array.isArray(day) || day.length !== ELEMENTS.length) throw new Error(`station ${id} ${dates[i]}: ${day?.length} elements, ${ELEMENTS.length} asked for`);
       const cells = day.map(readCell);
       const suspect = suspectDay(cells[0], cells[1]);
-      if (suspect) suspects.push(`${st.meta.name} ${dates[i]} ${suspect} (snow ${cells[0].inches} in, water ${cells[1].inches} in)`);
+      if (suspect) marks.push(`${st.meta.name} ${dates[i]} ${suspect} (snow ${cells[0].inches} in, water ${cells[1].inches} in)`);
       cells.forEach((c, e) => {
         if (c.kind === "missing") return;
         const [, variable, factor, unit, instant] = ELEMENTS[e];
         // Observation hour is station-local. Unknown: the window is stamped to the end of the local date and says so.
         const end = zonedToUtc(dates[i], c.hour ?? 24, near[0].r.tz);
         const multi = c.kind === "subsequent" || c.flag.includes("A");
+        // newest day with a new snow or water reading: the health of "today's reports are arriving"
+        if (!instant && near.some((n) => local.has(n.r.id)) && (newest == null || dates[i] > newest)) newest = dates[i];
         const tags = [c.trace ? "T" : null, c.kind === "subsequent" ? "S" : null, c.flag ? `flag=${c.flag}` : null,
           suspect && e < 2 ? `suspect=${suspect}` : null].filter(Boolean).join(";");
-        rows.push({ ...base,
-          valid_start: instant ? end : new Date(Date.parse(end) - 86400e3).toISOString(), valid_end: end,
-          period_label: instant ? "instant" : multi ? "multi-day" : c.hour == null ? "24h-hour-unknown" : "24h",
+        const unknown = c.hour == null;
+        mine.push({ ...base,
+          valid_start: instant ? end : multi || unknown ? null : new Date(Date.parse(end) - 86400e3).toISOString(), valid_end: end,
+          period_label: instant ? (unknown ? "instant-hour-unknown" : "instant") : multi ? "multi-day" : unknown ? "24h-hour-unknown" : "24h",
           variable, unit, value: c.kind === "value" ? Number((c.inches * factor).toFixed(2)) : null, value_text: tags || null });
         count++;
       });
     });
     if (!count) continue;   // nothing but M: not a station we map
+    if (near.some((n) => local.has(n.r.id))) found++;
+    if (repeat) continue;   // already kept from another state's box
+    seen.add(id);
+    rows.push(...mine);
+    suspects.push(...marks);
     stations.push({ id, name: st.meta.name, resorts: near.map((x) => x.r.id) });
     for (const n of near) {
       rows.push({ ...base, kind: "mapping", resort_id: n.r.id, variable: "candidate_distance", value: Number(n.d.toFixed(2)), unit: "km", value_text: st.meta.name ?? null });
     }
   }
-  return { rows, stations, suspects };
+  return { rows, stations, suspects, found, newest };
 }
 
 /** Does robots.txt forbid this path to every crawler? Only the "*" group is read. A Disallow that the path starts with
@@ -212,26 +228,32 @@ export async function withRetries(post, body, delayMs, log) {
 }
 
 /** Fetch every state for one date span. A state that fails is named and the others carry on. */
-export async function collectSpan({ byState, from, to, fetchedAt, runId, rawDir, log, post, gapMs = 2000, retryDelayMs = 30000 }) {
-  const rows = [], stations = [], suspects = [], failures = [];
+export async function collectSpan({ byState, from, to, fetchedAt, runId, rawDir, log, post, maxLagDays = null, gapMs = 2000, retryDelayMs = 30000 }) {
+  const rows = [], stations = [], suspects = [], failures = [], newest = {};
+  const all = [...byState.values()].flat(), seen = new Set();
   for (const [state, resorts] of byState) {
     try {
       const body = requestFor(resorts, from, to);
       const { status, text } = await withRetries(post, body, retryDelayMs, log);
+      // Whatever came back is kept, refusals included: it is uploaded even when nothing parses.
+      await saveRaw(`${rawDir}/${state}-${from}-${to}.json.gz`, JSON.stringify({ request: body, status, response: text }));
       if (status !== 200) throw new Error(`HTTP ${status}: ${text.slice(0, 200)}`);
-      await saveRaw(`${rawDir}/${state}-${from}-${to}.json.gz`, JSON.stringify({ request: body, response: text }));
-      const got = replyToRows(JSON.parse(text), { resorts, fetchedAt, runId, from, to });
-      if (!got.stations.length) throw new Error(`no COOP station with a reading within ${RADIUS_KM} km of any resort`);
+      const got = replyToRows(JSON.parse(text), { resorts: all, within: resorts, seen, fetchedAt, runId, from, to });
+      if (!got.found) throw new Error(`no COOP station with a reading within ${RADIUS_KM} km of any resort`);
       for (const r of got.rows) rows.push(r);
       stations.push(...got.stations.map((s) => ({ ...s, state })));
       suspects.push(...got.suspects);
+      newest[state] = got.newest;
+      // Older days arriving must not hide that the newest ones have stopped.
+      const oldest = maxLagDays == null ? null : new Date(Date.parse(`${to}T00:00:00Z`) - maxLagDays * 86400e3).toISOString().slice(0, 10);
+      if (oldest && !(got.newest >= oldest)) failures.push(`${state}: no snow or water reading newer than ${got.newest ?? "none"} (expected ${oldest} or later)`);
     } catch (e) {
       failures.push(`${state}: ${e.message}`);
       log(`  ✗ ${SOURCE} ${state}: ${e.message}`);
     }
     await sleep(gapMs);
   }
-  return { rows, stations, suspects, failures };
+  return { rows, stations, suspects, failures, newest };
 }
 
 export const slotKey = (iso) => `${SOURCE}/done/${iso.slice(0, 10)}-${Number(iso.slice(11, 13)) < 12 ? "a" : "b"}.json`;
@@ -264,9 +286,9 @@ export function markerExists(key, { env = process.env, exec = execFileSync } = {
 /** Parquet, raw tar and the run record, then the upload. The marker (if any) goes last. */
 export function uploadRun({ dir, runId, month, marker, record }, { env = process.env, exec = execFileSync } = {}) {
   const sh = (cmd, args, extra = {}) => exec(cmd, args, { stdio: ["pipe", "inherit", "inherit"], ...extra });
-  sh("python3", ["scripts/archive/to_parquet.py", `${dir}/rows`, `${dir}/up/archive`, runId, month]);
+  if (record.rows > 0) sh("python3", ["scripts/archive/to_parquet.py", `${dir}/rows`, `${dir}/up/archive`, runId, month]);
   const rawTo = `${dir}/up/raw/source=${SOURCE}/date=${runId.slice(0, 10)}`;
-  sh("mkdir", ["-p", rawTo, `${dir}/up/runs`]);
+  sh("mkdir", ["-p", rawTo, `${dir}/up/runs`, `${dir}/raw`]);   // raw is empty if nothing was ever received
   sh("tar", ["-cf", `${rawTo}/${runId}.tar`, "-C", `${dir}/raw`, "."]);
   sh("cp", [`${dir}/manifest.json`, `${dir}/up/runs/${runId}.json`]);
   sh("aws", ["s3", "cp", `${dir}/up`, ...s3(env, ""), "--recursive", "--only-show-errors"]);
@@ -314,13 +336,13 @@ export async function run(mode, outDir, { flags, resorts, env = process.env, dry
   for (const job of jobs) {
     if (now() - started > BUDGET_MS) { code = 1; lines.push(`time budget spent before ${job.month}: run again to continue`); break; }
     const fetchedAt = new Date(now()).toISOString(), dir = `${outDir}/${job.month}`;
-    const got = await collectSpan({ byState, from: job.from, to: job.to, fetchedAt, runId: job.runId, rawDir: `${dir}/raw`, log, post, ...timing });
+    const got = await collectSpan({ byState, from: job.from, to: job.to, fetchedAt, runId: job.runId, rawDir: `${dir}/raw`, log, post, maxLagDays: mode === "daily" ? MAX_LAG_DAYS : null, ...timing });
     await mkdir(`${dir}/rows`, { recursive: true });
     const sink = await rowSink(`${dir}/rows/${SOURCE}.ndjson.gz`);
     for (const r of got.rows) sink.write(r);
     await sink.close();
     const ok = got.failures.length === 0 && sink.count > 0;
-    const record = { ok, rows: sink.count, stations: got.stations.length, from: job.from, to: job.to, suspects: got.suspects.length, failures: got.failures };
+    const record = { ok, rows: sink.count, stations: got.stations.length, from: job.from, to: job.to, suspects: got.suspects.length, newest: got.newest, failures: got.failures };
     await writeFile(`${dir}/manifest.json`, JSON.stringify({ runId: job.runId, fetchedAt, sources: { [SOURCE]: record } }, null, 1));
     lines.push(`${job.from}..${job.to}: ${got.stations.length} stations, ${sink.count} rows, ${got.suspects.length} suspect days${got.failures.length ? `; FAILED: ${got.failures.join(" | ")}` : ""}`);
     log(`${SOURCE}: ${lines.at(-1)}`);
@@ -330,8 +352,8 @@ export async function run(mode, outDir, { flags, resorts, env = process.env, dry
       for (const r of got.rows.filter((r) => r.kind === "observation").slice(0, 8)) log(`  row ${JSON.stringify(r)}`);
     }
     if (!ok) { code = 1; console.log(`::error title=archive source ${SOURCE} failed::${oneLine(lines.at(-1))}`); }
-    // What did arrive is uploaded; only a whole pass is marked done.
-    if (!dryRun && sink.count > 0) upload({ dir, runId: job.runId, month: job.month, marker: ok ? job.marker : null, record }, { env });
+    // What did arrive is uploaded (raw and the run record even with no rows); only a whole pass is marked done.
+    if (!dryRun) upload({ dir, runId: job.runId, month: job.month, marker: ok ? job.marker : null, record }, { env });
   }
   return { code, summary: lines.join("\n") || "nothing to do" };
 }
