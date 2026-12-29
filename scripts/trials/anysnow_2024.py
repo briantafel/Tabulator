@@ -28,7 +28,7 @@ import old_winters as T  # noqa: E402
 
 EM, SRC = T.EM, T.B.SOURCE
 RULES, MODEL, STATIONS = HERE / "anysnow_2024.json", HERE / "anysnow_2024_model.json", HERE / "anysnow_2024_stations.json"
-READ, WINDOW = ("2024-02-04", "2024-04-30"), ("2024-02-06", "2024-04-29")
+READ, WINDOW = ("2024-02-04", "2024-04-30"), ("2024-02-06", "2024-04-30")
 MAX_GAIN = 150.0
 T975 = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
         16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086}
@@ -41,7 +41,7 @@ def sha(p) -> str:
 def table(files: list[str], stations: list[dict], out: str, dates: list[tuple[str, str]]) -> None:
     """Archive rows -> one row per model, station, day and lead, the way scripts/verify/build.py does it: 6-hour blocks split over
     local days pro rata, a day counts only when fully covered; temperature weighted by the water of each block; the gauge's gain
-    is the next morning's snow water minus this morning's, below 0 set to 0, above 150 mm missing, a missing reading missing."""
+    is that date's snow-water reading minus the date before's (the end-of-day reading build.py settles on with real data; fixed here), below 0 set to 0, above 150 mm missing, a missing reading missing."""
     con = duckdb.connect(); con.execute("SET TimeZone = 'UTC'")
     con.register("sdf", pd.DataFrame(stations)); con.execute("CREATE TABLE s AS SELECT * FROM sdf")
     span = " OR ".join(f"local_date BETWEEN DATE '{a}' AND DATE '{b}'" for a, b in dates)
@@ -65,7 +65,7 @@ def table(files: list[str], stations: list[dict], out: str, dates: list[tuple[st
             FROM raw r JOIN s USING (station_id) WHERE r.source = 'snotel' AND r.kind = 'observation' AND r.period_label = 'daily' AND r.variable = 'swe'
               AND r.value IS NOT NULL
             QUALIFY row_number() OVER (PARTITION BY s.resort_id, r.valid_start ORDER BY r.fetched_at DESC) = 1),
-          g AS (SELECT resort_id, local_date, CASE WHEN datediff('day', local_date, lead(local_date) OVER w) = 1 THEN lead(value) OVER w - value END AS g
+          g AS (SELECT resort_id, local_date, CASE WHEN datediff('day', lag(local_date) OVER w, local_date) = 1 THEN value - lag(value) OVER w END AS g
             FROM d WINDOW w AS (PARTITION BY resort_id ORDER BY local_date))
         SELECT resort_id, local_date, greatest(g, 0) AS obs FROM g WHERE g IS NOT NULL AND g <= {MAX_GAIN}""")
     con.execute(f"""COPY (SELECT '{SRC}' AS source, '{SRC}:' || model AS source_label, s.region, resort_id, local_date, lead AS lead_day, 'test' AS split, 'liquid' AS space,
@@ -198,7 +198,7 @@ def error(pairs: str, blend_json: str) -> None:
         thr = ev[w][1]
         r = judge(x, thr, ru["seed"], ru["draws"])
         half = {k: round((v[1] - v[0]) / 2, 4) for k, v in r["ranges"].items()}
-        print(f"6 February to 29 April {w + 1}: storms {r['storms']}, weeks {r['weeks']}, rows {len(x)}, error {r['error']:.4f}, half-width of each range {half}, of the widest {(r['hi'] - r['lo']) / 2:.4f}")
+        print(f"6 February to 30 April {w + 1}: storms {r['storms']}, weeks {r['weeks']}, rows {len(x)}, error {r['error']:.4f}, half-width of each range {half}, of the widest {(r['hi'] - r['lo']) / 2:.4f}")
 
 
 def score(arch: str, pulled: str, blend_json: str, out: str) -> None:

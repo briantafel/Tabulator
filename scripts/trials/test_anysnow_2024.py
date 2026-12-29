@@ -36,10 +36,10 @@ def rows(start, days, resorts, water, swe, models=T.OM, drop=()):
                                             valid_end=t + timedelta(hours=6), period_label=f"previous_day{lead}", variable=var, value=x, model=m))
             t += timedelta(hours=6)
         tot = 100.0
-        for i in range(days + 1):
+        for i in range(-1, days):          # a date's reading holds what fell up to the end of that date
+            tot += swe(rid, i) if i >= 0 else 0
             out.append(dict(source="snotel", kind="observation", resort_id=None, tier=None, station_id=sta, fetched_at=fetched,
                             valid_start=(mid + timedelta(days=i)).astimezone(timezone.utc), valid_end=None, period_label="daily", variable="swe", value=tot, model=None))
-            tot += swe(rid, i)
     return pd.DataFrame(out)
 
 
@@ -113,7 +113,7 @@ def test_one_score_only_and_only_the_window(frozen, capsys):
     d, _ = frozen; bj = str(ROOT / "public/blend.json")
     A.score(str(d / "arch"), str(d / "pulled"), bj, str(d / "out.json"))
     r = json.loads((d / "out.json").read_text())
-    assert r["rows"] == 20 * 84 * 3 and r["counts"]["usable_percent"] == 100 and r["storms"] >= 6
+    assert r["rows"] == 20 * 85 * 3 and r["counts"]["usable_percent"] == 100 and r["storms"] >= 6
     assert r["outcome"] in ("PASS", "WORSE", "NO ANSWER") and r["lo"] <= min(v[0] for v in r["ranges"].values())
     with pytest.raises(T.Refused):
         A.score(str(d / "arch"), str(d / "pulled"), bj, str(d / "out.json"))
