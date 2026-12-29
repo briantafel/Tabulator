@@ -3,6 +3,8 @@ name: Probe wind stations (one-off, read-only, no app change)
 # W0 of claude/wind-model-plan-2026-11-23.md. Lists the public stations that report wind near the app's resorts
 # (ECCC SWOB-ML for Canada, NWS observation stations for the US) and checks how far back ECCC keeps data.
 # Writes only to the run summary. Started by hand.
+# REFUSED until wind-live-season has its final verdicts: the probe prints the latest wind and gust at the wind tests'
+# stations, which their rules forbid. Take the first step out by hand after that.
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      - name: Held for the wind tests
+        run: |
+          echo "::error::Refused: this probe prints wind at the wind tests' stations. Not until wind-live-season has its final verdicts."
+          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }

@@ -84,6 +84,14 @@ jobs:
           # State last, only after the data landed: it says "archived up to here", so it must never run ahead of the data.
           aws s3 cp out/state.json "s3://$R2_BUCKET/wind-obs-state/eccc.json" --endpoint-url "$ENDPOINT" --only-show-errors
           jq -r '.sources["wind-obs"] | "wind-obs: ok=\(.ok) rows=\(.rows) eccc_stations=\(.eccc_stations) nws_stations=\(.nws_stations)"' out/manifest.json | tee -a "$GITHUB_STEP_SUMMARY"
+      # Summit stations of the live-season wind test: NWS keeps only about 7 days. Row times only, never a value.
+      - name: Alert on a quiet summit station
+        if: ${{ !cancelled() && !inputs.dry_run && steps.collect.outcome != 'skipped' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = require(`${process.env.GITHUB_WORKSPACE}/scripts/archive/summit-quiet.cjs`);
+            await run({ github, context, core });
       - name: Fail the run if the collector fell short
         if: steps.collect.outcome == 'failure'
         run: echo "::error::wind-obs fell short — what was collected was still uploaded. ECCC keeps ~28 days; the failed windows are listed in the run summary and the issue."; exit 1
