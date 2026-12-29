@@ -10,6 +10,7 @@ name: Station gust pull (wind test, one-off)
 # start the freeze. Once locked: "check" and "layout" must both say PASSED before a pull.
 # A stopped job can be dispatched again: a month already uploaded is marked from its rows, not written twice. Each
 # model-month uploads as it finishes; dispatching again skips marked runs. Manual only.
+# "layout" and "pull" (dry or real) run from main only (checked here and in scripts/wind/on_main.py).
 on:
   workflow_dispatch:
     inputs:
@@ -45,7 +46,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
+      - name: layout and pull run from main only
+        if: (inputs.mode == 'layout' || inputs.mode == 'pull') && github.ref != 'refs/heads/main'
+        run: |
+          echo "REFUSED: ${{ inputs.mode }} runs from main only" >&2
+          exit 1
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz pytest

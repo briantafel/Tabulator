@@ -15,7 +15,7 @@
  *   eccc-daily   ECCC climate-daily SPEED_MAX_GUST (own rows, period_label "daily", never mixed with hourly)
  *   snotel       NRCS AWDB hourly wind (WSPDV, WSPDX, WDIRV), stations within 40 km of US app resorts
  *
- * HELD FOR THE PAST-WINTER WIND TEST: KCPW, KCCU, K0CO, KC99 and KMYP are refused, dry or real, because this script prints
+ * HELD FOR THE PAST-WINTER WIND TEST: the stations of HELD_FOR_WIND_TEST (its pool, held-out and excluded ones) are refused, dry or real, because this script prints
  * readings and counts and the test's rules forbid looking before the official run. Naming one in WB_STATION stops the run;
  * an unfiltered run leaves them out and says so; the report leaves them out. Take HELD_FOR_WIND_TEST out by hand once that
  * run is recorded. The live collector (wind-obs.js) is not affected.
@@ -44,11 +44,12 @@ export const PARSER_VERSION = "wind-backfill-1";
 export const RADIUS_KM = 40;
 const root = new URL("../..", import.meta.url).pathname;
 
-export const HELD_FOR_WIND_TEST = ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"];
-/** Whether a name stands for a held station: the id, its IEM code (the id without the K), with or without a prefix. */
+// the test's stations, the held-out one and the excluded ones (scripts/wind/prereg.json, station_pool)
+export const HELD_FOR_WIND_TEST = ["KCPW", "KCCU", "K0CO", "KC99", "KMYP", "KC07", "KLXV", "CO057", "CO070", "CAPC2", "HTDC2"];
+/** Whether a name stands for a held station: the id or, for a K id, its IEM code (without the K), with or without a prefix. */
 export function heldForTest(name) {
   const s = String(name ?? "").trim().toUpperCase().split(":").pop();
-  return HELD_FOR_WIND_TEST.some((id) => s === id || s === id.slice(1));
+  return HELD_FOR_WIND_TEST.some((id) => s === id || (id.startsWith("K") && s === id.slice(1)));
 }
 const HELD_NOTE = `held for the past-winter wind test until its official run is recorded: ${HELD_FOR_WIND_TEST.join(", ")}`;
 

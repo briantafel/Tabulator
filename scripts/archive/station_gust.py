@@ -45,6 +45,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import extra_models as em  # noqa: E402
 import nbm  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wind"))
+import on_main  # noqa: E402
 from regional_eps import grib_messages  # noqa: E402
 from upper_air import bucket, get_range, grid_from, http, iso, log, nearest, parse_noaa_idx  # noqa: E402
 
@@ -476,6 +478,8 @@ def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: 
 
 
 def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
+    if why := on_main.problem():
+        raise SystemExit(f"REFUSED, no pull, dry or real: {why}")
     if not dry and not os.environ.get("R2_BUCKET"):
         raise SystemExit("no bucket: set R2_BUCKET (or use --dry-run)")
     if limit and not dry:
@@ -662,6 +666,8 @@ def message_keys(ref) -> dict:
 def layout(work: Path) -> int:
     """One HRRR run in each added winter against a 2024-25 run: same path, one GUST:surface line per hour, same message
     description and grid, same cells, and the pull's own read and row functions give a full set. Prints counts only."""
+    if why := on_main.problem():
+        raise SystemExit(f"REFUSED, no layout: {why}")
     why = prereg_problems()
     if why:  # the rules count this step as the start of their freeze
         raise SystemExit("REFUSED, no layout: " + "; ".join(why))

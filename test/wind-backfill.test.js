@@ -273,10 +273,12 @@ test("a history-only station has no resort and is outside the live collector's l
   assert.deepEqual(lookups(other, "ASOS", ["KXXX"]).map((s) => s.id), ["KXXX"]);
 });
 
-test("wind test: the five stations are held, under every name, and left out of every lookup", () => {
-  assert.deepEqual(HELD_FOR_WIND_TEST, ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"]);
-  for (const n of ["KCPW", "kccu", "iem:K0CO", "0CO", "C99", "hads:KC99", " MYP ", "nws:KMYP", "CPW"]) assert.ok(heldForTest(n), n);
-  for (const n of ["KTRK", "CO057", "iem:KLXV", "", null]) assert.ok(!heldForTest(n), String(n));
+test("wind test: the pool, held-out and excluded stations are held, under every name, and left out of every lookup", () => {
+  const pool = JSON.parse(readFileSync(new URL("../scripts/wind/prereg.json", import.meta.url), "utf8")).station_pool;
+  const named = [...pool.stations, ...pool.held_out].map((s) => s.station_id).concat(Object.keys(pool.excluded).flatMap((k) => k.split(", ")));
+  assert.deepEqual([...HELD_FOR_WIND_TEST].sort(), named.map((n) => n.split(":")[1]).sort());
+  for (const n of ["rwis:CO057", "hads:CAPC2", "HTDC2", "LXV", "C07", "KCPW", "kccu", "iem:K0CO", "0CO", "C99", "hads:KC99", " MYP ", "nws:KMYP", "CPW"]) assert.ok(heldForTest(n), n);
+  for (const n of ["KTRK", "CO100", "O057", "APC2", "", null]) assert.ok(!heldForTest(n), String(n));
   const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
   for (const kind of ["ASOS", "DCP", "RWIS"]) for (const only of [[], ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"]]) assert.deepEqual(lookups(listStations(f), kind, only).filter((s) => heldForTest(s.id)), []);
 });
@@ -285,7 +287,7 @@ const cli = (env, dir) => spawnSync(process.execPath, [fileURLToPath(new URL("..
   encoding: "utf8", timeout: 30000, env: { PATH: process.env.PATH, WB_LOCAL_BUCKET: join(dir, "bucket"), ...env } });
 
 test("wind test: naming a held station refuses the run, dry or real, any source, before anything is asked or written", () => {
-  for (const id of ["KCPW", "KCCU", "K0CO", "KC99", "KMYP", "KTRK,iem:KMYP", "0CO"]) for (const WB_DRY of ["1", "0"]) for (const WB_SOURCE of ["iem-asos", "iem-hads", "report"]) {
+  for (const id of ["KCPW", "KC99", "KMYP", "KTRK,iem:KMYP", "0CO", "KC07", "iem:KLXV", "rwis:CO070", "hads:CAPC2", "HTDC2"]) for (const WB_DRY of ["1", "0"]) for (const WB_SOURCE of ["iem-asos", "iem-hads", "report"]) {
     const dir = mkdtempSync(join(tmpdir(), "wb-held-"));
     const r = cli({ WB_SOURCE, WB_DRY, WB_STATION: id, WB_START: "2024-01-01", WB_END: "2024-01-31" }, dir);
     assert.notEqual(r.status, 0, id);
@@ -299,12 +301,23 @@ test("wind test: naming a held station refuses the run, dry or real, any source,
 test("wind test: the report leaves the held stations' counts out", () => {
   const dir = mkdtempSync(join(tmpdir(), "wb-report-"));
   mkdirSync(join(dir, "bucket/backfill/done"), { recursive: true });
-  for (const id of ["KCPW", "KC99", "KTRK"]) writeFileSync(join(dir, `bucket/backfill/done/wind-iem-asos-2024-01-${id}.json`),
+  for (const id of ["KCPW", "KC99", "CO057", "KTRK"]) writeFileSync(join(dir, `bucket/backfill/done/wind-iem-asos-2024-01-${id}.json`),
     JSON.stringify({ source: "iem-asos", station_id: `iem:${id}`, month: "2024-01", rows: 7, by_var: {} }));
   const r = cli({ WB_SOURCE: "report" }, dir);
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /iem:KTRK/);
-  assert.doesNotMatch(r.stdout, /iem:(KCPW|KC99)/);
+  assert.doesNotMatch(r.stdout, /iem:(KCPW|KC99|CO057)/);
   assert.match(r.stdout, /Not shown, held for the past-winter wind test/);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test("wind test: the archive check skips the held stations and the history probe refuses", () => {
+  const yml = (n) => readFileSync(new URL(`../.github/workflows/${n}`, import.meta.url), "utf8");
+  const check = yml("wind-check.yml");
+  assert.deepEqual([...check.match(/HELD = \(([^)]*)\)/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]), HELD_FOR_WIND_TEST);
+  assert.equal(check.match(/read_parquet\(/g).length, 1);
+  assert.match(check, /CREATE VIEW w AS .*NOT IN \{HELD\}/);
+  const probe = yml("wind-hist-probe.yml");
+  const stop = probe.indexOf("exit 1");
+  assert.ok(stop > 0 && stop < probe.indexOf("run: node ") && !/if:|continue-on-error/.test(probe));
 });

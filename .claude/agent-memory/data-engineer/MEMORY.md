@@ -59,6 +59,19 @@
   of pool stations. Test copy of the rules: scripts/archive/fixtures/station-gust-rules-e4f2fee7.json (a changed rules file
   needs a new copy). HRRR five winters, NBM two. Unmarked uploaded months are recovered from their rows, gaps re-checked.
   health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected.
+- Wind test scorer (claude/wind-scorer; rules scripts/wind/prereg.json on main, frozen, sha 45509d62...): scripts/wind/
+  wind_core.py (rules as pure functions; CHOICES lists what the words left open), wind_selftest.py (26 exact checks + 7
+  made-up cases, ~1 min, passed first run), past_winter.py (self-test | ready | counts | judge | close-stopped), wind-test.yml (default self-test).
+  counts commits the look; record in wind/looks/past-winter/{counts,run}<n>/. Gates: hash, all 1,272 pull runs marked,
+  all station-months in backfill/done/wind-iem-asos-* (wind-backfill now refuses those stations, so a missing month needs
+  the hold lifted). Read bucket folders in bulk, never one aws call per file. `ready` lists marker names only (a marked
+  month can still hold no rows; counts also needs `to` in each marker, which markers written before 2026-12-23 lack).
+  on_main.py: counts, judge, pull (dry too) and layout refuse off main (needs checkout fetch-depth 0). It stops a wrong
+  dispatch, not edited branch code. 2026-12-29 review: fit.limits bind the fit multiplier only; each station's May is a
+  REQUIRED month (ice runs use the evening of 30 April; loaded-but-empty is a gap). Latest official run decides: stopped or
+  never finished = no verdict counts until rerun or close-stopped. No bucket access from a session: anything on real data must run on main.
+  wind-backfill.js, wind-check.yml skip and wind-hist-probe.yml refuses pool/held-out/excluded stations until the official run.
+  Trap: module names must be unique across scripts/* (elevwater has core.py); run the python-tests list together.
 - Trap: /home/claude/tabulator's local main can be far behind; work from a worktree of origin/main.
 - A workflow not yet on main cannot be dispatched: use a temporary push-triggered workflow on the branch, then remove it.
 - Avalanche entries (branch claude/sierra-avalanche, 2026-12-24, verifier pending): there is NO per-resort config; season.yml derives zones from resort coords and avalanche.org polygons. A missing entry = outside every polygon, or added after the last run. Northstar was in none on the 12-24 14:08Z run (cause not checked: sandbox cannot reach api.avalanche.org; the first run with this code logs the distance to the nearest outline). June Mountain and Bear Valley were merged after that run. New: season.json `avalancheNoZone`; unexpected ids raise degraded `avalanche-no-zone` (expected list src/data/avalanche-no-zone.json). Open (product-ux): the resort's own sheet still shows nothing for a no-zone resort.

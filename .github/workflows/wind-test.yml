@@ -1,0 +1,74 @@
+name: Wind test on past winters (self-test, counts, official run)
+
+# Rules: scripts/wind/prereg.json (frozen, hash pinned in scripts/wind/wind_core.py). Code: scripts/wind/past_winter.py.
+# Manual only. The default, self-test, uses made-up data only and touches no bucket. ready lists marker NAMES only and says
+# present or missing per station-month of observations; it opens nothing and records nothing.
+# close-stopped is for a stopped or never-finished official run (a rerun too) in which no error is found: it records UNRESOLVED for both
+# sources and computes nothing. It needs the same reason and verifier reference as a rerun.
+# counts, judge and close-stopped run from main only (checked here and in scripts/wind/on_main.py).
+# counts COMMITS THE LOOK: the first counts run on real data means the official run must follow. judge is the official run;
+# any verdict uses up the winters. Both refuse unless the rules hash matches, the station pull and the observation load are
+# complete and (judge) a counts run is on record. Both write only under wind/looks/past-winter/ in the private bucket.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [self-test, ready, counts, judge, close-stopped]
+        default: self-test
+      rerun_reason:
+        description: "judge rerun (a documented error) or close-stopped: the written reason"
+        type: string
+        default: ""
+      verifier_ref:
+        description: "judge rerun or close-stopped: the verifier's confirmation"
+        type: string
+        default: ""
+
+permissions: { contents: read }
+
+concurrency:
+  group: wind-test
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  wind-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: counts, judge and close-stopped run from main only
+        if: (inputs.mode == 'counts' || inputs.mode == 'judge' || inputs.mode == 'close-stopped') && github.ref != 'refs/heads/main'
+        run: |
+          echo "REFUSED: ${{ inputs.mode }} runs from main only" >&2
+          exit 1
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: "blob:none" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r scripts/requirements-python-tests.txt
+      - name: Tests
+        run: python3 -m pytest -q scripts/wind
+      - name: Self-test (made-up data)
+        if: inputs.mode == 'self-test'
+        run: python3 scripts/wind/past_winter.py work self-test
+      - name: Names check, counts, official run or close
+        if: inputs.mode != 'self-test'
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          MODE: ${{ inputs.mode }}
+          REASON: ${{ inputs.rerun_reason }}
+          VERIFIER: ${{ inputs.verifier_ref }}
+        run: |
+          args=(work "$MODE")
+          [[ "$MODE" = "judge" || "$MODE" = "close-stopped" ]] && args+=(--rerun-reason "$REASON" --verifier-ref "$VERIFIER")
+          python3 scripts/wind/past_winter.py "${args[@]}"
