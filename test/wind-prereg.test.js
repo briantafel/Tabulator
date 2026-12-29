@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 // The past-winter wind test's rules, fixed before any score. A new hash here needs a dated line in `amendments`,
 // written before the freeze in change_rule. From then on neither may change.
 const FIRST = "2476ea9774243f297dd96e22b43ba5ddf64f3e73112d296fe2e61a2a1f59118c";   // as first written, 2026-12-24
-const SHA256 = "d530d1819e6e40295ab3ea8e25d3d68285d1a97ae5677c4e90df3eb1be5777ec";
+const SHA256 = "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020";
 const raw = readFileSync(new URL("../scripts/wind/prereg.json", import.meta.url));
 const p = JSON.parse(raw);
 const HOUR = 3600e3;
@@ -45,9 +45,9 @@ test("any version but the first carries dated amendments, each naming the hash i
   });
 });
 
-test("Brian's four answers are recorded, and any other point still open blocks the pull, counts and judge", () => {
+test("Brian's five answers are recorded, and any other point still open blocks the pull, counts and judge", () => {
   const items = p.pending_brian.items;
-  for (const id of ["add_KMYP", "add_KC99", "under_covered_station_leaves", "hrrr_three_judging_winters"]) {
+  for (const id of ["add_KMYP", "add_KC99", "under_covered_station_leaves", "hrrr_three_judging_winters", "positions_K0CO_KMYP"]) {
     const x = items.find((y) => y.id === id);
     assert.equal(x?.status, "approved", id);
     assert.equal(x.date, "2026-12-29");
@@ -107,9 +107,10 @@ test("HRRR cannot cover lead 2, and the 18z run is ready before 18:00 local whil
   }
 });
 
-test("distinct stations, each in the pool or held out, none also excluded, and heights as looked up", () => {
+test("four stations in, Monarch held out, none also excluded; Wolf Creek and Berthoud stand where the height rules put them", () => {
   const pool = p.station_pool.stations, held = p.station_pool.held_out;
   const ids = [...pool, ...held].map((s) => s.station_id);
+  assert.deepEqual(held.map((s) => s.station_id), ["iem:KMYP"]);
   assert.deepEqual([...ids].sort(), ["iem:K0CO", "iem:KC99", "iem:KCCU", "iem:KCPW", "iem:KMYP"]);
   for (const id of ids) assert.ok(!Object.keys(p.station_pool.excluded).join().includes(id));
   for (const s of held) assert.ok(Math.abs(s.ground_m - s.elevation_m) > 15, s.station_id);
@@ -118,4 +119,13 @@ test("distinct stations, each in the pool or held out, none also excluded, and h
   const kcpw = pool.find((s) => s.station_id === "iem:KCPW");
   assert.equal(fits.length, 1);
   assert.ok(fits[0].includes(`${kcpw.lat.toFixed(4)}, ${kcpw.lon.toFixed(4)}`));
+  const t = p.station_pool.terrain_search.results, k0co = pool.find((s) => s.station_id === "iem:K0CO");
+  assert.deepEqual([k0co.lat, k0co.lon], t["iem:K0CO"].position);
+  assert.ok(Math.abs(t["iem:K0CO"].ground_m - k0co.elevation_m) <= 15);
+  assert.equal(t["iem:KMYP"].matching_points, 0);
+});
+
+test("the freeze covers listed, held-out and excluded stations and any single reading, and a dry pull starts it", () => {
+  for (const words of ["station_pool.held_out", "station_pool.excluded", "any single gust or mean wind value", "a dry run included"])
+    assert.ok(p.change_rule.includes(words), words);
 });
