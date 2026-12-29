@@ -50,6 +50,7 @@ KINDS = (ORDINARY, HOURLY)
 TABLES = (ORDINARY, HOURLY, "both")
 SHIFT_WINDY = 20            # windy station-days of a kind of reading that its shift needs
 WINTER_WINDY, REGION_WINDY = 10, 20
+E_WINDY = 20                # windy station-days that step_up (e), this winter, needs before it can hold or fail
 BERTHOUD = "iem:K0CO"
 SHARES = np.round(np.arange(0.0, 2.001, 0.05), 2)
 READINGS = [
@@ -63,7 +64,14 @@ READINGS = [
     "Then one shift per kind of reading (D0R, D1 to D5 alike), each needing 20 windy station-days; without it no value.",
     "D4 takes, at each hour, the larger of the gust and a share (0 to 2 in steps of 0.05) of the free wind at the station's "
     "height (80 m wind and the 850/700/500 mb winds, straight line in height).",
-    "Every table uses the same station-days for all its candidates. 'Without Berthoud' is fitted and scored without K0CO.",
+    "Past winters: every table uses the same station-days for all its candidates. 'Without Berthoud' is fitted and scored "
+    "without K0CO.",
+    "This winter: each candidate is compared with its reference (D0R for D1 to D5, D0 for D0R) on the station-days where "
+    "both have a value; D0 is shown on its own days. So the station-days differ between candidates, and only gains on the "
+    "same days count.",
+    "Step-up (e), this winter: read from the season so far, open stations without BRW, EMPUT and SLIDE, in the table of "
+    "both kinds (D0R: ordinary readings, gain on D0). Open under 20 windy station-days or with no range, fails when the "
+    "high end of the range is below 0, else holds. Open is not a pass, and holds is not a gain.",
     "Winter and region counts in the step-up rule are read from the table of both kinds, against D0R (D0R against D0, on "
     "ordinary readings).",
     "A forecast day is the highest of the hours 08:00 to 16:00 local; every hour of it must be there.",
@@ -395,7 +403,7 @@ def against(cand: str) -> str:
 
 
 def measure(cand: str, sub: list[dict], vals: dict[str, np.ndarray], table: str, rules: dict, ranges: bool) -> dict:
-    """One candidate on a table's station-days (the same for every candidate in it)."""
+    """One candidate on the given station-days; vals holds the others it is compared with there."""
     a, k30 = arrays(sub), np.array([r["o30"] is not None for r in sub])
     o30 = np.array([bool(r["o30"]) for r in sub])
     f = vals[cand] > LINE
@@ -404,7 +412,7 @@ def measure(cand: str, sub: list[dict], vals: dict[str, np.ndarray], table: str,
     others = {"gain_on_same_as_today": a["p"]}
     if cand != "D0R" and "D0R" in vals:
         others["gain_on_D0R"] = vals["D0R"] > LINE
-    if cand != "D0" and table == ORDINARY:   # D0's number was fitted on ordinary readings only
+    if cand != "D0" and table == ORDINARY and "D0" in vals:   # D0's number was fitted on ordinary readings only
         others["gain_on_D0"] = vals["D0"] > LINE
     for name, other in others.items():
         mine, theirs = c.csi(f, a["o"]), c.csi(other, a["o"])
@@ -449,6 +457,32 @@ def tables(rows: list[dict], values: dict[str, np.ndarray], ranges: bool) -> dic
     return out
 
 
+def paired_tables(rows: list[dict], values: dict[str, np.ndarray], ranges: bool) -> dict:
+    """This winter's tables (dev-track weekly.station_days): each candidate with its reference on the station-days where
+    both have a value, D0 on its own days. A candidate without a value takes no day from the others."""
+    rules, out = method_cached(), {}
+    for table in TABLES:
+        mine = np.array([table == "both" or r["reading"] == table for r in rows], bool)
+        t = {"station_days_in_scope": int(mine.sum()), "without_values": [], "candidates": {}}
+        for cand, v in values.items():
+            ref = None if cand == "D0" else against(cand)
+            keep = mine & np.isfinite(v)
+            if ref:
+                keep &= np.isfinite(values[ref]) if ref in values else False
+            sub = [r for r, k in zip(rows, keep) if k]
+            if not sub:
+                t["without_values"].append(cand)
+                continue
+            vals = {k: values[k][keep] for k in (cand, ref) if k}
+            m = measure(cand, sub, vals, table, rules, ranges)
+            m["stations"] = len({r["station"] for r in sub})
+            if ref:
+                m["reference_CSI"] = scores(vals[ref] > LINE, np.array([r["o"] for r in sub], bool))["CSI"]
+            t["candidates"][cand] = m
+        out[table] = t
+    return out
+
+
 def spread(rows: list[dict], vals: np.ndarray) -> dict:
     """Middle and spread (quartile range) of log(observed gust / forecast), by region, kind and height gap."""
     logs = np.array([math.log(r["obs_gust"] / v) if np.isfinite(r["obs_gust"]) and r["obs_gust"] > 0 and v > 0 else math.nan
@@ -467,12 +501,18 @@ def spread(rows: list[dict], vals: np.ndarray) -> dict:
     return out
 
 
+def deciding(cand: str) -> str:
+    """The table that decides a candidate's step-up, on past winters and for (e)."""
+    return ORDINARY if cand == "D0R" else "both"
+
+
 def step_up(cand: str, t: dict) -> dict:
-    """dev-track step_up, the past-winter half ('not clearly worse this winter' is read from the weekly season table)."""
+    """dev-track step_up (a) to (d), the past-winter half. (e), this winter, is read from the weekly season table and is
+    always open here, so past_all alone never steps anything up."""
     ratio_ok = lambda m: 0.67 <= (((m or {}).get("45mph") or {}).get("calls_over_events") or 0) <= 1.5
     above = lambda m, name: m is not None and (m.get(name) or {}).get("low") is not None and m[name]["low"] > 0
     ordinary = t[ORDINARY]["candidates"]
-    where = ORDINARY if cand == "D0R" else "both"
+    where = deciding(cand)
     mine = t[where]["candidates"].get(cand)
     winters = [w for w in ((mine or {}).get("by_winter") or {}).values() if w["windy_days"] >= WINTER_WINDY]
     checks = {"better in 4 of 5 winters": len(winters) >= 4 and sum(w["gain"] is not None and w["gain"] > 0 for w in winters) >= 4}
@@ -494,7 +534,7 @@ def step_up(cand: str, t: dict) -> dict:
             csi(mine, "30mph") >= csi(ref, "30mph")
         checks["calls 0.67 to 1.5 times events in each kind of reading"] = \
             all(ratio_ok(t[k]["candidates"].get(cand)) for k in KINDS)
-    return {**checks, "all": all(checks.values())}
+    return {**checks, "past_all": all(checks.values()), "this winter (e)": "open"}
 
 
 def score_past(rows: list[dict], say) -> tuple[dict, dict]:
@@ -538,9 +578,13 @@ def table_lines(result: dict) -> list[str]:
                 out.append(f"| {cand} | {m['windy_days']} | {a['CSI']} | {a['POD']} | {a['FAR']} | {a['calls_over_events']} | "
                            f"{m['30mph']['CSI']} | {gain_text(m.get('gain_on_D0R'))} | {gain_text(m.get('gain_on_D0'))} | "
                            f"{gain_text(m.get('gain_on_same_as_today'))} |")
-    out += [""] + [f"step up {cand}: {'yes on past winters' if s['all'] else 'no'}"
-                   + ("" if s["all"] else " (" + "; ".join(k for k, v in s.items() if not v and k != 'all') + ")")
-                   for cand, s in result["step_up"].items()]
+    out += [""]
+    for cand, s in result["step_up"].items():
+        if s["past_all"]:
+            out.append(f"step up {cand}: yes on past winters; (e), this winter, still open")
+        else:
+            failed = [k for k, v in s.items() if not v and k != "past_all"]
+            out.append(f"step up {cand}: no ({'; '.join(failed)})")
     return out + [""] + ["- " + r for r in result["readings"]]
 
 
@@ -711,31 +755,81 @@ def latest_fit(store, work: Path) -> tuple[str, dict]:
     return keys[-1], get_json(store, keys[-1], work)
 
 
-def week_line(cand: str, m: dict) -> str:
+def e_state(cand: str, m: dict | None) -> str:
+    """step_up (e) from the candidate's line of the deciding table of the season so far: open, holds or fails."""
+    g = (m or {}).get("gain_on_" + against(cand)) or {}
+    if m is None or m["windy_days"] < E_WINDY or g.get("low") is None or g.get("high") is None:
+        return "open"
+    return "fails" if g["high"] < 0 else "holds"
+
+
+def week_line(cand: str, m: dict, decides: bool = False) -> str:
+    """decides: this line is from the deciding table of the season so far, so it also says the state of (e)."""
     g = m.get("gain_on_" + against(cand)) or {}
     if g.get("low") is not None and g["low"] > 0:
-        return f"better than {against(cand)}"
-    if g.get("high") is not None and g["high"] < 0:
-        return f"worse than {against(cand)}"
-    return "no difference shown"
+        line = f"better than {against(cand)}"
+    elif g.get("high") is not None and g["high"] < 0:
+        line = f"worse than {against(cand)}"
+    else:
+        line = "no difference shown"
+    return line + (f"; (e) {e_state(cand, m)}" if decides else "")
 
 
-def report_rows(title: str, rows: list[dict], say, verdict: bool, names: tuple = TABLES) -> None:
-    """One block of the weekly report. verdict: the season's better / worse / no difference shown."""
+def candidate_line(cand: str, m: dict, verdict: bool, decides: bool) -> str:
+    csi, today = m["45mph"]["CSI"], m["same_as_today"]["CSI"]
+    line = f"    {cand}: {m['stations']} stations, {m['station_days']} station-days, {m['windy_days']} windy; CSI {csi}"
+    if cand == "D0":
+        return line + f" on its own days (same as today {today})"
+    ref = against(cand)
+    line += f", {ref} {m['reference_CSI']} on the same days (same as today {today})"
+    g = m.get("gain_on_" + ref)
+    if g is None:
+        return line + f"; no gain: {ref}'s number was fitted on ordinary readings only"
+    if not verdict:
+        return line + f"; gain on {ref} {g['diff']}"
+    return line + f"; gain on {ref} {gain_text(g)}: {week_line(cand, m, decides)}"
+
+
+def report_rows(title: str, rows: list[dict], say, verdict: bool, names: tuple = TABLES, decides: bool = False) -> None:
+    """One block of the weekly report. verdict: the season's better / worse / no difference shown. decides: this block
+    also carries the state of step_up (e)."""
     say(f"{title}: {len(rows)} station-days, {sum(r['o'] for r in rows)} windy")
     if not rows:
+        if decides:
+            say("  (e) open for every candidate: no station-day")
         return
     cands = [k for k in CANDIDATES if any(k in r["values"] for r in rows)]
     values = {k: np.array([math.nan if r["values"].get(k) is None else r["values"][k] for r in rows]) for k in cands}
-    for name, t in tables(rows, values, ranges=verdict).items():
-        if name not in names or not t["candidates"]:
+    for name, t in paired_tables(rows, values, ranges=verdict).items():
+        if name not in names:
             continue
-        say(f"  {name} readings, {t['station_days']} of {t['station_days_in_scope']} station-days")
-        for cand, m in t["candidates"].items():
-            line = f"    {cand}: CSI {m['45mph']['CSI']} (same as today {m['same_as_today']['CSI']})"
-            if verdict and cand != "D0" and ("gain_on_" + against(cand)) in m:
-                line += f": {week_line(cand, m)}"
-            say(line)
+        say(f"  {name} readings, {t['station_days_in_scope']} station-days")
+        for cand in cands:
+            here = decides and cand != "D0" and name == deciding(cand)
+            if cand in t["candidates"]:
+                say(candidate_line(cand, t["candidates"][cand], verdict, here))
+            else:
+                need = cand if cand == "D0" else f"both {cand} and {against(cand)}"
+                say(f"    {cand}: no station-day with {need}" + ("; (e) open" if here else ""))
+
+
+def d3_lines(rows: list[dict], fits: dict) -> list[str]:
+    """The stations where D3 has no value on any day of the season, with a warning for one that dev-track.json
+    (lock.cells_not_stored) does not name. A kind of reading without a D3 shift says nothing about the cells."""
+    named = json.loads((HERE / "dev-track.json").read_text())["lock"]["cells_not_stored"]
+    out = []
+    for cand in (k for k in CANDIDATES if k.startswith("D3") and k in fits):
+        seen: dict[str, bool] = {}
+        for r in rows:
+            if r["reading"] in fits[cand]["m"]:
+                seen[r["station"]] = seen.get(r["station"], False) or r["values"].get(cand) is not None
+        lacking = sorted(s for s, has in seen.items() if not has)
+        out.append(f"{cand} has no value all season at: {', '.join(lacking) if lacking else 'no station'}")
+        new = [s for s in lacking if s not in named["no_" + cand]]
+        if new:
+            out.append(f"WARNING: {cand} has no value all season at {', '.join(new)}, not named in "
+                       "dev-track.json lock.cells_not_stored")
+    return out
 
 
 def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) -> None:
@@ -797,9 +891,12 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     out = sorted(set(pool) - usable)
     if out:
         say(f"not counted so far (under 70% good lift days, or an airport's gust share): {', '.join(out)}")
+    for line in d3_lines(everything, fits):
+        say(line)
     for heading, rows, verdict in (("new days", new, False), ("season so far", everything, True)):
         rows = [r for r in rows if r["station"] in usable]
-        report_rows(f"{heading}, open stations", [r for r in rows if r["station"] not in SKI_APART], say, verdict)
+        report_rows(f"{heading}, open stations", [r for r in rows if r["station"] not in SKI_APART], say, verdict,
+                    decides=verdict)
         report_rows(f"{heading}, BRW, EMPUT, SLIDE (position check failed; apart)",
                     [r for r in rows if r["station"] in SKI_APART], say, verdict, names=("both",))
 

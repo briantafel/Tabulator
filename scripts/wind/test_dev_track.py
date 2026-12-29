@@ -286,6 +286,98 @@ def test_no_value_is_ever_fitted_across_the_two_kinds_of_reading():
         s.fit_one("D0R", calm)
 
 
+# ---------------------------------------------------------------- this winter's pairs and step-up (e)
+def week_rows(stations, days=40, cands=("D0", "D0R", "D1", "D3-3x3"), reading=None):
+    """Recorded rows of the weekly score: every third day windy; D0R calls all of them, D0 none, the others as D0R."""
+    out = []
+    for st in stations:
+        for d in range(days):
+            o = d % 3 == 0
+            v = 90.0 if o else 10.0
+            out.append({"station": st, "region": "Colorado", "kind": "high", "reading": reading or s.ORDINARY,
+                        "winter": "2026-27", "w": 0, "d": d, "date": "", "o": o, "p": False, "o30": o, "p30": False,
+                        "obs_gust": v, "dz": 0.1, "values": {k: (10.0 if k == "D0" else v) for k in cands}})
+    return out
+
+
+def pairs(rows, cands=("D0", "D0R", "D1", "D3-3x3")):
+    values = {k: np.array([math.nan if r["values"].get(k) is None else r["values"][k] for r in rows]) for k in cands}
+    return s.paired_tables(rows, values, ranges=False)
+
+
+def test_a_station_without_d3_stays_in_the_other_tables_and_d3_is_scored_on_its_own_days():
+    rows = week_rows(["hads:A", "hads:B"])
+    for r in rows:
+        if r["station"] == "hads:B":
+            r["values"]["D3-3x3"] = None
+    got = pairs(rows)["both"]["candidates"]
+    assert [(got[k]["stations"], got[k]["station_days"]) for k in ("D0", "D0R", "D1", "D3-3x3")] == \
+        [(2, 80), (2, 80), (2, 80), (1, 40)]
+    assert got["D3-3x3"]["gain_on_D0R"]["diff"] == 0.0 and got["D3-3x3"]["reference_CSI"] == 1.0
+    assert got["D3-3x3"]["windy_days"] == 14 and got["D1"]["windy_days"] == 28
+    said = s.d3_lines(rows, {"D3-3x3": {"m": {s.ORDINARY: 1.0}}})
+    assert said[0].endswith("at: hads:B") and said[1].startswith("WARNING") and "hads:B" in said[1]
+    named = [{**r, "station": "nws:IFF" if r["station"] == "hads:B" else r["station"]} for r in rows]
+    assert s.d3_lines(named, {"D3-3x3": {"m": {s.ORDINARY: 1.0}}}) == ["D3-3x3 has no value all season at: nws:IFF"]
+    assert s.d3_lines(rows, {"D3-3x3": {"m": {s.HOURLY: 1.0}}}) == ["D3-3x3 has no value all season at: no station"]
+
+
+def test_a_candidate_that_joins_later_removes_no_earlier_day():
+    early = week_rows(["hads:A"], cands=("D0", "D0R", "D1"))
+    late = week_rows(["hads:B"])
+    got = pairs(early + late)["both"]["candidates"]
+    assert got["D1"]["station_days"] == got["D0R"]["station_days"] == 80 and got["D3-3x3"]["station_days"] == 40
+
+
+def line_of(windy, low, high, cand="D1"):
+    return {"windy_days": windy, "gain_on_" + s.against(cand): {"diff": None, "low": low, "high": high}}
+
+
+def test_e_is_open_under_20_windy_days_or_without_a_range():
+    assert s.e_state("D1", line_of(19, -0.3, -0.1)) == "open" == s.e_state("D1", line_of(19, 0.1, 0.3))
+    assert s.e_state("D1", line_of(50, None, None)) == "open" == s.e_state("D1", None)
+    assert s.week_line("D1", line_of(19, 0.1, 0.3), decides=True) == "better than D0R; (e) open"
+
+
+def test_e_fails_with_20_windy_days_and_the_high_end_below_0_and_else_holds():
+    assert s.e_state("D1", line_of(20, -0.3, -0.001)) == "fails"
+    assert s.e_state("D1", line_of(20, -0.3, 0.0)) == "holds" == s.e_state("D0R", line_of(20, -0.1, 0.2, "D0R"))
+    assert "(e)" not in s.week_line("D1", line_of(20, -0.3, -0.1))
+
+
+def test_e_is_read_from_both_kinds_for_d1_and_from_ordinary_readings_for_d0r(monkeypatch):
+    monkeypatch.setitem(s.method_cached()["independence"], "draws", 100)
+    rows = week_rows(["hads:A"], 90) + week_rows(["hads:B"], 90, reading=s.HOURLY)
+    said, block = [], None
+    s.report_rows("season so far", rows, said.append, True, decides=True)
+    where = {}
+    for line in said:
+        if "readings," in line:
+            block = line.split()[0]
+        elif "(e)" in line:
+            where.setdefault(line.split(":")[0].strip(), []).append(block)
+    assert where == {"D0R": [s.ORDINARY], "D1": ["both"], "D3-3x3": ["both"]}
+    for heading, verdict in (("new days", False), ("season so far, BRW", True)):
+        quiet = []
+        s.report_rows(heading, rows, quiet.append, verdict)
+        assert not any("(e)" in x for x in quiet)
+    empty = []
+    s.report_rows("season so far", [], empty.append, True, decides=True)
+    assert "(e) open" in empty[-1]
+
+
+def test_the_past_winter_line_is_never_a_bare_yes():
+    cell = {"windy_days": 50, "gain": 0.1}
+    mine = {"45mph": {"CSI": 0.5, "calls_over_events": 1.0}, "30mph": {"CSI": 0.5}, "by_winter": {w: cell for w in "abcde"},
+            "by_region": {"A": cell}, "gain_on_D0R": {"low": 0.01}}
+    other = {"45mph": {"CSI": 0.4, "calls_over_events": 1.0}, "30mph": {"CSI": 0.4}}
+    tables = {t: {"candidates": {"D1": mine, "D0": other, "D0R": other}} for t in s.TABLES}
+    step = s.step_up("D1", tables)
+    assert step["past_all"] is True and step["this winter (e)"] == "open" and "all" not in step
+    lines = s.table_lines({"candidates_tried": 1, "tables": {}, "step_up": {"D1": step}, "readings": []})
+    assert "step up D1: yes on past winters; (e), this winter, still open" in lines
+
+
 # ---------------------------------------------------------------- hourly peaks
 def test_each_station_has_one_kind_of_reading_and_the_other_kinds_gusts_are_dropped():
     stations = {"hads:A": OPEN, "iem:B": OPEN}
