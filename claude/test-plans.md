@@ -52,16 +52,6 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: not stated
 - Note: No scorer is named in the plan.
 
-### ensemble-row-hindcast: Hindcast of the Looking ahead ensemble-odds row
-
-- Status: bound. Owner: forecasting.
-- Plan: `claude/prereg-ensemble-row-hindcast-2026-12-29.md`
-- Looks: not stated (no date stated; coverage and counts runs done (52459923591, 52463739819), score not yet run; plan amended once (A1) before any score)
-- Needs: Past ensemble members and SNOTEL; live check on the issued row from 2026-11-17
-- How much: 5 storm cycles in 2025-26 per region; at least 20 live windows
-- From: R2 archive (past winters); public/projections.json history
-- Results: not stated (ensrow.yml run)
-
 ### ewg-1-set-f: Elevation water: forward set F on live NBM
 
 - Status: bound. Owner: forecasting.
@@ -78,11 +68,22 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Status: draft. Owner: forecasting.
 - Plan: `claude/prereg-elevation-water-ewg-2-DRAFT.md` (branch data/ewg-2-station-count, not on main)
 - Looks: 2027-05-05 (top and shape, possible); 2028-05-01 (top and shape last look; base)
-- Needs: Long-term SNOTEL records (stage A); storms from 2026-11-01 and days after binding (stage B)
+- Needs: Nine training winters of long-term SNOTEL records, 2014-15 to 2022-23 (stage A); storms from 2026-11-01 and days after binding (stage B)
 - How much: see the draft's Minimums section; not final
 - From: NRCS historical records
 - Results: not stated
-- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about the end of January 2027 for its tier checks.
+- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about 10 to 12 January 2027 for its tier checks. Draft sections 3 (training winters) and 14 (the 2024 replay).
+
+### replay-2024: Replay our blend on January to April 2024
+
+- Status: draft. Owner: forecasting.
+- Plan: `claude/ideas-elevation-faster-2026-12-29.md` (branch data/ewg-2-station-count, not on main)
+- Looks: not stated (no date promised; February 2027 at the earliest)
+- Needs: Previous model runs January to April 2024, gauges, and Stage A's frozen slopes
+- How much: 12 storm weeks for a tier answer; 30 station-days
+- From: Open-Meteo Previous Runs (not pulled), SNOTEL
+- Results: not stated
+- Note: Designed, not registered or run. It may stop or support the height fix, never pass it.
 
 ### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
 
@@ -221,23 +222,21 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: planned. Owner: forecasting.
 - Plan: rule in `scripts/model/event_model.py`
-- Looks: not stated (no date is on record on main; the trial-track design puts the rerun in the first week of January 2027)
+- Looks: not stated (no date: waits for the 2026-12-24, days 1-3 cut)
 - Needs: Pairs table with this season, SNOTEL / BC truth
 - How much: not stated
 - From: R2 verify pairs
 - Results: not stated
-
-### snow-line-wasatch-decision: NBM snow line in the Wasatch: Brian's decision on forecast.snowLineWide
-
-- Status: planned. Owner: forecasting.
-- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
-- Looks: not stated (no date: waits on a decision)
-- Needs: Test C stage 3 ACCEPT (run 51249998041), the verifier, then Brian's yes; public/snow-line.json lists no range yet
-- How much: nothing more to collect
-- From: run 51249998041
-- Results: not stated
+- Note: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
 
 ## Closed
+
+### ensemble-row-hindcast: Hindcast of the Looking ahead ensemble-odds row
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-ensemble-row-hindcast-2026-12-29.md`
+- Results: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict
+- Note: Correction C1 (2026-12-29, after the scores) changes no verdict.
 
 ### blend-vs-ensemble: Big storms: published blend or ensemble median
 
@@ -267,7 +266,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: done. Owner: forecasting.
 - Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
-- Results: run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch switch decision is the open entry snow-line-wasatch-decision
+- Results: run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch was turned on 2026-12-29 (entry snow-line-wasatch-decision)
 
 ### sheet-warm: Does the sheet over-call snow on warm days (2026-12-07)
 
@@ -311,11 +310,109 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Plan: rule in `scripts/diag/canada_interior_wet.py`
 - Results: run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)
 
+### snow-line-wasatch-decision: NBM snow line in the Wasatch: Brian's decision on forecast.snowLineWide
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
+- Results: Test C stage 3 ACCEPT (run 51249998041); approved by Brian 2026-12-29; forecast.snowLineWide turned on for the Wasatch, leads 1-3 (commit 017b9a36)
+
 ### hrrr-member: HRRR as a blend member, days 1-2
 
 - Status: done. Owner: forecasting.
 - Plan: rule in `scripts/model/blend_hrrr.py`
 - Results: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)
+
+## Data held, reserved or set aside
+
+Holding deletes nothing. Every hold has a release condition. PROPOSED means not in force until Brian approves.
+
+### winter-2023-24-training: PROPOSED, not in force
+
+- What: Winter 2023-24 (mountain gauge records and what is learned from them), left out of ewg-2's training; the draft trains on nine winters, 2014-15 to 2022-23. Held, not lost.
+- Where: NRCS history (long records not pulled); ewg-1 totals for winters 2014-24 are in R2 under elevwater/ewg-1/ (path from scripts/elevwater/held.py; the bucket was not listed from here)
+- Held by: ewg-2. Why: So a replay of January to April 2024 is judged on a winter the slopes have not seen
+- May still use it: Jobs already on main that score the ensembles at mid stations keep running. No by-height reading, fit, trial or fact line, and no training, until the replay has run. Nothing is deleted or moved.
+- Released when: The January to April 2024 replay has been run once; the winter then goes into the next ewg version, into the next ewg version
+- Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (sections 3 and 14)`, `claude/ideas-ledger.json`
+
+### jan-apr-2024-replay: PROPOSED, not in force
+
+- What: Past model runs and gauges, January to April 2024, reserved for one shared replay
+- Where: not pulled (design of 2026-12-29; the bucket was not listed from here)
+- Held by: replay-2024. Why: It can be scored honestly only once
+- May still use it: Station lists and a probe that the models exist. No scoring before the one registered run.
+- Released when: The one replay has been run
+- Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (section 14)`, `claude/ideas-ledger.json`
+
+### ewg-2-sealed-stations: PROPOSED, not in force
+
+- What: Stations and low boards the ewg-2 draft seals for comparisons by height (lists are in the draft; not repeated here)
+- Where: branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md
+- Held by: ewg-2. Why: The verdict needs places nobody has compared by height
+- May still use it: Pooled and mid-station scores stay open. No comparison by height at a sealed place once it binds.
+- Released when: The last look that uses them
+
+### ewg-2-stage-a-winters: PROPOSED, not in force
+
+- What: Winters 2004-05 to 2013-14, to be scored by height once
+- Where: scripts/season/normals.json.gz (daily readings, committed); the rest not pulled
+- Held by: ewg-2. Why: Never scored by height, as far as the draft knows
+- May still use it: The app keeps using its long-term medians. No scoring by height.
+- Released when: Stage A has been run, or ewg-2 is dropped
+
+### issued-score-sample: held
+
+- What: Our issued forecasts set against the paid benchmark, valid days from 2026-12-01
+- Where: git history of public/ and R2 issued/ (sealed reports under issued/looks/)
+- Held by: issued-score. Why: Two fixed looks; reading early spoils them
+- May still use it: Collection and counts. No score, verdict or forecast value is printed.
+- Released when: Both looks are recorded or the test is closed
+- Rules: `scripts/issued/prereg.json`
+
+### midpoint-forward-sample: held
+
+- What: Forward days for the midpoint test
+- Where: R2 issued/forward/ and the archive
+- Held by: blend-ens-midpoint-forward. Why: One look on a fixed date
+- May still use it: Counts only, by the weekly forward check
+- Released when: The look is recorded or the test is closed
+- Rules: `scripts/issued/forward-prereg.json`
+
+### wet-snow-forward: held
+
+- What: Boards and stations frozen by id for the wet-snow test, new days
+- Where: R2 archive (CoCoRaHS, SNOTEL, previous model runs)
+- Held by: wet-snow. Why: Two looks, enforced in code
+- May still use it: Collection and counts. No scoring outside the two looks.
+- Released when: Both looks are recorded or the test is closed
+- Rules: `claude/prereg-wet-snow-2026-12-28.md`
+
+### northeast-forward: held
+
+- What: Vermont and New York days 4-7 from 2026-12-31
+- Where: R2 archive and git history of public/
+- Held by: northeast-factors. Why: Two looks only
+- May still use it: Collection and counts.
+- Released when: Both looks are recorded or the test is closed
+- Rules: `claude/prereg-northeast-factors-2026-12-23.md`
+
+### ewg-1-set-f: held
+
+- What: Winter 2026-27 on live NBM, the forward set of ewg-1
+- Where: R2 archive; NBM grids have no live collector
+- Held by: ewg-1-set-f. Why: Reserved look on 2027-05-01
+- May still use it: Collection. ewg-2 binding cancels this hold by a dated amendment.
+- Released when: The look is recorded, or the test is dropped or cancelled
+- Rules: `scripts/elevwater/ewg-1.json`, `claude/prereg-elevation-water-2026-12-28.md`
+
+### wind-held-out-stations: held
+
+- What: Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)
+- Where: not pulled
+- Held by: wind-past-winter. Why: Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file
+- May still use it: Nothing: they are not pulled, loaded or counted
+- Released when: The test closes, or a dated amendment brings the station back in
+- Rules: `claude/frozen/wind-past-winter/prereg.json`
 
 ## For forecasting to rule on (test or not; not watched)
 

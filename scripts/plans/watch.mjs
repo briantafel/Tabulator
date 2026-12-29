@@ -13,13 +13,17 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { load, NO_CHATS, planJson, writeReports } from "./report.mjs";
 
 export const LIST = "claude/test-plans.json";
 export const READABLE = "claude/test-plans.md";
 export const LABEL = "test-plans";
 export const STATE_KEY = "plan-watch/latest.json";
 export const SOON_DAYS = 30;
+export const TRIALS = "claude/trials.json";
+export const LEDGER = "claude/ideas-ledger.json";
 export const STATUSES = ["planned", "draft", "bound", "done", "dropped"];
 const PREREG_NAME = /(pre-?reg|[-_]gates?([-_.]|$)|scoring-decision)[^/]*$/i;
 const DAY = 86400e3;
@@ -34,6 +38,8 @@ export const isoWeek = (now) => {
   const w = Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY + 1) / 7);
   return `${d.getUTCFullYear()}-W${String(w).padStart(2, "0")}`;
 };
+/* The reporting week starts on Friday, so the first wake of each Friday checks and writes the reports. */
+export const reportWeek = (now) => isoWeek(new Date(now.getTime() + 3 * DAY));
 export const isPreregName = (path) => /\.(md|json|ya?ml)$/i.test(path) && !/^(\.claude|\.github|node_modules|public)\//.test(path)
   && path !== LIST && path !== READABLE && PREREG_NAME.test(path.split("/").pop());
 
@@ -49,6 +55,33 @@ export function listProblems(doc) {
     if (t.status === "dropped" && !(t.dropped?.date && t.dropped?.decided_by === "Brian" && t.dropped?.decision)) bad(t.id, "marked dropped without a date and Brian's decision");
     for (const f of t.feeds ?? []) if (!doc.feeds[f]) bad(t.id, `unknown feed "${f}"`);
     for (const f of t.files ?? []) if (!f.sha256) bad(t.id, `no hash for ${f.path} (run: node scripts/plans/watch.mjs pin)`);
+  }
+  for (const r of doc.data_register ?? []) {
+    for (const f of ["what", "where", "holder", "why", "may_use", "release"]) if (!r[f]) bad(r.id, `data hold is missing "${f}"`);
+    if (!["held", "proposed", "released"].includes(r.status)) bad(r.id, `data hold has an unknown status "${r.status}"`);
+    if (!r.release_when?.closed?.length && !r.release_when?.date) bad(r.id, "data hold has no release condition");
+    if (r.status === "released" && !r.released?.date) bad(r.id, "data released with no date");
+  }
+  return out;
+}
+
+/* Ids whose work is finished: tests done or dropped, trials closed, ideas decided. */
+export function closedIds(doc, trials = { trials: [] }, ledger = { ideas: [] }) {
+  const tests = doc.tests.map((t) => [t.id, t.status === "done" || t.status === "dropped"]), listed = new Set(tests.map(([id]) => id));
+  /* A listed test's status decides: an idea or trial that shares its id cannot close it. */
+  const all = [...tests, ...[...trials.trials.map((t) => [t.id, !!t.closed || t.status === "killed" || t.status === "dropped"]),
+    ...ledger.ideas.map((i) => [i.id, ["rejected", "dropped", "proven", "in-use"].includes(i.status)])].filter(([id]) => !listed.has(id))];
+  return { known: new Set(all.map(([id]) => id)), closed: new Set(all.filter(([, c]) => c).map(([id]) => id)) };
+}
+
+/* A hold whose release condition is met but still says held. Reads ids, statuses and dates only, never the data. */
+export function holdProblems(doc, { known, closed }, now) {
+  const out = [];
+  for (const r of doc.data_register ?? []) {
+    const ids = r.release_when?.closed ?? [], date = r.release_when?.date;
+    for (const id of ids) if (!known.has(id)) out.push({ key: `hold-unknown:${r.id}:${id}`, text: `data hold ${r.id}: release waits on "${id}", which is not a test, trial or idea` });
+    const met = (ids.length && ids.every((id) => closed.has(id))) || (date && ymd(now.getTime()) >= date);
+    if (met && r.status === "held") out.push({ key: `release:${r.id}`, text: `RELEASE DUE: data hold ${r.id} has met its condition (${r.release}) and is still marked held` });
   }
   return out;
 }
@@ -109,7 +142,7 @@ export function unlistedProblems(doc, trees) {
   return [...found].map(([p, on]) => ({ key: `unlisted:${p}`, text: `NOT IN THE LIST: ${p} (on ${on.includes("main") ? "main" : on.slice(0, 3).join(", ")}${on.length > 3 ? " and more" : ""})` }));
 }
 
-export const removedProblems = (doc, everIds) => [...everIds].filter((id) => !doc.tests.some((t) => t.id === id))
+export const removedProblems = (doc, everIds) => [...everIds].filter((id) => !doc.tests.some((t) => t.id === id) && !doc.data_register?.some((r) => r.id === id))
   .map((id) => ({ key: `removed:${id}`, text: `REMOVED from the list without a record: ${id} (entries are never deleted; mark done or dropped)` }));
 
 /* ---------------- feeds: newest arrival and number of days with arrivals. times = upload / commit times in ms. */
@@ -129,8 +162,10 @@ export function testData(t, judged) {
   const feeds = (t.feeds ?? []).map((f) => ({ f, ...judged[f] }));
   const worst = ["STOPPED", "BEHIND"].find((s) => feeds.some((x) => x.state === s));
   if (worst) return worst;
-  if (!feeds.length || feeds.every((x) => x.state === "NOT CHECKED")) return "NOT CHECKED";
-  return t.unchecked || feeds.some((x) => x.state === "NOT CHECKED") ? "PARTLY CHECKED" : "arriving";
+  /* Only an explicit "arriving" counts as checked: a feed with no verdict, or one we do not know, was not. */
+  const unseen = feeds.filter((x) => x.state !== "arriving").length;
+  if (unseen === feeds.length) return "NOT CHECKED";
+  return t.unchecked || unseen ? "PARTLY CHECKED" : "arriving";
 }
 
 const open = (t) => t.status !== "done" && t.status !== "dropped";
@@ -183,6 +218,11 @@ export function render(doc) {
       if (t.notes) L.push(`- Note: ${t.notes}`);
       L.push("");
     }
+  }
+  if (doc.data_register) {
+    L.push("## Data held, reserved or set aside", "", "Holding deletes nothing. Every hold has a release condition. PROPOSED means not in force until Brian approves.", "");
+    for (const r of doc.data_register) L.push(`### ${r.id}: ${r.status === "proposed" ? "PROPOSED, not in force" : r.status}`, "", `- What: ${esc(r.what)}`, `- Where: ${esc(r.where)}`, `- Held by: ${r.holder}. Why: ${esc(r.why)}`,
+      `- May still use it: ${esc(r.may_use)}`, `- Released when: ${esc(r.release)}${r.release_into ? `, into ${r.release_into}` : ""}`, ...(r.rules?.length ? [`- Rules: ${r.rules.map((f) => `\`${f}\``).join(", ")}`] : []), "");
   }
   if (doc.to_rule_on) L.push("## For forecasting to rule on (test or not; not watched)", "", ...doc.to_rule_on.items.map((x) => `- \`${x}\``), "");
   return L.join("\n");
@@ -265,10 +305,25 @@ export function check({ root = ".", now = new Date(), env = process.env, r2 = aw
   for (const sha of gitText(["log", "--format=%H", "--", LIST])) {
     let old;
     try { old = JSON.parse(git(["cat-file", "blob", `${sha}:${LIST}`]).toString()); } catch { unread.push({ key: `unread:list:${sha.slice(0, 8)}`, text: `NOT CHECKED: the list as of ${sha.slice(0, 8)} could not be read, so an entry removed since then would be missed` }); continue; }
-    for (const t of old.tests ?? []) everIds.add(t.id);
+    for (const t of [...(old.tests ?? []), ...(old.data_register ?? [])]) everIds.add(t.id);
   }
+  /* The trials file and the ideas ledger: nothing is deleted from those either, and they must still build the reports. */
+  const reportProblems = [];
+  let trials, ledger;
+  for (const [file, key] of [[TRIALS, "trials"], [LEDGER, "ideas"]]) {
+    const now_ = read(file) ? JSON.parse(read(file))[key] : [];
+    if (key === "trials") trials = { trials: now_ }; else ledger = { ideas: now_ };
+    for (const sha of gitText(["log", "--format=%H", "--", file])) {
+      let old;
+      try { old = JSON.parse(git(["cat-file", "blob", `${sha}:${file}`]).toString()); } catch { unread.push({ key: `unread:${key}:${sha.slice(0, 8)}`, text: `NOT CHECKED: ${file} as of ${sha.slice(0, 8)} could not be read` }); continue; }
+      for (const e of old[key] ?? []) if (!now_.some((x) => x.id === e.id)) reportProblems.push({ key: `removed:${e.id}`, text: `REMOVED from ${file} without a record: ${e.id}` });
+    }
+  }
+  try { planJson(load(root), ymd(now.getTime())); }
+  catch (e) { reportProblems.push({ key: "reports", text: `The weekly reports and project page CANNOT be built: ${e.message}` }); }
   const judged = collectFeeds(doc, { r2, repo: env.REPO, now });
-  const problems = [...listProblems(doc), ...removedProblems(doc, everIds), ...unread, ...fileProblems(doc, { read, show, branches }),
+  const problems = [...listProblems(doc), ...removedProblems(doc, everIds), ...unread, ...new Map(reportProblems.map((p) => [p.key, p])).values(), ...holdProblems(doc, closedIds(doc, trials, ledger), now),
+    ...fileProblems(doc, { read, show, branches }),
     ...unlistedProblems(doc, trees), ...lookProblems(doc, now), ...feedProblems(doc, judged)];
   if (read(READABLE)?.toString() !== render(doc)) problems.push({ key: "readable", text: `${READABLE} is out of date (node scripts/plans/watch.mjs render)` });
   return { doc, judged, problems, text: report(doc, judged, problems, now), branches: branches.size, broken: Object.values(judged).some((j) => j.error) };
@@ -292,7 +347,9 @@ export function alert({ repo, problems, text, get = gh, send = ghSend }) {
   return "updated the issue";
 }
 
-function main(mode) {
+export const MODES = [undefined, "run", "render", "pin"];
+function main(mode, ...extra) {
+  if (!MODES.includes(mode) || extra.length) throw new Error(`watch: unknown argument: ${[mode, ...extra].join(" ")}`);
   const doc = () => JSON.parse(readFileSync(LIST, "utf8"));
   if (mode === "render") return writeFileSync(READABLE, render(doc()));
   if (mode === "pin") {
@@ -300,7 +357,7 @@ function main(mode) {
     for (const t of d.tests) for (const f of t.files ?? []) f.sha256 ??= sha256(readFileSync(f.path));
     return writeFileSync(LIST, JSON.stringify(d, null, 1) + "\n");
   }
-  const now = new Date(), env = process.env, week = isoWeek(now);
+  const now = new Date(), env = process.env, week = reportWeek(now);
   if (mode !== "run") return console.log(check({ now }).text);
   const r2 = awsCli(env);
   if (!r2 || !env.REPO) throw new Error("the workflow mode needs the archive secrets and REPO: nothing was checked");
@@ -311,10 +368,16 @@ function main(mode) {
   const res = check({ now, r2 });
   console.log(res.text);
   if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, res.text);
-  if (env.DRY === "true") return console.log("Dry run: no issue, no state.");
-  console.log(alert({ repo: env.REPO, problems: res.problems, text: res.text }));
+  const dry = env.DRY === "true";
+  if (!dry) console.log(alert({ repo: env.REPO, problems: res.problems, text: res.text }));
+  if (env.REPORT_DIR) {
+    console.log(`Reports written: ${writeReports(env.REPORT_DIR, { today: ymd(now.getTime()), judged: res.judged }).join(", ")}`);
+    console.log(NO_CHATS);
+    if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, "made=true\n");
+  }
+  if (dry) return console.log("Dry run: no issue, no state, nothing published.");
   if (res.broken) throw new Error("part of the check could not run (see NOT CHECKED above)");
   r2.put(STATE_KEY, { week, run: env.GITHUB_RUN_ID, problems: res.problems.map((p) => p.key) });
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) main(process.argv[2]);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(...process.argv.slice(2));
