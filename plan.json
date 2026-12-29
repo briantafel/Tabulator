@@ -210,6 +210,35 @@
    "kind": "Test"
   },
   {
+   "id": "any-snow-2024",
+   "thread": "Models and weights",
+   "stage": "testing",
+   "title": "Any snow, checked on early 2024",
+   "does": "Tests the chance-of-any-snow model once, on a part-winter neither it nor our blend was fitted on.",
+   "found": "Nothing scored. The rules, model and station list are frozen.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Verifier checks the freeze. Then the pull-and-score job is built and run once.",
+   "who": "verifier, Opus 5.6",
+   "when": "",
+   "launch": "February 2027 at the earliest",
+   "sort": "2027-02-28",
+   "basis": "\"No answer\" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.",
+   "last": "",
+   "links": [
+    {
+     "to": "event-model",
+     "how": "The one independent check of it"
+    }
+   ],
+   "better": "Nothing may change now.",
+   "use": "A pass lets us say \"confirmed on one part-winter\". It helps \"will it snow\", not powder days.",
+   "src": "claude/prereg-any-snow-2024-2026-12-29.md",
+   "kind": "Test"
+  },
+  {
    "id": "replay-2024",
    "thread": "Snow by height",
    "stage": "design",

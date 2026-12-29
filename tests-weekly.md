@@ -13,6 +13,7 @@ Data feeds as checked on 2026-12-29.
 | ens-row | you | run 52467726401, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | ewg-1-f | waiting | never | 2027-05-01 | can't estimate | goals not in this copy |
 | ewg-2 | design | never | 2027-01-10 | February 2027 at best: top half only, opt-in estimate | goals not in this copy |
+| any-snow-2024 | testing | never | none set | February 2027 at the earliest | goals not in this copy |
 | replay-2024 | design | never | none set | February 2027 at the earliest | goals not in this copy |
 | nbm-line | live | never | 2027-01-02 | Live since December 2026 | goals not in this copy |
 | nbm-line-far | testing | never | 2027-01-02 | January 2027, if the review says keep | goals not in this copy |
@@ -125,6 +126,17 @@ Data feeds as checked on 2026-12-29.
 - Goal: goals not in this copy
 - Make it better: Leave winter 2023-24 out of its training, so January to April 2024 stays unseen.
 - Put it to use: Opt-in estimate above mid-mountain, plus the gauge fact line.
+
+## any-snow-2024: Any snow, checked on early 2024
+
+- Last ran: never
+- Found: Nothing scored. The rules, model and station list are frozen. (pointer: claude/prereg-any-snow-2024-2026-12-29.md)
+- Data: feeds NOT CHECKED, not checked: one-off past pull (no live feed). So far: not counted. Needed: 6 storms, 10 weeks, 20 resorts, 90% of station-days.
+- Next: Verifier checks the freeze. Then the pull-and-score job is built and run once. (verifier, Opus 5.6)
+- Could be used: February 2027 at the earliest. Basis: "No answer" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.
+- Goal: goals not in this copy
+- Make it better: Nothing may change now.
+- Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
 
 ## replay-2024: Replay our blend on January to April 2024
 

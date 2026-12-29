@@ -14,7 +14,7 @@
 - behind a switch, off: 7
 - running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 35
+- waiting for a test: 36
 - not collected: 1
 - failed: 7
 - dropped: 0
@@ -389,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (35)
+## waiting for a test (36)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -435,6 +435,15 @@
 - Next: Final check, then your yes to lock it in and run the old-winters stage. (verifier, Opus 5.6)
 - Make it better: Leave winter 2023-24 out of its training, so January to April 2024 stays unseen.
 - Put it to use: Opt-in estimate above mid-mountain, plus the gauge fact line.
+
+### Any snow, checked on early 2024 (test)
+
+- Proof: claude/prereg-any-snow-2024-2026-12-29.md
+- Feeds: Models and weights
+- Days since last use or test: never run
+- Next: Verifier checks the freeze. Then the pull-and-score job is built and run once. (verifier, Opus 5.6)
+- Make it better: Nothing may change now.
+- Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
 
 ### Replay our blend on January to April 2024 (test)
 
