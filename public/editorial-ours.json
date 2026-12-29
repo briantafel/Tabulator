@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-29T19:12:14.561Z",
+ "generatedAt": "2026-12-29T20:11:42.957Z",
  "forecastGeneratedAt": "2026-12-29T06:07:57.150Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-29T19:12:11.129Z",
+ "blendGeneratedAt": "2026-12-29T20:11:39.359Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-29T18:12:19.556Z",
@@ -18,38 +18,37 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 154\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
+   "text": "Bear Valley is forecast for about 156\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 141\", 75\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 143\", 76\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 106\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
+   "text": "Mammoth is forecast for about 109\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 54\", 27\" of it Thursday. Solitude and Alta follow."
+   "text": "Brighton is forecast for about 58\", 30\" of it Thursday. Solitude and Alta follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "An atmospheric river aims at western Wyoming and southeast Idaho from Wednesday morning through Friday. Forecasters expect periods of heavy snow Wednesday into Thursday, mostly in the mountains and mixing with rain in lower valleys. Sun Valley leads Idaho with 36 inches, and the NWS calls for 38 to 68 inches from Tuesday night through Saturday. Jackson Hole has 24 inches, and its forecast is 24 to 44 inches over the same period.",
-   "basis": "195ylch"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Tuesday, Wednesday and Thursday."
+   "text": "Sun Valley is forecast for about 36\". Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Tuesday night and Wednesday. The NWS is calling for more at Sun Valley: 38 to 68 inches Tuesday night through Saturday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 27\". Mt. Hood Meadows and Timberline follow."
+   "text": "Mt. Bachelor is forecast for about 26\". Mt. Hood Meadows and Timberline follow."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 28\". Whistler follows. Heavy snow at Cypress Mountain Tuesday, Wednesday and Thursday."
   },
   {
    "key": "the Northeast",
@@ -57,16 +56,14 @@
    "text": "Le Massif is forecast for about 21\", all of it Tuesday. Jay Peak and Mont-Sainte-Anne follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
   },
   {
-   "key": "the Okanagan",
-   "title": "Okanagan",
-   "text": "Sun Peaks leads with 14 inches, with a peak of 8 inches Wednesday. Big White is close behind with 13 inches.",
-   "basis": "3cw0zt",
-   "trimmed": true
-  },
-  {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 16\", 12\" of it Wednesday. Revelstoke and Whitewater follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 17\", 13\" of it Wednesday. Revelstoke and Whitewater follow. Heavy snow at RED Mountain Wednesday."
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Sun Peaks is forecast for about 14\", 8\" of it Wednesday. Big White and SilverStar follow. Heavy snow at Sun Peaks Wednesday."
   },
   {
    "key": "the southern Rockies",
@@ -85,7 +82,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-29T19:12:11.129Z"
+   "issuedAt": "2026-12-29T20:11:39.359Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -101,7 +98,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-29T11:27:00+00:00"
+   "issuedAt": "2026-12-29T19:42:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -113,7 +110,7 @@
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-29T12:10:00+00:00"
+   "issuedAt": "2026-12-29T19:08:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -137,7 +134,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T19:12:14.561Z"
+   "issuedAt": "2026-12-29T20:11:42.957Z"
   }
  ],
  "api": {
