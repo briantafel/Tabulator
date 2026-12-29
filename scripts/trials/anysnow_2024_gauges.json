@@ -1,0 +1,66 @@
+{
+ "_about": "The gauge files the any-snow check reads, copied byte for byte before the elevation work read that winter. No reading was opened.",
+ "rules_sha256": "83ffdf8d335071ef793f38016e974df22ebe9f8d5378b113604cb7acfdb20c46",
+ "files": [
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-02/bf-snotel-2023.parquet",
+   "bytes": 21895,
+   "sha256": "245e70369256a88d5ebd0610d7475185bd591aa4b82a604bc742d69ba78dbcb6"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-02/bf-snotel-2023@june-mountain+bear-valley.parquet",
+   "bytes": 5908,
+   "sha256": "417d4945a3605fcae6dfafba4b5e0f07f8b1ae205468c5bdee2ea2de7d44a394"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-02/bf-snotel-2023@mt-hood-meadows+timberline+mt-hood-skibowl.parquet",
+   "bytes": 6650,
+   "sha256": "9f1edd0e0206a53bc6bd49308e5e65eeb917438f335168d2f37c397fdcc29826"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-02/bf-snotel-2023@whitefish+ski-santa-fe+stratton+sugarbush+gore+smugglers-notch+mount-snow+pico.parquet",
+   "bytes": 6272,
+   "sha256": "0b3637c1b72623feb71a939c16b818a9819c40b9a4e1b6179a9d40efb2b2f3e5"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-03/bf-snotel-2023.parquet",
+   "bytes": 23950,
+   "sha256": "8186b2b243d7a0ea0e865f4d5ebf2332e25256c6e3c57d9f80263a5a96000c80"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-03/bf-snotel-2023@june-mountain+bear-valley.parquet",
+   "bytes": 5910,
+   "sha256": "5eee3a2d5cede7c9347f1657a0d2dec620cad5753f9b1e4557d4ec6c2749ac26"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-03/bf-snotel-2023@mt-hood-meadows+timberline+mt-hood-skibowl.parquet",
+   "bytes": 6734,
+   "sha256": "de09c72f8a36a154cf004ff76b1990fa102782630dd7da7ae9ce8585f406b05c"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-03/bf-snotel-2023@whitefish+ski-santa-fe+stratton+sugarbush+gore+smugglers-notch+mount-snow+pico.parquet",
+   "bytes": 6459,
+   "sha256": "7b829df8eecebd7c33ff13a42e9197f668eb9ae6250d98244d96429ec268d441"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-04/bf-snotel-2023.parquet",
+   "bytes": 23346,
+   "sha256": "f134502a637274d2a453c2c02b01ca904aa4242c75c46ec1fd69d908e26142a1"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-04/bf-snotel-2023@june-mountain+bear-valley.parquet",
+   "bytes": 5760,
+   "sha256": "f00d03ac841e6d9489ce7ae4d9f4214d12e234f9ad164049a2726c27ae8f82ca"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-04/bf-snotel-2023@mt-hood-meadows+timberline+mt-hood-skibowl.parquet",
+   "bytes": 6516,
+   "sha256": "2a02f3c291a2413a5f27ca893f54d3f1c54a42adb8fd206e1acd9e9a57e7052e"
+  },
+  {
+   "key": "trials/any-snow-2024/gauges/source=snotel/month=2024-04/bf-snotel-2023@whitefish+ski-santa-fe+stratton+sugarbush+gore+smugglers-notch+mount-snow+pico.parquet",
+   "bytes": 6170,
+   "sha256": "32657a421cf8ad5acbe6993966ddd4829b9f22376c3049a1f69551f1c1267923"
+  }
+ ]
+}

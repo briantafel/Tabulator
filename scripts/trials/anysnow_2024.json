@@ -1,0 +1,27 @@
+{
+ "_about": "Numbers and fingerprints for claude/prereg-any-snow-2024-2026-12-29.md. Frozen 2026-12-29. The score refuses if a pinned file differs.",
+ "storm_share": 0.05,
+ "storm_gap_days": 2,
+ "seed": 20261229,
+ "draws": 2000,
+ "minimums": {
+  "storms": 6,
+  "weeks": 10,
+  "stations": 20,
+  "usable_percent": 90
+ },
+ "pinned": {
+  "scripts/trials/anysnow_2024.py": "a3589472b682cae880d053a1d08c6f164e59a38f6eac13b2fb996f2d7825df32",
+  "scripts/trials/anysnow_2024_model.json": "7a10541aa651d05420da0ec3ec7b53872d6faac0c7f0b758874124be614a3b43",
+  "scripts/trials/anysnow_2024_stations.json": "194e7f9b366c20b792c9278320b24ccfaff16356d07e481834c101e2f77347b2",
+  "scripts/trials/old_winters.py": "57a1c2cf8d734a59b982a84a06572c2aca978a02d9b3dfd6a1110958a1e98b36",
+  "scripts/trials/pull_anysnow_2024.mjs": "99681f9039bd7a0c3f91189777f007b7c6c9667605110cb010c2df4d7a1b5529",
+  "public/blend.json": "b1393bcfb161b5c198b9f42e1ed13b700709b2d85c11d8acd6b2fb0ab437947d",
+  "scripts/model/event_model.py": "f6e50f22b2fb68c25b5c245ead1c076fbcc3aa4cbd2c9c0dcb5dfce4492aa531",
+  "scripts/model/blend.py": "0ec176ca228c8ece3f8728afe46d3a8d8081c13732f447f55676dd911732561b",
+  "scripts/archive/previous-runs.js": "8e2ccd2a4e43c05d72eaaf964a0f33b1e4bd72995c5cf31a1272e8bf7d99d23c",
+  "scripts/archive/ensembles.js": "f31c3934f3bedad93488289e06f1450eaa47ed7ad7e35a9e8c359942d91db5fa",
+  "scripts/archive/to_parquet.py": "71b76df77274c25769332bceb1fb1cf7306f1dae37fde6f1f7f8ffb93a1ad4a8"
+ },
+ "result": null
+}

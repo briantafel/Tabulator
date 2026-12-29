@@ -2,6 +2,8 @@ name: Try one archive source (no upload)
 
 # Added 2026-11-11: run a single collector module on GitHub's runners and
 # print what it would archive. Nothing is uploaded. For testing new sources.
+# Any module with "wind" in its name is REFUSED until wind-live-season has its final verdicts: this prints readings, and
+# wind-obs reaches the wind tests' stations (so does importing a wind probe, which runs it).
 on:
   workflow_dispatch:
     inputs:
@@ -18,10 +20,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Held for the wind tests
+        env:
+          MODULE: ${{ inputs.module }}
+        run: |
+          case "${MODULE,,}" in *wind*)
+            echo "::error::Refused: wind modules print wind at the wind tests' stations. Not until wind-live-season has its final verdicts."
+            exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
       - run: npm ci
-      - run: node scripts/archive/try-source.js "${{ inputs.module }}"
+      - run: node scripts/archive/try-source.js "$MODULE"
+        env:
+          MODULE: ${{ inputs.module }}

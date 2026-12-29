@@ -2,8 +2,8 @@ name: Wind archive check (read-only summary of source=wind-obs)
 
 # Reads every Parquet file under source=wind-obs in the R2 archive and writes counts to the run summary: rows per
 # model and variable, date range, stations, peak-wind rows, and which key stations are present. Read-only; by hand.
-# The past-winter wind test's stations (pool, held out, excluded) are left out of every table until its official run is
-# recorded: its rules forbid tallying them. Take HELD out by hand after that run.
+# The wind tests' stations (past-winter pool, held out, excluded, and the new summits of wind-live-season) are left out of
+# every table until wind-live-season has its final verdicts: the tests' rules forbid tallying them.
 on: { workflow_dispatch: {} }
 permissions: { contents: read }
 concurrency: { group: wind-check, cancel-in-progress: false }
@@ -33,9 +33,9 @@ jobs:
           python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import duckdb
           c = duckdb.connect(); c.execute("SET TimeZone='UTC'")
-          HELD = ('KCPW', 'KCCU', 'K0CO', 'KC99', 'KMYP', 'KC07', 'KLXV', 'CO057', 'CO070', 'CAPC2', 'HTDC2')
+          HELD = ('KCPW', 'KCCU', 'K0CO', 'KC99', 'KMYP', 'KC07', 'KLXV', 'CO057', 'CO070', 'CAPC2', 'HTDC2', 'HDP', 'SB2', 'UTPW3', 'UTPWD', 'JHS', 'GTFM', 'SIBSV', 'SUMAM', 'SCTAM', 'MTH03', 'STORM')
           c.execute(f"CREATE VIEW w AS SELECT * FROM read_parquet('wind/**/*.parquet', union_by_name=true) WHERE coalesce(upper(split_part(station_id, ':', -1)), '') NOT IN {HELD}")
-          print("Left out, held for the past-winter wind test: " + ", ".join(HELD))
+          print("Left out, held until wind-live-season has its final verdicts: " + ", ".join(HELD))
           def show(title, sql):
               print(f"\n### {title}\n"); r = c.execute(sql); cols = [d[0] for d in r.description]
               print("| " + " | ".join(cols) + " |\n|" + "---|"*len(cols))

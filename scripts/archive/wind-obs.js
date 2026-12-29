@@ -28,6 +28,25 @@ const POS_MAX_KM = 5;          // a listed station whose NWS observations come f
 const BREAKER = 3;             // consecutive resort queries that exhausted their retries before the rest are skipped (outage)
 const HOUR = 3600e3;
 
+/* The new summits of the live-season wind test (scripts/wind/live-prereg.json). NWS keeps only about 7 days, so one that
+ * stops sending is alerted after SUMMIT_QUIET_H. Only the TIME of the newest gust row is kept: never a value. A report
+ * without a gust is no use to the test, so a dead gust channel counts as not sending. */
+export const SUMMIT_WATCH = ["HDP", "SB2", "UTPW3", "UTPWD", "JHS", "GTFM", "SIBSV", "SUMAM", "SCTAM", "MTH03", "STORM"];
+export const SUMMIT_QUIET_H = 24;
+
+/** prev: {id: ISO time of the newest gust row seen} from the state file; newest: the same from this run. A station with no
+ *  time at all is counted from now. Returns {times (the new state), status: {id: {since, sent, quiet}}}. */
+export function summitStatus(prev, newest, nowIso) {
+  const times = {}, status = {};
+  for (const id of SUMMIT_WATCH) {
+    const known = [prev?.[id], newest.get(id)].filter((t) => Number.isFinite(Date.parse(t)));
+    const since = known.sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? nowIso;
+    times[id] = since;
+    status[id] = { since, sent: newest.has(id), quiet: Date.parse(nowIso) - Date.parse(since) > SUMMIT_QUIET_H * HOUR };
+  }
+  return { times, status };
+}
+
 export const km = ([a, b], [c, d]) => {
   const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2), y = Math.sin(((d - b) * r) / 2);
   return 12742 * Math.asin(Math.sqrt(x * x + Math.cos(a * r) * Math.cos(c * r) * y * y));
@@ -331,6 +350,7 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   const list = JSON.parse(await readFile(`${root}src/data/wind-stations.json`, "utf8")).nws;
   const stations = new Map(), resortsOf = new Map();
   for (const [resort, ss] of Object.entries(list)) for (const s of ss) { stations.set(s.id, s); (resortsOf.get(s.id) ?? resortsOf.set(s.id, []).get(s.id)).push([resort, s.km]); }
+  const newestGust = new Map();   // summit id → time of its newest gust row
   let nwsOk = 0, nwsTried = 0, nwsEmpty = 0, nwsRaw = 0, nwsPk = 0, nwsFeats = 0;
   let nwsConsecutive = 0, nwsTripped = false;
   const wrongPlace = [];
@@ -356,7 +376,10 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
         if (/\bPK WND\b/.test(raw)) nwsPk++;
         const g = f.geometry?.coordinates;
         const st = { ...s, lat: g?.[1] ?? null, lon: g?.[0] ?? null };
-        for (const row of nwsRows(f, st, { fetchedAt, runId, onReject: onReject(null) })) { countSpeed(row); sink.write(row); rows++; }
+        for (const row of nwsRows(f, st, { fetchedAt, runId, onReject: onReject(null) })) {
+          countSpeed(row); sink.write(row); rows++;
+          if (row.variable === "wind_gust_max" && SUMMIT_WATCH.includes(id) && !(Date.parse(row.valid_end) <= Date.parse(newestGust.get(id)))) newestGust.set(id, row.valid_end);
+        }
       }
       for (const [resort, dist] of resortsOf.get(id)) sink.write({ source: "wind-obs", kind: "mapping", resort_id: resort, station_id: `nws:${id}`, elevation_m: s.elev != null ? Math.round(s.elev) : null,
         fetched_at: fetchedAt, variable: "candidate_distance", value: dist, unit: "km", value_text: s.name, model: "nws", run_id: runId, parser_version: PARSER_VERSION });
@@ -383,6 +406,9 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
     const t = `${network}-bad-values all stations together: ${why}: check the feed or units`;
     badShare = true; failures.push(t); log(`  ✗ wind-obs ${t}`);
   }
+  const summits = summitStatus(state?.summits, newestGust, fetchedAt);
+  stateOut.summits = summits.times;
+  for (const [id, x] of Object.entries(summits.status)) if (x.quiet) log(`  ! wind-obs summit station ${id}: no gust row since ${x.since}`);
   const ecCount = [...ecStations].filter((x) => x.startsWith("eccc:")).length;
   log(`wind-obs: network ${JSON.stringify(stats)} (retries = waits before a retry, recovered = served after a failure, gave_up = requests that used all tries); fullest ECCC response ${maxFeatures}/${SWOB_LIMIT} features`);
   if (recovered.length) log(`wind-obs: CAUGHT UP after missed runs: ${recovered.join(", ")}`);
@@ -396,5 +422,5 @@ export async function collect({ resorts, sink: sinkIn, rawDir, fetchedAt, runId,
   // The old "80 % of queries" rule is gone: one uncovered resort with an unrecoverable window must fail the run, 19 good ones do not excuse it.
   const eccHard = failures.filter((f) => f.startsWith("eccc "));
   const ok = !badShare && ecQueries > 0 && eccHard.length === 0 && (ecOk === 0 || ecCount > 0) && nwsTried > 0 && nwsOk / nwsTried >= 0.8 && wrongPlace.length === 0 && rows > 0;
-  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, rejected, recovered, netStats: stats, maxFeatures, state: stateOut };
+  return { ok, rows, eccc_stations: ecCount, nws_stations: nwsOk, failures, warnings, rejected, recovered, summits: summits.status, netStats: stats, maxFeatures, state: stateOut };
 }

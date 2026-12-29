@@ -1,10 +1,7 @@
 {
  "_about": "Ideas ledger (format: design-trial-track-2026-12-29.md section 6, plus moved, brian_decision and the project page fields). status: open, parked, rejected (screen.reason required), in-trial, in-use, proven, dropped (brian_decision required). Entries are never deleted, so a rejected idea is not proposed again. Set moved to the date of any change.",
  "decisions_waiting": [
-  "Start the first three trials, on the two past winters only?",
-  "Save January to April 2024 for one check of the mountain tops and the any-snow trial?",
   "Accept weekly trial reports that show only the change from our live forecast?",
-  "Approve the two proposed data holds: winter 2023-24 out of ewg-2 training (released after the replay), and January to April 2024 reserved for that one replay?",
   "Ensemble-odds row: Sierra and Rockies passed, Cascades and Wasatch failed. What happens to the Beta label?"
  ],
  "ideas": [
@@ -26,7 +23,7 @@
    },
    "effort": "medium",
    "lane": "fast",
-   "first_step": "Your yes to protect that winter, then a small probe that all three models exist for it.",
+   "first_step": "None.",
    "earliest_date": "2027-01-31",
    "owner": "data-engineer, Sonnet 5.6",
    "model": null,
@@ -40,10 +37,10 @@
    },
    "marks": {},
    "trial_id": null,
-   "status": "open",
-   "outcome": "Now a listed test (replay-2024 in claude/test-plans.json), which holds its card.",
+   "status": "dropped",
+   "outcome": "Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024. That test was scored once on 2026-12-29: no answer (run 52578987937).",
    "moved": "2026-12-29",
-   "brian_decision": null
+   "brian_decision": "2026-12-29: yes to freezing the any-snow check alone and releasing winter 2023-24 to the elevation test"
   },
   {
    "id": "fact-line",
@@ -92,7 +89,7 @@
    "next": "Run the fixed checks on each resort's gauge record.",
    "nextWho": "data-engineer, Sonnet 5.6",
    "nextDate": "",
-   "better": "Print both heights, so nobody reads it as the summit. Must not use winter 2023-24 until the replay has run.",
+   "better": "Print both heights, so nobody reads it as the summit. Winter 2023-24 may be used again.",
    "use": "Quickest thing skiers would see.",
    "links": [
     {
@@ -125,7 +122,7 @@
    },
    "effort": "medium",
    "lane": "fast",
-   "first_step": "Start only if the 2024 replay has too few storms.",
+   "first_step": "Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21.",
    "earliest_date": null,
    "owner": "forecasting, Opus 5.6",
    "model": null,
@@ -151,15 +148,15 @@
     "ECMWF and GEFS ensembles",
     "SNOTEL gauges"
    ],
-   "next": "Start only if the 2024 replay has too few storms.",
+   "next": "Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21.",
    "nextWho": "forecasting, Opus 5.6",
    "nextDate": "",
    "better": "",
    "use": "",
    "links": [
     {
-     "to": "replay-2024",
-     "how": "Backup if it falls short"
+     "to": "ewg-2",
+     "how": "Would support the same fix"
     }
    ],
    "usableEstimate": "",
