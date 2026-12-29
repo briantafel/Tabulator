@@ -390,7 +390,9 @@ def layout_chips(chips, bounds, fs=CHIP_FS):
     for i, c in enumerate(chips):
         w = est_width(c["label"], fs)
         pick = None
-        for side, dy in LADDER:
+        # second pass (twin of regionalDraw.layoutChips): x may reach the dot itself when the dot sits past the side margin
+        wide = (min(bounds[0], c["x"]), bounds[1], max(bounds[2], c["x"]), bounds[3])
+        for side, dy, lim in [(s, d, bounds) for s, d in LADDER] + [(s, d, wide) for s, d in LADDER]:
             ty = c["y"] + (CHIP_DY + dy) * k
             if side > 0:
                 tx = c["x"] + CHIP_DX * k
@@ -398,7 +400,7 @@ def layout_chips(chips, bounds, fs=CHIP_FS):
             else:
                 tx = c["x"] - CHIP_DX * k
                 box = [tx - w, ty - CHIP_H * k / 2, tx, ty + CHIP_H * k / 2]
-            if box[0] < bounds[0] or box[2] > bounds[2] or box[1] < bounds[1] or box[3] > bounds[3]:
+            if box[0] < lim[0] or box[2] > lim[2] or box[1] < lim[1] or box[3] > lim[3]:
                 continue
             if any(hit(box, b, 1) for b in boxes) or any(hit(box, d, 1) for q, d in enumerate(dots) if q != i):
                 continue
@@ -692,6 +694,15 @@ def region_is_open(cfg, scene):
     return regions.get(rid, {}).get("snowLevel") in SNOW_LEVEL_OPEN
 
 
+def awaiting(scene, forecast, blend, today):
+    """The scene's new resorts (scenes.json "awaits") that the sheet or the blend does not carry yet, up to "awaitsUntil"
+    (YYYY-MM-DD). After that date the list is empty, so the build runs and fails loudly like any other scene."""
+    if not scene.get("awaits") or today > scene.get("awaitsUntil", ""):
+        return []
+    have = {r.get("id") for r in forecast.get("resorts", [])} & set(blend.get("resorts", {}))
+    return [r for r in scene["awaits"] if r not in have]
+
+
 def build(out, only=None, include_pending=False):
     """Build every scene the app can show. A scene of a gated (pending) region is skipped, so a range that is off costs no run time and
     cannot fail the hourly publish; include_pending (or REGIONAL_INCLUDE_PENDING=1, the workflow's dry-run input) builds them anyway."""
@@ -704,8 +715,14 @@ def build(out, only=None, include_pending=False):
     now = datetime.now(timezone.utc)
     out = Path(out)
     report, failed = [], []
+    forecast = json.loads((pub / "forecast.json").read_text())
+    blend = json.loads((pub / "blend-forecast.json").read_text())
     for scene in cfg["scenes"]:
         if only and scene["id"] not in only:
+            continue
+        wait = awaiting(scene, forecast, blend, now.date().isoformat())
+        if wait:
+            log(f"::notice title=regional map::{scene['id']}: not built, {', '.join(wait)} not in the forecast yet (fails from after {scene['awaitsUntil']})")
             continue
         if not include_pending and not region_is_open(cfg, scene):
             log(f"{scene['id']}: region is gated off (snowLevel not passed): not built")

@@ -273,7 +273,7 @@ export default function Tabulator() {
   const chooseWide = (on) => setWideOverride(nextOverride(on, wideMode));
   /* The regional map checks every chip against these sheets (the radar's own resorts: past days dropped, our snowfall). */
   const regionalSheets = useMemo(() => (base?.resorts ? Object.fromEntries(base.resorts.map((r) => [r.id, r])) : null), [base]);
-  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn, wide: wideOn });
+  const regional = useRegionalMap({ enabled: regionalOn && !!regionalSheets, sheets: regionalSheets, refreshSheets: refreshQuietly, preview: rPreviewOn, wide: wideOn, sheet: true });
   const feed = useMemo(() => {
     /* Past days go BEFORE the projections are appended: extendFeed budgets
        MAX_DAYS from the days it is given, so a file that still began
@@ -921,8 +921,8 @@ export default function Tabulator() {
         onNewTrip={(list, named) => place && newTrip(list, named, place.title, sheetWindow(place.rows[0]))}
         onRemoveFromTrip={(id) => place && removeFromTrip(id, null, place.title)}
         season={seasonOn ? feedRaw.season : null}
-        /* The range's own snowfall map (Brian, 2026-12-07), under the same checks as the read-out's; none: the sheet as it was. */
-        regional={place && regional.state === "ready" ? regional.byKey(place.key) : null}
+        /* The range's own snowfall maps (Brian, 2026-12-07; two for the Sierra, 2026-12-24), under the same checks as the read-out's; none: the sheet as it was. */
+        regional={place && regional.state === "ready" ? regional.sheetMaps(place.key) : []}
         onRegional={(region, scene) => setRegionalOpen({ region, scene })}
       />
 

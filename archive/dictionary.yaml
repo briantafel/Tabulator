@@ -316,6 +316,19 @@ sources:
       - A report covers ~24 h ending at its observation time (often ~7 am local); valid_end is that time in UTC.
       - T (trace) is stored as 0 with value_text T. NA writes no row. Inches are converted to metric.
       - Up to 5 stations within 30 km per resort as mapping rows. Volunteers live in towns and valleys, below the slopes.
+  nws-coop:
+    name: NWS Cooperative Observer (COOP) daily reports, through RCC-ACIS
+    kind: observation (ground truth for western US resorts) and mapping
+    url: https://data.rcc-acis.org/MultiStnData
+    cadence: after each archive run (once per 12 h slot), the last 10 days; history loaded by mode=backfill from 2024-10
+    since: 2026-12-28
+    raw: each request and reply, gzipped JSON
+    variables: new_snow_24h (cm), precip_24h (mm, all precipitation in the gauge, rain included), snow_depth (cm, instant)
+    licence: "US government observations. RCC-ACIS terms (rcc-acis.org/disclaimer.html): use accepts them; near-real-time data are preliminary and may change."
+    notes:
+      - station_id is coop:<6-digit COOP id>. Every COOP station within 30 km of a western US app resort; all are mapped with candidate_distance.
+      - A window is the 24 h ending at the station's observation hour (local). period_label 24h-hour-unknown when none is given (stamped to the end of the local date); multi-day for accumulated totals. valid_start is empty for multi-day and hour-unknown rows: never pair them with a day.
+      - "Nothing is filtered. value_text tags, ;-separated: T trace (value 0), S counted in a later total (no value), flag=<ACIS flag>, suspect=snow_without_water | snow_water_ratio_over_40 | snow_water_ratio_under_3 (archive marks, not a scoring rule)."
   snodas:
     name: NOAA NOHRSC SNODAS (Snow Data Assimilation System), NSIDC G02158 unmasked
     kind: analysis (gridded ~1 km snowpack analysis; second-tier truth)
@@ -413,6 +426,48 @@ sources:
       - "The series is stitched: a 06 or 18 UTC run reaches about 144 h, later hours come from the previous 00 or 12 UTC run. Open-Meteo interpolates to hourly beyond 90 h."
       - "Done markers om-ifs9/done/<yyyymmddHH>.json. An incomplete pass has no marker and is fetched again, so filter duplicates on the latest fetched_at."
       - "History: Previous Runs has ecmwf_ifs leads 1-7 from 2025-10-01 (lead 0 much earlier), checked 2026-12-22 at Alta; not backfilled."
+  open-meteo-gem_global:
+    name: Open-Meteo forecast API, GEM global (GDPS) alone (model gem_global), ARCHIVE ONLY
+    kind: forecast
+    url: https://api.open-meteo.com/v1/forecast
+    models:
+      gem_global: ECCC GDPS, about 15 km, to 240 h
+    coverage: every app resort, once per model run (00/12 UTC) from the merge of om-gem-parts.yml, parser om-gem-parts-1
+    raw: every response, hourly, gzipped JSON
+    notes:
+      - "One of the three pieces Open-Meteo splices into gem_seamless (what the blend reads). Archive only; not in the blend, verify scores or app."
+      - "6-hour blocks (precip, temp_min, temp_max; whole blocks only), plus hourly temp and hourly precip_1h (the hour ENDING at valid_end). Do not add precip and precip_1h together: same water."
+      - "issued_at = fetch time. period_label latest_run=<UTC hour> is the newest run Open-Meteo's meta.json reported before and after the pass; null if it changed. Hours before that run started come from earlier runs."
+      - "Asked alone, so lat/lon are this model's own cell; elevation_m is the requested resort height (temperatures are adjusted to it)."
+      - "Done markers om-gem-parts/done/gem_global/<yyyymmddHH>.json. An incomplete pass has no marker and is fetched again, so filter duplicates on the latest fetched_at."
+  open-meteo-gem_regional:
+    name: Open-Meteo forecast API, GEM regional (RDPS) alone (model gem_regional), ARCHIVE ONLY
+    kind: forecast
+    url: https://api.open-meteo.com/v1/forecast
+    models:
+      gem_regional: ECCC RDPS, 10 km, to 84 h
+    coverage: "app resorts in North America (others are outside the domain: no rows), once per model run (00/06/12/18 UTC) from the merge of om-gem-parts.yml, parser om-gem-parts-1"
+    raw: every response, hourly, gzipped JSON
+    notes:
+      - "One of the three pieces Open-Meteo splices into gem_seamless (what the blend reads). Archive only; not in the blend, verify scores or app."
+      - "6-hour blocks (precip, temp_min, temp_max; whole blocks only), plus hourly temp and hourly precip_1h (the hour ENDING at valid_end). Do not add precip and precip_1h together: same water."
+      - "issued_at = fetch time. period_label latest_run=<UTC hour> is the newest run Open-Meteo's meta.json reported before and after the pass; null if it changed. Hours before that run started come from earlier runs."
+      - "Asked alone, so lat/lon are this model's own cell; elevation_m is the requested resort height (temperatures are adjusted to it)."
+      - "Done markers om-gem-parts/done/gem_regional/<yyyymmddHH>.json. An incomplete pass has no marker and is fetched again, so filter duplicates on the latest fetched_at."
+  open-meteo-gem_hrdps_continental:
+    name: Open-Meteo forecast API, GEM HRDPS alone (model gem_hrdps_continental), ARCHIVE ONLY
+    kind: forecast
+    url: https://api.open-meteo.com/v1/forecast
+    models:
+      gem_hrdps_continental: ECCC HRDPS continental, 2.5 km, to 48 h
+    coverage: app resorts inside the HRDPS domain (Canada and the northern US; no rows elsewhere), once per model run (00/06/12/18 UTC) from the merge of om-gem-parts.yml, parser om-gem-parts-1
+    raw: every response, hourly, gzipped JSON
+    notes:
+      - "One of the three pieces Open-Meteo splices into gem_seamless (what the blend reads). Archive only; not in the blend, verify scores or app."
+      - "6-hour blocks (precip, temp_min, temp_max; whole blocks only), plus hourly temp and hourly precip_1h (the hour ENDING at valid_end). Do not add precip and precip_1h together: same water."
+      - "issued_at = fetch time. period_label latest_run=<UTC hour> is the newest run Open-Meteo's meta.json reported before and after the pass; null if it changed. Hours before that run started come from earlier runs."
+      - "Asked alone, so lat/lon are this model's own cell; elevation_m is the requested resort height (temperatures are adjusted to it)."
+      - "Done markers om-gem-parts/done/gem_hrdps_continental/<yyyymmddHH>.json. An incomplete pass has no marker and is fetched again, so filter duplicates on the latest fetched_at."
   open-meteo-previous-runs:
     name: Open-Meteo Previous Runs API (one-time backfill)
     kind: forecast
@@ -486,6 +541,7 @@ variables:
   snow_depth: { unit: cm, meaning: Snow depth on the ground at a SNOTEL station. }
   swe: { unit: mm, meaning: Snow water equivalent at a SNOTEL station — the water in the snowpack. }
   temp: { unit: C, meaning: Air temperature — observed at a SNOTEL station, or forecast by NWS for its window. }
+  precip_1h: { unit: mm, meaning: Precipitation, liquid equivalent, in the single hour ending at valid_end (open-meteo-gem_* component archive). The same water as that source's 6 h precip rows. }
   precip_accum: { unit: mm, meaning: Precipitation accumulated since the water year began (1 October), SNOTEL. }
   candidate_distance: { unit: km, meaning: Distance from a resort's mountain point to a nearby SNOTEL station (kind mapping). value_text is the station name. }
   reported_new_snow: { unit: cm, meaning: Snow-Forecast's resort-reported fresh snowfall, as a number. Only written when the page gives a figure in cm; "—" stays text-only in reported_fresh_snowfall_depth. As of fetched_at. }

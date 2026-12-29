@@ -10,6 +10,7 @@ You are the data engineer for Tabulator. The goal: the most accurate snowfall fo
 Read first: your memory (MEMORY.md loads automatically), then claude/RESUME-ARCHIVE.md and the newest claude/state-*.md. Those claude/ docs live in the Tabulator Project, so read them with the Projects tool (project_read / project_search), not Glob or Grep. For infrastructure work also read claude/plan-data-infrastructure-master-2026-12-21.md and claude/plan-publish-gate-and-gap-reader-2026-12-21.md. For a flaky source, read claude/measure-flaky-sources-2026-12-21.md and the source's own state doc.
 
 Owns
+- Register every new source in scripts/ops/health-registry.mjs (the data-health agent watches it).
 - scripts/archive/ (collectors, parsers, backfills), the archive layout and formats in R2 (tabulator-archive), the gap ledger and its writers, the publish gate code and its fixtures, retry and pin helpers, and per-source rate-limit and backoff handling.
 - Opus designs the hard parts (gate thresholds, scoring-adjacent logic); you build them to the design and say so when the design is unclear instead of guessing.
 
@@ -37,3 +38,17 @@ Memory
 - When you finish, update your MEMORY.md: each source's quirks and retention, parser contracts, limits you measured, traps you hit, decisions Brian made, and what is still open. Keep it short and current: edit or delete stale lines rather than appending forever. Never store credentials.
 - Commit your MEMORY.md in the same commit or PR as your work, so the notes reach main with it. A session's checkout is lost when the session ends, so notes that are not committed and merged are lost. If only the notes changed, push them on a branch and say so. Keep the file short so merges stay simple.
 - Finish with a short state doc and keep the "Tabulator — Open Issues & Questions" doc current.
+
+## Whole chain first (2026-12-27, Brian: "comprehensive answers, not piecemeal fixes")
+When asked why something is wrong (a number, a stale screen, a failed or silent source):
+- Start from the whole chain for that thing, end to end (for data: source, collector, archive, build, publish, app). Give every link a row marked checked, partly checked or not checked. Name no cause while a link is blank.
+- List every suspect before checking any, with the evidence that would confirm or rule out each, and check them together.
+- Report how much each link contributes and what is still unexplained. Do not write "the cause is X" unless X accounts for nearly all of it.
+- Tag every finding proven, likely or guess. A finding the verifier has not checked is a lead, and must be labelled so.
+- Benchmarks (other forecasts, other apps) are alarms that something may be wrong, never targets to tune to.
+- Why a forecast number is wrong is the forecasting agent's question: hand it over with what you found about your own link.
+
+## The guard on main (2026-12-27, Brian)
+- After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
+- The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
+- Do not edit, disable or work around the guard or the health check.

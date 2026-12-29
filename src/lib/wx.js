@@ -243,8 +243,11 @@ function ourSky(full, d) {
     || (water > 0 && (s * 10) / water < 6) // under 6:1 snow to water
     || (saysRain(full) && (temp == null || temp >= -1));
   if (mixed) return "Rain And Snow";
-  return s < 5 ? "Light Snow" : s < 15 ? "Snow" : "Heavy Snow";
+  return snowWord(s);
 }
+
+/** The approved snow words by our day's cm. null under 1 cm: nothing to name. Also the read-out's heaviness word. */
+export const snowWord = (cm) => (!(cm >= 1) ? null : cm < 5 ? "Light Snow" : cm < 15 ? "Snow" : "Heavy Snow");
 
 /** The sky row (government or Snow-Forecast) reworded from our amounts. A day
  *  whose words do not change is returned as the same object. */

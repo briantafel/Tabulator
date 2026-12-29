@@ -60,6 +60,7 @@ import * as om from "./previous-runs.js";
 import * as cocorahs from "./cocorahs.js";
 import * as snodas from "./snodas.js";
 import { groupOf, makeBreakers } from "./breakers.js";
+import { listDoneKeys } from "./done-markers.js";
 import { cutToWindow, freshestFirst, liveFetchEnd, liveShortfall, runPool, saturdayFixPieces } from "./live-pieces.js";
 
 const root = new URL("../..", import.meta.url).pathname;
@@ -132,10 +133,7 @@ function doneKeys() {
     const d = join(LOCAL, "backfill/done");
     return new Set(existsSync(d) ? readdirSync(d).map((f) => f.replace(/\.json$/, "")) : []);
   }
-  let out = "";
-  try { out = execFileSync("aws", ["s3", "ls", `s3://${BUCKET}/backfill/done/`, "--endpoint-url", ENDPOINT], { encoding: "utf8" }); }
-  catch { /* nothing done yet: ls exits non-zero on an empty prefix */ }
-  return new Set(out.split("\n").map((l) => l.trim().split(/\s+/).pop()).filter((f) => f?.endsWith(".json")).map((f) => f.slice(0, -5)));
+  return listDoneKeys({ bucket: BUCKET, endpoint: ENDPOINT });
 }
 
 // ---- one piece: rows → Parquet by month → bucket → done marker ------------------
@@ -277,7 +275,7 @@ const doneKeyOf = (p) => p.doneKey ?? p.key;
 const ONLY = process.env.BACKFILL_ONLY || "";
 const pending = pieces.filter((p) => !done.has(doneKeyOf(p)) && p.key.startsWith(ONLY));
 if (ONLY) log(`backfill: only pieces starting "${ONLY}"`);
-log(`backfill: ${pieces.length} pieces, ${done.size} already done, ${pending.length} to go`);
+log(`backfill: ${pieces.length} pieces, ${pieces.filter((p) => done.has(doneKeyOf(p))).length} already done, ${pending.length} to go`);
 
 let stations = null;
 async function snotelStations() {

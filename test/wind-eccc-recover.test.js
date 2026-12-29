@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { recover, recoverWindows, planRange, parseDay, parseEnd, END_LAG_H } from "../scripts/archive/wind-eccc-recover.js";
+import { recover, recoverWindows, planRange, parseDay, parseEnd, summaryText, END_LAG_H } from "../scripts/archive/wind-eccc-recover.js";
 
 const H = 3600e3, FROM = Date.parse("2026-12-01T00:00:00Z");
 const RESORT = { id: "cypress", region: "Canada", nws: [49.39, -123.2] };
@@ -103,4 +103,14 @@ test("a feature whose extra (partner/gust) fields throw keeps its base rows, is 
   assert.equal(gust.length, 1);                                           // only the readable feature; nothing written (and no zero) for the bad one
   assert.equal(gust[0].value, 40);
   assert.ok(rows.every((r) => r.value !== 0 && r.value !== null));
+});
+
+test("a dropped impossible reading is in the run summary even when no partner fields failed", async () => {
+  const { out } = await run((u) => { const f = feat(new Date(at(u) + 1800e3).toISOString()); f.properties.avg_wnd_spd_10m_pst10mts = -0.1; return res([f]); }, { hours: 2 });
+  assert.equal(out.extraFails, 0);
+  assert.equal(out.rejected.length, 1);
+  const text = summaryText(out, { fromMs: FROM, toMs: FROM + 2 * H, ids: ["cypress"] });
+  assert.match(text, /1 impossible reading\(s\) dropped/);
+  assert.match(text, /implausible wind_speed_mean -0\.1/);
+  assert.doesNotMatch(text, /partner\/gust fields/);
 });

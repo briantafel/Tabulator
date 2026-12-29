@@ -7,13 +7,14 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { blendDay, factorOneIds, factorOneLeadRules } from "../scripts/blend/lib.js";
+import { blendDay, factorOneIds, factorOneLeadRules, farRules, withGfsLead } from "../scripts/blend/lib.js";
 import { MODELS } from "../scripts/archive/om-forecast.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const FILE = "blend-factor-overrides.json";
-const NE_FLAG = "forecast.northeastFactorOne";
+const NE_FLAG = "forecast.northeastFactorOne", GFS_FLAG = "forecast.gfsFarFactor", BIG_FLAG = "forecast.bigDayFactorLimit";
+const FAR = read(`public/${FILE}`).farRules;   // the build needs them in every list
 
 test("factorOne: 1.0 at every lead, over the region factor and the pooled one", () => {
   const v1 = read("public/blend.json");
@@ -34,19 +35,19 @@ test("the list names Cypress and Whistler only, and a bad list throws", () => {
 });
 
 /** The real build on made-up model water. list: the override file's content; null = no file. */
-function build(list, { noFactors = false, northeast = "off" } = {}) {
+function build(list, { noFactors = false, northeast = "off", gfs = "off", big = "off", wet = 1 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "factor-one-")), pub = join(dir, "pub"), rawDir = join(dir, "raw/open-meteo-forecast");
   mkdirSync(pub); mkdirSync(rawDir, { recursive: true });
   for (const f of ["blend.json", "slr.json", "flags.json"]) copyFileSync(join(ROOT, "public", f), join(pub, f));
-  writeFileSync(join(pub, "flags.json"), JSON.stringify({ ...read("public/flags.json"), [NE_FLAG]: northeast }));   // never the live value
+  writeFileSync(join(pub, "flags.json"), JSON.stringify({ ...read("public/flags.json"), [NE_FLAG]: northeast, [GFS_FLAG]: gfs, [BIG_FLAG]: big }));   // never the live value
   if (noFactors) writeFileSync(join(pub, "blend.json"), JSON.stringify({ ...read("public/blend.json"), factors: {}, pooled_factors: {} }));
-  if (list !== null) writeFileSync(join(pub, FILE), JSON.stringify(list));
+  if (list !== null) writeFileSync(join(pub, FILE), JSON.stringify(list.farRules || list.noFar ? list : { ...list, farRules: FAR }));
   const fetchedAt = "2026-12-23T18:00:00.000Z";
   writeFileSync(join(dir, "manifest.json"), JSON.stringify({ fetchedAt }));
   const time = Array.from({ length: 24 * 12 }, (_, i) => new Date(Date.parse("2026-12-22T00:00:00Z") + i * 3600e3).toISOString().slice(0, 16));
   const hourly = { time };
   MODELS.forEach((m, k) => {
-    hourly[`precipitation_${m}`] = time.map((_, i) => ((i * (k + 3)) % 7) / 5);
+    hourly[`precipitation_${m}`] = time.map((_, i) => ((i * (k + 3)) % 7) / 5 * wet);
     hourly[`temperature_2m_${m}`] = time.map((_, i) => -9 + (i % 5) + k);
   });
   const gz = gzipSync(JSON.stringify({ hourly }));
@@ -132,4 +133,62 @@ test("whole build: the Northeast switch changes only those resorts, only from le
   const none = build({ waterFactorOne: [] }, { northeast: "on" });
   assert.equal(none.status, 1);
   assert.match(none.log, /northeastFactorOne is on but leadRules has no rule/);
+});
+
+/* farRules (2026-12-25): GFS at leads 5-7 takes the region's lead-4 factor; at leads 4-7 the correction acts on the first 25 mm. */
+test("withGfsLead: only GFS at leads 5-7 moves, to its own region's lead-4 factor; null changes nothing", () => {
+  const v1 = read("public/blend.json"), before = JSON.stringify(v1);
+  assert.equal(withGfsLead(v1, null), v1);
+  const p = withGfsLead(v1, { leads: [5, 6, 7], useLead: 4 });
+  for (const [k, f] of Object.entries(p.factors)) {
+    const [m, lead, region] = k.split("|");
+    assert.equal(f, m === "gfs_seamless" && lead >= 5 ? v1.factors[`${m}|4|${region}`] : v1.factors[k], k);
+  }
+  assert.equal(p.pooled_factors["gfs_seamless|6"], v1.pooled_factors["gfs_seamless|4"]);
+  assert.deepEqual(p.weights, v1.weights);
+  assert.equal(JSON.stringify(v1), before, "the input is not changed");
+  assert.throws(() => withGfsLead({ factors: {}, pooled_factors: {} }, { leads: [5], useLead: 4 }), /no pooled/);
+});
+
+test("bigDay: continuous at 25 mm, rises with the raw amount, and never touches leads 0-3 or a factor of 1.0", () => {
+  const v1 = read("public/blend.json"), bigDay = { leads: new Set([4, 5, 6, 7]), mm: 25 };
+  const water = (w, lead, o = {}) => blendDay(Object.fromEntries(MODELS.map((m) => [m, { water: w, t: -3 }])), { lead, region: "California", params: v1, bigDay, ...o }).water;
+  const f = water(10, 5) / 10;
+  assert.ok(f > 1.3);
+  assert.ok(Math.abs(water(25, 5) - 25 * f) < 1e-9 && Math.abs(water(100, 5) - (100 + 25 * (f - 1))) < 1e-9);
+  for (let w = 1, last = 0; w < 200; w++) { const x = water(w, 5); assert.ok(x > last); last = x; }
+  assert.equal(water(100, 9), water(100, 7));
+  for (const lead of [0, 1, 3]) assert.equal(water(100, lead), water(100, lead, { bigDay: null }));
+  assert.ok(Math.abs(water(100, 5, { factorOne: true }) - 100) < 1e-9);
+});
+
+test("farRules: a missing or bad rule throws even when its switch is off", () => {
+  const off = (flag) => ([GFS_FLAG, BIG_FLAG].includes(flag) ? false : undefined), doc = { farRules: FAR };
+  assert.deepEqual(farRules(doc, off), { gfsLead: null, bigDay: null });
+  const bad = (name, o) => () => farRules({ farRules: { ...FAR, [name]: { ...FAR[name], ...o } } }, off);
+  assert.throws(() => farRules({}, off), /missing/);
+  assert.throws(bad("gfsLead", { flag: "forecast.typo" }), /not a known switch/);
+  assert.throws(bad("gfsLead", { useLead: 5 }), /another fitted lead/);
+  assert.throws(bad("bigDay", { leads: [0] }), /leads must be/);
+  assert.throws(bad("bigDay", { mm: 0 }), /mm must be/);
+});
+
+test("whole build: each far switch moves only leads 4 and up, is written in the file, and off is today's file", () => {
+  const list = read(`public/${FILE}`), wet = 4;
+  const off = build(list, { wet }), gfs = build(list, { wet, gfs: "on" }), big = build(list, { wet, big: "on" }), bare = build(list, { wet, noFactors: true });
+  for (const b of [off, gfs, big, bare]) assert.equal(b.status, 0, b.log);
+  assert.ok(!("farRules" in off.doc));
+  assert.deepEqual(gfs.doc.farRules, { gfsLead: { leads: [5, 6, 7], useLead: 4 } });
+  assert.deepEqual(big.doc.farRules, { bigDay: { leads: [4, 5, 6, 7], mm: 25 } });
+  const moved = { gfs: 0, big: 0 };
+  for (const [id, r] of Object.entries(off.doc.resorts)) r.days.forEach((d, i) => {
+    const g = gfs.doc.resorts[id].days[i], b = big.doc.resorts[id].days[i], raw = bare.doc.resorts[id].days[i].water;
+    if (d.lead <= 4) assert.deepEqual(g, d, `${id} ${d.lead}`); else moved.gfs += g.water !== d.water;
+    if (d.lead <= 3) assert.deepEqual(b, d, `${id} ${d.lead}`);
+    else if (raw > 25.1) { assert.ok(Math.abs(b.water - (raw + (d.water - raw) * 25 / raw)) < 0.25, `${id} ${d.lead}`); moved.big += b.water !== d.water; }
+  });
+  assert.ok(moved.gfs > 100 && moved.big > 100, JSON.stringify(moved));
+  const missing = build({ waterFactorOne: [], noFar: true });
+  assert.equal(missing.status, 1);
+  assert.match(missing.log, /farRules.*nothing built/);
 });

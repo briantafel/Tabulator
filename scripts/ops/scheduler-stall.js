@@ -37,6 +37,7 @@ export const STALE_TITLE = "Forecast data is stale (over 30 h): the forecast scr
 export const STALE_FAIL_MARK = "<!-- forecast-stale:failing -->";
 export const STALE_OK_MARK = "<!-- forecast-stale:recovered -->";
 export const SKIP_STATE = "disabled_manually";
+export const REQUIRED = SCHEDULE.filter((s) => s.required).map((s) => s.file);   // disabling these is itself an alert
 
 export const hourlyFiles = (schedule = SCHEDULE) => [...new Set(schedule.filter((s) => s.every === 1).map((s) => s.file))];
 const hours = (now, iso) => (now - Date.parse(iso)) / 3600_000;
@@ -105,7 +106,7 @@ export function gather({ repo, runId, gh = defaultGh, readForecast = () => readF
     // a workflow the owner disabled by hand is not expected to be started (dynamical-history.yml is documented as disable-able)
     const wf = gh([`repos/${repo}/actions/workflows/${f}`]);
     if (!wf || typeof wf.state !== "string") throw new Error(`workflows/${f}: no state in the answer`);
-    if (wf.state === SKIP_STATE) { skipped.push(f); continue; }
+    if (wf.state === SKIP_STATE && !REQUIRED.includes(f)) { skipped.push(f); continue; }
     newest[f] = newestOf(`repos/${repo}/actions/workflows/${f}/runs?event=workflow_dispatch&per_page=5`);
   }
   const prevWatchdogAt = newestOf(`repos/${repo}/actions/workflows/watchdog.yml/runs?per_page=5`);

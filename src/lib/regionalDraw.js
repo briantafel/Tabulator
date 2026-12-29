@@ -36,6 +36,25 @@ export function dataLevels(maxIn) {
   }
   return out;
 }
+/* One scale per geographic area, so the same blue is the same snow on every tab and picture of it (Brian, 2026-12-28), spread over
+   what that area ends on: 2 in first, so every day with snow is coloured, one step halfway, then five even steps.
+   Null (dataLevels) when too much of the area is bare to spread. */
+export function closeLevels(low, maxIn) {
+  const under = (v) => ROUND_IN.filter((r) => r <= v).at(-1);
+  const lo = under(low);
+  if (!(maxIn > 10) || !(lo >= 4)) return null;
+  const step = ROUND_IN.find((r) => r >= (maxIn - lo) / 5) ?? ROUND_IN.at(-1);
+  const half = under(lo / 2);
+  return [...new Set([LEVELS_IN[0], half, lo, ...[1, 2, 3, 4].map((i) => lo + step * i)])].filter((v) => v < maxIn);
+}
+/** The value 1 cell in 20 falls under: one low pixel does not decide the scale. */
+export const lowIn = (F) => Float64Array.from(F).sort()[Math.floor(F.length / 20)];
+/** finals: every open scene's last-day field in the area; maxIn: the most any day of it draws. */
+export function areaLevels(finals, maxIn) {
+  const all = new Float64Array(finals.reduce((n, F) => n + F.length, 0));
+  finals.reduce((at, F) => { all.set(F, at); return at + F.length; }, 0);
+  return closeLevels(lowIn(all), maxIn) ?? dataLevels(maxIn);
+}
 /** The fill for level t of a scale: the same seven blues, lightest to deepest, spread over however many levels the scale has. LEVELS_IN itself (the twin tests) maps one to one. */
 export const bandFill = (scale, t) => (scale === LEVELS_IN ? BAND[LEVELS_IN.indexOf(t)]
   : BAND[Math.round((scale.indexOf(t) * (BAND.length - 1)) / Math.max(1, scale.length - 1))]);
@@ -107,22 +126,29 @@ export function drawGeometry(F, gw, gh, k, scale = LEVELS_IN) {
   return { levels, bands, lines, maxIn: mx, scale };
 }
 
+/** What a still draws over its own square crop (top y0), in picture units: the play button and, on a loop, the day pill.
+ *  Sized for the narrowest phone; a label placed clear of these is clear on every width. */
+export const stillKeepOut = (fw, y0, loop) => [[fw - 44, y0 + fw - 44, fw, y0 + fw], ...(loop ? [[0, y0, 118, y0 + 43]] : [])];
+
 /** chips [{ id, label, x, y }] dot centres (screen px), bounds [x0, y0, x1, y1]. Returns { placed: [{ id, x, y, anchor, box }], ok }. */
-export function layoutChips(chips, bounds, fs = CHIP_FS) {
+export function layoutChips(chips, bounds, fs = CHIP_FS, avoid = []) {
   const k = fs / CHIP_FS;
   const dots = chips.map((c) => [c.x - DOT_R - 1, c.y - DOT_R - 1, c.x + DOT_R + 1, c.y + DOT_R + 1]);
   const boxes = [], placed = [];
   let ok = true;
+  /* Second pass (2026-12-27): on a 430-wide phone the picture is cropped at the sides, so a dot can sit past the side margin; its label
+     may then end right beside the dot instead of being pushed off the screen. Only x is relaxed: never under the header or the card. */
   chips.forEach((c, i) => {
     const w = estWidth(c.label, fs);
     let pick = null;
-    for (const [side, dy] of LADDER) {
+    const wide = [Math.min(bounds[0], c.x), bounds[1], Math.max(bounds[2], c.x), bounds[3]];
+    for (const [side, dy, b] of [...LADDER.map((l) => [...l, bounds]), ...LADDER.map((l) => [...l, wide])]) {
       const ty = c.y + (CHIP_DY + dy) * k;
       let tx, box;
       if (side > 0) { tx = c.x + CHIP_DX * k; box = [tx, ty - (CHIP_H * k) / 2, tx + w, ty + (CHIP_H * k) / 2]; }
       else { tx = c.x - CHIP_DX * k; box = [tx - w, ty - (CHIP_H * k) / 2, tx, ty + (CHIP_H * k) / 2]; }
-      if (box[0] < bounds[0] || box[2] > bounds[2] || box[1] < bounds[1] || box[3] > bounds[3]) continue;
-      if (boxes.some((b) => hit(box, b, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
+      if (box[0] < b[0] || box[2] > b[2] || box[1] < b[1] || box[3] > b[3]) continue;
+      if (boxes.some((o) => hit(box, o, 1)) || avoid.some((o) => hit(box, o, 1)) || dots.some((d, q) => q !== i && hit(box, d, 1))) continue;
       pick = { id: c.id, x: tx, y: ty, anchor: side > 0 ? "start" : "end", box };
       break;
     }
@@ -135,6 +161,12 @@ export function layoutChips(chips, bounds, fs = CHIP_FS) {
     placed.push(pick);
   });
   return { placed, ok };
+}
+
+/** The square still's crop of a taller scene: y of its top, centred on the dots and their labels, never past the picture's edges. */
+export function stillCrop(placed, chips, fw, fh) {
+  const ys = placed.flatMap((p) => [p.box[1], p.box[3]]).concat(chips.map((c) => c.y));
+  return Math.max(0, Math.min(fh - fw, (Math.min(...ys) + Math.max(...ys)) / 2 - fw / 2));
 }
 
 /** Contour numbers inside the SAFE BAND, clear of `taken` boxes and of each other. */
@@ -215,6 +247,14 @@ export const dayMatches = (s, m) => typeof m === "number" && Number.isFinite(m) 
    this much over the window (running total through the last day, inches). Below it the map would be one pale band on the 2-32 in scale. */
 export const MIN_PEAK_IN = 4;
 export const peakIn = (win) => Math.max(0, ...(win?.totals?.at(-1) ?? [0]));
+/* The grids are built for one frame (scenes.json bbox_lonlat). After a scene is re-framed the app and its relief go live before the next
+   grid build does: old grids on the new relief would put every band and number in the wrong place, so they are refused until rebuilt. */
+export const FRAME_TOL_DEG = 1e-5;
+export function frameProblem(cfg, L) {
+  const a = cfg?.bbox_lonlat, b = L?.bbox_lonlat;
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== 4 || b.length !== 4) return "the map's frame cannot be checked (no bounding box)";
+  return a.every((v, i) => Math.abs(v - b[i]) <= FRAME_TOL_DEG) ? null : "the grids are for the map's old frame (not rebuilt yet)";
+}
 /* Scene shape (Brian, 2026-12-07: frames up to 100 km tall; a scene needs 1+ resort, and a one-resort scene is the Cascades' and Coast Mountains' answer to the 100 km cap). A bigger frame keeps the same
    terrain detail (the relief is rendered for the frame) and gets more forecast cells, not fewer; what it costs is pin spacing on the
    phone, so every pair of resort dots must stay at least MIN_DOT_GAP_CSS apart on the 402 x 874 frame. A scene that breaks either is
@@ -257,10 +297,10 @@ export function regionGate(rg, { preview = false } = {}) {
   return { state: "off-pending", note: `${rg?.title ?? "region"}: map off, ${why}` };
 }
 /** The scenes of the regions that are not gated off (the only ones the app fetches or draws). */
-export function openScenes(cfg, { preview = false, wide = true } = {}) {
+export function openScenes(cfg, { preview = false, wide = true, sheet = false } = {}) {
   const regions = cfg?.regions ?? {};
   const regionOf = (s) => s.region ?? Object.keys(regions).find((k) => (regions[k].scenes ?? []).includes(s.id));
-  return (cfg?.scenes ?? []).filter((s) => (wide || !s.stillOnly) && !regionGate(regions[regionOf(s)], { preview }));
+  return (cfg?.scenes ?? []).filter((s) => (wide || !s.stillOnly) && (sheet || !regions[regionOf(s)]?.sheetOf) && !regionGate(regions[regionOf(s)], { preview }));
 }
 /** The range's all-mountain picture (region "wideStill", switch radar.regionalWideStill): { scene } when it can be drawn, else
  *  { problem } and the range keeps its own still. It must cover the same days as that still. `scenes` = the loaded scenes
@@ -273,6 +313,21 @@ export function pickWideStill(rg, scenes, still, bad = {}) {
   if (problem) return { problem: `${s.cfg.tab}: ${problem}` };
   if (s.win.dates.join() !== still.win.dates.join()) return { problem: `${s.cfg.tab}: its days ${s.win.dates.join(" ")} are not the maps' days ${still.win.dates.join(" ")}` };
   return { scene: s };
+}
+/* Pictures of a range's own sheet (no switch: Brian, 2026-12-24: "the Sierra" gets two). A region with
+   `sheetOf` is drawn only on that range's sheet, never in the read-out (it has no readoutKey). `fallback` names a region whose
+   picture stands in while this one's own wide picture cannot be drawn (Tahoe's, until Bear Valley has a forecast). */
+/** For each sheetOf region, which ready region supplies its picture: { [rid]: sourceRid }. A region with neither is left out. */
+export function sheetSources(regions) {
+  const out = {};
+  for (const [rid, r] of Object.entries(regions)) {
+    if (!r.region?.sheetOf) continue;
+    const own = r.state === "ready", fb = r.region.fallback;
+    if (own && (r.poster || !fb)) out[rid] = rid;
+    else if (fb && regions[fb]?.state === "ready") out[rid] = fb;
+    else if (own) out[rid] = rid;
+  }
+  return out;
 }
 /** The still of a range, which is also the scene its loop plays and fullscreen opens on: among the open scenes, the one holding the
  *  range's top resort (biggest total over the window; Brian, 2026-12-23). A tie, or no totals: the named scene, then the range's
@@ -301,12 +356,15 @@ export function sceneWindow(L, sheets, now = Date.now()) {
   if (!(cyc > 0)) return { problem: "the map has no NBM run time" };
   const age = (now - cyc) / 3.6e6;
   if (age > MAX_NBM_AGE_H) return { problem: `the NBM run is ${age.toFixed(1)} h old (limit ${MAX_NBM_AGE_H} h)` };
+  /* A viewer west of the resorts can still be on yesterday after the map's build has dropped that day. When the map starts on
+     today at the resorts, sheet days before that are over and are ignored; a map starting on any other day is judged as before. */
+  const over = L.tz && L.dates[0] === new Intl.DateTimeFormat("en-CA", { timeZone: L.tz }).format(now) ? L.dates[0] : "";
   let first = null, days = null;
   for (const r of L.resorts) {
     const sh = sheets?.[r.id];
     if (!sh) return { problem: `${r.id}: no sheet` };
     if (sh.snowfall !== "tabulator") return { problem: `${r.id}: the sheet is not showing the Tabulator blend` };
-    const sd = (sh.days ?? []).filter((d) => !d.projected);
+    const sd = (sh.days ?? []).filter((d) => !d.projected && d.date >= over);
     if (!sd.length) return { problem: `${r.id}: the sheet has no days` };
     if (first == null) first = sd[0].date;
     if (sd[0].date !== first) return { problem: `${r.id}: its sheet starts ${sd[0].date}, another ${first}` };

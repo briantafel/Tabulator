@@ -9,7 +9,7 @@
  */
 import { readFile, writeFile, access, appendFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds, factorOneLeadRules } from "./lib.js";
+import { resortDays, localDate, chooseParams, negativeTally, NEGATIVE_LIMIT_MM, REFIT_GROUPS, CAP_FAR_LEADS, factorOneIds, factorOneLeadRules, farRules, withGfsLead } from "./lib.js";
 import { NBM_LINE, vetoScope, nbmDays } from "./nbm-line.js";
 import { ensCheck } from "./ens-check.js";
 import { parseFlags, resolveFlags } from "../../src/lib/flags.js";
@@ -37,7 +37,7 @@ const resolved = resolveFlags(parseFlags(await readJson(`${pub}/flags.json`, nul
 const refitOn = resolved["forecast.blendRefit"] === true;
 const groupsOn = Object.fromEntries(Object.entries(REFIT_GROUPS).map(([g, { flag }]) => [g, resolved[flag] === true]));
 const refit = refitOn || Object.values(groupsOn).includes(true) ? await readJson(`${pub}/blend-refit.json`, null) : null;
-const { params, used, note, refitLeads = null } = chooseParams({ v1, refit, refitOn, groupsOn });
+const { params: chosen, used, note, refitLeads = null } = chooseParams({ v1, refit, refitOn, groupsOn });
 const usesRefit = used === "blend-v1-refit" || refitLeads !== null;
 if (note) console.error(`::warning title=blend: refit not used::${note}`);
 log(`blend parameters: ${used}${usesRefit ? ` (refit fit through ${refit.cutoff})` : ""}`);
@@ -48,22 +48,28 @@ const { resorts } = JSON.parse(await readFile(`${root}src/data/resorts.json`, "u
 const app = resorts.filter((r) => !r.archiveOnly);
 /* Resorts that skip the region water factor (2026-12-23). Missing or bad file: nothing is built, rather than the old factors
    coming back unnoticed. */
-let factorOne, factorOneLeads;
+let factorOne, factorOneLeads, far, params;
 try {
   const doc = JSON.parse(await readFile(`${pub}/blend-factor-overrides.json`, "utf8")), ids = resorts.map((r) => r.id);
   factorOne = factorOneIds(doc, ids);
   factorOneLeads = factorOneLeadRules(doc, ids, (flag) => resolved[flag]);   // some leads only, each rule behind its own switch
   if (resolved["forecast.northeastFactorOne"] && !doc.leadRules?.some((r) => r.flag === "forecast.northeastFactorOne"))
     throw new Error("forecast.northeastFactorOne is on but leadRules has no rule for it");
+  far = farRules(doc, (flag) => resolved[flag]);   // 2026-12-25: GFS factor at leads 5-7, and the limit on very wet days
+  params = withGfsLead(chosen, far.gfsLead);
 }
 catch (e) { log(`✗ public/blend-factor-overrides.json: ${e.message} — nothing built`); process.exit(1); }
 if (factorOne.size) log(`water factor 1.0 (blend-factor-overrides.json): ${[...factorOne].join(", ")}`);
 if (factorOneLeads.size) log(`water factor 1.0 at some leads (blend-factor-overrides.json leadRules): ${[...factorOneLeads].map(([id, l]) => `${id} ${[...l].join("/")}`).join(", ")}`);
+if (far.gfsLead) log(`GFS water factor at leads ${far.gfsLead.leads.join("/")}: each region's lead-${far.gfsLead.useLead} factor (forecast.gfsFarFactor on)`);
+if (far.bigDay) log(`water factors act on the first ${far.bigDay.mm} mm of a day at leads ${[...far.bigDay.leads].join("/")} (forecast.bigDayFactorLimit on)`);
 const out = { generatedAt: new Date().toISOString(), fetchedAt, version: params.version ?? "blend-v1", refitCutoff: usesRefit ? refit.cutoff : null, ...(refitLeads ? { refitLeads } : {}), slr: slr.version,
   bands: bands ? bands.version : null,
   modelRuns: await readJson(`${outDir}/model-runs.json`, null),   // each model's run time when this was built (model-runs.js)
   models: Object.keys(params.weights[Object.keys(params.weights)[0]] ?? {}),
   note: "Our forecast: blend-v1 water (ECMWF, GFS, GEM; corrected, lead-weighted) × our snow-to-liquid ratio. cm.",
+  // farRules in the issued file: which far-lead rules made these numbers (factor_overrides.py checks them against the scoring dates).
+  ...(far.gfsLead || far.bigDay ? { farRules: { ...(far.gfsLead ? { gfsLead: far.gfsLead } : {}), ...(far.bigDay ? { bigDay: { leads: [...far.bigDay.leads], mm: far.bigDay.mm } } : {}) } } : {}),
   resorts: {} };
 /* NBM's own snow level as the rain/snow line for the Cascades, the Coast Mountains and Tahoe (2026-12-07, flag
    forecast.nbmSnowLine, file-only; scripts/blend/nbm-line.js says what it does). Off or anything but "on": nothing here runs and
@@ -120,7 +126,7 @@ for (const r of app) {
       nbm = { midM: midHeights[r.id], days: read.days, none: read.none, leadSet: scope.leads.get(r.id) };
     }
     const days = resortDays({ time: json.hourly.time, byModel: splitModels(json), tz: r.tz, region: r.region,
-      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar, factorOne: factorOne.has(r.id), factorOneLeads: factorOneLeads.get(r.id) });
+      issueDate: localDate(Date.parse(fetchedAt), r.tz), params, slr, resortId: r.id, bands, nbm, neg, capFar, factorOne: factorOne.has(r.id), factorOneLeads: factorOneLeads.get(r.id), bigDay: far.bigDay });
     capChanged += days.filter((d) => d.capFar && d.snow !== d.snowNoCap).length;
     if (nbm) for (const d of days) tally(r.id, d);
     // waterFactor: 1 records, in the issued file, that this resort's days did not get the region factor; waterFactorOneLeads: the
