@@ -1,0 +1,156 @@
+{
+  "id": "wind-live-2026-27",
+  "written": "2026-12-29",
+  "approved": "Brian, 2026-12-29: write the rules for the live-season wind gust test, with HRRR in it (relayed by the coordinating session).",
+  "question": "Does the evening-before HRRR gust, with the multiplier frozen on past winters, call lift-hour gusts over 45 mph better than 'same as today', better than chance and better than 'always windy at the windiest stations'? Asked once for the Colorado four and once, apart, for summits where it was never checked.",
+  "base": {
+    "file": "scripts/wind/prereg.json",
+    "sha256": "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020",
+    "taken_over": ["lead", "forecast_value", "truth", "rows", "floors", "headline", "independence", "forecast_key"],
+    "rule": "The named blocks of the past-winter rules hold here as written, except where this file says otherwise. Its code (scripts/wind/wind_core.py) is reused; what is new is in scripts/wind/live_core.py. If words and code differ, the words win."
+  },
+  "freeze": {
+    "starts": "The moment this file is on main. From then on it never changes: no amendments.",
+    "if_wrong": "A fault found later is handled in a dated note beside the rules (how a word is read, decided before any score). If a rule itself must change, this test closes as UNRESOLVED and a new file with a new id starts on lift days after its own merge.",
+    "seen_early": "Anyone who reads a gust, a tally or a station forecast of a counted day before the look writes down what was seen. It is reported beside the verdict and cannot change a rule."
+  },
+  "candidate": {
+    "source": "HRRR, GUST:surface, 18z run of the evening before, lead 1",
+    "multiplier": 1.0348000285775523,
+    "from": "Past-winter PASS, run 52545381813, fitted on 2021-22 and 2022-23. One number for every station. Never refitted.",
+    "second_arm": "None. See the doc: a station's own correction cannot be used at a resort without a station, and four stations are too few to fit one that can.",
+    "nbm": "No verdict here. NBM 5.0 can be fitted on this winter and judged on a later one; NOAA keeps the runs."
+  },
+  "sources": {
+    "hrrr": {
+      "cycle_utc": 18, "leads": [1], "forecast_hours": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "instants_per_day": 9,
+      "read": "Pulled after the last lift day from NOAA's public archive (noaa-hrrr-bdp-pds), nearest grid point to the positions below, over 3 km stops the pull. A run or hour that is not there is missing; no other run stands in.",
+      "version": "HRRR v4. If NOAA replaces or upgrades it, the last lift day is the one before the change."
+    }
+  },
+  "window": {
+    "first_lift_day": "2027-01-04, or the second calendar day (America/Denver) after the day this file reached main, whichever is later",
+    "earliest_first_lift_day": "2027-01-04",
+    "last_lift_day": "2027-04-30 (second look: 2028-04-30)",
+    "readings": "From 31 days before the first lift day (ice and gust-channel checks; the day before the first gives 'same as today') to 00:00 UTC on 1 May. Earlier days are never scored."
+  },
+  "groups": {
+    "colorado_four": {
+      "asks": "Does the past-winter result hold in a new winter?",
+      "truth_feed": "iem",
+      "stations": [
+        {"id": "KCPW", "name": "Wolf Creek Pass", "lat": 37.493, "lon": -106.8011, "zone": "America/Denver"},
+        {"id": "KCCU", "name": "Copper Mountain top", "lat": 39.475, "lon": -106.1525, "zone": "America/Denver"},
+        {"id": "K0CO", "name": "Berthoud Pass, Mines Peak", "lat": 39.7954, "lon": -105.7639, "zone": "America/Denver"},
+        {"id": "KC99", "name": "Dakota Hill", "lat": 39.8689, "lon": -105.5533, "zone": "America/Denver"}
+      ]
+    },
+    "new_summits": {
+      "asks": "Does the same number work on summits it was not fitted or checked on, ten of the eleven outside Colorado?",
+      "truth_feed": "nws",
+      "stations": [
+        {"id": "HDP", "name": "Hidden Peak, Snowbird", "lat": 40.56106, "lon": -111.64522, "zone": "America/Denver", "region": "Wasatch"},
+        {"id": "SB2", "name": "Straw Top, Snowbasin", "lat": 41.1861, "lon": -111.87221, "zone": "America/Denver", "region": "Wasatch"},
+        {"id": "UTPW3", "name": "James Peak, Powder Mountain", "lat": 41.39134, "lon": -111.79291, "zone": "America/Denver", "region": "Wasatch"},
+        {"id": "UTPWD", "name": "Powder Mountain", "lat": 41.3699, "lon": -111.764, "zone": "America/Denver", "region": "Wasatch"},
+        {"id": "JHS", "name": "Jackson Hole summit", "lat": 43.596456, "lon": -110.869081, "zone": "America/Denver", "region": "Tetons"},
+        {"id": "GTFM", "name": "Fred's Mountain, Grand Targhee", "lat": 43.78671, "lon": -110.934172, "zone": "America/Denver", "region": "Tetons"},
+        {"id": "SIBSV", "name": "Siberia, Palisades", "lat": 39.18215, "lon": -120.27191, "zone": "America/Los_Angeles", "region": "Sierra"},
+        {"id": "SUMAM", "name": "Ward summit, Alpine Meadows", "lat": 39.14993, "lon": -120.24936, "zone": "America/Los_Angeles", "region": "Sierra"},
+        {"id": "SCTAM", "name": "Scott top, Alpine Meadows", "lat": 39.1598, "lon": -120.22764, "zone": "America/Los_Angeles", "region": "Sierra"},
+        {"id": "MTH03", "name": "Mammoth summit", "lat": 37.63059, "lon": -119.03282, "zone": "America/Los_Angeles", "region": "Sierra"},
+        {"id": "STORM", "name": "Storm Peak Laboratory, Steamboat (Colorado)", "lat": 40.455111, "lon": -106.74428, "zone": "America/Denver", "region": "Park Range"}
+      ]
+    },
+    "selection": {
+      "how": "scripts/archive/wind-live-heights.js, committed (its rules in its header) before its one run, Actions run 52553050536 on 2026-12-29. Report counts, listed heights, USGS ground and positions only; no wind value.",
+      "failed_position": ["BRW -37 m", "EMPUT -21 m", "OGP (Mount Ogden) -49 m", "SLIDE (Mt Rose) -44 m, and not exposed"],
+      "added_after_the_lookup": "Two stations within 500 m of each other are one wind: the higher stays. MTH12 (55 m from MTH03) is out. The committed rule said 'one per HRRR cell', which missed it because a cell edge runs between them.",
+      "closed": "No station joins, moves or changes group. A station leaves a winter only by min_station_truth_share or min_gust_report_share below, never by its score."
+    },
+    "terms": "Private testing only (Brian, 2026-12-24). No reading, and no station's own score, is published or shown in the app."
+  },
+  "truth_feeds": {
+    "iem": "As the past test: source wind-obs, model iem-asos, station_id iem:<id>, loaded after the last lift day.",
+    "nws": {
+      "rows": "Source wind-obs, model nws, station_id nws:<id>, period_label obs: what the hourly collector saved.",
+      "difference": "These feeds leave the gust out of about half their reports whatever the wind (counts, run 51420693987), and some leave out the mean. So a report without a gust says nothing and is dropped, unless its mean alone is over the line: then it is windy. A report with a gust but no mean is judged by the gust. All other truth rules are unchanged: each valid hour needs a windy report or a calm one with a gust, 6 valid hours of 8, ice rules on the reports that are left.",
+      "rounding": "A gust sent as exactly 45 mph can arrive as 72.43 km/h and then counts as windy. Not corrected."
+    }
+  },
+  "event": {"threshold_mph": 45, "threshold_kmh": 72.42048, "comparison": "strictly over"},
+  "diagnostic_threshold": {"threshold_mph": 30, "threshold_kmh": 48.28032},
+  "extra_floor": {
+    "name": "always_windy",
+    "rule": "Call the windiest k stations of the group windy every day and the others never. Stations are ordered by their share of windy days on the scored rows themselves, and k is the one with the highest CSI. Chosen with hindsight, so it is a hard floor. The source must beat it as it stands (point value); its range is printed and does not decide.",
+    "why": "At Berthoud 'always windy' beat 'same as today' on past winters. A range above it was tried on made-up weather: it cut the chance of a PASS for a good forecast from 67% to 53% and stopped no bad one."
+  },
+  "independence": {"block_days": 7, "plan_block_days": 3, "draws": 10000, "seed": 20261229, "confidence": 0.9, "max_undefined_draw_share": 0.01},
+  "sample_rules": {
+    "applies_to": "Each group by itself, all counted before any forecast is compared with a reading. The two share rules: each station in each winter. The rest: all days of the look pooled.",
+    "min_station_truth_share": 0.7,
+    "min_gust_report_share": 0.1,
+    "min_stations": 2,
+    "min_events": 40,
+    "min_events_per_station": 10,
+    "stations_with_min_events": 2,
+    "max_station_event_share": 0.7,
+    "min_episodes": 8,
+    "episode_rule": "As the past test (a new storm after 2 or more dates without a windy station), on all four stations together. For new_summits storms are counted inside each region and added up, because somewhere among eleven summits it is windy on most days.",
+    "min_event_blocks": 6,
+    "min_forecast_share": 0.8,
+    "calls_ratio": {"min": 0.67, "max": 1.5},
+    "new_summits_instead": {"regions_with_min_events": 2, "min_events_per_region": 10, "max_region_event_share": 0.7, "rule": "For new_summits these take the place of min_events_per_station, stations_with_min_events and max_station_event_share."}
+  },
+  "verdicts": {
+    "each_group_alone": true,
+    "PASS": "Sample rules met; calls 0.67 to 1.5 times the windy station-days; the low end of the 90% range of the CSI difference above 0 against persistence and against random; the CSI above always_windy; and with calls matched to events the CSI still above all three floors.",
+    "FAIL": "Sample rules met; the high end of the 90% range below 0 against persistence or against random.",
+    "UNRESOLVED": "Anything else, a failed sample rule included.",
+    "together": "Never pooled into one verdict. Both are always reported together.",
+    "lucky_pass": "A forecast no better than 'same as today' passes by the second look about 2 times in 100 (Colorado four) and 11 in 100 (new_summits) on made-up weather; the past test's checked figure was 7 to 10. Quote up to 11 per group and about 1 in 5 for at least one of the two."
+  },
+  "looks": {
+    "first": {"days": "to 2027-04-30", "made_between": ["2027-05-10", "2027-06-15"]},
+    "second": {"days": "the same days plus 2027-11-01 to 2028-04-30, pooled", "made_between": ["2028-05-10", "2028-06-15"]},
+    "rule": "At the first look a group that gets PASS or FAIL is finished. A group that is UNRESOLVED, for any reason, goes on once to the second look by these same rules, and that verdict is final. If HRRR v4 has been replaced or upgraded before 2027-11-01 there is no second look and UNRESOLVED is final.",
+    "how": "Each look is one counts run (days, windy days, storms, gaps; never a forecast value, hit or false alarm), then one score per group whose sample rules are met. A group that is short is not scored at that look.",
+    "no_other": "No look in between. A rerun only for a documented error in code or data that the verifier confirmed first; every run stays on show."
+  },
+  "allows": {
+    "colorado_four_PASS": "May say: held up in a second test, at these four stations. Nothing else changes.",
+    "new_summits_PASS": "May say: also works at these summits. HRRR day 1 with this multiplier may be proposed to Brian for the wind veto at US resorts, with the hit rate and false alarms measured here. No veto is switched on by a PASS.",
+    "never": "No claim about a resort, day 2 or later, Canada, the Cascades, the Northeast, a paid source, lift closures, or HRRR against another model."
+  },
+  "diagnostics_decide_nothing": ["each station and region, counts first, a CSI only with 10 windy days", "each station and region left out", "new_summits without STORM", "as issued (no multiplier) and same_calls tables", "30 mph", "forecast against observed gust, median by station", "HRRR model ground against station ground, beside that ratio (material for a later correction)"],
+  "disclosures": [
+    "Runs 51420693987 and 51416319277 (2026-12-23) printed each summit station's highest wind and gust over up to a week of 16 to 23 December 2026, at Wolf Creek, Copper Mountain and every new_summits station. An author of these rules saw the Wolf Creek and Copper values on 2026-12-29, before writing them. For this file the logs were read with speeds masked, for report counts only. The same maxima are in claude/summit-stations-checked-2026-12-23.csv on the branch claude/summit-stations. No counted day is among them.",
+    "Runs 51447572900 and 51624523601 (2026-12-23, 12-24) loaded the week before at the summit stations and printed row counts per station.",
+    "Runs 45179973699, 45547628527, 47703620641 (2026-11-23, 11-25, 12-06): the latest reading at Wolf Creek and Copper Mountain at that moment. Run 45185908295: counts for 20 to 23 November 2026.",
+    "Past-winter counts and scores of the Colorado four, by station (runs 52542696847, 52545381813), were read and set the odds in the doc.",
+    "Some wind-obs runs since November 2026 may have printed single impossible speeds as errors; those logs were not searched."
+  ],
+  "self_test": {
+    "where": "scripts/wind/test_live_core.py, on made-up data, through the functions the real run uses. All must pass on the commit that runs, and so must the past test's own (wind_selftest.py).",
+    "exact_cases": [
+      "start: on main 2026-12-30 gives 2027-01-04; 2027-01-02 23:59 Denver gives 01-04; 2027-01-03 gives 01-05; 2027-01-20 06:00 UTC, still the 19th in Denver, gives 01-21",
+      "instants: a lift day has 9 instants, 08:00 to 16:00 local, in both time zones, before and after the clock change of 2027-03-14; in standard time the Pacific ones are forecast hours 22 to 30",
+      "feed, gust only: gust 80 and no mean is windy, gust 50 and no mean is calm",
+      "feed, no gust: mean 40 without a gust is dropped and leaves its hour without a report, not calm; mean 73 without a gust is windy",
+      "feed, a day: calm reports with a gust in 6 of 8 hours make a calm day; in 5, a missing day",
+      "feed, ice: the same gust without a mean for 3 hours is missing",
+      "always_windy: shares 5 of 10, 2 of 10 and 0 of 10 give k = 1 and CSI 5/12 (k = 2 gives 7/20)",
+      "multiplier: a forecast of 69.98 is no call and 69.99 is a call",
+      "verdict: both ranges above 0 and CSI 0.40 is PASS with always_windy at 0.39, UNRESOLVED at 0.40; calls 1.51 times the windy days is UNRESOLVED; the high end against random below 0 is FAIL",
+      "short: 39 windy days is UNRESOLVED and nothing is scored; 40, with the other rules met, is scored",
+      "regions: windy days 60 in one region and 9 in another is short; 60 and 26 is not; 72 and 28 is (over 70%)",
+      "storms: two regions windy on the same 4 separate storms give 8 for new_summits and 4 for one pool",
+      "hash: one changed byte in the rules file and the scorer refuses"
+    ],
+    "statistical_cases": [
+      {"case": "Colorado four, HRRR no better than same as today (0.45)", "expect": "PASS by the second look at most 0.06"},
+      {"case": "New summits, 10% windy, HRRR no better than same as today", "expect": "PASS by the second look at most 0.15"},
+      {"case": "New summits, 10% windy, HRRR as in Colorado", "expect": "PASS by the second look at least 0.9"}
+    ]
+  }
+}
