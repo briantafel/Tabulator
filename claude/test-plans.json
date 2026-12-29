@@ -553,8 +553,8 @@
    "source": "Open-Meteo Previous Runs (not pulled), SNOTEL",
    "results_where": "not stated",
    "feeds": [],
-   "unchecked": "past model runs (not pulled)",
-   "notes": "Designed, not registered or run. It may stop or support the height fix, never pass it.",
+   "unchecked": "whether the shorter period still gives enough storm weeks (not counted)",
+   "notes": "Designed, not registered or run. It may stop or support the height fix, never pass it. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7.",
    "thread": "Snow by height",
    "stage": "design",
    "does": "Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once.",
@@ -563,8 +563,8 @@
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "A probe that all three models exist from January 2024, then one run with Stage A's frozen slopes. It may stop or support the fix, never pass it.",
-   "nextWho": "data-engineer, Sonnet 5.6",
+   "next": "Decide whether the shorter period (from 2024-02-04) is worth the one run, or the winter goes back into use. Nothing is pulled or scored until then.",
+   "nextWho": "Brian, with forecasting (Opus 5.6)",
    "nextDate": "",
    "better": "Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.",
    "use": "One shared scoring run for two ideas: the height fix and the chance of any snow.",
@@ -580,7 +580,7 @@
    ],
    "usableEstimate": "February 2027 at the earliest",
    "usableSort": "2027-02-28",
-   "usableBasis": "Verifier's estimate. Nobody has confirmed yet that all three models reach back to January 2024. If one starts in February, there may be too few storm weeks for an answer.",
+   "usableBasis": "Verifier's estimate of the date. The probe of 2026-12-29 found ECMWF only from 2024-02-04, so about 12 weeks of all three models instead of 17; there may be too few storm weeks for an answer.",
    "resultPointer": "claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)",
    "lastRun": null,
    "lever": "Run the probe now and build the refusal while it runs; have it ready with Stage A",
@@ -1953,7 +1953,7 @@
    "what": "Winter 2023-24 (mountain gauge records and what is learned from them), left out of ewg-2's training; the draft trains on nine winters, 2014-15 to 2022-23. Held, not lost.",
    "where": "NRCS history (long records not pulled); ewg-1 totals for winters 2014-24 are in R2 under elevwater/ewg-1/ (path from scripts/elevwater/held.py; the bucket was not listed from here)",
    "holder": "ewg-2",
-   "why": "So a replay of January to April 2024 is judged on a winter the slopes have not seen",
+   "why": "So a replay of January to April 2024 is judged on a winter the slopes have not seen. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.",
    "may_use": "Jobs already on main that score the ensembles at mid stations keep running. No by-height reading, fit, trial or fact line, and no training, until the replay has run. Nothing is deleted or moved.",
    "release": "The January to April 2024 replay has been run once; the winter then goes into the next ewg version",
    "release_when": {
@@ -1965,7 +1965,12 @@
     "branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (sections 3 and 14)",
     "claude/ideas-ledger.json"
    ],
-   "release_into": "the next ewg version"
+   "release_into": "the next ewg version",
+   "approval": {
+    "by": "Brian",
+    "date": "2026-12-29",
+    "state": "approved on terms; the probe found the data only partly there, so the outcome under the terms is not decided"
+   }
   },
   {
    "id": "jan-apr-2024-replay",
@@ -1973,7 +1978,7 @@
    "what": "Past model runs and gauges, January to April 2024, reserved for one shared replay",
    "where": "not pulled (design of 2026-12-29; the bucket was not listed from here)",
    "holder": "replay-2024",
-   "why": "It can be scored honestly only once",
+   "why": "It can be scored honestly only once. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.",
    "may_use": "Station lists and a probe that the models exist. No scoring before the one registered run.",
    "release": "The one replay has been run",
    "release_when": {
@@ -1984,7 +1989,12 @@
    "rules": [
     "branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (section 14)",
     "claude/ideas-ledger.json"
-   ]
+   ],
+   "approval": {
+    "by": "Brian",
+    "date": "2026-12-29",
+    "state": "approved on terms; the probe found the data only partly there, so the outcome under the terms is not decided"
+   }
   },
   {
    "id": "ewg-2-sealed-stations",
