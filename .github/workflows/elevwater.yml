@@ -4,6 +4,7 @@ name: Elevation-water test (ewg-1), by hand
 #   mode=freeze   station LISTS only -> scripts/elevwater/lists.json, printed and uploaded as an artifact. Commit it to main.
 #   mode=extract  needs lists.json and ewg-1.json committed. Saves to R2 as it goes; a rerun pulls only what is missing.
 #   mode=counts   (default) sample counts from the newest saved extract. No gain, ratio or score.
+#   mode=station-count  ewg-2 draft: listed gauge winters per station, from the saved station list. Any branch; no readings.
 #   mode=score    LOCKED. A "started" marker is saved first, so it can never run twice. Needs score_stamp = the data stamp printed by the counts run that forecasting has read and the
 #                 verifier has signed off. One run: once a result is saved it is never computed again.
 
@@ -11,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "freeze, extract, counts, or score (locked)"
+        description: "freeze, extract, counts, station-count, or score (locked)"
         type: choice
-        options: [freeze, extract, counts, score]
+        options: [freeze, extract, counts, score, station-count]
         default: counts
       score_stamp:
         description: "score only: data stamp from the counts run that forecasting read and the verifier passed"
@@ -51,7 +52,7 @@ jobs:
               echo "::notice::scripts/elevwater/lists.json is already committed; the lists are frozen. Nothing pulled, nothing done."
               echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
             fi
-          else
+          elif [ "$MODE" != station-count ]; then
             if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::$MODE runs on main only: the rules bind once committed there"; exit 1; fi
             for f in scripts/elevwater/lists.json scripts/elevwater/ewg-1.json; do
               committed "$f" || { echo "::error::$f is not committed; $MODE refuses to run"; exit 1; }
@@ -143,6 +144,21 @@ jobs:
           set -euo pipefail
           python3 scripts/elevwater/held.py fetch --store "s3://$R2_BUCKET" --out "$RUNNER_TEMP/data"
           python3 scripts/elevwater/score_pairs.py "$RUNNER_TEMP/data"
+
+      - name: Station record count (dates only, no readings)
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'station-count'
+        shell: bash
+        env:   # R2 keys only on the steps that use them, never where pip installs
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          python3 scripts/elevwater/count_winters.py --store "s3://$R2_BUCKET"
 
       - name: Score (one run)
         id: score
