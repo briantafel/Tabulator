@@ -61,10 +61,14 @@
   health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected.
 - Wind test scorer (claude/wind-scorer; rules scripts/wind/prereg.json on main, frozen, sha 45509d62...): scripts/wind/
   wind_core.py (rules as pure functions; CHOICES lists what the words left open), wind_selftest.py (26 exact checks + 7
-  made-up cases, ~1 min, passed first run), past_winter.py (self-test | counts | judge), wind-test.yml (default self-test).
+  made-up cases, ~1 min, passed first run), past_winter.py (self-test | ready | counts | judge), wind-test.yml (default self-test).
   counts commits the look; record in wind/looks/past-winter/{counts,run}<n>/. Gates: hash, all 1,272 pull runs marked,
   all station-months in backfill/done/wind-iem-asos-* (wind-backfill now refuses those stations, so a missing month needs
-  the hold lifted). Read bucket folders in bulk, never one aws call per file.
+  the hold lifted). Read bucket folders in bulk, never one aws call per file. `ready` lists marker names only (a marked
+  month can still hold no rows; counts also needs `to` in each marker, which markers written before 2026-12-23 lack).
+  on_main.py: counts, judge, pull (dry too) and layout refuse off main (needs checkout fetch-depth 0). It stops a wrong
+  dispatch, not edited branch code. 2026-12-29 review: fit.limits bind the fit multiplier only; May files give the last
+  six UTC hours of 30 April (optional). No bucket access from a session: anything on real data must run on main.
   wind-backfill.js, wind-check.yml skip and wind-hist-probe.yml refuses pool/held-out/excluded stations until the official run.
   Trap: module names must be unique across scripts/* (elevwater has core.py); run the python-tests list together.
 - Trap: /home/claude/tabulator's local main can be far behind; work from a worktree of origin/main.

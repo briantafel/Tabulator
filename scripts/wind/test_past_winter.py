@@ -17,6 +17,46 @@ SHA = c.PREREG_SHA256
 PASSES = lambda rules: {"ok": True, "exact": [], "statistical": []}
 
 
+@pytest.fixture(autouse=True)
+def on_main_branch(monkeypatch):
+    """As if dispatched from main; the check itself is tested in test_on_main.py."""
+    monkeypatch.setattr(p.on_main, "problem", lambda: None)
+
+
+@pytest.mark.parametrize("run", [p.counts, p.judge])
+def test_counts_and_judge_refuse_off_main_before_touching_the_bucket(monkeypatch, tmp_path, run):
+    monkeypatch.setattr(p.on_main, "problem", lambda: "not on main")
+
+    class NoBucket:
+        def __getattr__(self, name):
+            pytest.fail(f"bucket {name} before refusing")
+
+    with pytest.raises(c.Refused, match="not on main"):
+        run(NoBucket(), tmp_path, lambda x: None)
+
+
+def test_ready_lists_names_only_and_says_which_month_is_missing():
+    lacking = f"{p.TRUTH_PREFIX}2021-10-KC99.json"
+    every = list(p.truth_keys(RULES).values())
+    assert len(every) == 4 * len(p.truth_months(RULES)) and "2021-10" in p.truth_months(RULES)  # the look-back month
+
+    class NamesOnly:
+        def __init__(self, keys):
+            self.keys = keys
+
+        def list(self, prefix):
+            return [k for k in self.keys if k.startswith(prefix)]
+
+        def __getattr__(self, name):
+            pytest.fail(f"ready used bucket {name}")
+
+    said: list[str] = []
+    assert p.ready(NamesOnly(every), said.append) == [] and "iem:KC99 2021-10: present" in said
+    said.clear()
+    assert p.ready(NamesOnly([k for k in every if k != lacking]), said.append) == ["iem:KC99 2021-10"]
+    assert "iem:KC99 2021-10: missing" in said and sum(x.endswith(": present") for x in said) == len(every) - 1
+
+
 def test_every_exact_check_of_the_rules():
     out = s.exact(RULES)
     assert len(out) == len(RULES["self_test"]["exact_cases"]) and [x for x in out if not x["ok"]] == []
@@ -254,3 +294,110 @@ def test_a_bulk_read_that_fails_or_comes_back_short_refuses(tmp_path, monkeypatc
         monkeypatch.setattr(p.subprocess, "run", done(code))
         with pytest.raises(c.Refused, match=why):
             p.fetch(store, ["x/y.json"], tmp_path)
+
+
+def looks(root, rel):
+    return json.loads((root / "wind/looks/past-winter" / rel).read_text())
+
+
+def test_counts_is_on_record_before_any_observation_is_read(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+
+    def stop(*a):
+        assert (root / "wind/looks/past-winter/counts1/started.json").exists()
+        raise c.Stop("two observation rows with one fetch time differ in value")
+
+    monkeypatch.setattr(p, "load_reports", stop)
+    with pytest.raises(c.Stop):
+        p.counts(store, tmp_path / "c", lambda x: None)
+    got = looks(root, "counts1/stopped.json")
+    assert "differ in value" in got["stopped"] and got["sources_affected"] == ["hrrr", "nbm"]
+    with pytest.raises(c.Refused, match="no finished counts run"):   # a stopped counts run does not open judge
+        p.judge(store, tmp_path / "j", lambda x: None, self_test=PASSES)
+
+
+def test_a_stop_after_the_claim_is_recorded_and_a_rerun_prints_every_earlier_verdict(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    said: list[str] = []
+    p.counts(store, tmp_path / "c", said.append)
+    real = c.judge_source
+
+    def half(rules, data):   # HRRR gets through, then a library fault whose message quotes a value
+        if data.model == "nbm":
+            raise ValueError("could not use 77.7")
+        return real(rules, data)
+
+    monkeypatch.setattr(c, "judge_source", half)
+    with pytest.raises(ValueError):
+        p.judge(store, tmp_path / "j1", said.append, self_test=PASSES)
+    got = looks(root, "run1/stopped.json")
+    assert got["sources_affected"] == ["hrrr", "nbm"] and "ValueError at " in got["stopped"] and "77.7" not in got["stopped"]
+    monkeypatch.setattr(c, "judge_source", real)
+    said.clear()
+    p.judge(store, tmp_path / "j2", said.append, "a documented fault", "verifier 2027-01-01", self_test=PASSES)
+    assert any(x.startswith("earlier official run 1: no verdict, stopped (ValueError at ") for x in said)
+    said.clear()
+    p.judge(store, tmp_path / "j3", said.append, "another documented fault", "verifier 2027-01-02", self_test=PASSES)
+    assert any(x.startswith("earlier official run 2: hrrr PASS, nbm ") for x in said)
+    assert any(x.startswith("hrrr: run 1 no verdict | run 2 PASS | this run 3 PASS") for x in said)
+    assert [x["number"] for x in looks(root, "run3/result.json")["earlier_runs"]] == [1, 2]
+
+
+def test_a_fit_cut_of_2_8_and_a_judging_cut_of_3_2_still_give_both_verdicts():
+    """fit.limits (0.5 to 3) hold the fit-winter multiplier only; the matched-calls cut may fall outside them."""
+    rng = np.random.default_rng(11)
+    for model in ("hrrr", "nbm"):
+        data = s.made_up(RULES, model, {str(x): 0.95 for x in RULES["sources"][model]["leads"]}, rng)
+        true = RULES["self_test"]["generator"]["true_multiplier"]
+        for w, wi in enumerate(data.winters):
+            data.f[:, w] *= true / (2.8 if wi.role == "fit" else 3.2)
+        res = c.judge_source(RULES, data)
+        assert res["verdict"] in ("PASS", "FAIL", "UNRESOLVED") and 2.6 < res["multiplier"] <= 3.0, res
+        assert res["tables"]["same_calls"]["multiplier"] > 3.0
+    rows, _ = c.samples(RULES, data, "judge")
+    with pytest.raises(c.Stop, match="multiplier outside"):   # the same cut as a fit would still stop
+        c.fit(RULES, rows["f"], rows["o"])
+
+
+def test_no_matched_calls_cut_takes_a_pass_away_and_stops_nothing(monkeypatch):
+    rng = np.random.default_rng(12)
+    data = s.made_up(RULES, "hrrr", {"1": 0.95}, rng)
+    assert c.judge_source(RULES, data)["verdict"] == "PASS"
+    real, calls = c.cut_multiplier, []
+
+    def second_has_none(*a):
+        calls.append(1)
+        if len(calls) == 2:
+            raise c.Stop("every forecast value of the fit is the same: no cut")
+        return real(*a)
+
+    monkeypatch.setattr(c, "cut_multiplier", second_has_none)
+    res = c.judge_source(RULES, data)
+    assert res["verdict"] == "UNRESOLVED" and res["tables"]["same_calls"]["multiplier"] is None
+
+
+def test_only_the_last_six_utc_hours_of_30_april_are_read_from_may(tmp_path):
+    base = {"source": "wind-obs", "kind": "observation", "model": "iem-asos", "station_id": "iem:KCCU",
+            "variable": "wind_speed_mean", "value": 10.0, "period_label": "obs", "fetched_at": FETCHED, "run_id": "a"}
+    at = lambda t: {**base, "valid_end": t}
+    bucket_dir = tmp_path / "bucket"
+    parquet(bucket_dir / "archive/source=wind-obs/month=2022-04/a.parquet", [at("2022-04-30T20:00:00+00:00")], TYPES)
+    parquet(bucket_dir / "archive/source=wind-obs/month=2022-05/a.parquet",
+            [at(f"2022-05-{t}:00+00:00") for t in ("01T00:00", "01T05:59", "01T06:00", "01T18:00", "02T03:00")], TYPES)
+    may: dict = {}
+    got = p.load_reports(RULES, p.Store(str(bucket_dir)), tmp_path / "w", {}, {}, may)["iem:KCCU"]
+    assert [f"{r[0]:%m-%d %H:%M}" for r in got] == ["04-30 20:00", "05-01 00:00", "05-01 05:59"]
+    assert may == {"2022-05": True, "2023-05": False, "2024-05": False, "2025-05": False, "2026-05": False}
+
+
+def test_the_observed_gust_diagnostic_leaves_out_iced_and_below_mean_reports():
+    t = s.at(RULES, "2025-01-10", "08:20")
+    reports = s.series(t, 3, 0.0)                                          # a stopped anemometer: iced
+    reports[2] = (reports[2][0], 0.0, 0.0, None)
+    late = t + timedelta(hours=4)
+    reports += [(late, 50.0, 90.0, None), (late + timedelta(minutes=20), 99.0, 95.0, None)]   # the second: gust below mean
+    reports[0] = (reports[0][0], 0.0, None, None)
+    read = c.Read(RULES, reports, c.Winter("x", datetime(2025, 1, 10).date(), 1, "judge"))
+    assert read.gust_max[0] == 90.0 and read.ice["zero"]["reports"] == 10
+    line = next(x for x in p.counts_lines(RULES, {("iem:KCCU", "x"): read}, {}) if "lost to ice" in x)
+    assert "10 lift-hour reports" in line

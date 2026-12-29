@@ -19,6 +19,22 @@ RULES = Path(__file__).parent / "fixtures" / "station-gust-rules-e4f2fee7.json"
 RULES_SHA = "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020"
 
 
+@pytest.fixture(autouse=True)
+def on_main_branch(monkeypatch):
+    """As if dispatched from main; the check itself is tested in scripts/wind/test_on_main.py."""
+    monkeypatch.setattr(sg.on_main, "problem", lambda: None)
+
+
+@pytest.mark.parametrize("call", [lambda p: sg.pull(p, ["hrrr"], True, 1), lambda p: sg.pull(p, ["hrrr"], False, 0),
+                                  lambda p: sg.layout(p)])
+def test_off_main_refuses_pull_and_layout_before_anything(monkeypatch, tmp_path, call):
+    monkeypatch.setattr(sg.on_main, "problem", lambda: "not on main")
+    for name in ("prereg_problems", "done_keys", "locate", "read_points", "bucket"):
+        monkeypatch.setattr(sg, name, lambda *a, _n=name, **k: pytest.fail(f"{_n} touched before refusing"))
+    with pytest.raises(SystemExit, match="not on main"):
+        call(tmp_path)
+
+
 def test_config_counts():
     assert len(sg.cycles_of("hrrr")) == 906 and len(sg.cycles_of("nbm")) == 366
     assert 906 * len(sg.SOURCES["hrrr"]["hours"]) * len(sg.STATIONS) == 36240

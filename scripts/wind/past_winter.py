@@ -2,16 +2,21 @@
 """The past-winter wind test: reader, counts, official run. Rules: scripts/wind/prereg.json; arithmetic: wind_core.py.
 
     python3 scripts/wind/past_winter.py <workDir> self-test
+    python3 scripts/wind/past_winter.py <workDir> ready
     python3 scripts/wind/past_winter.py <workDir> counts
     python3 scripts/wind/past_winter.py <workDir> judge [--rerun-reason TEXT --verifier-ref TEXT]
 
-self-test  made-up data only. counts and judge refuse unless the rules file has the pinned sha256, nothing in it is pending,
+self-test  made-up data only.
+ready      is every station-month of observations the test needs marked as loaded? Object NAMES only: nothing is opened,
+           nothing counted but station-months, no record taken. A marked month can still hold no rows.
+counts and judge run from main only (on_main.py) and refuse unless the rules file has the pinned sha256, nothing in it is pending,
 the station pull is complete and the observation load is complete; judge also needs a counts run on record, and runs the
 self-test on the same commit first. Every counts and judge run takes a numbered record under wind/looks/past-winter/ in the
 private bucket BEFORE anything is tallied or scored; nothing there is overwritten. The first counts run commits the look.
 Neither mode prints a reading or a forecast value."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -26,6 +31,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import on_main  # noqa: E402
 import wind_core as c  # noqa: E402  (core puts scripts/issued on the path)
 from r2 import Store  # noqa: E402
 
@@ -106,10 +112,15 @@ def pull_markers(rules: dict, store: Store, work: Path, pin: str) -> dict[tuple[
     return out
 
 
+def truth_keys(rules: dict) -> dict[tuple[str, str], str]:
+    """(station, month) -> the marker the history load writes, for every month the test reads (look-back included)."""
+    return {(s, m): f"{TRUTH_PREFIX}{m}-{s.split(':')[1]}.json" for s in c.pool(rules) for m in truth_months(rules)}
+
+
 def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], int]:
     """(station, month) -> rows the history load wrote. Refuses unless every station-month is marked done."""
     have = set(store.list(TRUTH_PREFIX))
-    want = {(s, m): f"{TRUTH_PREFIX}{m}-{s.split(':')[1]}.json" for s in c.pool(rules) for m in truth_months(rules)}
+    want = truth_keys(rules)
     lacking = [k for k in want.values() if k not in have]
     if lacking:
         raise c.Refused(f"the observation load is not complete: {len(lacking)} of {len(want)} station-months are not marked "
@@ -122,6 +133,24 @@ def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str]
             raise c.Refused(f"{key} does not say it covers the whole month")
         out[k] = m["rows"]
     return out
+
+
+def ready(store: Store, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
+    """Says present or missing per station-month and returns the missing ones. It lists names and opens no object."""
+    rules = c.load_rules(rules_path, pin)
+    have = set(store.list(TRUTH_PREFIX))
+    missing = []
+    for (station, month), key in truth_keys(rules).items():
+        say(f"{station} {month}: {'present' if key in have else 'missing'}")
+        if key not in have:
+            missing.append(f"{station} {month}")
+    for station in c.pool(rules):   # read if there, never required: the last six UTC hours of 30 April local
+        for month in may_months(rules):
+            there = f"{TRUTH_PREFIX}{month}-{station.split(':')[1]}.json" in have
+            say(f"{station} {month} (30 April's last hours, not required): {'present' if there else 'missing'}")
+    say(f"{len(missing)} station-months missing: {', '.join(missing)}" if missing else
+        "every station-month the test needs is marked (names only: a marked month can still hold no rows)")
+    return missing
 
 
 # ---------------------------------------------------------------- reading the archive
@@ -143,11 +172,24 @@ def query(files: list[str], columns: str, where: str, args: list) -> list[tuple]
                        [files, *args]).fetchall()
 
 
-def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: dict) -> dict[str, list]:
+def may_months(rules: dict) -> list[str]:
+    """The May after each winter: it holds the last six UTC hours of 30 April local."""
+    return sorted({f"{w.last.year}-05" for w in all_winters(rules)})
+
+
+def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: dict, may: dict) -> dict[str, list]:
+    """may is filled with month -> whether there was a May file to read the last hours of 30 April from."""
     stations = c.pool(rules)
     files = parquet(store, [f"archive/source=wind-obs/month={m}/" for m in truth_months(rules)], work, hashes)
-    rows = query(files, OBS_COLUMNS, "source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND "
-                 "period_label = 'obs' AND list_contains(?, station_id)", [stations])
+    where = ("source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND period_label = 'obs' "
+             "AND list_contains(?, station_id)")
+    rows = query(files, OBS_COLUMNS, where, [stations])
+    for month in may_months(rules):   # only the hours that are still 30 April local; nothing else of May is read
+        late = parquet(store, [f"archive/source=wind-obs/month={month}/"], work, hashes)
+        may[month] = bool(late)
+        if late:
+            end = datetime(int(month[:4]), 5, 1, tzinfo=c.tz(rules)).timestamp()
+            rows += query(late, OBS_COLUMNS, where + " AND epoch(valid_end) < ?", [stations, end])
     rows = [(*r[:5], utc(r[5]), r[6], r[7], r[8], r[9]) for r in rows]
     have = {(r[3], f"{r[5]:%Y-%m}") for r in rows}
     short = sorted(k for k, n in loaded.items() if n and k not in have)
@@ -225,7 +267,7 @@ def counts_lines(rules: dict, reads: dict, present: dict) -> list[str]:
                        f"(truth share {valid / days:.0%}); gust-report share {x.gust_share:.1%} "
                        f"({x.gust_reports} of {x.reports_with_mean}); windy days {len(windy)}; storms {c.storms(windy)}")
             out.append("    days lost: " + ", ".join(f"{k} {v}" for k, v in x.lost.items()))
-            out.append("    lost to ice: " + "; ".join(f"{rule} {v['reports']} reports, {v['station-hours']} station-hours, "
+            out.append("    lost to ice: " + "; ".join(f"{rule} {v['reports']} lift-hour reports, {v['station-hours']} station-hours, "
                                                       f"{v['lift days']} lift days" for rule, v in x.ice.items()))
             have = [f"{m} day {lead}: {n} of {d}" for (m, s, wn, lead), (n, d) in sorted(present.items()) if (s, wn) == (station, w)]
             out.append("    forecast presence: " + ("; ".join(have) or "none"))
@@ -242,10 +284,15 @@ def records(store: Store, kind: str) -> list[dict]:
     with tempfile.TemporaryDirectory() as tmp:
         for n in numbers:
             base = f"{LOOKS}{kind}{n}/"
-            if base + "claim.json" not in keys:
+            first = next((base + x for x in ("claim.json", "started.json") if base + x in keys), None)
+            if first is None:
                 raise c.Refused(f"{base} has files but no claim; look at the record by hand")
-            claim = json.loads(store.get(base + "claim.json", Path(tmp) / "c.json").read_text())
-            out.append({"number": n, **claim, "finished": base + "result.json" in keys})
+            claim = json.loads(store.get(first, Path(tmp) / f"c{n}.json").read_text())
+            ended = next((x for x in ("result.json", "stopped.json") if base + x in keys), None)
+            body = json.loads(store.get(base + ended, Path(tmp) / f"e{n}.json").read_text()) if ended else {}
+            out.append({"number": n, **claim, "finished": ended == "result.json",
+                        "verdicts": {m: r["verdict"] for m, r in body.get("sources", {}).items()},
+                        "stopped": body.get("stopped")})
     return out
 
 
@@ -254,6 +301,31 @@ def record(store: Store, kind: str, number: int, name: str, body: dict) -> None:
         f = Path(tmp) / name
         f.write_text(json.dumps(body, indent=1, default=str))
         store.put_new(f"{LOOKS}{kind}{number}/{name}", f)
+
+
+@contextlib.contextmanager
+def stop_recorded(rules: dict, store: Store, kind: str, number: int):
+    """Once a run is on record, whatever ends it early is written beside it: no verdict for any source."""
+    try:
+        yield
+    except BaseException as e:
+        if isinstance(e, (c.Stop, c.Refused)):
+            why = f"{type(e).__name__}: {e}"
+        else:   # a library's message can quote a value: name and place only
+            last = traceback.extract_tb(e.__traceback__)[-1]
+            why = f"{type(e).__name__} at {Path(last.filename).name}:{last.lineno}"
+        record(store, kind, number, "stopped.json", {"stopped": why, "sources_affected": list(rules["sources"]),
+                                                     "at": datetime.now(c.UTC).isoformat()})
+        raise
+
+
+def earlier_lines(earlier: list[dict]) -> list[str]:
+    out = []
+    for x in earlier:
+        what = (", ".join(f"{m} {v}" for m, v in x["verdicts"].items()) if x["verdicts"] else
+                f"no verdict, stopped ({x['stopped']})" if x["stopped"] else "no result recorded")
+        out.append(f"earlier official run {x['number']}: {what}")
+    return out
 
 
 def code_commit() -> str:
@@ -271,6 +343,8 @@ def inputs_hash(hashes: dict) -> str:
 
 
 def gate(store: Store, work: Path, rules_path: Path, pin: str):
+    if why := on_main.problem():
+        raise c.Refused(why)
     rules = c.load_rules(rules_path, pin)
     c.check_open(rules)
     return rules, pull_markers(rules, store, work, pin), truth_markers(rules, store, work)
@@ -279,16 +353,19 @@ def gate(store: Store, work: Path, rules_path: Path, pin: str):
 def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
     rules, pulled, loaded = gate(store, work, rules_path, pin)
     commit = code_commit()
-    hashes: dict = {}
-    reports = load_reports(rules, store, work, loaded, hashes)
-    keys = load_forecast(rules, store, work, pulled, hashes, values=False)
+    hashes, may = {}, {}
+    keys = load_forecast(rules, store, work, pulled, hashes, values=False)   # keys only; a short archive refuses here
     number = len(records(store, "counts")) + 1
-    claim = {"rules_sha256": pin, "inputs_sha256": inputs_hash(hashes), "commit": commit,
-             "at": datetime.now(c.UTC).isoformat()}
-    record(store, "counts", number, "claim.json", claim)   # before anything is tallied
+    started = {"rules_sha256": pin, "commit": commit, "at": datetime.now(c.UTC).isoformat()}
+    record(store, "counts", number, "started.json", started)   # before any observation is read
     say(f"counts run {number} is on record; the look is committed")
-    lines = counts_lines(rules, read_truth(rules, reports), presence(rules, keys))
-    record(store, "counts", number, "result.json", {**claim, "lines": lines})
+    with stop_recorded(rules, store, "counts", number):
+        reports = load_reports(rules, store, work, loaded, hashes, may)
+        claim = {**started, "inputs_sha256": inputs_hash(hashes), "may_files": may}
+        record(store, "counts", number, "claim.json", claim)   # before anything is tallied
+        lines = counts_lines(rules, read_truth(rules, reports), presence(rules, keys))
+        lines.append("last six UTC hours of 30 April, May file: " + ", ".join(f"{m} {'read' if v else 'NONE'}" for m, v in may.items()))
+        record(store, "counts", number, "result.json", {**claim, "lines": lines})
     for line in lines:
         say(line)
     return lines
@@ -310,25 +387,31 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
     tested = self_test(rules)
     if not tested["ok"]:
         raise c.Refused("the self-test does not pass on this commit; nothing was read from the test data")
-    hashes: dict = {}
-    reports = load_reports(rules, store, work, loaded, hashes)
+    hashes, may = {}, {}
+    reports = load_reports(rules, store, work, loaded, hashes, may)
     rows = load_forecast(rules, store, work, pulled, hashes, values=True)
     number = len(earlier) + 1
     claim = {"rules_sha256": pin, "inputs_sha256": inputs_hash(hashes), "commit": commit, "at": datetime.now(c.UTC).isoformat(),
-             "rerun_reason": reason or None, "verifier_ref": verifier or None, "self_test": tested}
+             "rerun_reason": reason or None, "verifier_ref": verifier or None, "self_test": tested, "may_files": may}
     record(store, "run", number, "claim.json", claim)   # before any score is computed
     say(f"official run {number} is on record")
-    reads = read_truth(rules, reports)
-    fc = c.forecast_index(rows, c.pool(rules))
-    datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
-    result = {"sources": {m: c.judge_source(rules, d) for m, d in datas.items()}, "choices": c.CHOICES}
-    scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
-    result["diagnostics"] = {m: c.diagnostics(rules, datas[m], k) for m, k in scored.items()}
-    result["hrrr_minus_nbm"] = (c.between_sources(rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])
-                                if len(scored) == 2 else None)
-    record(store, "run", number, "result.json", {**{k: claim[k] for k in ("rules_sha256", "inputs_sha256", "commit")}, **result})
+    for line in earlier_lines(earlier):
+        say(line)
+    with stop_recorded(rules, store, "run", number):
+        reads = read_truth(rules, reports)
+        fc = c.forecast_index(rows, c.pool(rules))
+        datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
+        result = {"sources": {m: c.judge_source(rules, d) for m, d in datas.items()}, "choices": c.CHOICES}
+        scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
+        result["diagnostics"] = {m: c.diagnostics(rules, datas[m], k) for m, k in scored.items()}
+        result["hrrr_minus_nbm"] = (c.between_sources(rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])
+                                    if len(scored) == 2 else None)
+        result["earlier_runs"] = [{k: x[k] for k in ("number", "commit", "verdicts", "stopped")} for x in earlier]
+        record(store, "run", number, "result.json",
+               {**{k: claim[k] for k in ("rules_sha256", "inputs_sha256", "commit")}, **result})
     for m, r in result["sources"].items():
-        say(f"{m}: {r['verdict']}" + "".join(f"\n    {w}" for w in r["why"]))
+        before = "".join(f"run {x['number']} {x['verdicts'].get(m, 'no verdict')} | " for x in earlier)
+        say(f"{m}: {before}{'this run ' + str(number) + ' ' if earlier else ''}{r['verdict']}" + "".join(f"\n    {w}" for w in r["why"]))
     say(json.dumps(result, indent=1, default=str))
     return result
 
@@ -341,7 +424,7 @@ def say_and_summarise(line: str) -> None:
 
 
 def main(a: list[str]) -> int:
-    if len(a) < 2 or a[1] not in ("self-test", "counts", "judge"):
+    if len(a) < 2 or a[1] not in ("self-test", "ready", "counts", "judge"):
         print(__doc__)
         return 2
     work, mode = Path(a[0]), a[1]
@@ -357,6 +440,8 @@ def main(a: list[str]) -> int:
         if not os.environ.get("R2_BUCKET"):
             raise c.Refused("no bucket: set R2_BUCKET")
         store = Store(f"s3://{os.environ['R2_BUCKET']}")
+        if mode == "ready":
+            return 1 if ready(store, say_and_summarise) else 0
         if mode == "counts":
             counts(store, work, say_and_summarise)
         else:

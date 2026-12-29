@@ -41,11 +41,11 @@ CHOICES = [
     "The 30-day gust-row look-back includes the instant exactly 30 days earlier and sees only the winter's stretch (from 31 days before it).",
     "min_stations counts the stations that have at least one used row.",
     "Days lost by reason: no report in lift hours; a windy report but under 6 valid hours; under 6 valid hours otherwise. Each ice rule's loss: lift-hour reports it marks, lift hours and lift days valid without any ice rule and not with it.",
-    "Storms in counts: the episode rule on one station's own windy dates, and on all stations' dates pooled.",
+    "Storms in counts: the episode rule on one station's own windy dates, and on the pooled dates of only the stations that are in that winter.",
     "Diagnostic 'each station left out': the multiplier is kept, not refitted.",
-    "Diagnostic 'forecast against observed gust': per station and lead, the median of forecast value (no multiplier) over the highest lift-hour gust, judging winters, days with a gust.",
+    "Diagnostic 'forecast against observed gust': per station and lead, the median of forecast value (no multiplier) over the highest lift-hour gust (reports marked by ice and gusts below their own mean left out), judging winters, days with a gust.",
     "Diagnostic 'without the 7-day block that helps most': per floor, the block whose removal lowers the difference most.",
-    "The same_calls cut is set by the whole fit rule, its multiplier limits included (outside them the run stops).",
+    "The same_calls cut is set by fit.rule alone; fit.limits apply to the fit-winter multiplier only. If no cut exists, that table takes a PASS away and nothing stops.",
     "A rerun of the official run needs both a written reason and the verifier's confirmation as text; the code cannot check the confirmation itself.",
 ]
 
@@ -237,7 +237,8 @@ class Read:
         self.truth = np.array([r[0] for r in full], np.int8)                  # PRE_DAYS + winter.days
         self.truth30 = np.array([result(d, "30", any_ice)[0] for d in span], np.int8)
         own = span[PRE_DAYS:]
-        self.gust_max = np.array([max((g for *_, g, _l in days.get(d, []) if g is not None), default=np.nan) for d in own])
+        self.gust_max = np.array([max((g for _h, t, mean, g, _l in days.get(d, []) if g is not None and t not in any_ice
+                                        and not (mean is not None and g < mean)), default=np.nan) for d in own])   # diagnostic
         lost = {"no report in lift hours": 0, "windy report but under 6 valid hours": 0, "under 6 valid hours": 0}
         for d, (state, _v, windy_short) in zip(own, full[PRE_DAYS:]):
             if state == MISSING:
@@ -417,7 +418,8 @@ def judge_problems(rules: dict, data: Data, rows: dict, n: dict) -> list[str]:
 
 
 # ---------------------------------------------------------------- fit, tables, floors
-def fit(rules: dict, f: np.ndarray, o: np.ndarray) -> float:
+def cut_multiplier(rules: dict, f: np.ndarray, o: np.ndarray) -> float:
+    """fit.rule alone: the multiplier that puts the cut where calls are nearest the events."""
     threshold = rules["event"]["threshold_kmh"]
     e, s = int(o.sum()), np.sort(f)[::-1]
     if not 0 < e < len(s):
@@ -429,7 +431,12 @@ def fit(rules: dict, f: np.ndarray, o: np.ndarray) -> float:
         if not cuts:
             raise Stop("every forecast value of the fit is the same: no cut")
         u = min(cuts, key=lambda c: (abs(c[0] - e), c[0]))[1]
-    m = threshold / u if u > 0 else math.inf
+    return float(threshold / u if u > 0 else math.inf)
+
+
+def fit(rules: dict, f: np.ndarray, o: np.ndarray) -> float:
+    """The fit winters' multiplier: the cut, held to fit.limits."""
+    m = cut_multiplier(rules, f, o)
     if not MULTIPLIER_LIMITS[0] <= m <= MULTIPLIER_LIMITS[1]:
         raise Stop(f"multiplier outside {MULTIPLIER_LIMITS[0]} to {MULTIPLIER_LIMITS[1]}: a probable unit or grid fault")
     return float(m)
@@ -557,17 +564,21 @@ def score_source(rules: dict, data: Data, fit_rows: dict, rows: dict) -> dict:
     """Everything that decides, for one source whose sample rules are met."""
     m = fit(rules, fit_rows["f"], fit_rows["o"])
     out = {"multiplier": m, "tables": {}}
-    m_same = fit(rules, rows["f"], rows["o"])
+    try:   # the judging rows' own cut: no limits, and it never stops the run
+        m_same = cut_multiplier(rules, rows["f"], rows["o"])
+    except Stop:
+        m_same = None
     g = groups(rows)
     for name, k in (("as_issued", 1.0), ("fitted", m), ("same_calls", m_same)):
-        f = calls(rules, rows["f"], k)
+        f = calls(rules, rows["f"], k) if k is not None else np.zeros(len(rows["o"]), bool)   # no cut: no calls
         hits, rnd = random_csi(f, rows["o"], g)
         out["tables"][name] = {**table(f, rows["o"], rows), "persistence_CSI": csi(rows["p"], rows["o"]), "random_CSI": rnd,
                                "random_expected_hits": hits}
+    out["tables"]["same_calls"]["multiplier"] = m_same
     f = calls(rules, rows["f"], m)
     out["against"] = {"persistence": difference(rules, f, rows["p"], rows), "random": difference(rules, f, "random", rows)}
     s = out["tables"]["same_calls"]
-    same = s["CSI"] is not None and all(s[k] is not None and s["CSI"] > s[k] for k in ("persistence_CSI", "random_CSI"))
+    same = m_same is not None and s["CSI"] is not None and all(s[k] is not None and s["CSI"] > s[k] for k in ("persistence_CSI", "random_CSI"))
     ratio = out["tables"]["fitted"]["frequency_bias"]
     out["verdict"], out["why"] = decide(rules, [], ratio, out["against"], same)
     return out
