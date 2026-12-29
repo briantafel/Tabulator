@@ -3,7 +3,7 @@
  "old_winter_rules": {
   "bound": true,
   "written": "2026-12-29, before any score. Bound on main the same day after the counts run, which fixed the storm rule.",
-  "scorer": "scripts/trials/old_winters.py, on branch forecasting/trials-old-winters (to main after the verifier)",
+  "scorer": "scripts/trials/old_winters.py (its hand-run job is on branch forecasting/trials-old-winters)",
   "data": "The saved pairs file of run 46489374122 (sha256 bf3cfa13...), so all trials read what the November event-model run read. Valid days 1 November to 30 April of winters 2024-25 and 2025-26 only.",
   "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code copies out only the two old winters, so rows from any other date in the file are skipped (the saved file holds this season's November rows). A check then stops the run if any other date is left in the copy.",
   "rows": "West without Washington (known truth problem), strict mid stations, daily water, days 1-3 pooled, every input present in both arms",
@@ -301,7 +301,7 @@
    "kill_rule": "old_winter_rules.killed in this file",
    "blocked": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
    "next": {
-    "step": "No more old-winter runs. Its one independent test is the January to April 2024 replay, if Brian keeps it in that run. This season stays closed until the date cut is built.",
+    "step": "No more old-winter runs. Its one independent check is any-snow-2024 in the test list: frozen, not scored. This season stays closed until the date cut is built.",
     "date": null,
     "who": "forecasting, Opus 5.6"
    },

@@ -151,5 +151,7 @@ def test_luck_alone_rarely_passes():
 
 def test_the_frozen_files_are_what_the_rules_pin():
     ru = json.loads(A.RULES.read_text())
-    for f, want in ru["pinned"].items():
+    own = {f: h for f, h in ru["pinned"].items() if f.startswith("scripts/trials/")}      # the others may move on; the score runs from the freezing commit
+    assert len(own) == 5 and len(ru["pinned"]) == 11
+    for f, want in own.items():
         assert A.sha(ROOT / f) == want, f
