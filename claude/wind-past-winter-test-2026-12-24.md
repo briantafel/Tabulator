@@ -145,6 +145,28 @@ No Monarch Pass reading appears in any of these logs.
 
 One gap in the wording, said openly: the rule exempts "the reads listed in disclosures", and these are not listed there. That changes nothing in practice, because no rule has changed since the verifier passed the file and none will.
 
+### Second note of 2026-12-29, before the first pull: how the scorer reads the rules
+
+Written by the forecasting agent after reviewing the scorer (branch `claude/wind-scorer`, 04788798), on made-up data only. The rules file does not change. Where this note and the rules file differ, the rules file wins.
+
+**Which verdict counts after a rerun.** A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. The latest finished run then gives the verdict, whether it helps or hurts a source. Every earlier run, and its verdict if it reached one, is shown beside it.
+
+**What a stop means.** Some faults stop the run instead of giving a verdict, such as a fitted multiplier under 0.5 or over 3. A stop is recorded with its reason, and it stops both sources, because one run judges both. If an error is found and confirmed, it is corrected and the run is made again under the rerun rule. If no error is found, both sources are recorded as UNRESOLVED and their judging winters are used up.
+
+**The seven readings, as confirmed:**
+
+1. **Gust look-back:** exactly 30 days, the moment 30 days earlier included. It sees only data from 31 days before the winter's first day, so for the last three days of October, used only for "same as today", it can be up to about three days shorter.
+2. **At least two stations:** a station counts if it has at least one used row.
+3. **Calls matched to events:** this table uses the fit's cut and its rule for ties, but not the 0.5 to 3 limits. Those apply only to the multiplier fitted on the fit winters. The scorer first applied them here too, which could have erased a verdict; that is to be corrected before the pull.
+4. **Days lost:** no report in lift hours; a windy report but under 6 valid hours; under 6 valid hours otherwise. Ice losses count lift-hour reports, station-hours and lift days, for each rule by itself and for all three together. Printed only.
+5. **Storms:** counts prints them for each station by itself and for all stations that are in that winter together. The storm rule that decides uses the used rows of the judging winters.
+6. **Diagnostics:** leaving a station out keeps the multiplier. Forecast against observed gust is the median, by station and lead, of the forecast before any multiplier over the day's highest lift-hour gust, leaving out reports marked by ice and gusts below their own mean. The block that "helps most" is the one whose removal lowers the difference most. None of these decides anything.
+7. **Rerun:** the scorer asks for the written reason and the verifier's reference as text. It cannot check the reference itself; a person must.
+
+Only reading 3, as first built, could realistically have changed a verdict.
+
+**The last six hours of 30 April.** Files are kept by UTC month, so 18:00 to midnight Colorado time on 30 April sits in the May file. The rules count those hours in one place only: the share of reports that carry a gust. If the May file is read, they are counted. If it is not, about 0.1% of a winter's reports are missing from that share, and no lift day is touched. Which of the two applied is to be stated with the result.
+
 ## Reader: changes against the design
 
 1. Readings come about every 20 minutes, stamped with an instant. Build hours from reports.
