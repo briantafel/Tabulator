@@ -14,6 +14,11 @@ on:
         type: choice
         options: [coverage, counts, score]
         default: counts
+      stations:
+        description: "truth stations: strict (the pre-registered ones) or app (post hoc check P1, decides nothing)"
+        type: choice
+        options: [strict, app]
+        default: strict
 
 permissions:
   contents: read
@@ -28,6 +33,7 @@ jobs:
     timeout-minutes: 90
     env:
       MODE: ${{ inputs.mode }}
+      STATIONS: ${{ inputs.stations }}
     steps:
       - name: Main only
         run: |
@@ -73,14 +79,15 @@ jobs:
       - uses: actions/cache@v4   # fixed date ranges: asked of AWDB once
         with:
           path: ${{ runner.temp }}/fill
-          key: ensrow-awdb-1
+          key: ensrow-awdb-${{ inputs.stations == 'app' && 'app-' || '' }}1
 
       - name: Readings the archive lacks (amendment A1)
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/fill"
-          node scripts/ensrow/fill_awdb.mjs "$RUNNER_TEMP/data/station_pairs.csv" "$RUNNER_TEMP/fill/awdb.json"
+          from="$RUNNER_TEMP/data/station_pairs.csv"; [ "$STATIONS" != app ] || from=public/season.json
+          node scripts/ensrow/fill_awdb.mjs "$from" "$RUNNER_TEMP/fill/awdb.json"
           sha256sum "$RUNNER_TEMP/fill/awdb.json"
 
       - name: Run
@@ -88,7 +95,7 @@ jobs:
         run: |
           set -euo pipefail
           D="$RUNNER_TEMP/data"
-          python3 scripts/ensrow/hindcast.py "$D/archive" "$D/station_pairs.csv" "$RUNNER_TEMP/out" --mode "$MODE" --fill "$RUNNER_TEMP/fill/awdb.json"
+          python3 scripts/ensrow/hindcast.py "$D/archive" "$D/station_pairs.csv" "$RUNNER_TEMP/out" --mode "$MODE" --stations "$STATIONS" --fill "$RUNNER_TEMP/fill/awdb.json"
           [ "$MODE" != coverage ] || exit 0
           cat "$RUNNER_TEMP/out/ensrow_report.md" >> "$GITHUB_STEP_SUMMARY"
           # Also in the log: a cloud session cannot download artifacts.
@@ -99,7 +106,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ensrow-${{ inputs.mode }}
+          name: ensrow-${{ inputs.mode }}-${{ inputs.stations }}
           path: ${{ runner.temp }}/out/
           retention-days: 90
           if-no-files-found: warn

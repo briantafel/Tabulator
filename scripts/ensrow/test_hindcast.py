@@ -212,3 +212,8 @@ def test_awdb_reply_is_read_in_metric():
         {stationElement: {elementCode: 'WTEQ', storedUnitCode: 'in'}, values: [{date: '2021-01-02', value: 1}]}]}], o);
       console.log(JSON.stringify([n, o, stationsOf('resort_id,tier,station_id,truth_source,station_name,pair_quality\\na,mid,S2,snotel,"X, Y",strict\\nb,mid,S1,snotel,Z,strict\\nc,top,S3,snotel,Z,strict')]))""")
     assert got == [2, {"S1": {"2021-01-02": {"temp_max": 0, "swe": 25.4}}}, ["S1", "S2"]]
+
+
+def test_app_stations():
+    got = h.app_pairs({"resorts": {"alta": {"station": {"id": "766:UT:SNTL"}}, "vail": {}, "stowe": {"station": {"id": "x"}}}})
+    assert got == {"alta": ("snotel", "766:UT:SNTL")}
