@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-29T10:11:50.455Z",
+ "generatedAt": "2026-12-29T11:12:13.757Z",
  "forecastGeneratedAt": "2026-12-29T06:07:57.150Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-29T10:11:47.110Z",
+ "blendGeneratedAt": "2026-12-29T11:12:09.124Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-29T09:11:50.194Z",
@@ -18,17 +18,17 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 144\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
+   "text": "Bear Valley is forecast for about 143\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 136\", 70\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 134\", 70\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 98\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
+   "text": "Mammoth is forecast for about 99\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Wasatch",
@@ -43,7 +43,7 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Tuesday, Wednesday and Thursday."
+   "text": "Cypress Mountain is forecast for about 30\". Whistler follows. Heavy snow at Cypress Mountain Tuesday, Wednesday and Thursday."
   },
   {
    "key": "the Cascades",
@@ -53,7 +53,7 @@
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Le Massif is forecast for about 24\", all of it Tuesday. Jay Peak and Mont-Sainte-Anne follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
+   "text": "Le Massif is forecast for about 23\", all of it Tuesday. Jay Peak and Mont-Sainte-Anne follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
   },
   {
    "key": "the Kootenays",
@@ -76,7 +76,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-29T10:11:47.110Z"
+   "issuedAt": "2026-12-29T11:12:09.124Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -88,7 +88,7 @@
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-28T21:00:00+00:00"
+   "issuedAt": "2026-12-29T11:00:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
@@ -100,7 +100,7 @@
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-29T10:04:00+00:00"
+   "issuedAt": "2026-12-29T11:08:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -124,12 +124,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T10:11:50.455Z"
+   "issuedAt": "2026-12-29T11:12:13.757Z"
   }
  ],
  "api": {
   "day": "2026-12-29",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
