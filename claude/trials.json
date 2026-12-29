@@ -1,11 +1,11 @@
 {
- "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, killed, in-proof, live, dropped. Nothing is deleted. Brian said yes on 2026-12-29 to the first three (event-model-1, lone-model, nbm-hrrr) on winters 2024-25 and 2025-26; the rest are designs awaiting a yes.",
+ "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, no sign (finished, result in runs), killed, in-proof, live, dropped. Nothing is deleted. Brian said yes on 2026-12-29 to the first three (event-model-1, lone-model, nbm-hrrr) on winters 2024-25 and 2025-26; the rest are designs awaiting a yes.",
  "old_winter_rules": {
   "bound": true,
   "written": "2026-12-29, before any score. Bound on main the same day after the counts run, which fixed the storm rule.",
   "scorer": "scripts/trials/old_winters.py, on branch forecasting/trials-old-winters (to main after the verifier)",
   "data": "The saved pairs file of run 46489374122 (sha256 bf3cfa13...), so all trials read what the November event-model run read. Valid days 1 November to 30 April of winters 2024-25 and 2025-26 only.",
-  "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code stops, it does not skip.",
+  "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code copies out only the two old winters, so rows from any other date in the file are skipped (the saved file holds this season's November rows). A check then stops the run if any other date is left in the copy.",
   "rows": "West without Washington (known truth problem), strict mid stations, daily water, days 1-3 pooled, every input present in both arms",
   "directions": "Fit on one winter, judge on the other, both ways",
   "equal_calls": "The blend is re-cut to make exactly as many calls as the trial, days 1-3 together, one cut for all stations. The other way round is printed as a reading.",
@@ -199,8 +199,9 @@
    "date": "2026-12-29",
    "luck_bar": 2.53,
    "check": "Reproduced November's +0.029 and +0.013 for event-model-1, so the run counts",
-   "verifier": "not yet checked"
-  }
+   "verifier": "passed 2026-12-29"
+  },
+  "correction": "2026-12-29, after the score run: `refused` said the code stops and does not skip. That was untrue; it skips first, then checks. Wording only, no score changed."
  },
  "trials": [
   {
@@ -208,7 +209,7 @@
    "title": "Chance of any snow (event model, method 2) instead of the blend at 2.5 mm",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "running",
+   "status": "no sign",
    "created": "2026-12-29",
    "change": "Call any snow from the event model instead of \"blend is 2.5 mm or more\"",
    "idea_id": null,
@@ -330,7 +331,7 @@
    "title": "Middle of three when one model stands alone",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "running",
+   "status": "no sign",
    "created": "2026-12-29",
    "change": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
    "idea_id": null,
@@ -441,7 +442,7 @@
    "test_plan_id": null,
    "closed": null,
    "thread": "Big storms",
-   "stage": "trial",
+   "stage": "stopped",
    "does": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
    "found": "No sign on the old winters. It lost 13 of our 230 correct calls on 40 mm days.",
    "dataUsed": [
@@ -482,7 +483,7 @@
    "title": "Add NBM and HRRR on big days only",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "running",
+   "status": "no sign",
    "created": "2026-12-29",
    "change": "Lets the two US models join the blend when 20 mm or more is called.",
    "idea_id": null,
@@ -613,7 +614,7 @@
    "test_plan_id": null,
    "closed": null,
    "thread": "Big storms",
-   "stage": "trial",
+   "stage": "stopped",
    "does": "Lets the two US models join the blend when 20 mm or more is called.",
    "found": "No sign when the model runs are the same age. With runs 7 hours newer, one winter of two leans its way.",
    "dataUsed": [
@@ -631,8 +632,8 @@
      "how": "Narrower version of the test that failed"
     }
    ],
-   "usableEstimate": "May 2027",
-   "usableSort": "2027-05-15",
+   "usableEstimate": "",
+   "usableSort": "",
    "usableBasis": "Needs new days on the current NBM version.",
    "resultPointer": "trials.json, run 52553885962",
    "lastRun": {
