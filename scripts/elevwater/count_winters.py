@@ -5,8 +5,9 @@
 Reads the station list ewg-1 already saved (names, positions, element begin and end dates) and scripts/elevwater/lists.json.
 No source is asked and no reading is opened. A winter is 1 Nov to 30 Apr and counts when the listed PREC record spans all
 of it, so these are UPPER BOUNDS: gaps inside a record are not seen here.
-Rules: claude/prereg-elevation-water-ewg-2-DRAFT.md sections 3 and 6 (commit 0a83143a, before this count). One version only:
-a couple stands at its midpoint, 100 km from midpoint to target, every SNOTEL station of the ten states trains, 50 km held out."""
+Rules: claude/prereg-elevation-water-ewg-2-DRAFT.md sections 3 and 6 (first committed in 0a83143a). Fifth and current version:
+a couple stands at its midpoint, 100 km from midpoint to target, every SNOTEL station of the ten states trains, 50 km held out,
+and the nine winters 2014-15 to 2022-23 train."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +25,7 @@ from freeze_lists import FT, km, range_of, western_resorts  # noqa: E402
 from r2 import Store  # noqa: E402
 
 KEY = "elevwater/ewg-1/meta/stations.json"       # read only: that folder is frozen
-STAGE_A, TRAIN = range(2004, 2014), range(2014, 2024)
+STAGE_A, TRAIN = range(2004, 2014), range(2014, 2023)       # 2023-24 is held for the 2024 replay
 STAGE_B_TO = "2027-12-10"
 NEAR_KM, HOLD_KM = 100, 50
 MIN_TRAIN, MIN_PAIR_WINTERS, MIN_PER_RANGE, MIN_PAIRS, MIN_RANGES = 6, 5, 2, 25, 4
@@ -105,7 +106,7 @@ def report(listed: list[dict], lists: dict) -> str:
     t = {i: winters(raw[i], TRAIN) for i in by_id}
     is_open = {i: any(e >= STAGE_B_TO for _, e in prec(raw[i])) for i in by_id}
     cs = couples(stations, t)
-    out = [f"SNOTEL stations in the ten states: {len(stations)}; with {MIN_TRAIN}+ winters 2014-24: {sum(len(v) >= MIN_TRAIN for v in t.values())}; "
+    out = [f"SNOTEL stations in the ten states: {len(stations)}; with {MIN_TRAIN}+ winters 2014-23: {sum(len(v) >= MIN_TRAIN for v in t.values())}; "
            f"training couples: {len(cs)}"]
 
     def check(lo, hi, mid):
@@ -115,7 +116,7 @@ def report(listed: list[dict], lists: dict) -> str:
     def ok_b(c):
         return c["open"] and c["held"]
     def line(what, c):
-        return (f"  {what}: {c['a']} winters 2004-14, {c['own']} winters 2014-24, held-out couples {'yes' if c['held'] else 'NO'}, "
+        return (f"  {what}: {c['a']} winters 2004-14, {c['own']} winters 2014-23, held-out couples {'yes' if c['held'] else 'NO'}, "
                 f"both gauges open {'yes' if c['open'] else 'NO'}")
     rows = [(p, check(p["low"], p["high"], (p["mid_lat"], p["mid_lon"]))) for p in lists["pairs"]]
     past = [(p, c) for p, c in rows if not p["forward_only"]]
