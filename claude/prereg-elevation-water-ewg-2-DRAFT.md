@@ -290,7 +290,7 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 
 | When | Step | Owner and model |
 |---|---|---|
-| Done | Count SNOTEL gauge winters, dates only (runs 52454998697, 52459854326 and 52473614948) | forecasting, Opus 5.6 |
+| Done | Count SNOTEL gauge winters, dates only (runs 52454998697, 52459854326, 52473614948 and 52572416089) | forecasting, Opus 5.6 |
 | 1. By 31 Dec | Brian's yes; verifier rechecks this text | Brian; verifier, Opus 5.6 |
 | 2. By 2 Jan | Rules file `ewg-2.json`; frozen station pool, couples, test pairs, areas, set T; sealed list, refusal function and its test | forecasting, Opus 5.6 |
 | 3. By 4 Jan | `slopes.py`: couples, weights, pull toward the West, sigma, k, L, hold-outs. Tests on made-up data: recovers a planted slope, never uses a held-out station, gives 0 where there is none | forecasting, Opus 5.6 |
@@ -482,3 +482,5 @@ Replaces the calendar holds listed above. Sealing by station; Utah and 10 boards
 ## Sixth rule version, 2026-12-29 (not checked by the verifier)
 
 **One change: winter 2023-24 returns to training, so ten winters train, and the 2024 replay is gone.** Brian's yes that day is the approval of record. An earlier line in our notes called the hold "settled (Brian)" before he had answered; that line was wrong. The reason comes from outside the counts: the past model runs turned out to start in February. The change can only add couples and training winters, never remove them. It is the fourth version's set of winters again, whose count is already known (27 pairs in 4 ranges, 34 in 5), so nobody can call it blind to the count. No minimum, distance, limit or look changed.
+
+**Its count, run 52572416089 (commit 25f6e118, the rule was pushed first; dates only, no reading opened):** 781 stations with 6 or more training winters, 752 couples. Stage A 27 pairs in 4 ranges, still only 2 to spare. Stage B 34 pairs in 5 ranges without Utah, 47 in 6 with it. Set T 4 of 4, ten training winters each. 39 of 40 resorts, Jackson included; Mammoth stays at g = 1. Every pair gets the same answer as in the fifth version. These are upper bounds from listed dates.
