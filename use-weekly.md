@@ -438,12 +438,12 @@
 
 ### Any snow, checked on early 2024 (test)
 
-- Proof: claude/prereg-any-snow-2024-2026-12-29.md
+- Proof: run 52578987937 (2026-12-29): NO ANSWER
 - Feeds: Models and weights
-- Days since last use or test: never run
-- Next: Verifier checks the job. Then it is started once, by hand. (verifier, Opus 5.6)
-- Make it better: Nothing may change now.
-- Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
+- Days since last use or test: 0
+- Next: Done. It is never run again. (forecasting, Opus 5.6)
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
 
 ### Wind gusts on past winters (test)
 
@@ -805,7 +805,7 @@
 ## Data held, reserved or set aside
 
 - winter-2023-24-training: released. Held by ewg-2. Released when: Released 2026-12-29.
-- jan-apr-2024-replay: held. Held by any-snow-2024. Released when: The any-snow check has been scored once.
+- jan-apr-2024-replay: released. Held by any-snow-2024. Released when: Released 2026-12-29.
 - ewg-2-sealed-stations: PROPOSED, not in force. Held by ewg-2. Released when: The last look that uses them.
 - ewg-2-stage-a-winters: PROPOSED, not in force. Held by ewg-2. Released when: Stage A has been run, or ewg-2 is dropped.
 - issued-score-sample: held. Held by issued-score. Released when: Both looks are recorded or the test is closed.
@@ -823,7 +823,7 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### New this week
 
-- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024. That test was scored once on 2026-12-29: no answer (run 52578987937).. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 - fact-line (fact-line, use): Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast. Status: open. Expected gain: unknown. Effort: small. Risk: Readers may take it as a forecast, or "the top" as the summit. Owner: data-engineer, Sonnet 5.6. Next: Run the fixed checks on each resort's gauge record..
 - gefs-old (gefs-old, new): Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend. Status: parked. Expected gain: unknown. Effort: medium. Risk: A coarse model's errors are not our blend's errors. Owner: forecasting, Opus 5.6. Next: Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21..
 - lidar (lidar, new): Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019. Status: parked. Expected gain: unknown. Effort: medium. Risk: Melt at the base makes the ratio look too steep. Owner: forecasting, Opus 5.6. Next: Pick usable flights after the old-winters stage..
@@ -840,7 +840,7 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Rejected or dropped (do not propose again without a new fact)
 
-- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024. That test was scored once on 2026-12-29: no answer (run 52578987937).. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 
 <!-- ideas:end -->
 

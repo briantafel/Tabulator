@@ -13,7 +13,7 @@ Data feeds as checked on 2026-12-29.
 | ens-row | you | run 52467726401, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | ewg-1-f | waiting | never | 2027-05-01 | can't estimate | goals not in this copy |
 | ewg-2 | design | never | 2027-01-10 | February 2027 at best: top half only, opt-in estimate | goals not in this copy |
-| any-snow-2024 | testing | never | none set | February 2027 at the earliest | goals not in this copy |
+| any-snow-2024 | stopped | run 52578987937, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | replay-2024 | stopped | never | none set | can't estimate | goals not in this copy |
 | nbm-line | live | never | 2027-01-02 | Live since December 2026 | goals not in this copy |
 | nbm-line-far | testing | never | 2027-01-02 | January 2027, if the review says keep | goals not in this copy |
@@ -41,7 +41,7 @@ Data feeds as checked on 2026-12-29.
 | nbm-member | stopped | run 45450719859, 2026-11-24 | none set | can't estimate | goals not in this copy |
 | om-day1 | stopped | run 45475246392, 2026-11-24 | none set | can't estimate | goals not in this copy |
 | canada-wet | stopped | run 45537283332, 2026-11-25 | none set | can't estimate | goals not in this copy |
-| event-model | ready | 2026-11-30 (an earlier run; this entry itself has not run) | none set | February 2027 at the earliest | goals not in this copy |
+| event-model | ready | 2026-11-30 (an earlier run; this entry itself has not run) | none set | No date | goals not in this copy |
 | test-c | live | run 51249998041, 2026-12-23 | none set | Switched on December 29, 2026, Wasatch only | goals not in this copy |
 | hrrr-member | stopped | run 45066700832, 2026-11-22 | none set | can't estimate | goals not in this copy |
 | lone-model | stopped | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
@@ -130,14 +130,14 @@ Data feeds as checked on 2026-12-29.
 
 ## any-snow-2024: Any snow, checked on early 2024
 
-- Last ran: never
-- Found: Nothing scored. The rules, model and station list are frozen. (pointer: claude/prereg-any-snow-2024-2026-12-29.md)
-- Data: feeds NOT CHECKED, not checked: one-off past pull (no live feed). So far: not counted. Needed: 6 storms, 10 weeks, 20 resorts, 90% of station-days.
-- Next: Verifier checks the job. Then it is started once, by hand. (verifier, Opus 5.6)
-- Could be used: February 2027 at the earliest. Basis: "No answer" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.
+- Last ran: run 52578987937, 2026-12-29
+- Found: No answer. The model scored 0.028 higher than our blend, but with 8 storms the range runs from 0.010 lower to 0.067 higher, so it could be no gain at all. It used 26 resorts: Kirkwood's and Telluride's gauges did not exist yet. (pointer: run 52578987937 (2026-12-29): NO ANSWER)
+- Data: feeds NOT CHECKED. So far: not counted. Needed: 6 storms, 10 weeks, 20 resorts, 90% of station-days.
+- Next: Done. It is never run again. (forecasting, Opus 5.6)
+- Could be used: can't estimate. No answer is not a pass, so nothing goes live from it.
 - Goal: goals not in this copy
-- Make it better: Nothing may change now.
-- Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
 
 ## replay-2024: Replay our blend on January to April 2024
 
@@ -439,10 +439,10 @@ Data feeds as checked on 2026-12-29.
 ## event-model: Chance of any snow
 
 - Last ran: 2026-11-30 (an earlier run; this entry itself has not run)
-- Found: Passed in November on both old winters: a small gain at 2.5 mm on days 1-3, none at 10 mm. Checked again on 2026-12-29 at equal calls: no sign, because it does not clear the luck check for 33 ideas tried. (pointer: Run 46489374122)
+- Found: Passed in November on both old winters: a small gain at 2.5 mm on days 1-3, none at 10 mm. Two checks on 2026-12-29: no sign on the old winters (the luck check is not cleared), and no answer on early 2024. (pointer: Run 46489374122)
 - Data: feeds arriving. So far: not counted. Needed: not stated.
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
-- Could be used: February 2027 at the earliest. Basis: Needs the check on early 2024, the verifier and your yes. That check is small: about a 16 to 32% chance to pass if the gain is real.
+- Could be used: No date. Basis: Early 2024 gave no answer. It needs new storms, a new plan, the verifier and your yes.
 - Goal: goals not in this copy
 - Trial event-model-1: no sign. Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
 - Make it better: Not ready as a printed percent: its level moved between winters.
@@ -543,7 +543,7 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### New this week
 
-- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024. That test was scored once on 2026-12-29: no answer (run 52578987937).. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 - fact-line (fact-line, use): Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast. Status: open. Expected gain: unknown. Effort: small. Risk: Readers may take it as a forecast, or "the top" as the summit. Owner: data-engineer, Sonnet 5.6. Next: Run the fixed checks on each resort's gauge record..
 - gefs-old (gefs-old, new): Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend. Status: parked. Expected gain: unknown. Effort: medium. Risk: A coarse model's errors are not our blend's errors. Owner: forecasting, Opus 5.6. Next: Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21..
 - lidar (lidar, new): Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019. Status: parked. Expected gain: unknown. Effort: medium. Risk: Melt at the base makes the ratio look too steep. Owner: forecasting, Opus 5.6. Next: Pick usable flights after the old-winters stage..
@@ -560,7 +560,7 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Rejected or dropped (do not propose again without a new fact)
 
-- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024. That test was scored once on 2026-12-29: no answer (run 52578987937).. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 
 <!-- ideas:end -->
 
