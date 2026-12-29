@@ -40,7 +40,7 @@ A variant missing an input saves no row for that day. It never falls back to arm
 **Moving up.** A lead goes to the proof lane if it wins in both old winters; its storm-by-storm 90% range is above 0 in at least one and not wholly below 0 in the other; it survives the false-winner check; it does no harm at 40 mm; and it is not worse live after 5 storms. Then the verifier checks it and Brian says yes. **Trial 1 does not wait for the 5 live storms, because its proof is the 2024 data.**
 
 **Untouched data we have:**
-1. **January to April 2024: unread for our blend, not untouched.** Ensembles were scored at mid stations that winter. **One scoring run, two questions:** harm at the resort tops, and trial 1. Registered together, before the pull. Nothing else uses winter 2023-24 until then, by a refusal in the code. Rules and power: `claude/ideas-elevation-faster-2026-12-29.md`.
+1. **February to April 2024, past model runs only: unread for our blend, not untouched.** Ensembles were scored at mid stations that winter. **One scoring run, one question:** trial 1, as the test `any-snow-2024`, frozen on main (cd36005a). The height half is dropped and winter 2023-24's gauges are back in use (Brian, 2026-12-29). They may never judge a height rule.
 2. **Days after a test is registered.** Slow, always honest.
 3. **GEFS with gauges, 2020-21 to 2022-23,** for ideas that need only an ensemble. Already read at mid stations, so weaker.
 
@@ -86,12 +86,12 @@ The scorer holds a list of allowed outputs, with a test that fails if it prints 
 
 | # | One change | Main measure | Data in hand | First lead | Earliest proof | How it could fool us |
 |---|---|---|---|---|---|---|
-| **1** | **Chance of any snow** from the event model (`event_model.py`, method 2) instead of "blend is 2.5 mm or more" | Hit rate at equal calls, 2.5 mm, days 1-3 | Both winters: gate **passed** 2026-11-30. **At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030).** About 0 at 10 mm | Rerun on this season, cut as below: first half of January | 2024 replay, planned for February. Power about 40 to 57% if the true gain is +0.021 | It helps "any snow", not powder. In one of two winters the gain is not clear. Its level moved between winters: 50-70% came true 51% of the time in one, 62% in the other. Not ready as a printed percent |
+| **1** | **Chance of any snow** from the event model (`event_model.py`, method 2) instead of "blend is 2.5 mm or more" | Hit rate at equal calls, 2.5 mm, days 1-3 | Both winters: gate **passed** 2026-11-30. **At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030).** About 0 at 10 mm | Rerun on this season, cut as below: first half of January | `any-snow-2024`, one run on February to April 2024. **Chance to pass about 16 to 32% if the true gain is +0.021** (verifier; it replaces the 40 to 57% written here before), so "no answer" is likely | It helps "any snow", not powder. In one of two winters the gain is not clear. Its level moved between winters: 50-70% came true 51% of the time in one, 62% in the other. Not ready as a printed percent |
 | **2** | **Lone model:** if one corrected model is over 2 times the mean of the other two and the blend is 20 mm or more, use the middle of the three | Hit rate at equal calls, 20 mm, days 1-3; no lost hits at 40 mm | Both winters, all three models | First or second week of January, old winters only | Days after 2027-05-01 | Rare: a lone GEM comes about 4 storms a winter. It may cut real 40 mm days, as the 25 mm limit did |
 | **3** | **NBM (days 1-3) and HRRR (day 1)** join only when the blend or NBM is 20 mm or more | Hit rate at equal calls, 20 mm | Both winters; live NBM v5.0 since November | Old winters known: +0.012 and +0.027 at 20 mm, not at equal calls. Live: about mid-January | 2027-05-01 | Much of the gain was a newer run, not a better model. Both failed their 10 mm gates. The old wins were on NBM v4.3 |
 | **4** | **ECMWF 9 km** in place of 25 km | Hit rate at equal calls, 10 mm, days 1-3 | Live since 2026-12-22. Days 1-7 back to 2025-10-01 at Open-Meteo, not pulled, some holes | About a week after the pull | 2027-05-01 or later | One old winter, so fit and judge share it |
 | **5** | **Average our last three forecasts** for days 2-3 | Hit rate at equal calls, 10 mm, days 2-3; no loss at 20 mm | Both winters (older leads of the same runs) | First or second week of January | 2027-05-01 | Smooths big days away. It uses older data, against our freshness rule, so it must win clearly |
-| **6** | **GEFS mean** as a fourth member, days 1-3 | Hit rate at equal calls, 10 mm, days 1-3 | Five winters: 2020-21 to 2022-23, 2024-25, 2025-26. **2023-24 is held** | Known: 0.00 to +0.02, not at equal calls | 2027-05-01 | Mostly volume. The 2025-26 result has been read already |
+| **6** | **GEFS mean** as a fourth member, days 1-3 | Hit rate at equal calls, 10 mm, days 1-3 | Six winters from 2020-21 | Known: 0.00 to +0.02, not at equal calls | 2027-05-01 | Mostly volume. The 2025-26 result has been read already |
 | **7** | **Rain or snow by 6-hour block** from NBM's low and high snow line | Rain or snow right at station height, false alarms and hits | NBM both winters and live | Late January, old winters | 2027-05-01; the Sierra maybe 2028 | Station temperature is not resort temperature. Few warm storms |
 | **8** | **GEM's three models apart** | Hit rate at equal calls, 10 mm, day by day, days 1-3 | Since 2026-12-28 only | About 30 storm dates: mid-February | Next winter | One part-season. The splice near hour 84 can look like skill |
 
@@ -183,7 +183,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | Northeast factors | More truth: COOP sites in Vermont and New York | None before the look |
 | Ensemble-row odds | None: rules just frozen | A PASS takes the Beta label off |
 | ewg-1, forward look | Cancel both looks when ewg-2 binds | None: it failed |
-| ewg-2 | Done: 2023-24 is out of its training. Next, the 2024 replay | Opt-in estimate above mid; the gauge fact line |
+| ewg-2 | Ten training winters, 2023-24 included. The 2024 replay is dropped | Opt-in estimate above mid; the gauge fact line |
 | NBM snow line, days 1-3 | Read it on time: due 2027-01-02 | Already on; the review keeps or reverts it |
 | NBM snow line, days 0, 4-6 | Same | If it holds: the switch `forecast.snowLineFar` |
 | Weekly refit | Resample whole storms | Its own gate, 2027-01-08 |
@@ -200,7 +200,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | Blend against ensemble (done) | None | Done: the blend stays |
 | 25 mm limit, first test (failed) | Trial 2: cut only when one model stands alone | None |
 | Warm cap, days 4-6 (no verdict) | A new plan on this winter's days | None |
-| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter, **not 2023-24**, which is held for the replay | **Done:** the Wasatch line has been live on days 1-3 since 2026-12-29 (main 017b9a36) |
+| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter | **Done:** the Wasatch line has been live on days 1-3 since 2026-12-29 (main 017b9a36) |
 | Sheet on warm days (done) | Trial 7. **Read its result with care: the Wasatch, run as a control, failed too** (2.9 times the depth gain on warm days, 1.8 on cold). So part of the over-call is the measuring stick, not our forecast | None |
 | Neighbour amounts (failed) | Only stations within 5 km, after the pairing is fixed | None |
 | Storm type (failed) | None: forecast labels carried almost no signal | None |
@@ -239,18 +239,18 @@ The plan page now has two dates: ours, and Brian's goal. A goal changes how hard
 | Ensemble-row odds | Nothing left to speed up: a score run exists (52467726401). I have not read it | - |
 | ewg-2, Stage A | Build steps side by side; pull training data before binding | The made-up-data tests |
 | ewg-2, top and base | Bind in the first week of January; add low boards before binding | 12 and 20 storm weeks |
-| 2024 replay | Run the probe this week; build the refusal while it runs | It waits for Stage A's frozen slopes |
+| Any-snow check, early 2024 | Build the pull-and-score job | More storms: that spring is what it is |
 | NBM line, both reviews | Read them the day they are ready | 21 days **and** 12 warm storms |
 | Weekly refit | Nothing | Its own gate, monthly |
 | Wind, past winters | Brian's three answers; then the pull | 40 windy days |
 | Wind, live season | Ask the free NWS feed for ridge stations now | A winter of windy days |
 | ECMWF 9 km | Pull its runs back to 2025-10-01 now | One old winter is not proof |
-| Tahoe and Cascades map gates | Save the maps' values now; rebuild old maps from NBM's archive, **not for 2023-24** | Their storm counts |
+| Tahoe and Cascades map gates | Save the maps' values now; rebuild old maps from NBM's archive | Their storm counts |
 | Tahoe new-snow gate | Import the Snow Lab file (PR #78) | 30 cold board days in 10 storms |
 | Warm-day rerun | Nothing beyond the winter itself. It stays its own test | About 52 more warm dates on the Coast |
 | Terrain downscale | Add already-open stations, by a dated new version; save map values now | 30 deciding cases |
 | Powder Buoy | Not reviewed | 3 live winters |
-| Trial 1 | Build the cut now | The 2024 replay's one run |
+| Trial 1 | Build the cut now | The one run on early 2024 |
 | Trials 2, 5 | One shared scorer: both the same week | Trial 2 live waits for wet-snow Test B |
 | Trial 3 | Score live and old winters at equal calls and equal run age | About 3 storms a month |
 | Trials 4, 6, 7 | Pull or reuse old winters first, live second | Same |
@@ -264,7 +264,7 @@ The plan page now has two dates: ours, and Brian's goal. A goal changes how hard
 2. **Accept the print rules in section 2?** Trial reports show changes against live. The older refit report keeps showing our live water score. Recommended: yes.
 3. **Fable for 4 weekly passes,** with the blind comparison, then decide? Recommended: yes.
 
-Settled: winter 2023-24 is out of ewg-2's training and held for the replay (Brian, 2026-12-29); the Wasatch snow line is on (Brian, 2026-12-29).
+Settled: winter 2023-24 trains ewg-2 and the 2024 replay is dropped, except the frozen any-snow check (Brian, 2026-12-29. An earlier line here called the opposite settled before he had answered; it was wrong); the Wasatch snow line is on (Brian, 2026-12-29).
 
 ## Sources
 Error budget 2026-12-28 (storm rates); `claude/state-2026-11-29-event-model.md`; runs 46489374122, 45450719859, 45066700832; `claude/state-2026-11-22-past-winters.md`; the test list on branch ops/test-plans-on-main; `scripts/verify/build.py`; `.github/workflows/blend.yml`.

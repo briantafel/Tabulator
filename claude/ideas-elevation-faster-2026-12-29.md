@@ -2,6 +2,8 @@
 
 Forecasting agent. Design and feasibility only. No outcome was read, nothing pulled or scored. Station facts come from positions in `scripts/elevwater/lists.json`. The verifier passed it with changes on e655b6e4; they are applied here. Nothing here is binding.
 
+**UPDATE, 2026-12-29, later the same day: idea E is dropped (Brian).** Past runs start only on 2024-02-04, about 10 storm weeks at the tops where 12 were needed. Winter 2023-24's gauges are back in ewg-2's training and may never judge a height rule. The any-snow half goes on alone as `any-snow-2024`, frozen on main. Everything below about E, the hold and nine winters is history. The fact line (D) may use 2023-24 again.
+
 ## Recommendation
 
 **Do idea E next: replay the blend we actually ship on January to April 2024.** It tests our own forecast's water at resort tops on days that are **unread for our blend**. They are not untouched: the ensembles were scored at mid stations that winter, and ewg-1 used its gauge totals inside a ten-winter ratio. **It may stop or support the early estimate. It cannot replace look 1 or give a PASS.** The base stays unsolved.

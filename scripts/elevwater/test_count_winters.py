@@ -49,10 +49,10 @@ def test_the_pool_keeps_stations_far_from_resorts_and_leaves_out_other_networks(
 def test_report_counts_utah_only_in_stage_b_and_finds_pine_creek_pass():
     out = C.report(listed(), LISTS)
     assert "STAGE A (42 pairs outside Utah)" in out and "STAGE B (55 pairs, Utah in)" in out
-    assert "Pine Creek Pass / Phillips Bench: 10 winters 2004-14, 9 winters 2014-23" in out
+    assert "Pine Creek Pass / Phillips Bench: 10 winters 2004-14, 10 winters 2014-24" in out
     assert "STAGE A (42 pairs outside Utah): 0 pairs" in C.report(listed("2010-10-01"), LISTS)      # 4 winters each: too few
 
 
-def test_winter_2023_24_is_not_a_training_winter():
-    assert list(C.TRAIN) == list(range(2014, 2023))
-    assert C.winters(st("2023-10-01"), C.TRAIN) == set()
+def test_winter_2023_24_trains_again():
+    assert list(C.TRAIN) == list(range(2014, 2024))
+    assert C.winters(st("2023-10-01"), C.TRAIN) == {2023}
