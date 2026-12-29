@@ -152,6 +152,7 @@ export const STATES = [
 /* Source names that are NOT watched for freshness, with the reason (the test reads this). */
 export const UNWATCHED_SOURCES = {
   "open-meteo-previous-runs": "backfill.yml itself checks every resort x model up to yesterday and fails when behind",
+  "station-gust": "one-off pull of past winters for the wind test (station-gust.yml, started by hand); its runs are fixed past dates, so it has no freshness",
 };
 
 export const R2_CHECKS = [...MANIFEST_SOURCES, ...FILE_SOURCES, ...OBJECTS, ...STATES];
