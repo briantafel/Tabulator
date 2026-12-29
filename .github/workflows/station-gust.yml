@@ -1,78 +1,23 @@
 name: Station gust pull (wind test, one-off)
-
-# Rules: scripts/wind/prereg.json. HRRR and NBM forecast gusts of past winters read at four Colorado ridge stations
-# (scripts/archive/station_gust.py). Writes only source=station-gust rows, station-gust/done/ markers and
-# station-gust/upload/ records; reads no observation and computes no score. HRRR covers five winters (2021-22 to 2025-26),
-# NBM two.
-# Do NOT run "layout" or "pull" (dry or real) until the rules file is locked on main: either one starts the freeze of the
-# test rules. Both refuse unless scripts/wind/prereg.json is on the branch with the sha256 pinned in the script and agrees
-# with the config. "check" (Breckenridge only) and "positions" (grid cells and model terrain, no forecast value) do not
-# start the freeze. Once locked: "check" and "layout" must both say PASSED before a pull.
-# A stopped job can be dispatched again: a month already uploaded is marked from its rows, not written twice. Each
-# model-month uploads as it finishes; dispatching again skips marked runs. Manual only.
-# "layout" and "pull" (dry or real) run from main only (checked here and in scripts/wind/on_main.py).
+# TEMPORARY on this branch only (reverted in the next commit): wind development probe. Station metadata, USGS heights and one
+# HRRR and one NBM run. No secrets, no bucket, no reading, no forecast value printed.
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        options: [check, layout, positions, pull]
-        default: check
-      model:
-        type: choice
-        options: [all, hrrr, nbm]
-        default: all
-      dry_run:
-        description: "pull only: fetch and build, upload and mark nothing"
-        type: boolean
-        default: true
-      limit:
-        description: "dry run only: runs per model (0 = every run)"
-        type: string
-        default: "2"
-
 permissions: { contents: read }
-
-concurrency:
-  group: station-gust${{ inputs.dry_run && '-dry' || '' }}
-  cancel-in-progress: false
-
-defaults:
-  run:
-    shell: bash
-
+concurrency: { group: wind-dev-probe, cancel-in-progress: false }
 jobs:
-  pull:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 45
     steps:
-      - name: layout and pull run from main only
-        if: (inputs.mode == 'layout' || inputs.mode == 'pull') && github.ref != 'refs/heads/main'
-        run: |
-          echo "REFUSED: ${{ inputs.mode }} runs from main only" >&2
-          exit 1
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0, filter: "blob:none" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz pytest
-      - name: Tests
-        run: GITHUB_STEP_SUMMARY= python3 -m pytest -q scripts/archive/test_station_gust.py
-      - name: Run
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
-          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
-          MODE: ${{ inputs.mode }}
-          MODEL: ${{ inputs.model }}
-          DRY: ${{ inputs.dry_run }}
-          LIMIT: ${{ inputs.limit }}
-        run: |
-          if [ "$MODE" != "pull" ]; then python3 scripts/archive/station_gust.py work "$MODE"; exit; fi
-          args=(work pull --model "$MODEL")
-          [ "$DRY" = "true" ] && args+=(--dry-run --limit "$LIMIT")
-          python3 scripts/archive/station_gust.py "${args[@]}"
+      - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz
+      - run: |
+          python3 scripts/wind/dev_stations.py scripts/wind/dev-stations.json
+          echo "=== JSON"; cat scripts/wind/dev-stations.json; echo "=== END"
+      - run: |
+          nproc
+          python3 scripts/archive/wind_dev_pull.py work sample --date 2025-01-15
+          python3 scripts/archive/wind_dev_pull.py work sample --date 2022-01-15 || true
