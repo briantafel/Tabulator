@@ -23,18 +23,15 @@
   {
    "id": "bc-snow-pillows",
    "name": "BC snow pillows",
-   "now": "Truth in western Canada",
+   "now": "Truth in western Canada; snow depth on devices opted into the observed-depth preview, off by default",
    "better": "Add more near the interior resorts",
    "use": "",
    "state": "used",
-   "status": "running alongside, not shown",
+   "status": "shown in the app, not a forecast input",
    "registry": [
     "source-bc-asws"
    ],
-   "proof": {
-    "file": "scripts/verify/build.py",
-    "contains": "bc-asws"
-   },
+   "proof": { "file": "src/lib/observed.js", "contains": "bcDepth" },
    "aliases": [
     "BC snow pillows"
    ]
@@ -327,11 +324,11 @@
   {
    "id": "paid-benchmark",
    "name": "Paid benchmark",
-   "now": "The bar to beat; the app still reads it",
+   "now": "The bar to beat. Our snow amounts do not use it unless ours are missing. Wind, the wind and temperature correction on days 7-10, the default \"-3 days\" and the fallback still do",
    "better": "",
    "use": "Phase out once our public-data model matches it",
    "state": "used",
-   "status": "shown in the app, not a forecast input",
+   "status": "in the live forecast",
    "registry": [
     "source-snow-forecast"
    ],
