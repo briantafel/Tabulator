@@ -86,7 +86,7 @@ The scorer holds a list of allowed outputs, with a test that fails if it prints 
 
 | # | One change | Main measure | Data in hand | First lead | Earliest proof | How it could fool us |
 |---|---|---|---|---|---|---|
-| **1** | **Chance of any snow** from the event model (`event_model.py`, method 2) instead of "blend is 2.5 mm or more" | Hit rate at equal calls, 2.5 mm, days 1-3 | Both winters: gate **passed** 2026-11-30. **At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030).** About 0 at 10 mm | Rerun on this season, cut as below: first half of January | 2024 replay, planned for February. Power about 40 to 57% | It helps "any snow", not powder. In one of two winters the gain is not clear. Its level moved between winters: 50-70% came true 51% of the time in one, 62% in the other. Not ready as a printed percent |
+| **1** | **Chance of any snow** from the event model (`event_model.py`, method 2) instead of "blend is 2.5 mm or more" | Hit rate at equal calls, 2.5 mm, days 1-3 | Both winters: gate **passed** 2026-11-30. **At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030).** About 0 at 10 mm | Rerun on this season, cut as below: first half of January | 2024 replay, planned for February. Power about 40 to 57% if the true gain is +0.021 | It helps "any snow", not powder. In one of two winters the gain is not clear. Its level moved between winters: 50-70% came true 51% of the time in one, 62% in the other. Not ready as a printed percent |
 | **2** | **Lone model:** if one corrected model is over 2 times the mean of the other two and the blend is 20 mm or more, use the middle of the three | Hit rate at equal calls, 20 mm, days 1-3; no lost hits at 40 mm | Both winters, all three models | First or second week of January, old winters only | Days after 2027-05-01 | Rare: a lone GEM comes about 4 storms a winter. It may cut real 40 mm days, as the 25 mm limit did |
 | **3** | **NBM (days 1-3) and HRRR (day 1)** join only when the blend or NBM is 20 mm or more | Hit rate at equal calls, 20 mm | Both winters; live NBM v5.0 since November | Old winters known: +0.012 and +0.027 at 20 mm, not at equal calls. Live: about mid-January | 2027-05-01 | Much of the gain was a newer run, not a better model. Both failed their 10 mm gates. The old wins were on NBM v4.3 |
 | **4** | **ECMWF 9 km** in place of 25 km | Hit rate at equal calls, 10 mm, days 1-3 | Live since 2026-12-22. Days 1-7 back to 2025-10-01 at Open-Meteo, not pulled, some holes | About a week after the pull | 2027-05-01 or later | One old winter, so fit and judge share it |
@@ -194,13 +194,13 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | Tahoe map gate | Use the wider SNOTEL list | None before it is run |
 | Tahoe new-snow gate | Import the Snow Lab file (PR #78) | Truth for the snow ratio in the Sierra |
 | Cascades map gate | None | None |
-| Warm-day rerun | Fold it into trial 7: one question | Trial 7 |
-| Terrain downscale | More ranges: the Wasatch gives only 10 to 12 deciding cases a season | Turn on saving of map values now |
+| Warm-day rerun | Stays its own listed test until it has a result or Brian drops it. Trial 7 asks a related question and does not replace it | None before its result |
+| Terrain downscale | Add stations that are already open, by a dated new version of its rules: the Wasatch gives only 10 to 12 deciding cases a season | Turn on saving of map values now |
 | Powder Buoy | Not reviewed | Not reviewed |
 | Blend against ensemble (done) | None | Done: the blend stays |
 | 25 mm limit, first test (failed) | Trial 2: cut only when one model stands alone | None |
 | Warm cap, days 4-6 (no verdict) | A new plan on this winter's days | None |
-| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter | **Done:** the Wasatch line has been live on days 1-3 since 2026-12-29 (main 017b9a36) |
+| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter, **not 2023-24**, which is held for the replay | **Done:** the Wasatch line has been live on days 1-3 since 2026-12-29 (main 017b9a36) |
 | Sheet on warm days (done) | Trial 7. **Read its result with care: the Wasatch, run as a control, failed too** (2.9 times the depth gain on warm days, 1.8 on cold). So part of the over-call is the measuring stick, not our forecast | None |
 | Neighbour amounts (failed) | Only stations within 5 km, after the pairing is fixed | None |
 | Storm type (failed) | None: forecast labels carried almost no signal | None |
@@ -245,10 +245,10 @@ The plan page now has two dates: ours, and Brian's goal. A goal changes how hard
 | Wind, past winters | Brian's three answers; then the pull | 40 windy days |
 | Wind, live season | Ask the free NWS feed for ridge stations now | A winter of windy days |
 | ECMWF 9 km | Pull its runs back to 2025-10-01 now | One old winter is not proof |
-| Tahoe and Cascades map gates | Save the maps' values now; rebuild old maps from NBM's archive | Their storm counts |
+| Tahoe and Cascades map gates | Save the maps' values now; rebuild old maps from NBM's archive, **not for 2023-24** | Their storm counts |
 | Tahoe new-snow gate | Import the Snow Lab file (PR #78) | 30 cold board days in 10 storms |
-| Warm-day rerun | Fold into trial 7 | About 52 more warm dates on the Coast |
-| Terrain downscale | Open stations outside Utah as well; save map values now | 30 deciding cases |
+| Warm-day rerun | Nothing beyond the winter itself. It stays its own test | About 52 more warm dates on the Coast |
+| Terrain downscale | Add already-open stations, by a dated new version; save map values now | 30 deciding cases |
 | Powder Buoy | Not reviewed | 3 live winters |
 | Trial 1 | Build the cut now | The 2024 replay's one run |
 | Trials 2, 5 | One shared scorer: both the same week | Trial 2 live waits for wet-snow Test B |

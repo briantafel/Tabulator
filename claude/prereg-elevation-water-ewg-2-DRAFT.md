@@ -1,11 +1,11 @@
 # DRAFT, NOT YET BINDING. Elevation water from long-term station ratios (test id `ewg-2`)
 
 Written 2026-12-28 by the forecasting agent. Successor to `ewg-1` (`claude/prereg-elevation-water-2026-12-28.md`), which FAILED in run 52448870389.
-**Revised the same day** after the verifier's PASS WITH CHANGES (list at the bottom). The verifier has not rechecked this version.
-**Revised again 2026-12-29** (rules for distance, station pool, winters per pair, storms, and section 11 on conflicts with other work). Those rules were committed on branch `data/ewg-2-station-count` before the new count was run. Not yet checked by the verifier.
-**Design only.** The only code and runs are two station-list counts (dates, no readings). Station positions and heights were read from the committed list `scripts/elevwater/lists.json`; no readings were opened. This binds only when Brian approves it, a verifier passes it, and it is committed to main. No live number changes.
+**Revised again 2026-12-29** (rules for distance, station pool, winters per pair, storms, and section 11 on conflicts with other work). Those rules were committed on branch `data/ewg-2-station-count` before the new count was run.
+**Verifier:** last check on 4d6bc4a3, 2026-12-29, PASS WITH CHANGES; those changes are in this text. It stays a DRAFT until the binding commit (section 9).
+**Design only.** The only code and runs are three station-list counts (dates, no readings). Station positions and heights were read from the committed list `scripts/elevwater/lists.json`; no readings were opened. This binds only when Brian approves it, a verifier passes it, and it is committed to main. No live number changes.
 
-**Redesigned 2026-12-29 on Brian's direction:** use the data sooner, confirm on schedule. Data is now sealed by station, not by calendar (section 5); a labelled estimate may ship early (section 12); the first verdict moves to May 2027. The verifier passed the redesign (c073d13a) with changes; they are applied here and not rechecked. **Every rule marked [K] was written knowing ewg-1's result.**
+**Redesigned 2026-12-29 on Brian's direction:** use the data sooner, confirm on schedule. Data is now sealed by station, not by calendar (section 5); a labelled estimate may ship early (section 12); the first verdict moves to May 2027. **Every rule marked [K] was written knowing ewg-1's result.**
 
 ## 1. In short
 
@@ -138,13 +138,27 @@ Only a fixed set of places is reserved for this verdict. **Everything else is op
 | **UNINFORMATIVE** | Anything else: a range that includes 0, a gain under 10%, a sign that flips with one range left out or on the days after binding, or too few or non-positive cold storms on the pillow | Look 2 runs |
 
 - **Look 2, 2028-05-01:** the same rules, with 2027-28 added, after NOT SCORED or UNINFORMATIVE only. It is the last.
-  - **UNINFORMATIVE or NOT SCORED at look 2:** the test ends without a verdict, the estimate comes off for everyone, and nothing is claimed. Going on needs a new test on new days.
+  - **UNINFORMATIVE or NOT SCORED at look 2:** the test ends without a verdict for the top (for the base, see below), the estimate comes off for everyone, and nothing is claimed. Going on needs a new test on new days.
 - **Harm limits at two looks:** they are not tightened, because **every route to a PASS has to clear the first scored look**, and breaking a limit there is final. The cost is on the other side: a harmless fix has two chances to fail by bad luck.
 - **What the 0.05 limit does not do:** it is checked on the measured value, with no range around it. **A fix whose true harm sits exactly at 0.05 would pass about half the time,** and one a little worse would still pass sometimes. A PASS means "no harm above the limit was measured", not "no harm".
 - **Price of two looks:** each uses 97.1% ranges instead of 95%, so the chance of a false pass stays about 5% in all. Ranges are about 11% wider. That is cheap here: ewg-1's by-week range was 0.018 either side, and would be about 0.020.
 - **Why not a look in December 2027:** it adds about 6 storm weeks to look 1. It would cost strictness and tell us little.
 - **Why not before May:** 20 storm weeks cannot exist before late March, and the tier checks end in April at best. Two or three weeks gained is not worth a third look.
-- **Base:** 2028-05-01, one look, days after binding only. ewg-1's boards gave 16 storm weeks in a whole winter, so one winter cannot reach 20.
+- **Base:** 2028-05-01, one look, days after binding only. ewg-1's boards gave 16 storm weeks in a whole winter, so one winter cannot reach 20. **What can happen to it, fixed now:**
+
+| By 2028-05-01 | Does the base get its look? | Which shape result it uses |
+|---|---|---|
+| Look 1 PASS | Yes | Look 1's |
+| Look 1 FAIL **only** because of a harm limit above mid, with every shape rule met | **Yes.** The top is off for good; the base is judged alone | Look 1's |
+| Look 1 FAIL on the shape, or on harm near mid | **No.** The test is over for both halves | - |
+| Look 1 FAIL above mid, with the shape not established | **No.** FAIL is final, so there is no look 2 to settle the shape | - |
+| Look 1 NOT SCORED or UNINFORMATIVE | Only if look 2, read first on the same day, meets every shape rule and near mid is checked and unharmed | Look 2's |
+
+  - **The shape is scored at most twice, never a third time for the base.** The base look reads the saved shape result; it does not compute one.
+  - **At look 2, if only the above-mid tier is short,** the shape and near mid are still scored, once, for the base. The top is "not checked" and comes off.
+  - **At look 2, a harm break above mid alone** turns the top off and leaves the base its look. Harm near mid ends both, because mid is where the two halves meet.
+  - **If the shape ends without a verdict at look 2, so does the base.** It is not scored, and the base stays as in today's app.
+  - **If set L is short,** the base ends "not checked" and stays as in today's app. There is no later look.
 - Only counts may be read before a look, apart from the stop-only check in section 12. No minimum is lowered.
 
 **The pairs in the normals file:** 7, of which 2 are in Utah and outside the verdict. Of the other 5, only 3 are among the 27 that qualify: Beaver Ck Village / Vail Mountain, Dry Lake / Tower, and Chocolate Gulch / Lost-Wood Divide. They stay in Stage A. The result is also printed without them (24 pairs, sign only, no verdict), and must have the same sign. Nobody may compare their readings by height before the score.
@@ -292,6 +306,20 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 | 2027-05-05 | Stage B look 1, top and shape | forecasting and verifier, Opus 5.6 |
 | 2028-05-01 | Stage B look 2 if needed; base, if set L is full | forecasting and verifier, Opus 5.6 |
 
+**Must exist before binding** (the verifier's list; none of it exists yet):
+
+- [ ] `ewg-2.json`, the rules file
+- [ ] Frozen lists: station pool, couples, test pairs, areas, set T
+- [ ] `ewg-2-sealed.json`
+- [ ] The refusal function, wired into every script it must stop, with its test
+- [ ] `slopes.py`, with its tests
+- [ ] The gauge pull under its own prefix, `elevwater/ewg-2/`
+- [ ] The Stage A scorer, with 1,000 made-up runs read
+- [ ] Job modes and locks
+- [ ] A check whether anyone has opened the high/low ratios of the sealed pairs since 2026-11-01. If someone has, those days leave the shape sample
+- [ ] Brian's answers to the open decisions in section 10
+- [ ] **One binding commit** that adds the fingerprints, cancels both ewg-1 looks and updates this test's row in the test list
+
 These dates are targets with no slack. Steps 2 to 5 can overlap. Training data (2014-15 to 2022-23) may be pulled before binding if step 4 is ready early, because it opens no test day. The 2004-14 and 2023-24 pulls may not.
 
 **Live rule changed on main, 2026-12-29 (017b9a36):** NBM's snow line now decides rain or snow in the Wasatch on days 1 to 3 (`forecast.snowLineWide` on, one entry in `public/snow-line.json`). It changes snow, not water, so the water tests here are untouched, and Utah's pairs do not decide. The build must apply the height factor to water first and that rule after it. **Build note:** the extractor's input hash covers `blend.json`, `slr.json`, `flags.json` and the factor overrides, but not `public/snow-line.json`. Add it, so a change there gives a new data stamp.
@@ -299,6 +327,8 @@ These dates are targets with no slack. Steps 2 to 5 can overlap. Training data (
 **Data cost.** Training now needs up to 816 stations x 9 winters (fewer, since only stations in a couple count); Stage A adds up to 110 pair stations x 10, plus set T. That is at most about 8,500 station-winters, about twice the first plan, less what ewg-1 already saved in R2. NRCS limited our requests on 2026-12-28, so the pull must be paced and resumable. The one full pull on record (run 52354111897) asked for 1,072 station-winters in about 18 minutes, 20 stations a request. At that pace 8,500 is about 430 requests and 2.4 hours. That is an estimate, and a refusal would stop it. Stage A needs no NBM files. Stage B needs NBM cut-outs for its days, for the map check and the reference arm. PRISM would be one small set of grids, size not checked. No new paid service.
 
 ## 10. Decisions for Brian
+
+**All of these are OPEN. Brian has not answered them.** They include three that change the rules: judging the halves separately (2), counting November and December for the shape (3), and PRISM (5). Without a yes: one failed half turns both off; days before binding do not count, so May 2027 falls away; and the PRISM check is dropped.
 
 1. **Register this redesign and run Stage A,** once the verifier passes it? Recommended: yes.
 2. **Offer the top half early as an opt-in estimate?** Off by default; **anyone** who finds the row in Settings can turn it on, not only you. Recommended: yes. It means judging top and base separately. **[K]** ewg-1's own rule turned both off, and the note after its result said not to ship only the top half. This is another fix with its own test, but the choice is made knowing that result.
@@ -398,7 +428,7 @@ Our shipped blend, rebuilt on January to April 2024 (`claude/ideas-elevation-fas
 
 | Result | When | What it does to this test |
 |---|---|---|
-| **HARM** | A limit in section 7 is broken near or above mid, with its minimums met | The early estimate comes off, or never appears. Stage B still runs as written |
+| **HARM** | Near or above mid, minimums met, days 1 to 3, one of two limits from section 7 is broken: hit rate at 10 or 20 mm worse by 0.02 or more with its 90% range wholly below 0; or the water error, abs ln(forecast / observed), up by more than 0.05. **The third, the map's wet bias, cannot be computed at stations and is not part of the replay** | The early estimate comes off, or never appears. Stage B still runs as written |
 | **NO HARM SEEN** | Minimums met, no limit broken | Support for the opt-in estimate. Shown beside Stage A when Brian decides about everyone |
 | **NOT CHECKED** | Any minimum short, or a model missing | Nothing changes |
 

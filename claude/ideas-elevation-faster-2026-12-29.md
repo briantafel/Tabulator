@@ -27,7 +27,7 @@ Forecasting agent. Design and feasibility only. No outcome was read, nothing pul
 - **Then a refusal, before any pull:** the function that guards ewg-2's sealed stations also refuses winter 2023-24 to every by-height script, fit, trial and fact line until E has been scored.
 - **Sample, from ewg-1's rates:** about 17 weeks at 0.8 gives 13 or 14 weeks with a 10 mm day at the tops (12 needed), and about 60 to 70 station-days (30 needed). Tight on weeks. A later start than January loses weeks one for one.
 - **Top stations: six, Thaynes Canyon included,** the same as in ewg-2's Stage B: Taos Powderhorn, Independence Lake, Rabbit Ears, Tower, Vail Mountain, Thaynes Canyon. Five are needed, so one may be lost. Thaynes is in Utah, whose slopes were seen for December 2025 to February 2026, not for 2024. The result is also printed without it. If the two disagree, it is "not checked".
-- **What it can say:** HARM, NO HARM SEEN or NOT CHECKED, near mid and above mid, with ewg-2's limits. The 0.05 limit is checked on the measured value: a fix with a true harm of exactly 0.05 passes about half the time.
+- **What it can say:** HARM, NO HARM SEEN or NOT CHECKED, near mid and above mid, days 1 to 3, with two of ewg-2's three limits: hit rate at 10 or 20 mm (0.02, 90% range wholly below 0), and water error (0.05). The third, the map's wet bias, needs the map and cannot be computed at stations. The 0.05 limit is checked on the measured value: a fix with a true harm of exactly 0.05 passes about half the time.
 - **What it cannot do:** replace look 1, shorten Stage B, or give a PASS (ewg-2 draft, section 14). The shape needs 20 storm weeks, which 17 weeks cannot hold.
 - **The base:** low gauges yes, low boards no (20 weeks needed). So no base verdict.
 - **It must also hold out:** test slopes use no station within 50 km. That is harsher than real use.
@@ -41,7 +41,7 @@ Forecasting agent. Design and feasibility only. No outcome was read, nothing pul
 | PASS | The low end of the **95%** range of the gain, resampling whole storms, is above 0 |
 | FAIL | The high end is below 0 |
 | Otherwise | No answer. It is not run again on this winter |
-| Power, the verifier's estimate | **About 40 to 57%.** Even if the gain is real, the likeliest single result may be "no answer" |
+| Power, rough, assuming the true gain is **+0.021** (the mean of the two winters) | **About 40 to 57%.** At +0.013 it is about 18 to 26%; at +0.029, about 65 to 84%. Worked out from the two winters' ranges, scaled from 26 weeks to 17. It treats weeks as independent storms, so the truth is probably a little lower. A real gain can easily end as "no answer" |
 
 ## A. Old winters with a stand-in forecast
 
