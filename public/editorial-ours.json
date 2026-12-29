@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-29T11:12:13.757Z",
+ "generatedAt": "2026-12-29T12:12:07.689Z",
  "forecastGeneratedAt": "2026-12-29T06:07:57.150Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-29T11:12:09.124Z",
+ "blendGeneratedAt": "2026-12-29T12:12:03.871Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-29T09:11:50.194Z",
@@ -18,12 +18,12 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 143\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
+   "text": "Bear Valley is forecast for about 147\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Winter Weather Advisory at Bear Valley from Monday to Tuesday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 134\", 70\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 141\", 73\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
@@ -33,22 +33,22 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 45\", 27\" of it Thursday. Brighton and Solitude follow."
+   "text": "Powder Mountain is forecast for about 44\", 27\" of it Thursday. Brighton and Solitude follow."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 35\", 19\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Tuesday night and Wednesday. The NWS is calling for more at Sun Valley: 38 to 68 inches Tuesday night through Saturday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
+   "text": "Sun Valley is forecast for about 37\", 19\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Tuesday night and Wednesday. The NWS is calling for more at Sun Valley: 38 to 68 inches Tuesday night through Saturday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 30\". Whistler follows. Heavy snow at Cypress Mountain Tuesday, Wednesday and Thursday."
+   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 26\". Mt. Hood Meadows and Timberline follow."
+   "text": "Mt. Bachelor is forecast for about 24\". Mt. Hood Meadows and Timberline follow."
   },
   {
    "key": "the Northeast",
@@ -63,20 +63,25 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 13\". Big White and SilverStar follow. Heavy snow at Sun Peaks Wednesday."
+   "text": "Sun Peaks is forecast for about 13\", 8\" of it Wednesday. Big White and SilverStar follow. Heavy snow at Sun Peaks Wednesday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
    "text": "A late storm brings snow to the southern Rockies from Friday night into Saturday. Wolf Creek is the only resort with a peak of 10\" on Saturday. The NWS is calling for more, 10 to 18 inches Friday night through Saturday night. Winds gusting to 55 mph are possible Saturday.",
    "basis": "mky8h0"
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Crested Butte is forecast for about 6\", 5\" of it Saturday. Telluride and Steamboat follow. The NWS is calling for more at Crested Butte: 5 to 11 inches Saturday through Saturday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-29T11:12:09.124Z"
+   "issuedAt": "2026-12-29T12:12:03.871Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -92,11 +97,11 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:35:00+00:00"
+   "issuedAt": "2026-12-29T11:27:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-29T10:03:00+00:00"
+   "issuedAt": "2026-12-29T11:50:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
@@ -112,19 +117,23 @@
   },
   {
    "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-29T06:38:00+00:00"
+   "issuedAt": "2026-12-29T11:13:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-29T07:22:00+00:00"
+   "issuedAt": "2026-12-29T11:20:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-29T07:29:00+00:00"
+   "issuedAt": "2026-12-29T11:20:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-29T11:37:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T11:12:13.757Z"
+   "issuedAt": "2026-12-29T12:12:07.689Z"
   }
  ],
  "api": {
