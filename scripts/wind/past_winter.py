@@ -177,8 +177,18 @@ def may_months(rules: dict) -> list[str]:
     return sorted({f"{w.last.year}-05" for w in all_winters(rules)})
 
 
+def may_statement(may: dict, stations: list[str]) -> str:
+    """Said with every counts and official-run result (design doc, second note of 2026-12-29). Yes or no, no counts."""
+    parts = []
+    for month, read in sorted(may.items()):
+        lacking = [s for s in stations if s not in read]
+        parts.append(f"{month[:4]} read" if not lacking else f"{month[:4]} NOT read" if len(lacking) == len(stations) else
+                     f"{month[:4]} read, but not for {', '.join(lacking)}")
+    return "The last six UTC hours of 30 April, from May files: " + "; ".join(parts)
+
+
 def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: dict, may: dict) -> dict[str, list]:
-    """may is filled with month -> whether there was a May file to read the last hours of 30 April from."""
+    """may is filled with month -> the stations with a report of 30 April's last hours in a May file."""
     stations = c.pool(rules)
     files = parquet(store, [f"archive/source=wind-obs/month={m}/" for m in truth_months(rules)], work, hashes)
     where = ("source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND period_label = 'obs' "
@@ -186,10 +196,12 @@ def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: di
     rows = query(files, OBS_COLUMNS, where, [stations])
     for month in may_months(rules):   # only the hours that are still 30 April local; nothing else of May is read
         late = parquet(store, [f"archive/source=wind-obs/month={month}/"], work, hashes)
-        may[month] = bool(late)
+        may[month] = []
         if late:
             end = datetime(int(month[:4]), 5, 1, tzinfo=c.tz(rules)).timestamp()
-            rows += query(late, OBS_COLUMNS, where + " AND epoch(valid_end) < ?", [stations, end])
+            got = query(late, OBS_COLUMNS, where + " AND epoch(valid_end) < ?", [stations, end])
+            may[month] = sorted({r[3] for r in got})
+            rows += got
     rows = [(*r[:5], utc(r[5]), r[6], r[7], r[8], r[9]) for r in rows]
     have = {(r[3], f"{r[5]:%Y-%m}") for r in rows}
     short = sorted(k for k, n in loaded.items() if n and k not in have)
@@ -304,7 +316,7 @@ def record(store: Store, kind: str, number: int, name: str, body: dict) -> None:
 
 
 @contextlib.contextmanager
-def stop_recorded(rules: dict, store: Store, kind: str, number: int):
+def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict):
     """Once a run is on record, whatever ends it early is written beside it: no verdict for any source."""
     try:
         yield
@@ -315,6 +327,8 @@ def stop_recorded(rules: dict, store: Store, kind: str, number: int):
             last = traceback.extract_tb(e.__traceback__)[-1]
             why = f"{type(e).__name__} at {Path(last.filename).name}:{last.lineno}"
         record(store, kind, number, "stopped.json", {"stopped": why, "sources_affected": list(rules["sources"]),
+                                                     "last_hours_of_30_april": may_statement(may, c.pool(rules)) if may else
+                                                     "not reached: stopped before the observations were read",
                                                      "at": datetime.now(c.UTC).isoformat()})
         raise
 
@@ -359,13 +373,13 @@ def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str 
     started = {"rules_sha256": pin, "commit": commit, "at": datetime.now(c.UTC).isoformat()}
     record(store, "counts", number, "started.json", started)   # before any observation is read
     say(f"counts run {number} is on record; the look is committed")
-    with stop_recorded(rules, store, "counts", number):
+    with stop_recorded(rules, store, "counts", number, may):
         reports = load_reports(rules, store, work, loaded, hashes, may)
         claim = {**started, "inputs_sha256": inputs_hash(hashes), "may_files": may}
         record(store, "counts", number, "claim.json", claim)   # before anything is tallied
         lines = counts_lines(rules, read_truth(rules, reports), presence(rules, keys))
-        lines.append("last six UTC hours of 30 April, May file: " + ", ".join(f"{m} {'read' if v else 'NONE'}" for m, v in may.items()))
-        record(store, "counts", number, "result.json", {**claim, "lines": lines})
+        lines.append(may_statement(may, c.pool(rules)))
+        record(store, "counts", number, "result.json", {**claim, "last_hours_of_30_april": lines[-1], "lines": lines})
     for line in lines:
         say(line)
     return lines
@@ -397,7 +411,7 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
     say(f"official run {number} is on record")
     for line in earlier_lines(earlier):
         say(line)
-    with stop_recorded(rules, store, "run", number):
+    with stop_recorded(rules, store, "run", number, may):
         reads = read_truth(rules, reports)
         fc = c.forecast_index(rows, c.pool(rules))
         datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
@@ -406,12 +420,14 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
         result["diagnostics"] = {m: c.diagnostics(rules, datas[m], k) for m, k in scored.items()}
         result["hrrr_minus_nbm"] = (c.between_sources(rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])
                                     if len(scored) == 2 else None)
+        result["last_hours_of_30_april"] = may_statement(may, c.pool(rules))
         result["earlier_runs"] = [{k: x[k] for k in ("number", "commit", "verdicts", "stopped")} for x in earlier]
         record(store, "run", number, "result.json",
                {**{k: claim[k] for k in ("rules_sha256", "inputs_sha256", "commit")}, **result})
     for m, r in result["sources"].items():
         before = "".join(f"run {x['number']} {x['verdicts'].get(m, 'no verdict')} | " for x in earlier)
         say(f"{m}: {before}{'this run ' + str(number) + ' ' if earlier else ''}{r['verdict']}" + "".join(f"\n    {w}" for w in r["why"]))
+    say(result["last_hours_of_30_april"])
     say(json.dumps(result, indent=1, default=str))
     return result
 

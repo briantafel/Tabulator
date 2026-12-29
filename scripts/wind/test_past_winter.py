@@ -189,12 +189,15 @@ def test_counts_then_one_official_run(bucket, tmp_path):
     assert "2021-22 iem:KCPW: in" in text and "forecast presence: hrrr day 1: 181 of 181" in text
     assert not __import__("re").search(r"\b(hits?|misses|miss|false alarms?|CSI|POD|FAR)\b", text)
     saved = json.loads((root / "wind/looks/past-winter/counts1/result.json").read_text())
+    assert "from May files: " in saved["last_hours_of_30_april"] and lines[-1] == saved["last_hours_of_30_april"]
     assert saved["lines"] == lines and saved["rules_sha256"] == SHA and saved["inputs_sha256"] and saved["commit"]
     result = p.judge(store, tmp_path / "j1", said.append, self_test=PASSES)
     assert result["sources"]["hrrr"]["verdict"] == "PASS", result["sources"]["hrrr"]["why"]
     assert abs(result["sources"]["hrrr"]["multiplier"] - 1.5) < 0.15
     assert set(result["sources"]["hrrr"]["tables"]) == {"as_issued", "fitted", "same_calls"}
     assert result["hrrr_minus_nbm"]["rows"] > 500 and "each judging winter" in result["diagnostics"]["hrrr"]
+    assert result["last_hours_of_30_april"] in said and "2026 " in result["last_hours_of_30_april"]
+    assert looks(root, "run1/result.json")["last_hours_of_30_april"] == result["last_hours_of_30_april"]
     claim = json.loads((root / "wind/looks/past-winter/run1/claim.json").read_text())
     assert claim["self_test"]["ok"] and claim["rules_sha256"] == SHA and claim["inputs_sha256"]
     with pytest.raises(c.Refused, match="rerun is only to correct"):
@@ -312,6 +315,7 @@ def test_counts_is_on_record_before_any_observation_is_read(bucket, tmp_path, mo
         p.counts(store, tmp_path / "c", lambda x: None)
     got = looks(root, "counts1/stopped.json")
     assert "differ in value" in got["stopped"] and got["sources_affected"] == ["hrrr", "nbm"]
+    assert got["last_hours_of_30_april"].startswith("not reached")
     with pytest.raises(c.Refused, match="no finished counts run"):   # a stopped counts run does not open judge
         p.judge(store, tmp_path / "j", lambda x: None, self_test=PASSES)
 
@@ -387,7 +391,10 @@ def test_only_the_last_six_utc_hours_of_30_april_are_read_from_may(tmp_path):
     may: dict = {}
     got = p.load_reports(RULES, p.Store(str(bucket_dir)), tmp_path / "w", {}, {}, may)["iem:KCCU"]
     assert [f"{r[0]:%m-%d %H:%M}" for r in got] == ["04-30 20:00", "05-01 00:00", "05-01 05:59"]
-    assert may == {"2022-05": True, "2023-05": False, "2024-05": False, "2025-05": False, "2026-05": False}
+    assert may == {"2022-05": ["iem:KCCU"], "2023-05": [], "2024-05": [], "2025-05": [], "2026-05": []}
+    assert p.may_statement(may, c.pool(RULES)) == (
+        "The last six UTC hours of 30 April, from May files: 2022 read, but not for iem:KCPW, iem:K0CO, iem:KC99; "
+        "2023 NOT read; 2024 NOT read; 2025 NOT read; 2026 NOT read")
 
 
 def test_the_observed_gust_diagnostic_leaves_out_iced_and_below_mean_reports():
