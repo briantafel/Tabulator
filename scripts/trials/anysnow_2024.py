@@ -146,10 +146,14 @@ def smoke(arch: str, pulled: str) -> None:
     q = duckdb.connect().execute(f"""WITH k AS (SELECT resort_id, model, period_label, variable, valid_start, value FROM read_parquet({b}, hive_partitioning = false)),
           o AS (SELECT resort_id, model, period_label, variable, valid_start, arg_max(value, fetched_at) AS value FROM read_parquet({a}, union_by_name = true, hive_partitioning = false)
                 WHERE source = '{SRC}' GROUP BY ALL)
-        SELECT count(*), count(o.value), count(*) FILTER (WHERE abs(o.value - k.value) > 0.05) FROM k LEFT JOIN o USING (resort_id, model, period_label, variable, valid_start)""").fetchone()
-    print("pull check, January 2025: rows %d, also in the archive %d, different %d" % q)
-    if not q[0] or q[1] < 0.99 * q[0] or q[2] > 0.01 * q[0]:
+        SELECT model, count(*), count(o.value), count(*) FILTER (WHERE abs(o.value - k.value) > 0.05), coalesce(max(abs(o.value - k.value)), 0),
+          coalesce(sum(k.value) FILTER (WHERE variable = 'precip') / nullif(sum(o.value) FILTER (WHERE variable = 'precip'), 0), 1) FROM k LEFT JOIN o USING (resort_id, model, period_label, variable, valid_start) GROUP BY 1 ORDER BY 1""").fetchall()
+    for r in q:
+        print("pull check, January 2025, %s: rows %d, also in the archive %d, different %d, largest difference %.2f, water now / then %.3f" % r)
+    # GEM's own history at Open-Meteo has moved since it was archived (known since run 45475246392, test B: 76% of blocks equal), so it is printed, not judged
+    if len(q) != 3 or any(r[2] < 0.99 * r[1] or (r[3] > 0.01 * r[1] and r[0] != "gem_seamless") for r in q):
         raise SystemExit("PULL CHECK FAILED")
+    print("PULL CHECK OK")
 
 
 def arms(df: pd.DataFrame, mdl: dict) -> tuple[pd.DataFrame, float]:
