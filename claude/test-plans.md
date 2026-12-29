@@ -125,7 +125,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - How much: 40 events, 8 storms, 2 stations; see sample_rules
 - From: station-gust pull, IEM observations
 - Results: private R2 wind/looks/past-winter/
-- Note: Rules final: amendment 3 passed the verifier on 2026-12-29. Nothing waits on Brian. Scorer on main. Next: `pre-layout`, then `check` and `layout`, which freezes the rules. Do not run layout or the pull before that, not even dry. The plan doc's note of 2026-12-29 lists what the rules file's disclosures missed.
+- Note: Rules final: amendment 3 passed the verifier on 2026-12-29. Nothing waits on Brian. Scorer on main. FROZEN 2026-12-29: pre-layout (52522564727), check (52522568982) and layout (52524203829) passed. Rules can no longer change. Next: pull until all 1,272 runs are marked, then `counts` once, then `judge`. The plan doc's note of 2026-12-29 lists what the rules file's disclosures missed.
 
 ### wind-live-season: Live-season 2026-27 wind test
 
