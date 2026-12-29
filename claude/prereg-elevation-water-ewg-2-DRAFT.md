@@ -5,14 +5,14 @@ Written 2026-12-28 by the forecasting agent. Successor to `ewg-1` (`claude/prere
 **Revised again 2026-12-29** (rules for distance, station pool, winters per pair, storms, and section 11 on conflicts with other work). Those rules were committed on branch `data/ewg-2-station-count` before the new count was run. Not yet checked by the verifier.
 **Design only.** The only code and runs are two station-list counts (dates, no readings). Station positions and heights were read from the committed list `scripts/elevwater/lists.json`; no readings were opened. This binds only when Brian approves it, a verifier passes it, and it is committed to main. No live number changes.
 
-**Redesigned 2026-12-29 on Brian's direction:** use the data sooner, confirm on schedule. Data is now sealed by station, not by calendar (section 5); a labelled estimate may ship early (section 12); the first verdict moves to May 2027. The verifier has not checked this redesign. **Every rule marked [K] was written knowing ewg-1's result.**
+**Redesigned 2026-12-29 on Brian's direction:** use the data sooner, confirm on schedule. Data is now sealed by station, not by calendar (section 5); a labelled estimate may ship early (section 12); the first verdict moves to May 2027. The verifier passed the redesign (c073d13a) with changes; they are applied here and not rechecked. **Every rule marked [K] was written knowing ewg-1's result.**
 
 ## 1. In short
 
 - **Idea.** ewg-1 took each day's height change from NBM. ewg-2 uses a fixed long-term ratio learned from many winters of mountain gauges.
 - **Stage A, January 2027.** Winters 2004-05 to 2013-14 can test whether a ratio learned elsewhere works at a place we left out. No forecast is needed, because today's app is simply "ratio 1".
-- **Use now:** above mid only, labelled an estimate. Your device first, about mid to late January. All users only after a Stage A pass (section 12).
-- **Stage B, the verdict.** Top and shape: first look **2027-05-05**, second and last **2028-05-01**. Base: 2028-05-01.
+- **Use now:** above mid only, labelled an estimate, off by default. Anyone can turn it on in Settings. On for everyone only after a Stage A pass and Brian's separate yes (section 12).
+- **Stage B, the verdict.** Top and shape: first look **2027-05-05**, second and last **2028-05-01**. A May 2027 verdict is possible, not likely, if binding slips past about 10 January. Base: 2028-05-01.
 - **Main weakness: the base.** It does not ship early. Low snow boards are few, and a long-term ratio makes the base drier on every storm day.
 
 ## 2. What we already know (leakage)
@@ -83,7 +83,7 @@ Height must be counted once. On days with an NBM water fit, the pattern is NBM w
 
 ## 4. The base, decided now
 
-1. **Two halves, two verdicts:** above mid (g over 1) and below mid (g under 1; reversed if b is negative). The base cannot go live because the top passed.
+1. **Two halves, two verdicts [K]:** above mid (g over 1) and below mid (g under 1; reversed if b is negative). The base cannot go live because the top passed.
 2. **The base limit stays at 0.05**, the rule ewg-1 failed. It is not loosened.
 3. **No level correction.** If the base fails because the blend's water is off, that is the blend's problem and needs its own test.
 4. **The report splits any base miss** into shape error (couples) and level error (blend at mid), so a failure tells us what to fix.
@@ -112,17 +112,31 @@ Only a fixed set of places is reserved for this verdict. **Everything else is op
 | SNOTEL (322 in the list) | **124:** both ends of the 42 pairs outside Utah (84), set T (8), and the guard stations outside Utah that are not already pair ends; plus Thaynes Canyon, 814:UT | **198:** the other 52 in Utah and 146 elsewhere |
 | Low boards (208) | **198** | **10** that Verify and the wet-snow test already use: CO-GN-18, CO-SM-25, CO-SU-67, ID-BN-7, ID-TT-1, MT-FH-11, MT-GN-21, NM-SF-76, NM-TS-33, WY-TT-22 |
 
-- **How it was chosen:** from positions, heights and existing use only. No reading was opened. Utah is open because its slopes were already seen, which makes it the weakest judge. It is also where PR #12's stations are.
-- **Why this size:** 34 of the 42 pairs passed the date count, in 5 ranges, so 9 can be lost before the 25-pair minimum. The top tier has only 6 stations anywhere and needs 5, so all 6 are sealed, Utah's one included. That leaves PR #12 with 13 of its 14 stations; it needs 8.
-- **What is closed:** at a sealed place, any comparison by height: the ratio of a pair, or a score by tier. Pooled scores and scores at mid stay open everywhere. If Verify starts using another low board, that board becomes open and leaves set L by id, whatever it says.
+- **How it was chosen:** from positions, heights and existing use only. No reading was opened. **[K]** Utah is open because its slopes were already seen, which makes it the weakest judge. It is also where PR #12's stations are.
+- **Why this size:** 34 of the 42 pairs passed the date count, in 5 ranges, so 9 can be lost before the 25-pair minimum. The top tier has only 6 stations anywhere and needs 5, so all 6 are sealed, Utah's one included. That leaves PR #12 with 13 of its 14 stations; it needs 8. Its station list is frozen, so dropping one needs a dated new version of its rules (dsg-1) before it scores any 2026-27 day.
+- **What is closed:** at a sealed place, **for days from 2026-11-01 on**, any comparison by height: the ratio of a pair, or a score by tier. Earlier days are not closed by this rule, so training and Stage A can run. Pooled scores and scores at mid stay open everywhere.
+- **The one exception:** the stop-only check in section 12, rule 3. It reads sealed top stations and prints one word.
+- **A known leak:** Verify's `elevation_ratios.csv` divides open boards by the mid gauge near the same resort, and some of those gauges are sealed. It is pooled by region and compares a board with a mid gauge, never the two ends of a pair. Disclosed, not excluded: excluding it means changing a protected scoring file. If Verify starts using another low board, that board becomes open and leaves set L by id, whatever it says.
 - **Until when:** the last look that uses it.
-- **Enforcement, to be built at binding, not now:** a list `scripts/elevwater/ewg-2-sealed.json`, one shared function that refuses sealed ids, called by every script that scores by height, and a test that fails if one does not call it. Until then it is only a rule.
-- **What this costs:** Utah's 13 pairs leave the verdict. Storms cross borders, so open results hint at sealed ones. That cannot bend the answer as long as the rules are frozen: **nothing seen at open stations may change this test.**
+- **Enforcement:** a list `scripts/elevwater/ewg-2-sealed.json`, one shared function that refuses sealed ids for those days, called by every script that scores by height, and a test that fails if one does not. **It is built before any new by-height scoring at open stations starts.**
+- **Fixed at binding, by fingerprint:** this text, the rules file, the station and board lists, the sealed list, the method, and the Stage A code. After training and before Stage A is scored: sigma, k, L and every slope, resort and test pair. The Stage B scorer is fingerprinted before 2027-03-01, on made-up data only, and may not add or change a rule.
+- **No amendment after binding.** Verify already writes by-height tables for this winter every day, so there is no later moment when nobody could have seen something. A code error may be fixed only if no rule changes, with a dated note and the verifier's check.
+- **What this costs:** Utah's 13 pairs leave the verdict. Storms cross borders: by the verifier's count, 107 of the 124 sealed stations are within 30 km of an open one, and 44 within 15 km. So open results do hint at sealed ones. That cannot bend the answer as long as the rules are frozen: **nothing seen at open stations may change this test.**
 
 ### Stage B dates, fixed now
 
-- **Look 1, 2027-05-05: top and shape.** Shape uses sealed-pair storms from **2026-11-01** to 2027-04-30, about 26 weeks, against a minimum of 20. **[K]** About two months of those storms fell before binding, so this rests on nobody having opened them, not on it being impossible. As a guard, the average gain must also be positive on the days after binding alone. Tier checks (above and near mid) use only days after binding. They need 12 storm weeks, so binding must come by about the end of January.
-- **Look 2, 2028-05-01:** the same, with 2027-28 added, only if look 1 gave no verdict. It is the last.
+- **Look 1, 2027-05-05: top and shape.** Shape uses sealed-pair storms from **2026-11-01** to 2027-04-30, about 26 weeks, against a minimum of 20. **[K]** About two months of those storms fell before binding, so this rests on nobody having opened them, not on it being impossible. As a guard, the average gain must also be positive on the days after binding alone. Tier checks (above and near mid) use only days after binding. They need 12 weeks with a 10 mm day. ewg-1's top stations had 21 such weeks in all of 2025-26 (run 52448870389), about 0.8 a week, so 12 take about 15 weeks. **Bind by about 10 to 12 January. That has almost no slack.** Later than that, a May 2027 verdict on the top is possible but not likely.
+- **What look 1 can say.** The first line that fits, in this order:
+
+| Outcome | When | What follows |
+|---|---|---|
+| **NOT SCORED** | Any minimum for shape, near mid or above mid is short | Nothing is computed. The look is not spent. Look 2 is then the only look, still at 97.1% |
+| **FAIL, final** | Any of the three ranges wholly below 0; or LONG's signed error larger than LIVE's; or any harm limit broken near or above mid | The estimate comes off. No look 2 |
+| **PASS** | Every shape rule and every above-mid rule holds | The top half may go on as confirmed. No look 2 |
+| **UNINFORMATIVE** | Anything else: a range that includes 0, a gain under 10%, a sign that flips with one range left out or on the days after binding, or too few or non-positive cold storms on the pillow | Look 2 runs |
+
+- **Look 2, 2028-05-01:** the same rules, with 2027-28 added, after NOT SCORED or UNINFORMATIVE only. It is the last. UNINFORMATIVE there means the estimate comes off.
+- **Harm limits at two looks:** the limits (0.05 in log water, 0.02 in CSI) are not corrected for two looks. They do not need to be, because breaking one at look 1 is final: a harmful fix must get past look 1 **and** look 2, never just one of them. The cost falls on the other side: a harmless fix has two chances to be failed by bad luck. That is accepted.
 - **Price of two looks:** each uses 97.1% ranges instead of 95%, so the chance of a false pass stays about 5% in all. Ranges are about 11% wider. That is cheap here: ewg-1's by-week range was 0.018 either side, and would be about 0.020.
 - **Why not a look in December 2027:** it adds about 6 storm weeks to look 1. It would cost strictness and tell us little.
 - **Why not before May:** 20 storm weeks cannot exist before late March, and the tier checks end in April at best. Two or three weeks gained is not worth a third look.
@@ -133,7 +147,7 @@ Only a fixed set of places is reserved for this verdict. **Everything else is op
 
 **Is there an honest route sooner?** Only for the shape: Stage A. It cannot test the base, because we hold no blend forecasts for those winters. Rebuilding the blend from older model archives would score a different model mix, so I do not propose it.
 
-ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look must be **cancelled** when this binds: it would open the sealed pairs. **It is still live on main** (`"look": "2027-05-01"` in `scripts/elevwater/ewg-1.json`, and in ewg-1's text). The commit that binds ewg-2 must also cancel it there, by a dated amendment. Not edited now. The NBM fix is only a reference in Stage B.
+ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look must be **cancelled** when this binds: it would open the sealed pairs. The same goes for its fallback look on 2028-05-01. **It is still live on main** (`"look": "2027-05-01"` in `scripts/elevwater/ewg-1.json`, and in ewg-1's text). The commit that binds ewg-2 must also cancel it there, by a dated amendment. Not edited now. The NBM fix is only a reference in Stage B.
 
 ## 6. Test sets and held-out stations
 
@@ -149,7 +163,7 @@ ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look must be **
 
 **Holding out:** for every test pair, all training stations within 50 km of either station are removed, along with the pair. This is harsher than real use, where Jackson may use Phillips Bench. The as-used version is printed beside it and carries no verdict.
 
-**Area, fixed 2026-12-29, not counted:** two test pairs are in the same area if their midpoints are 50 km or less apart, and chains join (A near B, B near C: one area). State and range lines are ignored. **Why 50 km:** it is the hold-out distance. This file already treats ground within 50 km as too close to be a new place, so pairs that close cannot count as two new places either. The by-area range resamples whole areas. **Fewer than 10 areas is too few to resample, and the stage is UNINFORMATIVE.** Limit: areas 50 to 100 km apart can still share training couples, so this range may be somewhat too narrow. Rule 4 (leave a range out) is the second guard.
+**Area, fixed 2026-12-29 before it was counted:** two test pairs are in the same area if their midpoints are 50 km or less apart, and chains join (A near B, B near C: one area). State and range lines are ignored. **Why 50 km:** it is the hold-out distance. This file already treats ground within 50 km as too close to be a new place, so pairs that close cannot count as two new places either. The by-area range resamples whole areas. **Fewer than 10 areas is too few to resample, and the stage is UNINFORMATIVE.** **The verifier's count, from positions:** Stage A has 15 areas (13 at worst after losing two pairs; 9 if the distance were 100 km), Stage B has 17. The distance stays 50 km for the reason above, not because of that count. Limit: areas 50 to 100 km apart can still share training couples, so this range may be somewhat too narrow. Rule 4 (leave a range out) is the second guard.
 
 **Winters per test pair, Stage A:** the pair needs at least **5 shared winters** in 2004-14, so that no winter is more than about a fifth of its record and the mix of pairs stays much the same from year to year. It also needs 6 shared winters in 2014-24, because rule 3 compares with the pair's OWN ratio and that is the training rule.
 **Stage B, Utah left out:** both gauges still reporting, and at least **5 usable storms** for the pair when the counts are read (so no storm is more than a fifth). Dates cannot show that; the counts step will.
@@ -169,7 +183,7 @@ ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look must be **
 | Set T | 3 pairs | All 4, with ten winters in both periods |
 | Resorts with 3 couples | - | 39 of 40, Jackson included; Mammoth has too few and stays at g = 1 |
 
-- **Stage A clears by 2 pairs only.** Gaps inside records could still sink it. If fewer than 25 are left at the counts step, **Stage A is dropped for good:** nothing is scored, no rule is changed, no other version is counted, and it is reported as UNINFORMATIVE. Stage B still runs, and the estimate stays on Brian's device only.
+- **Stage A clears by 2 pairs only.** Gaps inside records could still sink it. If fewer than 25 are left at the counts step, **Stage A is dropped for good:** nothing is scored, no rule is changed, no other version is counted, and it is reported as UNINFORMATIVE. Stage B still runs, and the estimate stays opt-in.
 - **The pool was widened AFTER the first count failed.** The reason (a slope does not depend on a lift) stands on its own, but it was not written before that failure.
 - **Like for like, 5 or more winters: 19 pairs in 3 ranges before, 27 in 4 now.** The first count's headline of 22 in 3 asked for only 1 winter.
 - **Rule versions seen: four.** Midpoint on 322 stations (run 52454998697) and this one are in run logs. "Both ends" (19 pairs) and "either end" (up to 27 in 5 ranges) came from the verifier's own side calculation; no run log holds them. There will be no fifth.
@@ -216,7 +230,7 @@ Below a minimum means "not checked", never passed. Counts are printed and read b
 4. The gain stays positive with any one range left out.
 5. LONG's average signed error is no larger than LIVE's.
 
-**FAIL** (any of the three ranges wholly below 0, or rule 3 or 5 broken): ewg-2 ends and Stage B is not run. The estimate comes off every device the same day. **Anything else is UNINFORMATIVE:** Stage B still runs, and the estimate stays on Brian's device only.
+**FAIL** (any of the three ranges wholly below 0, or rule 3 or 5 broken): ewg-2 ends and Stage B is not run. The estimate comes off every device the same day. **Anything else is UNINFORMATIVE:** Stage B still runs, and the estimate stays opt-in.
 **Set T:** a negative average gain in Stage A keeps Wyoming at g = 1.
 
 ### Stage B: verdict
@@ -239,6 +253,7 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 - **Storm-to-storm change.** One ratio for every storm will be wrong in blocked or upslope storms, where the base can get as much as the top.
 - **Height or position.** Couples up to 30 km apart mix height with rain shadow, more than ewg-1's pairs did.
 - **Wind, drifting and summits.** SNOTEL gauges sit in sheltered clearings and miss some blown snow. If high gauges miss more, the true ratio is steeper than ours.
+- **Water at a resort's top (Stage A).** Stage A tests the ratio between two gauges, not our forecast's water above mid. Only 3 of the 27 pairs have a high end classed as above mid at a resort.
 - **Which stations survive.** Stage A can use only stations with 5 shared winters in 2004-14: 27 of 42 pairs at most. New Mexico has none, and Wyoming is only in set T.
 
 ## 9. Now, later, and cost
@@ -246,23 +261,30 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 | When | Step | Owner and model |
 |---|---|---|
 | Done | Count SNOTEL gauge winters, dates only (runs 52454998697 and 52459854326) | forecasting, Opus 5.6 |
-| Then | Verifier review; bind on main | verifier, Opus 5.6 |
-| After binding | Rules file, set T list, slope fitting and scorer, tested on made-up data (finds a planted gain, passes a null about as rarely as it should) | forecasting, Opus 5.6 |
-| After binding | Extractor: R2 first, then only missing station-winters | data-engineer, Sonnet 5.6 |
-| After binding | Manual job with skip-if-present and counts mode by default | ops, Sonnet 5.6 |
-| After binding | Stage A: counts, one score, independent recount | forecasting and verifier, Opus 5.6 |
-| January, side by side with Stage A | Estimate above mid behind `forecast.elevationWater`, device only: fitted slopes, map fix, label, rollback (section 12) | product-ux and data-engineer, Sonnet 5.6; forecasting checks the numbers |
-| At binding | Sealed list, shared refusal function and its test | forecasting, Opus 5.6 |
+| 1. By 31 Dec | Brian's yes; verifier rechecks this text | Brian; verifier, Opus 5.6 |
+| 2. By 2 Jan | Rules file `ewg-2.json`; frozen station pool, couples, test pairs, areas, set T; sealed list, refusal function and its test | forecasting, Opus 5.6 |
+| 3. By 4 Jan | `slopes.py`: couples, weights, pull toward the West, sigma, k, L, hold-outs. Tests on made-up data: recovers a planted slope, never uses a held-out station, gives 0 where there is none | forecasting, Opus 5.6 |
+| 4. By 5 Jan | Gauge pull: PREC only, saved copies first, 20 stations a request, paced, resumable, stops on a refusal, own folder `elevwater/ewg-2/`. Counts mode reads completeness only | data-engineer, Sonnet 5.6 |
+| 5. By 7 Jan | Stage A scorer: uncut storms, three resamplings, OWN, rules 1 to 5, "started" marker. 1,000 made-up runs: a null passes about as rarely as it should, a planted gain is found | forecasting, Opus 5.6 |
+| 6. By 8 Jan | Job modes: train-pull, train, test-pull, counts, score; locks as in ewg-1; skips what is saved | ops, Sonnet 5.6 |
+| 7. By 9 Jan | One verifier check of 2 to 6 | verifier, Opus 5.6 |
+| **8. By 10 Jan** | **Bind on main:** text, rules, lists, Stage A code, fingerprints, and ewg-1's two looks cancelled | ops commits; Brian approves |
+| 9. 10 to 12 Jan | Training pull, up to about 8,200 station-winters; fit; fingerprint every slope | data-engineer; forecasting |
+| 10. 12 to 14 Jan | Test pull, about 1,000 station-winters of 2004-14 or fewer; counts read; if the minimums hold, one score; independent recount | forecasting and verifier, Opus 5.6 |
+| Side by side, from step 9 | Estimate above mid, opt-in: map fix, label, STOP fallback in the build, weekly pull and checks (section 12) | product-ux and data-engineer, Sonnet 5.6; forecasting checks the numbers |
 | Weekly | Pace check, counts only (section 13) | ops builds, Sonnet 5.6 |
 | 2027-05-05 | Stage B look 1, top and shape | forecasting and verifier, Opus 5.6 |
 | 2028-05-01 | Stage B look 2 if needed; base, if set L is full | forecasting and verifier, Opus 5.6 |
 
-**Data cost.** Training now needs up to 816 stations x 10 winters (fewer, since only stations in a couple count); Stage A adds up to 110 pair stations x 10, plus set T. That is at most about 9,300 station-winters, twice the earlier plan, less what ewg-1 already saved in R2. NRCS limited our requests on 2026-12-28, so the pull must be paced and resumable. Stage A needs no NBM files. Stage B needs NBM cut-outs for its days, for the map check and the reference arm. PRISM would be one small set of grids, size not checked. No new paid service.
+These dates are targets with no slack. Steps 2 to 5 can overlap. Training data may be pulled before binding if step 4 is ready early, because it opens no test day. The 2004-14 pull may not.
+
+**Data cost.** Training now needs up to 816 stations x 10 winters (fewer, since only stations in a couple count); Stage A adds up to 110 pair stations x 10, plus set T. That is at most about 9,300 station-winters, twice the earlier plan, less what ewg-1 already saved in R2. NRCS limited our requests on 2026-12-28, so the pull must be paced and resumable. The one full pull on record (run 52354111897) asked for 1,072 station-winters in about 18 minutes, 20 stations a request. At that pace 9,300 is about 470 requests and 2.6 hours. That is an estimate, and a refusal would stop it. Stage A needs no NBM files. Stage B needs NBM cut-outs for its days, for the map check and the reference arm. PRISM would be one small set of grids, size not checked. No new paid service.
 
 ## 10. Decisions for Brian
 
 1. **Register this redesign and run Stage A,** once the verifier passes it? Recommended: yes.
-2. **Ship the top half as a labelled estimate before the verdict?** Your device first; all users only after a Stage A pass. Recommended: yes. It means judging top and base separately. **[K]** ewg-1's own rule turned both off, and the note after its result said not to ship only the top half. That advice was about ewg-1's fix; this is another fix with its own test, but the choice is made knowing the result.
+2. **Offer the top half early as an opt-in estimate?** Off by default; **anyone** who finds the row in Settings can turn it on, not only you. Recommended: yes. It means judging top and base separately. **[K]** ewg-1's own rule turned both off, and the note after its result said not to ship only the top half. This is another fix with its own test, but the choice is made knowing that result.
+   **Turning it on for everyone is a separate yes, asked only after a Stage A pass.** Before you give it, know two things. Stage A shows that a ratio between gauges travels to new places; it does not show that our water above mid gets better, and only 3 of its 27 pairs reach above mid at a resort. And our water near mid already ran wet last winter (+0.127 in log terms, about 13%), so multiplying it up may make some tops worse, even with a correct ratio.
 3. **Count November and December 2026 for the shape,** so the first verdict is May 2027? Recommended: yes, if the verifier agrees nobody has opened those pairs.
 4. **Turn on saving of the map values from PR #12 now?** Recommended: yes, by ops through the change checklist. Its live-map test (G4) has no data until that is on, and lost days cannot be rebuilt exactly.
 5. **PRISM:** may we use it as a cross-check, and will you send the license question?
@@ -271,10 +293,10 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 
 **No other work is held any more. Only sealed places are closed, and only by height (section 5):**
 
-1. **PR #12 and the terrain-map plan (G2, G3, G4):** open now at all open stations. An honest limit: opening it does not give it a verdict soon. Its own first run found about 10 to 12 deciding cases a season in the Wasatch, and G2 needs 30. More open stations outside Utah would help. G3 needs 15 storms and may be within reach this winter; I have not counted.
+1. **PR #12 and the terrain-map plan (G2, G3, G4):** open at all open stations as soon as the refusal function exists and dsg-1 has its dated new version without Thaynes Canyon. An honest limit: opening it does not give it a verdict soon. Its own first run found about 10 to 12 deciding cases a season in the Wasatch, and G2 needs 30. More open stations outside Utah would help. G3 needs 15 storms and may be within reach this winter; I have not counted.
 2. **Verify by height, daily:** the whole report is open, by-height tables included, because its boards are now outside set L. One limit: rows of `pairs.parquet` for the bottom and top tiers may hold sealed SNOTEL stations. Drop sealed ids before reading those by height.
-3. **Error budget:** may be rerun by height at open stations and boards.
-4. **ewg-1's look on 2027-05-01** is still live in `scripts/elevwater/ewg-1.json` on main. It must be cancelled there in the commit that binds ewg-2. Its code must not be run on 2026-27.
+3. **Error budget:** may be rerun by height at open stations and boards once the refusal function exists.
+4. **ewg-1's look on 2027-05-01** is still live in `scripts/elevwater/ewg-1.json` on main, and its text names 2028-05-01 as a fallback. Both must be cancelled there in the commit that binds ewg-2. Its code must not be run on 2026-27.
 
 **Shares stations or days, but compatible:**
 
@@ -295,22 +317,40 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 
 | Part | Early? | Why |
 |---|---|---|
-| **Above mid, your device** | **Yes, about mid to late January** (my estimate; the gauge pull sets the pace) | Today's app says top and mid get the same water. ewg-1 showed high stations got 1.21 times the low ones, in all five ranges, and saw no harm above mid, though at only 5 stations **[K]** |
-| **Above mid, all users** | **Only after a Stage A pass: late January to February at the earliest** | Until then nobody has shown that a slope learned elsewhere works at a new place. Showing friends an untested number is the wrong kind of fast |
+| **Above mid, opt-in** (off by default; anyone can turn it on in Settings) | **Yes, about mid to late January** (my estimate) | Today's app says top and mid get the same water. ewg-1 showed high stations got 1.21 times the low ones, in all five ranges, and saw no harm above mid, though at only 5 stations **[K]** |
+| **Above mid, on for everyone** | **Only after a Stage A pass and Brian's separate yes: late January to February at the earliest** | A pass shows that gauge ratios travel to new places. It does not test our water above mid: only 3 of the 27 pairs have a high end above mid at a resort |
 | **Below mid, anyone** | **No. Not before 2028-05-01** | ewg-1 made low stations worse by 0.055 against a limit of 0.05. This fix makes the base drier on every storm day, so it may do worse. Low gauges and low boards also disagree on whether we are too wet there **[K]** |
 | ewg-1's NBM fix as a stopgap | **No** | It failed, and each pair's own long-term ratio beat it. It would also mean building the map change twice |
+
+**It could make some tops worse.** Water near mid already ran wet at the gauges last winter (+0.127 in log terms). The fix multiplies that same water by more than 1 above mid. A right ratio on a wet start gives a top that is too wet.
+
+**There is no device limit.** The app's `preview` setting lets any phone switch the row on, and the repository is public. The label has to be good enough for a stranger.
+
+**Season:** the slopes come from November to April, so g = 1 outside those months.
 
 **Not a claim of accuracy.** The label stays until a Stage B pass. Known side effects: a kink at mid, and Jackson's base still looks too high.
 
 **Before it goes on any device:** the height-counted-once check in section 3 passes on the map, resorts without 3 couples stay at g = 1, and the verifier has checked the numbers.
 
-**Rollback, fixed now.** The switch goes off the same day, for everyone, if any of these happens:
-1. **Stage A fails.**
-2. **Open stations, weekly:** after 8 storms, the average gain at the 13 open Utah pairs is below 0. This is a caution, not proof, so no range is asked for. It will sometimes switch off a good fix.
-3. **Sealed top stations, monthly, stop-only:** the code checks the 6 above-mid stations and prints only OK, STOP or NOT ENOUGH DATA, never a number. STOP if the error in water, |ln(forecast/observed)|, is worse than today's app by more than 0.10, after at least 20 station-days of 10 mm in 4 weeks. The limit is twice the verdict's because the sample is small. It can only turn the estimate off, so it cannot make a false pass more likely.
-4. A slope is missing or outside its limits, or mid moves at all.
+**The slopes are frozen before Stage A is scored,** and the estimate uses exactly those. Its result cannot change them.
 
-Once off, it stays off until a verdict. No other constants are tried. A rollback under 2 or 3 does not end the test. How often these rules would switch off a good fix, or miss a bad one, is not known; it must be measured on made-up data before the switch is used.
+**Rollback, fixed now.** Two results come out of every check: OK or STOP, or NOT ENOUGH DATA.
+
+| Rule | Data | Test | Schedule |
+|---|---|---|---|
+| **1. Stage A** | - | STOP on FAIL | Once |
+| **2. Open ratio** | The 13 Utah pairs, gauges, storms from the day after binding, always from that same start | LONG as in the test, with stations within 50 km of the pair held out. STOP if the average gain is below 0. Needs 8 uncut Utah storms and 5 usable pairs | Mondays |
+| **3. Sealed tops, stop-only [K]** | The 6 above-mid stations. Blend as issued, public inputs only, leads 1 to 3 pooled. All days from the day after binding, cumulative | STOP if the abs ln(total forecast / total gauge) with the fix is worse than without it by more than 0.10. Needs 20 different station-days of 10 mm or more, from at least 4 stations, none with over 40% of them | 1st of the month |
+| **4. Faults** | Every build | STOP if a slope is missing or outside its limits, or mid changes at all | Every build |
+
+- **When they can first speak.** Rule 3: 6 stations give about 17 station-days in 4 weeks at ewg-1's rate (95 a winter from 5 stations), so 20 take about 5 weeks. Bound on 10 January, that is the check of 1 March. Rule 2: when 8 Utah storms have fallen; I have not counted how long that takes.
+- **NOT ENOUGH DATA is shown,** in the Settings row next to the label and in the weekly report. It is never shown as OK.
+- **Limit without a working check:** if rule 3 has not given an OK within 8 weeks of the estimate first appearing, or rule 2 within 8 weeks, the estimate pauses (g = 1) until it does. After the first OK, it also pauses if rule 2's newest result is over 14 days old, or rule 3's over 35.
+- **How it goes off the same day, without touching `public/flags.json`** (the guard protects that file and would undo the change): each check writes its result to `elevwater/ewg-2/estimate-state.json` in the bucket. Every forecast and map build reads it. STOP, a pause, a stale or an unreadable file all give g = 1, with a loud line in the log and an alert. The switch itself stays where Brian put it. Building this fallback changes protected files once, with Brian's approval.
+- **A STOP is final until a verdict.** A pause ends when the check works again. No other constants are tried. A STOP under 2 or 3 does not end the test.
+- **New weekly pull (data-engineer):** the 26 Utah pair ends and 6 top stations, PREC, from NRCS, two requests, saved in the bucket, skipped if current. No job gets these today: by the verifier's check, the season job's list holds 5 of the 26, and the daily collector takes at most 3 stations per resort within 30 km.
+- **How good these rules are is not known.** How often they would stop a good fix, or miss a bad one, is measured on made-up data before the estimate appears, and written here.
+
 **The monitor is never evidence that it works,** and the app must not say so.
 
 ### What is traded, plainly
@@ -319,10 +359,10 @@ Once off, it stays off until a verdict. No other constants are tried. A rollback
 |---|---|
 | Sealing places, not dates | Utah leaves the verdict: 34 pairs, not 47. Open results hint at sealed ones |
 | First verdict May 2027, not December | Two looks at 97.1%, and part of the shape sample fell before the rules bound |
-| Top half shipped before a verdict | A number that may be wrong is on screen for months, with a label. Rules 1 to 4 limit the damage; they do not remove it |
+| Top half offered before a verdict | A number that may be wrong is on screen for months, for anyone who turns it on. Rules 1 to 4 limit the damage; they do not remove it |
 | Top without base | A kink at mid, and a new rule made knowing ewg-1's result |
 
-**Earliest realistic dates** (estimates, if approved and bound in early January): Stage A result mid to late January; your device about the same time; all users late January to February; top and shape verdict 2027-05-05; base 2028-05-01. ewg-1 was built, pulled and scored in about a day, but most of its gauge data was already saved. This pull is up to about 9,300 station-winters and NRCS has limited us before. That is the main risk to January.
+**Earliest realistic dates** (estimates, if approved and bound in early January): Stage A result mid January if every step in section 9 holds, late January more likely; opt-in estimate about the same time; on for everyone late January to February, if Brian says yes; top and shape verdict 2027-05-05; base 2028-05-01. ewg-1 was built, pulled and scored in about a day, but most of its gauge data was already saved. This time the code is new and the pull is about 9 times larger. NRCS has limited us before. Those are the main risks to January.
 
 ## 13. Keeping this and other unmerged plans alive
 
@@ -357,7 +397,7 @@ Added by the forecasting agent while applying these: the base's own date (2028-0
 4. The same rules apply to Stage B, with Utah.
 5. Storms follow the house rule and are never split for counting or resampling. Resampling by storm is added.
 6. Conflicts with other work: section 11.
-7. "Area" is now defined (section 6): test pairs chained within 50 km, at least 10 areas. Not counted.
+7. "Area" is now defined (section 6): test pairs chained within 50 km, at least 10 areas. Counted afterwards by the verifier: 15 and 17.
 8. Pine Creek Pass is 695:ID, so its name is looked up in the whole list, not only in Wyoming.
 
 **After the verifier's second PASS WITH CHANGES (on 68bcd5b1, same day):** area defined; Stage A is dropped, not redesigned, if short; the unread rule covers six files and leaves the digest open; the pool's timing and the like-for-like count disclosed; normals pairs corrected; dsg-1's G2 held; ensemble-row hindcast listed; ewg-1's look flagged as still live on main; zero slack on 20 January. The 10-area minimum is the forecasting agent's addition and has not been checked. No count, run or reading was made for these changes.
@@ -365,3 +405,5 @@ Added by the forecasting agent while applying these: the base's own date (2028-0
 ## Redesign on 2026-12-29 (Brian's direction; not checked by the verifier)
 
 Replaces the calendar holds listed above. Sealing by station; Utah and 10 boards opened; first look moved from 2027-12-15 to 2027-05-05 and a second on 2028-05-01, at 97.1% each; November and December 2026 count for shape; early estimate above mid with rollback; stop-only check; weekly pace check. **No minimum was lowered.** Station numbers come from positions in the committed list and the count already run. No new count, run or reading.
+
+**After the verifier's PASS WITH CHANGES on c073d13a:** bind by about 10 January; look-1 outcomes defined, with FAIL final; rollback rules made exact, with a build fallback and a limit on running unchecked; "your device" corrected to opt-in for anyone; what Stage A does not show; seal limited to days from 2026-11-01, with fingerprints and no amendment; PR #12 needs a dated new version; areas counted; both ewg-1 looks cancelled at binding; dated build list. No minimum changed.
