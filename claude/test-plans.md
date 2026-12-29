@@ -116,15 +116,27 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: public/refit-report.json
 - Note: The gate document is only in the Project (claude/gate-weekly-refit-review-2026-12-11.md).
 
-### wind-live-season: Live-season 2026-27 wind test
+### wind-live-season: Live-season 2026-27 wind gust test (HRRR, day 1)
 
-- Status: planned. Owner: forecasting.
-- Plan: no file in the repo
-- Looks: not stated (named in the past-winter rules as a separate file)
-- Needs: rules not written; must disclose that the December 2026 maxima at Wolf Creek and Copper Mountain were seen on 2026-12-29; HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813)
-- How much: not stated
-- From: not stated
-- Results: not stated
+- Status: draft. Owner: forecasting.
+- Plan: `scripts/wind/live-prereg.json`, `claude/prereg-wind-live-2026-12-29.md`
+- Looks: 2027-06-15 (look 1, from 2027-05-10); 2028-06-15 (look 2, from 2028-05-10, only for a group UNRESOLVED at look 1) (a group with PASS or FAIL at look 1 has no look 2)
+- Needs: Verifier pass and merge before 2027-01-03 for a 2027-01-04 start. Then: hourly wind readings at eleven summits (saved), Iowa State reports for four Colorado stations and HRRR gusts at all fifteen (both pulled once after 2027-04-30)
+- How much: Per group: 40 windy station-days, 8 storms, 6 windy weeks; 70% good days per station
+- From: R2 wind-obs (nws), IEM, NOAA HRRR archive
+- Results: private R2 wind/looks/live-2026-27/ (scorer not built yet)
+- Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Set status to bound when the verifier has passed it.
+
+### wind-dev: Weekly wind development
+
+- Status: draft. Owner: forecasting.
+- Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
+- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)) (runs weekly after the first result; one week's score is mostly noise)
+- Needs: HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations
+- How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters
+- From: R2 wind-obs, NOAA HRRR and NBM archives
+- Results: private R2 wind/dev/ and the weekly run log (not built yet)
+- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). dev-track.json may change; update its hash here.
 
 ### ecmwf-9km: ECMWF 9 km in the blend or scores
 
@@ -409,14 +421,23 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - Released when: The look is recorded, or the test is dropped or cancelled
 - Rules: `scripts/elevwater/ewg-1.json`, `claude/prereg-elevation-water-2026-12-28.md`
 
-### wind-held-out-stations: released
+### wind-held-out-stations: held
 
 - What: Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)
 - Where: not pulled
-- Held by: wind-past-winter. Why: Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file
+- Held by: wind-live-season. Why: Monarch Pass's position is still unconfirmed, and the rest failed or were left out by the past-winter rules. Marked released on 2026-12-29 when the past-winter test closed; held again the same day for the live-season test
 - May still use it: Nothing: they are not pulled, loaded or counted
-- Released when: The test closes, or a dated amendment brings the station back in
-- Rules: `scripts/wind/prereg.json`
+- Released when: When wind-live-season has its final verdicts
+- Rules: `scripts/wind/prereg.json`, `scripts/wind/live-prereg.json`
+
+### wind-live-2026-27-days: held
+
+- What: Gust readings and station-point gust forecasts of 2026-11-01 or later at the 15 stations of the live wind test, and at any station within 2 km of one
+- Where: R2 wind-obs; IEM and NOAA HRRR archive for what is not pulled yet
+- Held by: wind-live-season. Why: Reading or counting them before the look would spoil the test
+- May still use it: Collecting and saving them; checks that rows arrive (counts of rows, no values)
+- Released when: The test has its final verdicts
+- Rules: `scripts/wind/live-prereg.json`
 
 ## For forecasting to rule on (test or not; not watched)
 

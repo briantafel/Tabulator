@@ -79,6 +79,11 @@
   "refit-run": {
    "run": "refit-blend.yml",
    "max_age_days": 8
+  },
+  "wind-obs": {
+   "r2_source": "wind-obs",
+   "max_age_days": 2,
+   "min_days_in_7": 6
   }
  },
  "tests": [
@@ -878,41 +883,124 @@
   },
   {
    "id": "wind-live-season",
-   "title": "Live-season 2026-27 wind test",
+   "title": "Live-season 2026-27 wind gust test (HRRR, day 1)",
    "owner": "forecasting",
-   "status": "planned",
-   "files": [],
-   "looks": [],
-   "needs": "rules not written; must disclose that the December 2026 maxima at Wolf Creek and Copper Mountain were seen on 2026-12-29; HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813)",
-   "how_much": "not stated",
-   "source": "not stated",
-   "results_where": "not stated",
-   "feeds": [],
-   "unchecked": "no rules yet",
-   "look_note": "named in the past-winter rules as a separate file",
+   "status": "draft",
+   "files": [
+    {
+     "path": "scripts/wind/live-prereg.json",
+     "sha256": "6f1d31b22803eeef34df2b11f08c6dcfacb0172267577912f6e638d312569fde"
+    },
+    {
+     "path": "claude/prereg-wind-live-2026-12-29.md",
+     "sha256": "96c26727ad8a1b10fe2abfc34412d21e1110fb5e67aede3109190d137e67b5ef"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-06-15",
+     "kind": "fixed",
+     "label": "look 1, from 2027-05-10"
+    },
+    {
+     "date": "2028-06-15",
+     "kind": "fixed",
+     "label": "look 2, from 2028-05-10, only for a group UNRESOLVED at look 1"
+    }
+   ],
+   "needs": "Verifier pass and merge before 2027-01-03 for a 2027-01-04 start. Then: hourly wind readings at eleven summits (saved), Iowa State reports for four Colorado stations and HRRR gusts at all fifteen (both pulled once after 2027-04-30)",
+   "how_much": "Per group: 40 windy station-days, 8 storms, 6 windy weeks; 70% good days per station",
+   "source": "R2 wind-obs (nws), IEM, NOAA HRRR archive",
+   "results_where": "private R2 wind/looks/live-2026-27/ (scorer not built yet)",
+   "feeds": [
+    "wind-obs"
+   ],
+   "look_note": "a group with PASS or FAIL at look 1 has no look 2",
    "page_id": "wind-live",
    "thread": "Wind",
-   "stage": "waiting",
-   "does": "The same test on live days.",
-   "found": "Rules not written. HRRR may enter, with its correction fixed at 1.0348; NBM has no verdict from past winters.",
+   "stage": "design",
+   "does": "Checks on this winter's days whether HRRR, one day ahead, can call gusts over 45 mph: at the four Colorado stations again, and at eleven summits in Utah, Wyoming, California and Steamboat for the first time.",
+   "found": "Rules written, waiting for the independent check. Nothing counted.",
    "dataUsed": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Write the rules before counting any windy day this winter.",
-   "nextWho": "forecasting, Opus 5.6",
-   "nextDate": "",
-   "better": "",
-   "use": "",
+   "next": "Independent check, then onto main before January 3.",
+   "nextWho": "verifier, Opus 5.6",
+   "nextDate": "2027-01-03",
+   "better": "The weekly development track can bring up to two better candidates into the same May look.",
+   "use": "A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.",
+   "links": [
+    {
+     "to": "wind-dev",
+     "how": "A better candidate joins this test's look"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "Nothing in the app changes on a verdict.",
+   "lastRun": null,
+   "resultPointer": "claude/prereg-wind-live-2026-12-29.md",
+   "pageTitle": "Wind gusts this winter",
+   "lever": "Merge before January 3",
+   "cannot": "A winter of windy days",
+   "notes": "HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Set status to bound when the verifier has passed it."
+  },
+  {
+   "id": "wind-dev",
+   "title": "Weekly wind development",
+   "owner": "forecasting",
+   "status": "draft",
+   "files": [
+    {
+     "path": "claude/plan-wind-development-2026-12-29.md",
+     "sha256": "8fb1faabf7a488bcb29e9d23764cad22856b6e61b279bfc4e7ffdb349dce51c1"
+    },
+    {
+     "path": "scripts/wind/dev-track.json",
+     "sha256": "77544b9ab0abdb31cdaad97f9e9d52f3d41b5162983efcc28bbab68735ab1e81"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-01-05",
+     "kind": "fixed",
+     "label": "first result on past winters (target 2027-01-03)"
+    }
+   ],
+   "needs": "HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations",
+   "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters",
+   "source": "R2 wind-obs, NOAA HRRR and NBM archives",
+   "results_where": "private R2 wind/dev/ and the weekly run log (not built yet)",
+   "feeds": [
+    "wind-obs"
+   ],
+   "look_note": "runs weekly after the first result; one week's score is mostly noise",
+   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). dev-track.json may change; update its hash here.",
+   "page_id": "wind-dev",
+   "thread": "Wind",
+   "stage": "design",
+   "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
+   "found": "Not started. The archive already holds gusts at 45 stations never compared with HRRR.",
+   "dataUsed": [
+    "Station gusts",
+    "HRRR",
+    "NBM"
+   ],
+   "next": "Pull HRRR at the 49 stations, then the first result.",
+   "nextWho": "data-engineer, Sonnet 5.6",
+   "nextDate": "2027-01-03",
+   "better": "Sharp summits are what it lacks: their free history goes back only 7 days.",
+   "use": "Finds the candidate that replaces plain HRRR.",
    "links": [],
    "usableEstimate": "",
    "usableSort": "",
-   "usableBasis": "",
+   "usableBasis": "A candidate still needs its own test on later days.",
    "lastRun": null,
-   "resultPointer": "Test list",
-   "pageTitle": "Wind gusts this winter",
-   "lever": "Ask the free NWS feed for ridge stations now",
-   "cannot": "A winter of windy days"
+   "resultPointer": "claude/plan-wind-development-2026-12-29.md",
+   "pageTitle": "Making wind better every week",
+   "lever": "Pull the past winters now",
+   "cannot": "Proof on days nobody has used"
   },
   {
    "id": "ecmwf-9km",
@@ -2190,25 +2278,40 @@
   },
   {
    "id": "wind-held-out-stations",
-   "status": "released",
+   "status": "held",
    "what": "Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)",
    "where": "not pulled",
-   "holder": "wind-past-winter",
-   "why": "Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file",
+   "holder": "wind-live-season",
+   "why": "Monarch Pass's position is still unconfirmed, and the rest failed or were left out by the past-winter rules. Marked released on 2026-12-29 when the past-winter test closed; held again the same day for the live-season test",
    "may_use": "Nothing: they are not pulled, loaded or counted",
-   "release": "The test closes, or a dated amendment brings the station back in",
+   "release": "When wind-live-season has its final verdicts",
    "release_when": {
     "closed": [
-     "wind-past-winter"
+     "wind-live-season"
     ]
    },
    "rules": [
-    "scripts/wind/prereg.json"
-   ],
-   "released": {
-    "date": "2026-12-29",
-    "why": "The past-winter test closed (run 52545381813). Monarch Pass's position is still unconfirmed, and wind-backfill.js still refuses these stations until the live-season rules are written."
-   }
+    "scripts/wind/prereg.json",
+    "scripts/wind/live-prereg.json"
+   ]
+  },
+  {
+   "id": "wind-live-2026-27-days",
+   "status": "held",
+   "what": "Gust readings and station-point gust forecasts of 2026-11-01 or later at the 15 stations of the live wind test, and at any station within 2 km of one",
+   "where": "R2 wind-obs; IEM and NOAA HRRR archive for what is not pulled yet",
+   "holder": "wind-live-season",
+   "why": "Reading or counting them before the look would spoil the test",
+   "may_use": "Collecting and saving them; checks that rows arrive (counts of rows, no values)",
+   "release": "The test has its final verdicts",
+   "release_when": {
+    "closed": [
+     "wind-live-season"
+    ]
+   },
+   "rules": [
+    "scripts/wind/live-prereg.json"
+   ]
   }
  ],
  "page": {
