@@ -77,13 +77,13 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 ### any-snow-2024: Chance of any snow: one check on February to April 2024
 
 - Status: bound. Owner: forecasting.
-- Plan: `claude/prereg-any-snow-2024-2026-12-29.md`, `scripts/trials/anysnow_2024.json`, `scripts/trials/anysnow_2024_model.json`, `scripts/trials/anysnow_2024_stations.json`, `scripts/trials/anysnow_2024.py`
-- Looks: not stated (no date: one run, once the pull-and-score job exists and the verifier has checked it)
+- Plan: `claude/prereg-any-snow-2024-2026-12-29.md`, `scripts/trials/anysnow_2024.json`, `scripts/trials/anysnow_2024_model.json`, `scripts/trials/anysnow_2024_stations.json`, `scripts/trials/anysnow_2024.py`, `scripts/trials/anysnow_2024_gauges.json`, `scripts/trials/run_anysnow_2024.py`, `.github/workflows/anysnow-2024.yml`
+- Looks: not stated (no date: one run, by hand, once the verifier has passed the job)
 - Needs: Open-Meteo Previous Runs for 2024-02-03 to 05-01 (not pulled) and SNOTEL daily readings (held)
 - How much: 6 storms, 10 weeks, 20 resorts, 90% of station-days
 - From: Open-Meteo Previous Runs, SNOTEL
 - Results: private R2 trials/any-snow-2024/, then this entry
-- Note: Frozen 2026-12-29 before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Not pinned: the job file that pulls and scores.
+- Note: Frozen 2026-12-29 (cd36005a) before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Same day, before any score: gauge files copied and fingerprinted (run 52574410324), the job written, and a dated note added to the plan, so the plan's fingerprint was updated. No rule changed.
 
 ### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
 

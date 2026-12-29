@@ -543,7 +543,7 @@
    "files": [
     {
      "path": "claude/prereg-any-snow-2024-2026-12-29.md",
-     "sha256": "e828da2586f3eab2960f83fd95bfa483ca572627917e02cf4cdf5f6c84657e38"
+     "sha256": "608790f116209c23db5b780ee66c4fabfbbccd8e7427eb73f0f208683cec51c9"
     },
     {
      "path": "scripts/trials/anysnow_2024.json",
@@ -560,17 +560,29 @@
     {
      "path": "scripts/trials/anysnow_2024.py",
      "sha256": "a3589472b682cae880d053a1d08c6f164e59a38f6eac13b2fb996f2d7825df32"
+    },
+    {
+     "path": "scripts/trials/anysnow_2024_gauges.json",
+     "sha256": "ab4a6417cdeb3ff3f04219cef4cbb2c2afa9e0993aafb25e8b64f1d6d6393f53"
+    },
+    {
+     "path": "scripts/trials/run_anysnow_2024.py",
+     "sha256": "0c6280b95880fa74d6a693e2a78a6b3354ebb8082bda9d9bcd781bbf7a459eee"
+    },
+    {
+     "path": ".github/workflows/anysnow-2024.yml",
+     "sha256": "de6cf2c17562d05de31f97c96d25b511fc4aa6c1c01c0d91dbfae4dbca81cdb5"
     }
    ],
    "looks": [],
-   "look_note": "no date: one run, once the pull-and-score job exists and the verifier has checked it",
+   "look_note": "no date: one run, by hand, once the verifier has passed the job",
    "needs": "Open-Meteo Previous Runs for 2024-02-03 to 05-01 (not pulled) and SNOTEL daily readings (held)",
    "how_much": "6 storms, 10 weeks, 20 resorts, 90% of station-days",
    "source": "Open-Meteo Previous Runs, SNOTEL",
    "results_where": "private R2 trials/any-snow-2024/, then this entry",
    "feeds": [],
    "unchecked": "one-off past pull (no live feed)",
-   "notes": "Frozen 2026-12-29 before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Not pinned: the job file that pulls and scores.",
+   "notes": "Frozen 2026-12-29 (cd36005a) before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Same day, before any score: gauge files copied and fingerprinted (run 52574410324), the job written, and a dated note added to the plan, so the plan's fingerprint was updated. No rule changed.",
    "thread": "Models and weights",
    "stage": "testing",
    "does": "Tests the chance-of-any-snow model once, on a part-winter neither it nor our blend was fitted on.",
@@ -579,7 +591,7 @@
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "Verifier checks the freeze. Then the pull-and-score job is built and run once.",
+   "next": "Verifier checks the job. Then it is started once, by hand.",
    "nextWho": "verifier, Opus 5.6",
    "nextDate": "",
    "better": "Nothing may change now.",
@@ -596,7 +608,7 @@
    "lastRun": null,
    "resultPointer": "claude/prereg-any-snow-2024-2026-12-29.md",
    "pageTitle": "Any snow, checked on early 2024",
-   "lever": "Build the pull-and-score job",
+   "lever": "Nothing left to build",
    "cannot": "More storms: that spring is what it is",
    "pageKind": "Test"
   },
