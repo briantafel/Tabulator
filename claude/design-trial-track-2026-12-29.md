@@ -183,7 +183,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | Northeast factors | More truth: COOP sites in Vermont and New York | None before the look |
 | Ensemble-row odds | None: rules just frozen | A PASS takes the Beta label off |
 | ewg-1, forward look | Cancel both looks when ewg-2 binds | None: it failed |
-| ewg-2 | Leave 2023-24 out of training, then test on Jan-Apr 2024 | Opt-in estimate above mid; the gauge fact line |
+| ewg-2 | Done: 2023-24 is out of its training. Next, the 2024 replay | Opt-in estimate above mid; the gauge fact line |
 | NBM snow line, days 1-3 | Read it on time: due 2027-01-02 | Already on; the review keeps or reverts it |
 | NBM snow line, days 0, 4-6 | Same | If it holds: the switch `forecast.snowLineFar` |
 | Weekly refit | Resample whole storms | Its own gate, 2027-01-08 |

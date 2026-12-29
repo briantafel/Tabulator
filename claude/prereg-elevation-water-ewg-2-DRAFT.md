@@ -191,7 +191,18 @@ ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look must be **
 - **The pool was widened AFTER the first count failed.** The reason (a slope does not depend on a lift) stands on its own, but it was not written before that failure.
 - **Like for like, 5 or more winters: 19 pairs in 3 ranges before, 27 in 4 now.** The first count's headline of 22 in 3 asked for only 1 winter.
 - **Rule versions seen: four.** Midpoint on 322 stations (run 52454998697) and this one are in run logs. "Both ends" (19 pairs) and "either end" (up to 27 in 5 ranges) came from the verifier's own side calculation; no run log holds them. That was meant to be the last. **A fifth follows, below.**
-- **Fifth version, 2026-12-29: one change, winter 2023-24 leaves training.** The reason came from outside this count: that winter is needed unread for the replay of our own forecast. It was decided before its count was run and can only remove couples, never add them. The table above is the fourth version. The fifth version's count: **PENDING**
+- **Fifth version, 2026-12-29: one change, winter 2023-24 leaves training.** The reason came from outside this count: that winter is needed unread for the replay of our own forecast. It was decided before its count was run and can only remove couples, never add them. The table above is the fourth version. The fifth version's count, run 52473614948 (commit 9d412a40, the rule was committed before it in the same branch; dates only):
+
+| | Fourth version | **Fifth version** |
+|---|---|---|
+| Stations with 6 or more training winters / couples | 781 / 752 | **779 / 751** |
+| Stage A | 27 pairs in 4 ranges | **27 in 4,** the same pairs. Still only 2 to spare |
+| Stage B, Utah left out | 34 in 5 | **34 in 5** (47 in 6 with Utah) |
+| Set T | 4 of 4 | **4 of 4,** nine training winters each |
+| Resorts with 3 couples | 39 of 40 | **39 of 40,** Jackson included |
+
+  Every pair keeps the held-out-couples answer it had. These are still upper bounds from listed dates.
+
 - 9 of the 13 Utah pairs would also qualify for Stage A. They stay out of its verdict, as before.
 
 ## 7. Rules
@@ -265,7 +276,7 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 
 | When | Step | Owner and model |
 |---|---|---|
-| Done | Count SNOTEL gauge winters, dates only (runs 52454998697 and 52459854326) | forecasting, Opus 5.6 |
+| Done | Count SNOTEL gauge winters, dates only (runs 52454998697, 52459854326 and 52473614948) | forecasting, Opus 5.6 |
 | 1. By 31 Dec | Brian's yes; verifier rechecks this text | Brian; verifier, Opus 5.6 |
 | 2. By 2 Jan | Rules file `ewg-2.json`; frozen station pool, couples, test pairs, areas, set T; sealed list, refusal function and its test | forecasting, Opus 5.6 |
 | 3. By 4 Jan | `slopes.py`: couples, weights, pull toward the West, sigma, k, L, hold-outs. Tests on made-up data: recovers a planted slope, never uses a held-out station, gives 0 where there is none | forecasting, Opus 5.6 |
