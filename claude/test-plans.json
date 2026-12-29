@@ -885,7 +885,7 @@
    "id": "wind-live-season",
    "title": "Live-season 2026-27 wind gust test (HRRR, day 1)",
    "owner": "forecasting",
-   "status": "draft",
+   "status": "bound",
    "files": [
     {
      "path": "scripts/wind/live-prereg.json",
@@ -920,14 +920,14 @@
    "thread": "Wind",
    "stage": "design",
    "does": "Checks on this winter's days whether HRRR, one day ahead, can call gusts over 45 mph: at the four Colorado stations again, and at eleven summits in Utah, Wyoming, California and Steamboat for the first time.",
-   "found": "Rules written, waiting for the independent check. Nothing counted.",
+   "found": "Rules passed the independent check and are locked. Nothing counted.",
    "dataUsed": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Independent check, then onto main before January 3.",
-   "nextWho": "verifier, Opus 5.6",
-   "nextDate": "2027-01-03",
+   "next": "Counting starts 2027-01-04; first look from 2027-05-10.",
+   "nextWho": "data-engineer, Sonnet 5.6",
+   "nextDate": "2027-01-04",
    "better": "The weekly development track can bring up to two better candidates into the same May look.",
    "use": "A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.",
    "links": [
@@ -942,15 +942,15 @@
    "lastRun": null,
    "resultPointer": "claude/prereg-wind-live-2026-12-29.md",
    "pageTitle": "Wind gusts this winter",
-   "lever": "Merge before January 3",
+   "lever": "Station holds and a silent-station alarm before January 4",
    "cannot": "A winter of windy days",
-   "notes": "HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Set status to bound when the verifier has passed it."
+   "notes": "HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Verifier passed head 7557dcd5 on 2026-12-29."
   },
   {
    "id": "wind-dev",
    "title": "Weekly wind development",
    "owner": "forecasting",
-   "status": "draft",
+   "status": "planned",
    "files": [
     {
      "path": "claude/plan-wind-development-2026-12-29.md",

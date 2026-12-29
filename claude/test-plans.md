@@ -118,18 +118,18 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 ### wind-live-season: Live-season 2026-27 wind gust test (HRRR, day 1)
 
-- Status: draft. Owner: forecasting.
+- Status: bound. Owner: forecasting.
 - Plan: `scripts/wind/live-prereg.json`, `claude/prereg-wind-live-2026-12-29.md`
 - Looks: 2027-06-15 (look 1, from 2027-05-10); 2028-06-15 (look 2, from 2028-05-10, only for a group UNRESOLVED at look 1) (a group with PASS or FAIL at look 1 has no look 2)
 - Needs: Verifier pass and merge before 2027-01-03 for a 2027-01-04 start. Then: hourly wind readings at eleven summits (saved), Iowa State reports for four Colorado stations and HRRR gusts at all fifteen (both pulled once after 2027-04-30)
 - How much: Per group: 40 windy station-days, 8 storms, 6 windy weeks; 70% good days per station
 - From: R2 wind-obs (nws), IEM, NOAA HRRR archive
 - Results: private R2 wind/looks/live-2026-27/ (scorer not built yet)
-- Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Set status to bound when the verifier has passed it.
+- Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Verifier passed head 7557dcd5 on 2026-12-29.
 
 ### wind-dev: Weekly wind development
 
-- Status: draft. Owner: forecasting.
+- Status: planned. Owner: forecasting.
 - Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
 - Looks: 2027-01-05 (first result on past winters (target 2027-01-03)) (runs weekly after the first result; one week's score is mostly noise)
 - Needs: HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations
