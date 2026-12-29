@@ -83,7 +83,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - How much: 12 storm weeks for a tier answer; 30 station-days
 - From: Open-Meteo Previous Runs (not pulled), SNOTEL
 - Results: not stated
-- Note: Designed, not registered or run. It may stop or support the height fix, never pass it.
+- Note: Designed, not registered or run. It may stop or support the height fix, never pass it. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7.
 
 ### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
 
@@ -326,7 +326,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 
 - What: Winter 2023-24 (mountain gauge records and what is learned from them), left out of ewg-2's training; the draft trains on nine winters, 2014-15 to 2022-23. Held, not lost.
 - Where: NRCS history (long records not pulled); ewg-1 totals for winters 2014-24 are in R2 under elevwater/ewg-1/ (path from scripts/elevwater/held.py; the bucket was not listed from here)
-- Held by: ewg-2. Why: So a replay of January to April 2024 is judged on a winter the slopes have not seen
+- Held by: ewg-2. Why: So a replay of January to April 2024 is judged on a winter the slopes have not seen. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.
 - May still use it: Jobs already on main that score the ensembles at mid stations keep running. No by-height reading, fit, trial or fact line, and no training, until the replay has run. Nothing is deleted or moved.
 - Released when: The January to April 2024 replay has been run once; the winter then goes into the next ewg version, into the next ewg version
 - Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (sections 3 and 14)`, `claude/ideas-ledger.json`
@@ -335,7 +335,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 
 - What: Past model runs and gauges, January to April 2024, reserved for one shared replay
 - Where: not pulled (design of 2026-12-29; the bucket was not listed from here)
-- Held by: replay-2024. Why: It can be scored honestly only once
+- Held by: replay-2024. Why: It can be scored honestly only once. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.
 - May still use it: Station lists and a probe that the models exist. No scoring before the one registered run.
 - Released when: The one replay has been run
 - Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (section 14)`, `claude/ideas-ledger.json`
