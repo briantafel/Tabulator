@@ -30,6 +30,11 @@ export const FORECAST_DAYS = 11;
 export const PAST_DAYS = 1;
 const DELAY_MS = Number(process.env.OM_DELAY_MS) || 10000;
 const MIN_OK_RATIO = 0.9;
+/* 2026-12-28: a 429 used to stop the pass at once, and both failed passes since 12-21 were refused on their first request.
+   Now the pass waits and asks again, at most RATE_WAITS times in the whole pass (not per resort), then stops as before.
+   Whether a minute is long enough is untested: the logged reply says which limit it was. */
+const RATE_WAITS = 2;
+const RATE_WAIT_MS = 60000;
 const SLOW_MS = 5000;   // an attempt longer than this is counted in the pass's summary line
 
 /** One multi-model response → { model: { time, precipitation[], temperature_2m[] } }. */
@@ -92,9 +97,9 @@ export function forecastToRows(fullJson, { resort, elevation, fetchedAt, runId }
 }
 
 export async function collect({ resorts: all, elevations, sink, rawDir, fetchedAt, runId, log, timing = {} }) {
-  const { retryDelayMs = 5000, pauseMs = 30000, gapMs = DELAY_MS } = timing;   // timing only so tests need not wait
+  const { retryDelayMs = 5000, pauseMs = 30000, gapMs = DELAY_MS, rateWaitMs = RATE_WAIT_MS } = timing;   // timing only so tests need not wait
   const resorts = all.filter((r) => !r.archiveOnly);
-  let ok = 0, tried = 0, stopped = false;
+  let ok = 0, tried = 0, stopped = false, rateWaits = 0;
   const failures = [];
   const failedResorts = [];
   /* 2026-12-27: fetchText retries inside one request without a word, and this pass grew from 10 to over 35 minutes with
@@ -111,7 +116,7 @@ export async function collect({ resorts: all, elevations, sink, rawDir, fetchedA
     }
   };
 
-  // One resort: true on success. A rate limit stops the whole run (stopped = true).
+  // One resort: "ok", "retry" or "fail". A rate limit that outlasts the pass's waits stops the whole run (stopped = true).
   async function one(resort, attempt) {
     const c = coordsOf(resort);
     if (!c) { failures.push(`${resort.id}: no coordinates`); return "fail"; }
@@ -131,10 +136,19 @@ export async function collect({ resorts: all, elevations, sink, rawDir, fetchedA
       return "ok";
     } catch (e) {
       if (e.rateLimited) {
+        // Open-Meteo's own words, on one line: this log is public and the reply names the limit, nothing of ours
+        const reply = (e.body ?? "").replace(/\s+/g, " ").trim().slice(0, 200) || "(empty)";
+        log(`  ! open-meteo-forecast ${resort.id}: HTTP 429 reply: ${reply}; Retry-After: ${e.retryAfter ?? "none"}`);
+        if (rateWaits < RATE_WAITS) {
+          rateWaits++;
+          log(`  ! open-meteo-forecast rate limited: waiting ${rateWaitMs / 1000} s, then asking again (${rateWaits} of ${RATE_WAITS})`);
+          await sleep(rateWaitMs);
+          return one(resort, attempt);
+        }
         failures.push(`RATE LIMITED at ${resort.id}: stopped`);
         log(`  ✗ open-meteo-forecast RATE LIMITED at ${resort.id} — stopping`);
         stopped = true;
-        return "fail";                                // not retried: stop, do not hammer a rate limit
+        return "fail";                                // stop, do not hammer a rate limit
       }
       if (attempt === 1) { log(`  ! open-meteo-forecast ${resort.id} — ${e.message} (will retry once more at the end)`); return "retry"; }
       failures.push(`${resort.id}: ${e.message}`);
