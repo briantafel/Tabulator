@@ -701,8 +701,8 @@ def score_report(run, W, US, ec, ge, ai, liv, om, meta, truth, scorable, con, a,
     ys = list(range(2020, 2026))
     p += [table(["GEFS alone", *US], [(f"{y}-{(y+1) % 100:02d}", *(put(f"gefs {y}", g, skill(W(ge[g], y))) for g in US)) for y in ys]
                 + [("all six", *(put("gefs all", g, skill([r for r in ge[g] if winter_of(r["d"]) < LIVE])) for g in US))]),
-          table(["ECMWF alone", *US], [("2024-25", *(put("ecmwf 2024", g, skill(W(ec[g], FIT))) for g in US)), ("2025-26", *(cell(skill(W(ec[g], TEST))) for g in US)),
-                                       ("both", *(put("ecmwf both", g, skill([r for r in ec[g] if winter_of(r["d"]) < LIVE])) for g in US))])]
+          table(["ECMWF alone", *US], [(f"{y}-{(y+1) % 100:02d}", *(put(f"ecmwf {y}", g, skill(W(ec[g], y))) for g in US)) for y in ys]
+                + [("all six", *(put("ecmwf all", g, skill([r for r in ec[g] if winter_of(r["d"]) < LIVE])) for g in US))])]
     mix = []
     for lab, f in (("AIFS alone", lambda g: pool_models([W(ai[g], TEST)]) if W(ai[g], TEST) else []), ("GEFS alone", lambda g: W(ge[g], TEST)),
                    ("ECMWF+GEFS", lambda g: pool_models([W(ec[g], TEST), W(ge[g], TEST)])), ("ECMWF+GEFS+AIFS", lambda g: pool_models([W(ec[g], TEST), W(ge[g], TEST), W(ai[g], TEST)]))):
