@@ -295,16 +295,82 @@ def test_rows_that_do_not_fit_the_config_stop_the_month(stored, monkeypatch):
     assert run() == 1
     b.die = None
     monkeypatch.setattr(sg, "STATIONS", SET[:4])
+    monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: {x["id"]: PTS[x["id"]] for x in p})
     assert run() == 1 and len(b.rows()) == 100 and b.markers() == []
+
+
+def rewrite(b, sql):
+    """Change the month file in the bucket with a query over its rows."""
+    import duckdb
+    f = next(b.root.rglob("*.parquet"))
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    con.execute(f"CREATE TABLE t AS SELECT * FROM read_parquet('{f}', hive_partitioning = false)")
+    con.execute(sql)
+    con.execute(f"COPY t TO '{f}' (FORMAT parquet)")
+
+
+ONE = "WHERE rowid = 0"
+
+
+@pytest.mark.parametrize("sql, why", [
+    (f"UPDATE t SET source = 'nbm' {ONE}", "source"),
+    (f"UPDATE t SET model = 'nbm' {ONE}", "model"),
+    (f"UPDATE t SET issued_at = issued_at - INTERVAL 6 HOUR {ONE}", "run time"),
+    (f"UPDATE t SET variable = 'gust_max' {ONE}", "variable"),
+    (f"UPDATE t SET period_label = NULL {ONE}", "period_label"),
+    (f"UPDATE t SET valid_end = valid_end + INTERVAL 30 MINUTE, valid_start = valid_end + INTERVAL 30 MINUTE {ONE}", "valid_end"),
+    (f"UPDATE t SET lat = lat + 0.03 {ONE}", "grid point"),
+    ("DELETE FROM t", "has no rows"),
+    (f"INSERT INTO t SELECT * FROM t {ONE}", "twice"),
+])
+def test_an_unexpected_row_or_an_empty_file_fails_the_month(stored, capsys, sql, why):
+    b, run, state = stored
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    rewrite(b, sql)
+    before = len(b.rows())
+    capsys.readouterr()
+    assert run() == 1 and len(b.rows()) == before and b.markers() == []
+    assert why in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("sql", [
+    "DELETE FROM t WHERE date_diff('hour', issued_at, valid_end) = 25",     # a whole hour
+    f"DELETE FROM t {ONE}",                                                  # one station's value
+])
+def test_a_recovered_gap_the_source_does_not_have_is_loud_and_unmarked(stored, capsys, sql):
+    b, run, state = stored
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    rewrite(b, sql)
+    capsys.readouterr()
+    assert run() == 1 and b.markers() == []
+    assert "that the source has" in capsys.readouterr().err
+
+
+def test_a_recovered_value_gap_the_source_also_lacks_is_marked(stored, monkeypatch):
+    b, run, state = stored
+    holed = np.array([10.0, np.nan, 10.0, 10.0, 10.0])
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: holed for h, r in refs.items() if r})
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    assert run() == 0 and len(b.markers()) == 2
+    m = json.loads((b.root / "station-gust/done/hrrr-2025011518.json").read_text())
+    assert m["recovered"] and m["missing_hours"] == [] and m["missing_values"][0] == "iem:KCCU@f020"
 
 
 # ---------------------------------------------------------------- the rules file
 def rules():
     two = lambda first, last: {"first_valid_day": first, "last_valid_day": last, "days": 181}
-    src = {m: {"forecast_hours": list(c["hours"]), "cycle_utc": c["cycle"],
+    src = {m: {"model": m, "field": c["field"], "forecast_hours": list(c["hours"]), "cycle_utc": c["cycle"],
                "winters": [two(*w) for w in sorted(sg.config_winters(m))]} for m, c in sg.SOURCES.items()}
     return {"sources": src, "station_pool": {"stations": [{"station_id": s, "lat": la, "lon": lo} for s, la, lo in sg.STATIONS]},
-            "pending_brian": {"items": [{"id": "x", "status": "approved"}]}}
+            "pending_brian": {"rule": "no step runs while any status is 'pending'",
+                              "items": [{"id": n, "status": "approved"} for n in sg.BRIAN_ITEMS]}}
 
 
 def test_config_winters_are_lift_days():
@@ -341,3 +407,59 @@ def test_no_rules_file_refuses_before_touching_anything(monkeypatch, tmp_path):
     monkeypatch.setattr(sg, "bucket", lambda *a: pytest.fail("touched before refusing"))
     with pytest.raises(SystemExit, match="not on this branch"):
         sg.pull(tmp_path, ["hrrr"], False, 0)
+
+
+def first(d):
+    return d["pending_brian"]["items"][0]
+
+
+@pytest.mark.parametrize("change", [
+    *[lambda d, v=v: first(d).update(status=v)
+      for v in ("pending (KC99)", "awaiting Brian", "not approved", "", None, "Approved", "approved ", True)],
+    lambda d: first(d).pop("status"),
+    lambda d: d.pop("pending_brian"),
+    lambda d: d.update(pending_brian=None),
+    lambda d: d.update(pending_brian=[]),
+    lambda d: d.update(pending_brian="yes"),
+    lambda d: d.update(pending_brian={"items": []}),
+    lambda d: d["pending_brian"].pop("items"),
+    lambda d: d["pending_brian"]["items"].pop(),
+    lambda d: d.update(pending=["add_KC99"]),
+    lambda d: d.update(pending="yes"),
+    lambda d: first(d).update(status="refused"),                      # KMYP refused but still in the pool
+    lambda d: d["pending_brian"]["items"].append({"id": "move_KCPW", "status": "refused"}),
+    lambda d: d["sources"]["hrrr"].update(field="GUST:10 m above ground"),
+    lambda d: d["sources"]["nbm"].pop("field"),
+    lambda d: d["sources"]["nbm"].update(model="hrrr"),
+])
+def test_anything_short_of_a_clear_answer_refuses(monkeypatch, tmp_path, change):
+    monkeypatch.setattr(sg, "STATIONS", SET)
+    d = rules()
+    change(d)
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(d))
+    assert sg.prereg_problems(p)
+
+
+def test_a_refused_station_that_left_the_pool_and_config_is_accepted(monkeypatch, tmp_path):
+    monkeypatch.setattr(sg, "STATIONS", tuple(s for s in SET if s[0] != "iem:KMYP"))
+    d = rules()
+    first(d)["status"] = "refused"
+    d["pending_brian"]["items"][2]["status"] = "refused"
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(d))
+    assert sg.prereg_problems(p) == []
+
+
+def test_a_status_written_twice_is_refused(monkeypatch, tmp_path):
+    monkeypatch.setattr(sg, "STATIONS", SET)
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(rules()).replace('"status": "approved"', '"status": "pending", "status": "approved"', 1))
+    assert any("twice" in x for x in sg.prereg_problems(p))
+
+
+def test_config_field_is_the_one_the_code_reads():
+    assert sg.SOURCES["hrrr"]["field"] == "GUST:surface" and sg.SOURCES["nbm"]["field"] == "GUST:10 m above ground"
+    line = "1:0:d=2025:GUST:surface:20 hour fcst:"
+    assert len(sg.em.hrrr_gust_picks(sg.parse_noaa_idx(line), 20)) == 1
+    assert sg.nbm_gust_line(f"1:0:d=2025:{sg.SOURCES['nbm']['field']}:21 hour fcst:", 21)

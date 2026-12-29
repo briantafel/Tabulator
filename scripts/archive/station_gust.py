@@ -60,8 +60,8 @@ KCPW_CANDIDATES = {  # 1.65 km apart, different HRRR cells; until one is in STAT
 }
 MAX_KM = 3.0
 SOURCES = {  # model -> run cycle (UTC), forecast hours, run dates (inclusive)
-    "hrrr": dict(cycle=18, hours=tuple(range(20, 30)), runs="20211031-20220429,20221031-20230429,20231031-20240429,20241031-20250429,20251031-20260429"),
-    "nbm": dict(cycle=18, hours=(21, 24, 27, 45, 48, 51, 69, 72, 75), runs="20241029-20250429,20251029-20260429"),
+    "hrrr": dict(field="GUST:surface", cycle=18, hours=tuple(range(20, 30)), runs="20211031-20220429,20221031-20230429,20231031-20240429,20241031-20250429,20251031-20260429"),
+    "nbm": dict(field="GUST:10 m above ground", cycle=18, hours=(21, 24, 27, 45, 48, 51, 69, 72, 75), runs="20241029-20250429,20251029-20260429"),
 }
 CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is already archived
     "resort": "breckenridge",
@@ -70,6 +70,8 @@ CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is alr
 }
 # ----------------------------------------------------------------
 
+# Brian's questions that the rules file must carry (pending_brian.items). "add_<station>" refused: that station leaves the pool.
+BRIAN_ITEMS = ("add_KMYP", "add_KC99", "under_covered_station_leaves")
 PREREG = ROOT / "scripts/wind/prereg.json"  # arrives from claude/wind-prereg; a real pull refuses without it
 SOURCE = "station-gust"
 PARSER_VERSION = "station-gust-1"
@@ -117,15 +119,46 @@ def winters_in(node) -> set[tuple[str, str]]:
 
 
 def pending_flags(node, path="") -> list[str]:
-    """Every place that says it is pending: a value "pending" anywhere, or a true key whose name has "pending"."""
+    """Every other place that says something is pending: a value "pending", or any non-empty key with "pending" in its
+    name. pending_brian itself is judged by brian_problems."""
     if isinstance(node, str):
         return [path] if node.strip().lower() == "pending" else []
     if isinstance(node, dict):
-        out = [f"{path}{k}" for k, v in node.items() if "pending" in str(k).lower() and v is True]
+        out = [f"{path}{k}" for k, v in node.items() if "pending" in str(k).lower() and v and f"{path}{k}" != "pending_brian"]
         return out + [x for k, v in node.items() for x in pending_flags(v, f"{path}{k}.")]
     if isinstance(node, list):
         return [x for i, v in enumerate(node) for x in pending_flags(v, f"{path}{i}.")]
     return []
+
+
+def brian_problems(d: dict) -> list[str]:
+    """Fails closed: the items must be there, and each status must be exactly "approved" or "refused"."""
+    block = d.get("pending_brian")
+    items = block.get("items") if isinstance(block, dict) else None
+    if not isinstance(items, list) or not items or not all(isinstance(i, dict) and isinstance(i.get("id"), str) for i in items):
+        return ["pending_brian.items is missing or not a list of questions with ids"]
+    ids = [i["id"] for i in items]
+    out = [f"pending_brian.items lacks {n}" for n in BRIAN_ITEMS if n not in ids]
+    if len(set(ids)) != len(ids):
+        out.append("pending_brian.items lists an id twice")
+    pool = {s["station_id"] for s in d["station_pool"]["stations"]}
+    for i in items:
+        if i.get("status") not in ("approved", "refused"):
+            out.append(f"{i['id']}: status is not 'approved' or 'refused' (still pending)")
+        elif i["status"] == "refused" and i["id"].startswith("add_"):
+            station = "iem:" + i["id"][4:]
+            if station in pool or station in {s for s, _, _ in STATIONS}:
+                out.append(f"{i['id']} was refused but {station} is still in the pool or the config")
+        elif i["status"] == "refused" and i["id"] not in BRIAN_ITEMS:
+            out.append(f"{i['id']} was refused and this code does not know what that removes")
+    return out
+
+
+def no_twice(pairs):
+    keys = [k for k, _ in pairs]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"a key appears twice: {sorted(k for k in set(keys) if keys.count(k) > 1)}")
+    return dict(pairs)
 
 
 def prereg_problems(path: Path | None = None) -> list[str]:
@@ -134,15 +167,19 @@ def prereg_problems(path: Path | None = None) -> list[str]:
     if not path.exists():
         return ["scripts/wind/prereg.json is not on this branch"]
     try:
-        d = json.loads(path.read_text())
-        out = [f"pending in prereg.json: {p.rstrip('.')}" for p in pending_flags(d)]
-        theirs = sorted((s["station_id"], s["lat"], s["lon"]) for s in d["station_pool"]["stations"])
+        d = json.loads(path.read_text(), object_pairs_hook=no_twice)
+        out = brian_problems(d) + [f"pending in prereg.json: {p.rstrip('.')}" for p in pending_flags(d)]
+        theirs = sorted(((s["station_id"], s["lat"], s["lon"]) for s in d["station_pool"]["stations"]), key=lambda s: s[0])
         if theirs != sorted(STATIONS, key=lambda s: s[0]):
             out.append("stations differ from the config")
         if set(d["sources"]) != set(SOURCES):
             out.append(f"sources differ: prereg has {sorted(d['sources'])}")
         for model in sorted(set(SOURCES) & set(d["sources"])):
             src, cfg = d["sources"][model], SOURCES[model]
+            if src.get("model") != model:
+                out.append(f"{model}: model differs")
+            if src.get("field") != cfg["field"]:
+                out.append(f"{model}: field differs")
             if tuple(src["forecast_hours"]) != cfg["hours"]:
                 out.append(f"{model}: forecast hours differ")
             if src["cycle_utc"] != cfg["cycle"]:
@@ -298,10 +335,32 @@ def write_markers(d: Path, markers: list[dict]) -> None:
     upload(d / "markers", "station-gust/done/", "--recursive")
 
 
-def recover(work: Path, model: str, month: str, cycles: list[datetime]) -> list[dict]:
+def source_grid(model: str, cycles: list[datetime]) -> dict:
+    """The grid points, read from the first of these runs that the source has."""
+    for cycle in cycles:
+        present = [r for r in locate(model, cycle, SOURCES[model]["hours"]).values() if r is not None]
+        if present:
+            return grid_points(model, present[0], points())
+    raise RuntimeError("the source has none of this month's runs, so the rows in the bucket cannot be checked")
+
+
+def confirm_gaps(model: str, cycle: datetime, gaps: list[tuple[str, int]], pts: dict) -> None:
+    """A row that is not in the bucket is a source gap only if the source still lacks it: the hour's file is a 404, or
+    the field has no value at that point. Otherwise the upload was not the whole run: raise."""
+    refs = locate(model, cycle, sorted({h for _, h in gaps}))
+    vals = read_points(model, refs, pts) if any(r is not None for r in refs.values()) else {}
+    order = list(pts)
+    there = [f"{s}@f{h:03d}" for s, h in gaps if refs[h] is not None and math.isfinite(float(vals[h][order.index(s)]))]
+    if there:
+        raise RuntimeError(f"{model}-{cycle:%Y%m%d%H}: the bucket lacks {len(there)} rows that the source has (first {there[0]}); "
+                           "not marked, look by hand")
+
+
+def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: list[datetime]) -> list[dict]:
     """Markers for the runs whose rows are already in the bucket: an earlier dispatch uploaded the month and stopped
     before (or while) marking it. Such a run is marked from its rows and never written again. One month file is one
-    upload, so a run is in it whole or not at all. Rows that do not fit the config raise: look by hand."""
+    upload. Every row of every matched file must be what this config would write, or the month fails: todo is the unmarked
+    runs, of_month all runs of the month."""
     import duckdb
     d = work / "present" / f"{model}-{month}"
     d.mkdir(parents=True, exist_ok=True)
@@ -314,26 +373,51 @@ def recover(work: Path, model: str, month: str, cycles: list[datetime]) -> list[
         return []
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
-    found = con.execute("SELECT strftime(issued_at, '%Y-%m-%dT%H:%M:%SZ'), station_id, "
-                        "CAST(round((epoch(valid_end) - epoch(issued_at)) / 3600) AS INTEGER), period_label, run_id, parser_version "
-                        "FROM read_parquet(?, union_by_name = true) WHERE source = ? AND model = ?", [files, SOURCE, model]).fetchall()
-    markers, hours = [], SOURCES[model]["hours"]
-    for cycle in cycles:
-        rows = [x for x in found if x[0] == iso(cycle)]
+    cur = con.execute("SELECT filename, source, kind, model, variable, unit, period_label, parser_version, station_id, lat, lon, "
+                      "epoch(issued_at) AS issued, epoch(valid_start) AS starts, epoch(valid_end) AS ends, run_id "
+                      "FROM read_parquet(?, union_by_name = true, filename = true, hive_partitioning = false)", [files])
+    names = [c[0] for c in cur.description]
+    found = [dict(zip(names, x)) for x in cur.fetchall()]
+    empty = sorted(Path(f).name for f in set(files) - {x["filename"] for x in found})
+    if empty:
+        raise RuntimeError(f"a file in the bucket has no rows: {', '.join(empty)}; look by hand")
+    pts, hours = source_grid(model, of_month), SOURCES[model]["hours"]
+    runs = {c.timestamp() for c in of_month}
+    fixed = {"source": SOURCE, "kind": "forecast", "model": model, "variable": "gust_inst", "unit": "km/h",
+             "period_label": "instant", "parser_version": PARSER_VERSION}
+    wrong: dict[str, int] = {}
+    for x in found:
+        bad = [k for k, v in fixed.items() if x[k] != v]
+        if x["issued"] not in runs:
+            bad.append("run time")
+        if x["ends"] is None or x["issued"] is None or (x["ends"] - x["issued"]) / 3600 not in hours or x["starts"] != x["ends"]:
+            bad.append("valid_end")
+        p = pts.get(x["station_id"])
+        if p is None:
+            bad.append("station")
+        elif (x["lat"], x["lon"]) != (round(p[1], 4), round(p[2], 4)):
+            bad.append("grid point")
+        for k in bad:
+            wrong[k] = wrong.get(k, 0) + 1
+    if wrong:
+        raise RuntimeError("rows in the bucket have an unexpected " + ", ".join(f"{k} ({n} rows)" for k, n in wrong.items())
+                           + "; look by hand")
+    keys = [(x["station_id"], x["issued"], x["ends"]) for x in found]
+    if len(set(keys)) != len(keys):
+        raise RuntimeError("the bucket already holds the same row twice; look by hand")
+    markers = []
+    for cycle in todo:
+        rows = [x for x in found if x["issued"] == cycle.timestamp()]
         if not rows:
             continue
-        key = f"{model}-{cycle:%Y%m%d%H}"
-        have = [(x[1], x[2], x[3]) for x in rows]
-        if len(set(have)) != len(have):
-            raise RuntimeError(f"{key}: the bucket already holds the same row twice; look by hand")
-        if ({x[1] for x in rows} != {s for s, _, _ in STATIONS} or not {x[2] for x in rows} <= set(hours)
-                or {x[5] for x in rows} != {PARSER_VERSION}):
-            raise RuntimeError(f"{key}: rows in the bucket do not fit the config (stations, hours or parser); look by hand")
-        got = {(x[1], x[2]) for x in rows}
-        missing = [h for h in hours if h not in {x[2] for x in rows}]
-        holes = [f"{s}@f{h:03d}" for s, _, _ in STATIONS for h in hours if h not in missing and (s, h) not in got]
-        markers.append({"key": key, "cycle": iso(cycle), "model": model, "rows": len(rows), "missing_hours": missing,
-                        "missing_values": holes, "run_id": rows[0][4], "parser_version": PARSER_VERSION, "recovered": True})
+        got = {(x["station_id"], int((x["ends"] - x["issued"]) / 3600)) for x in rows}
+        gaps = [(s, h) for s in pts for h in hours if (s, h) not in got]
+        if gaps:
+            confirm_gaps(model, cycle, gaps, pts)
+        missing = [h for h in hours if all(x != h for _, x in got)]
+        markers.append({"key": f"{model}-{cycle:%Y%m%d%H}", "cycle": iso(cycle), "model": model, "rows": len(rows),
+                        "missing_hours": missing, "missing_values": [f"{s}@f{h:03d}" for s, h in gaps if h not in missing],
+                        "run_id": rows[0]["run_id"], "parser_version": PARSER_VERSION, "recovered": True})
     return markers
 
 
@@ -373,7 +457,7 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
             written_before = any(f"{c:%Y-%m}" == month and f"{model}-{c:%Y%m%d%H}" in done for c in wanted)
             if not dry:
                 try:
-                    found = recover(work, model, month, of_month)
+                    found = recover(work, model, month, of_month, [c for c in wanted if f"{c:%Y-%m}" == month])
                     if found:
                         write_markers(work / f"recovered-{run_id}", found)
                         written_before = True

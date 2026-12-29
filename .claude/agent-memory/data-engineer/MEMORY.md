@@ -51,7 +51,9 @@
 - Station-gust pull (wind test, branch claude/station-gust, 2026-12-24, not merged): scripts/archive/station_gust.py (config block at top; check | positions | pull), station-gust.yml (dry_run default true). Monarch: wind-stations.json "history_only", loaded only when WB_STATION=KMYP. Do NOT load, dry-run or print KMYP/KC99 readings or counts until the rules are frozen and Brian has decided on those two stations. KCPW has two positions (spec 37.4644 vs repo/IEM 37.45): PENDING, forecasting's choice; real pull refuses until set.
   HRRR is five winters since 12-28 (Brian), NBM two. Print no gust values of pool stations: counts, gaps, pass/fail.
   Real pull needs scripts/wind/prereg.json on the branch: nothing pending, same stations/hours/cycles/winters (lift days;
-  sources.<model>.winters or top-level winters). A month uploaded but unmarked is recovered from its rows.
+  sources.<model>.winters or top-level winters), same model and field, pending_brian.items with all BRIAN_ITEMS, each status
+  exactly approved/refused. A month uploaded but unmarked is recovered from its rows only if every row fits and every gap is
+  confirmed at the source. Lesson (verifier): a gate must require the good state, not look for the bad word.
   health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected: merging the branch needs Brian's yes + trailer.
 - Trap: /home/claude/tabulator's local main can be far behind; work from a worktree of origin/main.
 - A workflow not yet on main cannot be dispatched: use a temporary push-triggered workflow on the branch, then remove it.
