@@ -1,146 +1,231 @@
 {
- "generatedAt": "2026-12-29T06:16:33.399Z",
- "forecastGeneratedAt": "2026-12-29T06:07:57.150Z",
+ "generatedAt": "2026-12-29T21:17:17.974Z",
+ "forecastGeneratedAt": "2026-12-29T21:08:03.099Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2026-12-29T06:16:33.399Z",
+ "writtenAt": "2026-12-29T21:17:17.974Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-29",
-  "to": "2027-01-02",
-  "days": 5,
-  "toLabel": "Saturday Jan 2"
+  "to": "2027-01-03",
+  "days": 6,
+  "toLabel": "Sunday Jan 3"
  },
- "overview": "A strong Pacific storm arrives in California Tuesday and runs through New Year's Day. Systems cross the West through the week, mostly favoring California, Utah, Idaho and Wyoming, while the Northeast gets a nor'easter Monday into Tuesday and the Rockies stay dry until the weekend.",
+ "overview": "A large storm hits the Sierra and Great Basin through Saturday, with a second wave of snow across the northern Rockies Wednesday through Thursday. Pacific systems keep the Northwest and Cascades snowy through the week. A new storm reaches the southern Rockies on Saturday.",
  "regions": [
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A major winter storm moves in late Tuesday and runs through New Year's Day, with waves of heavy snow and strong winds on ridgelines. Forecasters say travel will be disrupted for days. Mammoth has the biggest snow day Thursday, 41 inches, and a blizzard warning runs Tuesday through Saturday. The NWS is calling for more, 135 to 178 inches Tuesday through Saturday.",
-   "basis": "iryc18"
+   "text": "A major winter storm moves in from the southwest. Snow is heavy Tuesday and Wednesday, with winds gusting to 90 mph Wednesday and a risk of thundersnow. Breaks are possible Thursday, but snow returns Friday and continues into Saturday. Mammoth has the most, with 91 inches through Sunday. A blizzard warning runs Tuesday to Saturday and the NWS calls for more, 116 to 167 inches Tuesday through Sunday night.",
+   "basis": "1aaq017"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The storm arrives Tuesday as a long-lasting atmospheric river. Forecasters expect prolonged heavy mountain snow and blizzard conditions Tuesday through New Year's Day, with strong winds peaking Tuesday night into Wednesday. Kirkwood has the most snow, 31 inches on Wednesday, and a blizzard warning runs Tuesday through Saturday. The NWS is calling for more, 153 to 199 inches over the same period.",
-   "basis": "54wyd3"
+   "text": "A series of stronger storms moves through Tuesday to Friday, with the heaviest snow Tuesday evening through Wednesday afternoon. Winds gust to 70 to 80 mph over the Sierra, and visibility may drop to near zero. Kirkwood leads with 92 inches. The NWS calls for 129 to 179 inches there Tuesday through Sunday night, under a blizzard warning. Forecasters advise avoiding mountain travel this week.",
+   "basis": "n35ehq"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "The same atmospheric river hits Tuesday with heavy mountain snow, blizzard conditions and strong winds through New Year's Day. Bear Valley has its biggest day Thursday, 25 inches. A blizzard warning covers Tuesday through Saturday, and the NWS is calling for more, 152 to 197 inches over that stretch.",
-   "basis": "4491cp"
+   "text": "The same storm series hits Tuesday through Friday, with the heaviest snow Tuesday evening through Wednesday afternoon. Winds gust to 66 mph or more. Bear Valley has 82 inches so far. The NWS calls for 127 to 178 inches Tuesday through Sunday night, under a blizzard warning. Roads may be closed for long stretches.",
+   "basis": "1ifrn5l"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Dry, mild weather holds through Tuesday. A long, wet Pacific surge arrives Wednesday and lasts into Friday, with heavy snow in the upslope ranges and rain or a mix in the valleys. Sun Valley sees its largest snow Friday, 12 inches, and Jackson Hole's biggest day is Wednesday, at 7 inches. A winter storm watch covers Sun Valley from Tuesday night through Friday.",
-   "basis": "c4t4nv"
+   "text": "Snow arrives Wednesday morning, heaviest late Wednesday through Thursday morning. A cold front brings winds and possible snow squalls. Snow eases Thursday night, then returns Friday. Sun Valley has 26 inches. The NWS calls for 40 to 66 inches Tuesday night through Sunday night, with winter storm warnings in place. Jackson Hole could get 17 to 32 inches Tuesday night through Saturday night.",
+   "basis": "np3ibd"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Two systems cross British Columbia this week, one Tuesday into Wednesday and another Wednesday into Thursday. Whistler's biggest snow day is Tuesday, at 6 inches, and Cypress Mountain's is Wednesday, also 6 inches. Environment Canada reports rain in West Vancouver for Friday night, and the forecast turns drier for Thursday and Friday.",
-   "basis": "1cm4df"
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Showers and light mountain snow come through Tuesday and Wednesday as cold fronts pass, with snow levels around 2,500 to 3,500 feet. Winds are gusty in the Blue Mountains and foothills. Mt. Bachelor's best snow comes Saturday, 5 inches, and the NWS is calling for more, 11 to 24 inches Tuesday through Saturday night. Showers and rain are likely at the coast Wednesday.",
-   "basis": "1gu0i2w"
+   "text": "Whistler's biggest day is Tuesday at 7 inches, with snow easing through Thursday. Cypress is similar, with 15 inches in total. Environment Canada's Whistler forecast shows only flurries and snow periods arriving Saturday night. Town forecasts are far below the ski areas.",
+   "basis": "1f1s0bn"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Pacific moisture reaches northern Utah by Wednesday, but the Sierra blocks most of it. Brighton, Alta and Park City each see about 9\" through Saturday, with Thursday the biggest day at around 4\". The NWS is calling for more at Brighton and Alta, 24 to 48 inches Tuesday night through Saturday night. Valley rain is possible.",
-   "basis": "1fqppcu"
+   "text": "Strong south winds hit Wednesday afternoon. Snow spreads across the Wasatch Wednesday night through Thursday night, heaviest Thursday. Brighton and Park City see Thursday's bulk of snow. The NWS calls for 34 to 60 inches at Brighton and 19 to 37 at Park City Wednesday through Saturday night. A winter weather advisory runs Wednesday night to Friday.",
+   "basis": "18g2adr"
   },
   {
-   "key": "the Northeast",
-   "title": "Northeast",
-   "text": "In Vermont, warmer air keeps accumulations low at lower elevations until the storm pulls away. Jay Peak has the biggest day Tuesday, 6 inches, and a winter weather advisory covers the region through Tuesday night. A resurgence of light to moderate snow follows Tuesday night into Wednesday.",
-   "basis": "1ix2y60",
-   "trimmed": true
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "A front brings rain to lower elevations and snow to the high Cascades on Wednesday, with more showers into Thursday. Mt. Bachelor has the most at 15 inches and a winter weather advisory is in place through Thursday. The NWS calls for 21 to 41 inches Tuesday through Sunday night. Snow returns Saturday, with Timberline and Mt. Bachelor each near 4 inches that day.",
+   "basis": "1h0utlw"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Quiet and mild weather holds through Friday. A system moves in this weekend with mountain snow, and the Plains outlook beyond that is uncertain. Wolf Creek has the biggest day, 9 inches on Saturday, with gusty southwest winds up to 55 mph. Taos and Telluride follow with 5 and 6 inches Saturday.",
-   "basis": "1e6dqbo"
+   "text": "Snow comes Friday night and continues Saturday into Sunday. Wolf Creek is due 8 inches Saturday, with winds gusting to 55 mph. Taos gets 6 inches Saturday. The NWS calls for 15 to 26 inches at Wolf Creek Friday night through Saturday night.",
+   "basis": "bhf9u7"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow arrives Friday night into Saturday with wind and snow showers in the high country. Telluride has the biggest day, 6 inches Saturday, and Crested Butte follows with 4 inches. The NWS is calling for more, 9 to 17 inches at Telluride over Friday night through Saturday night.",
-   "basis": "xhtvc8"
+   "text": "Snow showers build Friday night and run through Sunday. Telluride has 8 inches so far, with 7 inches more coming Saturday. Vail gets 3 inches Saturday and 2 more Sunday. The NWS calls for 13 to 22 inches at Telluride Friday night through Sunday.",
+   "basis": "1yr3rps"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "Snow levels rise and fall through the week, with rain possible in valley towns. Light snow lands on the mountains Wednesday. RED Mountain leads with 7 inches in total and a 4-inch day Wednesday. Snow returns Saturday, with Whitewater and Revelstoke seeing about 2 inches on Sunday.",
+   "basis": "k2mpl6"
+  },
+  {
+   "key": "the Northeast",
+   "title": "Northeast",
+   "text": "Snow showers and light snow hit Vermont Tuesday and Wednesday. Jay Peak leads with 7 inches so far, and snow is likely Tuesday night. Winds are light Wednesday, and wind chill drops below zero.",
+   "basis": "1w0e4wm"
+  },
+  {
+   "key": "the Okanagan",
+   "title": "Okanagan",
+   "text": "Mixed sun and cloud with snow showers Tuesday and Wednesday. Snow levels rise toward 1100 metres Wednesday, so lower-mountain snow may turn to rain. Sun Peaks has 7 inches and Big White 5. Snow returns Saturday.",
+   "basis": "njr6bs"
   }
  ],
- "ahead": null,
+ "ahead": {
+  "text": "The Weather Prediction Center expects another storm to reach the western mountains around Monday Jan 4.",
+  "sources": [
+   {
+    "name": "NWS REV Area Forecast Discussion",
+    "issuedAt": "2026-12-29T20:48:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
+   },
+   {
+    "name": "NWS STO Area Forecast Discussion",
+    "issuedAt": "2026-12-29T09:56:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
+   },
+   {
+    "name": "NWS PIH Area Forecast Discussion",
+    "issuedAt": "2026-12-29T20:28:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PIH&issuedby=PIH&product=AFD"
+   },
+   {
+    "name": "NWS RIW Area Forecast Discussion",
+    "issuedAt": "2026-12-29T20:13:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=RIW&issuedby=RIW&product=AFD"
+   },
+   {
+    "name": "NWS SLC Area Forecast Discussion",
+    "issuedAt": "2026-12-29T19:42:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SLC&issuedby=SLC&product=AFD"
+   },
+   {
+    "name": "NWS PDT Area Forecast Discussion",
+    "issuedAt": "2026-12-29T19:08:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PDT&issuedby=PDT&product=AFD"
+   },
+   {
+    "name": "NWS PQR Area Forecast Discussion",
+    "issuedAt": "2026-12-29T18:21:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PQR&issuedby=PQR&product=AFD"
+   },
+   {
+    "name": "NWS SEW Area Forecast Discussion",
+    "issuedAt": "2026-12-29T18:30:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=AFD"
+   },
+   {
+    "name": "NWS PUB Area Forecast Discussion",
+    "issuedAt": "2026-12-29T20:11:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=PUB&issuedby=PUB&product=AFD"
+   },
+   {
+    "name": "NWS ABQ Area Forecast Discussion",
+    "issuedAt": "2026-12-29T20:51:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=ABQ&issuedby=ABQ&product=AFD"
+   },
+   {
+    "name": "NWS GJT Area Forecast Discussion",
+    "issuedAt": "2026-12-29T17:28:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=GJT&issuedby=GJT&product=AFD"
+   },
+   {
+    "name": "NWS BTV Area Forecast Discussion",
+    "issuedAt": "2026-12-29T18:41:00+00:00",
+    "url": "https://forecast.weather.gov/product.php?site=BTV&issuedby=BTV&product=AFD"
+   },
+   {
+    "name": "WPC Extended Forecast Discussion",
+    "issuedAt": "2026-12-29T20:00:00.000Z",
+    "url": "https://www.wpc.ncep.noaa.gov/discussions/hpcdiscussions.php?disc=pmdepd"
+   },
+   {
+    "name": "CPC 6–10 and 8–14 Day Discussion",
+    "issuedAt": "2026-12-29T20:00:00.000Z",
+    "url": "https://www.cpc.ncep.noaa.gov/products/predictions/610day/fxus06.html"
+   }
+  ]
+ },
  "sources": [
   {
    "name": "Snow-Forecast (totals)",
-   "issuedAt": "2026-12-29T06:07:57.150Z"
+   "issuedAt": "2026-12-29T21:08:03.099Z"
   },
   {
    "name": "National Weather Service point forecasts",
-   "issuedAt": "2026-12-29T06:16:33.206Z"
+   "issuedAt": "2026-12-29T21:17:17.768Z"
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-28T21:00:00+00:00"
+   "issuedAt": "2026-12-29T20:48:00+00:00"
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-28T21:25:00+00:00"
+   "issuedAt": "2026-12-29T09:56:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:37:00+00:00"
+   "issuedAt": "2026-12-29T20:28:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:21:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:44:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-29T04:40:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:05:00+00:00"
+   "issuedAt": "2026-12-29T20:13:00+00:00"
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:35:00+00:00"
+   "issuedAt": "2026-12-29T19:42:00+00:00"
   },
   {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:48:00+00:00"
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-29T19:08:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-29T18:21:00+00:00"
+  },
+  {
+   "name": "NWS SEW Area Forecast Discussion",
+   "issuedAt": "2026-12-29T18:30:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:38:00+00:00"
+   "issuedAt": "2026-12-29T20:11:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:20:00+00:00"
+   "issuedAt": "2026-12-29T20:51:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-29T05:40:00+00:00"
+   "issuedAt": "2026-12-29T17:28:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-29T18:41:00+00:00"
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T06:16:33.399Z"
+   "issuedAt": "2026-12-29T21:17:17.974Z"
   }
  ],
  "api": {
   "day": "2026-12-29",
-  "calls": 2
+  "calls": 4
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
