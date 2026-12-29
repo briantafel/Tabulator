@@ -342,12 +342,12 @@
     "HRRR",
     "NBM"
    ],
-   "next": "Match the download program to the four stations, then the verifier checks it before anything is downloaded.",
+   "next": "Build the scorer on made-up data and have the verifier check it. Then download the old forecasts, which locks the rules.",
    "who": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
    "when": "",
    "launch": "",
    "sort": "",
-   "basis": "After the rules lock: download the old forecasts, build the scorer, then one official run. NBM may not have enough windy days for an answer.",
+   "basis": "Needs the scorer, its check and the download, then one official run. NBM may not have enough windy days for an answer.",
    "last": "",
    "links": [
     {

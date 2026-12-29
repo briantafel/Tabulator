@@ -450,7 +450,7 @@
 - Proof: wind-past-winter-test-2026-12-24.md
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: Match the download program to the four stations, then the verifier checks it before anything is downloaded. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
+- Next: Build the scorer on made-up data and have the verifier check it. Then download the old forecasts, which locks the rules. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
 

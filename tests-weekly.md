@@ -175,8 +175,8 @@ Data feeds as checked on 2026-12-29.
 - Last ran: never
 - Found: Not scored yet. Nothing waits on you. The station search is done: Berthoud Pass is back in, and Monarch Pass stays out because no ground near its listed spot is high enough. (pointer: wind-past-winter-test-2026-12-24.md)
 - Data: feeds NOT CHECKED, not checked: one-off past-winter pull (no live feed). So far: not counted. Needed: 40 events, 8 storms, 2 stations; see sample_rules.
-- Next: Match the download program to the four stations, then the verifier checks it before anything is downloaded. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
-- Could be used: can't estimate. After the rules lock: download the old forecasts, build the scorer, then one official run. NBM may not have enough windy days for an answer.
+- Next: Build the scorer on made-up data and have the verifier check it. Then download the old forecasts, which locks the rules. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
+- Could be used: can't estimate. Needs the scorer, its check and the download, then one official run. NBM may not have enough windy days for an answer.
 - Goal: goals not in this copy
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
