@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { circle, judge } from "../scripts/archive/wind-live-heights.js";
 
 // The live-season wind test's rules. Once scripts/wind/live-prereg.json is on main neither it nor this hash ever changes.
-const SHA256 = "2545c079c3f13b792b5d0cbc4b76fc9b5b4b27a40d8d3cbe7f58160cd1724740";
+const SHA256 = "2850e5d9fa709e169832249b9517e1202579883e349f916882e768d4073c20d2";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url));
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const raw = read("scripts/wind/live-prereg.json"), p = JSON.parse(raw);

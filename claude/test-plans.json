@@ -824,11 +824,11 @@
    "files": [
     {
      "path": "scripts/wind/live-prereg.json",
-     "sha256": "2545c079c3f13b792b5d0cbc4b76fc9b5b4b27a40d8d3cbe7f58160cd1724740"
+     "sha256": "2850e5d9fa709e169832249b9517e1202579883e349f916882e768d4073c20d2"
     },
     {
      "path": "claude/prereg-wind-live-2026-12-29.md",
-     "sha256": "df48cf021fd740bed258835d0da92cf7874cbe39fd1ae5d4e7102eb985d044f3"
+     "sha256": "eadcf309fb2098e1180b12c3ed2423d600160a44c3dd0cbb8287043029b20f36"
     }
    ],
    "looks": [
@@ -2138,25 +2138,22 @@
   },
   {
    "id": "wind-held-out-stations",
-   "status": "released",
+   "status": "held",
    "what": "Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)",
    "where": "not pulled",
-   "holder": "wind-past-winter",
-   "why": "Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file",
+   "holder": "wind-live-season",
+   "why": "Monarch Pass's position is still unconfirmed, and the rest failed or were left out by the past-winter rules. Marked released on 2026-12-29 when the past-winter test closed; held again the same day for the live-season test",
    "may_use": "Nothing: they are not pulled, loaded or counted",
-   "release": "The test closes, or a dated amendment brings the station back in",
+   "release": "When wind-live-season has its final verdicts",
    "release_when": {
     "closed": [
-     "wind-past-winter"
+     "wind-live-season"
     ]
    },
    "rules": [
-    "scripts/wind/prereg.json"
-   ],
-   "released": {
-    "date": "2026-12-29",
-    "why": "The past-winter test closed (run 52545381813). Monarch Pass's position is still unconfirmed, and wind-backfill.js still refuses these stations until the live-season rules are written."
-   }
+    "scripts/wind/prereg.json",
+    "scripts/wind/live-prereg.json"
+   ]
   },
   {
    "id": "wind-live-2026-27-days",

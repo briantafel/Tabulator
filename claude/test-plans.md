@@ -402,14 +402,14 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - Released when: The look is recorded, or the test is dropped or cancelled
 - Rules: `scripts/elevwater/ewg-1.json`, `claude/prereg-elevation-water-2026-12-28.md`
 
-### wind-held-out-stations: released
+### wind-held-out-stations: held
 
 - What: Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)
 - Where: not pulled
-- Held by: wind-past-winter. Why: Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file
+- Held by: wind-live-season. Why: Monarch Pass's position is still unconfirmed, and the rest failed or were left out by the past-winter rules. Marked released on 2026-12-29 when the past-winter test closed; held again the same day for the live-season test
 - May still use it: Nothing: they are not pulled, loaded or counted
-- Released when: The test closes, or a dated amendment brings the station back in
-- Rules: `scripts/wind/prereg.json`
+- Released when: When wind-live-season has its final verdicts
+- Rules: `scripts/wind/prereg.json`, `scripts/wind/live-prereg.json`
 
 ### wind-live-2026-27-days: held
 

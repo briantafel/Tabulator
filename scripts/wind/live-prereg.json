@@ -6,8 +6,8 @@
   "base": {
     "file": "scripts/wind/prereg.json",
     "sha256": "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020",
-    "taken_over": ["lead", "forecast_value", "truth", "rows", "floors", "headline", "independence", "forecast_key"],
-    "rule": "The named blocks of the past-winter rules hold here as written, except where this file says otherwise. Its code (scripts/wind/wind_core.py) is reused; what is new is in scripts/wind/live_core.py. If words and code differ, the words win."
+    "taken_over": ["winters", "fit", "lead", "forecast_value", "truth", "rows", "floors", "headline", "independence", "forecast_key"],
+    "rule": "The named blocks of the past-winter rules hold here as written, except where this file says otherwise. Of winters only how days and readings are read and pooled holds: the dates here are in window and looks. Of fit only the cut rule holds, for the same_calls table: nothing is fitted. Its code (scripts/wind/wind_core.py) is reused; what is new is in scripts/wind/live_core.py. If words and code differ, the words win."
   },
   "freeze": {
     "starts": "The moment this file is on main. From then on it never changes: no amendments.",
@@ -25,7 +25,7 @@
     "hrrr": {
       "cycle_utc": 18, "leads": [1], "forecast_hours": [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30], "instants_per_day": 9,
       "read": "Pulled after the last lift day from NOAA's public archive (noaa-hrrr-bdp-pds), nearest grid point to the positions below, over 3 km stops the pull. A run or hour that is not there is missing; no other run stands in.",
-      "version": "HRRR v4. If NOAA replaces or upgrades it, the last lift day is the one before the change."
+      "version": "HRRR v4. If NOAA replaces or upgrades it, the last lift day is the one before the change. A patch that stays inside v4.1 (v4.1.x) is not an upgrade: the past winters had several. A higher version number (v4.2 on) is."
     }
   },
   "window": {
@@ -64,9 +64,10 @@
     },
     "selection": {
       "how": "scripts/archive/wind-live-heights.js, committed (its rules in its header) before its one run, Actions run 52553050536 on 2026-12-29. Report counts, listed heights, USGS ground and positions only; no wind value.",
+      "near_a_cell_edge": "SIBSV (24 m), MTH03 (38 m) and UTPWD (63 m) sit almost on the edge of their HRRR grid cell, so a small error in the position would read the neighbouring cell. The cell stays the one nearest the position given here.",
       "failed_position": ["BRW -37 m", "EMPUT -21 m", "OGP (Mount Ogden) -49 m", "SLIDE (Mt Rose) -44 m, and not exposed"],
       "added_after_the_lookup": "Two stations within 500 m of each other are one wind: the higher stays. MTH12 (55 m from MTH03) is out. The committed rule said 'one per HRRR cell', which missed it because a cell edge runs between them.",
-      "closed": "No station joins, moves or changes group. A station leaves a winter only by min_station_truth_share or min_gust_report_share below, never by its score."
+      "closed": "No station joins, moves or changes group. A colorado_four station leaves a winter only by min_station_truth_share or min_gust_report_share below, a new_summits station only by min_station_truth_share; never by its score."
     },
     "terms": "Private testing only (Brian, 2026-12-24). No reading, and no station's own score, is published or shown in the app."
   },
@@ -74,7 +75,7 @@
     "iem": "As the past test: source wind-obs, model iem-asos, station_id iem:<id>, loaded after the last lift day.",
     "nws": {
       "rows": "Source wind-obs, model nws, station_id nws:<id>, period_label obs: what the hourly collector saved.",
-      "difference": "These feeds leave the gust out of about half their reports whatever the wind (counts, run 51420693987), and some leave out the mean. So a report without a gust says nothing and is dropped, unless its mean alone is over the line: then it is windy. A report with a gust but no mean is judged by the gust. All other truth rules are unchanged: each valid hour needs a windy report or a calm one with a gust, 6 valid hours of 8, ice rules on the reports that are left.",
+      "difference": "These feeds leave the gust out of about half their reports (counts, run 51420693987), at windy and sheltered places alike, so likely whatever the wind; that is not proven. Some leave out the mean. So a report without a gust says nothing and is dropped, unless its mean alone is over the line: then it is windy. A report with a gust but no mean is judged by the gust. All other truth rules are unchanged: each valid hour needs a windy report or a calm one with a gust, 6 valid hours of 8, ice rules on the reports that are left.",
       "rounding": "A gust sent as exactly 45 mph can arrive as 72.43 km/h and then counts as windy. Not corrected."
     }
   },
@@ -83,13 +84,14 @@
   "extra_floor": {
     "name": "always_windy",
     "rule": "Call the windiest k stations of the group windy every day and the others never. Stations are ordered by their share of windy days on the scored rows themselves, and k is the one with the highest CSI. Chosen with hindsight, so it is a hard floor. The source must beat it as it stands (point value); its range is printed and does not decide.",
-    "why": "At Berthoud 'always windy' beat 'same as today' on past winters. A range above it was tried on made-up weather: it cut the chance of a PASS for a good forecast from 67% to 53% and stopped no bad one."
+    "why": "At Berthoud 'always windy' beat 'same as today' on past winters. A range above it was tried on made-up weather (Colorado four): it cut a good forecast's chance at the first look from 61% to 53% (95% to 94% by 2028); lucky passes fell from about 2 to 1 in 100, too few to matter."
   },
   "independence": {"block_days": 7, "plan_block_days": 3, "draws": 10000, "seed": 20261229, "confidence": 0.9, "max_undefined_draw_share": 0.01},
   "sample_rules": {
-    "applies_to": "Each group by itself, all counted before any forecast is compared with a reading. The two share rules: each station in each winter. The rest: all days of the look pooled.",
+    "applies_to": "Each group by itself, all counted before any forecast is compared with a reading. min_station_truth_share: each station in each winter. min_gust_report_share: see its rule. The rest: all days of the look pooled.",
     "min_station_truth_share": 0.7,
     "min_gust_report_share": 0.1,
+    "gust_report_rule": "colorado_four only, each station in each winter, as in the past test: reports with a gust / reports with a mean, over all hours of the day from the first to the last lift day. It does not apply to new_summits: there the feed rule drops reports without a gust, so a station whose gusts stop has no good days and leaves by the 70% rule.",
     "min_stations": 2,
     "min_events": 40,
     "min_events_per_station": 10,
@@ -115,6 +117,7 @@
     "second": {"days": "the same days plus 2027-11-01 to 2028-04-30, pooled", "made_between": ["2028-05-10", "2028-06-15"]},
     "rule": "At the first look a group that gets PASS or FAIL is finished. A group that is UNRESOLVED, for any reason, goes on once to the second look by these same rules, and that verdict is final. If HRRR v4 has been replaced or upgraded before 2027-11-01 there is no second look and UNRESOLVED is final.",
     "how": "Each look is one counts run (days, windy days, storms, gaps; never a forecast value, hit or false alarm), then one score per group whose sample rules are met. A group that is short is not scored at that look.",
+    "if_late": "A look not made by its last date is still owed: it is made as soon as it can be, on the same days and by the same rules, and the delay and its reason are reported. A late first look is still made before the second.",
     "no_other": "No look in between. A rerun only for a documented error in code or data that the verifier confirmed first; every run stays on show."
   },
   "allows": {
@@ -126,7 +129,7 @@
   "disclosures": [
     "Runs 51420693987 and 51416319277 (2026-12-23) printed each summit station's highest wind and gust over up to a week of 16 to 23 December 2026, at Wolf Creek, Copper Mountain and every new_summits station. An author of these rules saw the Wolf Creek and Copper values on 2026-12-29, before writing them. For this file the logs were read with speeds masked, for report counts only. The same maxima are in claude/summit-stations-checked-2026-12-23.csv on the branch claude/summit-stations. No counted day is among them.",
     "Runs 51447572900 and 51624523601 (2026-12-23, 12-24) loaded the week before at the summit stations and printed row counts per station.",
-    "Runs 45179973699, 45547628527, 47703620641 (2026-11-23, 11-25, 12-06): the latest reading at Wolf Creek and Copper Mountain at that moment. Run 45185908295: counts for 20 to 23 November 2026.",
+    "Runs 45179973699, 45547628527, 47703620641 (2026-11-23, 11-25, 12-06): the latest reading at Wolf Creek, Copper Mountain and Storm Peak (STORM) at that moment. Run 51387387335 (2026-12-23): the latest reading at Mammoth summit (MTH03), a gust. Run 45185908295: counts for 20 to 23 November 2026.",
     "Past-winter counts and scores of the Colorado four, by station (runs 52542696847, 52545381813), were read and set the odds in the doc.",
     "Some wind-obs runs since November 2026 may have printed single impossible speeds as errors; those logs were not searched."
   ],

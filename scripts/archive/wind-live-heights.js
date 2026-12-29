@@ -10,7 +10,9 @@
  *   2. Height:   its listed height is no more than 150 m below the lift top of the nearest app resort (resort-elevations.json).
  *   3. Position: USGS ground at the Weather Service's position is within 15 m of the listed height (the past test's limit).
  *   4. Exposure: at least 80% of the ground within 500 m (40 m grid) is lower than the ground at the station.
- *   5. One station per HRRR grid cell: the highest listed one (checked in scripts/wind/live_core.py from the printed positions).
+ *   5. One station per HRRR grid cell: the highest listed one. This script does not check it. It was checked by hand from the
+ *      printed positions with cell() of scripts/wind/terrain_search.py: no two share a cell. (Header corrected after the run;
+ *      the code is as it was run.)
  * No second radius, tolerance or list is tried. */
 import { readFile } from "node:fs/promises";
 import { sleep } from "./common.js";
