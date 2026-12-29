@@ -57,7 +57,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz pytest
       - name: Tests
-        run: python3 -m pytest -q scripts/archive/test_station_gust.py
+        run: GITHUB_STEP_SUMMARY= python3 -m pytest -q scripts/archive/test_station_gust.py
       - name: Run
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
