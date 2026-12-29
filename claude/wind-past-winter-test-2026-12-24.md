@@ -149,9 +149,14 @@ One gap in the wording, said openly: the rule exempts "the reads listed in discl
 
 Written by the forecasting agent after reviewing the scorer (branch `claude/wind-scorer`, 04788798), on made-up data only. The rules file does not change. Where this note and the rules file differ, the rules file wins.
 
-**Which verdict counts after a rerun.** A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. The latest finished run then gives the verdict, whether it helps or hurts a source. Every earlier run, and its verdict if it reached one, is shown beside it.
+**Which verdict counts after a rerun.** A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. The latest finished run then gives the verdict, whether it helps or hurts a source. A run is finished once its verdicts are written. They are written before the diagnostics, so a diagnostic that crashes changes nothing. Every earlier run, and its verdict if it reached one, is shown beside the latest.
 
-**What a stop means.** Some faults stop the run instead of giving a verdict, such as a fitted multiplier under 0.5 or over 3. A stop is recorded with its reason, and it stops both sources, because one run judges both. If an error is found and confirmed, it is corrected and the run is made again under the rerun rule. If no error is found, both sources are recorded as UNRESOLVED and their judging winters are used up.
+**What a stop means.** Some faults stop the run instead of giving a verdict, such as a fitted multiplier under 0.5 or over 3. A stop hits both sources, because one run judges both.
+
+- **Before the run is on record:** nothing has been scored. It uses nothing up and needs no record of its own. If counts has already run, the official run is still owed.
+- **After it is on record, before its verdicts are written:** the stop is recorded with its reason. A job that was killed shows as "started, never finished, reason unknown". There are two ways on. If an error is found and confirmed, it is corrected and the run is made again under the rerun rule. If none is found, the run is closed as stopped (`close-stopped`), with a written reason and the verifier's reference: both sources are recorded as UNRESOLVED and their judging winters are used up.
+- **Until one of the two is done, there is no verdict that counts,** also when an earlier run did finish: that run was being replaced because of a confirmed error.
+- A run whose verdicts are written cannot be closed as stopped.
 
 **The seven readings, as confirmed:**
 
@@ -165,7 +170,11 @@ Written by the forecasting agent after reviewing the scorer (branch `claude/wind
 
 Only reading 3, as first built, could realistically have changed a verdict.
 
-**The last six hours of 30 April.** Files are kept by UTC month, so 18:00 to midnight Colorado time on 30 April sits in the May file. The rules count those hours in one place only: the share of reports that carry a gust. If the May file is read, they are counted. If it is not, about 0.1% of a winter's reports are missing from that share, and no lift day is touched. Which of the two applied is to be stated with the result.
+**The last six hours of 30 April must be read.** Files are kept by UTC month, so 18:00 to midnight Colorado time on 30 April sits in the May file. The rules use those hours in two places: the share of reports that carry a gust ("over all hours from first to last valid day"), and the ice rules, whose runs are found "over all hours of the day, before lift hours are cut". An ice run that starts late in the lift day can need the evening to reach its 3 or 6 hours.
+
+So the rules as written require the May file, for each winter. Counts and the official run must refuse if a pool station's May is not marked as loaded, or is marked as holding rows that cannot be read, as for every other month. A May that is loaded and empty is a gap at the station, not a reason to refuse. Nothing of May after 30 April Colorado time is used.
+
+Leaving those hours out could change at most one lift day per station and winter: 30 April could keep reports that the ice rules remove. That could move a verdict only if a sample count or a range sat right on its line, so it is very unlikely but not impossible. An earlier draft of this note said no lift day is touched. That was wrong; data-engineer found it on made-up reports.
 
 ## Reader: changes against the design
 
