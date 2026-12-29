@@ -70,6 +70,8 @@ def fake(monkeypatch, tmp_path):
     uploads, state = [], {"done": set(), "lack": set(), "boom": set()}
     monkeypatch.setenv("R2_BUCKET", "b")
     monkeypatch.setattr(sg, "STATIONS", SET)
+    monkeypatch.setattr(sg, "prereg_problems", lambda: [])
+    monkeypatch.setattr(sg, "recover", lambda *a: [])
     monkeypatch.setattr(sg, "cycles_of", lambda m: [C, C + timedelta(days=1)])
     monkeypatch.setattr(sg, "done_keys", lambda: state["done"])
     monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: PTS)
@@ -183,3 +185,159 @@ def test_layout_passes_only_when_field_grid_and_rows_agree(fake, monkeypatch, ca
     monkeypatch.setattr(sg, "message_keys", lambda ref: next(calls))
     assert sg.layout(work) == 1
     assert "km/h" not in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- a stopped job must not write a month twice
+class Bucket:
+    """R2 as a folder: the pull's own upload, listing, to_parquet and recovery run against it."""
+
+    def __init__(self, root):
+        self.root, self.die = root, None
+
+    def __call__(self, op, src, *rest):
+        done = lambda out="", code=0: sg.subprocess.CompletedProcess([], code, out, "")
+        if op == "ls":
+            d = self.root / src.split("/", 3)[3]
+            names = sorted(p.name for p in d.glob("*.json")) if d.exists() else []
+            return done("".join(f"2026-12-28 00:00:00 1 {n}\n" for n in names), 0 if names else 1)
+        dst, args = rest[0], rest[1:]
+        if str(src).startswith("s3://"):  # download, filtered by --include
+            d, pattern = self.root / src.split("/", 3)[3], args[args.index("--include") + 1]
+            for p in (d.glob(pattern) if d.exists() else ()):
+                (Path(dst) / p.name).write_bytes(p.read_bytes())
+            return done()
+        key = dst.split("/", 3)[3]
+        for p in sorted(Path(src).rglob("*")):
+            if not p.is_file():
+                continue
+            if self.die and key.startswith("station-gust/done"):
+                how, after = self.die
+                if after == 0:
+                    raise how("stopped while marking")
+                self.die = (how, after - 1)
+            to = self.root / key / p.relative_to(src)
+            to.parent.mkdir(parents=True, exist_ok=True)
+            to.write_bytes(p.read_bytes())
+        return done()
+
+    def rows(self):
+        import duckdb
+        files = [str(p) for p in self.root.rglob("*.parquet")]
+        return duckdb.connect().execute(
+            "SELECT source, model, station_id, CAST(issued_at AS VARCHAR), CAST(valid_end AS VARCHAR), period_label "
+            "FROM read_parquet(?)", [files]).fetchall()
+
+    def markers(self):
+        return sorted(p.stem for p in (self.root / "station-gust/done").glob("*.json"))
+
+
+@pytest.fixture
+def stored(monkeypatch, tmp_path):
+    b = Bucket(tmp_path / "bucket")
+    monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setenv("R2_ACCOUNT_ID", "a")
+    monkeypatch.setattr(sg, "bucket", b)
+    monkeypatch.setattr(sg, "STATIONS", SET)
+    monkeypatch.setattr(sg, "prereg_problems", lambda: [])
+    monkeypatch.setattr(sg, "cycles_of", lambda m: [C, C + timedelta(days=1)])
+    monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: PTS)
+    state = {"lack": set()}
+    monkeypatch.setattr(sg, "locate", lambda m, c, hours: {h: None if (c.day, h) in state["lack"] else ("u", (0, 1)) for h in hours})
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(5, 10.0) for h, r in refs.items() if r})
+    attempt = iter(range(1, 9))
+
+    def run():  # a new work folder and attempt number each time, as a new dispatch has
+        n = next(attempt)
+        monkeypatch.setenv("GITHUB_RUN_ATTEMPT", str(n))
+        return sg.pull(tmp_path / f"work{n}", ["hrrr"], False, 0)
+
+    return b, run, state
+
+
+@pytest.mark.parametrize("after", [0, 1])   # killed before any marker, and between two markers
+def test_a_job_killed_between_rows_and_markers_does_not_write_the_month_again(stored, after):
+    b, run, state = stored
+    state["lack"] = {(16, 25)}
+    b.die = (KeyboardInterrupt, after)
+    with pytest.raises(KeyboardInterrupt):
+        run()
+    assert len(b.rows()) == 95 and len(b.markers()) == after
+    b.die = None
+    assert run() == 0
+    rows = b.rows()
+    assert len(rows) == 95 and len(set(rows)) == 95
+    assert b.markers() == ["hrrr-2025011518", "hrrr-2025011618"]
+    m = json.loads((b.root / "station-gust/done/hrrr-2025011618.json").read_text())
+    assert m["missing_hours"] == [25] and m["rows"] == 45
+
+
+def test_a_failed_marker_upload_is_red_and_the_rerun_repairs_it(stored):
+    b, run, state = stored
+    b.die = (RuntimeError, 0)
+    assert run() == 1 and len(b.rows()) == 100 and b.markers() == []
+    b.die = None
+    assert run() == 0 and len(b.rows()) == 100 and len(b.markers()) == 2
+    assert run() == 0 and len(b.rows()) == 100
+
+
+def test_a_run_with_no_file_left_unmarked_can_still_be_marked(stored):
+    b, run, state = stored
+    state["lack"] = {(16, h) for h in sg.SOURCES["hrrr"]["hours"]}
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    assert run() == 0 and len(b.rows()) == 50 and len(b.markers()) == 2
+
+
+def test_rows_that_do_not_fit_the_config_stop_the_month(stored, monkeypatch):
+    b, run, state = stored
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    monkeypatch.setattr(sg, "STATIONS", SET[:4])
+    assert run() == 1 and len(b.rows()) == 100 and b.markers() == []
+
+
+# ---------------------------------------------------------------- the rules file
+def rules():
+    two = lambda first, last: {"first_valid_day": first, "last_valid_day": last, "days": 181}
+    src = {m: {"forecast_hours": list(c["hours"]), "cycle_utc": c["cycle"],
+               "winters": [two(*w) for w in sorted(sg.config_winters(m))]} for m, c in sg.SOURCES.items()}
+    return {"sources": src, "station_pool": {"stations": [{"station_id": s, "lat": la, "lon": lo} for s, la, lo in sg.STATIONS]},
+            "pending_brian": {"items": [{"id": "x", "status": "approved"}]}}
+
+
+def test_config_winters_are_lift_days():
+    assert sorted(sg.config_winters("nbm")) == [("2024-11-01", "2025-04-30"), ("2025-11-01", "2026-04-30")]
+    assert len(sg.config_winters("hrrr")) == 5 and ("2023-11-01", "2024-04-30") in sg.config_winters("hrrr")
+
+
+@pytest.mark.parametrize("change, why", [
+    (None, None),
+    (lambda d: d["pending_brian"]["items"][0].update(status="pending"), "pending"),
+    (lambda d: d["sources"]["hrrr"].update(position_pending=True), "pending"),
+    (lambda d: d["station_pool"]["stations"].pop(), "stations"),
+    (lambda d: d["station_pool"]["stations"][0].update(lat=37.45), "stations"),
+    (lambda d: d["sources"]["nbm"]["forecast_hours"].pop(), "hours"),
+    (lambda d: d["sources"]["hrrr"].update(cycle_utc=12), "cycle"),
+    (lambda d: d["sources"]["hrrr"]["winters"].pop(), "winters"),
+    (lambda d: d.pop("station_pool"), "could not be read"),
+])
+def test_the_rules_file_must_agree(monkeypatch, tmp_path, change, why):
+    monkeypatch.setattr(sg, "STATIONS", SET)
+    d = rules()
+    if change:
+        change(d)
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(d))
+    out = sg.prereg_problems(p)
+    assert out == [] if why is None else any(why in x for x in out)
+
+
+def test_no_rules_file_refuses_before_touching_anything(monkeypatch, tmp_path):
+    monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setattr(sg, "STATIONS", SET)
+    monkeypatch.setattr(sg, "PREREG", tmp_path / "none.json")
+    monkeypatch.setattr(sg, "bucket", lambda *a: pytest.fail("touched before refusing"))
+    with pytest.raises(SystemExit, match="not on this branch"):
+        sg.pull(tmp_path, ["hrrr"], False, 0)

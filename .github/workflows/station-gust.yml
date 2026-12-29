@@ -3,7 +3,9 @@ name: Station gust pull (wind test, one-off)
 # claude/wind-past-winter-test-2026-12-24.md: HRRR and NBM forecast gusts of two past winters read at five Colorado ridge
 # stations (scripts/archive/station_gust.py). Writes only source=station-gust rows and station-gust/done/ markers; reads no
 # observation and computes no score. HRRR covers five winters (2021-22 to 2025-26), NBM two. A real pull refuses to run
-# while a station position is pending. Run "check" and "layout" first: both must say PASSED. Each model-month uploads as it
+# while a station position is pending. Run "check" and "layout" first: both must say PASSED.
+# It also refuses until scripts/wind/prereg.json is on the branch, has nothing pending and matches the config. A stopped job
+# can be dispatched again: a month already uploaded is marked from its rows, not written twice. Each model-month uploads as it
 # finishes; dispatching again skips marked runs. Manual only.
 on:
   workflow_dispatch:

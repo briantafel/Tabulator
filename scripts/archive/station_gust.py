@@ -12,7 +12,9 @@ pull   one row per station, run and instant, as issued: source=station-gust, var
        instant, resort_id null, valid_start = valid_end. One parquet per model and month of the run, uploaded as each
        month finishes, then one marker per run (station-gust/done/<model>-<yyyymmddhh>.json, which lists the forecast
        hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
-       another run's value. A real pull refuses to start while any station position is pending. No gust value of the
+       another run's value. A run whose rows are already in the bucket but has no marker (a stopped job) is marked
+       from those rows and not written again. A real pull also refuses unless scripts/wind/prereg.json is on the branch,
+       has nothing pending, and lists the same stations, hours, cycles and winters as CONFIG. A real pull refuses to start while any station position is pending. No gust value of the
        pool stations is ever printed: counts, gaps and pass/fail only. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
 check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
        (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
@@ -68,6 +70,7 @@ CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is alr
 }
 # ----------------------------------------------------------------
 
+PREREG = ROOT / "scripts/wind/prereg.json"  # arrives from claude/wind-prereg; a real pull refuses without it
 SOURCE = "station-gust"
 PARSER_VERSION = "station-gust-1"
 VALUE_BOUNDS = (0.0, 450.0)      # km/h, one instant
@@ -95,6 +98,62 @@ def km(a: float, b: float, c: float, d: float) -> float:
 def cycles_of(model: str) -> list[datetime]:
     cfg = SOURCES[model]
     return sorted(em.range_cycles(cfg["runs"], (cfg["cycle"],)))
+
+
+# ---------------------------------------------------------------- the rules file must agree before a real pull
+def config_winters(model: str) -> set[tuple[str, str]]:
+    """(first, last) lift day covered at every lead, per run range: a run of date D serves day D + lead."""
+    cfg = SOURCES[model]
+    leads = [(cfg["cycle"] + h) // 24 for h in cfg["hours"]]
+    day = lambda s, n: f"{datetime.strptime(s, '%Y%m%d') + timedelta(days=n):%Y-%m-%d}"
+    return {(day(a, max(leads)), day(b, min(leads))) for a, b in (r.split("-") for r in cfg["runs"].split(","))}
+
+
+def winters_in(node) -> set[tuple[str, str]]:
+    if isinstance(node, dict) and "first_valid_day" in node:
+        return {(node["first_valid_day"], node.get("last_valid_day"))}
+    children = node.values() if isinstance(node, dict) else node if isinstance(node, list) else ()
+    return set().union(*(winters_in(c) for c in children)) if children else set()
+
+
+def pending_flags(node, path="") -> list[str]:
+    """Every place that says it is pending: a value "pending" anywhere, or a true key whose name has "pending"."""
+    if isinstance(node, str):
+        return [path] if node.strip().lower() == "pending" else []
+    if isinstance(node, dict):
+        out = [f"{path}{k}" for k, v in node.items() if "pending" in str(k).lower() and v is True]
+        return out + [x for k, v in node.items() for x in pending_flags(v, f"{path}{k}.")]
+    if isinstance(node, list):
+        return [x for i, v in enumerate(node) for x in pending_flags(v, f"{path}{i}.")]
+    return []
+
+
+def prereg_problems(path: Path | None = None) -> list[str]:
+    """Why the rules file does not allow a real pull; empty when it does. A file it cannot read this way is a refusal."""
+    path = path or PREREG
+    if not path.exists():
+        return ["scripts/wind/prereg.json is not on this branch"]
+    try:
+        d = json.loads(path.read_text())
+        out = [f"pending in prereg.json: {p.rstrip('.')}" for p in pending_flags(d)]
+        theirs = sorted((s["station_id"], s["lat"], s["lon"]) for s in d["station_pool"]["stations"])
+        if theirs != sorted(STATIONS, key=lambda s: s[0]):
+            out.append("stations differ from the config")
+        if set(d["sources"]) != set(SOURCES):
+            out.append(f"sources differ: prereg has {sorted(d['sources'])}")
+        for model in sorted(set(SOURCES) & set(d["sources"])):
+            src, cfg = d["sources"][model], SOURCES[model]
+            if tuple(src["forecast_hours"]) != cfg["hours"]:
+                out.append(f"{model}: forecast hours differ")
+            if src["cycle_utc"] != cfg["cycle"]:
+                out.append(f"{model}: cycle differs")
+            # a source's own winters if it lists them, else the file's
+            winters = winters_in(src.get("winters", d.get("winters")))
+            if winters != config_winters(model):
+                out.append(f"{model}: winters differ (prereg {sorted(winters)}, config {sorted(config_winters(model))})")
+        return out
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
+        return [f"prereg.json could not be read as expected: {type(e).__name__} {e}"]
 
 
 # ---------------------------------------------------------------- fetch (used by both pull and check)
@@ -229,10 +288,53 @@ def write_month(work: Path, model: str, month: str, run_id: str, rows: list[dict
         return
     if rows:
         upload(d / "up", "", "--recursive")
+    write_markers(d, markers)
+
+
+def write_markers(d: Path, markers: list[dict]) -> None:
     (d / "markers").mkdir(parents=True, exist_ok=True)
     for m in markers:
         (d / "markers" / f"{m['key']}.json").write_text(json.dumps(m))
     upload(d / "markers", "station-gust/done/", "--recursive")
+
+
+def recover(work: Path, model: str, month: str, cycles: list[datetime]) -> list[dict]:
+    """Markers for the runs whose rows are already in the bucket: an earlier dispatch uploaded the month and stopped
+    before (or while) marking it. Such a run is marked from its rows and never written again. One month file is one
+    upload, so a run is in it whole or not at all. Rows that do not fit the config raise: look by hand."""
+    import duckdb
+    d = work / "present" / f"{model}-{month}"
+    d.mkdir(parents=True, exist_ok=True)
+    prefix = f"s3://{os.environ['R2_BUCKET']}/archive/source={SOURCE}/month={month}/"
+    r = bucket("cp", prefix, str(d), "--recursive", "--exclude", "*", "--include", f"bf-stngust-{model}-{month.replace('-', '')}-*")
+    if r.returncode:
+        raise RuntimeError(f"could not read what is already in the bucket ({prefix}): {r.stderr[-300:]}")
+    files = sorted(str(p) for p in d.glob("*.parquet"))
+    if not files:
+        return []
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    found = con.execute("SELECT strftime(issued_at, '%Y-%m-%dT%H:%M:%SZ'), station_id, "
+                        "CAST(round((epoch(valid_end) - epoch(issued_at)) / 3600) AS INTEGER), period_label, run_id, parser_version "
+                        "FROM read_parquet(?, union_by_name = true) WHERE source = ? AND model = ?", [files, SOURCE, model]).fetchall()
+    markers, hours = [], SOURCES[model]["hours"]
+    for cycle in cycles:
+        rows = [x for x in found if x[0] == iso(cycle)]
+        if not rows:
+            continue
+        key = f"{model}-{cycle:%Y%m%d%H}"
+        have = [(x[1], x[2], x[3]) for x in rows]
+        if len(set(have)) != len(have):
+            raise RuntimeError(f"{key}: the bucket already holds the same row twice; look by hand")
+        if ({x[1] for x in rows} != {s for s, _, _ in STATIONS} or not {x[2] for x in rows} <= set(hours)
+                or {x[5] for x in rows} != {PARSER_VERSION}):
+            raise RuntimeError(f"{key}: rows in the bucket do not fit the config (stations, hours or parser); look by hand")
+        got = {(x[1], x[2]) for x in rows}
+        missing = [h for h in hours if h not in {x[2] for x in rows}]
+        holes = [f"{s}@f{h:03d}" for s, _, _ in STATIONS for h in hours if h not in missing and (s, h) not in got]
+        markers.append({"key": key, "cycle": iso(cycle), "model": model, "rows": len(rows), "missing_hours": missing,
+                        "missing_values": holes, "run_id": rows[0][4], "parser_version": PARSER_VERSION, "recovered": True})
+    return markers
 
 
 def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
@@ -240,8 +342,10 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
         raise SystemExit("no bucket: set R2_BUCKET (or use --dry-run)")
     if limit and not dry:
         raise SystemExit("--limit is for dry runs only")
-    if pending() and not dry:
-        raise SystemExit(f"REFUSED: position pending for {', '.join(pending())}; forecasting sets it in STATIONS before a real pull")
+    if not dry:
+        why = ([f"position pending for {', '.join(pending())}; forecasting sets it in STATIONS"] if pending() else []) + prereg_problems()
+        if why:
+            raise SystemExit("REFUSED, no real pull: " + "; ".join(why))
     started = time.time()
     done = done_keys() if os.environ.get("R2_BUCKET") else set()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
@@ -265,7 +369,23 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 break
             run_id = f"bf-stngust-{model}-{month.replace('-', '')}-{gh}"
             rows, markers, t0 = [], [], time.time()
-            for cycle in (c for c in todo if f"{c:%Y-%m}" == month):
+            of_month = [c for c in todo if f"{c:%Y-%m}" == month]
+            written_before = any(f"{c:%Y-%m}" == month and f"{model}-{c:%Y%m%d%H}" in done for c in wanted)
+            if not dry:
+                try:
+                    found = recover(work, model, month, of_month)
+                    if found:
+                        write_markers(work / f"recovered-{run_id}", found)
+                        written_before = True
+                        runs_back = {m["key"] for m in found}
+                        of_month = [c for c in of_month if f"{model}-{c:%Y%m%d%H}" not in runs_back]
+                        lines.append(f"  {model} {month}: {len(found)} runs already in the bucket, marked, not written again")
+                        log(lines[-1])
+                except Exception as e:  # never write over what could not be checked
+                    failures.append(f"{model} {month}: {e}")
+                    log(f"  FAILED {failures[-1]}")
+                    continue
+            for cycle in of_month:
                 key = f"{model}-{cycle:%Y%m%d%H}"
                 try:
                     refs = locate(model, cycle, hours)
@@ -296,7 +416,7 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                                 "missing_values": holes, "run_id": run_id, "parser_version": PARSER_VERSION})
             if not markers:
                 continue
-            if not rows:
+            if not rows and not written_before:
                 failures.append(f"{model} {month}: not one file in {len(markers)} runs; more likely a wrong address than a gap, nothing marked")
                 continue
             try:
