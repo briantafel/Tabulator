@@ -343,7 +343,8 @@ def test_a_stop_after_the_claim_is_recorded_and_a_rerun_prints_every_earlier_ver
     said.clear()
     p.judge(store, tmp_path / "j3", said.append, "another documented fault", "verifier 2027-01-02", self_test=PASSES)
     assert any(x.startswith("earlier official run 2: hrrr PASS, nbm ") for x in said)
-    assert any(x.startswith("hrrr: run 1 no verdict | run 2 PASS | this run 3 PASS") for x in said)
+    assert any(x.startswith("hrrr: run 1 no verdict, stopped (ValueError at ") and " | run 2 PASS | this run 3 PASS" in x
+               for x in said)
     assert [x["number"] for x in looks(root, "run3/result.json")["earlier_runs"]] == [1, 2]
 
 
@@ -408,3 +409,132 @@ def test_the_observed_gust_diagnostic_leaves_out_iced_and_below_mean_reports():
     assert read.gust_max[0] == 90.0 and read.ice["zero"]["reports"] == 10
     line = next(x for x in p.counts_lines(RULES, {("iem:KCCU", "x"): read}, {}) if "lost to ice" in x)
     assert "10 lift-hour reports" in line
+
+
+def test_verdicts_are_on_record_before_any_diagnostic_and_a_failed_one_changes_nothing(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    p.counts(store, tmp_path / "c", lambda x: None)
+    seen = []
+
+    def crash(*a):
+        seen.append(looks(root, "run1/result.json")["sources"]["hrrr"]["verdict"])
+        raise ZeroDivisionError("could not use 77.7")
+
+    monkeypatch.setattr(c, "diagnostics", crash)
+    monkeypatch.setattr(c, "between_sources", crash)
+    said: list[str] = []
+    result = p.judge(store, tmp_path / "j", said.append, self_test=PASSES)
+    assert seen == ["PASS"] * 3 and result["sources"]["hrrr"]["verdict"] == "PASS"
+    saved = looks(root, "run1/diagnostics.json")
+    for got in (saved["diagnostics"]["hrrr"], saved["diagnostics"]["nbm"], saved["hrrr_minus_nbm"]):
+        assert got["diagnostic failed"].startswith("ZeroDivisionError at ") and "77.7" not in got["diagnostic failed"]
+    assert any(x.startswith("diagnostic failed: hrrr: ZeroDivisionError") for x in said)
+    assert looks(root, "run1/result.json")["sources"] == json.loads(json.dumps(result["sources"], default=str))
+    assert not (root / "wind/looks/past-winter/run1/stopped.json").exists()
+
+
+def test_a_job_killed_in_the_diagnostics_keeps_its_verdicts(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    p.counts(store, tmp_path / "c", lambda x: None)
+
+    def killed(*a):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(c, "diagnostics", killed)
+    with pytest.raises(KeyboardInterrupt):
+        p.judge(store, tmp_path / "j", lambda x: None, self_test=PASSES)
+    assert p.records(store, "run")[0]["finished"]
+    with pytest.raises(c.Refused, match="finished official run exists"):
+        p.close_stopped(store, lambda x: None, "no error found", "verifier 1")
+
+
+def killed_run(store, root, tmp_path, monkeypatch):
+    """A claim and nothing else, as a job killed by its time limit leaves it."""
+    p.counts(store, tmp_path / "c", lambda x: None)
+    real_record, real_judge = p.record, c.judge_source
+
+    def die(*a):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(c, "judge_source", die)
+    monkeypatch.setattr(p, "record", lambda st, kind, n, name, body: None if name == "stopped.json"
+                        else real_record(st, kind, n, name, body))
+    with pytest.raises(KeyboardInterrupt):
+        p.judge(store, tmp_path / "j", lambda x: None, self_test=PASSES)
+    monkeypatch.setattr(p, "record", real_record)
+    monkeypatch.setattr(c, "judge_source", real_judge)
+    assert sorted(f.name for f in (root / "wind/looks/past-winter/run1").iterdir()) == ["claim.json"]
+
+
+def test_a_run_that_never_finished_blocks_a_plain_run_and_can_be_closed_once(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    killed_run(store, root, tmp_path, monkeypatch)
+    said: list[str] = []
+    with pytest.raises(c.Refused, match="(?s)use close-stopped.*earlier official run 1: started, never finished, reason unknown"):
+        p.judge(store, tmp_path / "j2", said.append, self_test=PASSES)
+    assert said[-1].startswith("This attempt ended before its record was made: nothing was scored")
+    said.clear()
+    p.counts(store, tmp_path / "c2", said.append)
+    assert "earlier official run 1: started, never finished, reason unknown" in said
+    for reason, ref in (("", "verifier 1"), ("no error found", " ")):
+        with pytest.raises(c.Refused, match="needs --rerun-reason"):
+            p.close_stopped(store, said.append, reason, ref)
+    for name in ("read_truth", "load_reports", "load_forecast"):
+        monkeypatch.setattr(p, name, lambda *a, **k: pytest.fail("close-stopped read data"))
+    monkeypatch.setattr(c, "judge_source", lambda *a: pytest.fail("close-stopped scored"))
+    said.clear()
+    p.close_stopped(store, said.append, "no error found", "verifier 1")
+    closed = looks(root, "run1/closed.json")
+    assert {m: r["verdict"] for m, r in closed["sources"].items()} == {"hrrr": "UNRESOLVED", "nbm": "UNRESOLVED"}
+    assert closed["closed"] == {"reason": "no error found", "verifier_ref": "verifier 1"}
+    assert "from May files" in closed["last_hours_of_30_april"]
+    assert said[0].startswith("earlier official run 1: closed as UNRESOLVED for hrrr, nbm")
+    assert said[0].endswith("Before that: started, never finished, reason unknown")
+    with pytest.raises(c.Refused, match="already closed"):
+        p.close_stopped(store, said.append, "again", "verifier 2")
+    with pytest.raises(c.Refused, match="rerun is only to correct"):
+        p.judge(store, tmp_path / "j3", said.append, self_test=PASSES)
+
+
+def test_the_rerun_route_after_a_run_that_never_finished(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    killed_run(store, root, tmp_path, monkeypatch)
+    said: list[str] = []
+    result = p.judge(store, tmp_path / "j2", said.append, "a documented fault", "verifier 1", self_test=PASSES)
+    assert "earlier official run 1: started, never finished, reason unknown" in said
+    assert any(x.startswith("hrrr: run 1 started, never finished, reason unknown | this run 2 PASS") for x in said)
+    assert result["earlier_runs"][0]["state"] == "started, never finished, reason unknown"
+    with pytest.raises(c.Refused, match="finished official run exists"):
+        p.close_stopped(store, said.append, "no error found", "verifier 2")
+
+
+def test_close_stopped_refuses_off_main_and_with_nothing_to_close(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    with pytest.raises(c.Refused, match="nothing to close"):
+        p.close_stopped(store, lambda x: None, "r", "v")
+    monkeypatch.setattr(p.on_main, "problem", lambda: "not on main")
+    with pytest.raises(c.Refused, match="not on main"):
+        p.close_stopped(store, lambda x: None, "r", "v")
+    assert not (root / "wind").exists() or not list((root / "wind").rglob("*.json"))
+
+
+def test_a_stop_before_the_claim_leaves_no_record_and_says_so(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+
+    def stop(*a, **k):
+        raise c.Stop("two forecast rows with one key and fetch time differ in value")
+
+    said: list[str] = []
+    monkeypatch.setattr(p, "load_forecast", stop)
+    with pytest.raises(c.Stop):
+        p.counts(store, tmp_path / "c0", said.append)
+    assert said[-1].startswith("This attempt ended before its record was made: nothing was tallied")
+    assert not (root / "wind").exists() or not list((root / "wind").rglob("*.json"))
+    monkeypatch.undo()
+    monkeypatch.setattr(p.on_main, "problem", lambda: None)
+    p.counts(store, tmp_path / "c", said.append)
+    monkeypatch.setattr(p, "load_reports", stop)
+    with pytest.raises(c.Stop):
+        p.judge(store, tmp_path / "j", said.append, self_test=PASSES)
+    assert said[-1].startswith("This attempt ended before its record was made: nothing was scored")
+    assert not (root / "wind/looks/past-winter/run1").exists()

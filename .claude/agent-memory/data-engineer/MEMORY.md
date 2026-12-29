@@ -61,7 +61,7 @@
   health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected.
 - Wind test scorer (claude/wind-scorer; rules scripts/wind/prereg.json on main, frozen, sha 45509d62...): scripts/wind/
   wind_core.py (rules as pure functions; CHOICES lists what the words left open), wind_selftest.py (26 exact checks + 7
-  made-up cases, ~1 min, passed first run), past_winter.py (self-test | ready | counts | judge), wind-test.yml (default self-test).
+  made-up cases, ~1 min, passed first run), past_winter.py (self-test | ready | counts | judge | close-stopped), wind-test.yml (default self-test).
   counts commits the look; record in wind/looks/past-winter/{counts,run}<n>/. Gates: hash, all 1,272 pull runs marked,
   all station-months in backfill/done/wind-iem-asos-* (wind-backfill now refuses those stations, so a missing month needs
   the hold lifted). Read bucket folders in bulk, never one aws call per file. `ready` lists marker names only (a marked

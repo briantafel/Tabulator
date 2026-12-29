@@ -5,6 +5,7 @@
     python3 scripts/wind/past_winter.py <workDir> ready
     python3 scripts/wind/past_winter.py <workDir> counts
     python3 scripts/wind/past_winter.py <workDir> judge [--rerun-reason TEXT --verifier-ref TEXT]
+    python3 scripts/wind/past_winter.py <workDir> close-stopped --rerun-reason TEXT --verifier-ref TEXT
 
 self-test  made-up data only.
 ready      is every station-month of observations the test needs marked as loaded? Object NAMES only: nothing is opened,
@@ -13,7 +14,12 @@ counts and judge run from main only (on_main.py) and refuse unless the rules fil
 the station pull is complete and the observation load is complete; judge also needs a counts run on record, and runs the
 self-test on the same commit first. Every counts and judge run takes a numbered record under wind/looks/past-winter/ in the
 private bucket BEFORE anything is tallied or scored; nothing there is overwritten. The first counts run commits the look.
-Neither mode prints a reading or a forecast value."""
+Neither mode prints a reading or a forecast value.
+
+An official run writes claim.json, then result.json (the verdicts) BEFORE any diagnostic, then diagnostics.json; a failed
+diagnostic is noted there and changes no verdict. A run that ended early has stopped.json, or only its claim when the job
+was killed. Either blocks a plain new run: rerun it (a documented error) or, with no error found, close-stopped.
+close-stopped  runs from main only, computes nothing, and records UNRESOLVED for both sources on the latest such run."""
 from __future__ import annotations
 
 import contextlib
@@ -289,7 +295,7 @@ def counts_lines(rules: dict, reads: dict, present: dict) -> list[str]:
 
 # ---------------------------------------------------------------- the record
 def records(store: Store, kind: str) -> list[dict]:
-    """Every earlier run of a kind ('counts' or 'run'), oldest first, with whether it finished."""
+    """Every earlier run of a kind ('counts' or 'run'), oldest first: finished, stopped, closed or never finished."""
     keys = store.list(LOOKS)
     numbers = sorted({int(m[1]) for k in keys if (m := re.match(re.escape(LOOKS + kind) + r"(\d+)/", k))})
     out = []
@@ -300,12 +306,31 @@ def records(store: Store, kind: str) -> list[dict]:
             if first is None:
                 raise c.Refused(f"{base} has files but no claim; look at the record by hand")
             claim = json.loads(store.get(first, Path(tmp) / f"c{n}.json").read_text())
-            ended = next((x for x in ("result.json", "stopped.json") if base + x in keys), None)
-            body = json.loads(store.get(base + ended, Path(tmp) / f"e{n}.json").read_text()) if ended else {}
-            out.append({"number": n, **claim, "finished": ended == "result.json",
-                        "verdicts": {m: r["verdict"] for m, r in body.get("sources", {}).items()},
-                        "stopped": body.get("stopped")})
+            body = {x: json.loads(store.get(f"{base}{x}.json", Path(tmp) / f"{x}{n}.json").read_text())
+                    for x in ("result", "stopped", "closed") if f"{base}{x}.json" in keys}
+            verdicts = (body.get("result") or body.get("closed") or {}).get("sources", {})
+            out.append({"number": n, **claim, "finished": "result" in body,
+                        "verdicts": {m: r["verdict"] for m, r in verdicts.items()},
+                        "stopped": body.get("stopped", {}).get("stopped"), "closed": body.get("closed", {}).get("closed")})
     return out
+
+
+UNFINISHED = "started, never finished, reason unknown"
+
+
+def state(x: dict) -> str:
+    """What became of a run, in the words used everywhere it is shown."""
+    if x["finished"]:
+        return ", ".join(f"{m} {v}" for m, v in x["verdicts"].items()) or "finished"
+    before = f"no verdict, stopped ({x['stopped']})" if x["stopped"] else UNFINISHED
+    if x["closed"]:
+        return (f"closed as UNRESOLVED for {', '.join(x['verdicts'])} (reason: {x['closed']['reason']}; verifier: "
+                f"{x['closed']['verifier_ref']}). Before that: {before}")
+    return before
+
+
+def earlier_lines(earlier: list[dict], kind: str = "official") -> list[str]:
+    return [f"earlier {kind} run {x['number']}: {state(x)}" for x in earlier]
 
 
 def record(store: Store, kind: str, number: int, name: str, body: dict) -> None:
@@ -315,31 +340,35 @@ def record(store: Store, kind: str, number: int, name: str, body: dict) -> None:
         store.put_new(f"{LOOKS}{kind}{number}/{name}", f)
 
 
+def why_of(e: BaseException) -> str:
+    """Ours say what is wrong; a library's message can quote a value, so for those the name and place only."""
+    if isinstance(e, (c.Stop, c.Refused)):
+        return f"{type(e).__name__}: {e}"
+    last = traceback.extract_tb(e.__traceback__)[-1]
+    return f"{type(e).__name__} at {Path(last.filename).name}:{last.lineno}"
+
+
+@contextlib.contextmanager
+def before_the_record(say, what: str):
+    """A stop before the claim needs no record; the output says so."""
+    try:
+        yield
+    except BaseException:
+        say(f"This attempt ended before its record was made: nothing was {what}, and no record is needed.")
+        raise
+
+
 @contextlib.contextmanager
 def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict):
     """Once a run is on record, whatever ends it early is written beside it: no verdict for any source."""
     try:
         yield
     except BaseException as e:
-        if isinstance(e, (c.Stop, c.Refused)):
-            why = f"{type(e).__name__}: {e}"
-        else:   # a library's message can quote a value: name and place only
-            last = traceback.extract_tb(e.__traceback__)[-1]
-            why = f"{type(e).__name__} at {Path(last.filename).name}:{last.lineno}"
-        record(store, kind, number, "stopped.json", {"stopped": why, "sources_affected": list(rules["sources"]),
+        record(store, kind, number, "stopped.json", {"stopped": why_of(e), "sources_affected": list(rules["sources"]),
                                                      "last_hours_of_30_april": may_statement(may, c.pool(rules)) if may else
                                                      "not reached: stopped before the observations were read",
                                                      "at": datetime.now(c.UTC).isoformat()})
         raise
-
-
-def earlier_lines(earlier: list[dict]) -> list[str]:
-    out = []
-    for x in earlier:
-        what = (", ".join(f"{m} {v}" for m, v in x["verdicts"].items()) if x["verdicts"] else
-                f"no verdict, stopped ({x['stopped']})" if x["stopped"] else "no result recorded")
-        out.append(f"earlier official run {x['number']}: {what}")
-    return out
 
 
 def code_commit() -> str:
@@ -365,11 +394,15 @@ def gate(store: Store, work: Path, rules_path: Path, pin: str):
 
 
 def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
-    rules, pulled, loaded = gate(store, work, rules_path, pin)
-    commit = code_commit()
-    hashes, may = {}, {}
-    keys = load_forecast(rules, store, work, pulled, hashes, values=False)   # keys only; a short archive refuses here
-    number = len(records(store, "counts")) + 1
+    with before_the_record(say, "tallied"):
+        rules, pulled, loaded = gate(store, work, rules_path, pin)
+        commit = code_commit()
+        hashes, may = {}, {}
+        keys = load_forecast(rules, store, work, pulled, hashes, values=False)   # keys only; a short archive refuses here
+        before = records(store, "counts")
+        for line in earlier_lines(before, "counts") + earlier_lines(records(store, "run")):
+            say(line)
+    number = len(before) + 1
     started = {"rules_sha256": pin, "commit": commit, "at": datetime.now(c.UTC).isoformat()}
     record(store, "counts", number, "started.json", started)   # before any observation is read
     say(f"counts run {number} is on record; the look is committed")
@@ -385,25 +418,36 @@ def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str 
     return lines
 
 
+def guarded(say, name: str, diagnostic) -> dict | None:
+    """A diagnostic decides nothing, so its fault is noted where it would have stood and the rest goes on."""
+    try:
+        return diagnostic()
+    except (Exception, SystemExit) as e:  # noqa: BLE001
+        say(f"diagnostic failed: {name}: {why_of(e)}")
+        return {"diagnostic failed": why_of(e)}
+
+
 def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", rules_path: Path = c.PREREG,
           pin: str = c.PREREG_SHA256, self_test=None) -> dict:
-    rules, pulled, loaded = gate(store, work, rules_path, pin)
-    if not any(x["finished"] and x["rules_sha256"] == pin for x in records(store, "counts")):
-        raise c.Refused("no finished counts run is on record for this rules file")
-    earlier = records(store, "run")
-    if earlier and not (reason.strip() and verifier.strip()):
-        raise c.Refused(f"the official run is on record ({len(earlier)} so far). A rerun is only to correct a documented error: "
-                        "it needs --rerun-reason and --verifier-ref")
-    commit = code_commit()
-    if self_test is None:
-        import wind_selftest as selftest
-        self_test = selftest.run
-    tested = self_test(rules)
-    if not tested["ok"]:
-        raise c.Refused("the self-test does not pass on this commit; nothing was read from the test data")
-    hashes, may = {}, {}
-    reports = load_reports(rules, store, work, loaded, hashes, may)
-    rows = load_forecast(rules, store, work, pulled, hashes, values=True)
+    with before_the_record(say, "scored"):
+        rules, pulled, loaded = gate(store, work, rules_path, pin)
+        if not any(x["finished"] and x["rules_sha256"] == pin for x in records(store, "counts")):
+            raise c.Refused("no finished counts run is on record for this rules file")
+        earlier = records(store, "run")
+        if earlier and not (reason.strip() and verifier.strip()):
+            other = "" if any(x["finished"] for x in earlier) else " If no error is found, use close-stopped instead."
+            raise c.Refused(f"the official run is on record ({len(earlier)} so far). A rerun is only to correct a documented "
+                            f"error: it needs --rerun-reason and --verifier-ref.{other}\n" + "\n".join(earlier_lines(earlier)))
+        commit = code_commit()
+        if self_test is None:
+            import wind_selftest as selftest
+            self_test = selftest.run
+        tested = self_test(rules)
+        if not tested["ok"]:
+            raise c.Refused("the self-test does not pass on this commit; nothing was read from the test data")
+        hashes, may = {}, {}
+        reports = load_reports(rules, store, work, loaded, hashes, may)
+        rows = load_forecast(rules, store, work, pulled, hashes, values=True)
     number = len(earlier) + 1
     claim = {"rules_sha256": pin, "inputs_sha256": inputs_hash(hashes), "commit": commit, "at": datetime.now(c.UTC).isoformat(),
              "rerun_reason": reason or None, "verifier_ref": verifier or None, "self_test": tested, "may_files": may}
@@ -415,21 +459,52 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
         reads = read_truth(rules, reports)
         fc = c.forecast_index(rows, c.pool(rules))
         datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
-        result = {"sources": {m: c.judge_source(rules, d) for m, d in datas.items()}, "choices": c.CHOICES}
-        scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
-        result["diagnostics"] = {m: c.diagnostics(rules, datas[m], k) for m, k in scored.items()}
-        result["hrrr_minus_nbm"] = (c.between_sources(rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])
-                                    if len(scored) == 2 else None)
-        result["last_hours_of_30_april"] = may_statement(may, c.pool(rules))
-        result["earlier_runs"] = [{k: x[k] for k in ("number", "commit", "verdicts", "stopped")} for x in earlier]
-        record(store, "run", number, "result.json",
+        result = {"sources": {m: c.judge_source(rules, d) for m, d in datas.items()}, "choices": c.CHOICES,
+                  "last_hours_of_30_april": may_statement(may, c.pool(rules)),
+                  "earlier_runs": [{"number": x["number"], "commit": x["commit"], "verdicts": x["verdicts"], "state": state(x)}
+                                   for x in earlier]}
+        record(store, "run", number, "result.json",   # the verdicts are on record before any diagnostic runs
                {**{k: claim[k] for k in ("rules_sha256", "inputs_sha256", "commit")}, **result})
     for m, r in result["sources"].items():
-        before = "".join(f"run {x['number']} {x['verdicts'].get(m, 'no verdict')} | " for x in earlier)
-        say(f"{m}: {before}{'this run ' + str(number) + ' ' if earlier else ''}{r['verdict']}" + "".join(f"\n    {w}" for w in r["why"]))
+        beside = "".join(f"run {x['number']} {x['verdicts'].get(m) or state(x)} | " for x in earlier)
+        say(f"{m}: {beside}{'this run ' + str(number) + ' ' if earlier else ''}{r['verdict']}"
+            + "".join(f"\n    {w}" for w in r["why"]))
     say(result["last_hours_of_30_april"])
-    say(json.dumps(result, indent=1, default=str))
-    return result
+    scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
+    extra = {"diagnostics": {m: guarded(say, m, lambda: c.diagnostics(rules, datas[m], k)) for m, k in scored.items()},
+             "hrrr_minus_nbm": guarded(say, "HRRR minus NBM", lambda: c.between_sources(
+                 rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])) if len(scored) == 2 else None}
+    record(store, "run", number, "diagnostics.json", extra)
+    say(json.dumps({**result, **extra}, indent=1, default=str))
+    return {**result, **extra}
+
+
+def close_stopped(store: Store, say, reason: str = "", verifier: str = "", rules_path: Path = c.PREREG,
+                  pin: str = c.PREREG_SHA256) -> None:
+    """No error was found after a stop: both sources UNRESOLVED, their judging winters used up. Computes nothing."""
+    if why := on_main.problem():
+        raise c.Refused(why)
+    if not (reason.strip() and verifier.strip()):
+        raise c.Refused("close-stopped needs --rerun-reason and --verifier-ref")
+    rules = c.load_rules(rules_path, pin)
+    runs = records(store, "run")
+    if not runs:
+        raise c.Refused("no official run is on record, so there is nothing to close (a stop before the claim needs no record)")
+    done = [x["number"] for x in runs if x["finished"]]
+    if done:
+        raise c.Refused(f"a finished official run exists (run {done[0]}): its verdicts stand")
+    last = runs[-1]
+    if last["closed"]:
+        raise c.Refused(f"run {last['number']} is already closed: {state(last)}")
+    body = {"sources": {m: {"verdict": "UNRESOLVED", "why": [f"closed after a stop or an unfinished run: {reason}"]}
+                        for m in rules["sources"]},
+            "closed": {"reason": reason, "verifier_ref": verifier}, "rules_sha256": pin, "commit": code_commit(),
+            "last_hours_of_30_april": may_statement(last.get("may_files", {}), c.pool(rules)),
+            "at": datetime.now(c.UTC).isoformat()}
+    record(store, "run", last["number"], "closed.json", body)
+    for line in earlier_lines(records(store, "run")):
+        say(line)
+    say(body["last_hours_of_30_april"])
 
 
 def say_and_summarise(line: str) -> None:
@@ -440,7 +515,7 @@ def say_and_summarise(line: str) -> None:
 
 
 def main(a: list[str]) -> int:
-    if len(a) < 2 or a[1] not in ("self-test", "ready", "counts", "judge"):
+    if len(a) < 2 or a[1] not in ("self-test", "ready", "counts", "judge", "close-stopped"):
         print(__doc__)
         return 2
     work, mode = Path(a[0]), a[1]
@@ -460,6 +535,8 @@ def main(a: list[str]) -> int:
             return 1 if ready(store, say_and_summarise) else 0
         if mode == "counts":
             counts(store, work, say_and_summarise)
+        elif mode == "close-stopped":
+            close_stopped(store, say_and_summarise, opt("--rerun-reason"), opt("--verifier-ref"))
         else:
             judge(store, work, say_and_summarise, opt("--rerun-reason"), opt("--verifier-ref"))
         return 0
