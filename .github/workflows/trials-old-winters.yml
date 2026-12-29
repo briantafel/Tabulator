@@ -4,6 +4,8 @@ name: Trials on the old winters, by hand
 # the app, and uploads no file. Winter 2023-24 and every row of this season are refused in code.
 # It runs only from the branch forecasting/trials-old-winters, when scripts/trials/run.txt changes (its first word is the mode).
 #   counts   sample sizes, no forecast set against a gauge
+#   freeze   any-snow 2024 check: fits the frozen model on the two old winters, proves the table builder and the pull on them,
+#            and prints the model and station list to commit. Reads no 2023-24 value and scores nothing
 #   score    needs the rules bound on main; refuses if this branch's rules differ from main's
 on:
   push:
@@ -37,12 +39,16 @@ jobs:
       - name: Mode, and the rules as they stand on main
         run: |
           MODE=$(head -1 scripts/trials/run.txt | cut -d' ' -f1)
-          case "$MODE" in counts|score) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
+          case "$MODE" in counts|freeze|score) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
           git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY" main
           git show FETCH_HEAD:claude/trials.json > /tmp/rules-main.json
           git show FETCH_HEAD:public/blend.json | cmp - public/blend.json
           if [ "$MODE" = score ]; then cmp /tmp/rules-main.json claude/trials.json; fi
           echo "code $GITHUB_SHA, rules on main $(git rev-parse FETCH_HEAD)"
+      - uses: actions/setup-node@v4
+        if: env.MODE == 'freeze'
+        with:
+          node-version: "22"
       - name: Download the saved snapshot (read only)
         env:   # R2 keys only on this step
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -52,6 +58,28 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: aws s3 cp "s3://$R2_BUCKET/event-model/snapshots/pairs-bf3cfa139bf76afc.parquet" /tmp/pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+        run: |
+          EP="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          if [ "$MODE" = freeze ]; then
+            for y in 2024-11 2024-12 2025-01 2025-02 2025-03 2025-04 2025-11 2025-12 2026-01 2026-02 2026-03 2026-04; do
+              for s in open-meteo-previous-runs snotel; do
+                aws s3 sync "s3://$R2_BUCKET/archive/source=$s/month=$y/" "/tmp/arch/source=$s/month=$y/" --endpoint-url "$EP" --only-show-errors
+              done
+            done
+            du -sh /tmp/arch
+          fi
+          aws s3 cp "s3://$R2_BUCKET/event-model/snapshots/pairs-bf3cfa139bf76afc.parquet" /tmp/pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+      - name: Freeze the any-snow check
+        if: env.MODE == 'freeze'
+        run: |
+          python3 scripts/trials/anysnow_2024.py fit /tmp/pairs.parquet public/blend.json /tmp/arch /tmp/fr
+          cp /tmp/fr/model.json scripts/trials/anysnow_2024_model.json; cp /tmp/fr/stations.json scripts/trials/anysnow_2024_stations.json
+          echo "=== model"; cat /tmp/fr/model.json; echo "=== stations"; cat /tmp/fr/stations.json; echo "=== end"
+          python3 scripts/trials/anysnow_2024.py parity /tmp/pairs.parquet /tmp/arch
+          python3 scripts/trials/anysnow_2024.py error /tmp/pairs.parquet public/blend.json
+          node scripts/trials/pull_anysnow_2024.mjs /tmp/smoke --smoke
+          python3 scripts/archive/to_parquet.py /tmp/smoke /tmp/smokepq anysnow 2025-01
+          python3 scripts/trials/anysnow_2024.py smoke /tmp/arch /tmp/smokepq
       - name: Run
+        if: env.MODE != 'freeze'
         run: python3 scripts/trials/old_winters.py "$MODE" /tmp/pairs.parquet public/blend.json /tmp/rules-main.json | tee -a "$GITHUB_STEP_SUMMARY"
