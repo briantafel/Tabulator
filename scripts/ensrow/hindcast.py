@@ -192,7 +192,23 @@ def read_pairs(path: Path, regions):
     return out
 
 
-def truth_daily(con, archive: Path, pairs, tz, slr):
+def fill_gaps(series, sn, fill):
+    """Readings the archive lacks (fill_awdb.mjs). The archive always wins; water both hold must agree, or the dates are off."""
+    same = off = added = 0
+    for r, st in sn.items():
+        for ds, x in fill.get(st, {}).items():
+            have = series.setdefault(r, {}).setdefault(date.fromisoformat(ds), {})
+            if "swe" in have and "swe" in x:
+                same, off = same + (abs(have["swe"] - x["swe"]) < 0.1), off + (abs(have["swe"] - x["swe"]) >= 0.1)
+            for k, v in x.items():
+                if k not in have:
+                    have[k], added = v, added + 1
+    log(f"filled {added} readings from AWDB; pillow readings held by both: {same} equal, {off} different")
+    if same < 1000 or off > 0.02 * same:
+        raise SystemExit("AWDB readings do not line up with the archive's")
+
+
+def truth_daily(con, archive: Path, pairs, tz, slr, fill=None):
     """-> {resort: {date: (snow, water)}} plus counts of notes."""
     series = {}
     sn = {r: s for r, (src, s) in pairs.items() if src == "snotel"}
@@ -207,6 +223,8 @@ def truth_daily(con, archive: Path, pairs, tz, slr):
                          AND station_id IN (SELECT station_id FROM sp) GROUP BY ALL)
             SELECT p.resort_id, CAST(timezone(p.tz, s.vs + INTERVAL 1 HOUR) AS DATE), s.variable, s.value FROM s JOIN sp p USING (station_id)""").fetchall():
             series.setdefault(r, {}).setdefault(d, {})[v] = x
+    if fill:
+        fill_gaps(series, sn, fill)
     bc = {r: s for r, (src, s) in pairs.items() if src == "bc-asws"}
     if bc:
         con.execute("CREATE OR REPLACE TEMP TABLE bp(resort_id VARCHAR, station_id VARCHAR, tz VARCHAR)")
@@ -492,6 +510,7 @@ def main():
     ap.add_argument("archive", type=Path), ap.add_argument("pairs", type=Path), ap.add_argument("out", type=Path)
     ap.add_argument("--mode", choices=("coverage", "counts", "score"), required=True)
     ap.add_argument("--repo", type=Path, default=ROOT)
+    ap.add_argument("--fill", type=Path, help="readings the archive lacks, from fill_awdb.mjs")
     a = ap.parse_args()
     import duckdb
     a.out.mkdir(parents=True, exist_ok=True)
@@ -508,7 +527,7 @@ def main():
     con.executemany("INSERT INTO rz VALUES (?, ?, ?, ?, ?, ?, ?)", [(r, tz[r], mid.get(r), *slr_line(slr, r)) for r in pairs])
     if no_mid := [r for r in pairs if r not in mid]:
         raise SystemExit(f"no mid elevation for {no_mid}")
-    truth, series, notes = truth_daily(con, a.archive, pairs, tz, slr)
+    truth, series, notes = truth_daily(con, a.archive, pairs, tz, slr, json.loads(a.fill.read_text()) if a.fill else None)
     cover = coverage(series, truth, scorable, pairs)
     if a.mode == "coverage":
         print(cover)
