@@ -15,6 +15,11 @@
  *   eccc-daily   ECCC climate-daily SPEED_MAX_GUST (own rows, period_label "daily", never mixed with hourly)
  *   snotel       NRCS AWDB hourly wind (WSPDV, WSPDX, WDIRV), stations within 40 km of US app resorts
  *
+ * HELD FOR THE PAST-WINTER WIND TEST: KCPW, KCCU, K0CO, KC99 and KMYP are refused, dry or real, because this script prints
+ * readings and counts and the test's rules forbid looking before the official run. Naming one in WB_STATION stops the run;
+ * an unfiltered run leaves them out and says so; the report leaves them out. Take HELD_FOR_WIND_TEST out by hand once that
+ * run is recorded. The live collector (wind-obs.js) is not affected.
+ *
  * Rows are the same shape and names as the live wind-obs (wind-obs.js): wind_speed_mean, wind_gust_max, wind_dir_mean,
  * km/h and degrees (FROM), elevation_m of the STATION. Missing is no row, never 0. A blank METAR gust is not calm:
  * no gust row. Units are converted explicitly and an unknown unit is a loud error.
@@ -38,6 +43,14 @@ import { UA, coordsOf, rowSink, saveRaw, sleep } from "./common.js";
 export const PARSER_VERSION = "wind-backfill-1";
 export const RADIUS_KM = 40;
 const root = new URL("../..", import.meta.url).pathname;
+
+export const HELD_FOR_WIND_TEST = ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"];
+/** Whether a name stands for a held station: the id, its IEM code (the id without the K), with or without a prefix. */
+export function heldForTest(name) {
+  const s = String(name ?? "").trim().toUpperCase().split(":").pop();
+  return HELD_FOR_WIND_TEST.some((id) => s === id || s === id.slice(1));
+}
+const HELD_NOTE = `held for the past-winter wind test until its official run is recorded: ${HELD_FOR_WIND_TEST.join(", ")}`;
 
 // ---- pure helpers (unit-tested in test/wind-backfill.test.js) --------------------------------------------------
 
@@ -439,7 +452,7 @@ const listedStations = () => listStations(JSON.parse(readFileSync(`${root}src/da
 /** The listed stations an IEM adapter looks up; WB_STATION limits the lookups too (not HADS: its unit check needs its reference stations). */
 export function lookups(stations, kind, only = onlyIds()) {
   const pre = { ASOS: "iem", DCP: "hads", RWIS: "rwis" }[kind];
-  return stations.filter((s) => routes(s, kind) && (!only.length ? !s.onRequest : [s.id, s.iem, `${pre}:${s.id}`, `${pre}:${s.iem}`].some((x) => x && only.includes(x))));
+  return stations.filter((s) => !heldForTest(s.id) && !heldForTest(s.iem) && routes(s, kind) && (!only.length ? !s.onRequest : [s.id, s.iem, `${pre}:${s.id}`, `${pre}:${s.iem}`].some((x) => x && only.includes(x))));
 }
 const onlyIds = () => (process.env.WB_STATION ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 const noIemNotes = () => listedStations().filter((s) => s.noIem).map((s) => `${s.id}: ${s.noIem}`);
@@ -710,12 +723,12 @@ async function report(work) {
   rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   if (LOCAL) cpSync(join(LOCAL, "backfill/done"), dir, { recursive: true });
   else execFileSync("aws", ["s3", "sync", `s3://${BUCKET}/backfill/done/`, dir, "--exclude", "*", "--include", "wind-*", "--endpoint-url", ENDPOINT, "--only-show-errors"], { stdio: ["ignore", "inherit", "inherit"] });
-  const markers = readdirSync(dir).filter((f) => f.startsWith("wind-") && !f.includes("-mapping")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).filter((m) => m.station_id);
-  const txt = `## wind-backfill report (${markers.length} station-month markers)\n\n${summaryTable(markers)}\n`;
+  const markers = readdirSync(dir).filter((f) => f.startsWith("wind-") && !f.includes("-mapping")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8"))).filter((m) => m.station_id && !heldForTest(m.station_id));
+  const txt = `## wind-backfill report (${markers.length} station-month markers)\n\n${summaryTable(markers)}\n\nNot shown, ${HELD_NOTE}.\n`;
   console.log(txt);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, txt);
   const have = new Set(markers.map((m) => m.station_id.split(":").pop()));
-  const spot = ["SLIDE", "STORM", "HMDC1", "KCPW", "KCCU", "KNXN2", "TADC1"].map((s) => `${s}: ${have.has(s) ? "PRESENT" : "absent"}`).join(", ");
+  const spot = ["SLIDE", "STORM", "HMDC1", "KNXN2", "TADC1"].map((s) => `${s}: ${have.has(s) ? "PRESENT" : "absent"}`).join(", ");
   console.log(`spot check: ${spot}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\nspot check: ${spot}\n`);
 }
@@ -725,6 +738,8 @@ async function main() {
   const source = process.env.WB_SOURCE;
   if (!work) { console.error("usage: wind-backfill.js <workDir>  (env WB_SOURCE, WB_START, WB_END, WB_DRY, WB_STATION)"); process.exit(2); }
   if (!LOCAL && !(BUCKET && ENDPOINT)) { log("no bucket: set R2_BUCKET and R2_ACCOUNT_ID (or WB_LOCAL_BUCKET)"); process.exit(2); }
+  const asked = onlyIds().filter(heldForTest);
+  if (asked.length) throw new Error(`REFUSED, dry or real: ${asked.join(", ")}; ${HELD_NOTE}. Nothing was asked for.`);
   if (source === "report") return report(work);
   const ad = ADAPTERS[source];
   if (!ad) { log(`WB_SOURCE must be one of ${Object.keys(ADAPTERS).join(", ")} or report (got "${source}")`); process.exit(2); }
@@ -749,8 +764,9 @@ async function main() {
 
   const prep = await ad.prepare(ctx);
   if (capNote) prep.notes.unshift(capNote);
+  if (source.startsWith("iem-")) prep.notes.unshift(`left out, ${HELD_NOTE}`);
   for (const f of prep.failures ?? []) { failures.push(f); log(`  X ${f}`); }
-  let stations = prep.stations;
+  let stations = prep.stations.filter((s) => !heldForTest(s.id) && !heldForTest(s.station_id));
   if (only.length) stations = stations.filter((s) => only.includes(s.id) || only.includes(s.station_id));
   prep.notes.forEach((n) => log(`  note: ${n}`));
   if (!stations.length) throw new Error("no stations to fetch");

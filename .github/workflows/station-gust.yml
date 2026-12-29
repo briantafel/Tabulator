@@ -1,12 +1,15 @@
 name: Station gust pull (wind test, one-off)
 
-# claude/wind-past-winter-test-2026-12-24.md: HRRR and NBM forecast gusts of two past winters read at five Colorado ridge
-# stations (scripts/archive/station_gust.py). Writes only source=station-gust rows and station-gust/done/ markers; reads no
-# observation and computes no score. HRRR covers five winters (2021-22 to 2025-26), NBM two. A real pull refuses to run
-# while a station position is pending. Run "check" and "layout" first: both must say PASSED.
-# It also refuses until scripts/wind/prereg.json is on the branch, has nothing pending and matches the config. A stopped job
-# can be dispatched again: a month already uploaded is marked from its rows, not written twice. Each model-month uploads as it
-# finishes; dispatching again skips marked runs. Manual only.
+# Rules: scripts/wind/prereg.json. HRRR and NBM forecast gusts of past winters read at four Colorado ridge stations
+# (scripts/archive/station_gust.py). Writes only source=station-gust rows, station-gust/done/ markers and
+# station-gust/upload/ records; reads no observation and computes no score. HRRR covers five winters (2021-22 to 2025-26),
+# NBM two.
+# Do NOT run "layout" or "pull" (dry or real) until the rules file is locked on main: either one starts the freeze of the
+# test rules. Both refuse unless scripts/wind/prereg.json is on the branch with the sha256 pinned in the script and agrees
+# with the config. "check" (Breckenridge only) and "positions" (grid cells and model terrain, no forecast value) do not
+# start the freeze. Once locked: "check" and "layout" must both say PASSED before a pull.
+# A stopped job can be dispatched again: a month already uploaded is marked from its rows, not written twice. Each
+# model-month uploads as it finishes; dispatching again skips marked runs. Manual only.
 on:
   workflow_dispatch:
     inputs:

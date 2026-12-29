@@ -48,11 +48,17 @@
 - A new sub-range name must not become an off-limits place in the read-out if forecasters use it as geography (readout.js GEOGRAPHIC).
 - Trap (2026-12-23): I pushed a data commit before the test runs on it finished. Run the full set on the final commit, then push.
 - Read-out town bug (fixed 2026-12-23, branch fix/readout-town-forecast, not pushed, verifier pending): weather.json Canadian entries are the TOWN's ECCC forecast (`near`; Cypress = sea-level West Vancouver), not the mountain's. The sheet now carries our tiers/heaviness, `townForecast` (no nwsHigher for towns: Claude's call, Brian not asked), and readoutClashes() checks wording against our cm. Snow line only on days with snowSrc "nbm" (lead 0 and 4+ have none). The number check never checks meaning. Script runs need `npm ci` in a fresh worktree.
-- Station-gust pull (wind test, branch claude/station-gust, 2026-12-24, not merged): scripts/archive/station_gust.py (config block at top; check | positions | pull), station-gust.yml (dry_run default true). Monarch: wind-stations.json "history_only", loaded only when WB_STATION=KMYP. Do NOT load, dry-run or print KMYP/KC99 readings or counts until the rules are frozen and Brian has decided on those two stations. KCPW has two positions (spec 37.4644 vs repo/IEM 37.45): PENDING, forecasting's choice; real pull refuses until set.
-  HRRR is five winters since 12-28 (Brian), NBM two. Print no gust values of pool stations: counts, gaps, pass/fail.
-  Real pull needs scripts/wind/prereg.json on the branch: nothing pending, same stations/hours/cycles/winters (lift days;
-  sources.<model>.winters or top-level winters). A month uploaded but unmarked is recovered from its rows.
-  health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected: merging the branch needs Brian's yes + trailer.
+- Station-gust pull (wind test; merged to main 12-29; guards and amendment-3 config on claude/station-gust-guards):
+  scripts/archive/station_gust.py (config block at top; check | layout | positions | pull), station-gust.yml (dry_run default true).
+  Config is copied from scripts/wind/prereg.json (claude/wind-prereg e4f2fee7): KCPW, KCCU, K0CO, KC99. KMYP (Monarch) is
+  held out: never pull, load or count it (wind-stations.json keeps its "history_only" entry). Any pull, dry or real, or a layout at pool points starts the rules freeze: pulls refuse
+  unless prereg.json is on the branch and matches (stations, held-out, hours, cycles, run dates, winters, field, model, all
+  BRIAN_ITEMS answered). Guard pins the file's sha256 (PREREG_SHA256): a new amendment needs a new pin, config and test copy.
+  Markers and station-gust/upload/<run_id>.json (written before rows) carry it; other or unknown refuses. layout refuses like pull.
+  wind-backfill.js refuses KCPW, KCCU, K0CO, KC99, KMYP (HELD_FOR_WIND_TEST) until the official run is recorded. check and layout read the Breckenridge point only; positions reads grid and terrain only. Print no gust values
+  of pool stations. Test copy of the rules: scripts/archive/fixtures/station-gust-rules-e4f2fee7.json (a changed rules file
+  needs a new copy). HRRR five winters, NBM two. Unmarked uploaded months are recovered from their rows, gaps re-checked.
+  health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected.
 - Trap: /home/claude/tabulator's local main can be far behind; work from a worktree of origin/main.
 - A workflow not yet on main cannot be dispatched: use a temporary push-triggered workflow on the branch, then remove it.
 - Avalanche entries (branch claude/sierra-avalanche, 2026-12-24, verifier pending): there is NO per-resort config; season.yml derives zones from resort coords and avalanche.org polygons. A missing entry = outside every polygon, or added after the last run. Northstar was in none on the 12-24 14:08Z run (cause not checked: sandbox cannot reach api.avalanche.org; the first run with this code logs the distance to the nearest outline). June Mountain and Bear Valley were merged after that run. New: season.json `avalancheNoZone`; unexpected ids raise degraded `avalanche-no-zone` (expected list src/data/avalanche-no-zone.json). Open (product-ux): the resort's own sheet still shows nothing for a no-zone resort.
