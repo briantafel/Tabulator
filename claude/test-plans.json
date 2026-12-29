@@ -969,11 +969,11 @@
    "files": [
     {
      "path": "claude/plan-wind-development-2026-12-29.md",
-     "sha256": "8fb1faabf7a488bcb29e9d23764cad22856b6e61b279bfc4e7ffdb349dce51c1"
+     "sha256": "3f0e6b3ceded209f5594a9cc3cc20fef42c7f33124fd79f4041291be14c1ad8c"
     },
     {
      "path": "scripts/wind/dev-track.json",
-     "sha256": "77544b9ab0abdb31cdaad97f9e9d52f3d41b5162983efcc28bbab68735ab1e81"
+     "sha256": "aff21bd15849a2cf931172fca1413e055454809bfe5da96305be38949ed3437c"
     }
    ],
    "looks": [
@@ -983,9 +983,9 @@
      "label": "first result on past winters (target 2027-01-03)"
     }
    ],
-   "needs": "HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations",
+   "needs": "HRRR pulled at 45 stations already in the archive (past winters), then weekly at open stations. NBM is parked",
    "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters",
-   "source": "R2 wind-obs, NOAA HRRR and NBM archives",
+   "source": "R2 wind-obs, NOAA HRRR archive",
    "results_where": "private R2 wind/dev/ and the weekly run log (not built yet)",
    "feeds": [
     "wind-obs"
@@ -996,13 +996,12 @@
    "thread": "Wind",
    "stage": "design",
    "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
-   "found": "Not started. The archive already holds gusts at 45 stations never compared with HRRR.",
+   "found": "Not started. The archive already holds gusts at 41 stations never compared with HRRR.",
    "dataUsed": [
     "Station gusts",
-    "HRRR",
-    "NBM"
+    "HRRR"
    ],
-   "next": "Pull HRRR at the 49 stations, then the first result.",
+   "next": "Scorer changes, then pull HRRR at the 45 stations, then the first result.",
    "nextWho": "data-engineer, Sonnet 5.6",
    "nextDate": "2027-01-03",
    "better": "Sharp summits are what it lacks: their free history goes back only 7 days.",

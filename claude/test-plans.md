@@ -121,9 +121,9 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Status: planned. Owner: forecasting.
 - Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
 - Looks: 2027-01-05 (first result on past winters (target 2027-01-03)) (runs weekly after the first result; one week's score is mostly noise)
-- Needs: HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations
+- Needs: HRRR pulled at 45 stations already in the archive (past winters), then weekly at open stations. NBM is parked
 - How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters
-- From: R2 wind-obs, NOAA HRRR and NBM archives
+- From: R2 wind-obs, NOAA HRRR archive
 - Results: private R2 wind/dev/ and the weekly run log (not built yet)
 - Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). dev-track.json may change; update its hash here.
 
