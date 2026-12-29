@@ -216,7 +216,7 @@
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "Verifier checks the freeze. Then the pull-and-score job is built and run once.",
+   "next": "Verifier checks the job. Then it is started once, by hand.",
    "who": "verifier, Opus 5.6",
    "when": "",
    "launch": "February 2027 at the earliest",

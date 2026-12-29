@@ -441,7 +441,7 @@
 - Proof: claude/prereg-any-snow-2024-2026-12-29.md
 - Feeds: Models and weights
 - Days since last use or test: never run
-- Next: Verifier checks the freeze. Then the pull-and-score job is built and run once. (verifier, Opus 5.6)
+- Next: Verifier checks the job. Then it is started once, by hand. (verifier, Opus 5.6)
 - Make it better: Nothing may change now.
 - Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
 

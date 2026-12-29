@@ -133,7 +133,7 @@ Data feeds as checked on 2026-12-29.
 - Last ran: never
 - Found: Nothing scored. The rules, model and station list are frozen. (pointer: claude/prereg-any-snow-2024-2026-12-29.md)
 - Data: feeds NOT CHECKED, not checked: one-off past pull (no live feed). So far: not counted. Needed: 6 storms, 10 weeks, 20 resorts, 90% of station-days.
-- Next: Verifier checks the freeze. Then the pull-and-score job is built and run once. (verifier, Opus 5.6)
+- Next: Verifier checks the job. Then it is started once, by hand. (verifier, Opus 5.6)
 - Could be used: February 2027 at the earliest. Basis: "No answer" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.
 - Goal: goals not in this copy
 - Make it better: Nothing may change now.
