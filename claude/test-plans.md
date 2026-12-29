@@ -116,23 +116,12 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: public/refit-report.json
 - Note: The gate document is only in the Project (claude/gate-weekly-refit-review-2026-12-11.md).
 
-### wind-past-winter: Past-winter wind gust test
-
-- Status: bound. Owner: forecasting.
-- Plan: `scripts/wind/prereg.json`, `claude/wind-past-winter-test-2026-12-24.md`
-- Looks: not stated (no date stated: one official run)
-- Needs: Station gusts and HRRR / NBM gusts at four Colorado stations; HRRR winters 2021-22 to 2025-26, NBM 2024-25 and 2025-26
-- How much: 40 events, 8 storms, 2 stations; see sample_rules
-- From: station-gust pull, IEM observations
-- Results: private R2 wind/looks/past-winter/
-- Note: Rules final: amendment 3 passed the verifier on 2026-12-29. Nothing waits on Brian. Scorer on main. FROZEN 2026-12-29: pre-layout (52522564727), check (52522568982) and layout (52524203829) passed. Rules can no longer change. Next: pull until all 1,272 runs are marked, then `counts` once, then `judge`. The plan doc's note of 2026-12-29 lists what the rules file's disclosures missed.
-
 ### wind-live-season: Live-season 2026-27 wind test
 
 - Status: planned. Owner: forecasting.
 - Plan: no file in the repo
 - Looks: not stated (named in the past-winter rules as a separate file)
-- Needs: rules not written; must disclose that the December 2026 maxima at Wolf Creek and Copper Mountain were seen on 2026-12-29
+- Needs: rules not written; must disclose that the December 2026 maxima at Wolf Creek and Copper Mountain were seen on 2026-12-29; HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813)
 - How much: not stated
 - From: not stated
 - Results: not stated
@@ -237,6 +226,13 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Plan: `claude/prereg-ensemble-row-hindcast-2026-12-29.md`
 - Results: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict
 - Note: Correction C1 (2026-12-29, after the scores) changes no verdict.
+
+### wind-past-winter: Past-winter wind gust test
+
+- Status: done. Owner: forecasting.
+- Plan: `scripts/wind/prereg.json`, `claude/wind-past-winter-test-2026-12-24.md`
+- Results: run 52545381813 (2026-12-29): HRRR PASS (day 1, winters 2023-24 to 2025-26), NBM UNRESOLVED (days 1-3, winter 2025-26). Verifier confirmed. claude/results-wind-past-winter-2026-12-29.md
+- Note: Rules frozen 2026-12-29 (layout 52524203829); pull 52524421024, counts 52542696847, judge 52545381813, one run each. HRRR's three judging winters and NBM's one are used up. The plan doc's notes of 2026-12-29 list what the rules file's disclosures missed.
 
 ### blend-vs-ensemble: Big storms: published blend or ensemble median
 
@@ -405,14 +401,14 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - Released when: The look is recorded, or the test is dropped or cancelled
 - Rules: `scripts/elevwater/ewg-1.json`, `claude/prereg-elevation-water-2026-12-28.md`
 
-### wind-held-out-stations: held
+### wind-held-out-stations: released
 
 - What: Ridge wind stations set aside because their positions fail the height check (ids are in the rule file)
 - Where: not pulled
 - Held by: wind-past-winter. Why: Monarch Pass stays out under the terrain rule (amendment 3); other ids, if any, are in the rule file
 - May still use it: Nothing: they are not pulled, loaded or counted
 - Released when: The test closes, or a dated amendment brings the station back in
-- Rules: `claude/frozen/wind-past-winter/prereg.json`
+- Rules: `scripts/wind/prereg.json`
 
 ## For forecasting to rule on (test or not; not watched)
 
