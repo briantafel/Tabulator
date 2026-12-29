@@ -222,7 +222,7 @@ def test_readings_to_station_days_uses_the_feed_rule_for_non_airports():
     at = lambda day, hour: datetime(2021, 11, day, hour, 30, tzinfo=UTC)
     reports = [(at(d, h), 15.0 + h % 3, 30.0 + h % 2, 180.0) for d in (1, 2, 3) for h in range(15, 23)] + [(at(1, 1), 10.0, None, None)]
     reports = sorted(reports)
-    got = s.day_truth("hads:x", OPEN, reports, winter, "iem-hads")
+    got = s.day_truth("hads:x", OPEN, reports, winter)
     assert got["usable"] and list(got["truth"][c.PRE_DAYS:]) == [0, 0, 0]
 
 
@@ -257,9 +257,103 @@ def test_the_weekly_score_counts_a_day_once_and_refuses_a_locked_or_silent_feed(
     assert asked == [{"nws:ZZZ"}, {"nws:ZZZ"}]   # the locked station is never asked for
     assert any("16 new station-days" in x for x in said) and any(" 0 new station-days" in x for x in said)
     assert not (tmp_path / "b/wind/dev/week/b").exists()
+    heads = [x.split(",")[0] for x in said if x.startswith(("new days", "season so far"))]
+    assert heads[:4] == ["new days", "new days", "season so far", "season so far"]
     monkeypatch.setattr(s, "read_obs", lambda *a: [])
     with pytest.raises(c.Refused, match="under half"):
         s.run_week(store, tmp_path / "w", said.append, stations, now, "c")
+
+
+def week_setup(tmp_path, monkeypatch, station, gust, hrrr_days, mean=20.0):
+    """Readings every hour from 20 December to 8 January; HRRR runs only for the lift days in hrrr_days."""
+    store = p.DevStore(str(tmp_path / "b"))
+    s.put_json(store, "wind/dev/score/past-20270101T000000Z-x/fit.json", {"fits": {"D0": {"m": s.LOCKED_M}}})
+    nws = "nws:" + station.split(":")[1]
+
+    def obs(store_, work, winters, models, hashes):
+        out = []
+        for h in range(24 * 20):
+            t = datetime(2026, 12, 20, tzinfo=UTC) + timedelta(hours=h)
+            out.append((nws, "nws", "wind_speed_mean", t, "obs", mean + h % 3, 1.0, "r"))
+            if gust is not None:
+                out.append((nws, "nws", "wind_gust_max", t, "obs", gust + h % 3, 1.0, "r"))
+        return out
+
+    def fc(store_, work, ids, hashes, months=None):
+        out = []
+        for day in hrrr_days:
+            run = datetime(day.year, day.month, day.day, 18, tzinfo=UTC) - timedelta(days=1)
+            for h in p.HOURS["hrrr"]:
+                out.append({"model": "hrrr", "station_id": station, "issued_at": run, "valid_end": run + timedelta(hours=h),
+                            "fetched_at": run, "gust_kmh": 40.0, "gust_3x3_max_kmh": 45.0, "gust_5x5_max_kmh": 50.0,
+                            "model_ground_m": 2900.0, "wind80_kmh": None})
+        return out
+
+    monkeypatch.setattr(s, "read_obs", obs)
+    monkeypatch.setattr(s, "read_forecasts", fc)
+    return store
+
+
+def test_a_day_without_its_hrrr_value_is_not_recorded_and_is_scored_when_it_arrives(tmp_path, monkeypatch):
+    stations, now = {"hads:ZZZ": OPEN}, datetime(2027, 1, 10, tzinfo=UTC)
+    early = [date(2026, 12, 24) + timedelta(days=i) for i in range(10)]
+    store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, early)
+    said = []
+    s.run_week(store, tmp_path / "w", said.append, stations, now, "a")
+    assert any("10 new station-days" in x for x in said) and any("6 station-days have readings" in x for x in said)
+    week_setup(tmp_path / "again", monkeypatch, "hads:ZZZ", 30.0, [date(2026, 12, 24) + timedelta(days=i) for i in range(16)])
+    s.run_week(store, tmp_path / "w", said.append, stations, now, "b")
+    assert any("6 new station-days" in x for x in said)
+
+
+def test_a_week_with_no_hrrr_at_all_writes_nothing(tmp_path, monkeypatch):
+    store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, [])
+    with pytest.raises(c.Refused, match="no HRRR forecast"):
+        s.run_week(store, tmp_path / "w", lambda x: None, {"hads:ZZZ": OPEN}, datetime(2027, 1, 10, tzinfo=UTC), "a")
+    assert not (tmp_path / "b/wind/dev/week").exists()
+
+
+def test_an_airport_keeps_the_past_tests_truth_rule_on_this_winters_feed(tmp_path, monkeypatch):
+    """A gust in one report in five: the airport rule reads the calm no-gust reports as calm; the summit feed rule drops
+    them. An airport with no gust at all fails the gust share."""
+    winter = c.Winter("x", date(2026, 12, 24), 3, "fit")
+    at = lambda d, h: datetime(2026, 12, d, h, 30, tzinfo=UTC)
+    reports = [(at(d, h), 15.0 + h % 3, 30.0 + h % 2 if h % 5 == 0 else None, 180.0) for d in (23, 24, 25, 26) for h in range(15, 23)]
+    airport, summit = s.day_truth("iem:ZZZ", OPEN, reports, winter), s.day_truth("hads:ZZZ", OPEN, reports, winter)
+    assert airport["usable"] and list(airport["truth"][c.PRE_DAYS:]) == [0, 0, 0]
+    assert not summit["usable"]
+    days = [date(2026, 12, 24) + timedelta(days=i) for i in range(16)]
+    store = week_setup(tmp_path, monkeypatch, "iem:ZZZ", None, days)
+    said = []
+    s.run_week(store, tmp_path / "w", said.append, {"iem:ZZZ": OPEN}, datetime(2027, 1, 10, tzinfo=UTC), "a")
+    assert any("not counted so far" in x and "iem:ZZZ" in x for x in said)
+    assert any(x.startswith("season so far, open stations: 0 station-days") for x in said)
+
+
+def test_a_partial_pull_is_refused_per_winter_and_a_source_gap_is_not_a_partial_pull(tmp_path):
+    store, work, said = p.DevStore(str(tmp_path / "b")), tmp_path / "w", []
+    work.mkdir()
+    winter = c.Winter("2022-23", date(2022, 11, 1), 5, "fit")
+    runs, stations = s.fc_runs("hrrr", winter), {"nws:ZZZ": OPEN}
+
+    class Gone(Fake):
+        def urls(self, model, cycle):
+            return {} if cycle == runs[1] else super().urls(model, cycle)
+
+    assert p.pull(store, work, "hrrr", runs[:3], stations, said.append, source=Gone()) == 0
+    with pytest.raises(c.Refused, match="not complete: hrrr 2022-23 .2 runs"):
+        s.pull_coverage(store, work, ["nws:ZZZ"], [winter], said.append)
+    assert p.pull(store, work, "hrrr", runs, stations, said.append, source=Gone()) == 0
+    s.pull_coverage(store, work, ["nws:ZZZ"], [winter], said.append)
+    assert said[-1] == "forecast coverage hrrr 2022-23: 4 of 5 runs held, 1 with no file at the source, 0 not pulled"
+    assert p.pull(store, work, "hrrr", runs, stations, said.append, source=Gone()) == 0   # a re-dispatch stays green
+
+
+def test_the_runs_a_winter_needs_are_the_runs_the_pull_takes():
+    for w in s.past_winters():
+        assert s.fc_runs("hrrr", w) == p.winter_runs("hrrr", w.name)
+        if w.name in p.NBM_WINTERS:
+            assert s.fc_runs("nbm", w) == p.winter_runs("nbm", w.name)
 
 
 def test_past_score_reads_the_pulls_own_files_and_the_archives_readings_then_skips_when_unchanged(tmp_path, monkeypatch):

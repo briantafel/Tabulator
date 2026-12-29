@@ -9,6 +9,7 @@ Forecasts only: it reads no observation and computes no score, and prints no for
 pull and week run from main only and write ONLY under wind/dev/ in the private bucket:
     wind/dev/forecast/model=<m>/month=<yyyy-mm>/<runId>.parquet   one row per station, run and instant, as issued
     wind/dev/done/<model>-<yyyymmddhh>-<stations hash>.json       written after its rows; the stations and hours it covers
+    wind/dev/gap/<model>-<yyyymmddhh>-<run>.json                  a run the source has no file for (still asked again)
 A run is taken only for the stations and hours no marker covers. Each month uploads as it finishes, so a stopped job is
 dispatched again (a month cut off between upload and marker is fetched again; the reader keeps one row per key).
 Every station and every grid cell passes dev_guard.allowed() before it is stored or counted. A missing hour is a gap in the
@@ -113,6 +114,13 @@ def week_runs(now: datetime) -> list[datetime]:
 
 
 # ---------------------------------------------------------------- what is already held
+def known_gaps(store: Store, work: Path, model: str) -> set[datetime]:
+    """Runs on record as having no file at all at the source. Recorded so a later score can tell a source gap from a run
+    never pulled; the pull still asks for them again."""
+    return {datetime.strptime(k.split("/")[-1].split("-")[1], "%Y%m%d%H").replace(tzinfo=UTC)
+            for k in store.list(f"{PREFIX}gap/{model}-")}
+
+
 def marker_key(model: str, cycle: datetime, ids) -> str:
     tag = hashlib.sha256(json.dumps(sorted(ids)).encode()).hexdigest()[:8]
     return f"{PREFIX}done/{model}-{cycle:%Y%m%d%H}-{tag}.json"
@@ -371,7 +379,7 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     gh += f"-{datetime.now(UTC):%H%M%S%f}"   # no two calls share a file name: nothing is ever overwritten
-    have = held(store, work, model)
+    have, known = held(store, work, model), known_gaps(store, work, model)
     todo = {c: ids for c in runs if (ids := missing_stations(have.get(c, {}), model, wanted))}
     say(f"{model}: {len(runs)} runs asked, {len(runs) - len(todo)} already held for these {len(wanted)} stations (skipped), "
         f"{len(todo)} to take")
@@ -381,8 +389,9 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
             failures.append(f"{model} {month} and later: time limit, not run (dispatch again; held runs are skipped)")
             break
         run_id = f"dev-{model}-{month.replace('-', '')}-{gh}"
-        rows, markers, t0 = [], [], clock()
-        for cycle in (c for c in sorted(todo) if f"{c:%Y-%m}" == month):
+        rows, markers, empty, t0 = [], [], [], clock()
+        of_month = [c for c in sorted(todo) if f"{c:%Y-%m}" == month]
+        for cycle in of_month:
             these = {s: wanted[s] for s in todo[cycle]}
             try:
                 got = one_run(source, model, cycle, these, grids, fetched_at, run_id)
@@ -396,7 +405,8 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
                     f"{len(got['holes'])} station-hours with a null")
             totals["refused"] += got["refused"]
             if len(got["missing_hours"]) == len(HOURS[model]):
-                continue   # not one file: a gap to ask again, never marked as held
+                empty.append(cycle)   # not one file: a gap to ask again, never marked as held
+                continue
             rows += got["rows"]
             markers.append((cycle, {"cycle": cycle.strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model,
                                     "stations": sorted(these), "hours": list(HOURS[model]), "rows": len(got["rows"]),
@@ -404,7 +414,9 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
                                     "refused_by_guard": got["refused"], "run_id": run_id,
                                     "parser_version": PARSER_VERSION}))
         if not rows:
-            if markers or any(f"{c:%Y-%m}" == month for c in todo):
+            if empty == of_month and set(empty) <= known:
+                say(f"  {model} {month}: still no file for {len(empty)} runs already on record as gaps")
+            else:
                 failures.append(f"{model} {month}: no rows from any run; more likely a fault than a gap, nothing marked")
             continue
         try:
@@ -416,6 +428,10 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
                     f = Path(tmp) / "marker.json"
                     f.write_text(json.dumps(m))
                     store.put_new(marker_key(model, cycle, m["stations"]).replace(".json", f"-{gh}.json"), f)
+                for cycle in (c for c in empty if c not in known):   # the month's other runs prove the address is right
+                    f = Path(tmp) / "gap.json"
+                    f.write_text(json.dumps({"cycle": cycle.strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model, "run_id": run_id}))
+                    store.put_new(f"{PREFIX}gap/{model}-{cycle:%Y%m%d%H}-{gh}.json", f)
         except (Exception, SystemExit) as e:  # noqa: BLE001
             failures.append(f"{model} {month}: upload {type(e).__name__} {e}")
             say(f"  FAILED {failures[-1]}")

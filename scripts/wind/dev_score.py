@@ -54,8 +54,9 @@ READINGS = [
     "station's height (80 m wind and the 850/700/500 mb winds, straight line in height); share 0 to 2 in steps of 0.05.",
     "D1, D2, D5 and D4 fit the log of observed over forecast on days with an observed gust, then the one shift. D6 averages "
     "the two scaled day maxima, then shifts.",
-    "Airports by the past test's truth rules (gust share 10% included), all others by the live test's nws feed rule; this "
-    "winter every station is read from the nws feed, by that rule.",
+    "Airports by the past test's truth rules (gust share 10% included), all others by the live test's nws feed rule. This "
+    "winter both are read from the nws feed, airports still by the past test's rules; the 70% rule is applied to the "
+    "season so far, at each report.",
     "Readings are those with period_label obs, as both truth rules say: HADS hourly peaks (period 1h) are left out and counted.",
     "A forecast day is the highest of the hours 08:00 to 16:00 local; every hour the model has in that window must be there.",
     "D6 and D7 have two past winters, so dev-track's 'better in 4 of 5 winters' can never be met by them as written.",
@@ -101,11 +102,11 @@ def open_reports(rows: list[tuple], stations: dict, models: dict[str, str]) -> t
     return {s: [(t, r.get("mean"), r.get("gust"), r.get("dir")) for t, r in sorted(v.items())] for s, v in by.items()}, n
 
 
-def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, feed: str) -> dict:
+def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter) -> dict:
     """The winter's lift days of one station: status at 45 and 30 mph with PRE_DAYS before, highest gust, and whether the
     station-winter is usable (70% good lift days; airports also 10% of reports with a gust)."""
     rules = rules_for(meta["zone"])
-    airport = feed == "iem-asos"
+    airport = sid.startswith("iem:")   # by the station, not the feed: this winter its reports come from the nws feed
     if not airport:
         reports = live.feed_reports(rules, reports)
     r = c.Read(rules, reports, winter)
@@ -494,6 +495,34 @@ def fc_months(winters: list[c.Winter]) -> list[str]:
     return sorted({m for w in winters for m in months_between(w.first - timedelta(days=3), w.last)})
 
 
+def fc_runs(model: str, winter: c.Winter) -> list[datetime]:
+    """The runs that serve a winter: from the longest lead before its first day to a day before its last."""
+    d = winter.first - timedelta(days=3 if model == "nbm" else 1)
+    return [datetime(x.year, x.month, x.day, dp.CYCLE, tzinfo=UTC)
+            for x in (d + timedelta(days=i) for i in range((winter.last - timedelta(days=1) - d).days + 1))]
+
+
+def pull_coverage(store, work: Path, ids: list[str], winters: list[c.Winter], say) -> None:
+    """Says per model and winter how many runs are held, and refuses when any was never pulled. A run the source has no
+    file for is on record (wind/dev/gap/) and is not 'never pulled'."""
+    short = []
+    for model in ("hrrr", "nbm"):
+        have, gaps = dp.held(store, work, model), dp.known_gaps(store, work, model)
+        for w in winters:
+            if model == "nbm" and w.name not in dp.NBM_WINTERS:
+                continue
+            asked = fc_runs(model, w)
+            lacking = [r for r in asked if dp.missing_stations(have.get(r, {}), model, ids)]
+            gone = [r for r in lacking if r in gaps]
+            never = [r for r in lacking if r not in gaps]
+            say(f"forecast coverage {model} {w.name}: {len(asked) - len(lacking)} of {len(asked)} runs held, "
+                f"{len(gone)} with no file at the source, {len(never)} not pulled")
+            if never:
+                short.append(f"{model} {w.name} ({len(never)} runs, first {never[0]:%Y-%m-%d})")
+    if short:
+        raise c.Refused(f"the pull is not complete: {'; '.join(short)}. Nothing was scored: dispatch the pull again")
+
+
 def input_keys(store, winters: list[c.Winter]) -> list[str]:
     ms = {m for w in winters for m in months_between(w.first - timedelta(days=c.STRETCH_DAYS), w.last + timedelta(days=1))}
     obs = [k for m in sorted(ms) for k in store.list(f"archive/source=wind-obs/month={m}/") if k.endswith(".parquet")]
@@ -525,6 +554,7 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
     if not ignore_record and any(k.endswith(f"-{tag[:16]}/result.json") for k in store.list(f"{dp.PREFIX}score/")):
         say(f"past winters: already scored with this code, these files and these rules ({tag[:16]}); skipped")
         return None
+    pull_coverage(store, work, sorted(pool), winters, say)
     hashes: dict = {}
     fc, refused_fc = forecast_index(read_forecasts(store, work, sorted(pool), hashes, fc_months(winters)), pool)
     if not fc:
@@ -536,7 +566,7 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
     rows, dropped = [], []
     for sid, meta in sorted(pool.items()):
         for w, winter in enumerate(winters):
-            truth = day_truth(sid, meta, reports[sid], winter, models[sid])
+            truth = day_truth(sid, meta, reports[sid], winter)
             if truth["usable"]:
                 rows += rows_of_winter(sid, meta, truth, fc, winter, w)
             else:
@@ -546,6 +576,10 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
         f"{n['1h peak gusts left out']} hourly peak gusts left out")
     if not rows:
         raise c.Refused("no station-day is usable")
+    for w in winters:
+        mine = [r for r in rows if r["winter"] == w.name]
+        nbm = f", {sum(math.isfinite(r['nbm'][1]) for r in mine)} with NBM day 1" if w.name in dp.NBM_WINTERS else ""
+        say(f"forecast coverage {w.name}: {sum(math.isfinite(r['f']) for r in mine)} of {len(mine)} station-days with HRRR{nbm}")
     result, fits = score_past(rows, say)
     out = f"{dp.PREFIX}score/past-{stamp}-{tag[:16]}/"
     put_json(store, out + "fit.json", {"hash": tag, "at": stamp, "fits": fits})
@@ -572,9 +606,27 @@ def week_line(m: dict) -> str:
     return "no difference shown"
 
 
+def report_rows(title: str, rows: list[dict], say, verdict: bool) -> None:
+    """One block of the weekly report. verdict: the season's better / worse / no difference shown beside D0."""
+    say(f"{title}: {len(rows)} station-days, {sum(r['o'] for r in rows)} windy")
+    if not rows:
+        return
+    get = lambda name: np.array([math.nan if r["values"].get(name) is None else r["values"][name] for r in rows])
+    d0 = get("D0")
+    for cand in CANDIDATES:
+        if cand.startswith(("D6", "D7")):
+            continue
+        m = measure(cand, rows, get(cand), d0, method_cached(), ranges=verdict)
+        if "45mph" in m:
+            t = m["45mph"]
+            say(f"  {cand}: CSI {t['candidate']['CSI']} on {m['station_days']} days (D0 {t['D0']['CSI']}, same as today "
+                f"{t['same_as_today']['CSI']})" + (f": {week_line(m)}" if verdict and cand != "D0" else ""))
+
+
 def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) -> None:
+    """A station-day is put on record only with its HRRR value; one without waits for a later run. Everything that can
+    refuse the run is checked before anything is written."""
     pool = dp.open_stations(stations, now)
-    models = {s: "nws" for s in pool}
     ids = {s: "nws:" + s.split(":")[1] for s in pool}
     last = now.date() - timedelta(days=2)   # its readings are in
     old = [r for k in sorted(store.list(f"{dp.PREFIX}week/")) if k.endswith("/rows.json") for r in get_json(store, k, work)]
@@ -591,11 +643,22 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     fc, refused = forecast_index(read_forecasts(store, work, sorted(pool), hashes,
                                                 months_between(THIS_FROM - timedelta(days=3), last)), pool)
     reported = sorted(s for s in pool if any(t.date() >= now.date() - timedelta(days=8) for t, *_ in reports[ids[s]]))
-    new = []
+    missing = sorted(s for s in pool if not any(k[0] == "hrrr" and k[1] == s for k in fc))
+    if missing:
+        raise c.Refused(f"no HRRR forecast is held this winter for {len(missing)} open stations (first {missing[0]}): "
+                        "pull the week first. Nothing was written")
+    if len(reported) < len(pool) / 2:
+        raise c.Refused(f"under half the open stations reported ({len(reported)} of {len(pool)}). Nothing was written")
+    new, usable, waiting = [], set(), 0
     for sid, meta in sorted(pool.items()):
-        truth = day_truth(ids[sid], meta, reports[ids[sid]], winter, "nws")
+        truth = day_truth(sid, meta, reports[ids[sid]], winter)
+        if truth["usable"]:   # the 70% rule (and, at airports, the gust share) on the season so far
+            usable.add(sid)
         for r in rows_of_winter(sid, meta, truth, fc, winter, 0):
             if (sid, r["date"]) in done:
+                continue
+            if not math.isfinite(r["f"]):
+                waiting += 1
                 continue
             calls = {cand: value(cand, r, fits[cand]) for cand in CANDIDATES if cand in fits and not cand.startswith(("D6", "D7"))}
             keep = {k: r[k] for k in ("station", "region", "kind", "winter", "w", "d", "date", "o", "p", "o30", "p30", "obs_gust", "dz")}
@@ -603,32 +666,22 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
             new.append(keep)
     say(f"this winter: {len(reported)} of {len(pool)} open stations reported in the last 8 days; guard refused {refused} forecast "
         f"rows and {n['refused by the guard']} readings; {len(new)} new station-days; fitted numbers {fit_key}")
+    if waiting:
+        say(f"this winter: {waiting} station-days have readings but not their full HRRR day; not recorded, tried again next run")
     everything = old + new
     if new:
         put_json(store, f"{dp.PREFIX}week/{stamp}/rows.json", new)
     else:
         say("this winter: no new day this week")
-    for part, rows in (("open stations", [r for r in everything if r["station"] not in SKI_APART]),
-                       ("BRW, EMPUT, SLIDE (position check failed; apart)", [r for r in everything if r["station"] in SKI_APART])):
-        say(f"season so far, {part}: {len(rows)} station-days, {sum(r['o'] for r in rows)} windy")
-        if not rows:
-            continue
-        get = lambda name: np.array([math.nan if r["values"].get(name) is None else r["values"][name] for r in rows])
-        d0 = get("D0")
-        for cand in CANDIDATES:
-            if cand.startswith(("D6", "D7")):
-                continue
-            m = measure(cand, rows, get(cand), d0, method_cached())
-            if "45mph" in m:
-                t = m["45mph"]
-                say(f"  {cand}: CSI {t['candidate']['CSI']} on {m['station_days']} days (D0 {t['D0']['CSI']}, same as today "
-                    f"{t['same_as_today']['CSI']})" + ("" if cand == "D0" else f": {week_line(m)}"))
+    out = sorted(set(pool) - usable)
+    if out:
+        say(f"not counted so far (under 70% good lift days, or an airport's gust share): {', '.join(out)}")
+    for heading, rows, verdict in (("new days", new, False), ("season so far", everything, True)):
+        rows = [r for r in rows if r["station"] in usable]
+        report_rows(f"{heading}, open stations", [r for r in rows if r["station"] not in SKI_APART], say, verdict)
+        report_rows(f"{heading}, BRW, EMPUT, SLIDE (position check failed; apart)",
+                    [r for r in rows if r["station"] in SKI_APART], say, verdict)
     say("D6, D7: not scored this winter (NBM 5.0 has no past winter to fit on)")
-    missing = [s for s in pool if not any(k[1] == s for k in fc)]
-    if missing:
-        raise c.Refused(f"no forecast is held this winter for {len(missing)} open stations (first {missing[0]}): pull the week first")
-    if len(reported) < len(pool) / 2:
-        raise c.Refused(f"under half the open stations reported ({len(reported)} of {len(pool)})")
 
 
 def main(a: list[str]) -> int:
