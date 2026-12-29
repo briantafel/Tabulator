@@ -273,7 +273,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: done. Owner: forecasting.
 - Plan: `claude/state-2026-12-07-sheet-warm-days.md`
-- Results: run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA
+- Results: run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA, Wasatch control FAIL too
 
 ### neighbour-shrinkage: Per-mountain amounts from neighbour groups
 
