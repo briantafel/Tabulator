@@ -133,15 +133,17 @@ export function replyToRows(json, { resorts, fetchedAt, runId, from, to, seen = 
     const [lon, lat] = ll;
     const near = resorts.map((r) => ({ r, d: km(coordsOf(r), [lat, lon]) })).filter((x) => x.d <= RADIUS_KM).sort((a, b) => a.d - b.d);
     if (!near.length) continue;
-    // A box request returns one row per date in order, without the date.
-    if (!Array.isArray(st.data) || st.data.length !== dates.length)
-      throw new Error(`station ${id}: ${st.data?.length} days in the reply, ${dates.length} asked for`);
+    // A box request returns one row per date in order, without the date. Asked for a single date, ACIS sends that day's
+    // cells without the row around them.
+    const byDay = dates.length === 1 && typeof st.data?.[0]?.[0] === "string" ? [st.data] : st.data;
+    if (!Array.isArray(byDay) || byDay.length !== dates.length)
+      throw new Error(`station ${id}: ${byDay?.length} days in the reply, ${dates.length} asked for`);
     const elevation = Number.isFinite(st.meta.elev) ? Math.round(st.meta.elev * 0.3048) : null;
     const base = { source: SOURCE, kind: "observation", station_id: `coop:${id}`, lat, lon, elevation_m: elevation,
       fetched_at: fetchedAt, run_id: runId, parser_version: PARSER_VERSION };
     let count = 0;
     const repeat = seen.has(id), mine = [], marks = [];
-    st.data.forEach((day, i) => {
+    byDay.forEach((day, i) => {
       if (!Array.isArray(day) || day.length !== ELEMENTS.length) throw new Error(`station ${id} ${dates[i]}: ${day?.length} elements, ${ELEMENTS.length} asked for`);
       const cells = day.map(readCell);
       const suspect = suspectDay(cells[0], cells[1]);

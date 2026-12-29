@@ -198,3 +198,12 @@ test("the switch ships off, and an off switch cannot turn health red", () => {
     .map((t) => ({ key: `a/${t.slice(0, 13)}00Z-nwscoop-1.parquet`, size: 10, modified: t }));
   for (const keys of [[], old]) assert.notEqual(judgeFiles(spec, keys, at).status, "red");
 });
+
+test("one date asked for: the reply has the day's cells with no row around them", () => {
+  const one = { ...opts, from: "2026-12-21", to: "2026-12-21" };
+  const day = [cell("4.0"), cell("0.30"), cell("20")];
+  const flat = replyToRows(reply(day), one);
+  assert.equal(flat.rows.filter((r) => r.kind === "observation").length, 3);
+  assert.deepEqual(flat.rows, replyToRows(reply([day]), one).rows);
+  assert.throws(() => replyToRows(reply(day), opts), /3 asked for|not \[value/);
+});
