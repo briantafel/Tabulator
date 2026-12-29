@@ -468,7 +468,7 @@
 - Proof: claude/plan-wind-development-2026-12-29.md
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: Pull HRRR at the 49 stations, then the first result. (data-engineer, Sonnet 5.6)
+- Next: Scorer changes, then pull HRRR at the 45 stations, then the first result. (data-engineer, Sonnet 5.6)
 - Make it better: Sharp summits are what it lacks: their free history goes back only 7 days.
 - Put it to use: Finds the candidate that replaces plain HRRR.
 

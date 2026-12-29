@@ -208,9 +208,9 @@ Data feeds as checked on 2026-12-29.
 ## wind-dev: Making wind better every week
 
 - Last ran: never
-- Found: Not started. The archive already holds gusts at 45 stations never compared with HRRR. (pointer: claude/plan-wind-development-2026-12-29.md)
+- Found: Not started. The archive already holds gusts at 41 stations never compared with HRRR. (pointer: claude/plan-wind-development-2026-12-29.md)
 - Data: feeds arriving. So far: not counted. Needed: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters.
-- Next: Pull HRRR at the 49 stations, then the first result. (data-engineer, Sonnet 5.6), 2027-01-03
+- Next: Scorer changes, then pull HRRR at the 45 stations, then the first result. (data-engineer, Sonnet 5.6), 2027-01-03
 - Could be used: can't estimate. A candidate still needs its own test on later days.
 - Goal: goals not in this copy
 - Make it better: Sharp summits are what it lacks: their free history goes back only 7 days.
