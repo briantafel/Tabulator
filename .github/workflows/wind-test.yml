@@ -3,7 +3,7 @@ name: Wind test on past winters (self-test, counts, official run)
 # Rules: scripts/wind/prereg.json (frozen, hash pinned in scripts/wind/wind_core.py). Code: scripts/wind/past_winter.py.
 # Manual only. The default, self-test, uses made-up data only and touches no bucket. ready lists marker NAMES only and says
 # present or missing per station-month of observations; it opens nothing and records nothing.
-# close-stopped is for a stopped or never-finished official run in which no error is found: it records UNRESOLVED for both
+# close-stopped is for a stopped or never-finished official run (a rerun too) in which no error is found: it records UNRESOLVED for both
 # sources and computes nothing. It needs the same reason and verifier reference as a rerun.
 # counts, judge and close-stopped run from main only (checked here and in scripts/wind/on_main.py).
 # counts COMMITS THE LOOK: the first counts run on real data means the official run must follow. judge is the official run;

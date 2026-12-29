@@ -19,7 +19,8 @@ Neither mode prints a reading or a forecast value.
 An official run writes claim.json, then result.json (the verdicts) BEFORE any diagnostic, then diagnostics.json; a failed
 diagnostic is noted there and changes no verdict. A run that ended early has stopped.json, or only its claim when the job
 was killed. Either blocks a plain new run: rerun it (a documented error) or, with no error found, close-stopped.
-close-stopped  runs from main only, computes nothing, and records UNRESOLVED for both sources on the latest such run."""
+close-stopped  runs from main only, computes nothing, and records UNRESOLVED for both sources on the latest such run, also
+when an earlier run finished. Until then no verdict counts. A run whose verdicts are written cannot be closed."""
 from __future__ import annotations
 
 import contextlib
@@ -119,8 +120,10 @@ def pull_markers(rules: dict, store: Store, work: Path, pin: str) -> dict[tuple[
 
 
 def truth_keys(rules: dict) -> dict[tuple[str, str], str]:
-    """(station, month) -> the marker the history load writes, for every month the test reads (look-back included)."""
-    return {(s, m): f"{TRUTH_PREFIX}{m}-{s.split(':')[1]}.json" for s in c.pool(rules) for m in truth_months(rules)}
+    """(station, month) -> the marker the history load writes, for every month the test reads: the look-back before each
+    winter and the May after it, which holds the last hours of 30 April local."""
+    return {(s, m): f"{TRUTH_PREFIX}{m}-{s.split(':')[1]}.json" for s in c.pool(rules)
+            for m in sorted({*truth_months(rules), *may_months(rules)})}
 
 
 def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], int]:
@@ -150,10 +153,6 @@ def ready(store: Store, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SH
         say(f"{station} {month}: {'present' if key in have else 'missing'}")
         if key not in have:
             missing.append(f"{station} {month}")
-    for station in c.pool(rules):   # read if there, never required: the last six UTC hours of 30 April local
-        for month in may_months(rules):
-            there = f"{TRUTH_PREFIX}{month}-{station.split(':')[1]}.json" in have
-            say(f"{station} {month} (30 April's last hours, not required): {'present' if there else 'missing'}")
     say(f"{len(missing)} station-months missing: {', '.join(missing)}" if missing else
         "every station-month the test needs is marked (names only: a marked month can still hold no rows)")
     return missing
@@ -188,8 +187,8 @@ def may_statement(may: dict, stations: list[str]) -> str:
     parts = []
     for month, read in sorted(may.items()):
         lacking = [s for s in stations if s not in read]
-        parts.append(f"{month[:4]} read" if not lacking else f"{month[:4]} NOT read" if len(lacking) == len(stations) else
-                     f"{month[:4]} read, but not for {', '.join(lacking)}")
+        parts.append(f"{month[:4]} read" if not lacking else f"{month[:4]} no report in those hours at any station"
+                     if len(lacking) == len(stations) else f"{month[:4]} read, no report in those hours at {', '.join(lacking)}")
     return "The last six UTC hours of 30 April, from May files: " + "; ".join(parts)
 
 
@@ -200,6 +199,7 @@ def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: di
     where = ("source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND period_label = 'obs' "
              "AND list_contains(?, station_id)")
     rows = query(files, OBS_COLUMNS, where, [stations])
+    readable = set()   # which station-Mays hold rows at all: station names only, nothing of May's later hours is used
     for month in may_months(rules):   # only the hours that are still 30 April local; nothing else of May is read
         late = parquet(store, [f"archive/source=wind-obs/month={month}/"], work, hashes)
         may[month] = []
@@ -208,8 +208,9 @@ def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: di
             got = query(late, OBS_COLUMNS, where + " AND epoch(valid_end) < ?", [stations, end])
             may[month] = sorted({r[3] for r in got})
             rows += got
+            readable |= {(r[0], month) for r in query(late, "DISTINCT station_id", where, [stations])}
     rows = [(*r[:5], utc(r[5]), r[6], r[7], r[8], r[9]) for r in rows]
-    have = {(r[3], f"{r[5]:%Y-%m}") for r in rows}
+    have = {(r[3], f"{r[5]:%Y-%m}") for r in rows if f"{r[5]:%Y-%m}" not in may} | readable
     short = sorted(k for k, n in loaded.items() if n and k not in have)
     if short:
         raise c.Refused(f"{len(short)} station-months are marked with rows but none can be read (first {short[0]})")
@@ -329,6 +330,19 @@ def state(x: dict) -> str:
     return before
 
 
+NONE_COUNTS = "It must be made again (a documented error) or closed with close-stopped."
+
+
+def standing(runs: list[dict]) -> str:
+    """Which official verdicts count. The latest run decides; an earlier finished one never comes back by default."""
+    x = runs[-1]
+    if x["finished"]:
+        return f"Verdicts that count: those of run {x['number']}."
+    if x["closed"]:
+        return f"Verdicts that count: run {x['number']}, closed as UNRESOLVED for both sources."
+    return f"No verdict counts: run {x['number']} {state(x)}. {NONE_COUNTS}"
+
+
 def earlier_lines(earlier: list[dict], kind: str = "official") -> list[str]:
     return [f"earlier {kind} run {x['number']}: {state(x)}" for x in earlier]
 
@@ -348,18 +362,34 @@ def why_of(e: BaseException) -> str:
     return f"{type(e).__name__} at {Path(last.filename).name}:{last.lineno}"
 
 
+def still_owed(store: Store, rerun: bool) -> str:
+    try:
+        runs = records(store, "run")
+        if not runs:
+            return " Counts has run, so the official run is still owed." if records(store, "counts") else ""
+        return f" The rerun is still owed. So far: {standing(runs)}" if rerun else ""
+    except (Exception, SystemExit):  # noqa: BLE001  the stop itself must still come through
+        return " Whether an official run is still owed could not be checked."
+
+
 @contextlib.contextmanager
-def before_the_record(say, what: str):
-    """A stop before the claim needs no record; the output says so."""
+def before_the_record(store: Store, say, what: str, rerun: bool = False):
+    """A stop before the claim uses nothing up and needs no record; the output says so, and what is still owed."""
     try:
         yield
     except BaseException:
-        say(f"This attempt ended before its record was made: nothing was {what}, and no record is needed.")
+        say(f"This attempt ended before its record was made: nothing was {what}, and no record is needed."
+            + still_owed(store, rerun))
         raise
 
 
+def require_main() -> None:
+    if why := on_main.problem():
+        raise c.Refused(why)
+
+
 @contextlib.contextmanager
-def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict):
+def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict, say=None):
     """Once a run is on record, whatever ends it early is written beside it: no verdict for any source."""
     try:
         yield
@@ -368,6 +398,8 @@ def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict):
                                                      "last_hours_of_30_april": may_statement(may, c.pool(rules)) if may else
                                                      "not reached: stopped before the observations were read",
                                                      "at": datetime.now(c.UTC).isoformat()})
+        if kind == "run":
+            say(f"Official run {number} stopped before its verdicts were written. No verdict counts. {NONE_COUNTS}")
         raise
 
 
@@ -386,21 +418,21 @@ def inputs_hash(hashes: dict) -> str:
 
 
 def gate(store: Store, work: Path, rules_path: Path, pin: str):
-    if why := on_main.problem():
-        raise c.Refused(why)
     rules = c.load_rules(rules_path, pin)
     c.check_open(rules)
     return rules, pull_markers(rules, store, work, pin), truth_markers(rules, store, work)
 
 
 def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
-    with before_the_record(say, "tallied"):
+    require_main()
+    with before_the_record(store, say, "tallied"):
         rules, pulled, loaded = gate(store, work, rules_path, pin)
         commit = code_commit()
         hashes, may = {}, {}
         keys = load_forecast(rules, store, work, pulled, hashes, values=False)   # keys only; a short archive refuses here
         before = records(store, "counts")
-        for line in earlier_lines(before, "counts") + earlier_lines(records(store, "run")):
+        runs = records(store, "run")
+        for line in earlier_lines(before, "counts") + earlier_lines(runs) + ([standing(runs)] if runs else []):
             say(line)
     number = len(before) + 1
     started = {"rules_sha256": pin, "commit": commit, "at": datetime.now(c.UTC).isoformat()}
@@ -429,15 +461,17 @@ def guarded(say, name: str, diagnostic) -> dict | None:
 
 def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", rules_path: Path = c.PREREG,
           pin: str = c.PREREG_SHA256, self_test=None) -> dict:
-    with before_the_record(say, "scored"):
+    require_main()
+    with before_the_record(store, say, "scored", bool(reason.strip())):
         rules, pulled, loaded = gate(store, work, rules_path, pin)
         if not any(x["finished"] and x["rules_sha256"] == pin for x in records(store, "counts")):
             raise c.Refused("no finished counts run is on record for this rules file")
         earlier = records(store, "run")
         if earlier and not (reason.strip() and verifier.strip()):
-            other = "" if any(x["finished"] for x in earlier) else " If no error is found, use close-stopped instead."
+            open_run = not (earlier[-1]["finished"] or earlier[-1]["closed"])
+            other = " If no error is found, use close-stopped instead." if open_run else ""
             raise c.Refused(f"the official run is on record ({len(earlier)} so far). A rerun is only to correct a documented "
-                            f"error: it needs --rerun-reason and --verifier-ref.{other}\n" + "\n".join(earlier_lines(earlier)))
+                            f"error: it needs --rerun-reason and --verifier-ref.{other}\n" + "\n".join(earlier_lines(earlier) + [standing(earlier)]))
         commit = code_commit()
         if self_test is None:
             import wind_selftest as selftest
@@ -455,7 +489,7 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
     say(f"official run {number} is on record")
     for line in earlier_lines(earlier):
         say(line)
-    with stop_recorded(rules, store, "run", number, may):
+    with stop_recorded(rules, store, "run", number, may, say):
         reads = read_truth(rules, reports)
         fc = c.forecast_index(rows, c.pool(rules))
         datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
@@ -470,6 +504,7 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
         say(f"{m}: {beside}{'this run ' + str(number) + ' ' if earlier else ''}{r['verdict']}"
             + "".join(f"\n    {w}" for w in r["why"]))
     say(result["last_hours_of_30_april"])
+    say(f"Verdicts that count: those of run {number}.")
     scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
     extra = {"diagnostics": {m: guarded(say, m, lambda: c.diagnostics(rules, datas[m], k)) for m, k in scored.items()},
              "hrrr_minus_nbm": guarded(say, "HRRR minus NBM", lambda: c.between_sources(
@@ -490,10 +525,9 @@ def close_stopped(store: Store, say, reason: str = "", verifier: str = "", rules
     runs = records(store, "run")
     if not runs:
         raise c.Refused("no official run is on record, so there is nothing to close (a stop before the claim needs no record)")
-    done = [x["number"] for x in runs if x["finished"]]
-    if done:
-        raise c.Refused(f"a finished official run exists (run {done[0]}): its verdicts stand")
     last = runs[-1]
+    if last["finished"]:
+        raise c.Refused(f"run {last['number']}'s verdicts are already written: it cannot be closed as stopped")
     if last["closed"]:
         raise c.Refused(f"run {last['number']} is already closed: {state(last)}")
     body = {"sources": {m: {"verdict": "UNRESOLVED", "why": [f"closed after a stop or an unfinished run: {reason}"]}
@@ -502,9 +536,9 @@ def close_stopped(store: Store, say, reason: str = "", verifier: str = "", rules
             "last_hours_of_30_april": may_statement(last.get("may_files", {}), c.pool(rules)),
             "at": datetime.now(c.UTC).isoformat()}
     record(store, "run", last["number"], "closed.json", body)
-    for line in earlier_lines(records(store, "run")):
+    runs = records(store, "run")
+    for line in earlier_lines(runs) + [standing(runs), body["last_hours_of_30_april"]]:
         say(line)
-    say(body["last_hours_of_30_april"])
 
 
 def say_and_summarise(line: str) -> None:

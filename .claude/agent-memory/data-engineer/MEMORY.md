@@ -67,8 +67,9 @@
   the hold lifted). Read bucket folders in bulk, never one aws call per file. `ready` lists marker names only (a marked
   month can still hold no rows; counts also needs `to` in each marker, which markers written before 2026-12-23 lack).
   on_main.py: counts, judge, pull (dry too) and layout refuse off main (needs checkout fetch-depth 0). It stops a wrong
-  dispatch, not edited branch code. 2026-12-29 review: fit.limits bind the fit multiplier only; May files give the last
-  six UTC hours of 30 April (optional). No bucket access from a session: anything on real data must run on main.
+  dispatch, not edited branch code. 2026-12-29 review: fit.limits bind the fit multiplier only; each station's May is a
+  REQUIRED month (ice runs use the evening of 30 April; loaded-but-empty is a gap). Latest official run decides: stopped or
+  never finished = no verdict counts until rerun or close-stopped. No bucket access from a session: anything on real data must run on main.
   wind-backfill.js, wind-check.yml skip and wind-hist-probe.yml refuses pool/held-out/excluded stations until the official run.
   Trap: module names must be unique across scripts/* (elevwater has core.py); run the python-tests list together.
 - Trap: /home/claude/tabulator's local main can be far behind; work from a worktree of origin/main.

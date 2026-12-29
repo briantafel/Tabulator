@@ -38,7 +38,8 @@ def test_counts_and_judge_refuse_off_main_before_touching_the_bucket(monkeypatch
 def test_ready_lists_names_only_and_says_which_month_is_missing():
     lacking = f"{p.TRUTH_PREFIX}2021-10-KC99.json"
     every = list(p.truth_keys(RULES).values())
-    assert len(every) == 4 * len(p.truth_months(RULES)) and "2021-10" in p.truth_months(RULES)  # the look-back month
+    assert len(every) == 4 * (len(p.truth_months(RULES)) + len(p.may_months(RULES)))
+    assert "2021-10" in p.truth_months(RULES) and f"{p.TRUTH_PREFIX}2025-05-K0CO.json" in every  # look-back month and May
 
     class NamesOnly:
         def __init__(self, keys):
@@ -55,6 +56,8 @@ def test_ready_lists_names_only_and_says_which_month_is_missing():
     said.clear()
     assert p.ready(NamesOnly([k for k in every if k != lacking]), said.append) == ["iem:KC99 2021-10"]
     assert "iem:KC99 2021-10: missing" in said and sum(x.endswith(": present") for x in said) == len(every) - 1
+    may = f"{p.TRUTH_PREFIX}2022-05-KCCU.json"
+    assert p.ready(NamesOnly([k for k in every if k != may]), said.append) == ["iem:KCCU 2022-05"]
 
 
 def test_every_exact_check_of_the_rules():
@@ -140,8 +143,10 @@ def archive(tmp_path_factory):
     done = root / "backfill/done"
     done.mkdir(parents=True)
     for sid in stations:
+        k = sid.split(":")[1]
+        for m in p.may_months(RULES):   # loaded and empty: a gap at the station
+            (done / f"wind-iem-asos-{m}-{k}.json").write_text(json.dumps({"rows": 0, "to": "x", "station_id": sid}))
         for m in p.truth_months(RULES):
-            k = sid.split(":")[1]
             (done / f"wind-iem-asos-{m}-{k}.json").write_text(json.dumps({"rows": 2, "to": "x", "station_id": sid}))
     fc: dict[str, list] = {}
     marks = root / "station-gust/done"
@@ -260,6 +265,7 @@ def write(bucket, rel, body):
     (lambda b: write(b, "station-gust/done/nbm-2025010118.json", {"rows": 36}), "another rules file hash"),
     (lambda b: write(b, "station-gust/done/nbm-2025010118.json", {"rows": 37, "prereg_sha256": SHA}), "does not hold what the pull"),
     (lambda b: drop(b, "backfill/done/wind-iem-asos-2022-01-KC99.json"), "observation load is not complete"),
+    (lambda b: drop(b, "backfill/done/wind-iem-asos-2025-05-K0CO.json"), "observation load is not complete"),
     (lambda b: write(b, "backfill/done/wind-iem-asos-2022-01-KC99.json", {"rows": 2}), "whole month"),
 ])
 def test_an_incomplete_archive_is_refused_before_any_record(bucket, tmp_path, spoil, why):
@@ -394,8 +400,8 @@ def test_only_the_last_six_utc_hours_of_30_april_are_read_from_may(tmp_path):
     assert [f"{r[0]:%m-%d %H:%M}" for r in got] == ["04-30 20:00", "05-01 00:00", "05-01 05:59"]
     assert may == {"2022-05": ["iem:KCCU"], "2023-05": [], "2024-05": [], "2025-05": [], "2026-05": []}
     assert p.may_statement(may, c.pool(RULES)) == (
-        "The last six UTC hours of 30 April, from May files: 2022 read, but not for iem:KCPW, iem:K0CO, iem:KC99; "
-        "2023 NOT read; 2024 NOT read; 2025 NOT read; 2026 NOT read")
+        "The last six UTC hours of 30 April, from May files: 2022 read, no report in those hours at iem:KCPW, iem:K0CO, iem:KC99; "
+        + "; ".join(f"{y} no report in those hours at any station" for y in range(2023, 2027)))
 
 
 def test_the_observed_gust_diagnostic_leaves_out_iced_and_below_mean_reports():
@@ -444,7 +450,7 @@ def test_a_job_killed_in_the_diagnostics_keeps_its_verdicts(bucket, tmp_path, mo
     with pytest.raises(KeyboardInterrupt):
         p.judge(store, tmp_path / "j", lambda x: None, self_test=PASSES)
     assert p.records(store, "run")[0]["finished"]
-    with pytest.raises(c.Refused, match="finished official run exists"):
+    with pytest.raises(c.Refused, match="verdicts are already written"):
         p.close_stopped(store, lambda x: None, "no error found", "verifier 1")
 
 
@@ -504,7 +510,7 @@ def test_the_rerun_route_after_a_run_that_never_finished(bucket, tmp_path, monke
     assert "earlier official run 1: started, never finished, reason unknown" in said
     assert any(x.startswith("hrrr: run 1 started, never finished, reason unknown | this run 2 PASS") for x in said)
     assert result["earlier_runs"][0]["state"] == "started, never finished, reason unknown"
-    with pytest.raises(c.Refused, match="finished official run exists"):
+    with pytest.raises(c.Refused, match="verdicts are already written"):
         p.close_stopped(store, said.append, "no error found", "verifier 2")
 
 
@@ -538,3 +544,69 @@ def test_a_stop_before_the_claim_leaves_no_record_and_says_so(bucket, tmp_path, 
         p.judge(store, tmp_path / "j", said.append, self_test=PASSES)
     assert said[-1].startswith("This attempt ended before its record was made: nothing was scored")
     assert not (root / "wind/looks/past-winter/run1").exists()
+
+
+def test_a_may_marked_with_rows_must_be_readable_but_an_empty_one_or_late_rows_only_are_fine(bucket, tmp_path):
+    store, root, moved = bucket
+    marked = {("iem:KCCU", "2025-05"): 3}
+    base = {"source": "wind-obs", "kind": "observation", "model": "iem-asos", "station_id": "iem:KCCU",
+            "variable": "wind_speed_mean", "value": 10.0, "period_label": "obs", "fetched_at": FETCHED, "run_id": "a"}
+    folder = tmp_path / "bucket"
+    with_months = lambda: p.load_reports(RULES, p.Store(str(folder)), tmp_path / "w", marked, {}, {})
+    parquet(folder / "archive/source=wind-obs/month=2025-04/a.parquet", [{**base, "valid_end": "2025-04-30T20:00:00+00:00"}], TYPES)
+    with pytest.raises(c.Refused, match="marked with rows but none can be read"):
+        with_months()
+    parquet(folder / "archive/source=wind-obs/month=2025-05/a.parquet", [{**base, "valid_end": "2025-05-20T12:00:00+00:00"}], TYPES)
+    assert [f"{r[0]:%m-%d}" for r in with_months()["iem:KCCU"]] == ["04-30"]   # readable; nothing late is used
+    marked[("iem:K0CO", "2025-05")] = 0                                        # loaded and empty: a station gap
+    with_months()
+
+
+@pytest.mark.parametrize("earlier_finished", [False, True])
+def test_a_stopped_run_or_rerun_leaves_no_verdict_until_closed(bucket, tmp_path, monkeypatch, earlier_finished):
+    store, root, _ = bucket
+    p.counts(store, tmp_path / "c", lambda x: None)
+    said: list[str] = []
+    extra = ()
+    if earlier_finished:
+        p.judge(store, tmp_path / "j0", said.append, self_test=PASSES)
+        assert "Verdicts that count: those of run 1." in said
+        extra = ("a documented fault", "verifier 1")
+    n = 1 + earlier_finished
+    real = c.judge_source
+
+    def stop(*a):
+        raise c.Stop("multiplier outside 0.5 to 3.0")
+
+    monkeypatch.setattr(c, "judge_source", stop)
+    with pytest.raises(c.Stop):
+        p.judge(store, tmp_path / "j1", said.append, *extra, self_test=PASSES)
+    monkeypatch.setattr(c, "judge_source", real)
+    assert said[-1].startswith(f"Official run {n} stopped before its verdicts were written. No verdict counts.")
+    said.clear()
+    p.counts(store, tmp_path / "c2", said.append)
+    assert any(x.startswith(f"No verdict counts: run {n} no verdict, stopped") for x in said)
+    assert not any(x.startswith("Verdicts that count") for x in said)
+    with pytest.raises(c.Refused, match=f"(?s)use close-stopped.*No verdict counts: run {n}"):
+        p.judge(store, tmp_path / "j2", said.append, self_test=PASSES)
+    said.clear()
+    p.close_stopped(store, said.append, "no error found", "verifier 2")
+    assert f"Verdicts that count: run {n}, closed as UNRESOLVED for both sources." in said
+    assert (root / f"wind/looks/past-winter/run{n}/closed.json").exists()
+
+
+def test_a_stop_before_the_claim_after_counts_says_the_official_run_is_owed(bucket, tmp_path, monkeypatch):
+    store, *_ = bucket
+    said: list[str] = []
+    failing = lambda r: {"ok": False}
+    with pytest.raises(c.Refused):
+        p.judge(store, tmp_path / "j0", said.append, self_test=failing)   # counts has not run: nothing is owed
+    assert "owed" not in said[-1]
+    p.counts(store, tmp_path / "c", lambda x: None)
+    with pytest.raises(c.Refused, match="self-test"):
+        p.judge(store, tmp_path / "j1", said.append, self_test=failing)
+    assert said[-1].endswith("Counts has run, so the official run is still owed.")
+    p.judge(store, tmp_path / "j2", said.append, self_test=PASSES)
+    with pytest.raises(c.Refused, match="self-test"):
+        p.judge(store, tmp_path / "j3", said.append, "a documented fault", "verifier 1", self_test=failing)
+    assert said[-1].endswith("The rerun is still owed. So far: Verdicts that count: those of run 1.")
