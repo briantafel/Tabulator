@@ -3,7 +3,7 @@
  "old_winter_rules": {
   "bound": true,
   "written": "2026-12-29, before any score. Bound on main the same day after the counts run, which fixed the storm rule.",
-  "scorer": "scripts/trials/old_winters.py",
+  "scorer": "scripts/trials/old_winters.py, on branch forecasting/trials-old-winters (to main after the verifier)",
   "data": "The saved pairs file of run 46489374122 (sha256 bf3cfa13...), so all trials read what the November event-model run read. Valid days 1 November to 30 April of winters 2024-25 and 2025-26 only.",
   "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code stops, it does not skip.",
   "rows": "West without Washington (known truth problem), strict mid stations, daily water, days 1-3 pooled, every input present in both arms",
@@ -191,6 +191,15 @@
    "run_id": 52551026079,
    "commit": "a081214f",
    "read": "15 and 18 storms at a share of 0.05 (mean 16.5, tied with 0.10 and 0.20, smaller taken). Days 1-3: 28 and 29 stations, 9 regions; 20 mm on 311 and 274 station-days, 62 and 54 dates; 40 mm on 89 and 106 station-days. No forecast was set against a gauge."
+  },
+  "score_run": {
+   "run_id": 52553885962,
+   "code_commit": "e78d9d8a",
+   "rules_commit": "8709cf66",
+   "date": "2026-12-29",
+   "luck_bar": 2.53,
+   "check": "Reproduced November's +0.029 and +0.013 for event-model-1, so the run counts",
+   "verifier": "not yet checked"
   }
  },
  "trials": [
@@ -213,12 +222,85 @@
     "basis": "At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030) hit score at 2.5 mm, days 1-3, in the November run; about 0 at 10 mm"
    },
    "fools_us": "Helps any-snow calls, not powder; its level moved between winters",
-   "runs": [],
+   "runs": [
+    {
+     "date": "2026-12-29",
+     "kind": "old-winters",
+     "run_id": 52553885962,
+     "code_commit": "e78d9d8a",
+     "rows": 30498,
+     "station_days": 10166,
+     "storms": 33,
+     "diff": {
+      "2024-25": 0.0129,
+      "2025-26": 0.0292
+     },
+     "range90": {
+      "2024-25": [
+       -0.007,
+       0.0355
+      ],
+      "2025-26": [
+       0.0136,
+       0.0456
+      ]
+     },
+     "by_winter": {
+      "2024-25": {
+       "rows": 15039,
+       "station_days": 5013,
+       "storms": 15,
+       "storms_acting": 15,
+       "events": 5397,
+       "blend": 0.6074,
+       "trial": 0.6203,
+       "diff": 0.0129,
+       "range": [
+        -0.007,
+        0.0355
+       ],
+       "calls_each": 5334,
+       "own_cuts": {
+        "blend": 0.5991,
+        "trial": 0.6203
+       }
+      },
+      "2025-26": {
+       "rows": 15459,
+       "station_days": 5153,
+       "storms": 18,
+       "storms_acting": 18,
+       "events": 3906,
+       "blend": 0.5672,
+       "trial": 0.5965,
+       "diff": 0.0292,
+       "range": [
+        0.0136,
+        0.0456
+       ],
+       "calls_each": 4394,
+       "own_cuts": {
+        "blend": 0.5653,
+        "trial": 0.5965
+       }
+      }
+     },
+     "beats_luck": false,
+     "luck": {
+      "z": 2.2,
+      "bar": 2.53,
+      "beat_best_of_all_in": 0.798
+     },
+     "words": "no sign",
+     "why": "Ahead in both winters, clear in one, but does not clear the luck check (the best of 33 ideas does as well by luck in 2 draws of 10). 40 mm does not apply.",
+     "note": "The gains are November's (run 46489374122), reproduced. New here: storm ranges and the luck check. The comparator's factors were fitted on 2024-25, which flatters the blend when 2024-25 is judged."
+    }
+   ],
    "ideas_tried_so_far": 33,
    "kill_rule": "old_winter_rules.killed in this file",
    "blocked": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
    "next": {
-    "step": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
+    "step": "No more old-winter runs. Its one independent test is the January to April 2024 replay, if Brian keeps it in that run. This season stays closed until the date cut is built.",
     "date": null,
     "who": "forecasting, Opus 5.6"
    },
@@ -262,11 +344,92 @@
     "basis": "unknown"
    },
    "fools_us": "Rare case; may cut real 40 mm days",
-   "runs": [],
+   "runs": [
+    {
+     "date": "2026-12-29",
+     "kind": "old-winters",
+     "run_id": 52553885962,
+     "code_commit": "e78d9d8a",
+     "rows": 30498,
+     "station_days": 10166,
+     "storms": 33,
+     "diff": {
+      "2024-25": 0.0084,
+      "2025-26": 0.0014
+     },
+     "range90": {
+      "2024-25": [
+       -0.0029,
+       0.019
+      ],
+      "2025-26": [
+       -0.01,
+       0.014
+      ]
+     },
+     "by_winter": {
+      "2024-25": {
+       "rows": 15039,
+       "station_days": 5013,
+       "storms": 15,
+       "storms_acting": 11,
+       "events": 933,
+       "blend": 0.4458,
+       "trial": 0.4542,
+       "diff": 0.0084,
+       "range": [
+        -0.0029,
+        0.019
+       ],
+       "calls_each": 575,
+       "own_cuts": {
+        "blend": 0.4604,
+        "trial": 0.4542
+       }
+      },
+      "2025-26": {
+       "rows": 15459,
+       "station_days": 5153,
+       "storms": 18,
+       "storms_acting": 15,
+       "events": 822,
+       "blend": 0.4821,
+       "trial": 0.4835,
+       "diff": 0.0014,
+       "range": [
+        -0.01,
+        0.014
+       ],
+       "calls_each": 749,
+       "own_cuts": {
+        "blend": 0.4833,
+        "trial": 0.4835
+       }
+      }
+     },
+     "beats_luck": false,
+     "luck": {
+      "z": 1.11,
+      "bar": 2.53,
+      "beat_best_of_all_in": 0.036
+     },
+     "words": "no sign",
+     "why": "No winter has its range above 0, the luck check is not cleared, and it loses 40 mm days.",
+     "harm_40mm": {
+      "events": 585,
+      "hits_blend": 230,
+      "hits_trial": 217,
+      "equal_calls_diff": 0.0018,
+      "harm": true
+     },
+     "acts_dates": 81,
+     "changed_dates": 72
+    }
+   ],
    "ideas_tried_so_far": 33,
    "kill_rule": "old_winter_rules.killed in this file",
    "next": {
-    "step": "Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read.",
+    "step": "Nothing to build. Retest only for a changed idea written down first.",
     "date": null,
     "who": "forecasting, Opus 5.6"
    },
@@ -280,7 +443,7 @@
    "thread": "Big storms",
    "stage": "trial",
    "does": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
-   "found": "Nothing yet.",
+   "found": "No sign on the old winters. It lost 13 of our 230 correct calls on 40 mm days.",
    "dataUsed": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
@@ -298,8 +461,11 @@
    "usableEstimate": "",
    "usableSort": "",
    "usableBasis": "No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest.",
-   "resultPointer": "design-trial-track-2026-12-29.md",
-   "lastRun": null,
+   "resultPointer": "trials.json, run 52553885962",
+   "lastRun": {
+    "run": 52553885962,
+    "date": "2026-12-29"
+   },
    "lever": "One shared scorer with the last-three trial, both the same week",
    "cannot": "Live scoring waits for wet-snow Test B",
    "prerun": {
@@ -329,14 +495,113 @@
    "main_measure": "csi_equal_calls_20mm_d1_3",
    "expected_gain": {
     "value": null,
-    "basis": "+0.012 to +0.027 hit score at 20 mm on old winters, not at equal calls"
+    "basis": "None shown at equal calls and equal run age"
    },
    "fools_us": "Much of the old gain was a newer run, not a better model",
-   "runs": [],
+   "runs": [
+    {
+     "date": "2026-12-29",
+     "kind": "old-winters",
+     "run_id": 52553885962,
+     "code_commit": "e78d9d8a",
+     "rows": 30410,
+     "station_days": 10165,
+     "storms": 33,
+     "diff": {
+      "2024-25": -0.0028,
+      "2025-26": 0.004
+     },
+     "range90": {
+      "2024-25": [
+       -0.0117,
+       0.0177
+      ],
+      "2025-26": [
+       -0.0078,
+       0.0195
+      ]
+     },
+     "by_winter": {
+      "2024-25": {
+       "rows": 14952,
+       "station_days": 5012,
+       "storms": 15,
+       "storms_acting": 13,
+       "events": 932,
+       "blend": 0.4639,
+       "trial": 0.4611,
+       "diff": -0.0028,
+       "range": [
+        -0.0117,
+        0.0177
+       ],
+       "calls_each": 608,
+       "own_cuts": {
+        "blend": 0.4608,
+        "trial": 0.4611
+       }
+      },
+      "2025-26": {
+       "rows": 15458,
+       "station_days": 5153,
+       "storms": 18,
+       "storms_acting": 17,
+       "events": 822,
+       "blend": 0.4846,
+       "trial": 0.4886,
+       "diff": 0.004,
+       "range": [
+        -0.0078,
+        0.0195
+       ],
+       "calls_each": 817,
+       "own_cuts": {
+        "blend": 0.4824,
+        "trial": 0.4886
+       }
+      }
+     },
+     "beats_luck": false,
+     "luck": {
+      "z": 0.11,
+      "bar": 2.53,
+      "beat_best_of_all_in": 0.0
+     },
+     "words": "no sign",
+     "why": "Behind in one winter, no range above 0, luck check not cleared, 7 fewer 40 mm hits at its own cut.",
+     "harm_40mm": {
+      "events": 585,
+      "hits_blend": 230,
+      "hits_trial": 223,
+      "equal_calls_diff": 0.0074,
+      "harm": true
+     },
+     "acts_dates": 121,
+     "changed_dates": 80,
+     "reading_newer_runs": {
+      "decides": "nothing",
+      "what": "NBM and HRRR 0Z runs, about 7 h newer than the blend's inputs",
+      "diff": {
+       "2024-25": 0.0055,
+       "2025-26": 0.015
+      },
+      "range90": {
+       "2024-25": [
+        -0.0071,
+        0.018
+       ],
+       "2025-26": [
+        0.0062,
+        0.0274
+       ]
+      }
+     }
+    }
+   ],
    "ideas_tried_so_far": 33,
    "kill_rule": "old_winter_rules.killed in this file",
    "next": {
-    "step": "Your yes to start the trials, then the live comparison.",
+    "step": "No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains.",
     "date": null,
     "who": "forecasting, Opus 5.6"
    },
@@ -350,7 +615,7 @@
    "thread": "Big storms",
    "stage": "trial",
    "does": "Lets the two US models join the blend when 20 mm or more is called.",
-   "found": "Old winters hint at a small gain at 20 mm. Both failed when used every day.",
+   "found": "No sign when the model runs are the same age. With runs 7 hours newer, one winter of two leans its way.",
    "dataUsed": [
     "NBM",
     "HRRR",
@@ -369,8 +634,11 @@
    "usableEstimate": "May 2027",
    "usableSort": "2027-05-15",
    "usableBasis": "Needs new days on the current NBM version.",
-   "resultPointer": "design-trial-track-2026-12-29.md",
-   "lastRun": null,
+   "resultPointer": "trials.json, run 52553885962",
+   "lastRun": {
+    "run": 52553885962,
+    "date": "2026-12-29"
+   },
    "lever": "Score live and old winters at equal calls and equal run age",
    "cannot": "About 3 storms a month",
    "prerun": {
