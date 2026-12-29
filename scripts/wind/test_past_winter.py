@@ -178,7 +178,7 @@ def bucket(archive):
     """The shared archive with an empty record; whatever a test moves or writes is put back."""
     moved = []
     yield p.Store(str(archive)), archive, moved
-    for path, text in moved:
+    for path, text in reversed(moved):   # one file may have been changed twice
         path.write_text(text) if text is not None else path.unlink()
     for f in sorted((archive / "wind").rglob("*"), reverse=True):
         f.unlink() if f.is_file() else f.rmdir()
@@ -609,4 +609,115 @@ def test_a_stop_before_the_claim_after_counts_says_the_official_run_is_owed(buck
     p.judge(store, tmp_path / "j2", said.append, self_test=PASSES)
     with pytest.raises(c.Refused, match="self-test"):
         p.judge(store, tmp_path / "j3", said.append, "a documented fault", "verifier 1", self_test=failing)
-    assert said[-1].endswith("The rerun is still owed. So far: Verdicts that count: those of run 1.")
+    assert said[-1].endswith("The rerun is still owed. So far: No verdict counts: run 1's verdicts are set aside until a rerun "
+                             "finishes (reason: a documented fault; verifier: verifier 1).")
+
+
+def old_marker(at, rows=2, month="2022-01"):
+    return {"rows": rows, "month": month, "at": at, "station_id": "iem:KC99"}
+
+
+def test_an_old_marker_counts_only_if_written_after_its_month_and_pre_layout_says_what_counts_would(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    rel = "backfill/done/wind-iem-asos-2022-01-KC99.json"
+    monkeypatch.setattr(p, "query", lambda *a: pytest.fail("pre-layout opened an observation file"))
+    for marker, state in ((old_marker("2026-12-23T01:00:00.000Z", 987654), "present"),
+                          (old_marker("2022-01-15T00:00:00.000Z"), "not usable"), (None, "missing")):
+        if marker is None:
+            drop(bucket, rel)
+        else:
+            write(bucket, rel, marker)
+        said: list[str] = []
+        bad = p.pre_layout(store, tmp_path / state.replace(" ", "-"), said.append)
+        assert f"iem:KC99 2022-01: {state}" in said and bad == ([] if state == "present" else ["iem:KC99 2022-01"])
+        assert "987654" not in "\n".join(said) and not list((root / "wind").rglob("*.json"))
+        assert said[-2].endswith("usable: yes" if state == "present" else "usable: no (iem:KC99 2022-01)")
+        if state == "present":
+            p.truth_markers(RULES, store, tmp_path / "t")
+        else:
+            with pytest.raises(c.Refused):
+                p.truth_markers(RULES, store, tmp_path / f"t{len(said)}{state[0]}")
+    monkeypatch.setattr(p.on_main, "problem", lambda: "not on main")
+    with pytest.raises(c.Refused, match="not on main"):
+        p.pre_layout(store, tmp_path / "x", said.append)
+
+
+def test_counts_refuses_an_unreadable_month_before_any_record_and_without_reading_values(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    write(bucket, "backfill/done/wind-iem-asos-2025-05-K0CO.json", {"rows": 7, "to": "x"})
+    real, asked = p.query, []
+    monkeypatch.setattr(p, "query", lambda files, cols, where, args: asked.append((cols, where)) or real(files, cols, where, args))
+    said: list[str] = []
+    with pytest.raises(c.Refused, match="marked with rows but none can be read"):
+        p.counts(store, tmp_path / "c", said.append)
+    assert not (root / "wind").exists() or not list((root / "wind").rglob("*.json"))
+    assert [cols for cols, where in asked if "wind-obs" in where] == ["DISTINCT station_id, strftime(valid_end, '%Y-%m')"]
+    assert said[-1].startswith("This attempt ended before its record was made: nothing was tallied")
+
+
+@pytest.mark.parametrize("killed", [False, True])
+def test_a_stopped_counts_run_can_be_closed_as_unresolved(bucket, tmp_path, monkeypatch, killed):
+    store, root, _ = bucket
+    real_load, real_record = p.load_reports, p.record
+
+    def stop(*a):
+        if killed:
+            raise KeyboardInterrupt
+        raise c.Stop("two observation rows with one fetch time differ in value")
+
+    monkeypatch.setattr(p, "load_reports", stop)
+    if killed:
+        monkeypatch.setattr(p, "record", lambda st, kind, n, name, body: None if name == "stopped.json"
+                            else real_record(st, kind, n, name, body))
+    said: list[str] = []
+    with pytest.raises(KeyboardInterrupt if killed else c.Stop):
+        p.counts(store, tmp_path / "c", said.append)
+    assert "close-stopped records both sources as UNRESOLVED" in said[-1]
+    monkeypatch.setattr(p, "load_reports", real_load)
+    monkeypatch.setattr(p, "record", real_record)
+    with pytest.raises(c.Refused, match="needs --rerun-reason"):
+        p.close_stopped(store, said.append, "no error found", "")
+    said.clear()
+    p.close_stopped(store, said.append, "no error found", "verifier 1")
+    closed = looks(root, "run1/closed.json")
+    assert {m: r["verdict"] for m, r in closed["sources"].items()} == {"hrrr": "UNRESOLVED", "nbm": "UNRESOLVED"}
+    why = "started, never finished, reason unknown" if killed else "no verdict, stopped (Stop: two observation rows"
+    assert said[0].startswith("earlier official run 1: closed as UNRESOLVED") and f"Before that: counts run 1: {why}" in said[0]
+    assert "Verdicts that count: run 1, closed as UNRESOLVED for both sources." in said
+    with pytest.raises(c.Refused, match="already closed"):
+        p.close_stopped(store, said.append, "again", "verifier 2")
+    p.counts(store, tmp_path / "c2", lambda x: None)   # an error found later still needs the rerun route
+    with pytest.raises(c.Refused, match="rerun is only to correct"):
+        p.judge(store, tmp_path / "j", said.append, self_test=PASSES)
+
+
+def test_nothing_to_close_after_a_counts_run_that_finished(bucket, tmp_path):
+    store, root, _ = bucket
+    p.counts(store, tmp_path / "c", lambda x: None)
+    with pytest.raises(c.Refused, match="nothing to close"):
+        p.close_stopped(store, lambda x: None, "no error found", "verifier 1")
+    assert not (root / "wind/looks/past-winter/run1").exists()
+
+
+def test_asking_for_a_rerun_sets_the_finished_verdicts_aside_at_once(bucket, tmp_path, monkeypatch):
+    store, root, _ = bucket
+    p.counts(store, tmp_path / "c", lambda x: None)
+    p.judge(store, tmp_path / "j1", lambda x: None, self_test=PASSES)
+    said: list[str] = []
+    with pytest.raises(c.Refused):   # a reason without the verifier's reference sets nothing aside
+        p.judge(store, tmp_path / "j2", said.append, "a documented fault", "", self_test=PASSES)
+    assert not (root / "wind/looks/past-winter/run1/set-aside.json").exists()
+    said.clear()
+    with pytest.raises(c.Refused, match="self-test"):
+        p.judge(store, tmp_path / "j3", said.append, "a documented fault", "verifier 1", self_test=lambda r: {"ok": False})
+    assert said[0] == "Run 1's verdicts are set aside until the rerun finishes. No verdict counts."
+    said.clear()
+    p.counts(store, tmp_path / "c2", said.append)   # it stays set aside in every later run's output
+    assert any(x.startswith("No verdict counts: run 1's verdicts are set aside") for x in said)
+    assert not any(x.startswith("Verdicts that count") for x in said)
+    with pytest.raises(c.Refused, match="verdicts are already written"):
+        p.close_stopped(store, said.append, "r", "v")
+    said.clear()
+    p.judge(store, tmp_path / "j4", said.append, "a documented fault", "verifier 1", self_test=PASSES)
+    assert "Verdicts that count: those of run 2." in said
+    assert any("set aside for a rerun: a documented fault" in x for x in said)

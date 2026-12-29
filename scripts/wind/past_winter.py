@@ -3,6 +3,7 @@
 
     python3 scripts/wind/past_winter.py <workDir> self-test
     python3 scripts/wind/past_winter.py <workDir> ready
+    python3 scripts/wind/past_winter.py <workDir> pre-layout
     python3 scripts/wind/past_winter.py <workDir> counts
     python3 scripts/wind/past_winter.py <workDir> judge [--rerun-reason TEXT --verifier-ref TEXT]
     python3 scripts/wind/past_winter.py <workDir> close-stopped --rerun-reason TEXT --verifier-ref TEXT
@@ -10,6 +11,8 @@
 self-test  made-up data only.
 ready      is every station-month of observations the test needs marked as loaded? Object NAMES only: nothing is opened,
            nothing counted but station-months, no record taken. A marked month can still hold no rows.
+pre-layout run from main only: each needed station-month is present, missing or not usable, by the test counts and judge
+           apply to the marker files (markers.py). Reads the markers, prints no row count, opens no observation file.
 counts and judge run from main only (on_main.py) and refuse unless the rules file has the pinned sha256, nothing in it is pending,
 the station pull is complete and the observation load is complete; judge also needs a counts run on record, and runs the
 self-test on the same commit first. Every counts and judge run takes a numbered record under wind/looks/past-winter/ in the
@@ -20,7 +23,11 @@ An official run writes claim.json, then result.json (the verdicts) BEFORE any di
 diagnostic is noted there and changes no verdict. A run that ended early has stopped.json, or only its claim when the job
 was killed. Either blocks a plain new run: rerun it (a documented error) or, with no error found, close-stopped.
 close-stopped  runs from main only, computes nothing, and records UNRESOLVED for both sources on the latest such run, also
-when an earlier run finished. Until then no verdict counts. A run whose verdicts are written cannot be closed."""
+when an earlier run finished. Until then no verdict counts. A run whose verdicts are written cannot be closed. With no
+official run on record it does the same after a counts run that stopped or never finished.
+
+A judge run given a rerun reason and verifier reference first writes set-aside.json beside the finished run: from then its
+verdicts do not count, until a rerun finishes, even if this one stops before its claim."""
 from __future__ import annotations
 
 import contextlib
@@ -38,6 +45,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import markers  # noqa: E402
 import on_main  # noqa: E402
 import wind_core as c  # noqa: E402  (core puts scripts/issued on the path)
 from r2 import Store  # noqa: E402
@@ -126,22 +134,51 @@ def truth_keys(rules: dict) -> dict[tuple[str, str], str]:
             for m in sorted({*truth_months(rules), *may_months(rules)})}
 
 
-def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], int]:
-    """(station, month) -> rows the history load wrote. Refuses unless every station-month is marked done."""
+def marker_states(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], tuple[str, int]]:
+    """(station, month) -> ("present" | "missing" | "not usable", rows). The one test of the observation markers: counts,
+    judge and pre-layout all go by it."""
     have = set(store.list(TRUTH_PREFIX))
     want = truth_keys(rules)
-    lacking = [k for k in want.values() if k not in have]
+    files = fetch(store, [k for k in want.values() if k in have], work)
+    out = {}
+    for k, key in want.items():
+        if key not in have:
+            out[k] = ("missing", 0)
+            continue
+        try:
+            m = json.loads(files[key].read_text())
+        except ValueError:
+            m = None
+        out[k] = ("present", m["rows"]) if markers.usable(m, k[1]) else ("not usable", 0)
+    return out
+
+
+def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], int]:
+    """(station, month) -> rows the history load wrote. Refuses unless every station-month is marked done."""
+    states = marker_states(rules, store, work)
+    want = truth_keys(rules)
+    lacking = [want[k] for k, (state, _) in states.items() if state == "missing"]
     if lacking:
         raise c.Refused(f"the observation load is not complete: {len(lacking)} of {len(want)} station-months are not marked "
                         f"(first {lacking[0]})")
-    out = {}
-    files = fetch(store, list(want.values()), work)
-    for k, key in want.items():
-        m = json.loads(files[key].read_text())
-        if not m.get("to") or not isinstance(m.get("rows"), int):
-            raise c.Refused(f"{key} does not say it covers the whole month")
-        out[k] = m["rows"]
-    return out
+    bad = [want[k] for k, (state, _) in states.items() if state == "not usable"]
+    if bad:
+        raise c.Refused(f"{bad[0]} does not say it covers the whole month ({len(bad)} markers are not usable)")
+    return {k: rows for k, (_, rows) in states.items()}
+
+
+def pre_layout(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
+    """Before the station pull's layout step: would counts and judge accept every observation marker? Yes or no only."""
+    require_main()
+    rules = c.load_rules(rules_path, pin)
+    bad = []
+    for (station, month), (state, _) in marker_states(rules, store, work).items():
+        say(f"{station} {month}: {state}")
+        if state != "present":
+            bad.append(f"{station} {month}")
+    say("every needed station-month marker is usable: " + ("no (" + ", ".join(bad) + ")" if bad else "yes"))
+    say("Not checked here: that the observation files can be read. counts checks that before it takes any record.")
+    return bad
 
 
 def ready(store: Store, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
@@ -192,12 +229,30 @@ def may_statement(may: dict, stations: list[str]) -> str:
     return "The last six UTC hours of 30 April, from May files: " + "; ".join(parts)
 
 
+OBS_WHERE = ("source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND period_label = 'obs' "
+             "AND list_contains(?, station_id)")
+
+
+def must_be_readable(rules: dict, store: Store, work: Path, loaded: dict) -> None:
+    """Every station-month marked with rows has rows that can be read. Station names and months only, no values: counts
+    asks this before its record, so an unreadable month refuses and nothing is committed."""
+    files = parquet(store, [f"archive/source=wind-obs/month={m}/" for m in sorted({*truth_months(rules), *may_months(rules)})],
+                    work, {})
+    found = set(query(files, "DISTINCT station_id, strftime(valid_end, '%Y-%m')", OBS_WHERE, [c.pool(rules)]))
+    refuse_unreadable(loaded, found)
+
+
+def refuse_unreadable(loaded: dict, found: set) -> None:
+    short = sorted(k for k, n in loaded.items() if n and k not in found)
+    if short:
+        raise c.Refused(f"{len(short)} station-months are marked with rows but none can be read (first {short[0]})")
+
+
 def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: dict, may: dict) -> dict[str, list]:
     """may is filled with month -> the stations with a report of 30 April's last hours in a May file."""
     stations = c.pool(rules)
     files = parquet(store, [f"archive/source=wind-obs/month={m}/" for m in truth_months(rules)], work, hashes)
-    where = ("source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND period_label = 'obs' "
-             "AND list_contains(?, station_id)")
+    where = OBS_WHERE
     rows = query(files, OBS_COLUMNS, where, [stations])
     readable = set()   # which station-Mays hold rows at all: station names only, nothing of May's later hours is used
     for month in may_months(rules):   # only the hours that are still 30 April local; nothing else of May is read
@@ -211,9 +266,7 @@ def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: di
             readable |= {(r[0], month) for r in query(late, "DISTINCT station_id", where, [stations])}
     rows = [(*r[:5], utc(r[5]), r[6], r[7], r[8], r[9]) for r in rows]
     have = {(r[3], f"{r[5]:%Y-%m}") for r in rows if f"{r[5]:%Y-%m}" not in may} | readable
-    short = sorted(k for k, n in loaded.items() if n and k not in have)
-    if short:
-        raise c.Refused(f"{len(short)} station-months are marked with rows but none can be read (first {short[0]})")
+    refuse_unreadable(loaded, have)
     return c.reports_from_rows(rows, stations)
 
 
@@ -308,11 +361,12 @@ def records(store: Store, kind: str) -> list[dict]:
                 raise c.Refused(f"{base} has files but no claim; look at the record by hand")
             claim = json.loads(store.get(first, Path(tmp) / f"c{n}.json").read_text())
             body = {x: json.loads(store.get(f"{base}{x}.json", Path(tmp) / f"{x}{n}.json").read_text())
-                    for x in ("result", "stopped", "closed") if f"{base}{x}.json" in keys}
+                    for x in ("result", "stopped", "closed", "set-aside") if f"{base}{x}.json" in keys}
             verdicts = (body.get("result") or body.get("closed") or {}).get("sources", {})
             out.append({"number": n, **claim, "finished": "result" in body,
                         "verdicts": {m: r["verdict"] for m, r in verdicts.items()},
-                        "stopped": body.get("stopped", {}).get("stopped"), "closed": body.get("closed", {}).get("closed")})
+                        "stopped": body.get("stopped", {}).get("stopped"), "closed": body.get("closed", {}).get("closed"),
+                        "aside": body.get("set-aside")})
     return out
 
 
@@ -322,8 +376,11 @@ UNFINISHED = "started, never finished, reason unknown"
 def state(x: dict) -> str:
     """What became of a run, in the words used everywhere it is shown."""
     if x["finished"]:
-        return ", ".join(f"{m} {v}" for m, v in x["verdicts"].items()) or "finished"
+        aside = f" (set aside for a rerun: {x['aside']['reason']})" if x["aside"] else ""
+        return (", ".join(f"{m} {v}" for m, v in x["verdicts"].items()) or "finished") + aside
     before = f"no verdict, stopped ({x['stopped']})" if x["stopped"] else UNFINISHED
+    if x.get("from_counts"):   # entered by close-stopped for a counts run: no official run was ever started
+        before = f"counts run {x['from_counts']}: {x['counts_state']}"
     if x["closed"]:
         return (f"closed as UNRESOLVED for {', '.join(x['verdicts'])} (reason: {x['closed']['reason']}; verifier: "
                 f"{x['closed']['verifier_ref']}). Before that: {before}")
@@ -336,6 +393,9 @@ NONE_COUNTS = "It must be made again (a documented error) or closed with close-s
 def standing(runs: list[dict]) -> str:
     """Which official verdicts count. The latest run decides; an earlier finished one never comes back by default."""
     x = runs[-1]
+    if x["finished"] and x["aside"]:
+        return (f"No verdict counts: run {x['number']}'s verdicts are set aside until a rerun finishes "
+                f"(reason: {x['aside']['reason']}; verifier: {x['aside']['verifier_ref']}).")
     if x["finished"]:
         return f"Verdicts that count: those of run {x['number']}."
     if x["closed"]:
@@ -383,13 +443,25 @@ def before_the_record(store: Store, say, what: str, rerun: bool = False):
         raise
 
 
+def set_aside(store: Store, say, reason: str, verifier: str) -> None:
+    """A rerun means an error is confirmed: from now the finished run's verdicts do not count, whatever becomes of this one."""
+    runs = records(store, "run")
+    if not runs or not runs[-1]["finished"]:
+        return
+    number = runs[-1]["number"]
+    if not runs[-1]["aside"]:
+        record(store, "run", number, "set-aside.json",
+               {"reason": reason, "verifier_ref": verifier, "commit": code_commit(), "at": datetime.now(c.UTC).isoformat()})
+    say(f"Run {number}'s verdicts are set aside until the rerun finishes. No verdict counts.")
+
+
 def require_main() -> None:
     if why := on_main.problem():
         raise c.Refused(why)
 
 
 @contextlib.contextmanager
-def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict, say=None):
+def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict, say):
     """Once a run is on record, whatever ends it early is written beside it: no verdict for any source."""
     try:
         yield
@@ -400,6 +472,9 @@ def stop_recorded(rules: dict, store: Store, kind: str, number: int, may: dict, 
                                                      "at": datetime.now(c.UTC).isoformat()})
         if kind == "run":
             say(f"Official run {number} stopped before its verdicts were written. No verdict counts. {NONE_COUNTS}")
+        else:
+            say(f"Counts run {number} stopped. Run counts again once a documented error is fixed; if none is found, close-stopped "
+                "records both sources as UNRESOLVED.")
         raise
 
 
@@ -430,6 +505,7 @@ def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str 
         commit = code_commit()
         hashes, may = {}, {}
         keys = load_forecast(rules, store, work, pulled, hashes, values=False)   # keys only; a short archive refuses here
+        must_be_readable(rules, store, work, loaded)
         before = records(store, "counts")
         runs = records(store, "run")
         for line in earlier_lines(before, "counts") + earlier_lines(runs) + ([standing(runs)] if runs else []):
@@ -438,7 +514,7 @@ def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str 
     started = {"rules_sha256": pin, "commit": commit, "at": datetime.now(c.UTC).isoformat()}
     record(store, "counts", number, "started.json", started)   # before any observation is read
     say(f"counts run {number} is on record; the look is committed")
-    with stop_recorded(rules, store, "counts", number, may):
+    with stop_recorded(rules, store, "counts", number, may, say):
         reports = load_reports(rules, store, work, loaded, hashes, may)
         claim = {**started, "inputs_sha256": inputs_hash(hashes), "may_files": may}
         record(store, "counts", number, "claim.json", claim)   # before anything is tallied
@@ -463,6 +539,8 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
           pin: str = c.PREREG_SHA256, self_test=None) -> dict:
     require_main()
     with before_the_record(store, say, "scored", bool(reason.strip())):
+        if reason.strip() and verifier.strip():
+            set_aside(store, say, reason, verifier)   # first: it holds even if this attempt goes no further
         rules, pulled, loaded = gate(store, work, rules_path, pin)
         if not any(x["finished"] and x["rules_sha256"] == pin for x in records(store, "counts")):
             raise c.Refused("no finished counts run is on record for this rules file")
@@ -523,8 +601,16 @@ def close_stopped(store: Store, say, reason: str = "", verifier: str = "", rules
         raise c.Refused("close-stopped needs --rerun-reason and --verifier-ref")
     rules = c.load_rules(rules_path, pin)
     runs = records(store, "run")
-    if not runs:
-        raise c.Refused("no official run is on record, so there is nothing to close (a stop before the claim needs no record)")
+    if not runs:   # a counts run that stopped leaves no way to an official run: enter the verdict as one
+        tries = records(store, "counts")
+        if not tries or tries[-1]["finished"]:
+            raise c.Refused("there is nothing to close: no official run is on record and the latest counts run did not stop "
+                            "(a stop before the claim needs no record)")
+        t = tries[-1]
+        record(store, "run", 1, "claim.json", {"rules_sha256": pin, "commit": code_commit(), "at": datetime.now(c.UTC).isoformat(),
+                                               "from_counts": t["number"], "counts_state": state(t),
+                                               "may_files": t.get("may_files", {})})
+        runs = records(store, "run")
     last = runs[-1]
     if last["finished"]:
         raise c.Refused(f"run {last['number']}'s verdicts are already written: it cannot be closed as stopped")
@@ -533,7 +619,8 @@ def close_stopped(store: Store, say, reason: str = "", verifier: str = "", rules
     body = {"sources": {m: {"verdict": "UNRESOLVED", "why": [f"closed after a stop or an unfinished run: {reason}"]}
                         for m in rules["sources"]},
             "closed": {"reason": reason, "verifier_ref": verifier}, "rules_sha256": pin, "commit": code_commit(),
-            "last_hours_of_30_april": may_statement(last.get("may_files", {}), c.pool(rules)),
+            "last_hours_of_30_april": may_statement(last["may_files"], c.pool(rules)) if last.get("may_files") else
+            "The last six UTC hours of 30 April, from May files: not established, the stopped run did not get that far",
             "at": datetime.now(c.UTC).isoformat()}
     record(store, "run", last["number"], "closed.json", body)
     runs = records(store, "run")
@@ -549,7 +636,7 @@ def say_and_summarise(line: str) -> None:
 
 
 def main(a: list[str]) -> int:
-    if len(a) < 2 or a[1] not in ("self-test", "ready", "counts", "judge", "close-stopped"):
+    if len(a) < 2 or a[1] not in ("self-test", "ready", "pre-layout", "counts", "judge", "close-stopped"):
         print(__doc__)
         return 2
     work, mode = Path(a[0]), a[1]
@@ -567,6 +654,8 @@ def main(a: list[str]) -> int:
         store = Store(f"s3://{os.environ['R2_BUCKET']}")
         if mode == "ready":
             return 1 if ready(store, say_and_summarise) else 0
+        if mode == "pre-layout":
+            return 1 if pre_layout(store, work, say_and_summarise) else 0
         if mode == "counts":
             counts(store, work, say_and_summarise)
         elif mode == "close-stopped":
