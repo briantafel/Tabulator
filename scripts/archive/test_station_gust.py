@@ -1,4 +1,5 @@
 """station_gust.py: config, rows, gaps, resume and the match comparison. No network."""
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,35 +11,72 @@ import station_gust as sg
 
 UTC = timezone.utc
 C = datetime(2025, 1, 15, 18, tzinfo=UTC)
-SET = tuple((s, 37.4644, -106.8044) if la is None else (s, la, lo) for s, la, lo in sg.STATIONS)  # KCPW filled in
+SET = sg.STATIONS
 PTS = {s: (i, la, lo) for i, (s, la, lo) in enumerate(SET)}
+N = len(SET)
+# an unchanged copy of scripts/wind/prereg.json at claude/wind-prereg e4f2fee7. Not at the real path: that would open the pull.
+RULES = Path(__file__).parent / "fixtures" / "station-gust-rules-e4f2fee7.json"
+RULES_SHA = "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020"
 
 
-def test_config_counts_match_the_spec():
+def test_config_counts():
     assert len(sg.cycles_of("hrrr")) == 906 and len(sg.cycles_of("nbm")) == 366
-    assert 906 * len(sg.SOURCES["hrrr"]["hours"]) * len(sg.STATIONS) == 45300
+    assert 906 * len(sg.SOURCES["hrrr"]["hours"]) * len(sg.STATIONS) == 36240
+    assert 366 * len(sg.SOURCES["nbm"]["hours"]) * len(sg.STATIONS) == 13176
     assert sorted({c.year + (c.month > 6) for c in sg.cycles_of("hrrr")}) == [2022, 2023, 2024, 2025, 2026]
-    assert 366 * len(sg.SOURCES["nbm"]["hours"]) * len(sg.STATIONS) == 16470
     assert all(c.hour == 18 for m in sg.SOURCES for c in sg.cycles_of(m))
+    assert sg.pending() == [] and "iem:KMYP" not in [s for s, _, _ in sg.STATIONS]
 
 
-def test_stations_equal_the_prereg_when_it_is_here():
-    p = Path(__file__).resolve().parents[1] / "wind" / "prereg.json"
-    if not p.exists():
+def test_the_rules_file_as_written_is_accepted():
+    assert hashlib.sha256(RULES.read_bytes()).hexdigest() == RULES_SHA
+    assert sg.prereg_problems(RULES) == []
+
+
+def the_rules(d, model):
+    return d["sources"][model]
+
+
+def pool(d):
+    return d["station_pool"]["stations"]
+
+
+@pytest.mark.parametrize("change", [
+    *[lambda d, i=i, k=k: pool(d)[i].update({k: pool(d)[i][k] + 0.0001}) for i in range(4) for k in ("lat", "lon")],
+    lambda d: pool(d).pop(),
+    lambda d: pool(d).append(dict(d["station_pool"]["held_out"][0])),          # Monarch back in the pool
+    lambda d: d["station_pool"]["held_out"].append(dict(pool(d)[0])),           # a pulled station held out
+    lambda d: pool(d)[0].update(station_id="iem:KLXV"),
+    *[lambda d, i=i: d["pending_brian"]["items"][i].update(status="pending") for i in range(5)],
+    *[lambda d, i=i: d["pending_brian"]["items"].pop(i) for i in range(5)],
+    *[lambda d, i=i: d["pending_brian"]["items"][i].update(status="refused") for i in (1, 3, 4)],
+    *[lambda d, m=m: the_rules(d, m)["forecast_hours"].pop() for m in ("hrrr", "nbm")],
+    *[lambda d, m=m: the_rules(d, m).update(cycle_utc=12) for m in ("hrrr", "nbm")],
+    *[lambda d, m=m: the_rules(d, m).update(field="WIND:10 m above ground") for m in ("hrrr", "nbm")],
+    *[lambda d, m=m: the_rules(d, m)["winters"]["judge"].pop() for m in ("hrrr", "nbm")],
+    *[lambda d, m=m: the_rules(d, m)["run_dates"][0].__setitem__(0, "2020-10-31") for m in ("hrrr", "nbm")],
+    lambda d: d["sources"].pop("nbm"),
+    lambda d: d["sources"].update(hrdps=dict(d["sources"]["hrrr"])),
+    lambda d: d.update(position_pending=["iem:KCPW"]),
+])
+def test_the_rules_file_altered_is_refused(tmp_path, change):
+    d = json.loads(RULES.read_text())
+    change(d)
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(d))
+    assert sg.prereg_problems(p)
+
+
+def test_the_rules_file_on_this_branch_agrees_when_it_is_here():
+    if not sg.PREREG.exists():
         pytest.skip("prereg.json is on branch claude/wind-prereg, not merged here yet")
-    pre = json.loads(p.read_text())
-    theirs = {s["station_id"]: (s["lat"], s["lon"]) for s in pre["station_pool"]["stations"]}
-    assert list(theirs) == [s for s, _, _ in sg.STATIONS]
-    assert all(theirs[s] == (la, lo) for s, la, lo in sg.STATIONS if la is not None)
-    for m, cfg in sg.SOURCES.items():
-        assert tuple(pre["sources"][m]["forecast_hours"]) == cfg["hours"]
-        assert pre["sources"][m]["cycle_utc"] == cfg["cycle"]
+    assert sg.prereg_problems() == []
 
 
 def test_rows_are_instants_in_kmh_and_a_hole_is_no_row():
-    vals = {21: np.array([10.0, np.nan, 0.0, 5.0, 20.0])}
+    vals = {21: np.array([10.0, np.nan, 0.0, 5.0])}
     rows, holes = sg.rows_of("nbm", C, vals, PTS, "2026-12-24T00:00:00Z", "r")
-    assert holes == ["iem:KCCU@f021"] and len(rows) == 4
+    assert holes == ["iem:KCCU@f021"] and len(rows) == 3
     r = rows[0]
     assert (r["source"], r["variable"], r["unit"], r["value"], r["station_id"]) == ("station-gust", "gust_inst", "km/h", 36.0, "iem:KCPW")
     assert r["valid_start"] == r["valid_end"] == "2025-01-16T15:00:00Z" and r["issued_at"] == "2025-01-15T18:00:00Z"
@@ -48,7 +86,7 @@ def test_rows_are_instants_in_kmh_and_a_hole_is_no_row():
 
 def test_implausible_value_stops_the_run():
     with pytest.raises(RuntimeError, match="implausible"):
-        sg.rows_of("hrrr", C, {20: np.array([200.0, 1, 1, 1, 1])}, PTS, "t", "r")
+        sg.rows_of("hrrr", C, {20: np.array([200.0, 1, 1, 1])}, PTS, "t", "r")
 
 
 def test_compare_wants_every_block_on_both_sides():
@@ -82,7 +120,7 @@ def fake(monkeypatch, tmp_path):
         return {h: None if (cycle.day, h) in state["lack"] else ("u", (0, 1)) for h in hours}
 
     monkeypatch.setattr(sg, "locate", locate)
-    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(5, 10.0) for h, r in refs.items() if r})
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(N, 10.0) for h, r in refs.items() if r})
     monkeypatch.setattr(sg.subprocess, "run", lambda *a, **k: None)
 
     def upload(src, key, *extra):
@@ -101,7 +139,7 @@ def test_a_missing_hour_is_recorded_and_has_no_row(fake):
     state["lack"] = {(15, 20)}
     assert sg.pull(work, ["hrrr"], False, 0) == 0
     m = markers(work)["hrrr-2025011518"]
-    assert m["missing_hours"] == [20] and m["rows"] == 45
+    assert m["missing_hours"] == [20] and m["rows"] == 36
     assert uploads[-1][0] == "station-gust/done/"   # markers go after the rows
 
 
@@ -147,9 +185,9 @@ def test_nbm_takes_only_the_plain_gust_line_and_exactly_one():
     assert sg.nbm_gust_line("\n".join([plain, plain.replace("1:0:", "2:100:")]), 21) is None
 
 
-def test_kcpw_is_pending_and_a_real_pull_refuses_before_asking_for_anything(monkeypatch, tmp_path):
-    assert sg.pending() == ["iem:KCPW"] and len(sg.points()) == 4
+def test_a_pending_position_refuses_any_pull_before_asking_for_anything(monkeypatch, tmp_path):
     monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setattr(sg, "STATIONS", (("iem:KCPW", None, None), *SET[1:]))
     for name in ("done_keys", "locate", "upload"):
         monkeypatch.setattr(sg, name, lambda *a, **k: pytest.fail("touched before refusing"))
     for dry in (False, True):
@@ -157,15 +195,30 @@ def test_kcpw_is_pending_and_a_real_pull_refuses_before_asking_for_anything(monk
             sg.pull(tmp_path, ["hrrr"], dry, 0)
 
 
+def test_markers_carry_the_rules_hash(fake, monkeypatch):
+    work = fake[0]
+    monkeypatch.setattr(sg, "PREREG", RULES)
+    assert sg.pull(work, ["hrrr"], False, 0) == 0
+    assert {m["prereg_sha256"] for m in markers(work).values()} == {RULES_SHA}
+
+
+def test_cell_edge_distance_on_a_square_grid():
+    k = 6371000 * np.pi / 180
+    y, x = np.mgrid[-3:4, -3:4] * 3000.0
+    lat, lon = (y / k).ravel(), (x / k).ravel()
+    assert round(sg.edge_m(lat, lon, 24, 0.0, 1000.0 / k)) == 500
+    assert round(sg.edge_m(lat, lon, 24, 0.0, 0.0)) == 1500
+
+
 def test_no_gust_value_is_printed(fake, capsys, monkeypatch):
     work, uploads, state = fake
-    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(5, 12.3456) for h, r in refs.items() if r})
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(N, 12.3456) for h, r in refs.items() if r})
     assert sg.pull(work, ["hrrr"], True, 0) == 0
     out = capsys.readouterr()
     text = out.out + out.err
-    assert "100 rows" in text and "44.4" not in text and "km/h" not in text
+    assert "80 rows" in text and "44.4" not in text and "km/h" not in text
     with pytest.raises(RuntimeError) as e:
-        sg.rows_of("hrrr", C, {20: np.full(5, 200.0)}, PTS, "t", "r")
+        sg.rows_of("hrrr", C, {20: np.full(N, 200.0)}, PTS, "t", "r")
     assert "720" not in str(e.value)
 
 
@@ -252,7 +305,7 @@ def stored(monkeypatch, tmp_path):
     monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: PTS)
     state = {"lack": set()}
     monkeypatch.setattr(sg, "locate", lambda m, c, hours: {h: None if (c.day, h) in state["lack"] else ("u", (0, 1)) for h in hours})
-    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(5, 10.0) for h, r in refs.items() if r})
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(N, 10.0) for h, r in refs.items() if r})
     attempt = iter(range(1, 9))
 
     def run():  # a new work folder and attempt number each time, as a new dispatch has
@@ -270,23 +323,23 @@ def test_a_job_killed_between_rows_and_markers_does_not_write_the_month_again(st
     b.die = (KeyboardInterrupt, after)
     with pytest.raises(KeyboardInterrupt):
         run()
-    assert len(b.rows()) == 95 and len(b.markers()) == after
+    assert len(b.rows()) == 76 and len(b.markers()) == after
     b.die = None
     assert run() == 0
     rows = b.rows()
-    assert len(rows) == 95 and len(set(rows)) == 95
+    assert len(rows) == 76 and len(set(rows)) == 76
     assert b.markers() == ["hrrr-2025011518", "hrrr-2025011618"]
     m = json.loads((b.root / "station-gust/done/hrrr-2025011618.json").read_text())
-    assert m["missing_hours"] == [25] and m["rows"] == 45
+    assert m["missing_hours"] == [25] and m["rows"] == 36
 
 
 def test_a_failed_marker_upload_is_red_and_the_rerun_repairs_it(stored):
     b, run, state = stored
     b.die = (RuntimeError, 0)
-    assert run() == 1 and len(b.rows()) == 100 and b.markers() == []
+    assert run() == 1 and len(b.rows()) == 80 and b.markers() == []
     b.die = None
-    assert run() == 0 and len(b.rows()) == 100 and len(b.markers()) == 2
-    assert run() == 0 and len(b.rows()) == 100
+    assert run() == 0 and len(b.rows()) == 80 and len(b.markers()) == 2
+    assert run() == 0 and len(b.rows()) == 80
 
 
 def test_a_run_with_no_file_left_unmarked_can_still_be_marked(stored):
@@ -295,7 +348,7 @@ def test_a_run_with_no_file_left_unmarked_can_still_be_marked(stored):
     b.die = (RuntimeError, 0)
     assert run() == 1
     b.die = None
-    assert run() == 0 and len(b.rows()) == 50 and len(b.markers()) == 2
+    assert run() == 0 and len(b.rows()) == 40 and len(b.markers()) == 2
 
 
 def test_rows_that_do_not_fit_the_config_stop_the_month(stored, monkeypatch):
@@ -303,9 +356,9 @@ def test_rows_that_do_not_fit_the_config_stop_the_month(stored, monkeypatch):
     b.die = (RuntimeError, 0)
     assert run() == 1
     b.die = None
-    monkeypatch.setattr(sg, "STATIONS", SET[:4])
+    monkeypatch.setattr(sg, "STATIONS", SET[:3])
     monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: {x["id"]: PTS[x["id"]] for x in p})
-    assert run() == 1 and len(b.rows()) == 100 and b.markers() == []
+    assert run() == 1 and len(b.rows()) == 80 and b.markers() == []
 
 
 def rewrite(b, sql):
@@ -362,7 +415,7 @@ def test_a_recovered_gap_the_source_does_not_have_is_loud_and_unmarked(stored, c
 
 def test_a_recovered_value_gap_the_source_also_lacks_is_marked(stored, monkeypatch):
     b, run, state = stored
-    holed = np.array([10.0, np.nan, 10.0, 10.0, 10.0])
+    holed = np.array([10.0, np.nan, 10.0, 10.0])
     monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: holed for h, r in refs.items() if r})
     b.die = (RuntimeError, 0)
     assert run() == 1
@@ -376,6 +429,7 @@ def test_a_recovered_value_gap_the_source_also_lacks_is_marked(stored, monkeypat
 def rules():
     two = lambda first, last: {"first_valid_day": first, "last_valid_day": last, "days": 181}
     src = {m: {"model": m, "field": c["field"], "forecast_hours": list(c["hours"]), "cycle_utc": c["cycle"],
+               "run_dates": [[f"{x[:4]}-{x[4:6]}-{x[6:]}" for x in r.split("-")] for r in c["runs"].split(",")],
                "winters": [two(*w) for w in sorted(sg.config_winters(m))]} for m, c in sg.SOURCES.items()}
     return {"sources": src, "station_pool": {"stations": [{"station_id": s, "lat": la, "lon": lo} for s, la, lo in sg.STATIONS]},
             "pending_brian": {"rule": "no step runs while any status is 'pending'",
@@ -437,7 +491,7 @@ def first(d):
     lambda d: d["pending_brian"]["items"].pop(),
     lambda d: d.update(pending=["add_KC99"]),
     lambda d: d.update(pending="yes"),
-    lambda d: first(d).update(status="refused"),                      # KMYP refused but still in the pool
+    lambda d: d["pending_brian"]["items"][1].update(status="refused"),  # KC99 refused but still in the pool
     lambda d: d["pending_brian"]["items"].append({"id": "move_KCPW", "status": "refused"}),
     lambda d: d["sources"]["hrrr"].update(field="GUST:10 m above ground"),
     lambda d: d["sources"]["nbm"].pop("field"),
@@ -453,9 +507,9 @@ def test_anything_short_of_a_clear_answer_refuses(monkeypatch, tmp_path, change)
 
 
 def test_a_refused_station_that_left_the_pool_and_config_is_accepted(monkeypatch, tmp_path):
-    monkeypatch.setattr(sg, "STATIONS", tuple(s for s in SET if s[0] != "iem:KMYP"))
+    monkeypatch.setattr(sg, "STATIONS", tuple(s for s in SET if s[0] != "iem:KC99"))
     d = rules()
-    first(d)["status"] = "refused"
+    d["pending_brian"]["items"][1]["status"] = "refused"
     d["pending_brian"]["items"][2]["status"] = "refused"
     p = tmp_path / "prereg.json"
     p.write_text(json.dumps(d))

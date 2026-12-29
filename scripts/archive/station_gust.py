@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""One-off pull for the past-winter wind test: HRRR and NBM forecast gusts read AT five Colorado ridge stations.
+"""One-off pull for the past-winter wind test: HRRR and NBM forecast gusts read AT four Colorado ridge stations.
 
     python3 scripts/archive/station_gust.py <workDir> pull [--model hrrr|nbm|all] [--dry-run] [--limit N]
     python3 scripts/archive/station_gust.py <workDir> check
     python3 scripts/archive/station_gust.py <workDir> layout | positions
 
-Spec: claude/wind-past-winter-test-2026-12-24.md (branch claude/wind-prereg). Everything that may still change is in the
+Rules: scripts/wind/prereg.json (branch claude/wind-prereg). Everything that may still change is in the
 CONFIG block below. This script reads forecasts only: it never reads an observation and computes no score.
 
 pull   one row per station, run and instant, as issued: source=station-gust, variable gust_inst (km/h), period_label
@@ -14,18 +14,20 @@ pull   one row per station, run and instant, as issued: source=station-gust, var
        hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
        another run's value. A run whose rows are already in the bucket but has no marker (a stopped job) is marked
        from those rows and not written again. It also refuses unless scripts/wind/prereg.json is on the branch,
-       has nothing pending, and lists the same stations, hours, cycles and winters as CONFIG. A pull, dry or real, refuses to start while any station position is pending. No gust value of the
+       has nothing pending, and lists the same stations, hours, cycles, run dates and winters as CONFIG. Every marker carries that file's sha256. A pull, dry or real, refuses to start while any station position is pending. No gust value of the
        pool stations is ever printed: counts, gaps and pass/fail only. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
 check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
        (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
        grid-point distances. Exit 1 unless every block matches to 0.01 km/h.
 layout   one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cell,
            read at the resort point of check, never at a pool station.
-positions  for each station every candidate position (spec, repo, IEM metadata), its grid cell and model terrain height.
+positions  for each station its position in CONFIG and those of the repo and IEM metadata: grid cell, distance to the
+           cell's edge and model terrain height.
 """
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -48,17 +50,12 @@ from upper_air import bucket, get_range, grid_from, http, iso, log, nearest, par
 ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------- CONFIG (the spec's choices, all in one place)
-STATIONS = (  # id, lat, lon: the state's own site pages, as in the spec (not IEM's positions)
-    ("iem:KCPW", None, None),           # Wolf Creek Pass: PENDING, forecasting chooses (KCPW_CANDIDATES)
+STATIONS = (  # id, lat, lon: scripts/wind/prereg.json, station_pool.stations (claude/wind-prereg e4f2fee7, amendment 3)
+    ("iem:KCPW", 37.4930, -106.8011),   # Wolf Creek Pass, the map pin on the state's page
     ("iem:KCCU", 39.475, -106.1525),    # Copper Mountain
-    ("iem:K0CO", 39.7958, -105.7644),   # Berthoud Pass
-    ("iem:KMYP", 38.4972, -106.3197),   # Monarch Pass
+    ("iem:K0CO", 39.7954, -105.7639),   # Berthoud Pass
     ("iem:KC99", 39.8689, -105.5533),   # Dakota Hill
-)
-KCPW_CANDIDATES = {  # 1.65 km apart, different HRRR cells; until one is in STATIONS a real pull refuses to run
-    "spec (state airport page)": (37.4644, -106.8044),
-    "repo and IEM": (37.45, -106.8),
-}
+)  # iem:KMYP (Monarch Pass) is held out by the rules: not pulled
 MAX_KM = 3.0
 SOURCES = {  # model -> run cycle (UTC), forecast hours, run dates (inclusive)
     "hrrr": dict(field="GUST:surface", cycle=18, hours=tuple(range(20, 30)), runs="20211031-20220429,20221031-20230429,20231031-20240429,20241031-20250429,20251031-20260429"),
@@ -72,7 +69,7 @@ CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is alr
 # ----------------------------------------------------------------
 
 # Brian's questions that the rules file must carry (pending_brian.items). "add_<station>" refused: that station leaves the pool.
-BRIAN_ITEMS = ("add_KMYP", "add_KC99", "under_covered_station_leaves")
+BRIAN_ITEMS = ("add_KMYP", "add_KC99", "under_covered_station_leaves", "hrrr_three_judging_winters", "positions_K0CO_KMYP")
 PREREG = ROOT / "scripts/wind/prereg.json"  # arrives from claude/wind-prereg; a real pull refuses without it
 SOURCE = "station-gust"
 PARSER_VERSION = "station-gust-1"
@@ -150,9 +147,13 @@ def brian_problems(d: dict) -> list[str]:
             station = "iem:" + i["id"][4:]
             if station in pool or station in {s for s, _, _ in STATIONS}:
                 out.append(f"{i['id']} was refused but {station} is still in the pool or the config")
-        elif i["status"] == "refused" and i["id"] not in BRIAN_ITEMS:
+        elif i["status"] == "refused" and i["id"] != "under_covered_station_leaves":
             out.append(f"{i['id']} was refused and this code does not know what that removes")
     return out
+
+
+def prereg_sha256() -> str:
+    return hashlib.sha256(PREREG.read_bytes()).hexdigest()
 
 
 def no_twice(pairs):
@@ -173,6 +174,9 @@ def prereg_problems(path: Path | None = None) -> list[str]:
         theirs = sorted(((s["station_id"], s["lat"], s["lon"]) for s in d["station_pool"]["stations"]), key=lambda s: s[0])
         if theirs != sorted(STATIONS, key=lambda s: s[0]):
             out.append("stations differ from the config")
+        held = {x["station_id"] for x in d["station_pool"].get("held_out", [])} & {x for x, _, _ in STATIONS}
+        if held:
+            out.append(f"held out by the rules but in the config: {', '.join(sorted(held))}")
         if set(d["sources"]) != set(SOURCES):
             out.append(f"sources differ: prereg has {sorted(d['sources'])}")
         for model in sorted(set(SOURCES) & set(d["sources"])):
@@ -185,6 +189,8 @@ def prereg_problems(path: Path | None = None) -> list[str]:
                 out.append(f"{model}: forecast hours differ")
             if src["cycle_utc"] != cfg["cycle"]:
                 out.append(f"{model}: cycle differs")
+            if [f"{a}/{b}".replace("-", "").replace("/", "-") for a, b in src["run_dates"]] != cfg["runs"].split(","):
+                out.append(f"{model}: run dates differ")
             # a source's own winters if it lists them, else the file's
             winters = winters_in(src.get("winters", d.get("winters")))
             if winters != config_winters(model):
@@ -434,7 +440,8 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
     done = done_keys() if os.environ.get("R2_BUCKET") else set()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = iso(datetime.now(timezone.utc))
-    lines, failures = [], []
+    rules = prereg_sha256() if PREREG.exists() else None  # None only where a test stands in for the check
+    lines, failures = [f"rules file sha256 {rules}"], []
     for model in models:
         wanted = cycles_of(model)
         todo = [c for c in wanted if f"{model}-{c:%Y%m%d%H}" not in done]
@@ -457,6 +464,7 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 try:
                     found = recover(work, model, month, of_month, [c for c in wanted if f"{c:%Y-%m}" == month])
                     if found:
+                        found = [{**m, "prereg_sha256": rules} for m in found]
                         write_markers(work / f"recovered-{run_id}", found)
                         written_before = True
                         runs_back = {m["key"] for m in found}
@@ -495,7 +503,8 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                     log(f"  GAP {gaps[-1]}")
                 rows += got
                 markers.append({"key": key, "cycle": iso(cycle), "model": model, "rows": len(got), "missing_hours": missing,
-                                "missing_values": holes, "run_id": run_id, "parser_version": PARSER_VERSION})
+                                "missing_values": holes, "run_id": run_id, "parser_version": PARSER_VERSION,
+                                "prereg_sha256": rules})
             if not markers:
                 continue
             if not rows and not written_before:
@@ -643,20 +652,17 @@ def layout(work: Path) -> int:
 
 # ---------------------------------------------------------------- positions (metadata and model terrain only)
 def candidate_positions() -> dict[str, list[tuple[str, float, float]]]:
-    """station_id -> [(where the position comes from, lat, lon)]. Station metadata only: no reading is asked for."""
+    """station_id -> [(where the position comes from, lat, lon)], the config's first. Station metadata only: no reading."""
     listed = json.loads((ROOT / "src/data/wind-stations.json").read_text())
     out = {}
     for sid, la, lo in STATIONS:
         short = sid.split(":")[1]
-        if la is None:
-            out[sid] = [(f"config candidate: {n}", *p) for n, p in KCPW_CANDIDATES.items()]
-        else:
-            out[sid] = [("spec (state airport page, Colorado Division of Aeronautics)", la, lo)]
+        out[sid] = [("config (the rules file)", la, lo)]
         repo = next((s for part in ("nws", "iem") for ss in listed[part].values() for s in ss
                      if s["id"] == short and "lat" in s), None)
         if repo:
             out[sid].append(("repo src/data/wind-stations.json", repo["lat"], repo["lon"]))
-        code = short[1:]  # IEM drops the K of these five
+        code = short[1:]  # IEM drops the K of these
         try:
             meta = json.loads(http(f"https://mesonet.agron.iastate.edu/api/1/station/{code}.json", retries=4).decode())
             hit = next(x for x in meta["data"] if x["network"] == "CO_ASOS")
@@ -681,6 +687,26 @@ def terrain_ref(model: str, cycle: datetime, lead: int):
     return (url, hit[0]) if len(hit) == 1 else None
 
 
+def edge_m(lat: np.ndarray, lon: np.ndarray, cell: int, la: float, lo: float) -> float:
+    """Distance in m from (la, lo), whose nearest grid point is cell, to the edge of that cell: the closest of the lines
+    half way between cell and any point around it. From the file's own grid points, on a flat local plane."""
+    lon = np.where(lon > 180, lon - 360, lon)
+    box = np.where((np.abs(lat - la) < 0.1) & (np.abs(lon - lo) < 0.15))[0]
+    k = 6371000 * math.pi / 180
+    x, y = (lon[box] - lo) * k * math.cos(math.radians(la)), (lat[box] - la) * k
+    c = int(np.where(box == cell)[0][0])
+    d2, apart = x * x + y * y, np.hypot(x - x[c], y - y[c])
+    other = apart > 0
+    return float(np.min((d2[other] - d2[c]) / (2 * apart[other])))
+
+
+def grid_arrays(model: str, ref) -> tuple[np.ndarray, np.ndarray]:
+    url, (start, end) = ref
+    if model == "hrrr":
+        return grid_from(get_range(url, start, end))
+    return grid_from(nbm.http(f"{nbm.BUCKET_URL}/{url}", headers={"Range": f"bytes={start}-{end if end is not None else ''}"}))
+
+
 def positions(work: Path) -> int:
     cands = candidate_positions()
     asked = [{"id": f"{sid}|{n}", "latlon": [la, lo]} for sid, cs in cands.items() for n, (_, la, lo) in enumerate(cs) if la is not None]
@@ -690,6 +716,7 @@ def positions(work: Path) -> int:
         lead = SOURCES[model]["hours"][0]
         ref = locate(model, cycle, [lead])[lead]
         pts = grid_points(model, ref, asked)
+        lats, lons = grid_arrays(model, ref)
         ground = terrain_ref(model, cycle, lead)
         height = None if ground is None else np.asarray(field(model, ground), dtype=float)
         lines.append(f"{model}: run {cycle:%Y-%m-%d %H}z, terrain " + ("from the same file" if ground else "NOT IN THIS FILE"))
@@ -702,7 +729,8 @@ def positions(work: Path) -> int:
                 cell, glat, glon = pts[f"{sid}|{n}"]
                 h = "not available" if height is None else f"{height[cell]:.0f} m"
                 lines.append(f"    {la:.4f},{lo:.4f} [{where}] {km(cs[0][1], cs[0][2], la, lo):.2f} km from the first; cell {cell} at "
-                             f"{glat:.4f},{glon:.4f}, {km(la, lo, glat, glon):.2f} km away, model terrain {h}")
+                             f"{glat:.4f},{glon:.4f}, {km(la, lo, glat, glon):.2f} km away, "
+                             f"cell edge {edge_m(lats, lons, cell, la, lo):.0f} m, model terrain {h}")
     report("station positions and grid cells (no readings)", lines)
     return 0
 
