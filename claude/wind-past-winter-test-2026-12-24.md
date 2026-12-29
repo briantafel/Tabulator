@@ -147,22 +147,25 @@ One gap in the wording, said openly: the rule exempts "the reads listed in discl
 
 ### Second note of 2026-12-29, before the first pull: how the scorer reads the rules
 
-Written by the forecasting agent after reviewing the scorer (branch `claude/wind-scorer`, 04788798), on made-up data only. The rules file does not change. Where this note and the rules file differ, the rules file wins.
+Written by the forecasting agent after reviewing the scorer at 04788798, on made-up data only, and brought level the same day with its later changes up to 80d047f0. The rules file does not change. Where this note and the rules file differ, the rules file wins.
 
 **Which verdict counts after a rerun.** A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. The latest finished run then gives the verdict, whether it helps or hurts a source. A run is finished once its verdicts are written. They are written before the diagnostics, so a diagnostic that crashes changes nothing. Every earlier run, and its verdict if it reached one, is shown beside the latest.
+
+**A rerun request sets the old verdicts aside at once.** From the moment it is made, with its reason and the verifier's reference, no verdict counts, even if that attempt ends before it is on record. The old verdicts never come back by themselves, only by a rerun that finishes. That holds for a mistaken request too: a rerun on the same code and data gives the same verdicts again. A rerun that is on record and then stops can also be closed as UNRESOLVED, as below. The set-aside verdicts stay on show with the reason, so an unwelcome result cannot quietly disappear.
 
 **What a stop means.** Some faults stop the run instead of giving a verdict, such as a fitted multiplier under 0.5 or over 3. A stop hits both sources, because one run judges both.
 
 - **Before the run is on record:** nothing has been scored. It uses nothing up and needs no record of its own. If counts has already run, the official run is still owed.
 - **After it is on record, before its verdicts are written:** the stop is recorded with its reason. A job that was killed shows as "started, never finished, reason unknown". There are two ways on. If an error is found and confirmed, it is corrected and the run is made again under the rerun rule. If none is found, the run is closed as stopped (`close-stopped`), with a written reason and the verifier's reference: both sources are recorded as UNRESOLVED and their judging winters are used up.
 - **Until one of the two is done, there is no verdict that counts,** also when an earlier run did finish: that run was being replaced because of a confirmed error.
+- **Counts that stopped or never finished,** with no official run on record: fix a documented error and run counts again, or, if no error is found, close it the same way. That records both sources as UNRESOLVED and uses up the winters.
 - A run whose verdicts are written cannot be closed as stopped.
 
 **The seven readings, as confirmed:**
 
 1. **Gust look-back:** exactly 30 days, the moment 30 days earlier included. It sees only data from 31 days before the winter's first day, so for the last three days of October, used only for "same as today", it can be up to about three days shorter.
 2. **At least two stations:** a station counts if it has at least one used row.
-3. **Calls matched to events:** this table uses the fit's cut and its rule for ties, but not the 0.5 to 3 limits. Those apply only to the multiplier fitted on the fit winters. The scorer first applied them here too, which could have erased a verdict; that is to be corrected before the pull.
+3. **Calls matched to events:** this table uses the fit's cut and its rule for ties, but not the 0.5 to 3 limits. Those apply only to the multiplier fitted on the fit winters. The scorer first applied them here too, which could have erased a verdict; that has been corrected.
 4. **Days lost:** no report in lift hours; a windy report but under 6 valid hours; under 6 valid hours otherwise. Ice losses count lift-hour reports, station-hours and lift days, for each rule by itself and for all three together. Printed only.
 5. **Storms:** counts prints them for each station by itself and for all stations that are in that winter together. The storm rule that decides uses the used rows of the judging winters.
 6. **Diagnostics:** leaving a station out keeps the multiplier. Forecast against observed gust is the median, by station and lead, of the forecast before any multiplier over the day's highest lift-hour gust, leaving out reports marked by ice and gusts below their own mean. The block that "helps most" is the one whose removal lowers the difference most. None of these decides anything.
@@ -174,7 +177,13 @@ Only reading 3, as first built, could realistically have changed a verdict.
 
 So the rules as written require the May file, for each winter. Counts and the official run must refuse if a pool station's May is not marked as loaded, or is marked as holding rows that cannot be read, as for every other month. A May that is loaded and empty is a gap at the station, not a reason to refuse. Nothing of May after 30 April Colorado time is used.
 
-Leaving those hours out could change at most one lift day per station and winter: 30 April could keep reports that the ice rules remove. That could move a verdict only if a sample count or a range sat right on its line, so it is very unlikely but not impossible. An earlier draft of this note said no lift day is touched. That was wrong; data-engineer found it on made-up reports.
+Leaving those hours out could change two things: one lift day per station and winter, because 30 April could keep reports that the ice rules remove, and the 10% gust share, by about 0.1% of a winter's reports, which could put a station sitting right on that line in or out of the whole winter. Either could move a verdict only if a count, a share or a range sat right on its line, so it is very unlikely but not impossible. An earlier draft of this note said no lift day is touched. That was wrong; data-engineer found it on made-up reports.
+
+**When a month of observations counts as loaded.** Each station-month needs its done marker. A marker that says where its month ends covers the whole month. An older marker without that counts only if it was written after its month had ended, which is the loader's own rule. Counts refuses, before it makes any record, if a month marked as holding rows has none that can be read. For that check it reads station names and months only.
+
+**Checking the markers before the freeze** (`pre-layout`) does not start the freeze. It is not counts, opens no observation or forecast file, tallies nothing about wind, and prints only present, missing or not usable. The marker files themselves also hold monthly counts of hours with a gust, so nobody should open or print them by hand before the freeze.
+
+**Reloading a month that cannot be read, after the freeze,** needs no amendment. It repairs the data and changes no rule. It must be the same source, station and loader, for the whole month, because the month cannot be read and not because of what it shows. A dated note says which month, why and when. Once counts or the official run has used that month, a reload is a data correction: a documented error and the verifier's confirmation come first, then counts or the official run is made again. Nothing else about the pool, the winters or the other months changes with it.
 
 ## Reader: changes against the design
 
