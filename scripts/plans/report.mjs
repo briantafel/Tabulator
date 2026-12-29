@@ -14,13 +14,17 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import { R2_CHECKS } from "../ops/health-registry.mjs";
 import { testData } from "./watch.mjs";
 
 export const STAGES = ["stopped", "waiting", "design", "testing", "trial", "ready", "live", "parked", "you"];
 export const IDEA_STATUSES = ["open", "parked", "rejected", "in-trial", "in-use", "proven", "dropped"];
-export const USE = ["in the live forecast", "behind a switch, off", "running alongside, not shown", "collected but unused", "waiting for a test", "failed", "dropped"];
+export const USE = ["in the live forecast", "shown in the app, not a forecast input", "behind a switch, off", "running alongside, not shown", "collected but unused", "waiting for a test", "not collected", "failed", "dropped"];
+/* A list of sources or ideas says what we meant, not what runs: it proves nothing. */
+export const NOT_PROOF = ["claude/sources.json", "claude/ideas-ledger.json"];
 const PAGE_FIELDS = ["thread", "stage", "title", "does", "found", "dataUsed", "next", "better", "use", "usableEstimate", "usableSort", "usableBasis", "links", "resultPointer", "lastRun"];
 const STALE_DAYS = 21;
 
@@ -29,6 +33,11 @@ export const scrub = (s) => String(s).replace(/(source-)?snow-?forecast(\.com)?(
 const days = (from, today) => Math.round((Date.parse(today) - Date.parse(from)) / 86400e3);
 const cell = (s) => String(s ?? "").replaceAll("|", "/").replaceAll("\n", " ");
 const stop = (msg) => { throw new Error(`report: ${msg}`); };
+/* A real calendar day, written YYYY-MM-DD. Date.parse alone accepts 2027-02-31. */
+export const realDay = (s) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+export const NO_GOALS = "goals not in this copy";
+export const lastRan = (i) => i.entry.lastRun ? `run ${i.entry.lastRun.run}, ${i.entry.lastRun.date}` : i.type === "trial" && i.entry.runs.length ? `run ${i.entry.runs.at(-1).run_id}, ${i.entry.runs.at(-1).date}`
+  : i.last ? `${i.last} (an earlier run; this entry itself has not run)` : "never";
 
 export function load(root = ".") {
   const json = (p) => JSON.parse(readFileSync(join(root, p), "utf8"));
@@ -40,6 +49,7 @@ export function load(root = ".") {
 const WEEK = 7 * 86400e3;
 /* Brian's goal against our estimate. Positive weeks: the goal is that much EARLIER than the estimate. */
 export function goalLine(i, goals) {
+  if (!goals) return NO_GOALS;
   const goal = goals[i.id];
   if (!goal) return "no goal set";
   const est = i.stage === "live" ? "already live" : i.stage === "stopped" ? "finished, no launch planned" : i.sort ? `${i.sort} (${i.launch})` : "no honest date yet";
@@ -50,7 +60,7 @@ export function goalLine(i, goals) {
   return `${goal}. Estimate: ${est}. Gap: ${gap}. Could bring it forward: ${lever}`;
 }
 export function readGoals(obj) {
-  for (const [id, d] of Object.entries(obj)) if (d && !(/^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)))) stop(`the goal for "${id}" is not a YYYY-MM-DD date: ${d}`);
+  for (const [id, d] of Object.entries(obj)) if (d && !realDay(d)) stop(`the goal for "${id}" is not a YYYY-MM-DD date: ${d}`);
   return obj;
 }
 
@@ -146,12 +156,14 @@ export function useRows(d, today) {
   const covered = new Set(d.sources.sources.flatMap((x) => x.registry));
   for (const x of d.sources.sources) {
     if (!USE.includes(x.status)) stop(`source "${x.id}" has an unknown status "${x.status}"`);
-    const text = d.read(x.proof.file);
-    const found = text?.includes(x.proof.contains);
+    const none = x.status === "not collected";
+    if (!none && !x.proof) stop(`source "${x.id}" has no proof`);
+    if (NOT_PROOF.includes(x.proof?.file)) stop(`source "${x.id}" is proved by ${x.proof.file}, which proves nothing`);
+    const found = !none && d.read(x.proof.file)?.includes(x.proof.contains);
     const tested = items.filter((i) => i.last && i.data.some((n) => x.aliases.includes(n))).map((i) => i.last).sort().at(-1);
     const s = suggestions(d, [x.id, x.name], x.better, x.use);
-    rows.push({ name: x.name, id: x.id, kind: "source", status: x.status, proof: found ? `"${x.proof.contains}" in ${x.proof.file}` : `PROOF NOT FOUND: "${x.proof.contains}" is not in ${x.proof.file}`,
-      feeds: x.now, since: x.status === "in the live forecast" ? "in use" : tested ? `${days(tested, today)}` : "never tested", next: s.use ? "see Put it to use" : "no suggestion yet", who: "data-engineer", ...s });
+    rows.push({ name: x.name, id: x.id, kind: "source", status: x.status, proof: none ? "nothing to prove: not collected" : found ? `"${x.proof.contains}" in ${x.proof.file}` : `PROOF NOT FOUND: "${x.proof.contains}" is not in ${x.proof.file}`,
+      feeds: x.now, since: x.status === "in the live forecast" || x.status === USE[1] ? "in use" : tested ? `${days(tested, today)}` : "never tested", next: s.use ? "see Put it to use" : "no suggestion yet", who: "data-engineer", ...s });
   }
   /* A collector the health check watches with no entry here is, as far as we know, unused. Show it, do not hide it. */
   for (const c of d.registry) {
@@ -182,21 +194,22 @@ function ideasSection(d, today) {
   return L;
 }
 
-export function testsReport(d, today, judged = null, goals = {}) {
+export function testsReport(d, today, judged = null, goals = null, checked = null) {
   const all = buildItems(d), items = all.filter((i) => i.type !== "idea");
   const L = [`# Tests, week of ${today}`, "", "What is recorded. Nothing here was scored for this report. Minimum samples are counted in storms, which means reading values, so they are not counted here.", "",
+    judged ? `Data feeds as checked on ${checked}.` : "Data feeds are not checked in this copy.", "",
     "| test | stage | last ran | next look | our estimate | goal |", "|---|---|---|---|---|---|"];
-  for (const i of items) L.push(`| ${i.id} | ${i.stage} | ${i.last || "never"} | ${cell(i.when) || "none set"} | ${cell(i.launch) || "can't estimate"} | ${goals[i.id] ?? "no goal set"} |`);
+  for (const i of items) L.push(`| ${i.id} | ${i.stage} | ${lastRan(i)} | ${cell(i.when) || "none set"} | ${cell(i.launch) || "can't estimate"} | ${goals ? goals[i.id] || "no goal set" : NO_GOALS} |`);
   L.push("");
-  const unknown = Object.keys(goals).filter((id) => goals[id] && !all.some((i) => i.id === id));
+  const unknown = Object.keys(goals ?? {}).filter((id) => goals[id] && !all.some((i) => i.id === id));
   if (unknown.length) L.push(`**Goals saved against ids that no longer exist: ${unknown.join(", ")}.**`, "");
-  const ideaGoals = all.filter((i) => i.type === "idea" && goals[i.id]);
+  const ideaGoals = all.filter((i) => i.type === "idea" && goals?.[i.id]);
   if (ideaGoals.length) L.push("## Goals set on ideas and sources", "", ...ideaGoals.map((i) => `- ${i.id}: ${goalLine(i, goals)}`), "");
   for (const i of items) {
     const e = i.entry, s = suggestions(d, keysOf(i), i.better, i.use);
     const feed = i.type === "trial" ? "no trial run yet" : judged ? testData(e, judged) : "not checked in this copy";
     L.push(`## ${i.id}: ${i.title}`, "",
-      `- Last ran: ${e.lastRun ? `run ${e.lastRun.run}, ${e.lastRun.date}` : i.type === "trial" && e.runs.length ? `run ${e.runs.at(-1).run_id}, ${e.runs.at(-1).date}` : "never"}`,
+      `- Last ran: ${lastRan(i)}`,
       `- Found: ${i.found} (pointer: ${i.src})`,
       `- Data: feeds ${feed}${e.unchecked ? `, not checked: ${e.unchecked}` : ""}. So far: ${e.soFar ?? "not counted"}. Needed: ${e.how_much ?? "not stated"}.`,
       `- Next: ${i.next} (${i.who})${i.when ? `, ${i.when}` : ""}`,
@@ -227,22 +240,33 @@ export function useReport(d, today) {
   return scrub(L.join("\n"));
 }
 
-export function writeReports(out, { root = ".", today = new Date().toISOString().slice(0, 10), judged = null, goals = {}, chats = null, pageReady = false } = {}) {
+export function writeReports(out, { root = ".", today = new Date().toISOString().slice(0, 10), judged = null, checked = today, goals = null, chats = null, pageReady = false } = {}) {
+  if (!realDay(today)) stop(`not a real YYYY-MM-DD date: ${today}`);
+  if (judged && !realDay(checked)) stop(`the check has no real date: ${checked}`);
   const d = load(root);
-  const files = { "tests-weekly.md": testsReport(d, today, judged, readGoals(goals)), "use-weekly.md": useReport(d, today),
-    "plan.json": scrub(JSON.stringify(planJson(d, today, { chats, pageReady }), null, 1)) + "\n", "check.json": JSON.stringify({ date: today, judged }, null, 1) + "\n" };
+  const files = { "tests-weekly.md": testsReport(d, today, judged, goals && readGoals(goals), checked), "use-weekly.md": useReport(d, today),
+    "plan.json": scrub(JSON.stringify(planJson(d, today, { chats, pageReady }), null, 1)) + "\n", "check.json": JSON.stringify({ date: checked, judged }, null, 1) + "\n" };
   mkdirSync(out, { recursive: true });
   for (const [name, text] of Object.entries(files)) if (name !== "check.json" || judged) writeFileSync(join(out, name), text);
   return Object.keys(files);
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
-  const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i > 0 ? process.argv[i + 1] : undefined; };
-  const out = arg("out") ?? join(tmpdir(), "plan-reports");
-  const check = arg("check") ? JSON.parse(readFileSync(arg("check"), "utf8")) : null;
-  const goals = arg("goals") ? JSON.parse(readFileSync(arg("goals"), "utf8")) : {};
-  const chats = arg("chats") ? JSON.parse(readFileSync(arg("chats"), "utf8")) : null;
-  writeReports(out, { today: arg("today") ?? new Date().toISOString().slice(0, 10), judged: check?.judged ?? null, goals, chats, pageReady: process.argv.includes("--page") });
+/* Anything it does not understand stops the run: a mistyped --goals must not give a report without goals. */
+export function readArgs(argv) {
+  const str = { type: "string" };
+  const { values } = parseArgs({ args: argv, strict: true, allowPositionals: false, options: { out: str, check: str, today: str, goals: str, chats: str, page: { type: "boolean" } } });
+  for (const [k, v] of Object.entries(values)) if (v === "") stop(`--${k} has no value`);
+  if (values.today && !realDay(values.today)) stop(`--today is not a real YYYY-MM-DD date: ${values.today}`);
+  return values;
+}
+
+const json = (p) => JSON.parse(readFileSync(p, "utf8"));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const a = readArgs(process.argv.slice(2));
+  const out = a.out ?? join(tmpdir(), "plan-reports");
+  const check = a.check ? json(a.check) : null;
+  if (check && (!check.judged || !realDay(check.date))) stop(`${a.check} lacks "judged" or a real "date"`);
+  writeReports(out, { today: a.today, judged: check?.judged ?? null, checked: check?.date, goals: a.goals ? json(a.goals) : null, chats: a.chats ? json(a.chats) : null, pageReady: !!a.page });
   console.log(`Wrote ${out}: tests-weekly.md, use-weekly.md, plan.json`);
-  if (!chats) console.log(NO_CHATS);
+  if (!a.chats) console.log(NO_CHATS);
 }

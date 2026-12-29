@@ -13,7 +13,8 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { load, NO_CHATS, planJson, writeReports } from "./report.mjs";
 
 export const LIST = "claude/test-plans.json";
@@ -66,9 +67,10 @@ export function listProblems(doc) {
 
 /* Ids whose work is finished: tests done or dropped, trials closed, ideas decided. */
 export function closedIds(doc, trials = { trials: [] }, ledger = { ideas: [] }) {
-  const all = [...doc.tests.map((t) => [t.id, t.status === "done" || t.status === "dropped"]),
-    ...trials.trials.map((t) => [t.id, !!t.closed || t.status === "killed" || t.status === "dropped"]),
-    ...ledger.ideas.map((i) => [i.id, ["rejected", "dropped", "proven", "in-use"].includes(i.status)])];
+  const tests = doc.tests.map((t) => [t.id, t.status === "done" || t.status === "dropped"]), listed = new Set(tests.map(([id]) => id));
+  /* A listed test's status decides: an idea or trial that shares its id cannot close it. */
+  const all = [...tests, ...[...trials.trials.map((t) => [t.id, !!t.closed || t.status === "killed" || t.status === "dropped"]),
+    ...ledger.ideas.map((i) => [i.id, ["rejected", "dropped", "proven", "in-use"].includes(i.status)])].filter(([id]) => !listed.has(id))];
   return { known: new Set(all.map(([id]) => id)), closed: new Set(all.filter(([, c]) => c).map(([id]) => id)) };
 }
 
@@ -160,8 +162,10 @@ export function testData(t, judged) {
   const feeds = (t.feeds ?? []).map((f) => ({ f, ...judged[f] }));
   const worst = ["STOPPED", "BEHIND"].find((s) => feeds.some((x) => x.state === s));
   if (worst) return worst;
-  if (!feeds.length || feeds.every((x) => x.state === "NOT CHECKED")) return "NOT CHECKED";
-  return t.unchecked || feeds.some((x) => x.state === "NOT CHECKED") ? "PARTLY CHECKED" : "arriving";
+  /* Only an explicit "arriving" counts as checked: a feed with no verdict, or one we do not know, was not. */
+  const unseen = feeds.filter((x) => x.state !== "arriving").length;
+  if (unseen === feeds.length) return "NOT CHECKED";
+  return t.unchecked || unseen ? "PARTLY CHECKED" : "arriving";
 }
 
 const open = (t) => t.status !== "done" && t.status !== "dropped";
@@ -343,7 +347,9 @@ export function alert({ repo, problems, text, get = gh, send = ghSend }) {
   return "updated the issue";
 }
 
-function main(mode) {
+export const MODES = [undefined, "run", "render", "pin"];
+function main(mode, ...extra) {
+  if (!MODES.includes(mode) || extra.length) throw new Error(`watch: unknown argument: ${[mode, ...extra].join(" ")}`);
   const doc = () => JSON.parse(readFileSync(LIST, "utf8"));
   if (mode === "render") return writeFileSync(READABLE, render(doc()));
   if (mode === "pin") {
@@ -374,4 +380,4 @@ function main(mode) {
   r2.put(STATE_KEY, { week, run: env.GITHUB_RUN_ID, problems: res.problems.map((p) => p.key) });
 }
 
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) main(process.argv[2]);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(...process.argv.slice(2));

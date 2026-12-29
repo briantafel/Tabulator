@@ -514,7 +514,7 @@
    "links": [
     {
      "to": "replay-2024",
-     "how": "Would give an earlier answer for the top half"
+     "how": "May stop or support it early for the top half; cannot replace its first look"
     },
     {
      "to": "fact-line",
@@ -566,12 +566,12 @@
    "next": "A probe that all three models exist from January 2024, then one run with Stage A's frozen slopes. It may stop or support the fix, never pass it.",
    "nextWho": "data-engineer, Sonnet 5.6",
    "nextDate": "",
-   "better": "Check the five top stations first. Losing one means no verdict above mid.",
-   "use": "One shared scoring run for three ideas.",
+   "better": "Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.",
+   "use": "One shared scoring run for two ideas: the height fix and the chance of any snow.",
    "links": [
     {
      "to": "ewg-2",
-     "how": "Could replace its first look for the top half"
+     "how": "May stop or support it for the top half; cannot replace its first look"
     },
     {
      "to": "event-model",
@@ -774,7 +774,7 @@
    "feeds": [],
    "unchecked": "one-off past-winter pull (no live feed)",
    "look_note": "no date stated: one official run",
-   "notes": "Copy of amendment 3 from claude/wind-prereg. The verifier failed to lock amendment 2 on wording; a lock on amendment 3 is not recorded here.",
+   "notes": "Copy of amendment 3 from claude/wind-prereg. Amendment 3 passed the verifier on 2026-12-29 (branch wind-prereg-land, ceb9bc98). Its rules move to scripts/wind/ when that branch lands.",
    "alias_paths": [
     "scripts/wind/prereg.json"
    ],
@@ -788,7 +788,7 @@
     "HRRR",
     "NBM"
    ],
-   "next": "Match the download program to the four stations, then the verifier checks it and the final rules before anything is downloaded.",
+   "next": "Match the download program to the four stations, then the verifier checks it before anything is downloaded.",
    "nextWho": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
    "nextDate": "",
    "better": "More ridge stations.",

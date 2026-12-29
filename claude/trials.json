@@ -17,7 +17,7 @@
    "main_measure": null,
    "expected_gain": {
     "value": null,
-    "basis": "+0.031 and +0.021 hit score at 2.5 mm, days 1-3, in the November run; about 0 at 10 mm"
+    "basis": "At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030) hit score at 2.5 mm, days 1-3, in the November run; about 0 at 10 mm"
    },
    "fools_us": "Helps any-snow calls, not powder; its level moved between winters",
    "runs": [],
@@ -114,7 +114,7 @@
    "main_measure": null,
    "expected_gain": {
     "value": null,
-    "basis": "+0.012 to +0.027 hit score at 20 mm on old winters"
+    "basis": "+0.012 to +0.027 hit score at 20 mm on old winters, not at equal calls"
    },
    "fools_us": "Much of the old gain was a newer run, not a better model",
    "runs": [],
@@ -310,7 +310,7 @@
    "usable": {
     "preview_earliest": null,
     "headline_earliest": null,
-    "why": "Uses older data, so it has to win clearly."
+    "why": "Needs days up to 2027-05-01. Uses older data, so it has to win clearly."
    },
    "test_plan_id": null,
    "closed": null,
@@ -329,7 +329,7 @@
    "links": [],
    "usableEstimate": "May 2027",
    "usableSort": "2027-05-20",
-   "usableBasis": "Uses older data, so it has to win clearly.",
+   "usableBasis": "Needs days up to 2027-05-01. Uses older data, so it has to win clearly.",
    "resultPointer": "design-trial-track-2026-12-29.md",
    "lastRun": null,
    "lever": "One shared scorer with the lone-model trial, both the same week",
@@ -349,7 +349,7 @@
    "main_measure": null,
    "expected_gain": {
     "value": null,
-    "basis": "0.00 to +0.02"
+    "basis": "0.00 to +0.02, not at equal calls"
    },
    "fools_us": "Mostly volume; last winter already read",
    "runs": [],
@@ -363,7 +363,7 @@
    "usable": {
     "preview_earliest": null,
     "headline_earliest": null,
-    "why": "Last winter's result has already been seen."
+    "why": "Needs days up to 2027-05-01. Last winter's result has already been seen."
    },
    "test_plan_id": null,
    "closed": null,
@@ -382,7 +382,7 @@
    "links": [],
    "usableEstimate": "May 2027",
    "usableSort": "2027-05-20",
-   "usableBasis": "Last winter's result has already been seen.",
+   "usableBasis": "Needs days up to 2027-05-01. Last winter's result has already been seen.",
    "resultPointer": "design-trial-track-2026-12-29.md",
    "lastRun": null,
    "lever": "Reuse old winters first, live second",

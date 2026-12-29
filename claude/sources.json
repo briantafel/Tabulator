@@ -1,20 +1,20 @@
 {
- "_about": "Every data source and where it is used. proof = a file and a text that must be in it; the report says PROOF NOT FOUND otherwise. registry = ids in scripts/ops/health-registry.mjs; a watched source with no entry here is reported as collected but unused.",
+ "_about": "Every data source and where it is used. proof = a file and a text that must be in it; the report says PROOF NOT FOUND otherwise. A list or ledger never proves a source; \"not collected\" has no proof. registry = ids in scripts/ops/health-registry.mjs; a watched source with no entry here is reported as collected but unused.",
  "sources": [
   {
    "id": "snotel-gauges",
    "name": "SNOTEL gauges",
-   "now": "Truth for nearly every western test",
+   "now": "Truth for nearly every western test; snowpack in Shaping up",
    "better": "Keep days over 150 mm when both instruments agree",
    "use": "",
    "state": "used",
-   "status": "running alongside, not shown",
+   "status": "shown in the app, not a forecast input",
    "registry": [
     "source-snotel"
    ],
    "proof": {
-    "file": "scripts/verify/build.py",
-    "contains": "snotel"
+    "file": "src/components/ShapingUp.jsx",
+    "contains": "NRCS SNOTEL"
    },
    "aliases": [
     "SNOTEL gauges"
@@ -207,8 +207,8 @@
    "status": "waiting for a test",
    "registry": [],
    "proof": {
-    "file": "claude/sources.json",
-    "contains": "ECMWF AI ensemble"
+    "file": "scripts/archive/dynamical_ens.py",
+    "contains": "ecmwf_aifs_ens"
    },
    "aliases": [
     "ECMWF AI ensemble"
@@ -256,17 +256,17 @@
   {
    "id": "nws-point-forecast",
    "name": "NWS point forecast",
-   "now": "Read-out and checks",
+   "now": "Sky and temperature in the read-out, and checks",
    "better": "",
    "use": "A second public benchmark, after the looks",
    "state": "partly",
-   "status": "in the live forecast",
+   "status": "shown in the app, not a forecast input",
    "registry": [
     "source-nws"
    ],
    "proof": {
-    "file": "scripts/fetch-weather.js",
-    "contains": "api.weather.gov"
+    "file": "src/components/Detail.jsx",
+    "contains": "wxSource = \"nws\""
    },
    "aliases": [
     "NWS point forecast"
@@ -318,12 +318,8 @@
    "better": "Peak-snow flights only",
    "use": "Check base-to-top ratios",
    "state": "unused",
-   "status": "waiting for a test",
+   "status": "not collected",
    "registry": [],
-   "proof": {
-    "file": "claude/ideas-ledger.json",
-    "contains": "lidar"
-   },
    "aliases": [
     "NASA ASO lidar"
    ]
@@ -335,7 +331,7 @@
    "better": "",
    "use": "Phase out once our public-data model matches it",
    "state": "used",
-   "status": "in the live forecast",
+   "status": "shown in the app, not a forecast input",
    "registry": [
     "source-snow-forecast"
    ],
@@ -354,13 +350,13 @@
    "better": "",
    "use": "",
    "state": "used",
-   "status": "in the live forecast",
+   "status": "shown in the app, not a forecast input",
    "registry": [
     "source-onthesnow"
    ],
    "proof": {
-    "file": "scripts/scrape-reports.js",
-    "contains": "onthesnow"
+    "file": "src/components/ShapingUp.jsx",
+    "contains": "resorts' own reports"
    },
    "aliases": [
     "Resort reports (OnTheSnow)"

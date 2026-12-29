@@ -88,7 +88,7 @@ jobs:
   # GitHub cannot limit a token to one branch, so the branch is fixed here: reports/weekly, and nothing else.
   publish:
     needs: check
-    if: ${{ !cancelled() && needs.check.result == 'success' && inputs.dry_run != true }}
+    if: ${{ !cancelled() && needs.check.result == 'success' && inputs.dry_run != true && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

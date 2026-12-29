@@ -1,10 +1,12 @@
-// The weekly reports and the data register (scripts/plans/), on made-up data only: a mistake in the real lists must raise
-// an issue, never block a deploy.
+// The weekly reports and the data register (scripts/plans/), on made-up data: a mistake in the real lists must raise an
+// issue, never block a deploy. The exceptions are two static checks: no chat link committed, no source proved by a list.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildItems, planJson, readGoals, testsReport, useReport, useRows } from "../scripts/plans/report.mjs";
-import { closedIds, holdProblems, reportWeek } from "../scripts/plans/watch.mjs";
+import { buildItems, NOT_PROOF, planJson, readArgs, readGoals, realDay, testsReport, useReport, useRows, writeReports } from "../scripts/plans/report.mjs";
+import { closedIds, holdProblems, reportWeek, testData } from "../scripts/plans/watch.mjs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const entry = (o) => ({ id: "a", title: "A", owner: "forecasting", status: "bound", thread: "T", stage: "testing", does: "d", found: "Not read yet.", dataUsed: ["S"],
   next: "n", better: "", use: "", usableEstimate: "", usableSort: "", usableBasis: "", links: [], resultPointer: "p", lastRun: null, looks: [], ...o });
@@ -80,7 +82,9 @@ test("no chat link is committed in anything the reports are made from", () => {
 
 test("goals: gap in weeks and what could help; no goal says so; a bad date stops; an unknown id is shown", () => {
   const d = data({ test: { usableSort: "2027-03-01", usableEstimate: "March 2027", lever: "pull old data", cannot: "the look date" } });
-  assert.match(testsReport(d, today), /Goal: no goal set/);
+  assert.match(testsReport(d, today), /Goal: goals not in this copy/);
+  assert.doesNotMatch(testsReport(d, today), /no goal set/);
+  assert.match(testsReport(d, today, null, {}), /Goal: no goal set/);
   const text = testsReport(d, today, null, { a: "2027-02-01", gone: "2027-02-01" });
   assert.match(text, /Gap: about 4 weeks short. Could bring it forward: pull old data. Cannot move: the look date/);
   assert.match(text, /no longer exist: gone/);
@@ -93,4 +97,62 @@ test("the write token is only in a job that runs no repository code, and pushes 
   assert.doesNotMatch(check, /contents: write/);
   assert.doesNotMatch(publish, /actions\/checkout|node |secrets\./);
   assert.deepEqual(publish.match(/git push .*$/gm), ['git push -q "$url" HEAD:refs/heads/reports/weekly']);
+  assert.match(publish, /github\.ref == 'refs\/heads\/main'/);
+});
+
+test("no source is proved by the source list or the ideas ledger", () => {
+  for (const s of JSON.parse(readFileSync(new URL("../claude/sources.json", import.meta.url), "utf8")).sources) assert.ok(!NOT_PROOF.includes(s.proof?.file), s.id);
+  const src = { id: "s", name: "S", now: "", better: "", use: "", state: "unused", status: "waiting for a test", registry: [], aliases: [] };
+  for (const file of NOT_PROOF) assert.throws(() => useRows(data({ sources: [{ ...src, proof: { file, contains: "needle" } }] }), today), /proves nothing/);
+  assert.throws(() => useRows(data({ sources: [src] }), today), /has no proof/);
+  assert.match(useRows(data({ sources: [{ ...src, status: "not collected" }] }), today).find((r) => r.id === "s").proof, /not collected/);
+});
+
+test("only an explicit arriving counts as checked", () => {
+  const judged = { ok: { state: "arriving" }, odd: { state: "fine" }, none: { state: "NOT CHECKED" }, late: { state: "BEHIND" } };
+  const got = (feeds) => testData({ feeds }, judged);
+  assert.equal(got(["ok"]), "arriving");
+  assert.equal(got(["odd"]), "NOT CHECKED");
+  assert.equal(got(["gone"]), "NOT CHECKED");
+  assert.equal(got(["ok", "gone"]), "PARTLY CHECKED");
+  assert.equal(got(["ok", "odd"]), "PARTLY CHECKED");
+  assert.equal(got(["gone", "late"]), "BEHIND");
+  assert.equal(got([]), "NOT CHECKED");
+});
+
+test("an unknown flag stops the run", () => {
+  assert.throws(() => readArgs(["--goal", "g.json"]), /Unknown option/);
+  assert.throws(() => readArgs(["goals.json"]), /positional/);
+  for (const [script, arg] of [["report", "--goal=x"], ["watch", "rnu"]]) {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL(`../scripts/plans/${script}.mjs`, import.meta.url)), arg], { encoding: "utf8" });
+    assert.notEqual(r.status, 0, script);
+    assert.match(r.stderr, /Unknown option|unknown argument/);
+  }
+});
+
+test("a flag with no value stops the run", () => {
+  assert.throws(() => readArgs(["--goals"]), /argument missing/);
+  assert.throws(() => readArgs(["--goals", "--page"]), /ambiguous/);
+  assert.throws(() => readArgs(["--chats="]), /has no value/);
+  assert.deepEqual({ ...readArgs(["--page", "--today", "2027-02-28"]) }, { page: true, today: "2027-02-28" });
+});
+
+test("an impossible date stops the run", () => {
+  assert.equal(realDay("2028-02-29"), true);
+  assert.equal(realDay("2027-02-31"), false);
+  assert.equal(realDay("2027-13-01"), false);
+  assert.throws(() => readGoals({ a: "2027-02-31" }), /not a YYYY-MM-DD/);
+  assert.throws(() => readArgs(["--today", "2027-02-31"]), /not a real/);
+  assert.throws(() => writeReports("unused", { today: "2027-02-31" }), /not a real/);
+  assert.throws(() => writeReports("unused", { judged: {}, checked: "2027-02-31" }), /no real date/);
+});
+
+test("an idea sharing a test's id cannot close it; the check's date is printed; last run never says both", () => {
+  const doc = { tests: [entry({ status: "planned" })], data_register: [{ id: "h", status: "held", release: "r", release_when: { closed: ["a"] } }] };
+  const ledger = { ideas: [{ id: "a", status: "proven" }] };
+  assert.deepEqual(holdProblems(doc, closedIds(doc, { trials: [] }, ledger), new Date("2027-02-01T12:00:00Z")), []);
+  const text = testsReport(data({ test: { pageLast: "2026-11-30" } }), today, {}, null, "2027-01-29");
+  assert.match(text, /Data feeds as checked on 2027-01-29/);
+  assert.match(text, /Last ran: 2026-11-30 \(an earlier run/);
+  assert.doesNotMatch(text, /never/);
 });

@@ -125,7 +125,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - How much: 40 events, 8 storms, 2 stations; see sample_rules
 - From: station-gust pull, IEM observations
 - Results: private R2 wind/looks/past-winter/
-- Note: Copy of amendment 3 from claude/wind-prereg. The verifier failed to lock amendment 2 on wording; a lock on amendment 3 is not recorded here.
+- Note: Copy of amendment 3 from claude/wind-prereg. Amendment 3 passed the verifier on 2026-12-29 (branch wind-prereg-land, ceb9bc98). Its rules move to scripts/wind/ when that branch lands.
 
 ### wind-live-season: Live-season 2026-27 wind test
 
