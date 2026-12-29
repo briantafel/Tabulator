@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-29T04:12:11.930Z",
+ "generatedAt": "2026-12-29T05:11:54.617Z",
  "forecastGeneratedAt": "2026-12-28T21:07:56.627Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-29T04:12:08.068Z",
+ "blendGeneratedAt": "2026-12-29T05:11:48.696Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-29T04:12:11.930Z",
@@ -18,20 +18,17 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Strong winds and a series of storms bring prolonged heavy mountain snow from Tuesday through New Year's Day. The forecasters describe blizzard conditions and say travel will be extremely difficult to impossible. Bear Valley leads, with about 66 inches of snow on Wednesday. Blizzard Warning runs from Tuesday through Saturday, and the front stays active into early January.",
-   "basis": "9ho1th"
+   "text": "Bear Valley is forecast for about 154\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood, Palisades and Sugar Bowl sit in the same storm track as the Central Sierra. Kirkwood has the most, about 141 inches over the window, with a peak of 59 inches on Wednesday. Southwest winds gust past 80 mph Tuesday night and Wednesday. A Blizzard Warning runs from Tuesday through Saturday.",
-   "basis": "8lvrxg"
+   "text": "Kirkwood is forecast for about 141\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavy snow and strong southwest winds arrive Tuesday night and last through New Year's Day. Ridgelines may gust past 100 mph, and forecasters advise against travel. Mammoth leads with about 118 inches over the window, and the NWS is calling for more, 135 to 178 inches from Tuesday through Saturday. June Mountain is similar, about 98 inches, and the NWS is calling for 114 to 157 inches.",
-   "basis": "uel7xz"
+   "text": "Mammoth is forecast for about 118\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the northern Rockies",
@@ -48,35 +45,27 @@
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Rain falls at the base of the coastal resorts through Wednesday, with snow above. Cypress Mountain leads at about 33 inches, peaking at 15 inches on Tuesday. Whistler gets about 20 inches. Rain in West Vancouver is forecast for Saturday night.",
-   "basis": "gi39pb"
+   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor leads at about 24 inches, peaking at 10 inches on Tuesday. Mt. Hood Meadows and Timberline follow, with a chance of light snow through the weekend.",
-   "basis": "1j3ugj7",
-   "trimmed": true
+   "text": "Mt. Bachelor is forecast for about 26\". Mt. Hood Meadows and Timberline follow."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "A storm brings heavy snow to Le Massif on Tuesday, with blowing snow and a Winter Storm Warning through Wednesday. Jay Peak and Smugglers' Notch in Vermont get 11 to 12 inches on Tuesday, under a Winter Weather Advisory.",
-   "basis": "sl62yy"
+   "text": "Le Massif is forecast for about 24\", all of it Tuesday. Jay Peak and Smugglers' Notch follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain leads with about 20 inches, peaking at 16 inches on Wednesday. Whitewater and Revelstoke follow.",
-   "basis": "17obdlb",
-   "trimmed": true
+   "text": "RED Mountain is forecast for about 20\", 15\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White leads with about 12 inches, peaking at 7 inches on Wednesday. Sun Peaks and SilverStar each get five to ten inches.",
-   "basis": "juee20",
-   "trimmed": true
+   "text": "Big White is forecast for about 11\", 7\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
   },
   {
    "key": "the southern Rockies",
@@ -95,7 +84,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-29T04:12:08.068Z"
+   "issuedAt": "2026-12-29T05:11:48.696Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -147,7 +136,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T04:12:11.930Z"
+   "issuedAt": "2026-12-29T05:11:54.617Z"
   }
  ],
  "api": {
