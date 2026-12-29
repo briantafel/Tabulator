@@ -1,0 +1,57 @@
+name: Trials on the old winters, by hand
+# 2026-12-29. Fast-lane trials on winters 2024-25 and 2025-26 only. Rules: claude/trials.json. Code: scripts/trials/.
+# Nothing schedules it. It reads one saved file from the bucket and prints; it writes nothing to the bucket, the repository or
+# the app, and uploads no file. Winter 2023-24 and every row of this season are refused in code.
+# It runs only from the branch forecasting/trials-old-winters, when scripts/trials/run.txt changes (its first word is the mode).
+#   counts   sample sizes, no forecast set against a gauge
+#   score    needs the rules bound on main; refuses if this branch's rules differ from main's
+on:
+  push:
+    branches: [forecasting/trials-old-winters]
+    paths: [scripts/trials/run.txt]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trials-old-winters
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q duckdb==2.0.0 numpy==2.5.3 pandas==3.0.5 pytest==9.1.1 pytz==2025.2
+      - name: Tests
+        run: python3 -m pytest -q scripts/trials
+      - name: Mode, and the rules as they stand on main
+        run: |
+          MODE=$(head -1 scripts/trials/run.txt | cut -d' ' -f1)
+          case "$MODE" in counts|score) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY" main
+          git show FETCH_HEAD:claude/trials.json > /tmp/rules-main.json
+          git show FETCH_HEAD:public/blend.json | cmp - public/blend.json
+          if [ "$MODE" = score ]; then cmp /tmp/rules-main.json claude/trials.json; fi
+          echo "code $GITHUB_SHA, rules on main $(git rev-parse FETCH_HEAD)"
+      - name: Download the saved snapshot (read only)
+        env:   # R2 keys only on this step
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: aws s3 cp "s3://$R2_BUCKET/event-model/snapshots/pairs-bf3cfa139bf76afc.parquet" /tmp/pairs.parquet --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
+      - name: Run
+        run: python3 scripts/trials/old_winters.py "$MODE" /tmp/pairs.parquet public/blend.json /tmp/rules-main.json | tee -a "$GITHUB_STEP_SUMMARY"
