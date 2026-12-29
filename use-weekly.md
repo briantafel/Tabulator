@@ -450,7 +450,7 @@
 - Proof: wind-past-winter-test-2026-12-24.md
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: The scorer is built and checked. Fix how it reads older load records, check that every month of wind readings is saved, then a small test read locks the rules and the full download runs. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
+- Next: The scorer and its fixes are checked and in place. Run the two checks before the lock, then a small test read locks the rules and the full download runs. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
 
