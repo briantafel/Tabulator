@@ -39,3 +39,5 @@ When asked why something is wrong (a number, a stale screen, a failed or silent 
 ## The guard on main (2026-12-27, Brian)
 - After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`).
 - Do not edit, disable or work around the guard. If a repair needs a protected path, stop and ask Brian.
+
+- Tests: when you design or find a pre-registered or pending test, put its plan and frozen rules on main and add it to claude/test-plans.json the same session; write the verdict into the entry when it ends; never remove an entry (see CLAUDE.md).

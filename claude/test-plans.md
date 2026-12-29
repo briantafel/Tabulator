@@ -1,0 +1,325 @@
+# Test plans
+
+Every pre-registered or pending test. Made from `claude/test-plans.json` (edit that, then `node scripts/plans/watch.mjs render`).
+A weekly check (`.github/workflows/plan-watch.yml`) raises the issue labelled `test-plans`.
+
+Rule (Brian, 2026-12-29): a pre-registered or pending test gets its plan and frozen rules on main, and an entry here, when it is designed, not later.
+A test that exists only on a side branch counts as not existing. Every entry stays open until it has a recorded result or Brian decides to drop it. Nothing is silently removed.
+A plan missing from this list is only noticed by its file name (prereg, pre-reg, gate, scoring-decision). One named otherwise is not noticed.
+
+## Open
+
+### issued-score: Our issued 3-day snow vs the paid benchmark
+
+- Status: bound. Owner: forecasting.
+- Plan: `scripts/issued/prereg.json`
+- Looks: 2027-02-02 (look 1); 2027-04-14 (look 2)
+- Needs: Issued forecasts, benchmark scrapes, SNOTEL / BC pillow truth; valid days from 2026-12-01
+- How much: 40 independent events, 6 event blocks, 3 regions, no region over half; 80% of windows matched
+- From: public/blend-forecast.json history, R2 snow-forecast, snotel, bc-asws
+- Results: private R2 issued/looks/look<N>/ (issued-look.yml); weekly counts: issued-score.yml
+
+### blend-ens-midpoint-forward: Midpoint when the blend stands far above the ensemble
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-blend-vs-ensemble-forward-2026-12-24.md`, `scripts/issued/forward-prereg.json`
+- Looks: 2027-04-14
+- Needs: Issued forecasts, ECMWF + GEFS members, SNOTEL / BC truth; decision days 2026-12-25 on, valid to 2027-04-12
+- How much: 30 triggered valid dates; 10 since the last material blend change; 80% of cases scorable
+- From: git history, R2 dynamical-ens, snotel, bc-asws
+- Results: private R2 issued/forward/; weekly presence check: forward-check.yml
+- Note: forward-prereg.json also takes records (known_gaps, param_eras). Adding one means updating its hash here.
+
+### wet-snow: Snow ratio on wet days (A) and the 25 mm limit at leads 1-3 (B)
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-wet-snow-2026-12-28.md`, `scripts/diag/wet_forward.py`, `scripts/diag/wet_forward_params.json`, `scripts/diag/test_wet_forward.py`
+- Looks: 2027-05-01 (look 1 (30 days to run it)); 2028-05-01 (look 2 (30 days to run it))
+- Needs: Archived Previous Runs, CoCoRaHS boards (A), SNOTEL / BC water (B), from valid day 2026-12-29
+- How much: A: 30 board-days and 12 storms West, 10 and 5 in CA+NV. B: acted days on 30 dates, 12 storms, 20 dates per lead
+- From: R2 open-meteo-previous-runs, cocorahs, snotel, bc-asws via the verify tables
+- Results: scripts/diag/wet_forward_looks.json (commit it with the result)
+- Note: No workflow runs it; count and look are run by hand.
+
+### northeast-factors: Water factor 1.0 at leads 4-7 in Vermont and New York
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-northeast-factors-2026-12-23.md`
+- Looks: 2027-05-01 (look 1); 2028-05-01 (look 2)
+- Needs: Archived model runs and CoCoRaHS 24 h water; issues from 2026-12-24, valid from 2026-12-31, Nov-Apr
+- How much: 30 dates with 10 mm or more on a primary board, 15 where the arms disagree
+- From: R2 open-meteo-forecast, cocorahs; git history
+- Results: not stated
+- Note: No scorer is named in the plan.
+
+### ensemble-row-hindcast: Hindcast of the Looking ahead ensemble-odds row
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-ensemble-row-hindcast-2026-12-29.md`
+- Looks: not stated (no date stated; coverage and counts runs done (52459923591, 52463739819), score not yet run; plan amended once (A1) before any score)
+- Needs: Past ensemble members and SNOTEL; live check on the issued row from 2026-11-17
+- How much: 5 storm cycles in 2025-26 per region; at least 20 live windows
+- From: R2 archive (past winters); public/projections.json history
+- Results: not stated (ensrow.yml run)
+
+### ewg-1-set-f: Elevation water: forward set F on live NBM
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-elevation-water-2026-12-28.md`, `scripts/elevwater/ewg-1.json`
+- Looks: 2027-05-01; 2028-05-01 (next look if uninformative)
+- Needs: Station pairs and low boards, November 2026 to April 2027, live NBM v5.0 grids
+- How much: same rules and minimums as ewg-1
+- From: SNOTEL, CoCoRaHS / COOP, NBM grids
+- Results: not stated
+- Note: The near test (ewg-1) failed. The plan does not say whether set F is still run. Both reserved looks (2027-05-01, 2028-05-01) stay live until ewg-2 binds, which cancels them. Open until a result or Brian drops it.
+
+### ewg-2: Elevation water from long-term station ratios (draft, not bound)
+
+- Status: draft. Owner: forecasting.
+- Plan: `claude/prereg-elevation-water-ewg-2-DRAFT.md` (branch data/ewg-2-station-count, not on main)
+- Looks: 2027-05-05 (top and shape, possible); 2028-05-01 (top and shape last look; base)
+- Needs: Long-term SNOTEL records (stage A); storms from 2026-11-01 and days after binding (stage B)
+- How much: see the draft's Minimums section; not final
+- From: NRCS historical records
+- Results: not stated
+- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about the end of January 2027 for its tier checks.
+
+### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
+
+- Status: bound. Owner: forecasting.
+- Plan: rule in `scripts/verify/nbm_line_check.py`
+- Looks: 2027-01-02 (day 21) [earliest]
+- Needs: Live blend files with snowSrc nbm and their 2 C shadow, SNOTEL / BC truth, from 2026-12-12
+- How much: 21 days live AND 12 warm-day storms, whichever is later
+- From: git history, R2 snotel, bc-asws
+- Results: not stated (nbm-line-check.yml mode=review)
+
+### nbm-line-far-live: NBM snow-line veto at leads 0 and 4-6 (Part A live check)
+
+- Status: bound. Owner: forecasting.
+- Plan: rule in `scripts/verify/nbm_line_check.py`
+- Looks: 2027-01-02 (read with the leads 1-3 review) [earliest]
+- Needs: Issued sheet at leads 0 and 4-6, SNOTEL / BC truth, from 2026-12-12
+- How much: 21 scored dates, 12 warm-storm dates, 20 observed 10 cm resort-days at leads 4-6
+- From: git history, R2 snotel, bc-asws
+- Results: not stated (nbm-line-check.yml mode=far-live)
+
+### refit-gate: Weekly blend refit: promotion and auto-revert gate
+
+- Status: bound. Owner: forecasting.
+- Plan: rule in `scripts/model/refit.py`
+- Looks: 2027-01-08 (monthly review) [earliest]
+- Needs: Forward days scored by the weekly refit
+- How much: 14 official scored days (MIN_DAYS)
+- From: refit-blend.yml
+- Results: public/refit-report.json
+- Note: The gate document is only in the Project (claude/gate-weekly-refit-review-2026-12-11.md).
+
+### wind-past-winter: Past-winter wind gust test
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/frozen/wind-past-winter/prereg.json`, `claude/wind-past-winter-test-2026-12-24.md`
+- Looks: not stated (no date stated: one official run)
+- Needs: Station gusts and HRRR / NBM gusts, winters 2021-22 to 2025-26
+- How much: 40 events, 8 storms, 2 stations; see sample_rules
+- From: station-gust pull, IEM observations
+- Results: private R2 wind/looks/past-winter/
+- Note: One open point waits on Brian (positions of two stations). Copy is under claude/frozen/: scripts/archive/station_gust.py on main does not yet match amendment 2, and its workflow test would fail with the file at scripts/wind/. The branch's test stays on the branch.
+
+### wind-live-season: Live-season 2026-27 wind test
+
+- Status: planned. Owner: forecasting.
+- Plan: no file in the repo
+- Looks: not stated (named in the past-winter rules as a separate file)
+- Needs: rules not written
+- How much: not stated
+- From: not stated
+- Results: not stated
+
+### ecmwf-9km: ECMWF 9 km in the blend or scores
+
+- Status: planned. Owner: forecasting.
+- Plan: no file in the repo
+- Looks: not stated (no date stated)
+- Needs: rules not written; model is archived only
+- How much: not stated
+- From: R2 open-meteo-ifs9
+- Results: not stated
+
+### verify-redesign-amendment: Pre-registration amendment draft (Verify redesign)
+
+- Status: draft. Owner: forecasting.
+- Plan: no file in the repo
+- Looks: not stated (not stated)
+- Needs: not read
+- How much: not stated
+- From: Project doc claude/prereg-amendment-draft-2026-12-22.md
+- Results: not stated
+
+### tahoe-map-gate: Tahoe regional map pass/fail gate
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/plan-tahoe-map-gate-2026-12-11.md`
+- Looks: not stated (no date stated; census 48984471807 done, never scored)
+- Needs: Hindcast maps (needs a one-time NBM grid backfill) and held-out SNOTEL
+- How much: 8 stations, 60 station-dates of 4 in, 12 storms, 3 stations per scene (census met them)
+- From: R2 archive, NOAA NBM
+- Results: not stated
+
+### tahoe-newsnow-gate: Tahoe new-snow truth check against the CSSL board
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/plan-newsnow-truth-gate-2026-12-21.md`
+- Looks: not stated (no date stated)
+- Needs: CSSL board data (Dryad), SNOTEL 428, archived forecasts
+- How much: 30 cold board days of 10 cm in 10 storms (6 cold), over 2 winters
+- From: Dryad doi:10.6078/D1941T
+- Results: not stated
+
+### cascades-map-gate: Cascades map scoring at stations outside the frame
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/plan-cascades-scoring-decision-2026-12-21.md`
+- Looks: not stated (no date stated; census 50930689747 said NOT ENOUGH DATA, never scored)
+- Needs: Map hindcast and held-out stations; Hood history is missing
+- How much: 8 stations, 60 station-dates of 4 in, 30 storm blocks, 12 storms
+- From: R2 archive, AWDB
+- Results: not stated
+
+### sheet-warm-rerun: Warm-day check: proposed re-run
+
+- Status: planned. Owner: forecasting.
+- Plan: `claude/state-2026-12-07-sheet-warm-days.md`
+- Looks: 2027-03 (proposed in the 12-07 report)
+- Needs: Archived Previous Runs and SNOTEL / BC, winter 2026-27
+- How much: Coast was about 52 warm dates short
+- From: R2 archive
+- Results: not stated
+
+### downscale-dsg-1: Terrain downscale vs SNOTEL (gates dsg-1)
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/downscale-gates-2026-12-01.md` (branch downscale-archive, not on main), `scripts/verify/downscale_gates.json` (branch downscale-archive, not on main)
+- Looks: not stated (no date stated)
+- Needs: Gridded NBM at stations and SNOTEL
+- How much: 150 observed station-days, 20 event weeks, 8 stations, 30 discordant pairs
+- From: NOAA NBM, AWDB
+- Results: not stated
+- Note: PR #12 is not to be merged, so the plan stays off main for now.
+
+### buoy-live: Powder Buoy live test (Wasatch)
+
+- Status: bound. Owner: forecasting.
+- Plan: rule in `scripts/research/buoy-stats.js (LIVE_TEST)`
+- Looks: not stated (not before 3 live winters; no date stated)
+- Needs: NDBC buoy 51001 and Wasatch SNOTEL, winters from 2026-27
+- How much: 3 live winters
+- From: NOAA NDBC, SNOTEL
+- Results: buoy-study.yml run
+
+### event-model-rerun: Chance of any snow: rerun on this season, then verifier and Brian
+
+- Status: planned. Owner: forecasting.
+- Plan: rule in `scripts/model/event_model.py`
+- Looks: not stated (no date is on record on main; the trial-track design puts the rerun in the first week of January 2027)
+- Needs: Pairs table with this season, SNOTEL / BC truth
+- How much: not stated
+- From: R2 verify pairs
+- Results: not stated
+
+### snow-line-wasatch-decision: NBM snow line in the Wasatch: Brian's decision on forecast.snowLineWide
+
+- Status: planned. Owner: forecasting.
+- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
+- Looks: not stated (no date: waits on a decision)
+- Needs: Test C stage 3 ACCEPT (run 51249998041), the verifier, then Brian's yes; public/snow-line.json lists no range yet
+- How much: nothing more to collect
+- From: run 51249998041
+- Results: not stated
+
+## Closed
+
+### blend-vs-ensemble: Big storms: published blend or ensemble median
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-blend-vs-ensemble-2026-12-24.md`
+- Results: claude/results-blend-vs-ensemble-2026-12-24.md (run 51531972662): BLEND BETTER
+
+### ewg-1: Elevation water, near leads
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-elevation-water-2026-12-28.md`, `scripts/elevwater/ewg-1.json`
+- Results: run 52448870389 (2026-12-29): FAIL
+
+### bigday-near: 25 mm limit at leads 1-3, first test
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-bigday-near-2026-12-27.md`
+- Results: run 52130394408: FAIL
+
+### snow-line-test-b: Warm cap at leads 4-6 (Test B)
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
+- Results: run 51245322641: NOT ENOUGH DATA, closed for 2025-26
+
+### snow-line-test-c: NBM snow line in more ranges (Test C)
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
+- Results: run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch switch decision is the open entry snow-line-wasatch-decision
+
+### sheet-warm: Does the sheet over-call snow on warm days (2026-12-07)
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/state-2026-12-07-sheet-warm-days.md`
+- Results: run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA, Wasatch control FAIL too
+
+### neighbour-shrinkage: Per-mountain amounts from neighbour groups
+
+- Status: done. Owner: forecasting.
+- Plan: `docs/neighbour-shrinkage-spec-2026-12-01.md`
+- Results: run 46726877990 (2026-12-01): PASS-AMOUNT FAIL, PASS-PRIOR FAIL
+
+### storm-type: Storm type by crest-level flow, stages 1 and 1F
+
+- Status: done. Owner: forecasting.
+- Plan: `docs/storm-type-spec-2026-11-30.md`, `docs/storm-type-spec-2026-11-30-addendum-forecast-flow.md`
+- Results: runs 46643829349 and 46645590396 (2026-12-01): FAIL-F at 10 mm, leads 1-3 (the direction from observed wind did not carry over to forecast wind)
+
+### event-model: Event model vs blend-v1
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/model/event_model.py`
+- Results: run 46489374122 (2026-11-30): method 2 PASS, method 1a FAIL (the last gate block in the log is the real one). Its next step, a rerun on this season, is the open entry event-model-rerun
+
+### blend-nbm: NBM as a blend member
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/model/blend_nbm.py`
+- Results: run 45450719859 (2026-11-24): NBM as a fourth member, leads 1-3, FAIL; NBM alone beats blend-v1, FAIL
+
+### om-day1-tilt: Open-Meteo day-1 timing and tilt
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/diag/om_day1_tilt.py`
+- Results: run 45475246392 (2026-11-24): NBM latest, NBM earliest and HRRR latest UNKNOWABLE; HRRR first REAL (the day-1 lead of the blend holds); Test B (archive equals API) FAIL
+
+### canada-interior-wet: Canada interior wet-bias check
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/diag/canada_interior_wet.py`
+- Results: run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)
+
+### hrrr-member: HRRR as a blend member, days 1-2
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/model/blend_hrrr.py`
+- Results: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)
+
+## For forecasting to rule on (test or not; not watched)
+
+- `scripts/diag/nbm_interior_zero.py`
+- `scripts/diag/interior_models_coverage.py`
+- `scripts/verify/snow_level_check.py`
+- `scripts/model/ensmean.py`
