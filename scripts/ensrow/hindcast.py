@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hindcast of the Looking ahead ensemble-odds row (src/lib/lookahead.js ensembleRow) on past winters.
 
-    python3 scripts/ensrow/hindcast.py <archiveDir> <station_pairs.csv> <outDir> --mode counts|score [--repo .]
+    python3 scripts/ensrow/hindcast.py <archiveDir> <station_pairs.csv> <outDir> --mode coverage|counts|score [--stations strict|app] [--fill x.json]
 
 Rules: claude/prereg-ensemble-row-hindcast-2026-12-29.md, frozen before any score. Section numbers below refer to it.
 Event: region mean of each member's new snow over resort-local days D+5..D+10 (D = UTC date of the 00Z run) >= 30 cm.
@@ -190,6 +190,11 @@ def read_pairs(path: Path, regions):
     if not out:
         raise SystemExit("station_pairs.csv gives no strict mid pair for any region resort")
     return out
+
+
+def app_pairs(season):
+    """The station the app itself shows for each resort: the highest of the three nearest."""
+    return {r: ("snotel", season["resorts"][r]["station"]["id"]) for rs in REGIONS.values() for r in rs if season["resorts"].get(r, {}).get("station")}
 
 
 def fill_gaps(series, sn, fill):
@@ -510,6 +515,7 @@ def main():
     ap.add_argument("archive", type=Path), ap.add_argument("pairs", type=Path), ap.add_argument("out", type=Path)
     ap.add_argument("--mode", choices=("coverage", "counts", "score"), required=True)
     ap.add_argument("--repo", type=Path, default=ROOT)
+    ap.add_argument("--stations", choices=("strict", "app"), default="strict", help="app: the station season.json shows for each resort (post hoc check P1)")
     ap.add_argument("--fill", type=Path, help="readings the archive lacks, from fill_awdb.mjs")
     a = ap.parse_args()
     import duckdb
@@ -519,6 +525,8 @@ def main():
     tz = {r["id"]: r["tz"] for r in json.loads((a.repo / "src/data/resorts.json").read_text())["resorts"]}
     regions = {**REGIONS, **BC}
     pairs = read_pairs(a.pairs, regions)
+    if a.stations == "app":
+        pairs = app_pairs(json.loads((a.repo / "public/season.json").read_text()))
     scorable = {g: [r for r in rs if r in pairs] for g, rs in regions.items()}
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
@@ -553,7 +561,8 @@ def main():
     if full != want:
         raise SystemExit(f"members per model {full}, expected {want}")
     e, s_, n = check_alignment({d: v for d, v in tab[("gefs", 1)].items()}, series, [r for g in REGIONS for r in scorable[g]])
-    head = [f"# Hindcast of the ensemble-odds row ({a.mode})\n", "Rules: claude/prereg-ensemble-row-hindcast-2026-12-29.md. Event: region-mean new snow over days D+5..D+10 at or over 30 cm.",
+    warn = "**POST HOC CHECK P1, run after the scores were seen: the app's own station per resort as truth. Its verdict line decides nothing.**\n\n" if a.stations == "app" else ""
+    head = [f"# Hindcast of the ensemble-odds row ({a.mode})\n", warn + "Rules: claude/prereg-ensemble-row-hindcast-2026-12-29.md. Event: region-mean new snow over days D+5..D+10 at or over 30 cm.",
             f"Day alignment: water gain ending on the date r={e:.2f}, a day later r={s_:.2f} (n={n}). Truth notes (Nov-Apr station-days, all winters): {notes}.\n"]
     issued = issued_rows(a.repo)
     log(f"issued rows: {len(issued)} days")
@@ -692,8 +701,8 @@ def score_report(run, W, US, ec, ge, ai, liv, om, meta, truth, scorable, con, a,
     ys = list(range(2020, 2026))
     p += [table(["GEFS alone", *US], [(f"{y}-{(y+1) % 100:02d}", *(put(f"gefs {y}", g, skill(W(ge[g], y))) for g in US)) for y in ys]
                 + [("all six", *(put("gefs all", g, skill([r for r in ge[g] if winter_of(r["d"]) < LIVE])) for g in US))]),
-          table(["ECMWF alone", *US], [("2024-25", *(put("ecmwf 2024", g, skill(W(ec[g], FIT))) for g in US)), ("2025-26", *(cell(skill(W(ec[g], TEST))) for g in US)),
-                                       ("both", *(put("ecmwf both", g, skill([r for r in ec[g] if winter_of(r["d"]) < LIVE])) for g in US))])]
+          table(["ECMWF alone", *US], [(f"{y}-{(y+1) % 100:02d}", *(put(f"ecmwf {y}", g, skill(W(ec[g], y))) for g in US)) for y in ys]
+                + [("all six", *(put("ecmwf all", g, skill([r for r in ec[g] if winter_of(r["d"]) < LIVE])) for g in US))])]
     mix = []
     for lab, f in (("AIFS alone", lambda g: pool_models([W(ai[g], TEST)]) if W(ai[g], TEST) else []), ("GEFS alone", lambda g: W(ge[g], TEST)),
                    ("ECMWF+GEFS", lambda g: pool_models([W(ec[g], TEST), W(ge[g], TEST)])), ("ECMWF+GEFS+AIFS", lambda g: pool_models([W(ec[g], TEST), W(ge[g], TEST), W(ai[g], TEST)]))):

@@ -1,7 +1,7 @@
 /* Daily SNOTEL readings the archive lacks, for the ensemble-row hindcast only (amendment A1, coverage run 52463739819):
  *   - highs and lows of winters 2020-21 to 2023-24 (the archive holds water and depth there, no high or low);
  *   - this season at stations that joined the live collector in December.
- *   node scripts/ensrow/fill_awdb.mjs <station_pairs.csv> <out.json>
+ *   node scripts/ensrow/fill_awdb.mjs <station_pairs.csv, or season.json for the app's stations> <out.json>
  * Writes {station: {date: {variable: value}}} in metric. Nothing is archived. Skips when <out.json> exists (the ranges are fixed). */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { toMetric } from "../archive/snotel.js";
@@ -39,7 +39,8 @@ export function stationsOf(csv) {
 
 async function main([pairs, out]) {
   if (existsSync(out)) { console.log(`${out} is already here; nothing asked of AWDB`); return; }
-  const all = stationsOf(readFileSync(pairs, "utf8"));
+  const text = readFileSync(pairs, "utf8");
+  const all = pairs.endsWith(".json") ? [...new Set(Object.values(JSON.parse(text).resorts).map((r) => r.station?.id).filter(Boolean))].sort() : stationsOf(text);
   const jobs = [];
   for (const y of [2020, 2021, 2022, 2023]) for (let i = 0; i < all.length; i += 20)
     jobs.push([all.slice(i, i + 20), "TMAX,TMIN,WTEQ", `${y}-10-31`, `${y + 1}-04-30`]);
