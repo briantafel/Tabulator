@@ -420,12 +420,12 @@
    "stage": "design",
    "title": "Making wind better every week",
    "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
-   "found": "Not started. The archive already holds gusts at 41 stations never compared with HRRR.",
+   "found": "No result yet. The pull and the scorer are built and checked.",
    "data": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Scorer changes, then pull HRRR at the 45 stations, then the first result.",
+   "next": "Pull HRRR for the five past winters, make the last scorer changes, then the first result.",
    "who": "data-engineer, Sonnet 5.6",
    "when": "2027-01-03",
    "launch": "",
