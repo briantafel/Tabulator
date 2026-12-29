@@ -13,13 +13,14 @@ pull   one row per station, run and instant, as issued: source=station-gust, var
        month finishes, then one marker per run (station-gust/done/<model>-<yyyymmddhh>.json, which lists the forecast
        hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
        another run's value. A run whose rows are already in the bucket but has no marker (a stopped job) is marked
-       from those rows and not written again. A real pull also refuses unless scripts/wind/prereg.json is on the branch,
-       has nothing pending, and lists the same stations, hours, cycles and winters as CONFIG. A real pull refuses to start while any station position is pending. No gust value of the
+       from those rows and not written again. It also refuses unless scripts/wind/prereg.json is on the branch,
+       has nothing pending, and lists the same stations, hours, cycles and winters as CONFIG. A pull, dry or real, refuses to start while any station position is pending. No gust value of the
        pool stations is ever printed: counts, gaps and pass/fail only. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
 check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
        (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
        grid-point distances. Exit 1 unless every block matches to 0.01 km/h.
-layout   one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cells.
+layout   one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cell,
+           read at the resort point of check, never at a pool station.
 positions  for each station every candidate position (spec, repo, IEM metadata), its grid cell and model terrain height.
 """
 from __future__ import annotations
@@ -87,7 +88,7 @@ def pending() -> list[str]:
 
 
 def points() -> list[dict]:
-    """The stations that have a position. A pending one is left out (dry runs only: pull() refuses a real run)."""
+    """The stations that have a position (pull() refuses while one is pending)."""
     return [{"id": s, "latlon": [la, lo]} for s, la, lo in STATIONS if la is not None and lo is not None]
 
 
@@ -426,17 +427,14 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
         raise SystemExit("no bucket: set R2_BUCKET (or use --dry-run)")
     if limit and not dry:
         raise SystemExit("--limit is for dry runs only")
-    if not dry:
-        why = ([f"position pending for {', '.join(pending())}; forecasting sets it in STATIONS"] if pending() else []) + prereg_problems()
-        if why:
-            raise SystemExit("REFUSED, no real pull: " + "; ".join(why))
+    why = ([f"position pending for {', '.join(pending())}; forecasting sets it in STATIONS"] if pending() else []) + prereg_problems()
+    if why:  # a dry run too: reading forecasts at the pool's points is what freezes the test's rules
+        raise SystemExit("REFUSED, no pull, dry or real: " + "; ".join(why))
     started = time.time()
     done = done_keys() if os.environ.get("R2_BUCKET") else set()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = iso(datetime.now(timezone.utc))
     lines, failures = [], []
-    if pending():
-        lines.append(f"PENDING position, left out of this dry run: {', '.join(pending())}")
     for model in models:
         wanted = cycles_of(model)
         todo = [c for c in wanted if f"{model}-{c:%Y%m%d%H}" not in done]
@@ -561,11 +559,14 @@ def block_maxima(model: str, cycle: datetime, vals: dict[int, np.ndarray]) -> di
     return {iso(s): round(float(a[0]), 2) for s, a in blocks if math.isfinite(float(a[0]))}
 
 
+def resort_point() -> list[dict]:
+    r = next(x for x in json.loads((ROOT / "src/data/resorts.json").read_text())["resorts"] if x["id"] == CHECK["resort"])
+    return [{"id": CHECK["resort"], "latlon": list(r.get("latlon") or r.get("nws"))}]
+
+
 def check(work: Path) -> int:
-    resort = CHECK["resort"]
-    r = next(x for x in json.loads((ROOT / "src/data/resorts.json").read_text())["resorts"] if x["id"] == resort)
-    la, lo = r.get("latlon") or r.get("nws")
-    point = [{"id": resort, "latlon": [la, lo]}]
+    resort, point = CHECK["resort"], resort_point()
+    la, lo = point[0]["latlon"]
     lines, ok = [], True
     for model in ("hrrr", "nbm"):
         pts = None
@@ -609,8 +610,7 @@ def layout(work: Path) -> int:
     description and grid, same cells, and the pull's own read and row functions give a full set. Prints counts only."""
     hours, want = SOURCES["hrrr"]["hours"], None
     lines, ok = [], True
-    if pending():
-        lines.append(f"PENDING position, left out: {', '.join(pending())}")
+    point = resort_point()  # never a pool station: this mode runs before the rules are final
     for stamp in (LAYOUT_RUNS["reference"], *LAYOUT_RUNS["new"]):
         t0 = time.time()
         try:
@@ -620,12 +620,12 @@ def layout(work: Path) -> int:
             if gone:
                 raise RuntimeError(f"no file for f{gone}")
             keys = [message_keys(refs[h]) for h in hours]
-            pts = grid_points("hrrr", refs[hours[0]], points())
+            pts = grid_points("hrrr", refs[hours[0]], point)
             rows, holes = rows_of("hrrr", cycle, read_points("hrrr", refs, pts), pts, iso(cycle), "layout")
             got = (keys[0], pts)
             want = want or got
             same = all(k == keys[0] for k in keys) and got == want
-            full = len(rows) == len(hours) * len(points()) and not holes
+            full = len(rows) == len(hours) * len(point) and not holes
             ok &= same and full
             lines.append(f"hrrr {stamp}: {len(hours) - len(gone)}/{len(hours)} hours, {len(rows)} rows, {len(holes)} gaps, "
                          f"field and grid {'same as reference' if same else 'DIFFER: ' + str(keys[0])}, "

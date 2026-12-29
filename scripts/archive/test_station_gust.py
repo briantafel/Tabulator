@@ -152,8 +152,9 @@ def test_kcpw_is_pending_and_a_real_pull_refuses_before_asking_for_anything(monk
     monkeypatch.setenv("R2_BUCKET", "b")
     for name in ("done_keys", "locate", "upload"):
         monkeypatch.setattr(sg, name, lambda *a, **k: pytest.fail("touched before refusing"))
-    with pytest.raises(SystemExit, match="REFUSED.*KCPW"):
-        sg.pull(tmp_path, ["hrrr"], False, 0)
+    for dry in (False, True):
+        with pytest.raises(SystemExit, match="REFUSED.*KCPW"):
+            sg.pull(tmp_path, ["hrrr"], dry, 0)
 
 
 def test_no_gust_value_is_printed(fake, capsys, monkeypatch):
@@ -179,8 +180,16 @@ def test_a_changed_grid_fails_that_month(fake, monkeypatch):
 
 def test_layout_passes_only_when_field_grid_and_rows_agree(fake, monkeypatch, capsys):
     work = fake[0]
+    asked = []
+
+    def grid(m, ref, p):
+        asked.extend(x["id"] for x in p)
+        return {x["id"]: (0, 39.5, -106.1) for x in p}
+
+    monkeypatch.setattr(sg, "grid_points", grid)
     monkeypatch.setattr(sg, "message_keys", lambda ref: {"shortName": "gust"})
     assert sg.layout(work) == 0
+    assert set(asked) == {"breckenridge"}   # no pool station is read, with or without a rules file
     calls = iter([{"shortName": "gust"}] * 10 + [{"shortName": "other"}] * 30)
     monkeypatch.setattr(sg, "message_keys", lambda ref: next(calls))
     assert sg.layout(work) == 1
@@ -404,9 +413,11 @@ def test_no_rules_file_refuses_before_touching_anything(monkeypatch, tmp_path):
     monkeypatch.setenv("R2_BUCKET", "b")
     monkeypatch.setattr(sg, "STATIONS", SET)
     monkeypatch.setattr(sg, "PREREG", tmp_path / "none.json")
-    monkeypatch.setattr(sg, "bucket", lambda *a: pytest.fail("touched before refusing"))
-    with pytest.raises(SystemExit, match="not on this branch"):
-        sg.pull(tmp_path, ["hrrr"], False, 0)
+    for name in ("bucket", "locate", "grid_points", "read_points"):
+        monkeypatch.setattr(sg, name, lambda *a, _n=name: pytest.fail(f"{_n} called before refusing"))
+    for dry, limit in ((False, 0), (True, 0), (True, 2)):
+        with pytest.raises(SystemExit, match="not on this branch"):
+            sg.pull(tmp_path, ["hrrr"], dry, limit)
 
 
 def first(d):
