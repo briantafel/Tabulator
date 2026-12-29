@@ -2,16 +2,17 @@ name: Ensemble-row hindcast, by hand
 # 2026-12-29. Can the Beta tag come off the Looking ahead ensemble-odds row? Rules: claude/prereg-ensemble-row-hindcast-2026-12-29.md.
 # MANUAL ONLY: no schedule, nothing starts it, it writes nothing to the bucket or the repository and nothing in the app reads it.
 # Public models and public truth only, so the report is printed in the open.
-#   mode=counts  (default) sample sizes only. Prints no skill.
-#   mode=score   the scores. Main only: the rules bind once committed there.
+#   mode=coverage  days of truth per resort and winter, a few minutes. Prints no skill.
+#   mode=counts    (default) sample sizes only. Prints no skill.
+#   mode=score     the scores. Main only: the rules bind once committed there.
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "counts (samples only) or score"
+        description: "coverage or counts (samples only, no skill), or score"
         type: choice
-        options: [counts, score]
+        options: [coverage, counts, score]
         default: counts
 
 permissions:
@@ -60,7 +61,9 @@ jobs:
           set -euo pipefail
           ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           D="$RUNNER_TEMP/data"
-          for s in dynamical-ens snotel bc-asws open-meteo-ensemble nohrsc-snowfall; do
+          want="snotel bc-asws"
+          [ "$MODE" = coverage ] || want="$want dynamical-ens open-meteo-ensemble nohrsc-snowfall"
+          for s in $want; do
             aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "$D/archive/source=$s/" --endpoint-url "$ENDPOINT" --only-show-errors
             echo "$s: $(find "$D/archive/source=$s" -name '*.parquet' | wc -l) files, $(du -sh "$D/archive/source=$s" | cut -f1)"
           done
@@ -73,6 +76,7 @@ jobs:
           set -euo pipefail
           D="$RUNNER_TEMP/data"
           python3 scripts/ensrow/hindcast.py "$D/archive" "$D/station_pairs.csv" "$RUNNER_TEMP/out" --mode "$MODE"
+          [ "$MODE" != coverage ] || exit 0
           cat "$RUNNER_TEMP/out/ensrow_report.md" >> "$GITHUB_STEP_SUMMARY"
           # Also in the log: a cloud session cannot download artifacts.
           if [ "$MODE" = score ]; then
