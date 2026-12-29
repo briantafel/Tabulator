@@ -12,9 +12,9 @@
 - in the live forecast: 16
 - shown in the app, not a forecast input: 4
 - behind a switch, off: 7
-- running alongside, not shown: 11
+- running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 33
+- waiting for a test: 35
 - not collected: 1
 - failed: 7
 - dropped: 0
@@ -268,25 +268,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## running alongside, not shown (11)
-
-### Middle of three when one model stands alone (trial)
-
-- Proof: trials.json, run 52553885962
-- Feeds: Big storms
-- Days since last use or test: 0
-- Next: Nothing to build. Retest only for a changed idea written down first. (forecasting, Opus 5.6)
-- Make it better: Watch that it doesn't cut real 40 mm days.
-- Put it to use: no suggestion yet
-
-### Add NBM and HRRR on big days only (trial)
-
-- Proof: trials.json, run 52553885962
-- Feeds: Big storms
-- Days since last use or test: 0
-- Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
-- Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
-- Put it to use: no suggestion yet
+## running alongside, not shown (9)
 
 ### CoCoRaHS boards (source)
 
@@ -407,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (33)
+## waiting for a test (35)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -588,6 +570,24 @@
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
+
+### Middle of three when one model stands alone (trial)
+
+- Proof: trials.json, run 52553885962
+- Feeds: Big storms
+- Days since last use or test: 0
+- Next: Nothing to build. Retest only for a changed idea written down first. (forecasting, Opus 5.6)
+- Make it better: Watch that it doesn't cut real 40 mm days.
+- Put it to use: no suggestion yet
+
+### Add NBM and HRRR on big days only (trial)
+
+- Proof: trials.json, run 52553885962
+- Feeds: Big storms
+- Days since last use or test: 0
+- Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
+- Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
+- Put it to use: no suggestion yet
 
 ### Canada's three models, scored apart (trial)
 

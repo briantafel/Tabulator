@@ -42,8 +42,8 @@ Data feeds as checked on 2026-12-29.
 | event-model | ready | 2026-11-30 (an earlier run; this entry itself has not run) | none set | February 2027 at the earliest | goals not in this copy |
 | test-c | live | run 51249998041, 2026-12-23 | none set | Switched on December 29, 2026, Wasatch only | goals not in this copy |
 | hrrr-member | stopped | run 45066700832, 2026-11-22 | none set | can't estimate | goals not in this copy |
-| lone-model | trial | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
-| nbm-hrrr | trial | run 52553885962, 2026-12-29 | none set | May 2027 | goals not in this copy |
+| lone-model | stopped | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
+| nbm-hrrr | stopped | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | gem-parts | trial | never | 2027-02-15 | Winter 2027-28 | goals not in this copy |
 | block-6h | trial | never | none set | May 2027, the Sierra maybe 2028 | goals not in this copy |
 | last-three | trial | never | none set | May 2027 | goals not in this copy |
@@ -420,7 +420,7 @@ Data feeds as checked on 2026-12-29.
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Could be used: February 2027 at the earliest. Basis: Needs the 2024 check, the verifier and your yes. That check is small: if the gain is real, it would show it only about half the time.
 - Goal: goals not in this copy
-- Trial event-model-1: running. Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
+- Trial event-model-1: no sign. Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
 
@@ -463,7 +463,7 @@ Data feeds as checked on 2026-12-29.
 - Found: No sign when the model runs are the same age. With runs 7 hours newer, one winter of two leans its way. (pointer: trials.json, run 52553885962)
 - Data: feeds no trial run yet. So far: not counted. Needed: not stated.
 - Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
-- Could be used: May 2027. Basis: Needs new days on the current NBM version.
+- Could be used: can't estimate. Needs new days on the current NBM version.
 - Goal: goals not in this copy
 - Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
 - Put it to use: no suggestion yet
