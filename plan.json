@@ -342,12 +342,12 @@
     "HRRR",
     "NBM"
    ],
-   "next": "Build the scorer on made-up data and have the verifier check it. Then download the old forecasts, which locks the rules.",
+   "next": "The scorer is built and checked. Fix how it reads older load records, check that every month of wind readings is saved, then a small test read locks the rules and the full download runs.",
    "who": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
    "when": "",
    "launch": "",
    "sort": "",
-   "basis": "Needs the scorer, its check and the download, then one official run. NBM may not have enough windy days for an answer.",
+   "basis": "Needs that fix and the download, then a count of windy days and one official run. NBM may not have enough windy days for an answer.",
    "last": "",
    "links": [
     {
