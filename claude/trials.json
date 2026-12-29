@@ -1,8 +1,8 @@
 {
  "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, killed, in-proof, live, dropped. Nothing is deleted. Brian said yes on 2026-12-29 to the first three (event-model-1, lone-model, nbm-hrrr) on winters 2024-25 and 2025-26; the rest are designs awaiting a yes.",
  "old_winter_rules": {
-  "bound": false,
-  "written": "2026-12-29, before any score. bound turns true, on main, once the counts have fixed the storm rule; the scorer refuses until then.",
+  "bound": true,
+  "written": "2026-12-29, before any score. Bound on main the same day after the counts run, which fixed the storm rule.",
   "scorer": "scripts/trials/old_winters.py",
   "data": "The saved pairs file of run 46489374122 (sha256 bf3cfa13...), so all trials read what the November event-model run read. Valid days 1 November to 30 April of winters 2024-25 and 2025-26 only.",
   "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code stops, it does not skip.",
@@ -10,7 +10,7 @@
   "directions": "Fit on one winter, judge on the other, both ways",
   "equal_calls": "The blend is re-cut to make exactly as many calls as the trial, days 1-3 together, one cut for all stations. The other way round is printed as a reading.",
   "storm_rule": "Storm day: a share of West stations measured 10 mm or more. Storm days up to 2 days apart are one storm; other days join the nearest one. The share is the one of 0.05, 0.10, 0.15, 0.20, 0.25, 0.30 whose storms per winter, averaged over the two, come nearest 17 (smaller share on a tie). Set from counts, before any score.",
-  "storm_share": null,
+  "storm_share": 0.05,
   "storm_gap_days": 2,
   "range": "90%, 2,000 draws, the wider of whole storms and 7-day blocks",
   "luck_check": "Trial and blend swapped at random, whole storms, 2,000 draws, all three trials together, the cut redone each draw. Statistic: gain in both winters over its storm-to-storm error. Must exceed what the best of all ideas ever tried reaches in 9 draws of 10. Ideas without saved rows count as extra draws from the same spread.",
@@ -186,7 +186,12 @@
     "what": "NBM and HRRR on big days only (trial 3)",
     "source": "this file"
    }
-  ]
+  ],
+  "counts_run": {
+   "run_id": 52551026079,
+   "commit": "a081214f",
+   "read": "15 and 18 storms at a share of 0.05 (mean 16.5, tied with 0.10 and 0.20, smaller taken). Days 1-3: 28 and 29 stations, 9 regions; 20 mm on 311 and 274 station-days, 62 and 54 dates; 40 mm on 89 and 106 station-days. No forecast was set against a gauge."
+  }
  },
  "trials": [
   {
