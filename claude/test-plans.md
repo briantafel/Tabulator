@@ -120,12 +120,12 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: planned. Owner: forecasting.
 - Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
-- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)) (runs weekly after the first result; one week's score is mostly noise)
-- Needs: HRRR pulled at 45 stations already in the archive (past winters), then weekly at open stations. NBM is parked
+- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)), recorded: run 52627380031 (2026-12-29): D1, D2 and D5 yes on past winters, (e) still open; D0R, D3, D4 no. Nothing joins the live test yet. claude/results-wind-dev-2026-12-29.md; 2027-01-05 (condition (e) on this winter's days: needs 20 windy station-days, about even odds by 2027-01-12, likely by 2027-01-19) [earliest] (runs weekly; one week's score is mostly noise)
+- Needs: Weekly runs at the open stations (never run yet, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked
 - How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)
 - From: R2 wind-obs, NOAA HRRR archive
-- Results: private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml. First result pending
-- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. First try (run 52605135840) stopped before scoring on two readings that differ; the rule is readings.two_that_differ. dev-track.json may change; update its hash here.
+- Results: claude/results-wind-dev-2026-12-29.md; private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml
+- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). First score: run 52627380031, 7 candidates tried; do not rerun. Decided 2026-12-29, before any day of this winter was scored: D2 joins the live test if its (e) holds at the first run with 20 windy station-days; D5 only if D2's fails and its own holds; the second place stays free for a new idea. The rules file needs D2's fitted numbers, which are only in private R2 (fit.json of that run). dev-track.json may change; update its hash here.
 
 ### ecmwf-9km: ECMWF 9 km in the blend or scores
 
