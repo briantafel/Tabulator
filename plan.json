@@ -178,7 +178,7 @@
    "stage": "design",
    "title": "Height fix from long gauge records",
    "does": "A fixed base-to-top ratio for each resort, learned from many winters of mountain gauges.",
-   "found": "Nothing scored yet. The verifier called the design sound but not ready to lock in. Its changes are written and need one more check. The draft now trains on nine winters, 2014-15 to 2022-23; 2023-24 is left out for the replay.",
+   "found": "Nothing scored yet. The verifier called the design sound but not ready to lock in. It trains on ten winters again, 2023-24 included, since Brian's yes of 2026-12-29.",
    "data": [
     "SNOTEL gauges",
     "CoCoRaHS boards"
@@ -192,10 +192,6 @@
    "last": "",
    "links": [
     {
-     "to": "replay-2024",
-     "how": "May stop or support it early for the top half; cannot replace its first look"
-    },
-    {
      "to": "fact-line",
      "how": "Shares its gauge records"
     },
@@ -204,7 +200,7 @@
      "how": "Shares stations; 13 of 14 stay open to both"
     }
    ],
-   "better": "Leave winter 2023-24 out of its training, so January to April 2024 stays unseen.",
+   "better": "Pull the training records early, before it is locked in.",
    "use": "Opt-in estimate above mid-mountain, plus the gauge fact line.",
    "src": "Branch data/ewg-2-station-count",
    "kind": "Test"
@@ -241,33 +237,33 @@
   {
    "id": "replay-2024",
    "thread": "Snow by height",
-   "stage": "design",
+   "stage": "stopped",
    "title": "Replay our blend on January to April 2024",
    "does": "Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once.",
-   "found": "Nothing yet. This is the fastest route to a real answer on our own forecast.",
+   "found": "Never run. The past model runs start only in February 2024: about 10 storm weeks at the tops, where 12 were needed.",
    "data": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "Decide whether the shorter period (from 2024-02-04) is worth the one run, or the winter goes back into use. Nothing is pulled or scored until then.",
-   "who": "Brian, with forecasting (Opus 5.6)",
+   "next": "Dropped. The any-snow half is its own test now.",
+   "who": "forecasting, Opus 5.6",
    "when": "",
-   "launch": "February 2027 at the earliest",
-   "sort": "2027-02-28",
-   "basis": "Verifier's estimate of the date. The probe of 2026-12-29 found ECMWF only from 2024-02-04, so about 12 weeks of all three models instead of 17; there may be too few storm weeks for an answer.",
+   "launch": "",
+   "sort": "",
+   "basis": "Dropped before it ran.",
    "last": "",
    "links": [
     {
-     "to": "ewg-2",
-     "how": "May stop or support it for the top half; cannot replace its first look"
+     "to": "any-snow-2024",
+     "how": "Its any-snow half carries on there"
     },
     {
-     "to": "event-model",
-     "how": "Third winter to confirm it"
+     "to": "ewg-2",
+     "how": "Its winter went back into training there"
     }
    ],
-   "better": "Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.",
-   "use": "One shared scoring run for two ideas: the height fix and the chance of any snow.",
+   "better": "",
+   "use": "",
    "src": "claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)",
    "kind": "Test"
   },
@@ -969,7 +965,7 @@
    "stage": "ready",
    "title": "Chance of any snow",
    "does": "Predicts whether it will snow at all, instead of reading it off the blend.",
-   "found": "Passed in November on both old winters: a small gain at 2.5 mm on days 1-3. No gain at 10 mm. Its next step was never run.",
+   "found": "Passed in November on both old winters: a small gain at 2.5 mm on days 1-3, none at 10 mm. Checked again on 2026-12-29 at equal calls: no sign, because it does not clear the luck check for 33 ideas tried.",
    "data": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges",
@@ -980,12 +976,12 @@
    "when": "",
    "launch": "February 2027 at the earliest",
    "sort": "2027-02-28",
-   "basis": "Needs the 2024 check, the verifier and your yes. That check is small: if the gain is real, it would show it only about half the time.",
+   "basis": "Needs the check on early 2024, the verifier and your yes. That check is small: about a 16 to 32% chance to pass if the gain is real.",
    "last": "2026-11-30",
    "links": [
     {
-     "to": "replay-2024",
-     "how": "Third winter to confirm it"
+     "to": "any-snow-2024",
+     "how": "Its one independent check"
     }
    ],
    "better": "Not ready as a printed percent: its level moved between winters.",
@@ -1251,7 +1247,7 @@
      "how": "Uses the same gauge records"
     }
    ],
-   "better": "Print both heights, so nobody reads it as the summit. Must not use winter 2023-24 until the replay has run.",
+   "better": "Print both heights, so nobody reads it as the summit. Winter 2023-24 may be used again.",
    "use": "Quickest thing skiers would see.",
    "src": "ideas-elevation-faster-2026-12-29.md",
    "kind": "Idea"
@@ -1267,7 +1263,7 @@
     "ECMWF and GEFS ensembles",
     "SNOTEL gauges"
    ],
-   "next": "Start only if the 2024 replay has too few storms.",
+   "next": "Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21.",
    "who": "forecasting, Opus 5.6",
    "when": "",
    "launch": "",
@@ -1276,8 +1272,8 @@
    "last": "",
    "links": [
     {
-     "to": "replay-2024",
-     "how": "Backup if it falls short"
+     "to": "ewg-2",
+     "how": "Would support the same fix"
     }
    ],
    "better": "",
@@ -1538,10 +1534,7 @@
   }
  ],
  "decisions": [
-  "Start the first three trials, on the two past winters only?",
-  "Save January to April 2024 for one check of the mountain tops and the any-snow trial?",
   "Accept weekly trial reports that show only the change from our live forecast?",
-  "Approve the two proposed data holds: winter 2023-24 out of ewg-2 training (released after the replay), and January to April 2024 reserved for that one replay?",
   "Ensemble-odds row: Sierra and Rockies passed, Cascades and Wasatch failed. What happens to the Beta label?"
  ]
 }

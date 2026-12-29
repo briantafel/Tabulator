@@ -14,10 +14,10 @@
 - behind a switch, off: 7
 - running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 36
+- waiting for a test: 35
 - not collected: 1
 - failed: 7
-- dropped: 0
+- dropped: 1
 
 ## in the live forecast (16)
 
@@ -389,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (36)
+## waiting for a test (35)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -433,7 +433,7 @@
 - Feeds: Snow by height
 - Days since last use or test: never run
 - Next: Final check, then your yes to lock it in and run the old-winters stage. (verifier, Opus 5.6)
-- Make it better: Leave winter 2023-24 out of its training, so January to April 2024 stays unseen.
+- Make it better: Pull the training records early, before it is locked in.
 - Put it to use: Opt-in estimate above mid-mountain, plus the gauge fact line.
 
 ### Any snow, checked on early 2024 (test)
@@ -444,15 +444,6 @@
 - Next: Verifier checks the freeze. Then the pull-and-score job is built and run once. (verifier, Opus 5.6)
 - Make it better: Nothing may change now.
 - Put it to use: A pass lets us say "confirmed on one part-winter". It helps "will it snow", not powder days.
-
-### Replay our blend on January to April 2024 (test)
-
-- Proof: claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)
-- Feeds: Snow by height
-- Days since last use or test: never run
-- Next: Decide whether the shorter period (from 2024-02-04) is worth the one run, or the winter goes back into use. Nothing is pulled or scored until then. (Brian, with forecasting (Opus 5.6))
-- Make it better: Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.
-- Put it to use: One shared scoring run for two ideas: the height fix and the chance of any snow.
 
 ### Wind gusts on past winters (test)
 
@@ -640,7 +631,7 @@
 - Feeds: Snow by height
 - Days since last use or test: never run
 - Next: Run the fixed checks on each resort's gauge record. (data-engineer, Sonnet 5.6)
-- Make it better: Print both heights, so nobody reads it as the summit. Must not use winter 2023-24 until the replay has run.
+- Make it better: Print both heights, so nobody reads it as the summit. Winter 2023-24 may be used again.
 - Put it to use: Quickest thing skiers would see.
 
 ### Height fix on older winters with a stand-in (idea)
@@ -648,7 +639,7 @@
 - Proof: ideas-elevation-faster-2026-12-29.md
 - Feeds: Snow by height
 - Days since last use or test: never run
-- Next: Start only if the 2024 replay has too few storms. (forecasting, Opus 5.6)
+- Next: Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
@@ -791,10 +782,21 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
+## dropped (1)
+
+### Replay our blend on January to April 2024 (test)
+
+- Proof: claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)
+- Feeds: Snow by height
+- Days since last use or test: never run
+- Next: Dropped. The any-snow half is its own test now. (forecasting, Opus 5.6)
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
+
 ## Data held, reserved or set aside
 
-- winter-2023-24-training: PROPOSED, not in force. Held by ewg-2. Released when: The January to April 2024 replay has been run once; the winter then goes into the next ewg version.
-- jan-apr-2024-replay: PROPOSED, not in force. Held by replay-2024. Released when: The one replay has been run.
+- winter-2023-24-training: released. Held by ewg-2. Released when: Released 2026-12-29.
+- jan-apr-2024-replay: held. Held by any-snow-2024. Released when: The any-snow check has been scored once.
 - ewg-2-sealed-stations: PROPOSED, not in force. Held by ewg-2. Released when: The last look that uses them.
 - ewg-2-stage-a-winters: PROPOSED, not in force. Held by ewg-2. Released when: Stage A has been run, or ewg-2 is dropped.
 - issued-score-sample: held. Held by issued-score. Released when: Both looks are recorded or the test is closed.
@@ -811,9 +813,9 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### New this week
 
-- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: open. Outcome: Now a listed test (replay-2024 in claude/test-plans.json), which holds its card.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: Your yes to protect that winter, then a small probe that all three models exist for it..
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 - fact-line (fact-line, use): Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast. Status: open. Expected gain: unknown. Effort: small. Risk: Readers may take it as a forecast, or "the top" as the summit. Owner: data-engineer, Sonnet 5.6. Next: Run the fixed checks on each resort's gauge record..
-- gefs-old (gefs-old, new): Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend. Status: parked. Expected gain: unknown. Effort: medium. Risk: A coarse model's errors are not our blend's errors. Owner: forecasting, Opus 5.6. Next: Start only if the 2024 replay has too few storms..
+- gefs-old (gefs-old, new): Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend. Status: parked. Expected gain: unknown. Effort: medium. Risk: A coarse model's errors are not our blend's errors. Owner: forecasting, Opus 5.6. Next: Parked. The 2024 replay it backed up was dropped on 2026-12-29. Consider only if ewg-2's old-winters stage passes and more support is wanted; its ratios would have to be trained on winters before 2020-21..
 - lidar (lidar, new): Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019. Status: parked. Expected gain: unknown. Effort: medium. Risk: Melt at the base makes the ratio look too steep. Owner: forecasting, Opus 5.6. Next: Pick usable flights after the old-winters stage..
 - synoptic (synoptic, use): Stations on the ski hill at several heights, such as Jackson, Alta and Crystal. Status: open. Expected gain: unknown. Effort: small. Risk: A few storms look like a pattern. Owner: You. Next: Start the trial and add the token to GitHub Secrets. Ask about history first: a second trial usually isn't given..
 
@@ -823,20 +825,16 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Open ideas and their age
 
-- replay-2024: 0 days old
 - fact-line: 0 days old
 - synoptic: 0 days old
 
 ### Rejected or dropped (do not propose again without a new fact)
 
-- none
+- replay-2024 (replay-2024, new): Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once. Status: dropped. Outcome: Dropped before it ran. The height half is gone for good: the height ratios now learn from that winter. The any-snow half is the test any-snow-2024.. Expected gain: unknown. Effort: medium. Risk: One part-winter, six top stations, one of which may be lost. Owner: data-engineer, Sonnet 5.6. Next: None..
 
 <!-- ideas:end -->
 
 ## Waiting on Brian
 
-- Start the first three trials, on the two past winters only?
-- Save January to April 2024 for one check of the mountain tops and the any-snow trial?
 - Accept weekly trial reports that show only the change from our live forecast?
-- Approve the two proposed data holds: winter 2023-24 out of ewg-2 training (released after the replay), and January to April 2024 reserved for that one replay?
 - Ensemble-odds row: Sierra and Rockies passed, Cascades and Wasatch failed. What happens to the Beta label?
