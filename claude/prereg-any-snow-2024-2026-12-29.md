@@ -13,7 +13,7 @@ It is one question at mid-mountain gauges. Nothing is compared by height, and no
 - From now on the elevation work may read the same gauges. **Nothing in this file or the frozen files may change after that, whatever it finds.**
 
 ## Frozen
-All files are in `scripts/trials/`. Fingerprints are in `anysnow_2024.json`, whose own fingerprint is in `claude/test-plans.json`. The score refuses if any file differs.
+All files are in `scripts/trials/`. Fingerprints are in `anysnow_2024.json`, whose own fingerprint is in `claude/test-plans.json`. The score refuses if any file differs. **(Not true as written: see the dated note at the end.)**
 
 | Part | Rule |
 |---|---|
@@ -54,3 +54,12 @@ The widest-of-three range makes a pass by luck rare: 5% or less in 150 made-up r
 
 ## Data hold
 The past model runs of January to April 2024 stay held for this one score (`jan-apr-2024-replay` in the test list).
+
+## Dated note, 2026-12-29, after the freeze and before any score
+Found by the verifier. **No rule, number, model, station, day or outcome changed.** This file's fingerprint in the test list was updated openly in the same commit; it was `e828da2586f3eab2...` before.
+
+1. **What was wrong.** "The score refuses if any file differs" was too strong. The fingerprints covered the code, the model, the station list and the blend. They did not cover the gauge readings, the rules file itself, or the versions of the software packages.
+2. **Gauge readings, now pinned.** The 12 gauge files for February to April 2024 were copied byte for byte to `trials/any-snow-2024/gauges/` and fingerprinted (run 52574410324), before the elevation work pulled anything from that winter. No reading was opened. The archive has no May file, and none is needed. The list is `scripts/trials/anysnow_2024_gauges.json`. "The newest fetch in the archive" now means the newest fetch in these copies. A later NRCS edit cannot reach the score.
+3. **The job, now written:** `.github/workflows/anysnow-2024.yml` with `scripts/trials/run_anysnow_2024.py`. Started by hand only, and **not started yet**. It runs the code of the freezing commit (cd36005a). It refuses unless the rules file (`83ffdf8d...`), the gauge copies and the package versions of the freeze run all match, and unless the job is unchanged since the commit the verifier passed.
+4. **Order.** The past model runs are pulled and saved first, then the "started" marker is written, then the one score. So a failed download can be repeated, and a saved pull is never replaced. After the marker, nothing can start it again, even a crash.
+5. **Report note, not a rule.** If the low end of the range is within 0.003 of zero, on either side, the report flags it: Open-Meteo's stored past runs have shifted since they were issued, so the outcome could turn on which copy was read. The outcome stays as scored.

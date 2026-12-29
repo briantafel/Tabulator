@@ -5,6 +5,7 @@ Rules: claude/prereg-any-snow-2024-2026-12-29.md.
     copy-gauges --store S --out F                      once, before any other use of that winter: copies the gauge files the score will read and lists
                                                        their fingerprints. Files are copied and hashed as bytes; no reading is opened
     ready       --store S --frozen D --work W          every check that can be made before starting; downloads the copied gauge files, and those only
+    pull-state  --store S                              prints yes if the model runs are already saved, no if not
     save-pull   --store S --work W                     saves the pulled model runs with their fingerprint (or fetches the pull already saved)
     start       --store S --run-id N                   writes the "started" marker. It must not exist yet
     finish      --store S --work W --run-id N          saves the result and prints it with any report note
@@ -143,7 +144,7 @@ def finish(store: Store, work: Path, run_id: str) -> None:
 
 
 def main(argv=None) -> None:
-    a = argparse.ArgumentParser(); a.add_argument("step", choices=["copy-gauges", "ready", "save-pull", "start", "finish"])
+    a = argparse.ArgumentParser(); a.add_argument("step", choices=["copy-gauges", "ready", "pull-state", "save-pull", "start", "finish"])
     for o in ("--store", "--out", "--frozen", "--work", "--run-id"):
         a.add_argument(o)
     x = a.parse_args(argv); s = Store(x.store); w = Path(x.work or "/tmp/anysnow"); w.mkdir(parents=True, exist_ok=True)
@@ -151,6 +152,8 @@ def main(argv=None) -> None:
         d = copy_gauges(s, Path(x.out), w); print(Path(x.out).read_text()); print(f"{len(d['files'])} gauge files copied and fingerprinted; none opened")
     elif x.step == "ready":
         ready(s, Path(x.frozen), w)
+    elif x.step == "pull-state":
+        print("yes" if s.list(HOME + "pull/") else "no")
     elif x.step == "save-pull":
         save_pull(s, w)
     elif x.step == "start":

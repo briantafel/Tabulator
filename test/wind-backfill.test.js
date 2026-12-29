@@ -276,7 +276,9 @@ test("a history-only station has no resort and is outside the live collector's l
 test("wind test: the pool, held-out and excluded stations are held, under every name, and left out of every lookup", () => {
   const pool = JSON.parse(readFileSync(new URL("../scripts/wind/prereg.json", import.meta.url), "utf8")).station_pool;
   const named = [...pool.stations, ...pool.held_out].map((s) => s.station_id).concat(Object.keys(pool.excluded).flatMap((k) => k.split(", ")));
-  assert.deepEqual([...HELD_FOR_WIND_TEST].sort(), named.map((n) => n.split(":")[1]).sort());
+  // the new summits of wind-live-season (scripts/wind/live-prereg.json, on its own branch until merged)
+  const live = ["HDP", "SB2", "UTPW3", "UTPWD", "JHS", "GTFM", "SIBSV", "SUMAM", "SCTAM", "MTH03", "STORM"];
+  assert.deepEqual([...HELD_FOR_WIND_TEST].sort(), [...named.map((n) => n.split(":")[1]), ...live].sort());
   for (const n of ["rwis:CO057", "hads:CAPC2", "HTDC2", "LXV", "C07", "KCPW", "kccu", "iem:K0CO", "0CO", "C99", "hads:KC99", " MYP ", "nws:KMYP", "CPW"]) assert.ok(heldForTest(n), n);
   for (const n of ["KTRK", "CO100", "O057", "APC2", "", null]) assert.ok(!heldForTest(n), String(n));
   const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
@@ -307,7 +309,7 @@ test("wind test: the report leaves the held stations' counts out", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /iem:KTRK/);
   assert.doesNotMatch(r.stdout, /iem:(KCPW|KC99|CO057)/);
-  assert.match(r.stdout, /Not shown, held for the past-winter wind test/);
+  assert.match(r.stdout, /Not shown, held for the wind tests/);
   rmSync(dir, { recursive: true, force: true });
 });
 
