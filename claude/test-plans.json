@@ -409,33 +409,31 @@
   {
    "id": "wind-past-winter",
    "title": "Past-winter wind gust test",
+   "alias_paths": [
+    "claude/frozen/wind-past-winter/prereg.json"
+   ],
    "owner": "forecasting",
    "status": "bound",
    "files": [
     {
-     "path": "claude/frozen/wind-past-winter/prereg.json",
-     "sha256": "d530d1819e6e40295ab3ea8e25d3d68285d1a97ae5677c4e90df3eb1be5777ec",
-     "source_branch": "claude/wind-prereg",
-     "source_path": "scripts/wind/prereg.json"
+     "path": "scripts/wind/prereg.json",
+     "sha256": "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020",
+     "source_branch": "claude/wind-prereg"
     },
     {
      "path": "claude/wind-past-winter-test-2026-12-24.md",
-     "sha256": "9c182d28329b4e51c600f7b1e7de24248c6e10b24fdb4a77c522753755c1d8ba",
-     "source_branch": "claude/wind-prereg"
+     "sha256": "f9209e2e877d73f4513960a995827d46d59f3b0639982a99a47555cbbae40716"
     }
    ],
    "looks": [],
-   "needs": "Station gusts and HRRR / NBM gusts, winters 2021-22 to 2025-26",
+   "needs": "Station gusts and HRRR / NBM gusts at four Colorado stations; HRRR winters 2021-22 to 2025-26, NBM 2024-25 and 2025-26",
    "how_much": "40 events, 8 storms, 2 stations; see sample_rules",
    "source": "station-gust pull, IEM observations",
    "results_where": "private R2 wind/looks/past-winter/",
    "feeds": [],
    "unchecked": "one-off past-winter pull (no live feed)",
    "look_note": "no date stated: one official run",
-   "notes": "One open point waits on Brian (positions of two stations). Copy is under claude/frozen/: scripts/archive/station_gust.py on main does not yet match amendment 2, and its workflow test would fail with the file at scripts/wind/. The branch's test stays on the branch.",
-   "alias_paths": [
-    "scripts/wind/prereg.json"
-   ]
+   "notes": "Rules final: amendment 3 passed the verifier on 2026-12-29. Nothing waits on Brian. Next: the scorer, then the station pull, which freezes the rules. Do not run the pull or its layout step before that, not even dry. The plan doc's note of 2026-12-29 lists what the rules file's disclosures missed."
   },
   {
    "id": "wind-live-season",
@@ -444,7 +442,7 @@
    "status": "planned",
    "files": [],
    "looks": [],
-   "needs": "rules not written",
+   "needs": "rules not written; must disclose that the December 2026 maxima at Wolf Creek and Copper Mountain were seen on 2026-12-29",
    "how_much": "not stated",
    "source": "not stated",
    "results_where": "not stated",
