@@ -48,3 +48,5 @@ When asked why something is wrong (a number, a stale screen, a failed or silent 
 - After a push to main, `.github/workflows/guard.yml` runs the tests and flags (in revert mode, undoes) code that fails them or that changes a protected path (list: `scripts/ops/guard-paths.json`: forecast weighting, blend, scoring, thresholds, publish gate, switches, the guard itself).
 - The commit trailer `Forecast-Change: approved-by-brian` is only for a change Brian himself approved in chat. Repair and health agents never add it, not to fix a failing check and not to undo a revert. If a fix needs a protected path, stop and ask Brian.
 - Do not edit, disable or work around the guard or the health check.
+
+- Tests: when you design or find a pre-registered or pending test, put its plan and frozen rules on main and add it to claude/test-plans.json the same session; write the verdict into the entry when it ends; never remove an entry (see CLAUDE.md).
