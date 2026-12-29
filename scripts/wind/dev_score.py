@@ -180,6 +180,13 @@ def too_many_differ(reports: list[tuple], differ: set, zone: str, winter: c.Wint
     return gone >= DIFFER_MIN and gone > DIFFER_SHARE * (gone + lift(t for t, *_ in reports))
 
 
+def winters_asked(pool: dict, reports: dict, differ: dict, winters: list) -> list:
+    """The station-winters with readings, and those whose every reading was dropped as differing: the latter
+    must still count against the stop."""
+    return [(s, w) for s in sorted(pool) for w in winters
+            if of_winter(reports[s], w) or too_many_differ([], differ[s], pool[s]["zone"], w)]
+
+
 def say_differ(say, n: dict, differ: dict, out: list[str], asked: int) -> None:
     """Counts and names, no reading. Stops when the station-winters left out are more than DIFFER_STOP of those asked."""
     by = sorted(((len(v), s) for s, v in differ.items() if v), reverse=True)
@@ -786,7 +793,7 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
     lacking = sorted(s for s in pool if not reports[s])
     if lacking:
         say(f"MISSING: no readings at all for {', '.join(lacking)}")
-    asked = [(s, w) for s in sorted(pool) for w in winters if of_winter(reports[s], w)]
+    asked = winters_asked(pool, reports, differ, winters)
     unsure = [f"{s} {w.name}" for s, w in asked if too_many_differ(of_winter(reports[s], w), differ[s], pool[s]["zone"], w)]
     say_differ(say, n, differ, unsure, len(asked))
     rows, dropped = [], []

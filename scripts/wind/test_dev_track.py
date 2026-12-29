@@ -426,6 +426,13 @@ def test_a_station_winter_goes_over_2_percent_and_the_run_stops_over_10_percent_
         s.say_differ(said.append, n, {}, ["a", "b"], 10)
 
 
+def test_a_station_winter_with_every_report_differing_is_still_asked():
+    winter = c.Winter("2021-22", date(2021, 11, 1), 40, "fit")
+    gone = {datetime(2021, 11, 1, 16, tzinfo=UTC) + timedelta(days=d) for d in range(10)}
+    pool = {"a": {"zone": "America/Denver"}, "b": {"zone": "America/Denver"}}
+    assert s.winters_asked(pool, {"a": [], "b": []}, {"a": gone, "b": set()}, [winter]) == [("a", winter)]
+
+
 def test_two_forecast_rows_of_one_fetch_that_differ_are_a_missing_hour_and_many_stop_the_run():
     t0 = datetime(2026, 1, 1, 18, tzinfo=UTC)
     row = lambda i, **kw: {"station_id": "nws:ZZZ", "model": "hrrr", "issued_at": t0 + timedelta(days=i), "fetched_at": t0,
