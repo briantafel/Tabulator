@@ -370,6 +370,7 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
     started = clock()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    gh += f"-{datetime.now(UTC):%H%M%S%f}"   # no two calls share a file name: nothing is ever overwritten
     have = held(store, work, model)
     todo = {c: ids for c in runs if (ids := missing_stations(have.get(c, {}), model, wanted))}
     say(f"{model}: {len(runs)} runs asked, {len(runs) - len(todo)} already held for these {len(wanted)} stations (skipped), "

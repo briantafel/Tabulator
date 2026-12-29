@@ -1,0 +1,262 @@
+"""The development track's pull and scorer on made-up data in a folder. No network, no bucket, no real reading."""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "archive"))
+import dev_guard as g  # noqa: E402
+import dev_score as s  # noqa: E402
+import wind_core as c  # noqa: E402
+import wind_dev_pull as p  # noqa: E402
+
+UTC = timezone.utc
+
+
+def meta(lat, lon, **kw):
+    return {"pool": "past", "name": "x", "lat": lat, "lon": lon, "elev_m": 3000, "ground_m": 3000.0, "lower_share": 0.5,
+            "zone": "America/Denver", "region": "Colorado", "kind": "pass", "live_nws": True, **kw}
+
+
+OPEN = meta(44.0, -100.0)
+LOCKED = next(x for x in g.locked_stations() if x["id"] == "HDP")
+
+
+# ---------------------------------------------------------------- the lock
+def test_lock_check_passes_and_stops_when_the_guard_lets_anything_through(monkeypatch):
+    assert p.lock_check(datetime(2026, 1, 1, tzinfo=UTC)) == 15
+    monkeypatch.setattr(p.guard, "allowed", lambda *a: True)
+    with pytest.raises(SystemExit, match="lock is not working"):
+        p.lock_check(datetime(2027, 1, 1, tzinfo=UTC))
+
+
+def test_locked_readings_and_forecasts_are_dropped_before_anything_counts():
+    stations = {"nws:HDP": meta(LOCKED["lat"], LOCKED["lon"]), "nws:ZZZ": OPEN}
+    now, before = datetime(2027, 1, 10, 18, tzinfo=UTC), datetime(2026, 1, 10, 18, tzinfo=UTC)
+    rows = [(sid, "nws", "wind_gust_max", t, "obs", 10.0, 1.0, "r") for sid in stations for t in (before, now)]
+    reports, n = s.open_reports(rows, stations, {k: "nws" for k in stations})
+    assert [t for t, *_ in reports["nws:HDP"]] == [before] and len(reports["nws:ZZZ"]) == 2
+    assert n["refused by the guard"] == 1
+    fc = [{"station_id": sid, "model": "hrrr", "issued_at": t, "valid_end": t, "fetched_at": t, "gust_kmh": 1.0}
+          for sid in stations for t in (before, now)]
+    index, refused = s.forecast_index(fc, stations)
+    assert refused == 1 and ("hrrr", "nws:HDP", now, now) not in index
+
+
+def test_nothing_is_written_outside_wind_dev(tmp_path):
+    f = tmp_path / "f"
+    f.write_text("x")
+    store = p.DevStore(str(tmp_path / "bucket"))
+    for key in ("archive/source=wind-obs/x", "wind/looks/x", "wind/dev/../looks/x"):
+        with pytest.raises(SystemExit, match="writes only under"):
+            store.put_new(key, f)
+    store.put_new("wind/dev/x", f)
+
+
+def test_open_stations_leave_out_the_locked_and_their_neighbours_this_winter():
+    all_ = {"nws:HDP": meta(LOCKED["lat"], LOCKED["lon"]), "nws:NEAR": meta(LOCKED["lat"] + 0.01, LOCKED["lon"]),
+            "nws:ZZZ": OPEN, "hads:OFF": meta(45.0, -101.0, live_nws=False)}
+    assert list(p.open_stations(all_, datetime(2027, 1, 1, tzinfo=UTC))) == ["nws:ZZZ"]
+
+
+# ---------------------------------------------------------------- the pull
+NX, NY = p.HRRR_NX, 9
+
+
+class Fake:
+    """A made-up source on a 3 km grid around 44 N, 100 W."""
+
+    def __init__(self, missing_hours=(), nan_cell=None):
+        self.asked, self.missing, self.nan_cell, self.bytes = [], set(missing_hours), nan_cell, 0
+        jj, ii = np.meshgrid(np.arange(NY), np.arange(NX), indexing="ij")
+        self.lat = (44.0 + (jj - 4) * 3000 / 111195).ravel()
+        self.lon = (-100.0 + (ii - 900) * 3000 / (111195 * math.cos(math.radians(44.0)))).ravel()
+
+    def urls(self, model, cycle):
+        return {h: f"{model}/{cycle:%Y%m%d}/{h}" for h in p.HOURS[model] if h not in self.missing}
+
+    def messages(self, model, url, lead):
+        self.asked.append(url)
+        out = {}
+        for var, level in p.wanted_lines(model):
+            value = 1500.0 * (1 + p.LEVELS.index(int(level.split()[0]))) if var == "HGT" else 10.0
+            out[(var, level)] = np.full(NX * NY, value)
+        if self.nan_cell is not None:
+            out[p.wanted_lines(model)[0]][self.nan_cell] = math.nan
+        return out
+
+    def grid(self, model, url, lead):
+        return self.lat, self.lon, np.full(NX * NY, 2900.0) if model == "hrrr" else None
+
+
+def query(store_dir, sql):
+    import duckdb
+    return duckdb.connect().execute(sql.format(f"read_parquet('{store_dir}/wind/dev/forecast/**/*.parquet')")).fetchall()
+
+
+def test_pull_writes_rows_marks_runs_and_takes_only_what_is_missing(tmp_path):
+    store, work, said = p.DevStore(str(tmp_path / "b")), tmp_path / "w", []
+    work.mkdir()
+    runs = [datetime(2022, 1, 1, 18, tzinfo=UTC), datetime(2022, 1, 2, 18, tzinfo=UTC)]
+    one = {"nws:ZZZ": OPEN}
+    assert p.pull(store, work, "hrrr", runs[:1], one, said.append, source=Fake(missing_hours=(30,))) == 0
+    got = query(tmp_path / "b", "SELECT count(*), max(gust_kmh), max(gust_5x5_max_kmh), max(len(gust_5x5_kmh)) FROM {}")
+    assert got == [(12, 36.0, 36.0, 25)]
+    marker = json.loads(next((tmp_path / "b/wind/dev/done").iterdir()).read_text())
+    assert marker["missing_hours"] == [30] and marker["rows"] == 12
+    src, two = Fake(), {**one, "nws:YYY": meta(44.0, -99.9)}
+    assert p.pull(store, work, "hrrr", runs, two, said.append, source=src) == 0
+    by = query(tmp_path / "b", "SELECT station_id, count(*) FROM {} GROUP BY 1 ORDER BY 1")
+    assert by == [("nws:YYY", 26), ("nws:ZZZ", 25)]   # the first run is not asked again for ZZZ
+    src2 = Fake()
+    assert p.pull(store, work, "hrrr", runs, two, said.append, source=src2) == 0 and src2.asked == []
+
+
+def test_a_null_is_never_zero_and_a_locked_cell_is_not_stored(tmp_path):
+    cell = 4 * NX + 900
+    grids = {}
+    got = p.one_run(Fake(nan_cell=cell + 1), "hrrr", datetime(2022, 1, 1, 18, tzinfo=UTC), {"nws:ZZZ": OPEN}, grids, "t", "r")
+    row = got["rows"][0]
+    assert row["gust_kmh"] == 36.0 and row["gust_3x3_max_kmh"] is None and row["gust_5x5_kmh"][13] is None
+    fields = {k: np.full(NX * NY, 10.0) for k in p.wanted_lines("hrrr")}
+    at = {"nws:ZZZ": {"cell": cell, "lat": 44.0, "lon": -100.0, "ground": 2900.0,
+                      "around": [cell + j * NX + i for j in range(-2, 3) for i in range(-2, 3)],
+                      "closed": [k == 0 for k in range(25)]}}
+    for year, hidden in ((2022, False), (2027, True)):
+        rows, _, _ = p.rows_for("hrrr", datetime(year, 1, 1, 18, tzinfo=UTC), 20, fields, at, {"nws:ZZZ": OPEN}, "t", "r")
+        assert (rows[0]["gust_5x5_kmh"][0] is None) == hidden
+
+
+def test_a_run_with_no_file_at_all_is_not_marked_and_fails_loudly(tmp_path):
+    store, work, said = p.DevStore(str(tmp_path / "b")), tmp_path / "w", []
+    work.mkdir()
+    code = p.pull(store, work, "hrrr", [datetime(2022, 1, 1, 18, tzinfo=UTC)], {"nws:ZZZ": OPEN}, said.append,
+                  source=Fake(missing_hours=p.HOURS["hrrr"]))
+    assert code == 1 and not (tmp_path / "b").exists() and any("FAILED" in x for x in said)
+
+
+def test_past_runs_are_the_past_tests_dates():
+    assert sum(len(p.winter_runs("hrrr", w)) for w in p.WINTERS) == 906
+    assert sum(len(p.winter_runs("nbm", w)) for w in p.NBM_WINTERS) == 366
+    with pytest.raises(SystemExit):
+        p.winter_runs("nbm", "2021-22")
+
+
+# ---------------------------------------------------------------- the scorer
+def test_the_forecast_day_has_every_hour_in_every_zone_and_is_never_filled():
+    for zone in ("America/Denver", "America/Los_Angeles", "America/New_York"):
+        for day in (date(2025, 1, 10), date(2025, 4, 10)):
+            assert len(s.lift_instants("hrrr", day, 1, zone)[1]) == 9, (zone, day)
+            assert len(s.lift_instants("nbm", day, 2, zone)[1]) >= 2
+    run, ts = s.lift_instants("hrrr", date(2025, 1, 10), 1, "America/Denver")
+    row = {"gust_kmh": 50.0, "gust_3x3_max_kmh": 60.0, "gust_5x5_max_kmh": 70.0, "model_ground_m": 2900.0, "wind80_kmh": 20.0,
+           **{f"wind{x}_kmh": 40.0 for x in (850, 700, 500)}, "height850_m": 1500.0, "height700_m": 3020.0, "height500_m": 5600.0}
+    fc = {("hrrr", "x", run, t): row for t in ts}
+    got = s.day_forecast(fc, "x", OPEN, date(2025, 1, 10))
+    assert (got["f"], got["f3"], got["dz"]) == (50.0, 60.0, pytest.approx(0.1))
+    assert s.d4_value(got, 0.0) == 50.0 and s.d4_value(got, 2.0) > 50.0
+    del fc[("hrrr", "x", run, ts[3])]
+    assert math.isnan(s.day_forecast(fc, "x", OPEN, date(2025, 1, 10))["f"])
+
+
+def test_free_wind_is_read_at_the_station_height_from_the_levels_above_ground():
+    row = {"model_ground_m": 2900.0, "wind80_kmh": 20.0, "wind850_kmh": 99.0, "height850_m": 1500.0, "wind700_kmh": 60.0,
+           "height700_m": 3180.0, "wind500_kmh": 80.0, "height500_m": 5600.0}
+    assert s.wind_at(row, 2000.0) == 20.0 and s.wind_at(row, 3080.0) == pytest.approx(40.0) and s.wind_at(row, 9000.0) == 80.0
+    assert math.isnan(s.wind_at({**row, "wind500_kmh": None}, 3000.0))
+
+
+def made_up_rows(n_days=120, seed=1):
+    """HRRR low by a height-dependent factor: D1 should find it."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for st in range(12):
+        dz = (st % 4) * 0.2
+        for w, winter in enumerate(("2021-22", "2022-23", "2023-24", "2024-25", "2025-26")):
+            for d in range(n_days):
+                f = float(rng.gamma(4.0, 11.0))
+                obs = f * math.exp(0.9 * dz - 0.2 + rng.normal(0, 0.15))
+                g9, w9 = np.full(9, f), np.full(9, f * 1.2)
+                rows.append({"station": f"hads:S{st}", "region": ("A", "B", "C")[st % 3], "kind": ("pass", "summit or ridge")[st % 2],
+                             "winter": winter, "w": w, "d": d, "date": "", "o": obs > s.LINE, "p": bool(rng.random() < 0.1),
+                             "p2": False, "p3": False, "o30": obs > s.LINE30, "p30": False, "obs_gust": obs,
+                             "exposure": float(st % 5) / 5, "dz": dz, "f": f, "f3": f * 1.1, "f5": f * 1.2,
+                             "d4": s.d4_table(g9, w9),
+                             "nbm": {k: (f * 1.05 if w >= 3 else math.nan) for k in (1, 2, 3)}})
+    return rows
+
+
+def test_every_candidate_is_fitted_without_the_region_and_winter_it_scores(monkeypatch):
+    rows = made_up_rows(60)
+    seen = []
+    real = s.fit_one
+    monkeypatch.setattr(s, "fit_one", lambda cand, train: (seen.append({(r["region"], r["winter"]) for r in train}), real(cand, train))[1])
+    s.left_out("D1", rows)
+    keys = {(r["region"], r["winter"]) for r in rows}
+    assert len(seen) == len(keys)
+    for train in seen:
+        assert any(all(t[0] != region and t[1] != winter for t in train) for region, winter in keys)
+        assert len({t[0] for t in train}) == 2 and len({t[1] for t in train}) == 4
+
+
+def test_a_made_up_height_error_is_found_and_the_table_prints_no_reading(monkeypatch):
+    monkeypatch.setattr(s, "CANDIDATES", ("D0", "D1", "D7-day2"))
+    monkeypatch.setitem(s.method_cached()["independence"], "draws", 300)
+    result, fits = s.score_past(made_up_rows(), lambda x: None)
+    d0, d1, d7 = result["results"]
+    assert fits["D0"] == {"m": s.LOCKED_M} and fits["D1"]["b"] == pytest.approx(0.9, abs=0.05)
+    assert d1["45mph"]["candidate"]["CSI"] > d1["45mph"]["D0"]["CSI"] and d1["gain_on_D0"]["low"] > 0
+    assert d1["step_up"]["range above 0"] and d7["station_days"] == 12 * 2 * 120
+    assert "same_as_today_CSI" in d7["by_winter"]["2024-25"]
+    assert any("D1" in line for line in s.table_lines(result))
+
+
+def test_readings_to_station_days_uses_the_feed_rule_for_non_airports():
+    winter = c.Winter("2021-22", date(2021, 11, 1), 3, "fit")
+    at = lambda day, hour: datetime(2021, 11, day, hour, 30, tzinfo=UTC)
+    reports = [(at(d, h), 15.0 + h % 3, 30.0 + h % 2, 180.0) for d in (1, 2, 3) for h in range(15, 23)] + [(at(1, 1), 10.0, None, None)]
+    reports = sorted(reports)
+    got = s.day_truth("hads:x", OPEN, reports, winter, "iem-hads")
+    assert got["usable"] and list(got["truth"][c.PRE_DAYS:]) == [0, 0, 0]
+
+
+def test_the_weekly_score_counts_a_day_once_and_refuses_a_locked_or_silent_feed(tmp_path, monkeypatch):
+    stations = {"hads:ZZZ": meta(44.0, -100.0, pool="past"), "nws:HDP": meta(LOCKED["lat"], LOCKED["lon"], pool="this_winter")}
+    now = datetime(2027, 1, 10, tzinfo=UTC)
+    store = p.DevStore(str(tmp_path / "b"))
+    s.put_json(store, "wind/dev/score/past-20270101T000000Z-x/fit.json", {"fits": {"D0": {"m": s.LOCKED_M}}})
+    asked = []
+
+    def obs(store_, work, winters, models, hashes):
+        asked.append(set(models))
+        return [("nws:ZZZ", "nws", v, datetime(2026, 12, 20, tzinfo=UTC) + timedelta(hours=h), "obs", val + h % 3, 1.0, "r")
+                for h in range(24 * 20) for v, val in (("wind_speed_mean", 20.0), ("wind_gust_max", 30.0))]
+
+    def fc(store_, work, ids, hashes, months=None):
+        assert ids == ["hads:ZZZ"]
+        out = []
+        for d in range(1, 20):
+            run = datetime(2026, 12, 20, 18, tzinfo=UTC) + timedelta(days=d)
+            for h in p.HOURS["hrrr"]:
+                out.append({"station_id": "hads:ZZZ", "model": "hrrr", "issued_at": run, "valid_end": run + timedelta(hours=h),
+                            "fetched_at": run, "gust_kmh": 40.0, "gust_3x3_max_kmh": 45.0, "gust_5x5_max_kmh": 50.0,
+                            "model_ground_m": 2900.0, "wind80_kmh": None})
+        return out
+
+    monkeypatch.setattr(s, "read_obs", obs)
+    monkeypatch.setattr(s, "read_forecasts", fc)
+    said = []
+    s.run_week(store, tmp_path / "w", said.append, stations, now, "a")
+    s.run_week(store, tmp_path / "w", said.append, stations, now, "b")
+    assert asked == [{"nws:ZZZ"}, {"nws:ZZZ"}]   # the locked station is never asked for
+    assert any("15 new station-days" in x for x in said) and any(" 0 new station-days" in x for x in said)
+    assert not (tmp_path / "b/wind/dev/week/b").exists()
+    monkeypatch.setattr(s, "read_obs", lambda *a: [])
+    with pytest.raises(c.Refused, match="under half"):
+        s.run_week(store, tmp_path / "w", said.append, stations, now, "c")

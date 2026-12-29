@@ -17,6 +17,7 @@ import math
 import sys
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -112,7 +113,8 @@ def main(out: str) -> int:
     result, missing = {}, []
     past = json.loads((HERE / "prereg.json").read_text())["station_pool"]["stations"]
     listed = {s["station_id"].split(":")[1]: s["elevation_m"] for s in past}
-    for station, pool in wanted().items():
+    def one(item):
+        station, pool = item
         prefix, sid = station.split(":", 1)
         mine = repo.get(sid, {})
         meta = iem_meta(prefix, sid) if prefix in NETWORKS else None
@@ -129,7 +131,7 @@ def main(out: str) -> int:
             src = "api.weather.gov" if prefix == "nws" else "IEM metadata"
         if lat is None or lon is None:
             missing.append(station)
-            continue
+            return
         lat, lon = float(lat), float(lon)
         hs = ts.heights(circle(lat, lon))
         ground, lower = hs[0], sum(h < hs[0] for h in hs[1:]) / (len(hs) - 1)
@@ -141,6 +143,9 @@ def main(out: str) -> int:
                            "lower_share": round(lower, 3), "zone": zone_of(lat, lon), "region": region_of(lat, lon),
                            "kind": kind_of(station, name, lower), "live_nws": bool(mine.get("nws"))}
         print(f"{station}: listed {result[station]['elev_m']} m, ground {ground:.0f} m, {lower:.0%} lower within 500 m", flush=True)
+    with ThreadPoolExecutor(max_workers=8) as workers:   # one USGS request takes tens of seconds
+        list(workers.map(one, wanted().items()))
+    result = {s: result[s] for s in wanted() if s in result}
     if missing:
         raise SystemExit(f"STOPPED, not a result: no position for {', '.join(missing)}")
     Path(out).write_text(json.dumps(result, indent=1) + "\n")
