@@ -450,7 +450,7 @@
 - Proof: wind-past-winter-test-2026-12-24.md
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: The scorer and its fixes are checked and in place. Run the two checks before the lock, then a small test read locks the rules and the full download runs. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
+- Next: The rules locked on December 29, 2026. The old forecasts are downloading. When all 1,272 forecast runs are in, count the windy days once. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
 

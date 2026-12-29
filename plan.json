@@ -342,12 +342,12 @@
     "HRRR",
     "NBM"
    ],
-   "next": "The scorer and its fixes are checked and in place. Run the two checks before the lock, then a small test read locks the rules and the full download runs.",
+   "next": "The rules locked on December 29, 2026. The old forecasts are downloading. When all 1,272 forecast runs are in, count the windy days once.",
    "who": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
    "when": "",
    "launch": "",
    "sort": "",
-   "basis": "Needs the download, then a count of windy days and one official run. NBM may not have enough windy days for an answer.",
+   "basis": "Needs the download to finish, then a count of windy days and one official run. NBM may not have enough windy days for an answer.",
    "last": "",
    "links": [
     {
