@@ -459,7 +459,7 @@
 - Proof: claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)
 - Feeds: Snow by height
 - Days since last use or test: never run
-- Next: A probe that all three models exist from January 2024, then one run with Stage A's frozen slopes. It may stop or support the fix, never pass it. (data-engineer, Sonnet 5.6)
+- Next: Decide whether the shorter period (from 2024-02-04) is worth the one run, or the winter goes back into use. Nothing is pulled or scored until then. (Brian, with forecasting (Opus 5.6))
 - Make it better: Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.
 - Put it to use: One shared scoring run for two ideas: the height fix and the chance of any snow.
 

@@ -130,9 +130,9 @@ Data feeds as checked on 2026-12-29.
 
 - Last ran: never
 - Found: Nothing yet. This is the fastest route to a real answer on our own forecast. (pointer: claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count))
-- Data: feeds NOT CHECKED, not checked: past model runs (not pulled). So far: not counted. Needed: 12 storm weeks for a tier answer; 30 station-days.
-- Next: A probe that all three models exist from January 2024, then one run with Stage A's frozen slopes. It may stop or support the fix, never pass it. (data-engineer, Sonnet 5.6)
-- Could be used: February 2027 at the earliest. Basis: Verifier's estimate. Nobody has confirmed yet that all three models reach back to January 2024. If one starts in February, there may be too few storm weeks for an answer.
+- Data: feeds NOT CHECKED, not checked: whether the shorter period still gives enough storm weeks (not counted). So far: not counted. Needed: 12 storm weeks for a tier answer; 30 station-days.
+- Next: Decide whether the shorter period (from 2024-02-04) is worth the one run, or the winter goes back into use. Nothing is pulled or scored until then. (Brian, with forecasting (Opus 5.6))
+- Could be used: February 2027 at the earliest. Basis: Verifier's estimate of the date. The probe of 2026-12-29 found ECMWF only from 2024-02-04, so about 12 weeks of all three models instead of 17; there may be too few storm weeks for an answer.
 - Goal: goals not in this copy
 - Make it better: Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.
 - Put it to use: One shared scoring run for two ideas: the height fix and the chance of any snow.
