@@ -30,6 +30,9 @@ All of them work at a resort without a station. Each is fitted with one region a
 ## Two kinds of reading
 Most fire-weather stations send the highest gust of the past hour; the others send recent gusts only. The same wind reads higher on the first kind. Leaving them out would lose 7 of the 8 high sites outside the Colorado four, so they stay, with their own multiplier. Results are shown for each kind and together, and the ordinary kind decides what a resort would use.
 
+## When the source sends one minute twice
+The first past-winter score (run 52605135840) stopped before any result: one road station had two different readings for one minute from one fetch. Nothing says which is right, so the scorer now takes neither: that report is missing, and it is counted and named by station. If only the direction differs, only the direction goes. A station-winter with over 2% of its lift-hour reports lost this way is left out. The run stops only when that hits over 10% of the station-winters, or when two forecast rows differ in over 1% of the station-runs. Set before any score was seen (`readings.two_that_differ`).
+
 ## How noisy the weeks will be
 Made-up weather, 15 stations, windy 12% of days, a forecast as good as HRRR in Colorado (true score about 0.37). Nine times in ten the score lands between:
 

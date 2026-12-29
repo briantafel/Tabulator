@@ -125,7 +125,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)
 - From: R2 wind-obs, NOAA HRRR archive
 - Results: private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml. First result pending
-- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. Before the first score: the second round of scorer changes in the plan. dev-track.json may change; update its hash here.
+- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. First try (run 52605135840) stopped before scoring on two readings that differ; the rule is readings.two_that_differ. dev-track.json may change; update its hash here.
 
 ### ecmwf-9km: ECMWF 9 km in the blend or scores
 

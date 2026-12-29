@@ -45,12 +45,12 @@ def test_locked_readings_and_forecasts_are_dropped_before_anything_counts():
     stations = {"nws:HDP": meta(LOCKED["lat"], LOCKED["lon"]), "nws:ZZZ": OPEN}
     now, before = datetime(2027, 1, 10, 18, tzinfo=UTC), datetime(2026, 1, 10, 18, tzinfo=UTC)
     rows = [(sid, "nws", "wind_gust_max", t, "obs", 10.0, 1.0, "r") for sid in stations for t in (before, now)]
-    reports, n, _ = s.open_reports(rows, stations, {k: "nws" for k in stations}, {})
+    reports, n, *_ = s.open_reports(rows, stations, {k: "nws" for k in stations}, {})
     assert [t for t, *_ in reports["nws:HDP"]] == [before] and len(reports["nws:ZZZ"]) == 2
     assert n["refused by the guard"] == 1
     fc = [{"station_id": sid, "model": "hrrr", "issued_at": t, "valid_end": t, "fetched_at": t, "gust_kmh": 1.0}
           for sid in stations for t in (before, now)]
-    index, refused = s.forecast_index(fc, stations)
+    index, refused, _ = s.forecast_index(fc, stations)
     assert refused == 1 and ("hrrr", "nws:HDP", now, now) not in index
 
 
@@ -390,10 +390,54 @@ def test_each_station_has_one_kind_of_reading_and_the_other_kinds_gusts_are_drop
     models = {"hads:A": "iem-hads", "iem:B": "iem-asos"}
     kinds = s.reading_kinds(rows, stations, models)
     assert kinds == {"hads:A": s.HOURLY, "iem:B": s.ORDINARY}
-    reports, n, other = s.open_reports(rows, stations, models, kinds)
+    reports, n, other, _ = s.open_reports(rows, stations, models, kinds)
     assert [g for _t, _m, g, _d in reports["hads:A"]] == [40.0, 40.0, 40.0]
     assert [g for _t, _m, g, _d in reports["iem:B"]] == [30.0]
     assert n["gust rows of the other kind dropped"] == 2 and other["hads:A"] == {at(18)}
+
+
+def test_two_readings_of_one_fetch_that_differ_are_missing_and_counted():
+    at = lambda m: datetime(2026, 1, 10, 18, m, tzinfo=UTC)
+    row = lambda v, m, x, fetched=1.0: ("rwis:A", "iem-rwis", v, at(m), "obs", x, fetched, "r")
+    mean, gust, way = "wind_speed_mean", "wind_gust_max", "wind_dir_mean"
+    rows = [row(mean, 1, 20.0), row(gust, 1, 30.0), row(gust, 1, 90.0), row(gust, 1, 30.0),   # a gust differs: all of it goes
+            row(mean, 2, 20.0), row(way, 2, 10.0), row(way, 2, 90.0),                          # only the direction goes
+            row(mean, 3, 20.0), row(mean, 3, 20.0),                                            # the same twice is one reading
+            row(mean, 4, 20.0), row(mean, 4, 50.0), row(mean, 4, 25.0, fetched=2.0)]           # a newer fetch settles it
+    for order in (rows, rows[::-1]):
+        reports, n, _, differ = s.open_reports(order, {"rwis:A": OPEN}, {"rwis:A": "iem-rwis"}, {})
+        assert reports["rwis:A"] == [(at(2), 20.0, None, None), (at(3), 20.0, None, None), (at(4), 25.0, None, None)]
+        assert differ == {"rwis:A": {at(1)}}
+        assert n["reports that differ dropped"] == 1 and n["directions that differ dropped"] == 1
+
+
+def test_a_station_winter_goes_over_2_percent_and_the_run_stops_over_10_percent_of_them():
+    winter = c.Winter("2021-22", date(2021, 11, 1), 40, "fit")
+    lift = [datetime(2021, 11, 1, 16, tzinfo=UTC) + timedelta(days=d, hours=h) for d in range(40) for h in range(7)]
+    reports = lambda gone: [(t, 10.0, 20.0, None) for t in lift[gone:]]
+    too_many = lambda gone: s.too_many_differ(reports(gone), set(lift[:gone]), "America/Denver", winter)
+    assert not too_many(0) and not too_many(5) and too_many(6)   # of 280
+    night = {t + timedelta(hours=10) for t in lift}
+    assert not s.too_many_differ(reports(0), night, "America/Denver", winter)
+    n, said = {"reports that differ dropped": 6, "directions that differ dropped": 0}, []
+    s.say_differ(said.append, n, {"rwis:A": set(lift[:6])}, ["rwis:A 2021-22"], 10)
+    assert "6 reports at 1 stations" in said[0] and "rwis:A 6" in said[0]
+    with pytest.raises(c.Stop, match="2 of 10 station-winters"):
+        s.say_differ(said.append, n, {}, ["a", "b"], 10)
+
+
+def test_two_forecast_rows_of_one_fetch_that_differ_are_a_missing_hour_and_many_stop_the_run():
+    t0 = datetime(2026, 1, 1, 18, tzinfo=UTC)
+    row = lambda i, **kw: {"station_id": "nws:ZZZ", "model": "hrrr", "issued_at": t0 + timedelta(days=i), "fetched_at": t0,
+                           "valid_end": t0 + timedelta(days=i, hours=20), "gust_kmh": 1.0, "wind80_kmh": 2.0, **kw}
+    rows = [row(i) for i in range(100)]
+    index, _, gone = s.forecast_index(rows + [row(3), row(5, wind80_kmh=9.0)], {"nws:ZZZ": OPEN})
+    assert gone == 1 and len(index) == 99 and not any(k[2] == t0 + timedelta(days=5) for k in index)
+    newer = row(5, gust_kmh=3.0, fetched_at=t0 + timedelta(days=9))
+    index, _, gone = s.forecast_index(rows + [row(5, gust_kmh=9.0), newer], {"nws:ZZZ": OPEN})
+    assert gone == 0 and len(index) == 100
+    with pytest.raises(c.Stop, match="2 of 100 station-runs"):
+        s.forecast_index(rows + [row(5, gust_kmh=9.0), row(6, gust_kmh=9.0)], {"nws:ZZZ": OPEN})
 
 
 def test_an_hourly_report_ending_0850_is_dropped_and_one_ending_0900_kept():
@@ -522,6 +566,20 @@ def test_a_day_without_its_hrrr_value_is_not_recorded_and_is_scored_when_it_arri
     assert any("6 new station-days" in x for x in said)
 
 
+def test_the_week_goes_on_past_a_reading_that_differs_and_stops_unwritten_when_many_do(tmp_path, monkeypatch):
+    days = [date(2026, 12, 24) + timedelta(days=i) for i in range(16)]
+    store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, days)
+    plain, now, said = s.read_obs, datetime(2027, 1, 10, tzinfo=UTC), []
+    twice = lambda n: lambda *a: (lambda rows: rows + [(*r[:5], r[5] + 50, *r[6:]) for r in rows[-n:]])(plain(*a))
+    monkeypatch.setattr(s, "read_obs", twice(400))
+    with pytest.raises(c.Stop, match="1 of 1 station-winters"):
+        s.run_week(store, tmp_path / "w", said.append, {"hads:ZZZ": OPEN}, now, "a")
+    assert not (tmp_path / "b/wind/dev/week").exists()
+    monkeypatch.setattr(s, "read_obs", twice(2))
+    s.run_week(store, tmp_path / "w", said.append, {"hads:ZZZ": OPEN}, now, "b")
+    assert any("1 reports at 1 stations" in x for x in said) and any("16 new station-days" in x for x in said)
+
+
 def test_a_week_with_no_hrrr_at_all_writes_nothing(tmp_path, monkeypatch):
     store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, [])
     with pytest.raises(c.Refused, match="no HRRR forecast"):
@@ -585,16 +643,19 @@ def test_past_score_reads_the_pulls_own_files_and_the_archives_readings_then_ski
         folder = tmp_path / f"b/archive/source=wind-obs/month={y}-11"
         folder.mkdir(parents=True)
         duckdb.connect().execute(f"""COPY (
-            SELECT 'wind-obs' AS source, 'observation' AS kind, 'iem-hads' AS model, 'hads:S' || st AS station_id, v AS variable,
+            SELECT * FROM (SELECT 'wind-obs' AS source, 'observation' AS kind, 'iem-hads' AS model, 'hads:S' || st AS station_id, v AS variable,
                    make_timestamptz({y}, 11, 1, 0, 30, 0, 'UTC') + to_hours(h) AS valid_end, 'obs' AS period_label,
                    CASE WHEN v = 'wind_speed_mean' THEN 20.0 + h % 3 ELSE CASE WHEN (h // 24) % 4 <> 0 THEN 90.0 ELSE 30.0 END + h % 2 END AS value,
                    make_timestamptz(2026, 1, 1, 0, 0, 0, 'UTC') AS fetched_at, 'r' AS run_id
-            FROM range(4) a(st), range(480) b(h), (VALUES ('wind_speed_mean'), ('wind_gust_max')) t(v)
+            FROM range(4) a(st), range(480) b(h), (VALUES ('wind_speed_mean'), ('wind_gust_max')) t(v)) x
+            UNION ALL SELECT 'wind-obs', 'observation', 'iem-hads', 'hads:S1', 'wind_gust_max', make_timestamptz({y}, 11, 3, 18, 30, 0, 'UTC'),
+                   'obs', 12.0, make_timestamptz(2026, 1, 1, 0, 0, 0, 'UTC'), 'r'   -- the same minute twice, another value
         ) TO '{folder}/x.parquet' (FORMAT parquet)""")
     said = []
     result = s.run_past(store, work, said.append, stations, "20270101T000000Z")
     d0 = result["tables"]["all stations"]["ordinary"]["candidates"]["D0"]
     assert d0["station_days"] > 100 and d0["windy_days"] > 0 and any("stations; 0 station-winters" in x for x in said)
+    assert any("2 reports at 1 stations dropped as missing (hads:S1 2)" in x for x in said)
     record = s.latest_fit(store, work)[1]
     assert record["fits"]["D0"] == L and record["reading_kinds"] == {sid: s.ORDINARY for sid in stations}
     assert s.run_past(store, work, said.append, stations, "20270108T000000Z") is None and "skipped" in said[-1]

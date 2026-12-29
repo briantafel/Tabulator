@@ -255,6 +255,14 @@
    "A report with a mean of exactly 0 and no gust row is calm with a gust of 0: the loader writes no row for a gust of 0. Three hours of it is ice, by the ordinary rule.",
    "Otherwise the nws feed rule: no gust says nothing, a mean over the line is windy, a gust without a mean is judged by the gust. Ice rules unchanged."
   ],
+  "two_that_differ": {
+   "what": "Two readings of one station, time and kind from one fetch with different values. Likely the source file holds that minute twice (seen: rwis:CO100, 2025-03-16 19:03Z): the loader keeps every line it is sent and gives both the same fetch time.",
+   "rule": "Nothing says which is right, so none is chosen, averaged or taken as the highest. A mean or gust that differs drops the station's whole report of that time as missing, because a mean left alone could read as calm. A direction that differs drops only the direction. A newer fetch of the same time replaces both. The same for every station, past winters and weekly.",
+   "station_winter": "A station-winter where over 2% of the lift-hour reports, and 5 or more, were dropped so is left out and named.",
+   "stop": "The run stops before any score when over 10% of the station-winters (weekly: of the open stations) are left out for this: that is a fault in the archive, not noise.",
+   "forecasts": "Two forecast rows with one key and fetch that differ in any value: that hour is missing, so its lift day has no value. The run stops when this touches over 1% of the station-runs.",
+   "printed": "How many reports, directions and forecast hours were dropped, at which stations, and which station-winters are out. Counts and names, never a reading."
+  },
   "why_apart": "An hourly peak catches every gust and an ordinary report only recent ones, and fire-weather masts are lower than airport masts. The same wind reads differently. So the two kinds never share a multiplier (fit.per_kind_of_reading).",
   "ski_area_stations": "The eight count as ordinary. They have no past rows to set a kind from, they are read by the same nws feed rule as the locked test's new summits, and a resort uses the ordinary multiplier. Not proven: a station's gust may be the highest of its whole reporting interval. If so it reads high for every candidate alike, which shows in the middle of its log ratio (a diagnostic, decides nothing).",
   "hads_this_winter": "Confirmed: a HADS station keeps the kind set from its past rows, and hourly_peak keeps its rules and its multiplier when it is read through the nws feed. It is the same instrument; the feed only drops the label (every gust there is marked obs)."
@@ -289,6 +297,14 @@
     "the past-winter line must say (e) is still open",
     "ski-area stations ordinary, HADS through the nws feed hourly_peak: both confirmed",
     "weekly.does no longer names NBM"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "seen": "No score and no reading. One station name and time from the error of run 52605135840, which stopped before scoring.",
+   "why": "Two readings from one fetch that differ stopped the first past-winter score.",
+   "what": [
+    "readings.two_that_differ: dropped as missing and counted; a station-winter over 2% is out; the run stops only when over 10% of them are"
    ]
   }
  ]

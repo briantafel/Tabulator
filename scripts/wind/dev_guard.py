@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -13,16 +14,21 @@ NEAR_KM = 2.0
 HELD = {"KMYP", "KC07", "KLXV", "CO057", "CO070", "CAPC2", "HTDC2"}   # wind-held-out-stations in claude/test-plans.json: never
 
 
+@lru_cache(maxsize=1)   # the file is read once a process, not once a row
 def locked_stations() -> list[dict]:
     groups = json.loads((HERE / "live-prereg.json").read_text())["groups"]
     return [s for g in ("colorado_four", "new_summits") for s in groups[g]["stations"]]
 
 
+@lru_cache(maxsize=1)
+def known_names() -> frozenset:
+    return frozenset(HELD | {s["id"] for s in locked_stations()})
+
+
 def bare(station_id: str) -> str:
     """nws:KCPW, iem:KCPW, IEM's own CPW -> KCPW."""
     sid = station_id.split(":")[-1].strip().upper()
-    known = HELD | {s["id"] for s in locked_stations()}
-    return "K" + sid if len(sid) == 3 and "K" + sid in known else sid
+    return "K" + sid if len(sid) == 3 and "K" + sid in known_names() else sid
 
 
 def km(a: float, b: float, c: float, d: float) -> float:

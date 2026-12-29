@@ -14,12 +14,14 @@ lock_check() proves on each run that the guard still refuses the locked stations
 READINGS OF THE DESIGN (forecasting confirms before the first result is used; also printed with every result):"""
 from __future__ import annotations
 
+import bisect
 import hashlib
 import json
 import math
 import os
 import sys
 import tempfile
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -52,6 +54,9 @@ SHIFT_WINDY = 20            # windy station-days of a kind of reading that its s
 WINTER_WINDY, REGION_WINDY = 10, 20
 E_WINDY = 20                # windy station-days that step_up (e), this winter, needs before it can hold or fail
 BERTHOUD = "iem:K0CO"
+DIFFER_SHARE, DIFFER_MIN = 0.02, 5   # readings.two_that_differ: over both, the station-winter is left out
+DIFFER_STOP = 0.10          # over this share of the station-winters left out for it: a fault in the archive, stop
+FC_DIFFER_STOP = 0.01       # over this share of the station-runs with two forecast rows that differ: stop
 SHARES = np.round(np.arange(0.0, 2.001, 0.05), 2)
 READINGS = [
     "Station height is USGS ground at its position; exposure is the live test's measure; regions and kinds of place are "
@@ -74,6 +79,10 @@ READINGS = [
     "high end of the range is below 0, else holds. Open is not a pass, and holds is not a gain.",
     "Winter and region counts in the step-up rule are read from the table of both kinds, against D0R (D0R against D0, on "
     "ordinary readings).",
+    "Two readings of one station and time from one fetch that differ (the source sent the minute twice): the whole report is "
+    "dropped as missing and counted; only the direction when only that differs. A station-winter with over 2% (and 5 or more) "
+    "of its lift-hour reports dropped so is left out by name; over 10% of the station-winters left out stops the run. Two "
+    "forecast rows that differ: the hour is missing, so the day has no value; over 1% of the station-runs stops the run.",
     "A forecast day is the highest of the hours 08:00 to 16:00 local; every hour of it must be there.",
     "NBM is parked (dev-track.json): none is pulled or scored.",
 ]
@@ -114,9 +123,10 @@ def reading_kinds(rows: list[tuple], stations: dict, models: dict[str, str]) -> 
     return {s: HOURLY if len(v["1h"]) > len(v["obs"]) else ORDINARY for s, v in seen.items()}
 
 
-def open_reports(rows: list[tuple], stations: dict, models: dict[str, str], kinds: dict[str, str]) -> tuple[dict, dict, dict]:
-    """-> (station -> reports, counts, station -> times that had only a gust of the other kind). One value per key, the
-    newest fetch. From the history feeds, gust rows of the station's other kind are dropped and counted; the nws feed
+def open_reports(rows: list[tuple], stations: dict, models: dict[str, str], kinds: dict[str, str]) -> tuple[dict, dict, dict, dict]:
+    """-> (station -> reports, counts, station -> times that had only a gust of the other kind, station -> times dropped
+    because the readings differ). One value per key, the newest fetch; when that fetch holds two that differ, neither is
+    known to be right: a mean or gust drops the whole report (a mean alone could read as calm), a direction only itself. From the history feeds, gust rows of the station's other kind are dropped and counted; the nws feed
     labels every gust obs and is taken as it is."""
     rows, refused = guarded(rows, stations, models)
     n = {"refused by the guard": refused, "gust rows of the other kind dropped": 0}
@@ -133,12 +143,53 @@ def open_reports(rows: list[tuple], stations: dict, models: dict[str, str], kind
             continue
         at = seen.setdefault((sid, variable, end), {})
         if at.setdefault((fetched, run or ""), value) != value:
-            raise c.Stop(f"two readings with one fetch and run differ ({sid}, {end:%Y-%m-%d %H:%M}Z)")
+            at[(fetched, run or "")] = None   # stays None: a third row differs from it too
+    differ: dict[str, set] = {s: set() for s in stations}
+    n["directions that differ dropped"] = 0
     by: dict[str, dict] = {s: {} for s in stations}
     for (sid, variable, end), at in seen.items():
-        by[sid].setdefault(end, {})[c.OBS_VARS[variable]] = at[max(at)]
+        newest = at[max(at)]
+        if newest is not None:
+            by[sid].setdefault(end, {})[c.OBS_VARS[variable]] = newest
+        elif variable == "wind_dir_mean":
+            n["directions that differ dropped"] += 1
+        else:
+            differ[sid].add(end)
+    for sid, times in differ.items():
+        for t in times:
+            by[sid].pop(t, None)
+    n["reports that differ dropped"] = sum(map(len, differ.values()))
     reports = {s: [(t, r.get("mean"), r.get("gust"), r.get("dir")) for t, r in sorted(v.items())] for s, v in by.items()}
-    return reports, n, other
+    return reports, n, other, differ
+
+
+def of_winter(reports: list[tuple], winter: c.Winter) -> list[tuple]:
+    """The reports a winter's truth can use, with days to spare: reading all five winters for each one is slow."""
+    midnight = lambda d: datetime(d.year, d.month, d.day, tzinfo=UTC)
+    at = lambda d: bisect.bisect_left(reports, midnight(d), key=lambda r: r[0])
+    return reports[at(winter.first - timedelta(days=c.STRETCH_DAYS + 2)):at(winter.last + timedelta(days=3))]
+
+
+def too_many_differ(reports: list[tuple], differ: set, zone: str, winter: c.Winter) -> bool:
+    """Over DIFFER_SHARE of the winter's lift-hour reports, and DIFFER_MIN or more, were dropped because they differ."""
+    def lift(times):
+        local = (t.astimezone(ZoneInfo(zone)) for t in times)
+        return sum(winter.first <= x.date() <= winter.last and c.lift_hour(x) is not None for x in local)
+
+    gone = lift(differ) if differ else 0
+    return gone >= DIFFER_MIN and gone > DIFFER_SHARE * (gone + lift(t for t, *_ in reports))
+
+
+def say_differ(say, n: dict, differ: dict, out: list[str], asked: int) -> None:
+    """Counts and names, no reading. Stops when the station-winters left out are more than DIFFER_STOP of those asked."""
+    by = sorted(((len(v), s) for s, v in differ.items() if v), reverse=True)
+    say(f"readings that differ in one fetch: {n['reports that differ dropped']} reports at {len(by)} stations dropped as missing"
+        + (f" ({', '.join(f'{s} {k}' for k, s in by)})" if by else "")
+        + f"; {n['directions that differ dropped']} directions dropped; {len(out)} of {asked} station-winters left out for it"
+        + (f" ({', '.join(out)})" if out else ""))
+    if len(out) > DIFFER_STOP * asked:
+        raise c.Stop(f"readings differ too often: {len(out)} of {asked} station-winters are over {DIFFER_SHARE:.0%} of their "
+                     "lift-hour reports. A fault in the archive, not noise: nothing was scored")
 
 
 def hourly_reports(reports: list[tuple], zone: str, had_other: set = frozenset()) -> list[tuple]:
@@ -172,9 +223,11 @@ def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, read
 
 
 # ---------------------------------------------------------------- forecasts
-def forecast_index(rows: list[dict], stations: dict) -> tuple[dict, int]:
-    """(model, station, issued, valid) -> row, the newest fetch. The guard is asked about every row first."""
-    out, refused = {}, 0
+def forecast_index(rows: list[dict], stations: dict) -> tuple[dict, int, int]:
+    """-> ((model, station, issued, valid) -> row of the newest fetch, rows refused by the guard, hours dropped). The guard
+    is asked about every row first. Two rows of one key and fetch that differ in any value: that hour is dropped, so its
+    day has no value. Stops when that touches over FC_DIFFER_STOP of the station-runs."""
+    out, refused, differ = {}, 0, set()
     for r in rows:
         meta = stations.get(r["station_id"])
         if meta is None:
@@ -184,11 +237,18 @@ def forecast_index(rows: list[dict], stations: dict) -> tuple[dict, int]:
             continue
         key = (r["model"], r["station_id"], r["issued_at"], r["valid_end"])
         old = out.get(key)
-        if old is not None and old["fetched_at"] == r["fetched_at"] and old["gust_kmh"] != r["gust_kmh"]:
-            raise c.Stop(f"two forecast rows with one key and fetch differ ({key[0]}, {key[1]})")
         if old is None or r["fetched_at"] > old["fetched_at"]:
             out[key] = r
-    return out, refused
+            differ.discard(key)
+        elif old["fetched_at"] == r["fetched_at"] and old != r:
+            differ.add(key)
+    runs, touched = len({k[:3] for k in out}), len({k[:3] for k in differ})
+    if touched > FC_DIFFER_STOP * runs:
+        raise c.Stop(f"forecast rows of one key and fetch differ in {touched} of {runs} station-runs: a fault in the pull, "
+                     "nothing was scored")
+    for key in differ:
+        del out[key]
+    return out, refused, len(differ)
 
 
 def lift_instants(day: date, zone: str) -> tuple[datetime, list[datetime]]:
@@ -593,10 +653,11 @@ def months_between(first: date, last: date) -> list[str]:
     return past.months(first, last)
 
 
-def read_obs(store, work: Path, winters: list[c.Winter], models: dict[str, str], hashes: dict) -> list[tuple]:
+def read_obs(store, work: Path, winters: list[c.Winter], models: dict[str, str], hashes: dict,
+             say=lambda line: None) -> list[tuple]:
     """Reading rows of the asked stations only, month by month (31 days before each winter to the day after it)."""
     ms = sorted({m for w in winters for m in months_between(w.first - timedelta(days=c.STRETCH_DAYS), w.last + timedelta(days=1))})
-    rows = []
+    rows, began = [], time.monotonic()
     for m in ms:
         keys = [k for k in store.list(f"archive/source=wind-obs/month={m}/") if k.endswith(".parquet")]
         if not keys:
@@ -610,6 +671,7 @@ def read_obs(store, work: Path, winters: list[c.Winter], models: dict[str, str],
         rows += [(r[0], r[1], r[2], datetime.fromtimestamp(r[3], UTC), r[4], r[5], r[6], r[7]) for r in got]
         for f in files.values():
             f.unlink()
+        say(f"readings {m}: {len(keys)} files, {len(got)} rows, {time.monotonic() - began:.0f} s so far")
     return rows
 
 
@@ -711,21 +773,28 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
         return None
     pull_coverage(store, work, sorted(pool), winters, say)
     hashes: dict = {}
-    fc, refused_fc = forecast_index(read_forecasts(store, work, sorted(pool), hashes, fc_months(winters)), pool)
+    fc, refused_fc, fc_differ = forecast_index(read_forecasts(store, work, sorted(pool), hashes, fc_months(winters)), pool)
     if not fc:
         raise c.Refused("no forecasts are held under wind/dev/forecast/: run the pull first")
-    raw = read_obs(store, work, winters, models, hashes)
+    say(f"forecasts read: {len(fc)} station-hours; {fc_differ} dropped because two rows of one fetch differ")
+    raw = read_obs(store, work, winters, models, hashes, say)
     kinds = reading_kinds(raw, pool, models)
-    reports, n, other = open_reports(raw, pool, models, kinds)
+    reports, n, other, differ = open_reports(raw, pool, models, kinds)
+    del raw   # millions of rows
     say(f"kinds of reading: {sum(k == HOURLY for k in kinds.values())} hourly_peak, "
         f"{sum(k == ORDINARY for k in kinds.values())} ordinary")
     lacking = sorted(s for s in pool if not reports[s])
     if lacking:
         say(f"MISSING: no readings at all for {', '.join(lacking)}")
+    asked = [(s, w) for s in sorted(pool) for w in winters if of_winter(reports[s], w)]
+    unsure = [f"{s} {w.name}" for s, w in asked if too_many_differ(of_winter(reports[s], w), differ[s], pool[s]["zone"], w)]
+    say_differ(say, n, differ, unsure, len(asked))
     rows, dropped = [], []
     for sid, meta in sorted(pool.items()):
         for w, winter in enumerate(winters):
-            truth = day_truth(sid, meta, reports[sid], winter, kinds[sid], other[sid])
+            if f"{sid} {winter.name}" in unsure:
+                continue
+            truth = day_truth(sid, meta, of_winter(reports[sid], winter), winter, kinds[sid], other[sid])
             if truth["usable"]:
                 rows += rows_of_winter(sid, meta, truth, fc, winter, w, kinds[sid])
             else:
@@ -741,7 +810,10 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
     result, fits = score_past(rows, say)
     out = f"{dp.PREFIX}score/past-{stamp}-{tag[:16]}/"
     put_json(store, out + "fit.json", {"hash": tag, "at": stamp, "fits": fits, "reading_kinds": kinds})
-    put_json(store, out + "result.json", {"hash": tag, "at": stamp, "stations_left_out": dropped, "readings_counts": n, **result})
+    put_json(store, out + "result.json", {"hash": tag, "at": stamp, "stations_left_out": dropped,
+                                    "left_out_readings_differ": unsure, "readings_counts": n,
+                                    "reports_that_differ": {s: len(v) for s, v in differ.items() if v},
+                                    "forecast_hours_that_differ": fc_differ, **result})
     for line in table_lines(result):
         say(line)
     return result
@@ -851,8 +923,10 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     hashes: dict = {}
     feed = {o: "nws" for o in by_obs}
     raw = read_obs(store, work, [winter], feed, hashes)
-    reports, n, other = open_reports(raw, by_obs, feed, kinds)
-    fc, refused = forecast_index(read_forecasts(store, work, sorted(pool), hashes,
+    reports, n, other, differ = open_reports(raw, by_obs, feed, kinds)
+    unsure = [o for o, m in by_obs.items() if too_many_differ(reports[o], differ[o], m["zone"], winter)]
+    say_differ(say, n, differ, unsure, len(by_obs))
+    fc, refused, fc_differ = forecast_index(read_forecasts(store, work, sorted(pool), hashes,
                                                 months_between(THIS_FROM - timedelta(days=3), last)), pool)
     reported = sorted(s for s in pool if any(t.date() >= now.date() - timedelta(days=8) for t, *_ in reports[ids[s]]))
     missing = sorted(s for s in pool if not any(k[1] == s for k in fc))
@@ -866,7 +940,7 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         o = ids[sid]
         # the station's own id decides the airport rules; the feed id is what its reports are under
         truth = day_truth(sid, meta, reports[o], winter, kinds[o], other[o])
-        if truth["usable"]:   # the 70% rule (and, at airports, the gust share) on the season so far
+        if truth["usable"] and o not in unsure:   # the 70% rule (and, at airports, the gust share) on the season so far
             usable.add(sid)
         for r in rows_of_winter(sid, meta, truth, fc, winter, 0, kinds[o]):
             if (sid, r["date"]) in done:
@@ -879,6 +953,7 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
                                       "p30", "obs_gust", "dz")}
             keep["values"] = {k: (v if math.isfinite(v) else None) for k, v in calls.items()}
             new.append(keep)
+    say(f"forecasts read: {len(fc)} station-hours; {fc_differ} dropped because two rows of one fetch differ")
     say(f"this winter: {len(reported)} of {len(pool)} open stations reported in the last 8 days; guard refused {refused} forecast "
         f"rows and {n['refused by the guard']} readings; {len(new)} new station-days; fitted numbers {fit_key}")
     if waiting:
@@ -890,7 +965,7 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         say("this winter: no new day this week")
     out = sorted(set(pool) - usable)
     if out:
-        say(f"not counted so far (under 70% good lift days, or an airport's gust share): {', '.join(out)}")
+        say(f"not counted so far (under 70% good lift days, an airport's gust share, or readings that differ): {', '.join(out)}")
     for line in d3_lines(everything, fits):
         say(line)
     for heading, rows, verdict in (("new days", new, False), ("season so far", everything, True)):

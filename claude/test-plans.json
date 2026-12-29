@@ -969,11 +969,11 @@
    "files": [
     {
      "path": "claude/plan-wind-development-2026-12-29.md",
-     "sha256": "4ff4aa74923bee53a048ca89e038a302f622eed0c61afb3eec31e49375e5182b"
+     "sha256": "07cd818631dc06f3ce37ba3c849ed230ee9a3c5e093ea79a064d7e9bae79b496"
     },
     {
      "path": "scripts/wind/dev-track.json",
-     "sha256": "8be19e6a6a57139a593639cfbdf80f0dda3eb11794f13d298a5255d157232161"
+     "sha256": "69aa8373991e16e6f696feab07b005cd79f9cc7b0ad0f4217deaa7a56f0ca596"
     }
    ],
    "looks": [
@@ -991,7 +991,7 @@
     "wind-obs"
    ],
    "look_note": "runs weekly after the first result; one week's score is mostly noise",
-   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. Before the first score: the second round of scorer changes in the plan. dev-track.json may change; update its hash here.",
+   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. First try (run 52605135840) stopped before scoring on two readings that differ; the rule is readings.two_that_differ. dev-track.json may change; update its hash here.",
    "page_id": "wind-dev",
    "thread": "Wind",
    "stage": "design",
