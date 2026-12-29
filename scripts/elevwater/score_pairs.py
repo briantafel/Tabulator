@@ -336,6 +336,48 @@ def low_boards(D, winter, leads):
             "skill": {f"{t} in": {"live": skill(sl, snow_o, t), "fix": skill(sf, snow_o, t)} for t in T["snow_in"] + T["snow_in_print_only"]}}
 
 
+def guard_counts(D, winter, leads):
+    """The sample behind the guard tiers, set L and the cold-storm check. Counts only: no hit rate, bias, gain or direction."""
+    M = RULES["minimums"]
+
+    def shown(c, need):
+        return {**c, "short": {k: [c[k], v] for k, v in need.items() if c[k] < v}}
+    rows, dropped = guard_rows(D, winter, leads, "snotel")
+    out = {"tiers": {}, "guard_rows_dropped": dropped}
+    for t in ("below", "mid", "above"):
+        r = [x for x in rows if D["tier"][x["station"]] == t]
+        ev = [x for x in r if x["obs_mm"] >= 10]
+        out["tiers"][t] = shown({"stations": len({x["station"] for x in r}), "rows": len(r), "events": len({(x["station"], x["date"]) for x in ev}),
+                                 "event_weeks": len({x["date"].toordinal() // 7 for x in ev})},
+                                {"events": M["guard_events_10mm"], "event_weeks": M["guard_event_weeks"]})
+    r, dropped = guard_rows(D, winter, leads, "board")
+    four = RULES["thresholds"]["snow_in_clear"]
+    out["low_boards"] = shown({"rows": len(r), "dropped": dropped, "boards": len({x["station"] for x in r}),
+                               "event_weeks": len({x["date"].toordinal() // 7 for x in r if x["obs_snow_in"] >= four}),
+                               "discordant": len({(x["station"], x["date"]) for x in r if (x["live_snow_in"] >= four) != (x["fix_snow_in"] >= four)})},
+                              {"boards": M["boards"], "event_weeks": M["board_event_weeks"], "discordant": M["board_discordant_4in"]})
+    cold, _, _ = pair_storms(D, winter, leads, truth="swe", cold=True)
+    out["cold_pillow"] = shown({"range_storms": len({x["storm"] for x in cold}), "pair_storms": len(cold)}, {"range_storms": M["cold_range_storms"]})
+    return out
+
+
+def pairs_left_out(D, winter, leads):
+    """Pairs with no pair-storm in this winter, and why: days without a usable gauge gain at each end, storms possible and usable."""
+    w = RULES["winters"][winter]
+    a, b = date.fromisoformat(w["from"]), date.fromisoformat(w["to"])
+    span = [a + timedelta(days=i) for i in range((b - a).days + 1)]
+    seen = {x["pair"] for x in pair_storms(D, winter, leads)[0]}
+    out = {}
+    for p in (q for q in D["pairs"] if q["id"] not in seen):
+        # The storms of the whole range, but only this pair's own cases.
+        cases = [(all((o := D["obs"].get((p[s], d))) and o["prec"] is not None for s in ("low", "high") for d in days),
+                  all((p["id"], d, k) in D["lines"] for d in days for k in leads)) for days in storms(D, p["range"], winter)]
+        out[p["id"]] = {"range": p["range"], "days": len(span), "storms": len(cases), "storms_with_both_gauges": sum(g for g, _ in cases),
+                        "storms_with_nbm": sum(n for _, n in cases), "storms_usable": sum(g and n for g, n in cases),
+                        **{f"days_without_gauge_{s}": sum((o := D["obs"].get((p[s], d))) is None or o["prec"] is None for d in span) for s in ("low", "high")}}
+    return out
+
+
 # ------------------------------------------------------------------ printed only: never part of a verdict
 def share(flags):
     return float(np.mean(flags)) if len(flags) else None
@@ -451,7 +493,12 @@ def main():
     roles = ("forward",) if a.forward else ("decide", "replicate")
     c = {g: {k: counts(D, k, RULES["leads"][g], a.forward) for k, w in RULES["winters"].items() if w["role"] in roles} for g in ("near", "far")}
     print(json.dumps(c, indent=1))
-    if not a.score:
+    if not a.score:                       # after the main counts: held.py check-minimums reads only the first block
+        judged = [k for k, w in RULES["winters"].items() if w["role"] == ("forward" if a.forward else "decide")]
+        print("guard, set L and cold-storm samples (a short one is \"not checked\", it does not stop the run)")
+        print(json.dumps({g: {k: guard_counts(D, k, RULES["leads"][g]) for k in judged} for g in ("near", "far")}, indent=1))
+        print("pairs with no usable storm")
+        print(json.dumps({g: {k: pairs_left_out(D, k, RULES["leads"][g]) for k in c[g]} for g in ("near", "far")}, indent=1))
         return
     if any(x["short"] for x in c["near"].values()):
         raise Refused("a minimum is not met: UNINFORMATIVE, and no gain is computed")
