@@ -7,22 +7,8 @@ permissions: { contents: read }
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - name: Where OpenStreetMap puts the Monarch tram's two ends (map positions only, no heights)
-        run: |
-          python3 -u - <<'PY'
-          import json, time, urllib.parse, urllib.request
-          q = '[out:json][timeout:60];way(around:2000,38.4972,-106.3197)[aerialway];out tags geom;'
-          for u in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter") * 3:
-              try:
-                  r = urllib.request.Request(u, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "station-position-check/1.0"})
-                  d = json.load(urllib.request.urlopen(r, timeout=90)); break
-              except Exception as e:
-                  print("retry:", u, e); time.sleep(10)
-          else:
-              raise SystemExit("no answer")
-          for w in d["elements"]:
-              g = w["geometry"]; print("WAY", w["id"], w["tags"], "first", g[0], "last", g[-1], "nodes", len(g))
-          print("ways:", len(d["elements"]))
-          PY
+      - uses: actions/checkout@v4
+      - name: Terrain search (USGS heights only)
+        run: python3 -u scripts/wind/terrain_search.py
