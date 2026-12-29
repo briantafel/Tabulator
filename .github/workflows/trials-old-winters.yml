@@ -6,6 +6,7 @@ name: Trials on the old winters, by hand
 #   counts   sample sizes, no forecast set against a gauge
 #   freeze   any-snow 2024 check: fits the frozen model on the two old winters, proves the table builder and the pull on them,
 #            and prints the model and station list to commit. Reads no 2023-24 value and scores nothing
+#   gauges   copies the gauge files of the any-snow 2024 check to trials/any-snow-2024/gauges/ and prints their fingerprints. Opens none
 #   score    needs the rules bound on main; refuses if this branch's rules differ from main's
 on:
   push:
@@ -39,7 +40,7 @@ jobs:
       - name: Mode, and the rules as they stand on main
         run: |
           MODE=$(head -1 scripts/trials/run.txt | cut -d' ' -f1)
-          case "$MODE" in counts|freeze|score) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
+          case "$MODE" in counts|freeze|score|gauges) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
           git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY" main
           git show FETCH_HEAD:claude/trials.json > /tmp/rules-main.json
           git show FETCH_HEAD:public/blend.json | cmp - public/blend.json
@@ -49,7 +50,19 @@ jobs:
         if: env.MODE == 'freeze'
         with:
           node-version: "22"
+      - name: Copy and fingerprint the gauge files (bytes only)
+        if: env.MODE == 'gauges'
+        env:   # R2 keys only on this step
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: python3 scripts/trials/run_anysnow_2024.py copy-gauges --store "s3://$R2_BUCKET" --out /tmp/gauges.json
       - name: Download the saved snapshot (read only)
+        if: env.MODE != 'gauges'
         env:   # R2 keys only on this step
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -81,5 +94,5 @@ jobs:
           python3 scripts/archive/to_parquet.py /tmp/smoke /tmp/smokepq anysnow 2025-01
           python3 scripts/trials/anysnow_2024.py smoke /tmp/arch /tmp/smokepq
       - name: Run
-        if: env.MODE != 'freeze'
+        if: env.MODE == 'counts' || env.MODE == 'score'
         run: python3 scripts/trials/old_winters.py "$MODE" /tmp/pairs.parquet public/blend.json /tmp/rules-main.json | tee -a "$GITHUB_STEP_SUMMARY"
