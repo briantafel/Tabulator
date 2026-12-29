@@ -1,0 +1,848 @@
+{
+ "_about": "Every pre-registered or pending test. Read by scripts/plans/watch.mjs (weekly, .github/workflows/plan-watch.yml). Readable copy: claude/test-plans.md (node scripts/plans/watch.mjs render).",
+ "_add": [
+  "Put the plan and frozen rules on main when the test is designed, then add an entry here: id, title, owner, status (planned | draft | bound | done | dropped), files [{path}], looks [{date, kind: fixed | earliest | deadline}], needs, how_much, source, results_where, feeds.",
+  "Then run: node scripts/plans/watch.mjs pin  (fills missing hashes, never overwrites one)  and  node scripts/plans/watch.mjs render.",
+  "Take dates and minimums from the plan. If it states none, write 'not stated'.",
+  "Never delete an entry. done needs 'result' (where it is recorded). dropped needs {date, decided_by: 'Brian', decision}. A recorded look gets 'result' on that look."
+ ],
+ "ignore": {
+  "claude/plan-gate-rollout-2026-12-21.md": "publishing gate rollout, not an accuracy test",
+  "scripts/ops/publish-gate.json": "publishing gate settings",
+  "scripts/ops/publish-gate-allow.json": "publishing gate settings",
+  "claude/downscale-run-gate-1/": "run outputs of downscale-dsg-1"
+ },
+ "feeds": {
+  "our-forecast": {
+   "git": "public/blend-forecast.json",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "projections": {
+   "git": "public/projections.json",
+   "max_age_days": 3,
+   "min_days_in_7": 5
+  },
+  "snotel": {
+   "r2_source": "snotel",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "bc-asws": {
+   "r2_source": "bc-asws",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "cocorahs": {
+   "r2_source": "cocorahs",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "model-runs": {
+   "r2_source": "open-meteo-forecast",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "previous-runs": {
+   "r2_source": "open-meteo-previous-runs",
+   "max_age_days": 3,
+   "min_days_in_7": 4
+  },
+  "ensemble": {
+   "r2_source": "dynamical-ens",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "ifs9": {
+   "r2_source": "open-meteo-ifs9",
+   "max_age_days": 2,
+   "min_days_in_7": 6
+  },
+  "benchmark": {
+   "r2_source": "snow-forecast",
+   "max_age_days": 2,
+   "min_days_in_7": 5
+  },
+  "verify-table": {
+   "r2_object": "verify/latest/pairs.parquet",
+   "max_age_days": 2
+  },
+  "issued-score-run": {
+   "run": "issued-score.yml",
+   "max_age_days": 8
+  },
+  "forward-check-run": {
+   "run": "forward-check.yml",
+   "max_age_days": 8,
+   "not_before": "2026-12-31"
+  },
+  "refit-run": {
+   "run": "refit-blend.yml",
+   "max_age_days": 8
+  }
+ },
+ "tests": [
+  {
+   "id": "issued-score",
+   "title": "Our issued 3-day snow vs the paid benchmark",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "scripts/issued/prereg.json",
+     "sha256": "8182ff2c1a150d70dbf628d857083c4da2c5b4f0ad43f4998a323bce388ace3b"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-02-02",
+     "kind": "fixed",
+     "label": "look 1"
+    },
+    {
+     "date": "2027-04-14",
+     "kind": "fixed",
+     "label": "look 2"
+    }
+   ],
+   "needs": "Issued forecasts, benchmark scrapes, SNOTEL / BC pillow truth; valid days from 2026-12-01",
+   "how_much": "40 independent events, 6 event blocks, 3 regions, no region over half; 80% of windows matched",
+   "source": "public/blend-forecast.json history, R2 snow-forecast, snotel, bc-asws",
+   "results_where": "private R2 issued/looks/look<N>/ (issued-look.yml); weekly counts: issued-score.yml",
+   "feeds": [
+    "our-forecast",
+    "benchmark",
+    "snotel",
+    "bc-asws",
+    "issued-score-run"
+   ],
+   "feeds_from": "2026-12-01"
+  },
+  {
+   "id": "blend-ens-midpoint-forward",
+   "title": "Midpoint when the blend stands far above the ensemble",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-blend-vs-ensemble-forward-2026-12-24.md",
+     "sha256": "a67abe85c6d1ca48dde7a5e892e0334468b5fb876f2a616727388c3a0180b702"
+    },
+    {
+     "path": "scripts/issued/forward-prereg.json",
+     "sha256": "c2af9e8ae7a80e577dda9c01e790f46ec9c8da3f99ecb72edb0b53b2936ca563"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-04-14",
+     "kind": "fixed"
+    }
+   ],
+   "needs": "Issued forecasts, ECMWF + GEFS members, SNOTEL / BC truth; decision days 2026-12-25 on, valid to 2027-04-12",
+   "how_much": "30 triggered valid dates; 10 since the last material blend change; 80% of cases scorable",
+   "source": "git history, R2 dynamical-ens, snotel, bc-asws",
+   "results_where": "private R2 issued/forward/; weekly presence check: forward-check.yml",
+   "feeds": [
+    "our-forecast",
+    "ensemble",
+    "snotel",
+    "bc-asws",
+    "forward-check-run"
+   ],
+   "feeds_from": "2026-12-25",
+   "notes": "forward-prereg.json also takes records (known_gaps, param_eras). Adding one means updating its hash here."
+  },
+  {
+   "id": "wet-snow",
+   "title": "Snow ratio on wet days (A) and the 25 mm limit at leads 1-3 (B)",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-wet-snow-2026-12-28.md",
+     "sha256": "692fde9d01d6cbd3a0a0e641a175d81714a7ff0db7b00cb1a5313bce5ff6d62a",
+     "source_branch": "claude/prereg-wet-snow-2026-12-28"
+    },
+    {
+     "path": "scripts/diag/wet_forward.py",
+     "sha256": "cbf1180faa95ba88b292350ee2266fd33c3ef87c4552293b7440b23570eb6e59",
+     "source_branch": "claude/prereg-wet-snow-2026-12-28"
+    },
+    {
+     "path": "scripts/diag/wet_forward_params.json",
+     "sha256": "46c20bf39cd1ee96c0ace177b4c53cf512c8d61c5b6eea527ad669fb6e6af5fe",
+     "source_branch": "claude/prereg-wet-snow-2026-12-28"
+    },
+    {
+     "path": "scripts/diag/test_wet_forward.py",
+     "sha256": "86e0e4732e044f91c1a8d8afa4b91805c080d28a08b54f57b19c10df78fc823f",
+     "source_branch": "claude/prereg-wet-snow-2026-12-28"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-05-01",
+     "kind": "fixed",
+     "label": "look 1 (30 days to run it)"
+    },
+    {
+     "date": "2028-05-01",
+     "kind": "fixed",
+     "label": "look 2 (30 days to run it)"
+    }
+   ],
+   "needs": "Archived Previous Runs, CoCoRaHS boards (A), SNOTEL / BC water (B), from valid day 2026-12-29",
+   "how_much": "A: 30 board-days and 12 storms West, 10 and 5 in CA+NV. B: acted days on 30 dates, 12 storms, 20 dates per lead",
+   "source": "R2 open-meteo-previous-runs, cocorahs, snotel, bc-asws via the verify tables",
+   "results_where": "scripts/diag/wet_forward_looks.json (commit it with the result)",
+   "feeds": [
+    "previous-runs",
+    "cocorahs",
+    "snotel",
+    "bc-asws",
+    "verify-table"
+   ],
+   "feeds_from": "2026-12-29",
+   "notes": "No workflow runs it; count and look are run by hand."
+  },
+  {
+   "id": "northeast-factors",
+   "title": "Water factor 1.0 at leads 4-7 in Vermont and New York",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-northeast-factors-2026-12-23.md",
+     "sha256": "afaaddef96606403925635b3f4a87fa5d1746909cd59a619a1771927efc3d571"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-05-01",
+     "kind": "fixed",
+     "label": "look 1"
+    },
+    {
+     "date": "2028-05-01",
+     "kind": "fixed",
+     "label": "look 2"
+    }
+   ],
+   "needs": "Archived model runs and CoCoRaHS 24 h water; issues from 2026-12-24, valid from 2026-12-31, Nov-Apr",
+   "how_much": "30 dates with 10 mm or more on a primary board, 15 where the arms disagree",
+   "source": "R2 open-meteo-forecast, cocorahs; git history",
+   "results_where": "not stated",
+   "feeds": [
+    "model-runs",
+    "cocorahs",
+    "our-forecast"
+   ],
+   "feeds_from": "2026-12-24",
+   "notes": "No scorer is named in the plan."
+  },
+  {
+   "id": "ensemble-row-hindcast",
+   "title": "Hindcast of the Looking ahead ensemble-odds row",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-ensemble-row-hindcast-2026-12-29.md",
+     "sha256": "752f485d73e47d40b15d0b732a30556e97672e5b4e61e52010698ac36956820d"
+    }
+   ],
+   "looks": [],
+   "needs": "Past ensemble members and SNOTEL; live check on the issued row from 2026-11-17",
+   "how_much": "5 storm cycles in 2025-26 per region; at least 20 live windows",
+   "source": "R2 archive (past winters); public/projections.json history",
+   "results_where": "not stated (ensrow.yml run)",
+   "feeds": [
+    "projections"
+   ],
+   "unchecked": "past-winter archive presence",
+   "look_note": "no date stated; counts run 52459923591 (2026-12-29) done, score not yet run"
+  },
+  {
+   "id": "ewg-1-set-f",
+   "title": "Elevation water: forward set F on live NBM",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-elevation-water-2026-12-28.md",
+     "sha256": "c1ca75a1d2eef3acf36eabcf9363b43445a5b79ba1c9b45b56b963ea5fb2e608"
+    },
+    {
+     "path": "scripts/elevwater/ewg-1.json",
+     "sha256": "91189bb34008ef8d17d5ed43d59d7adc5c7a7950123f842fb135141b64a6e955"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-05-01",
+     "kind": "fixed"
+    },
+    {
+     "date": "2028-05-01",
+     "kind": "fixed",
+     "label": "next look if uninformative"
+    }
+   ],
+   "needs": "Station pairs and low boards, November 2026 to April 2027, live NBM v5.0 grids",
+   "how_much": "same rules and minimums as ewg-1",
+   "source": "SNOTEL, CoCoRaHS / COOP, NBM grids",
+   "results_where": "not stated",
+   "feeds": [
+    "snotel",
+    "cocorahs"
+   ],
+   "unchecked": "NBM grids (no live collector for them)",
+   "feeds_from": "2026-11-01",
+   "notes": "The near test (ewg-1) failed. The plan does not say whether set F is still run; the ewg-2 draft cancels this look if it binds. Open until a result or Brian drops it."
+  },
+  {
+   "id": "ewg-2",
+   "title": "Elevation water from long-term station ratios (DRAFT, not bound)",
+   "owner": "forecasting",
+   "status": "draft",
+   "files": [],
+   "looks": [
+    {
+     "date": "2027-01-20",
+     "kind": "deadline",
+     "label": "bind by about this date or the look slips"
+    },
+    {
+     "date": "2027-12-15",
+     "kind": "fixed",
+     "label": "earliest look in the draft"
+    }
+   ],
+   "needs": "Long-term SNOTEL records (stage A); days after binding (stage B)",
+   "how_much": "see the draft's Minimums section; not final",
+   "source": "NRCS historical records",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "historical station records",
+   "off_main": [
+    {
+     "branch": "data/ewg-2-station-count",
+     "path": "claude/prereg-elevation-water-ewg-2-DRAFT.md",
+     "sha256": "1d360315d580e73dabb70a8bed4785ccb97b9636ce6cdad90beb2b1c5ab2c67b"
+    }
+   ],
+   "notes": "Being revised on its branch, so deliberately not copied."
+  },
+  {
+   "id": "nbm-line-review",
+   "title": "NBM snow line in the sheet: reversal review, leads 1-3",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [],
+   "looks": [
+    {
+     "date": "2027-01-02",
+     "kind": "earliest",
+     "label": "day 21"
+    }
+   ],
+   "needs": "Live blend files with snowSrc nbm and their 2 C shadow, SNOTEL / BC truth, from 2026-12-12",
+   "how_much": "21 days live AND 12 warm-day storms, whichever is later",
+   "source": "git history, R2 snotel, bc-asws",
+   "results_where": "not stated (nbm-line-check.yml mode=review)",
+   "feeds": [
+    "our-forecast",
+    "snotel",
+    "bc-asws"
+   ],
+   "code_rule": "scripts/verify/nbm_line_check.py",
+   "feeds_from": "2026-12-12"
+  },
+  {
+   "id": "nbm-line-far-live",
+   "title": "NBM snow-line veto at leads 0 and 4-6 (Part A live check)",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [],
+   "looks": [
+    {
+     "date": "2027-01-02",
+     "kind": "earliest",
+     "label": "read with the leads 1-3 review"
+    }
+   ],
+   "needs": "Issued sheet at leads 0 and 4-6, SNOTEL / BC truth, from 2026-12-12",
+   "how_much": "21 scored dates, 12 warm-storm dates, 20 observed 10 cm resort-days at leads 4-6",
+   "source": "git history, R2 snotel, bc-asws",
+   "results_where": "not stated (nbm-line-check.yml mode=far-live)",
+   "feeds": [
+    "our-forecast",
+    "snotel",
+    "bc-asws"
+   ],
+   "code_rule": "scripts/verify/nbm_line_check.py",
+   "feeds_from": "2026-12-12"
+  },
+  {
+   "id": "refit-gate",
+   "title": "Weekly blend refit: promotion and auto-revert gate",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [],
+   "looks": [
+    {
+     "date": "2027-01-08",
+     "kind": "earliest",
+     "label": "monthly review"
+    }
+   ],
+   "needs": "Forward days scored by the weekly refit",
+   "how_much": "14 official scored days (MIN_DAYS)",
+   "source": "refit-blend.yml",
+   "results_where": "public/refit-report.json",
+   "feeds": [
+    "refit-run"
+   ],
+   "code_rule": "scripts/model/refit.py",
+   "notes": "The gate document is only in the Project (claude/gate-weekly-refit-review-2026-12-11.md)."
+  },
+  {
+   "id": "wind-past-winter",
+   "title": "Past-winter wind gust test",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/frozen/wind-past-winter/prereg.json",
+     "sha256": "d530d1819e6e40295ab3ea8e25d3d68285d1a97ae5677c4e90df3eb1be5777ec",
+     "source_branch": "claude/wind-prereg",
+     "source_path": "scripts/wind/prereg.json"
+    },
+    {
+     "path": "claude/wind-past-winter-test-2026-12-24.md",
+     "sha256": "9c182d28329b4e51c600f7b1e7de24248c6e10b24fdb4a77c522753755c1d8ba",
+     "source_branch": "claude/wind-prereg"
+    }
+   ],
+   "looks": [],
+   "needs": "Station gusts and HRRR / NBM gusts, winters 2021-22 to 2025-26",
+   "how_much": "40 events, 8 storms, 2 stations; see sample_rules",
+   "source": "station-gust pull, IEM observations",
+   "results_where": "private R2 wind/looks/past-winter/",
+   "feeds": [],
+   "unchecked": "one-off past-winter pull (no live feed)",
+   "look_note": "no date stated: one official run",
+   "notes": "One open point waits on Brian (positions of two stations). Copy is under claude/frozen/: scripts/archive/station_gust.py on main does not yet match amendment 2, and its workflow test would fail with the file at scripts/wind/. The branch's test stays on the branch.",
+   "alias_paths": [
+    "scripts/wind/prereg.json"
+   ]
+  },
+  {
+   "id": "wind-live-season",
+   "title": "Live-season 2026-27 wind test",
+   "owner": "forecasting",
+   "status": "planned",
+   "files": [],
+   "looks": [],
+   "needs": "rules not written",
+   "how_much": "not stated",
+   "source": "not stated",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "no rules yet",
+   "look_note": "named in the past-winter rules as a separate file"
+  },
+  {
+   "id": "ecmwf-9km",
+   "title": "ECMWF 9 km in the blend or scores",
+   "owner": "forecasting",
+   "status": "planned",
+   "files": [],
+   "looks": [],
+   "needs": "rules not written; model is archived only",
+   "how_much": "not stated",
+   "source": "R2 open-meteo-ifs9",
+   "results_where": "not stated",
+   "feeds": [
+    "ifs9"
+   ],
+   "look_note": "no date stated"
+  },
+  {
+   "id": "verify-redesign-amendment",
+   "title": "Pre-registration amendment draft (Verify redesign)",
+   "owner": "forecasting",
+   "status": "draft",
+   "files": [],
+   "looks": [],
+   "needs": "not read",
+   "how_much": "not stated",
+   "source": "Project doc claude/prereg-amendment-draft-2026-12-22.md",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "plan is only in the Project; not read when this entry was made",
+   "look_note": "not stated"
+  },
+  {
+   "id": "tahoe-map-gate",
+   "title": "Tahoe regional map pass/fail gate",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/plan-tahoe-map-gate-2026-12-11.md",
+     "sha256": "bbb99f5abe2c8e35995db25501b0c12fe4091fdce38b32843c20b38e3cfd22e8",
+     "source_branch": "tahoe-map-gate"
+    }
+   ],
+   "looks": [],
+   "needs": "Hindcast maps (needs a one-time NBM grid backfill) and held-out SNOTEL",
+   "how_much": "8 stations, 60 station-dates of 4 in, 12 storms, 3 stations per scene (census met them)",
+   "source": "R2 archive, NOAA NBM",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "NBM grid backfill",
+   "look_note": "no date stated; census 48984471807 done, never scored"
+  },
+  {
+   "id": "tahoe-newsnow-gate",
+   "title": "Tahoe new-snow truth check against the CSSL board",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/plan-newsnow-truth-gate-2026-12-21.md",
+     "sha256": "6bf085138a647bb95692ba303396911f6d42aae8a747e8632f30abe15e9b78b1",
+     "source_branch": "tahoe-newsnow-gate"
+    }
+   ],
+   "looks": [],
+   "needs": "CSSL board data (Dryad), SNOTEL 428, archived forecasts",
+   "how_much": "30 cold board days of 10 cm in 10 storms (6 cold), over 2 winters",
+   "source": "Dryad doi:10.6078/D1941T",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "CSSL data (access was blocked)",
+   "look_note": "no date stated"
+  },
+  {
+   "id": "cascades-map-gate",
+   "title": "Cascades map scoring at stations outside the frame",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/plan-cascades-scoring-decision-2026-12-21.md",
+     "sha256": "d5e2bd2c1785ef77524f144749ce97f2655293f746a4ddd12243ebce1fb1f5b2",
+     "source_branch": "claude/cascades-scoring-decision-2026-12-21"
+    }
+   ],
+   "looks": [],
+   "needs": "Map hindcast and held-out stations; Hood history is missing",
+   "how_much": "8 stations, 60 station-dates of 4 in, 30 storm blocks, 12 storms",
+   "source": "R2 archive, AWDB",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "Hood history",
+   "look_note": "no date stated; census 50930689747 said NOT ENOUGH DATA, never scored"
+  },
+  {
+   "id": "sheet-warm-rerun",
+   "title": "Warm-day check: proposed re-run",
+   "owner": "forecasting",
+   "status": "planned",
+   "files": [
+    {
+     "path": "claude/state-2026-12-07-sheet-warm-days.md",
+     "sha256": "fdad8369384180144058720511e4a896b393baad63f25e7c96eae9e8753306c4",
+     "source_branch": "sheet-warm-check"
+    }
+   ],
+   "looks": [
+    {
+     "date": "2027-03",
+     "kind": "fixed",
+     "label": "proposed in the 12-07 report"
+    }
+   ],
+   "needs": "Archived Previous Runs and SNOTEL / BC, winter 2026-27",
+   "how_much": "Coast was about 52 warm dates short",
+   "source": "R2 archive",
+   "results_where": "not stated",
+   "feeds": [
+    "previous-runs",
+    "snotel",
+    "bc-asws"
+   ]
+  },
+  {
+   "id": "downscale-dsg-1",
+   "title": "Terrain downscale vs SNOTEL (gates dsg-1)",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [],
+   "looks": [],
+   "needs": "Gridded NBM at stations and SNOTEL",
+   "how_much": "150 observed station-days, 20 event weeks, 8 stations, 30 discordant pairs",
+   "source": "NOAA NBM, AWDB",
+   "results_where": "not stated",
+   "feeds": [],
+   "unchecked": "extractor never written",
+   "look_note": "no date stated",
+   "off_main": [
+    {
+     "branch": "downscale-archive",
+     "path": "claude/downscale-gates-2026-12-01.md",
+     "sha256": "30c1118b88f8125ad4ddfbf5cf4ad809ccedbd64fd3ecb009e367281087a90f4"
+    },
+    {
+     "branch": "downscale-archive",
+     "path": "scripts/verify/downscale_gates.json",
+     "sha256": "6f3337b4806f7e3defba51ebd002100e3d68cf4772cc1dafc69645227ca10fab"
+    }
+   ],
+   "notes": "PR #12 is not to be merged, so the plan stays off main for now."
+  },
+  {
+   "id": "buoy-live",
+   "title": "Powder Buoy live test (Wasatch)",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [],
+   "looks": [],
+   "needs": "NDBC buoy 51001 and Wasatch SNOTEL, winters from 2026-27",
+   "how_much": "3 live winters",
+   "source": "NOAA NDBC, SNOTEL",
+   "results_where": "buoy-study.yml run",
+   "feeds": [
+    "snotel"
+   ],
+   "unchecked": "buoy readings (not archived by us)",
+   "code_rule": "scripts/research/buoy-stats.js (LIVE_TEST)",
+   "look_note": "not before 3 live winters; no date stated"
+  },
+  {
+   "id": "blend-vs-ensemble",
+   "title": "Big storms: published blend or ensemble median",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/prereg-blend-vs-ensemble-2026-12-24.md",
+     "sha256": "5920bc3c0875d19eca845f21fbd07418685ece381e1e8c4f0f622bc3ff8309b7"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "claude/results-blend-vs-ensemble-2026-12-24.md (run 51531972662): BLEND BETTER",
+   "feeds": [],
+   "result": "claude/results-blend-vs-ensemble-2026-12-24.md (run 51531972662): BLEND BETTER"
+  },
+  {
+   "id": "ewg-1",
+   "title": "Elevation water, near leads",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/prereg-elevation-water-2026-12-28.md",
+     "sha256": "c1ca75a1d2eef3acf36eabcf9363b43445a5b79ba1c9b45b56b963ea5fb2e608"
+    },
+    {
+     "path": "scripts/elevwater/ewg-1.json",
+     "sha256": "91189bb34008ef8d17d5ed43d59d7adc5c7a7950123f842fb135141b64a6e955"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "run 52448870389 (2026-12-29): FAIL",
+   "feeds": [],
+   "result": "run 52448870389 (2026-12-29): FAIL"
+  },
+  {
+   "id": "bigday-near",
+   "title": "25 mm limit at leads 1-3, first test",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/prereg-bigday-near-2026-12-27.md",
+     "sha256": "dfc61306d5d041a7d54c01560dcb32176cc1a8ec1cac8146fc0649bf0a382944",
+     "source_branch": "diag/bigday-near-2026-12-27"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "run 52130394408: FAIL",
+   "feeds": [],
+   "result": "run 52130394408: FAIL"
+  },
+  {
+   "id": "snow-line-test-b",
+   "title": "Warm cap at leads 4-6 (Test B)",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/prereg-snow-line-tests-2026-12-22.md",
+     "sha256": "cb8f09c9df261d64ba7a1f2e3a4af685ba19fe008170c4729bffa6dfd458958e"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "run 51245322641: NOT ENOUGH DATA, closed for 2025-26",
+   "feeds": [],
+   "result": "run 51245322641: NOT ENOUGH DATA, closed for 2025-26"
+  },
+  {
+   "id": "snow-line-test-c",
+   "title": "NBM snow line in more ranges (Test C)",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/prereg-snow-line-tests-2026-12-22.md",
+     "sha256": "cb8f09c9df261d64ba7a1f2e3a4af685ba19fe008170c4729bffa6dfd458958e"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "runs 51247353098 and 51249998041: Wasatch ACCEPT; Northeast and BC Interior FAIL",
+   "feeds": [],
+   "result": "runs 51247353098 and 51249998041: Wasatch ACCEPT; Northeast and BC Interior FAIL"
+  },
+  {
+   "id": "sheet-warm",
+   "title": "Does the sheet over-call snow on warm days (2026-12-07)",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/state-2026-12-07-sheet-warm-days.md",
+     "sha256": "fdad8369384180144058720511e4a896b393baad63f25e7c96eae9e8753306c4",
+     "source_branch": "sheet-warm-check"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "claude/state-2026-12-07-sheet-warm-days.md (run 47868582474)",
+   "feeds": [],
+   "result": "claude/state-2026-12-07-sheet-warm-days.md (run 47868582474)"
+  },
+  {
+   "id": "neighbour-shrinkage",
+   "title": "Per-mountain amounts from neighbour groups",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "docs/neighbour-shrinkage-spec-2026-12-01.md",
+     "sha256": "190895bc7318ea141c02a3e501b68c59a441fe5c25db6fc6bcf5ca1a3e11573c"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "neighbour-shrink.yml run 46726877990 (log)",
+   "feeds": [],
+   "result": "neighbour-shrink.yml run 46726877990 (log)"
+  },
+  {
+   "id": "storm-type",
+   "title": "Storm type by crest-level flow, stages 1 and 1F",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "docs/storm-type-spec-2026-11-30.md",
+     "sha256": "70614dfbd2efb58501589fb73e9dcd4724f1a29cb1109c661c4be5ff783c328e"
+    },
+    {
+     "path": "docs/storm-type-spec-2026-11-30-addendum-forecast-flow.md",
+     "sha256": "0d8214be8b9ffaf0ce8ac5110ac0e37360707db886b4376af2c9cb5799d937fe"
+    }
+   ],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "storm-type.yml runs 46643829349, 46645590396 (logs)",
+   "feeds": [],
+   "result": "storm-type.yml runs 46643829349, 46645590396 (logs)"
+  },
+  {
+   "id": "event-model",
+   "title": "Event model vs blend-v1",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "event-model.yml run 46489374122 (log)",
+   "feeds": [],
+   "result": "event-model.yml run 46489374122 (log)",
+   "code_rule": "scripts/model/event_model.py"
+  },
+  {
+   "id": "blend-nbm",
+   "title": "NBM as a blend member",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "blend-nbm-check.yml run 45450719859 (log)",
+   "feeds": [],
+   "result": "blend-nbm-check.yml run 45450719859 (log)",
+   "code_rule": "scripts/model/blend_nbm.py"
+  },
+  {
+   "id": "om-day1-tilt",
+   "title": "Open-Meteo day-1 timing and tilt",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "om-timing-check.yml run 45475246392 (log)",
+   "feeds": [],
+   "result": "om-timing-check.yml run 45475246392 (log)",
+   "code_rule": "scripts/diag/om_day1_tilt.py"
+  },
+  {
+   "id": "canada-interior-wet",
+   "title": "Canada interior wet-bias check",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [],
+   "looks": [],
+   "needs": "-",
+   "how_much": "-",
+   "source": "-",
+   "results_where": "canada-interior-check.yml run 45537283332 (log)",
+   "feeds": [],
+   "result": "canada-interior-check.yml run 45537283332 (log)",
+   "code_rule": "scripts/diag/canada_interior_wet.py"
+  }
+ ]
+}

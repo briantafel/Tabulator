@@ -1,0 +1,71 @@
+name: Test plan watch (names, dates, counts)
+
+# 2026-12-29 (Brian): pre-registered tests must not wither. Checks claude/test-plans.json: is each test's data still
+# arriving, are the plan files there and unchanged, is a look near or overdue, is there a plan on any branch that is not
+# listed. It never scores and never opens a data file. Alerts: ONE issue, label test-plans; its own failure:
+# label plan-watch-failure.
+# Weekly without a clock of its own: it wakes after the daily season / long-range builds and skips once this ISO week is
+# checked (R2 plan-watch/latest.json). A push to main that touches plans or the list checks at once. Not yet watched by
+# health.yml (that registry is a protected file): if both daily builds stop, their own alerts fire.
+on:
+  workflow_run:
+    workflows: ["Build season to date", "Long-range odds (calibrated chance of a big storm)"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ["claude/**", "scripts/plans/**", "scripts/**/*prereg*", ".github/workflows/plan-watch.yml"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Print only: no issue, no saved state"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+concurrency:
+  group: plan-watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          fetch-depth: 0          # every branch, to find unlisted plans
+          filter: blob:none
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Check the test plans
+        timeout-minutes: 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          DRY: ${{ inputs.dry_run }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: node scripts/plans/watch.mjs run
+      # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores.
+      - name: Open an issue if the check itself failed
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const body = `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}\n\nThe weekly check of the test plans did not finish, so the tests are NOT being watched until it does. The app is not affected.`;
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "plan-watch-failure" });
+            if (open.length) await github.rest.issues.createComment({ owner, repo, issue_number: open[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Test plan watch failed", body, labels: ["plan-watch-failure"], assignees: [owner] });
