@@ -127,6 +127,9 @@ def parity(pairs: str, arch: str) -> None:
               count(*) FILTER (WHERE abs(o.fc_amount - n.fc_amount) > 0.01), count(*) FILTER (WHERE abs(o.obs - n.obs) > 0.01),
               count(*) FILTER (WHERE abs(o.fc_temp_c - n.fc_temp_c) > 0.05 OR (o.fc_temp_c IS NULL) <> (n.fc_temp_c IS NULL) AND o.obs IS NOT NULL AND n.obs IS NOT NULL)
             FROM o FULL JOIN n USING (source_label, resort_id, local_date, lead_day)""").fetchone()
+        odd = con.execute(f"""SELECT DISTINCT o.resort_id, o.local_date, round(o.obs, 2), round(n.obs, 2) FROM read_parquet('{t}/o.parquet') o JOIN read_parquet('{t}/n.parquet') n
+            USING (source_label, resort_id, local_date, lead_day) WHERE abs(o.obs - n.obs) > 0.01 ORDER BY 1, 2""").fetchall()
+        print(f"gauge days that differ (saved, rebuilt): {len(odd)}: " + "; ".join(f"{a} {b} {c} {d}" for a, b, c, d in odd[:40]))
     print("rows in the saved pairs %d, rebuilt %d, in both %d; differ: water %d, gauge %d, temperature %d" % q)
     if q[2] < 0.999 * max(q[0], q[1]) or max(q[3], q[4], q[5]) > 0.001 * q[2]:
         raise SystemExit("PARITY FAILED: fewer than 999 rows in 1,000 are rebuilt")
