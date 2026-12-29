@@ -57,4 +57,8 @@ Samples three ways: windows, distinct station-days, storm cycles. Known limits o
 Built as its own hand-run workflow, not a step of verify.yml: `scripts/verify/**` and `verify.yml` are guarded paths that need Brian's own approval trailer, and this test needs nothing in them changed.
 
 ## Amendments
-None.
+**A1, 2026-12-29, before any score.** Found by the counts run (52459923591) and the coverage run (52463739819), which print no skill:
+- The archive has no SNOTEL high or low before 2024-25. The app's rule would then turn every older day's water into snow at 13.1 to 1 and call no rain, so the climatology would run high.
+- The three Mount Hood resorts, Bear Valley and Santa Fe joined the live collector only in December, so the Cascades had no live truth at all and point 3 could not be checked there.
+Fix: `scripts/ensrow/fill_awdb.mjs` reads just those readings from NRCS (highs, lows and water for the four older winters, this season for the four late stations). They fill holes only; the archive always wins, and the run stops if the water both hold does not match day for day. No rule, threshold or minimum moved.
+Known and left: Icicle Creek (Stevens Pass), Alta Lakes (Telluride) and Lost Lakes (Kirkwood) are new stations with little or no history, so those resorts are missing from older winters' climatology. The Cascades climatology rests on winters from 2022-23 (Fifteenmile, used by two of its six resorts, starts then).

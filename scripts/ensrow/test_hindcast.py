@@ -192,3 +192,23 @@ def test_regions_are_the_apps():
     got = node("import {RANGES} from './src/lib/outlook.js'; console.log(JSON.stringify(Object.fromEntries(Object.entries(RANGES).map(([k, v]) => [k, v.range]))))")
     for g, rs in h.REGIONS.items():
         assert {got.get(r) for r in rs} == {f"the {g}"}
+
+
+def test_fill_only_fills(monkeypatch):
+    D = date(2021, 1, 1)
+    series = {"alta": {D + timedelta(i): {"swe": 100.0 + i} for i in range(1200)}}
+    fill = {"S1": {(D + timedelta(i)).isoformat(): {"swe": 100.0 + i, "temp_max": -1.0} for i in range(1200)}}
+    fill["S1"]["2021-01-05"]["swe"] = 7.0
+    h.fill_gaps(series, {"alta": "S1"}, fill)
+    assert series["alta"][date(2021, 1, 5)] == {"swe": 104.0, "temp_max": -1.0}
+    shifted = {"S1": {(D + timedelta(i + 1)).isoformat(): {"swe": 100.0 + i} for i in range(1200)}}
+    with pytest.raises(SystemExit):
+        h.fill_gaps(series, {"alta": "S1"}, shifted)
+
+
+def test_awdb_reply_is_read_in_metric():
+    got = node("""import {readRows, stationsOf} from './scripts/ensrow/fill_awdb.mjs'; const o = {};
+      const n = readRows([{stationTriplet: 'S1', data: [{stationElement: {elementCode: 'TMAX', storedUnitCode: 'degF'}, values: [{date: '2021-01-02', value: 32}, {date: '2021-01-03', value: null}]},
+        {stationElement: {elementCode: 'WTEQ', storedUnitCode: 'in'}, values: [{date: '2021-01-02', value: 1}]}]}], o);
+      console.log(JSON.stringify([n, o, stationsOf('resort_id,tier,station_id,truth_source,station_name,pair_quality\\na,mid,S2,snotel,"X, Y",strict\\nb,mid,S1,snotel,Z,strict\\nc,top,S3,snotel,Z,strict')]))""")
+    assert got == [2, {"S1": {"2021-01-02": {"temp_max": 0, "swe": 25.4}}}, ["S1", "S2"]]

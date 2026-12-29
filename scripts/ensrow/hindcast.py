@@ -192,7 +192,23 @@ def read_pairs(path: Path, regions):
     return out
 
 
-def truth_daily(con, archive: Path, pairs, tz, slr):
+def fill_gaps(series, sn, fill):
+    """Readings the archive lacks (fill_awdb.mjs). The archive always wins; water both hold must agree, or the dates are off."""
+    same = off = added = 0
+    for r, st in sn.items():
+        for ds, x in fill.get(st, {}).items():
+            have = series.setdefault(r, {}).setdefault(date.fromisoformat(ds), {})
+            if "swe" in have and "swe" in x:
+                same, off = same + (abs(have["swe"] - x["swe"]) < 0.1), off + (abs(have["swe"] - x["swe"]) >= 0.1)
+            for k, v in x.items():
+                if k not in have:
+                    have[k], added = v, added + 1
+    log(f"filled {added} readings from AWDB; pillow readings held by both: {same} equal, {off} different")
+    if same < 1000 or off > 0.02 * same:
+        raise SystemExit("AWDB readings do not line up with the archive's")
+
+
+def truth_daily(con, archive: Path, pairs, tz, slr, fill=None):
     """-> {resort: {date: (snow, water)}} plus counts of notes."""
     series = {}
     sn = {r: s for r, (src, s) in pairs.items() if src == "snotel"}
@@ -203,10 +219,12 @@ def truth_daily(con, archive: Path, pairs, tz, slr):
             WITH s AS (SELECT station_id, variable, CAST(valid_start AS TIMESTAMPTZ) AS vs, arg_max(value, CAST(fetched_at AS TIMESTAMPTZ)) AS value
                        FROM read_parquet({files_sql(archive / 'source=snotel')}, union_by_name = true, hive_partitioning = false)
                        WHERE kind = 'observation' AND period_label = 'daily' AND value IS NOT NULL
-                         AND variable IN ('swe', 'snow_depth', 'precip_accum', 'temp_max', 'temp_min')
+                         AND variable IN ('swe', 'snow_depth', 'precip_accum', 'temp_max', 'temp_min', 'temp')
                          AND station_id IN (SELECT station_id FROM sp) GROUP BY ALL)
             SELECT p.resort_id, CAST(timezone(p.tz, s.vs + INTERVAL 1 HOUR) AS DATE), s.variable, s.value FROM s JOIN sp p USING (station_id)""").fetchall():
             series.setdefault(r, {}).setdefault(d, {})[v] = x
+    if fill:
+        fill_gaps(series, sn, fill)
     bc = {r: s for r, (src, s) in pairs.items() if src == "bc-asws"}
     if bc:
         con.execute("CREATE OR REPLACE TEMP TABLE bp(resort_id VARCHAR, station_id VARCHAR, tz VARCHAR)")
@@ -473,11 +491,26 @@ def check_alignment(tab, series, resorts):
     return e, s, len(x)
 
 
+def coverage(series, truth, scorable, pairs):
+    """Nov-Apr station-days per winter: with a snow figure / with a pillow reading / with high and low / with the once-a-day reading. No skill."""
+    rows = []
+    for g, rs in scorable.items():
+        for r in rs:
+            c = []
+            for y in range(2020, LIVE + 1):
+                ds = [d for d in series.get(r, {}) if winter_of(d) == y and d.month in (11, 12, 1, 2, 3, 4)]
+                n = lambda f: sum(1 for d in ds if f(d))
+                c.append(f"{n(lambda d: d in truth.get(r, {}))} / {n(lambda d: 'swe' in series[r][d])} / {n(lambda d: 'temp_max' in series[r][d] and 'temp_min' in series[r][d])} / {n(lambda d: 'temp' in series[r][d])}")
+            rows.append((g, r, pairs[r][1], *c))
+    return "## Truth coverage: days with snow figure / pillow / high and low / once-a-day temperature, Nov-Apr\n\n" + table(["region", "resort", "station", *(f"{y}-{(y + 1) % 100:02d}" for y in range(2020, LIVE + 1))], rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("archive", type=Path), ap.add_argument("pairs", type=Path), ap.add_argument("out", type=Path)
-    ap.add_argument("--mode", choices=("counts", "score"), required=True)
+    ap.add_argument("--mode", choices=("coverage", "counts", "score"), required=True)
     ap.add_argument("--repo", type=Path, default=ROOT)
+    ap.add_argument("--fill", type=Path, help="readings the archive lacks, from fill_awdb.mjs")
     a = ap.parse_args()
     import duckdb
     a.out.mkdir(parents=True, exist_ok=True)
@@ -494,7 +527,11 @@ def main():
     con.executemany("INSERT INTO rz VALUES (?, ?, ?, ?, ?, ?, ?)", [(r, tz[r], mid.get(r), *slr_line(slr, r)) for r in pairs])
     if no_mid := [r for r in pairs if r not in mid]:
         raise SystemExit(f"no mid elevation for {no_mid}")
-    truth, series, notes = truth_daily(con, a.archive, pairs, tz, slr)
+    truth, series, notes = truth_daily(con, a.archive, pairs, tz, slr, json.loads(a.fill.read_text()) if a.fill else None)
+    cover = coverage(series, truth, scorable, pairs)
+    if a.mode == "coverage":
+        print(cover)
+        return
     log(f"truth: {len(truth)} resorts, {sum(map(len, truth.values()))} resort-days; Nov-Apr notes {notes}")
 
     offs = [(FIRST_DAY, N_DAYS, "true"), (FIRST_DAY + 1, N_DAYS, "mdl = 'ecmwf_ifs_ens'"),
