@@ -19,7 +19,8 @@ Data feeds as checked on 2026-12-29.
 | nbm-line-far | testing | never | 2027-01-02 | January 2027, if the review says keep | goals not in this copy |
 | refit | testing | never | 2027-01-08 | can't estimate | goals not in this copy |
 | wind-past | stopped | run 52545381813, 2026-12-29 | none set | can't estimate | goals not in this copy |
-| wind-live | waiting | never | none set | can't estimate | goals not in this copy |
+| wind-live | design | never | 2027-01-04 | can't estimate | goals not in this copy |
+| wind-dev | design | never | 2027-01-03 | can't estimate | goals not in this copy |
 | ecmwf-9 | trial | never | none set | May 2027 or later | goals not in this copy |
 | verify-redesign | design | never | none set | can't estimate | goals not in this copy |
 | tahoe-map | parked | never | none set | can't estimate | goals not in this copy |
@@ -196,13 +197,24 @@ Data feeds as checked on 2026-12-29.
 ## wind-live: Wind gusts this winter
 
 - Last ran: never
-- Found: Rules not written. HRRR may enter, with its correction fixed at 1.0348; NBM has no verdict from past winters. (pointer: Test list)
-- Data: feeds NOT CHECKED, not checked: no rules yet. So far: not counted. Needed: not stated.
-- Next: Write the rules before counting any windy day this winter. (forecasting, Opus 5.6)
-- Could be used: can't estimate
+- Found: Rules passed the independent check and are locked. Nothing counted. (pointer: claude/prereg-wind-live-2026-12-29.md)
+- Data: feeds arriving. So far: not counted. Needed: Per group: 40 windy station-days, 8 storms, 6 windy weeks; 70% good days per station.
+- Next: Counting starts 2027-01-04; first look from 2027-05-10. (data-engineer, Sonnet 5.6), 2027-01-04
+- Could be used: can't estimate. Nothing in the app changes on a verdict.
 - Goal: goals not in this copy
-- Make it better: no suggestion yet
-- Put it to use: no suggestion yet
+- Make it better: The weekly development track can bring up to two better candidates into the same May look.
+- Put it to use: A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.
+
+## wind-dev: Making wind better every week
+
+- Last ran: never
+- Found: Not started. The archive already holds gusts at 45 stations never compared with HRRR. (pointer: claude/plan-wind-development-2026-12-29.md)
+- Data: feeds arriving. So far: not counted. Needed: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters.
+- Next: Pull HRRR at the 49 stations, then the first result. (data-engineer, Sonnet 5.6), 2027-01-03
+- Could be used: can't estimate. A candidate still needs its own test on later days.
+- Goal: goals not in this copy
+- Make it better: Sharp summits are what it lacks: their free history goes back only 7 days.
+- Put it to use: Finds the candidate that replaces plain HRRR.
 
 ## ecmwf-9: ECMWF 9 km instead of 25 km
 

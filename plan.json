@@ -388,25 +388,55 @@
   {
    "id": "wind-live",
    "thread": "Wind",
-   "stage": "waiting",
+   "stage": "design",
    "title": "Wind gusts this winter",
-   "does": "The same test on live days.",
-   "found": "Rules not written. HRRR may enter, with its correction fixed at 1.0348; NBM has no verdict from past winters.",
+   "does": "Checks on this winter's days whether HRRR, one day ahead, can call gusts over 45 mph: at the four Colorado stations again, and at eleven summits in Utah, Wyoming, California and Steamboat for the first time.",
+   "found": "Rules passed the independent check and are locked. Nothing counted.",
    "data": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Write the rules before counting any windy day this winter.",
-   "who": "forecasting, Opus 5.6",
-   "when": "",
+   "next": "Counting starts 2027-01-04; first look from 2027-05-10.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "2027-01-04",
    "launch": "",
    "sort": "",
-   "basis": "",
+   "basis": "Nothing in the app changes on a verdict.",
+   "last": "",
+   "links": [
+    {
+     "to": "wind-dev",
+     "how": "A better candidate joins this test's look"
+    }
+   ],
+   "better": "The weekly development track can bring up to two better candidates into the same May look.",
+   "use": "A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.",
+   "src": "claude/prereg-wind-live-2026-12-29.md",
+   "kind": "Test"
+  },
+  {
+   "id": "wind-dev",
+   "thread": "Wind",
+   "stage": "design",
+   "title": "Making wind better every week",
+   "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
+   "found": "Not started. The archive already holds gusts at 45 stations never compared with HRRR.",
+   "data": [
+    "Station gusts",
+    "HRRR",
+    "NBM"
+   ],
+   "next": "Pull HRRR at the 49 stations, then the first result.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "2027-01-03",
+   "launch": "",
+   "sort": "",
+   "basis": "A candidate still needs its own test on later days.",
    "last": "",
    "links": [],
-   "better": "",
-   "use": "",
-   "src": "Test list",
+   "better": "Sharp summits are what it lacks: their free history goes back only 7 days.",
+   "use": "Finds the candidate that replaces plain HRRR.",
+   "src": "claude/plan-wind-development-2026-12-29.md",
    "kind": "Test"
   },
   {

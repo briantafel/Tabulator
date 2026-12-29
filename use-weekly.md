@@ -14,7 +14,7 @@
 - behind a switch, off: 7
 - running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 35
+- waiting for a test: 36
 - not collected: 1
 - failed: 7
 - dropped: 1
@@ -389,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (35)
+## waiting for a test (36)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -456,12 +456,21 @@
 
 ### Wind gusts this winter (test)
 
-- Proof: Test list
+- Proof: claude/prereg-wind-live-2026-12-29.md
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: Write the rules before counting any windy day this winter. (forecasting, Opus 5.6)
-- Make it better: no suggestion yet
-- Put it to use: no suggestion yet
+- Next: Counting starts 2027-01-04; first look from 2027-05-10. (data-engineer, Sonnet 5.6)
+- Make it better: The weekly development track can bring up to two better candidates into the same May look.
+- Put it to use: A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.
+
+### Making wind better every week (test)
+
+- Proof: claude/plan-wind-development-2026-12-29.md
+- Feeds: Wind
+- Days since last use or test: never run
+- Next: Pull HRRR at the 49 stations, then the first result. (data-engineer, Sonnet 5.6)
+- Make it better: Sharp summits are what it lacks: their free history goes back only 7 days.
+- Put it to use: Finds the candidate that replaces plain HRRR.
 
 ### ECMWF 9 km instead of 25 km (trial)
 
@@ -804,7 +813,8 @@
 - wet-snow-forward: held. Held by wet-snow. Released when: Both looks are recorded or the test is closed.
 - northeast-forward: held. Held by northeast-factors. Released when: Both looks are recorded or the test is closed.
 - ewg-1-set-f: held. Held by ewg-1-set-f. Released when: The look is recorded, or the test is dropped or cancelled.
-- wind-held-out-stations: released. Held by wind-past-winter. Released when: The test closes, or a dated amendment brings the station back in.
+- wind-held-out-stations: held. Held by wind-live-season. Released when: When wind-live-season has its final verdicts.
+- wind-live-2026-27-days: held. Held by wind-live-season. Released when: The test has its final verdicts.
 
 ## Ideas
 
