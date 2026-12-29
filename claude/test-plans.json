@@ -719,7 +719,7 @@
    "source": "-",
    "results_where": "runs 51247353098 and 51249998041: Wasatch ACCEPT; Northeast and BC Interior FAIL",
    "feeds": [],
-   "result": "runs 51247353098 and 51249998041: Wasatch ACCEPT; Northeast and BC Interior FAIL"
+   "result": "run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch switch decision is the open entry snow-line-wasatch-decision"
   },
   {
    "id": "sheet-warm",
@@ -739,7 +739,7 @@
    "source": "-",
    "results_where": "claude/state-2026-12-07-sheet-warm-days.md (run 47868582474)",
    "feeds": [],
-   "result": "claude/state-2026-12-07-sheet-warm-days.md (run 47868582474)"
+   "result": "run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA"
   },
   {
    "id": "neighbour-shrinkage",
@@ -758,7 +758,7 @@
    "source": "-",
    "results_where": "neighbour-shrink.yml run 46726877990 (log)",
    "feeds": [],
-   "result": "neighbour-shrink.yml run 46726877990 (log)"
+   "result": "run 46726877990 (2026-12-01): PASS-AMOUNT FAIL, PASS-PRIOR FAIL"
   },
   {
    "id": "storm-type",
@@ -781,7 +781,7 @@
    "source": "-",
    "results_where": "storm-type.yml runs 46643829349, 46645590396 (logs)",
    "feeds": [],
-   "result": "storm-type.yml runs 46643829349, 46645590396 (logs)"
+   "result": "runs 46643829349 and 46645590396 (2026-12-01): FAIL-F at 10 mm, leads 1-3 (the direction from observed wind did not carry over to forecast wind)"
   },
   {
    "id": "event-model",
@@ -795,7 +795,7 @@
    "source": "-",
    "results_where": "event-model.yml run 46489374122 (log)",
    "feeds": [],
-   "result": "event-model.yml run 46489374122 (log)",
+   "result": "run 46489374122 (2026-11-30): method 2 PASS, method 1a FAIL (the last gate block in the log is the real one). Its next step, a rerun on this season, is the open entry event-model-rerun",
    "code_rule": "scripts/model/event_model.py"
   },
   {
@@ -810,7 +810,7 @@
    "source": "-",
    "results_where": "blend-nbm-check.yml run 45450719859 (log)",
    "feeds": [],
-   "result": "blend-nbm-check.yml run 45450719859 (log)",
+   "result": "run 45450719859 (2026-11-24): NBM as a fourth member, leads 1-3, FAIL; NBM alone beats blend-v1, FAIL",
    "code_rule": "scripts/model/blend_nbm.py"
   },
   {
@@ -825,7 +825,7 @@
    "source": "-",
    "results_where": "om-timing-check.yml run 45475246392 (log)",
    "feeds": [],
-   "result": "om-timing-check.yml run 45475246392 (log)",
+   "result": "run 45475246392 (2026-11-24): NBM latest, NBM earliest and HRRR latest UNKNOWABLE; HRRR first REAL (the day-1 lead of the blend holds); Test B (archive equals API) FAIL",
    "code_rule": "scripts/diag/om_day1_tilt.py"
   },
   {
@@ -840,8 +840,64 @@
    "source": "-",
    "results_where": "canada-interior-check.yml run 45537283332 (log)",
    "feeds": [],
-   "result": "canada-interior-check.yml run 45537283332 (log)",
+   "result": "run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)",
    "code_rule": "scripts/diag/canada_interior_wet.py"
+  },
+  {
+   "files": [],
+   "looks": [],
+   "needs": "Pairs table with this season, SNOTEL / BC truth",
+   "how_much": "not stated",
+   "source": "R2 verify pairs",
+   "results_where": "not stated",
+   "feeds": [
+    "snotel",
+    "bc-asws",
+    "verify-table"
+   ],
+   "id": "event-model-rerun",
+   "title": "Chance of any snow: rerun on this season, then verifier and Brian",
+   "owner": "forecasting",
+   "status": "planned",
+   "code_rule": "scripts/model/event_model.py",
+   "look_note": "no date is on record on main; the trial-track design puts the rerun in the first week of January 2027"
+  },
+  {
+   "files": [
+    {
+     "path": "claude/prereg-snow-line-tests-2026-12-22.md",
+     "sha256": "cb8f09c9df261d64ba7a1f2e3a4af685ba19fe008170c4729bffa6dfd458958e"
+    }
+   ],
+   "looks": [],
+   "needs": "Test C stage 3 ACCEPT (run 51249998041), the verifier, then Brian's yes; public/snow-line.json lists no range yet",
+   "how_much": "nothing more to collect",
+   "source": "run 51249998041",
+   "results_where": "not stated",
+   "feeds": [],
+   "id": "snow-line-wasatch-decision",
+   "title": "NBM snow line in the Wasatch: Brian's decision on forecast.snowLineWide",
+   "owner": "forecasting",
+   "status": "planned",
+   "look_note": "no date: waits on a decision"
+  },
+  {
+   "id": "hrrr-member",
+   "title": "HRRR as a blend member, days 1-2",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [],
+   "code_rule": "scripts/model/blend_hrrr.py",
+   "result": "run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)"
   }
- ]
+ ],
+ "to_rule_on": {
+  "_about": "Checks found in the repo that forecasting has not yet said are tests or not. Not watched.",
+  "items": [
+   "scripts/diag/nbm_interior_zero.py",
+   "scripts/diag/interior_models_coverage.py",
+   "scripts/verify/snow_level_check.py",
+   "scripts/model/ensmean.py"
+  ]
+ }
 }

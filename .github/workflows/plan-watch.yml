@@ -67,5 +67,6 @@ jobs:
             const { owner, repo } = context.repo;
             const body = `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}\n\nThe weekly check of the test plans did not finish, so the tests are NOT being watched until it does. The app is not affected.`;
             const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "plan-watch-failure" });
-            if (open.length) await github.rest.issues.createComment({ owner, repo, issue_number: open[0].number, body });
+            // Already open: refresh the link without a comment, so a lasting fault does not notify on every wake.
+            if (open.length) await github.rest.issues.update({ owner, repo, issue_number: open[0].number, body });
             else await github.rest.issues.create({ owner, repo, title: "Test plan watch failed", body, labels: ["plan-watch-failure"], assignees: [owner] });

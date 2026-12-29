@@ -5,6 +5,7 @@ A weekly check (`.github/workflows/plan-watch.yml`) raises the issue labelled `t
 
 Rule (Brian, 2026-12-29): a pre-registered or pending test gets its plan and frozen rules on main, and an entry here, when it is designed, not later.
 A test that exists only on a side branch counts as not existing. Every entry stays open until it has a recorded result or Brian decides to drop it. Nothing is silently removed.
+A plan missing from this list is only noticed by its file name (prereg, pre-reg, gate, scoring-decision). One named otherwise is not noticed.
 
 ## Open
 
@@ -216,6 +217,26 @@ A test that exists only on a side branch counts as not existing. Every entry sta
 - From: NOAA NDBC, SNOTEL
 - Results: buoy-study.yml run
 
+### event-model-rerun: Chance of any snow: rerun on this season, then verifier and Brian
+
+- Status: planned. Owner: forecasting.
+- Plan: rule in `scripts/model/event_model.py`
+- Looks: not stated (no date is on record on main; the trial-track design puts the rerun in the first week of January 2027)
+- Needs: Pairs table with this season, SNOTEL / BC truth
+- How much: not stated
+- From: R2 verify pairs
+- Results: not stated
+
+### snow-line-wasatch-decision: NBM snow line in the Wasatch: Brian's decision on forecast.snowLineWide
+
+- Status: planned. Owner: forecasting.
+- Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
+- Looks: not stated (no date: waits on a decision)
+- Needs: Test C stage 3 ACCEPT (run 51249998041), the verifier, then Brian's yes; public/snow-line.json lists no range yet
+- How much: nothing more to collect
+- From: run 51249998041
+- Results: not stated
+
 ## Closed
 
 ### blend-vs-ensemble: Big storms: published blend or ensemble median
@@ -246,46 +267,59 @@ A test that exists only on a side branch counts as not existing. Every entry sta
 
 - Status: done. Owner: forecasting.
 - Plan: `claude/prereg-snow-line-tests-2026-12-22.md`
-- Results: runs 51247353098 and 51249998041: Wasatch ACCEPT; Northeast and BC Interior FAIL
+- Results: run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch switch decision is the open entry snow-line-wasatch-decision
 
 ### sheet-warm: Does the sheet over-call snow on warm days (2026-12-07)
 
 - Status: done. Owner: forecasting.
 - Plan: `claude/state-2026-12-07-sheet-warm-days.md`
-- Results: claude/state-2026-12-07-sheet-warm-days.md (run 47868582474)
+- Results: run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA
 
 ### neighbour-shrinkage: Per-mountain amounts from neighbour groups
 
 - Status: done. Owner: forecasting.
 - Plan: `docs/neighbour-shrinkage-spec-2026-12-01.md`
-- Results: neighbour-shrink.yml run 46726877990 (log)
+- Results: run 46726877990 (2026-12-01): PASS-AMOUNT FAIL, PASS-PRIOR FAIL
 
 ### storm-type: Storm type by crest-level flow, stages 1 and 1F
 
 - Status: done. Owner: forecasting.
 - Plan: `docs/storm-type-spec-2026-11-30.md`, `docs/storm-type-spec-2026-11-30-addendum-forecast-flow.md`
-- Results: storm-type.yml runs 46643829349, 46645590396 (logs)
+- Results: runs 46643829349 and 46645590396 (2026-12-01): FAIL-F at 10 mm, leads 1-3 (the direction from observed wind did not carry over to forecast wind)
 
 ### event-model: Event model vs blend-v1
 
 - Status: done. Owner: forecasting.
 - Plan: rule in `scripts/model/event_model.py`
-- Results: event-model.yml run 46489374122 (log)
+- Results: run 46489374122 (2026-11-30): method 2 PASS, method 1a FAIL (the last gate block in the log is the real one). Its next step, a rerun on this season, is the open entry event-model-rerun
 
 ### blend-nbm: NBM as a blend member
 
 - Status: done. Owner: forecasting.
 - Plan: rule in `scripts/model/blend_nbm.py`
-- Results: blend-nbm-check.yml run 45450719859 (log)
+- Results: run 45450719859 (2026-11-24): NBM as a fourth member, leads 1-3, FAIL; NBM alone beats blend-v1, FAIL
 
 ### om-day1-tilt: Open-Meteo day-1 timing and tilt
 
 - Status: done. Owner: forecasting.
 - Plan: rule in `scripts/diag/om_day1_tilt.py`
-- Results: om-timing-check.yml run 45475246392 (log)
+- Results: run 45475246392 (2026-11-24): NBM latest, NBM earliest and HRRR latest UNKNOWABLE; HRRR first REAL (the day-1 lead of the blend holds); Test B (archive equals API) FAIL
 
 ### canada-interior-wet: Canada interior wet-bias check
 
 - Status: done. Owner: forecasting.
 - Plan: rule in `scripts/diag/canada_interior_wet.py`
-- Results: canada-interior-check.yml run 45537283332 (log)
+- Results: run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)
+
+### hrrr-member: HRRR as a blend member, days 1-2
+
+- Status: done. Owner: forecasting.
+- Plan: rule in `scripts/model/blend_hrrr.py`
+- Results: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)
+
+## For forecasting to rule on (test or not; not watched)
+
+- `scripts/diag/nbm_interior_zero.py`
+- `scripts/diag/interior_models_coverage.py`
+- `scripts/verify/snow_level_check.py`
+- `scripts/model/ensmean.py`

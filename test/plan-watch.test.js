@@ -22,6 +22,19 @@ test("looks: overdue without a result, near within 30 days, a month counts to it
   assert.deepEqual(keys(lookProblems(doc, now)), ["overdue", "soon", "soon"]);
 });
 
+test("an earliest look that has passed is never OVERDUE: it may be due once the minimum is met", () => {
+  const got = lookProblems({ tests: [T({ looks: [{ date: "2027-01-02", kind: "earliest" }] })] }, now);
+  assert.deepEqual(keys(got), ["due"]);
+  assert.match(got[0].text, /may be due, check the minimum first/);
+  assert.doesNotMatch(got[0].text, /OVERDUE/);
+});
+
+test("a branch copy that is there but unreadable is NOT CHECKED, never LOST or fine", () => {
+  const doc = { tests: [T({ files: [{ path: "p.md", sha256: sha256("r"), source_branch: "br" }], off_main: [{ branch: "br", path: "o.md" }] })] };
+  const got = fileProblems(doc, { read: () => Buffer.from("r"), show: () => undefined, branches: new Set(["br"]) });
+  assert.deepEqual(keys(got), ["unread", "unread", "offmain"]);
+});
+
 test("plan files: changed, gone, a different branch copy, and a bound plan that lives off main", () => {
   const main = { "p.md": Buffer.from("rules"), "q.md": Buffer.from("edited") };
   const doc = { tests: [T({ files: [{ path: "p.md", sha256: sha256("rules"), source_branch: "br" }, { path: "q.md", sha256: sha256("rules") }, { path: "r.md", sha256: "0" }], off_main: [{ branch: "br", path: "o.md", sha256: sha256("o") }] })] };

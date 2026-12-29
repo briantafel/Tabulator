@@ -63,7 +63,8 @@ export function lookProblems(doc, now) {
       const day = lookDay(l.date), left = Math.round((Date.parse(day) - Date.parse(today)) / DAY);
       const what = l.kind === "deadline" ? "deadline" : l.kind === "earliest" ? "earliest look" : "look";
       const name = l.label ? ` (${l.label})` : "";
-      if (left < 0) out.push({ key: `overdue:${t.id}:${l.date}`, text: `OVERDUE ${t.id}: ${what} ${l.date}${name} has passed with no recorded result` });
+      if (left < 0 && l.kind === "earliest") out.push({ key: `due:${t.id}:${l.date}`, text: `${t.id}: earliest look ${l.date}${name} has been reached; may be due, check the minimum first` });
+      else if (left < 0) out.push({ key: `overdue:${t.id}:${l.date}`, text: `OVERDUE ${t.id}: ${what} ${l.date}${name} has passed with no recorded result` });
       else if (left <= SOON_DAYS) out.push({ key: `soon:${t.id}:${l.date}`, text: `${t.id}: ${what} ${l.date}${name} is within ${SOON_DAYS} days`, detail: `${left} days` });
     }
   }
@@ -80,13 +81,15 @@ export function fileProblems(doc, { read, show, branches }) {
       if (f.sha256 && sha256(b) !== f.sha256) add(`changed:${t.id}:${f.path}:${sha256(b).slice(0, 8)}`, `${t.id}: plan file CHANGED: ${f.path}`);
       if (t.status !== "done" && f.source_branch && branches.has(f.source_branch)) {
         const other = show(f.source_branch, f.source_path ?? f.path);
-        if (other && sha256(other) !== sha256(b)) add(`branch:${t.id}:${f.path}:${sha256(other).slice(0, 8)}`, `${t.id}: branch ${f.source_branch} holds a different version of ${f.path}`);
+        if (other === undefined) add(`unread:${t.id}:${f.path}`, `${t.id}: NOT CHECKED, could not read ${f.path} on branch ${f.source_branch}`);
+        else if (other && sha256(other) !== sha256(b)) add(`branch:${t.id}:${f.path}:${sha256(other).slice(0, 8)}`, `${t.id}: branch ${f.source_branch} holds a different version of ${f.path}`);
       }
     }
     if (t.status === "done" || t.status === "dropped") continue;
     for (const f of t.off_main ?? []) {
       const b = branches.has(f.branch) ? show(f.branch, f.path) : null;
-      if (!b) add(`lost:${t.id}:${f.path}`, `${t.id}: plan is LOST: ${f.path} is not on branch ${f.branch}`);
+      if (b === undefined) add(`unread:${t.id}:${f.path}`, `${t.id}: NOT CHECKED, could not read ${f.path} on branch ${f.branch}`);
+      else if (!b) add(`lost:${t.id}:${f.path}`, `${t.id}: plan is LOST: ${f.path} is not on branch ${f.branch}`);
       else if (t.status === "bound" && sha256(b) !== f.sha256) add(`changed:${t.id}:${f.path}:${sha256(b).slice(0, 8)}`, `${t.id}: plan file CHANGED on branch ${f.branch}: ${f.path}`);
       if (t.status === "bound") add(`offmain:${t.id}:${f.path}`, `${t.id}: bound test whose plan is not on main (${f.branch}: ${f.path})`);
     }
@@ -163,7 +166,8 @@ export function render(doc) {
   const L = ["# Test plans", "", "Every pre-registered or pending test. Made from `claude/test-plans.json` (edit that, then `node scripts/plans/watch.mjs render`).",
     "A weekly check (`.github/workflows/plan-watch.yml`) raises the issue labelled `test-plans`.", "",
     "Rule (Brian, 2026-12-29): a pre-registered or pending test gets its plan and frozen rules on main, and an entry here, when it is designed, not later.",
-    "A test that exists only on a side branch counts as not existing. Every entry stays open until it has a recorded result or Brian decides to drop it. Nothing is silently removed.", ""];
+    "A test that exists only on a side branch counts as not existing. Every entry stays open until it has a recorded result or Brian decides to drop it. Nothing is silently removed.",
+    "A plan missing from this list is only noticed by its file name (prereg, pre-reg, gate, scoring-decision). One named otherwise is not noticed.", ""];
   for (const [head, pick] of [["Open", open], ["Closed", (t) => !open(t)]]) {
     L.push(`## ${head}`, "");
     for (const t of doc.tests.filter(pick)) {
@@ -180,6 +184,7 @@ export function render(doc) {
       L.push("");
     }
   }
+  if (doc.to_rule_on) L.push("## For forecasting to rule on (test or not; not watched)", "", ...doc.to_rule_on.items.map((x) => `- \`${x}\``), "");
   return L.join("\n");
 }
 
@@ -253,15 +258,17 @@ export function check({ root = ".", now = new Date(), env = process.env, r2 = aw
   const branches = new Set(refs);
   const trees = [["main", gitText(["ls-files"])], ...refs.filter((b) => b !== "main").map((b) => [b, gitText(["ls-tree", "-r", "--name-only", `refs/remotes/origin/${b}`])])];
   const read = (p) => existsSync(join(root, p)) ? readFileSync(join(root, p)) : null;
-  const show = (b, p) => { try { return git(["cat-file", "blob", `refs/remotes/origin/${b}:${p}`]); } catch { return null; } };
-  const everIds = new Set();
+  /* null: the branch has no such file. undefined: it has, but it could not be read. */
+  const show = (b, p) => { try { return git(["cat-file", "blob", `refs/remotes/origin/${b}:${p}`]); }
+    catch { return trees.find(([n]) => n === b)?.[1].includes(p) ? undefined : null; } };
+  const everIds = new Set(), unread = [];
   for (const sha of gitText(["log", "--format=%H", "--", LIST])) {
     let old;
-    try { old = JSON.parse(git(["cat-file", "blob", `${sha}:${LIST}`]).toString()); } catch { continue; }
+    try { old = JSON.parse(git(["cat-file", "blob", `${sha}:${LIST}`]).toString()); } catch { unread.push({ key: `unread:list:${sha.slice(0, 8)}`, text: `NOT CHECKED: the list as of ${sha.slice(0, 8)} could not be read, so an entry removed since then would be missed` }); continue; }
     for (const t of old.tests ?? []) everIds.add(t.id);
   }
   const judged = collectFeeds(doc, { r2, repo: env.REPO, now });
-  const problems = [...listProblems(doc), ...removedProblems(doc, everIds), ...fileProblems(doc, { read, show, branches }),
+  const problems = [...listProblems(doc), ...removedProblems(doc, everIds), ...unread, ...fileProblems(doc, { read, show, branches }),
     ...unlistedProblems(doc, trees), ...lookProblems(doc, now), ...feedProblems(doc, judged)];
   if (read(READABLE)?.toString() !== render(doc)) problems.push({ key: "readable", text: `${READABLE} is out of date (node scripts/plans/watch.mjs render)` });
   return { doc, judged, problems, text: report(doc, judged, problems, now), branches: branches.size, broken: Object.values(judged).some((j) => j.error) };
