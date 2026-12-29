@@ -8,8 +8,7 @@ Position: the live test's own for the Colorado four (the past pull read the fore
 src/data/wind-stations.json, else IEM station metadata. Exposure is the committed live-season measure
 (scripts/archive/wind-live-heights.js): the share of the ground within 500 m (40 m grid) lower than at the station.
 
-PROPOSED, not decided (forecasting confirms before the first result): region and kind, which the design names but does
-not define."""
+Regions and kinds of place are dev-track.json's "places"."""
 from __future__ import annotations
 
 import json
@@ -28,8 +27,7 @@ import terrain_search as ts  # noqa: E402  (its getSamples request, with retries
 IEM = "https://mesonet.agron.iastate.edu/api/1/station/{}.json"
 NWS = "https://api.weather.gov/stations/{}"
 NETWORKS = {"hads": "_DCP", "rwis": "_RWIS", "iem": "_ASOS"}
-RADIUS_M, STEP_M, SUMMIT_SHARE = 500.0, 40, 0.8
-NAMED_PASSES = ("pass", "summit", "mt rose", "monte cristo", "spooner")
+RADIUS_M, STEP_M, HIGH_SHARE, MIDDLE_SHARE = 500.0, 40, 0.8, 0.5
 
 
 def wanted() -> dict[str, str]:
@@ -99,12 +97,9 @@ def region_of(lat: float, lon: float) -> str:
     return "Wasatch" if lon < -109.05 else "Colorado"
 
 
-def kind_of(sid: str, name: str, lower: float) -> str:
-    if lower >= SUMMIT_SHARE:
-        return "summit or ridge"
-    if not sid.startswith("iem:") and any(w in name.lower() for w in NAMED_PASSES):
-        return "pass"
-    return "slope or valley"
+def kind_of(lower: float) -> str:
+    """By terrain alone (dev-track places.kinds): the share of the ground within 500 m that is lower."""
+    return "high" if lower >= HIGH_SHARE else "middle" if lower >= MIDDLE_SHARE else "low"
 
 
 def main(out: str) -> int:
@@ -141,7 +136,7 @@ def main(out: str) -> int:
         result[station] = {"pool": pool, "name": name, "lat": round(lat, 6), "lon": round(lon, 6), "position_from": src,
                            "elev_m": None if elev is None else round(float(elev)), "ground_m": round(ground, 1),
                            "lower_share": round(lower, 3), "zone": zone_of(lat, lon), "region": region_of(lat, lon),
-                           "kind": kind_of(station, name, lower), "live_nws": bool(mine.get("nws"))}
+                           "kind": kind_of(lower), "live_nws": bool(mine.get("nws"))}
         print(f"{station}: listed {result[station]['elev_m']} m, ground {ground:.0f} m, {lower:.0%} lower within 500 m", flush=True)
     with ThreadPoolExecutor(max_workers=8) as workers:   # one USGS request takes tens of seconds
         list(workers.map(one, wanted().items()))

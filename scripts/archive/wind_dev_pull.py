@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""HRRR and NBM forecasts at the wind development track's stations (scripts/wind/dev-track.json, forecasts.to_pull).
+"""HRRR forecasts at the wind development track's stations (scripts/wind/dev-track.json, forecasts.to_pull). NBM is parked
+there: no run of it is pulled (the reading code for it stays for when NBM 5.0 has a winter to fit on).
 Forecasts only: it reads no observation and computes no score, and prints no forecast value.
 
-    python3 scripts/archive/wind_dev_pull.py <workDir> sample [--date YYYY-MM-DD]        no bucket: one run each, counts and timing
-    python3 scripts/archive/wind_dev_pull.py <workDir> pull --model hrrr|nbm --winter 2021-22|...|all
-    python3 scripts/archive/wind_dev_pull.py <workDir> week --model hrrr|nbm|all         this winter's new runs, open stations
+    python3 scripts/archive/wind_dev_pull.py <workDir> sample [--date YYYY-MM-DD]        no bucket: one run, counts and timing
+    python3 scripts/archive/wind_dev_pull.py <workDir> pull --winter 2021-22|...|all
+    python3 scripts/archive/wind_dev_pull.py <workDir> week                              this winter's new runs, open stations
 
 pull and week run from main only and write ONLY under wind/dev/ in the private bucket:
     wind/dev/forecast/model=<m>/month=<yyyy-mm>/<runId>.parquet   one row per station, run and instant, as issued
@@ -45,6 +46,7 @@ PREFIX = "wind/dev/"
 PARSER_VERSION = "wind-dev-1"
 UTC = timezone.utc
 CYCLE = 18
+PULLED = ("hrrr",)
 HOURS = {"hrrr": tuple(range(18, 31)), "nbm": (21, 24, 27, 45, 48, 51, 69, 72, 75)}
 WINTERS = ("2021-22", "2022-23", "2023-24", "2024-25", "2025-26")
 NBM_WINTERS = WINTERS[3:]
@@ -448,10 +450,10 @@ def pull(store: Store | None, work: Path, model: str, runs: list[datetime], want
 
 
 def sample(work: Path, day: str, say, source=None) -> int:
-    """One run of each model, nothing stored: rows, nulls, bytes and seconds. No value is printed."""
+    """One run of each pulled model, nothing stored: rows, nulls, bytes and seconds. No value is printed."""
     cycle = datetime.strptime(day, "%Y-%m-%d").replace(hour=CYCLE, tzinfo=UTC)
     wanted = stations()
-    for model in ("hrrr", "nbm"):
+    for model in PULLED:
         src, t0 = source or Source(), time.time()
         got = one_run(src, model, cycle, wanted, {}, cycle.strftime("%Y-%m-%dT%H:%M:%SZ"), "sample")
         secs = time.time() - t0
@@ -479,7 +481,6 @@ def main(a: list[str]) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("work")
     p.add_argument("mode", choices=["sample", "pull", "week"])
-    p.add_argument("--model", choices=["hrrr", "nbm", "all"], default="all")
     p.add_argument("--winter", default="all")
     p.add_argument("--date", default="2025-01-15")
     o = p.parse_args(a)
@@ -504,17 +505,14 @@ def main(a: list[str]) -> int:
             raise SystemExit("REFUSED: no bucket (R2_BUCKET)")
         store, code = DevStore(f"s3://{os.environ['R2_BUCKET']}"), 0
         all_ = stations()
-        for model in ("hrrr", "nbm") if o.model == "all" else (o.model,):
+        for model in PULLED:
             if o.mode == "week":
                 runs, wanted = week_runs(now), open_stations(all_, now)
                 if not runs or not wanted:
                     say(f"{model}: no new run or no open station; nothing to do")
                     continue
             else:
-                names = (NBM_WINTERS if model == "nbm" else WINTERS) if o.winter == "all" else (o.winter,)
-                if model == "nbm" and o.winter in WINTERS and o.winter not in NBM_WINTERS:
-                    say(f"nbm: not asked for winter {o.winter}; nothing to do")
-                    continue
+                names = WINTERS if o.winter == "all" else (o.winter,)
                 runs = [c for w in names for c in winter_runs(model, w)]
                 wanted = {s: m for s, m in all_.items() if m["pool"] == "past"}
             code |= pull(store, work, model, runs, wanted, say)

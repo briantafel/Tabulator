@@ -2,9 +2,9 @@ name: Wind development track (outside the locked test)
 
 # Settings: scripts/wind/dev-track.json. The lock: scripts/wind/dev_guard.py. Open development: nothing here changes the app,
 # the forecast or the locked candidate. Plain scripts, no LLM. Manual only for now; the Tuesday schedule is ops' to add
-# (week: pull both models, then score-week).
-#   sample      one past HRRR and NBM run, nothing stored: counts, size and seconds. No secrets used.
-#   pull        past winters at the 49 past-pool stations, one job per winter. Runs already held are skipped.
+# (mode week: pull, then score). HRRR only: NBM is parked in dev-track.json.
+#   sample      one past HRRR run, nothing stored: counts, size and seconds. No secrets used.
+#   pull        past winters at the 45 past-pool stations, one job per winter. Runs already held are skipped.
 #   week        this winter's new runs at the open stations, then their score.
 #   score-past  fit on past winters, one region and one winter left out. Skipped when nothing changed.
 # pull, week and score-past run from main only and write only under wind/dev/ in the private bucket.
@@ -15,10 +15,6 @@ on:
         type: choice
         options: [sample, pull, week, score-past]
         default: sample
-      model:
-        type: choice
-        options: [all, hrrr, nbm]
-        default: all
 
 permissions: { contents: read }
 
@@ -38,7 +34,6 @@ jobs:
     timeout-minutes: 180
     env:
       MODE: ${{ inputs.mode }}
-      MODEL: ${{ inputs.model }}
       WINTER: ${{ matrix.winter }}
     steps:
       - name: Everything but sample runs from main only
@@ -68,8 +63,8 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
           case "$MODE" in
-            pull) python3 scripts/archive/wind_dev_pull.py work pull --model "$MODEL" --winter "$WINTER" ;;
-            week) python3 scripts/archive/wind_dev_pull.py work week --model "$MODEL"
+            pull) python3 scripts/archive/wind_dev_pull.py work pull --winter "$WINTER" ;;
+            week) python3 scripts/archive/wind_dev_pull.py work week
                   python3 scripts/wind/dev_score.py work week ;;
             score-past) python3 scripts/wind/dev_score.py work past ;;
           esac

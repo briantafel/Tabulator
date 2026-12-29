@@ -10,7 +10,7 @@
   "lower_share": 0.996,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": false
  },
  "hads:BLPC2": {
@@ -24,7 +24,7 @@
   "lower_share": 0.885,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:CIMN5": {
@@ -38,7 +38,7 @@
   "lower_share": 0.16,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "hads:DJTC2": {
@@ -52,7 +52,7 @@
   "lower_share": 0.652,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:DRYC2": {
@@ -66,7 +66,7 @@
   "lower_share": 0.676,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:DUCC1": {
@@ -80,7 +80,7 @@
   "lower_share": 0.986,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:HMDC1": {
@@ -94,7 +94,7 @@
   "lower_share": 0.83,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:HVSC1": {
@@ -108,7 +108,7 @@
   "lower_share": 0.094,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "hads:KNXN2": {
@@ -122,7 +122,7 @@
   "lower_share": 0.631,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:LVPN5": {
@@ -136,7 +136,7 @@
   "lower_share": 0.564,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:MIDN5": {
@@ -150,7 +150,7 @@
   "lower_share": 0.764,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:MMNV1": {
@@ -164,7 +164,7 @@
   "lower_share": 0.947,
   "zone": "America/New_York",
   "region": "Northeast",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:PCRI1": {
@@ -178,7 +178,7 @@
   "lower_share": 0.852,
   "zone": "America/Denver",
   "region": "Tetons-Yellowstone",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:PVPN2": {
@@ -192,7 +192,7 @@
   "lower_share": 0.49,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "hads:RNYC1": {
@@ -206,7 +206,7 @@
   "lower_share": 0.994,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "hads:SODC2": {
@@ -220,7 +220,7 @@
   "lower_share": 0.514,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:TADC1": {
@@ -234,7 +234,7 @@
   "lower_share": 0.701,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:TAPC2": {
@@ -248,7 +248,7 @@
   "lower_share": 0.762,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:TRUN5": {
@@ -262,7 +262,7 @@
   "lower_share": 0.205,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "hads:WDRN5": {
@@ -276,7 +276,7 @@
   "lower_share": 0.564,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "hads:WFRV1": {
@@ -290,21 +290,7 @@
   "lower_share": 0.686,
   "zone": "America/New_York",
   "region": "Northeast",
-  "kind": "slope or valley",
-  "live_nws": true
- },
- "hads:YLWM8": {
-  "pool": "past",
-  "name": "YELLOW MULE",
-  "lat": 45.1672,
-  "lon": -111.3508,
-  "position_from": "repo wind-stations.json",
-  "elev_m": 2804,
-  "ground_m": 2718.5,
-  "lower_share": 0.508,
-  "zone": "America/Denver",
-  "region": "Tetons-Yellowstone",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "iem:K0CO": {
@@ -318,7 +304,7 @@
   "lower_share": 0.986,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "iem:KAXX": {
@@ -332,7 +318,7 @@
   "lower_share": 0.742,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "iem:KC99": {
@@ -346,7 +332,7 @@
   "lower_share": 0.998,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "iem:KCCU": {
@@ -360,7 +346,7 @@
   "lower_share": 0.838,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "iem:KCPW": {
@@ -374,7 +360,7 @@
   "lower_share": 0.986,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "iem:KN24": {
@@ -388,7 +374,7 @@
   "lower_share": 0.541,
   "zone": "America/Denver",
   "region": "New Mexico",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": false
  },
  "iem:KPSO": {
@@ -402,7 +388,7 @@
   "lower_share": 0.553,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "iem:KTEX": {
@@ -416,7 +402,7 @@
   "lower_share": 0.545,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "rwis:CO054": {
@@ -430,7 +416,7 @@
   "lower_share": 0.357,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:CO055": {
@@ -444,7 +430,7 @@
   "lower_share": 0.498,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:CO092": {
@@ -458,7 +444,7 @@
   "lower_share": 0.309,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:CO095": {
@@ -472,7 +458,7 @@
   "lower_share": 0.234,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:CO100": {
@@ -486,7 +472,7 @@
   "lower_share": 0.66,
   "zone": "America/Denver",
   "region": "Colorado",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "rwis:DXCNV": {
@@ -500,7 +486,7 @@
   "lower_share": 0.441,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": false
  },
  "rwis:KTET": {
@@ -514,7 +500,7 @@
   "lower_share": 0.393,
   "zone": "America/Denver",
   "region": "Tetons-Yellowstone",
-  "kind": "pass",
+  "kind": "low",
   "live_nws": false
  },
  "rwis:RSMNV": {
@@ -528,7 +514,7 @@
   "lower_share": 0.594,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "pass",
+  "kind": "middle",
   "live_nws": false
  },
  "rwis:SPRNV": {
@@ -542,7 +528,7 @@
   "lower_share": 0.264,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "pass",
+  "kind": "low",
   "live_nws": false
  },
  "rwis:UTBTN": {
@@ -556,7 +542,7 @@
   "lower_share": 0.268,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:UTCDF": {
@@ -570,7 +556,7 @@
   "lower_share": 0.152,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:UTMFS": {
@@ -584,7 +570,7 @@
   "lower_share": 0.172,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "pass",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:UTMON": {
@@ -598,7 +584,7 @@
   "lower_share": 0.881,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "rwis:UTONM": {
@@ -612,7 +598,7 @@
   "lower_share": 0.121,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:UTPOW": {
@@ -626,7 +612,7 @@
   "lower_share": 0.398,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "rwis:UTWLC": {
@@ -640,50 +626,8 @@
   "lower_share": 0.283,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
- },
- "rwis:VT014": {
-  "pool": "past",
-  "name": "Woodford",
-  "lat": 42.877991,
-  "lon": -73.094391,
-  "position_from": "IEM metadata",
-  "elev_m": 664,
-  "ground_m": 587.3,
-  "lower_share": 0.072,
-  "zone": "America/New_York",
-  "region": "Northeast",
-  "kind": "slope or valley",
-  "live_nws": false
- },
- "rwis:WSDNV": {
-  "pool": "past",
-  "name": "SR-431 Mt Rose Dugway",
-  "lat": 39.315479,
-  "lon": -119.90062,
-  "position_from": "IEM metadata",
-  "elev_m": 2684,
-  "ground_m": 2693.4,
-  "lower_share": 0.578,
-  "zone": "America/Los_Angeles",
-  "region": "Sierra",
-  "kind": "pass",
-  "live_nws": false
- },
- "rwis:XMSNV": {
-  "pool": "past",
-  "name": "Bullseye",
-  "lat": 39.340691,
-  "lon": -119.804367,
-  "position_from": "IEM metadata",
-  "elev_m": 2111,
-  "ground_m": 1626.7,
-  "lower_share": 0.48,
-  "zone": "America/Los_Angeles",
-  "region": "Sierra",
-  "kind": "slope or valley",
-  "live_nws": false
  },
  "nws:BRW": {
   "pool": "this_winter",
@@ -696,7 +640,7 @@
   "lower_share": 0.855,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "nws:DVP": {
@@ -710,7 +654,7 @@
   "lower_share": 0.598,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  },
  "nws:EMPUT": {
@@ -724,7 +668,7 @@
   "lower_share": 0.92,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "nws:IFF": {
@@ -738,7 +682,7 @@
   "lower_share": 0.842,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "nws:MBY": {
@@ -752,7 +696,7 @@
   "lower_share": 0.963,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "nws:PC056": {
@@ -766,7 +710,7 @@
   "lower_share": 0.422,
   "zone": "America/Denver",
   "region": "Wasatch",
-  "kind": "slope or valley",
+  "kind": "low",
   "live_nws": true
  },
  "nws:PG959": {
@@ -780,7 +724,7 @@
   "lower_share": 0.943,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "summit or ridge",
+  "kind": "high",
   "live_nws": true
  },
  "nws:SLIDE": {
@@ -794,7 +738,7 @@
   "lower_share": 0.748,
   "zone": "America/Los_Angeles",
   "region": "Sierra",
-  "kind": "slope or valley",
+  "kind": "middle",
   "live_nws": true
  }
 }

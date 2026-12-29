@@ -44,24 +44,30 @@ PAST_WINTERS = dp.WINTERS
 THIS_FROM = date(2026, 12, 24)
 SKI_APART = ("nws:BRW", "nws:EMPUT", "nws:SLIDE")
 OBS_MODEL = {"iem": "iem-asos", "hads": "iem-hads", "rwis": "iem-rwis", "nws": "nws"}
-CANDIDATES = ("D0", "D1", "D2", "D3-3x3", "D3-5x5", "D4", "D5", "D6", "D7-day2", "D7-day3")
-AGAINST_PERSISTENCE = ("D7-day2", "D7-day3")
+CANDIDATES = ("D0", "D0R", "D1", "D2", "D3-3x3", "D3-5x5", "D4", "D5")
+ORDINARY, HOURLY = "ordinary", "hourly_peak"
+KINDS = (ORDINARY, HOURLY)
+TABLES = (ORDINARY, HOURLY, "both")
+SHIFT_WINDY = 20            # windy station-days of a kind of reading that its shift needs
+WINTER_WINDY, REGION_WINDY = 10, 20
+BERTHOUD = "iem:K0CO"
 SHARES = np.round(np.arange(0.0, 2.001, 0.05), 2)
 READINGS = [
-    "Station height is the listed one (USGS ground where none is listed). Exposure is the live test's measure.",
-    "Regions and kinds of place are those of dev-stations.json, a proposal: the design does not define them.",
-    "D3 is two candidates (3x3 and 5x5). D4 takes, at each hour, the larger of the gust and the share of the free wind at the "
-    "station's height (80 m wind and the 850/700/500 mb winds, straight line in height); share 0 to 2 in steps of 0.05.",
-    "D1, D2, D5 and D4 fit the log of observed over forecast on days with an observed gust, then the one shift. D6 averages "
-    "the two scaled day maxima, then shifts.",
-    "Airports by the past test's truth rules (gust share 10% included), all others by the live test's nws feed rule. This "
-    "winter both are read from the nws feed, airports still by the past test's rules; the 70% rule is applied to the "
-    "season so far, at each report.",
-    "Readings are those with period_label obs, as both truth rules say: HADS hourly peaks (period 1h) are left out and counted.",
-    "A forecast day is the highest of the hours 08:00 to 16:00 local; every hour the model has in that window must be there.",
-    "D6 and D7 have two past winters, so dev-track's 'better in 4 of 5 winters' can never be met by them as written.",
-    "D7's 'same as today' is the status on the evening the forecast is made (2 or 3 days before the lift day).",
-    "NBM 5.0 (from 2026-05) has no past winter: its versions are never pooled, so D6 and D7 are not scored this winter.",
+    "Station height is USGS ground at its position; exposure is the live test's measure; regions and kinds of place are "
+    "dev-track.json's.",
+    "Kind of reading: hourly_peak when over half of a station's past gust rows carry period 1h, else ordinary (ski-area "
+    "stations have no past rows: ordinary). It stays the same this winter on the nws feed.",
+    "Airports (iem:) by the past test's truth rules, this winter too; other ordinary stations by the live test's nws feed "
+    "rule; hourly_peak stations by readings.hourly_peak. The 70% rule is applied to the winter, or the season so far.",
+    "D1, D2, D4, D5: log of observed over forecast with one starting level per kind of reading, the other numbers shared. "
+    "Then one shift per kind of reading (D0R, D1 to D5 alike), each needing 20 windy station-days; without it no value.",
+    "D4 takes, at each hour, the larger of the gust and a share (0 to 2 in steps of 0.05) of the free wind at the station's "
+    "height (80 m wind and the 850/700/500 mb winds, straight line in height).",
+    "Every table uses the same station-days for all its candidates. 'Without Berthoud' is fitted and scored without K0CO.",
+    "Winter and region counts in the step-up rule are read from the table of both kinds, against D0R (D0R against D0, on "
+    "ordinary readings).",
+    "A forecast day is the highest of the hours 08:00 to 16:00 local; every hour of it must be there.",
+    "NBM is parked (dev-track.json): none is pulled or scored.",
 ]
 __doc__ += "\n" + "\n".join("  - " + r for r in READINGS)
 
@@ -76,20 +82,44 @@ def method() -> dict:
 
 
 # ---------------------------------------------------------------- readings
-def open_reports(rows: list[tuple], stations: dict, models: dict[str, str]) -> tuple[dict, dict]:
-    """rows: (station_id, model, variable, valid_end, period_label, value, fetched_at, run_id). -> (station -> reports,
-    counts). The guard is asked about every row first; then one value per key, newest fetch."""
+def guarded(rows: list[tuple], stations: dict, models: dict[str, str]) -> tuple[list[tuple], int]:
+    """rows: (station_id, model, variable, valid_end, period_label, value, fetched_at, run_id). The rows of the asked
+    stations and feeds that dev_guard lets through, and how many it refused. Nothing is counted before this."""
+    out, refused = [], 0
+    for r in rows:
+        meta = stations.get(r[0])
+        if meta is None or r[1] != models[r[0]]:
+            continue
+        if not guard.allowed(r[0], meta["lat"], meta["lon"], r[3]):
+            refused += 1
+            continue
+        out.append(r)
+    return out, refused
+
+
+def reading_kinds(rows: list[tuple], stations: dict, models: dict[str, str]) -> dict[str, str]:
+    """Each station's one kind of reading, from its past gust rows (one per time and label)."""
+    seen: dict[str, dict[str, set]] = {s: {"obs": set(), "1h": set()} for s in stations}
+    for sid, _m, variable, end, label, *_ in guarded(rows, stations, models)[0]:
+        if variable == "wind_gust_max" and label in seen[sid]:
+            seen[sid][label].add(end)
+    return {s: HOURLY if len(v["1h"]) > len(v["obs"]) else ORDINARY for s, v in seen.items()}
+
+
+def open_reports(rows: list[tuple], stations: dict, models: dict[str, str], kinds: dict[str, str]) -> tuple[dict, dict, dict]:
+    """-> (station -> reports, counts, station -> times that had only a gust of the other kind). One value per key, the
+    newest fetch. From the history feeds, gust rows of the station's other kind are dropped and counted; the nws feed
+    labels every gust obs and is taken as it is."""
+    rows, refused = guarded(rows, stations, models)
+    n = {"refused by the guard": refused, "gust rows of the other kind dropped": 0}
     seen: dict[tuple, dict] = {}
-    n = {"refused by the guard": 0, "1h peak gusts left out": 0}
+    other: dict[str, set] = {s: set() for s in stations}
     for sid, model, variable, end, label, value, fetched, run in rows:
-        meta = stations.get(sid)
-        if meta is None or model != models[sid]:
-            continue
-        if not guard.allowed(sid, meta["lat"], meta["lon"], end):
-            n["refused by the guard"] += 1
-            continue
-        if label != "obs":
-            n["1h peak gusts left out"] += label == "1h" and variable == "wind_gust_max"
+        want = "1h" if model != "nws" and variable == "wind_gust_max" and kinds.get(sid) == HOURLY else "obs"
+        if label != want:
+            if variable == "wind_gust_max" and label in ("obs", "1h"):
+                n["gust rows of the other kind dropped"] += 1
+                other[sid].add(end)
             continue
         if variable not in c.OBS_VARS or value is None or not math.isfinite(value):
             continue
@@ -99,14 +129,32 @@ def open_reports(rows: list[tuple], stations: dict, models: dict[str, str]) -> t
     by: dict[str, dict] = {s: {} for s in stations}
     for (sid, variable, end), at in seen.items():
         by[sid].setdefault(end, {})[c.OBS_VARS[variable]] = at[max(at)]
-    return {s: [(t, r.get("mean"), r.get("gust"), r.get("dir")) for t, r in sorted(v.items())] for s, v in by.items()}, n
+    reports = {s: [(t, r.get("mean"), r.get("gust"), r.get("dir")) for t, r in sorted(v.items())] for s, v in by.items()}
+    return reports, n, other
 
 
-def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter) -> dict:
+def hourly_reports(reports: list[tuple], zone: str, had_other: set = frozenset()) -> list[tuple]:
+    """readings.hourly_peak, before the feed rule: a report counts only when its whole hour is inside 08:00 to 16:00 local
+    (one ending after 08:00 and before 09:00 is dropped), and a mean of exactly 0 with no gust row is a gust of 0."""
+    tz, out = ZoneInfo(zone), []
+    for t, mean, gust, direction in reports:
+        local = t.astimezone(tz)
+        if local.hour == 8 and (local.minute or local.second):
+            continue
+        if gust is None and mean == 0 and t not in had_other:
+            gust = 0.0
+        out.append((t, mean, gust, direction))
+    return out
+
+
+def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, reading: str = ORDINARY,
+              had_other: set = frozenset()) -> dict:
     """The winter's lift days of one station: status at 45 and 30 mph with PRE_DAYS before, highest gust, and whether the
     station-winter is usable (70% good lift days; airports also 10% of reports with a gust)."""
     rules = rules_for(meta["zone"])
     airport = sid.startswith("iem:")   # by the station, not the feed: this winter its reports come from the nws feed
+    if reading == HOURLY:
+        reports = hourly_reports(reports, meta["zone"], had_other)
     if not airport:
         reports = live.feed_reports(rules, reports)
     r = c.Read(rules, reports, winter)
@@ -135,10 +183,11 @@ def forecast_index(rows: list[dict], stations: dict) -> tuple[dict, int]:
     return out, refused
 
 
-def lift_instants(model: str, day: date, lead: int, zone: str) -> tuple[datetime, list[datetime]]:
-    run = datetime(day.year, day.month, day.day, dp.CYCLE, tzinfo=UTC) - timedelta(days=lead)
+def lift_instants(day: date, zone: str) -> tuple[datetime, list[datetime]]:
+    """The 18z HRRR run of the day before and its hours that fall 08:00 to 16:00 local on the lift day."""
+    run = datetime(day.year, day.month, day.day, dp.CYCLE, tzinfo=UTC) - timedelta(days=1)
     tz, out = ZoneInfo(zone), []
-    for h in dp.HOURS[model]:
+    for h in dp.HOURS["hrrr"]:
         local = (run + timedelta(hours=h)).astimezone(tz)
         if local.date() == day and 8 * 3600 <= local.hour * 3600 + local.minute * 60 <= 16 * 3600:
             out.append(run + timedelta(hours=h))
@@ -169,11 +218,10 @@ def d4_table(g: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 
 def day_forecast(fc: dict, sid: str, meta: dict, day: date) -> dict:
-    """What the forecasts say about one station and lift day; nan where any hour is missing."""
-    height = meta["elev_m"] if meta["elev_m"] is not None else meta["ground_m"]
-    out = {"f": math.nan, "f3": math.nan, "f5": math.nan, "d4": None, "dz": math.nan,
-           "nbm": {1: math.nan, 2: math.nan, 3: math.nan}}
-    run, ts = lift_instants("hrrr", day, 1, meta["zone"])
+    """What HRRR says about one station and lift day; nan where any hour is missing."""
+    height = meta["ground_m"]
+    out = {"f": math.nan, "f3": math.nan, "f5": math.nan, "d4": None, "dz": math.nan}
+    run, ts = lift_instants(day, meta["zone"])
     got = [fc.get(("hrrr", sid, run, t)) for t in ts]
     if ts and all(r is not None for r in got):
         def top(key):
@@ -185,15 +233,10 @@ def day_forecast(fc: dict, sid: str, meta: dict, day: date) -> dict:
                              np.array([wind_at(r, height) for r in got]))
         if got[0]["model_ground_m"] is not None:
             out["dz"] = (height - got[0]["model_ground_m"]) / 1000.0
-    for lead in (1, 2, 3):
-        run, ts = lift_instants("nbm", day, lead, meta["zone"])
-        vals = [(fc.get(("nbm", sid, run, t)) or {}).get("gust_kmh") for t in ts]
-        if ts and all(v is not None for v in vals):
-            out["nbm"][lead] = max(vals)
     return out
 
 
-def rows_of_winter(sid: str, meta: dict, truth: dict, fc: dict, winter: c.Winter, w: int) -> list[dict]:
+def rows_of_winter(sid: str, meta: dict, truth: dict, fc: dict, winter: c.Winter, w: int, reading: str) -> list[dict]:
     """One row per lift day with a known status and a known 'same as today'."""
     out = []
     for d in range(winter.days):
@@ -203,15 +246,11 @@ def rows_of_winter(sid: str, meta: dict, truth: dict, fc: dict, winter: c.Winter
             continue
         o30, p30 = int(truth["truth30"][c.PRE_DAYS + d]), int(truth["truth30"][c.PRE_DAYS + d - 1])
         g = float(truth["gust_max"][d])
-        earlier = {}
-        for lead in (2, 3):   # the status known when a day-2 or day-3 forecast is made
-            x = int(truth["truth"][c.PRE_DAYS + d - lead])
-            earlier[f"p{lead}"] = None if x == c.MISSING else x == c.EVENT
-        out.append({"station": sid, "region": meta["region"], "kind": meta["kind"], "winter": winter.name, "w": w, "d": d,
+        out.append({"station": sid, "region": meta["region"], "kind": meta["kind"], "reading": reading, "winter": winter.name, "w": w, "d": d,
                     "date": day.isoformat(), "o": o == c.EVENT, "p": p == c.EVENT,
                     "o30": None if o30 == c.MISSING else o30 == c.EVENT,
                     "p30": None if p30 == c.MISSING else p30 == c.EVENT,
-                    "obs_gust": g, "exposure": meta["lower_share"], **earlier, **day_forecast(fc, sid, meta, day)})
+                    "obs_gust": g, "exposure": meta["lower_share"], **day_forecast(fc, sid, meta, day)})
     return out
 
 
@@ -236,71 +275,89 @@ def d4_value(row: dict, share: float) -> float:
 
 def base(cand: str, row: dict, p: dict) -> float:
     """The candidate's value before the shift; nan when an input is missing."""
-    if cand in ("D0", "D1", "D2", "D5"):
-        f = row["f"]
-        if cand in ("D1", "D2"):
-            f = f * math.exp(p["b"] * row["dz"] + (p.get("c", 0.0) * row["exposure"]))
-        if cand == "D5":
-            f = f * math.exp(p["kinds"].get(row["kind"], p["all"]))
-        return f
+    if cand in ("D1", "D2"):
+        dz = row["dz"]
+        if not math.isfinite(dz):
+            return math.nan
+        dz = min(max(dz, p["dz"][0]), p["dz"][1])   # outside the fitted gaps, held at the nearest one
+        return row["f"] * math.exp(p["b"] * dz + p["c"] * row["exposure"])
+    if cand == "D5":
+        return row["f"] * math.exp(p["places"].get(row["kind"], p["all"]))
     if cand.startswith("D3"):
         return row["f3" if cand == "D3-3x3" else "f5"]
     if cand == "D4":
         return d4_value(row, p["share"])
-    if cand == "D6":
-        return (row["f"] * p["m_hrrr"] + row["nbm"][1] * p["m_nbm"]) / 2
-    return row["nbm"][int(cand[-1])]
+    return row["f"]
 
 
-def fit_one(cand: str, train: list[dict]) -> dict:
-    """The numbers of one candidate from past rows. Raises c.Stop when the rows cannot give them."""
-    if cand == "D0":
-        return {"m": LOCKED_M}
-    p: dict = {}
+def levels(rows: list[dict]) -> np.ndarray:
+    """One column per kind of reading present: the starting level of each in a log fit."""
+    have = [k for k in KINDS if any(r["reading"] == k for r in rows)]
+    return np.array([[float(r["reading"] == k) for k in have] for r in rows])
+
+
+def fit_shared(cand: str, train: list[dict]) -> dict:
+    """The numbers the two kinds of reading share (D1, D2, D4, D5), from the log of observed over forecast gust."""
     logs = [r for r in train if np.isfinite(r["obs_gust"]) and r["obs_gust"] > 0 and r["f"] > 0]
     if cand in ("D1", "D2"):
-        use = [r for r in logs if np.isfinite(r["dz"]) and (cand == "D1" or r["exposure"] is not None)]
-        cols = [[1.0, r["dz"]] + ([r["exposure"]] if cand == "D2" else []) for r in use]
-        if len(use) <= len(cols[0] if cols else []) or len({r["station"] for r in use}) < 3:
-            raise c.Stop(f"{cand}: too few rows or stations to fit")
-        coef = np.linalg.lstsq(np.array(cols), np.log([r["obs_gust"] / r["f"] for r in use]), rcond=None)[0]
-        p = {"b": float(coef[1]), "c": float(coef[2]) if cand == "D2" else 0.0}
-    elif cand == "D4":
+        use = [r for r in logs if np.isfinite(r["dz"])]
+        if len({r["station"] for r in use}) < 3:
+            raise c.Stop(f"{cand}: too few stations to fit")
+        lv = levels(use)
+        x = np.column_stack([lv, [r["dz"] for r in use]] + ([[r["exposure"] for r in use]] if cand == "D2" else []))
+        coef = np.linalg.lstsq(x, np.log([r["obs_gust"] / r["f"] for r in use]), rcond=None)[0][lv.shape[1]:]
+        return {"b": float(coef[0]), "c": float(coef[1]) if cand == "D2" else 0.0,
+                "dz": [float(min(r["dz"] for r in use)), float(max(r["dz"] for r in use))]}
+    if cand == "D4":
         use = [r for r in logs if np.isfinite(d4_value(r, 0.0))]
         if not use:
             raise c.Stop("D4: no rows with a free wind")
-        y = np.log([r["obs_gust"] for r in use])
-        err = [(float(np.var(y - np.log([d4_value(r, s) for r in use]))), float(s)) for s in SHARES]
-        p = {"share": min(err)[1]}
-    elif cand == "D5":
+        lv, y = levels(use), np.log([r["obs_gust"] for r in use])
+        err = []
+        for share in SHARES:
+            rest = y - np.log([d4_value(r, share) for r in use])
+            rest -= lv @ np.linalg.lstsq(lv, rest, rcond=None)[0]
+            err.append((float(rest @ rest), float(share)))
+        return {"share": min(err)[1]}
+    if cand == "D5":
         if not logs:
             raise c.Stop("D5: no rows to fit")
-        by: dict[str, list] = {}
-        for r in logs:
-            by.setdefault(r["kind"], []).append(math.log(r["obs_gust"] / r["f"]))
-        p = {"kinds": {k: float(np.mean(v)) for k, v in by.items()},
-             "all": float(np.mean([x for v in by.values() for x in v]))}
-    elif cand == "D6":
-        use = [r for r in train if np.isfinite(r["f"]) and np.isfinite(r["nbm"][1])]
-        if not use:
-            raise c.Stop("D6: no rows with both models")
-        o = np.array([r["o"] for r in use])
-        p = {"m_hrrr": cut(np.array([r["f"] for r in use]), o), "m_nbm": cut(np.array([r["nbm"][1] for r in use]), o)}
-    vals = np.array([base(cand, r, p) for r in train])
-    has = np.isfinite(vals)
-    if not has.any():
-        raise c.Stop(f"{cand}: no training row has its inputs")
-    p["m"] = cut(vals[has], np.array([r["o"] for r in train])[has])
+        places = sorted({r["kind"] for r in logs})
+        lv = levels(logs)
+        x = np.column_stack([lv, [[float(r["kind"] == k) for k in places] for r in logs]])
+        coef = np.linalg.lstsq(x, np.log([r["obs_gust"] / r["f"] for r in logs]), rcond=None)[0][lv.shape[1]:]
+        by = {k: float(v) for k, v in zip(places, coef)}
+        return {"places": by, "all": float(np.mean([by[r["kind"]] for r in logs]))}
+    return {}
+
+
+def fit_one(cand: str, train: list[dict]) -> dict:
+    """The numbers of one candidate from past rows: the shared ones, then one shift per kind of reading that has
+    SHIFT_WINDY windy station-days. Raises c.Stop when neither kind can have one."""
+    if cand == "D0":
+        return {"m": {k: LOCKED_M for k in KINDS}}
+    p = fit_shared(cand, train)
+    p["m"] = {}
+    for kind in KINDS:
+        use = [r for r in train if r["reading"] == kind]
+        vals = np.array([base(cand, r, p) for r in use])
+        has = np.isfinite(vals)
+        o = np.array([r["o"] for r in use], bool)[has]
+        if o.sum() >= SHIFT_WINDY and o.sum() < len(o):
+            p["m"][kind] = cut(vals[has], o)
+    if not p["m"]:
+        raise c.Stop(f"{cand}: no kind of reading has {SHIFT_WINDY} windy station-days for its shift")
     return p
 
 
 def value(cand: str, row: dict, p: dict) -> float:
-    return base(cand, row, p) * p["m"]
+    m = p["m"].get(row["reading"])
+    return math.nan if m is None else base(cand, row, p) * m
 
 
 def left_out(cand: str, rows: list[dict]) -> tuple[np.ndarray, list[str]]:
     """Every row's value from numbers fitted without its region and without its winter."""
-    out, notes, cache = np.full(len(rows), np.nan), [], {}
+    out, notes, cache, unshifted = np.full(len(rows), np.nan), [], {}, {k: 0 for k in KINDS}
     for i, r in enumerate(rows):
         key = (r["region"], r["winter"])
         if key not in cache:
@@ -312,6 +369,9 @@ def left_out(cand: str, rows: list[dict]) -> tuple[np.ndarray, list[str]]:
                 notes.append(f"{cand}: no fit for {key[0]} {key[1]} left out ({e})")
         if cache[key] is not None:
             out[i] = value(cand, r, cache[key])
+            unshifted[r["reading"]] += r["reading"] not in cache[key]["m"]
+    notes += [f"{cand}: {n} {k} station-days have no value (their shift lacks {SHIFT_WINDY} windy days)"
+              for k, n in unshifted.items() if n]
     return out, notes
 
 
@@ -329,34 +389,63 @@ def scores(f: np.ndarray, o: np.ndarray) -> dict:
     return {"CSI": div(h, h + miss + fa), "POD": div(h, h + miss), "FAR": div(fa, h + fa), "calls_over_events": div(h + fa, h + miss)}
 
 
-def measure(cand: str, rows: list[dict], vals: np.ndarray, d0: np.ndarray, rules: dict, ranges: bool = True) -> dict:
-    """One candidate on the rows where it and D0 both have a value: paired."""
-    same = "p" + cand[-1] if cand in AGAINST_PERSISTENCE else "p"
-    has = np.isfinite(vals) & np.isfinite(d0) & np.array([r.get(same) is not None for r in rows], bool)
-    sub = [r for r, k in zip(rows, has) if k]
-    out: dict = {"candidate": cand, "station_days": len(sub), "windy_days": int(sum(r["o"] for r in sub))}
-    if not sub:
-        return out
-    a, f, z = arrays(sub), vals[has] > LINE, d0[has] > LINE
-    a["p"] = np.array([r[same] for r in sub], bool)
-    ref, ref_name = (a["p"], "same_as_today") if cand in AGAINST_PERSISTENCE else (z, "D0")
-    out["45mph"] = {"candidate": scores(f, a["o"]), "D0": scores(z, a["o"]), "same_as_today": scores(a["p"], a["o"])}
-    k30 = np.array([r["o30"] is not None for r in sub])
+def against(cand: str) -> str:
+    """The reference of a candidate's gain by winter and region, and of its weekly line."""
+    return "D0" if cand == "D0R" else "D0R"
+
+
+def measure(cand: str, sub: list[dict], vals: dict[str, np.ndarray], table: str, rules: dict, ranges: bool) -> dict:
+    """One candidate on a table's station-days (the same for every candidate in it)."""
+    a, k30 = arrays(sub), np.array([r["o30"] is not None for r in sub])
     o30 = np.array([bool(r["o30"]) for r in sub])
-    out["30mph"] = {"candidate": scores(vals[has][k30] > LINE30, o30[k30]), "D0": scores(d0[has][k30] > LINE30, o30[k30])}
-    if ranges:
-        for name, other in (("gain_on_D0", z), ("gain_on_same_as_today", a["p"])):
+    f = vals[cand] > LINE
+    out: dict = {"candidate": cand, "station_days": len(sub), "windy_days": int(a["o"].sum()), "45mph": scores(f, a["o"]),
+                 "30mph": scores(vals[cand][k30] > LINE30, o30[k30]), "same_as_today": scores(a["p"], a["o"])}
+    others = {"gain_on_same_as_today": a["p"]}
+    if cand != "D0R" and "D0R" in vals:
+        others["gain_on_D0R"] = vals["D0R"] > LINE
+    if cand != "D0" and table == ORDINARY:   # D0's number was fitted on ordinary readings only
+        others["gain_on_D0"] = vals["D0"] > LINE
+    for name, other in others.items():
+        mine, theirs = c.csi(f, a["o"]), c.csi(other, a["o"])
+        out[name] = {"diff": None if mine is None or theirs is None else round(mine - theirs, 3), "low": None, "high": None}
+        if ranges:
             d = c.difference(rules, f, other, a)
-            out[name] = {k: (None if d[k] is None else round(float(d[k]), 3)) for k in ("diff", "low", "high")}
-    for key, name in (("winter", "by_winter"), ("region", "by_region")):
-        parts = {}
-        for v in sorted({r[key] for r in sub}):
-            m = np.array([r[key] == v for r in sub])
-            mine, base0 = scores(f[m], a["o"][m])["CSI"], scores(ref[m], a["o"][m])["CSI"]
-            parts[v] = {"windy_days": int(a["o"][m].sum()), "CSI": mine, f"{ref_name}_CSI": base0,
-                        "gain": None if mine is None or base0 is None else round(mine - base0, 3)}
-        out[name] = parts
-    out["log_observed_over_forecast"] = spread(sub, vals[has])
+            out[name].update({k: (None if d[k] is None else round(float(d[k]), 3)) for k in ("low", "high")})
+    ref = against(cand)
+    if ref in vals and cand != "D0":
+        z = vals[ref] > LINE
+        for key, name in (("winter", "by_winter"), ("region", "by_region")):
+            parts = {}
+            for v in sorted({r[key] for r in sub}):
+                m = np.array([r[key] == v for r in sub])
+                mine, theirs = c.csi(f[m], a["o"][m]), c.csi(z[m], a["o"][m])
+                parts[v] = {"windy_days": int(a["o"][m].sum()),
+                            "gain": None if mine is None or theirs is None else round(mine - theirs, 3)}
+            out[name] = parts
+    out["log_observed_over_forecast"] = spread(sub, vals[cand])
+    return out
+
+
+def tables(rows: list[dict], values: dict[str, np.ndarray], ranges: bool) -> dict:
+    """Ordinary readings, hourly peaks and both. A table's station-days are those where every candidate that has any value
+    there has one; a candidate with none is named and left out of that table."""
+    rules, out = method_cached(), {}
+    for table in TABLES:
+        mine = np.array([table == "both" or r["reading"] == table for r in rows], bool)
+        have = {k: v for k, v in values.items() if (np.isfinite(v) & mine).any()}
+        keep = mine.copy()
+        for v in have.values():
+            keep &= np.isfinite(v)
+        sub = [r for r, k in zip(rows, keep) if k]
+        t = {"station_days": len(sub), "station_days_in_scope": int(mine.sum()),
+             "without_values": sorted(set(values) - set(have)),
+             "lacking": {k: int((mine & ~np.isfinite(v)).sum()) for k, v in have.items() if (mine & ~np.isfinite(v)).any()},
+             "candidates": {}}
+        if sub:
+            cut_down = {k: v[keep] for k, v in have.items()}
+            t["candidates"] = {k: measure(k, sub, cut_down, table, rules, ranges) for k in cut_down}
+        out[table] = t
     return out
 
 
@@ -378,56 +467,80 @@ def spread(rows: list[dict], vals: np.ndarray) -> dict:
     return out
 
 
-def step_up(m: dict) -> dict:
-    """The past-winter half of dev-track step_up (this winter's 'not clearly worse' is read from the weekly table)."""
-    gain = m.get("gain_on_same_as_today" if m["candidate"] in AGAINST_PERSISTENCE else "gain_on_D0") or {}
-    winters = m.get("by_winter", {}).values()
-    regions = [r for r in m.get("by_region", {}).values() if r["windy_days"] >= 20]
-    t30, t45 = m.get("30mph", {}), m.get("45mph", {}).get("candidate", {})
-    a, b = (t30.get("candidate") or {}).get("CSI"), (t30.get("D0") or {}).get("CSI")
-    ratio = t45.get("calls_over_events")
-    checks = {"range above 0": gain.get("low") is not None and gain["low"] > 0,
-              "better in 4 of 5 winters": sum((w["gain"] or 0) > 0 for w in winters) >= 4,
-              "better in over half of the regions with 20 windy days": bool(regions) and sum((r["gain"] or 0) > 0 for r in regions) > len(regions) / 2,
-              "not worse at 30 mph": a is not None and b is not None and a >= b,
-              "calls 0.67 to 1.5 times events": ratio is not None and 0.67 <= ratio <= 1.5}
+def step_up(cand: str, t: dict) -> dict:
+    """dev-track step_up, the past-winter half ('not clearly worse this winter' is read from the weekly season table)."""
+    ratio_ok = lambda m: 0.67 <= (((m or {}).get("45mph") or {}).get("calls_over_events") or 0) <= 1.5
+    above = lambda m, name: m is not None and (m.get(name) or {}).get("low") is not None and m[name]["low"] > 0
+    ordinary = t[ORDINARY]["candidates"]
+    where = ORDINARY if cand == "D0R" else "both"
+    mine = t[where]["candidates"].get(cand)
+    winters = [w for w in ((mine or {}).get("by_winter") or {}).values() if w["windy_days"] >= WINTER_WINDY]
+    checks = {"better in 4 of 5 winters": len(winters) >= 4 and sum(w["gain"] is not None and w["gain"] > 0 for w in winters) >= 4}
+    if cand == "D0R":
+        checks["gain on D0 with its range above 0"] = above(ordinary.get(cand), "gain_on_D0")
+        checks["calls 0.67 to 1.5 times events"] = ratio_ok(ordinary.get(cand))
+    else:
+        checks["gain on D0R with its range above 0"] = above(mine, "gain_on_D0R")
+        me, d0, d0r = (ordinary.get(k) for k in (cand, "D0", "D0R"))
+        csi = lambda m, line="45mph": ((m or {}).get(line) or {}).get("CSI")
+        checks["ordinary readings: above D0 and not below D0R"] = None not in (csi(me), csi(d0), csi(d0r)) and \
+            csi(me) > csi(d0) and csi(me) >= csi(d0r)
+        regions = [r for r in ((mine or {}).get("by_region") or {}).values()
+                   if r["windy_days"] >= REGION_WINDY and r["gain"] is not None]
+        checks["better in over half of the regions with 20 windy days"] = \
+            bool(regions) and sum(r["gain"] > 0 for r in regions) > len(regions) / 2
+        ref = t["both"]["candidates"].get("D0R")
+        checks["not below D0R at 30 mph"] = None not in (csi(mine, "30mph"), csi(ref, "30mph")) and \
+            csi(mine, "30mph") >= csi(ref, "30mph")
+        checks["calls 0.67 to 1.5 times events in each kind of reading"] = \
+            all(ratio_ok(t[k]["candidates"].get(cand)) for k in KINDS)
     return {**checks, "all": all(checks.values())}
 
 
 def score_past(rows: list[dict], say) -> tuple[dict, dict]:
     """-> (result, fitted numbers on all past rows)."""
-    rules = method_cached()
-    d0, _ = left_out("D0", rows)
-    results, fits, notes = [], {}, []
+    notes, out = [], {}
+    for part, some in (("all stations", rows), ("without Berthoud", [r for r in rows if r["station"] != BERTHOUD])):
+        values = {}
+        for cand in CANDIDATES:
+            values[cand], why = left_out(cand, some)
+            notes += [f"{part}: {x}" for x in why]
+        out[part] = tables(some, values, ranges=True)
+    fits = {}
     for cand in CANDIDATES:
-        vals, why = left_out(cand, rows) if cand != "D0" else (d0, [])
-        notes += why
-        m = measure(cand, rows, vals, d0, rules)
-        if cand != "D0" and "45mph" in m:
-            m["step_up"] = step_up(m)
-        results.append(m)
         try:
             fits[cand] = fit_one(cand, rows)
         except c.Stop as e:
             notes.append(f"{cand}: no numbers fitted on all past rows ({e})")
     for line in notes:
         say(line)
-    return {"candidates_tried": len(CANDIDATES) - 1, "results": results, "notes": notes, "readings": READINGS}, fits
+    steps = {cand: step_up(cand, out["all stations"]) for cand in CANDIDATES if cand != "D0"}
+    return {"candidates_tried": len(CANDIDATES) - 1, "tables": out, "step_up": steps, "notes": notes,
+            "readings": READINGS}, fits
+
+
+def gain_text(g: dict | None) -> str:
+    return "-" if not g else f"{g['diff']} [{g['low']}, {g['high']}]"
 
 
 def table_lines(result: dict) -> list[str]:
-    out = [f"Candidates tried beside D0: {result['candidates_tried']}. Past winters, every number from rows left out of its fit.",
-           "| candidate | station-days | windy | CSI | D0 CSI | same as today | gain on D0 (90%) | POD | FAR | calls/events | CSI 30 |",
-           "|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|"]
-    for m in result["results"]:
-        if "45mph" not in m:
-            out.append(f"| {m['candidate']} | {m['station_days']} | no rows |")
-            continue
-        t, g = m["45mph"], m.get("gain_on_D0", {})
-        a = t["candidate"]
-        out.append(f"| {m['candidate']} | {m['station_days']} | {m['windy_days']} | {a['CSI']} | {t['D0']['CSI']} | "
-                   f"{t['same_as_today']['CSI']} | {g.get('diff')} [{g.get('low')}, {g.get('high')}] | {a['POD']} | {a['FAR']} | "
-                   f"{a['calls_over_events']} | {m['30mph']['candidate']['CSI']} |")
+    out = [f"Candidates tried beside D0: {result['candidates_tried']}. Past winters, every number from rows left out of its fit."]
+    for part, ts in result["tables"].items():
+        for name, t in ts.items():
+            out += ["", f"{part}, {name} readings: {t['station_days']} of {t['station_days_in_scope']} station-days"
+                        + (f"; no values at all: {', '.join(t['without_values'])}" if t["without_values"] else "")]
+            if not t["candidates"]:
+                continue
+            out += ["| candidate | windy | CSI | POD | FAR | calls/events | CSI 30 | gain on D0R (90%) | gain on D0 | gain on same as today |",
+                    "|---|---:|---:|---:|---:|---:|---:|---|---|---|"]
+            for cand, m in t["candidates"].items():
+                a = m["45mph"]
+                out.append(f"| {cand} | {m['windy_days']} | {a['CSI']} | {a['POD']} | {a['FAR']} | {a['calls_over_events']} | "
+                           f"{m['30mph']['CSI']} | {gain_text(m.get('gain_on_D0R'))} | {gain_text(m.get('gain_on_D0'))} | "
+                           f"{gain_text(m.get('gain_on_same_as_today'))} |")
+    out += [""] + [f"step up {cand}: {'yes on past winters' if s['all'] else 'no'}"
+                   + ("" if s["all"] else " (" + "; ".join(k for k, v in s.items() if not v and k != 'all') + ")")
+                   for cand, s in result["step_up"].items()]
     return out + [""] + ["- " + r for r in result["readings"]]
 
 
@@ -464,7 +577,7 @@ FC_TIMES = ("issued_at", "valid_end", "fetched_at")
 
 def read_forecasts(store, work: Path, ids: list[str], hashes: dict, months: list[str] | None = None) -> list[dict]:
     rows = []
-    for model in ("hrrr", "nbm"):
+    for model in dp.PULLED:
         keys = [k for k in store.list(f"{dp.PREFIX}forecast/model={model}/") if k.endswith(".parquet")
                 and (months is None or k.split("/")[-2].split("=")[1] in months)]
         if not keys:
@@ -496,8 +609,8 @@ def fc_months(winters: list[c.Winter]) -> list[str]:
 
 
 def fc_runs(model: str, winter: c.Winter) -> list[datetime]:
-    """The runs that serve a winter: from the longest lead before its first day to a day before its last."""
-    d = winter.first - timedelta(days=3 if model == "nbm" else 1)
+    """The runs that serve a winter: from the day before its first day to the day before its last."""
+    d = winter.first - timedelta(days=1)
     return [datetime(x.year, x.month, x.day, dp.CYCLE, tzinfo=UTC)
             for x in (d + timedelta(days=i) for i in range((winter.last - timedelta(days=1) - d).days + 1))]
 
@@ -506,11 +619,9 @@ def pull_coverage(store, work: Path, ids: list[str], winters: list[c.Winter], sa
     """Says per model and winter how many runs are held, and refuses when any was never pulled. A run the source has no
     file for is on record (wind/dev/gap/) and is not 'never pulled'."""
     short = []
-    for model in ("hrrr", "nbm"):
+    for model in dp.PULLED:
         have, gaps = dp.held(store, work, model), dp.known_gaps(store, work, model)
         for w in winters:
-            if model == "nbm" and w.name not in dp.NBM_WINTERS:
-                continue
             asked = fc_runs(model, w)
             lacking = [r for r in asked if dp.missing_stations(have.get(r, {}), model, ids)]
             gone = [r for r in lacking if r in gaps]
@@ -559,30 +670,33 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
     fc, refused_fc = forecast_index(read_forecasts(store, work, sorted(pool), hashes, fc_months(winters)), pool)
     if not fc:
         raise c.Refused("no forecasts are held under wind/dev/forecast/: run the pull first")
-    reports, n = open_reports(read_obs(store, work, winters, models, hashes), pool, models)
+    raw = read_obs(store, work, winters, models, hashes)
+    kinds = reading_kinds(raw, pool, models)
+    reports, n, other = open_reports(raw, pool, models, kinds)
+    say(f"kinds of reading: {sum(k == HOURLY for k in kinds.values())} hourly_peak, "
+        f"{sum(k == ORDINARY for k in kinds.values())} ordinary")
     lacking = sorted(s for s in pool if not reports[s])
     if lacking:
         say(f"MISSING: no readings at all for {', '.join(lacking)}")
     rows, dropped = [], []
     for sid, meta in sorted(pool.items()):
         for w, winter in enumerate(winters):
-            truth = day_truth(sid, meta, reports[sid], winter)
+            truth = day_truth(sid, meta, reports[sid], winter, kinds[sid], other[sid])
             if truth["usable"]:
-                rows += rows_of_winter(sid, meta, truth, fc, winter, w)
+                rows += rows_of_winter(sid, meta, truth, fc, winter, w, kinds[sid])
             else:
                 dropped.append(f"{sid} {winter.name}")
     say(f"past winters: {len(rows)} station-days at {len({r['station'] for r in rows})} stations; {len(dropped)} station-winters "
         f"under the 70% or gust rule; guard refused {refused_fc} forecast rows and {n['refused by the guard']} readings; "
-        f"{n['1h peak gusts left out']} hourly peak gusts left out")
+        f"{n['gust rows of the other kind dropped']} gust rows of the other kind dropped")
     if not rows:
         raise c.Refused("no station-day is usable")
     for w in winters:
         mine = [r for r in rows if r["winter"] == w.name]
-        nbm = f", {sum(math.isfinite(r['nbm'][1]) for r in mine)} with NBM day 1" if w.name in dp.NBM_WINTERS else ""
-        say(f"forecast coverage {w.name}: {sum(math.isfinite(r['f']) for r in mine)} of {len(mine)} station-days with HRRR{nbm}")
+        say(f"forecast coverage {w.name}: {sum(math.isfinite(r['f']) for r in mine)} of {len(mine)} station-days with HRRR")
     result, fits = score_past(rows, say)
     out = f"{dp.PREFIX}score/past-{stamp}-{tag[:16]}/"
-    put_json(store, out + "fit.json", {"hash": tag, "at": stamp, "fits": fits})
+    put_json(store, out + "fit.json", {"hash": tag, "at": stamp, "fits": fits, "reading_kinds": kinds})
     put_json(store, out + "result.json", {"hash": tag, "at": stamp, "stations_left_out": dropped, "readings_counts": n, **result})
     for line in table_lines(result):
         say(line)
@@ -594,33 +708,34 @@ def latest_fit(store, work: Path) -> tuple[str, dict]:
     keys = sorted(k for k in store.list(f"{dp.PREFIX}score/past-") if k.endswith("/fit.json"))
     if not keys:
         raise c.Refused("no fitted numbers on record: the past-winter score comes first")
-    return keys[-1], get_json(store, keys[-1], work)["fits"]
+    return keys[-1], get_json(store, keys[-1], work)
 
 
-def week_line(m: dict) -> str:
-    g = m.get("gain_on_D0") or {}
+def week_line(cand: str, m: dict) -> str:
+    g = m.get("gain_on_" + against(cand)) or {}
     if g.get("low") is not None and g["low"] > 0:
-        return "better"
+        return f"better than {against(cand)}"
     if g.get("high") is not None and g["high"] < 0:
-        return "worse"
+        return f"worse than {against(cand)}"
     return "no difference shown"
 
 
-def report_rows(title: str, rows: list[dict], say, verdict: bool) -> None:
-    """One block of the weekly report. verdict: the season's better / worse / no difference shown beside D0."""
+def report_rows(title: str, rows: list[dict], say, verdict: bool, names: tuple = TABLES) -> None:
+    """One block of the weekly report. verdict: the season's better / worse / no difference shown."""
     say(f"{title}: {len(rows)} station-days, {sum(r['o'] for r in rows)} windy")
     if not rows:
         return
-    get = lambda name: np.array([math.nan if r["values"].get(name) is None else r["values"][name] for r in rows])
-    d0 = get("D0")
-    for cand in CANDIDATES:
-        if cand.startswith(("D6", "D7")):
+    cands = [k for k in CANDIDATES if any(k in r["values"] for r in rows)]
+    values = {k: np.array([math.nan if r["values"].get(k) is None else r["values"][k] for r in rows]) for k in cands}
+    for name, t in tables(rows, values, ranges=verdict).items():
+        if name not in names or not t["candidates"]:
             continue
-        m = measure(cand, rows, get(cand), d0, method_cached(), ranges=verdict)
-        if "45mph" in m:
-            t = m["45mph"]
-            say(f"  {cand}: CSI {t['candidate']['CSI']} on {m['station_days']} days (D0 {t['D0']['CSI']}, same as today "
-                f"{t['same_as_today']['CSI']})" + (f": {week_line(m)}" if verdict and cand != "D0" else ""))
+        say(f"  {name} readings, {t['station_days']} of {t['station_days_in_scope']} station-days")
+        for cand, m in t["candidates"].items():
+            line = f"    {cand}: CSI {m['45mph']['CSI']} (same as today {m['same_as_today']['CSI']})"
+            if verdict and cand != "D0" and ("gain_on_" + against(cand)) in m:
+                line += f": {week_line(cand, m)}"
+            say(line)
 
 
 def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) -> None:
@@ -635,15 +750,18 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         say("this winter: no day to score yet")
         return
     winter = c.Winter("2026-27", THIS_FROM, (last - THIS_FROM).days + 1, "fit")
-    fit_key, fits = latest_fit(store, work)
+    fit_key, fit = latest_fit(store, work)
+    fits = fit["fits"]
     by_obs = {ids[s]: m for s, m in pool.items()}
+    kinds = {ids[s]: fit["reading_kinds"].get(s, ORDINARY) for s in pool}   # set from past rows, kept this winter
     hashes: dict = {}
-    raw = read_obs(store, work, [winter], {o: "nws" for o in by_obs}, hashes)
-    reports, n = open_reports(raw, by_obs, {o: "nws" for o in by_obs})
+    feed = {o: "nws" for o in by_obs}
+    raw = read_obs(store, work, [winter], feed, hashes)
+    reports, n, other = open_reports(raw, by_obs, feed, kinds)
     fc, refused = forecast_index(read_forecasts(store, work, sorted(pool), hashes,
                                                 months_between(THIS_FROM - timedelta(days=3), last)), pool)
     reported = sorted(s for s in pool if any(t.date() >= now.date() - timedelta(days=8) for t, *_ in reports[ids[s]]))
-    missing = sorted(s for s in pool if not any(k[0] == "hrrr" and k[1] == s for k in fc))
+    missing = sorted(s for s in pool if not any(k[1] == s for k in fc))
     if missing:
         raise c.Refused(f"no HRRR forecast is held this winter for {len(missing)} open stations (first {missing[0]}): "
                         "pull the week first. Nothing was written")
@@ -651,17 +769,20 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         raise c.Refused(f"under half the open stations reported ({len(reported)} of {len(pool)}). Nothing was written")
     new, usable, waiting = [], set(), 0
     for sid, meta in sorted(pool.items()):
-        truth = day_truth(sid, meta, reports[ids[sid]], winter)
+        o = ids[sid]
+        # the station's own id decides the airport rules; the feed id is what its reports are under
+        truth = day_truth(sid, meta, reports[o], winter, kinds[o], other[o])
         if truth["usable"]:   # the 70% rule (and, at airports, the gust share) on the season so far
             usable.add(sid)
-        for r in rows_of_winter(sid, meta, truth, fc, winter, 0):
+        for r in rows_of_winter(sid, meta, truth, fc, winter, 0, kinds[o]):
             if (sid, r["date"]) in done:
                 continue
             if not math.isfinite(r["f"]):
                 waiting += 1
                 continue
-            calls = {cand: value(cand, r, fits[cand]) for cand in CANDIDATES if cand in fits and not cand.startswith(("D6", "D7"))}
-            keep = {k: r[k] for k in ("station", "region", "kind", "winter", "w", "d", "date", "o", "p", "o30", "p30", "obs_gust", "dz")}
+            calls = {cand: value(cand, r, fits[cand]) for cand in CANDIDATES if cand in fits}
+            keep = {k: r[k] for k in ("station", "region", "kind", "reading", "winter", "w", "d", "date", "o", "p", "o30",
+                                      "p30", "obs_gust", "dz")}
             keep["values"] = {k: (v if math.isfinite(v) else None) for k, v in calls.items()}
             new.append(keep)
     say(f"this winter: {len(reported)} of {len(pool)} open stations reported in the last 8 days; guard refused {refused} forecast "
@@ -680,8 +801,7 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         rows = [r for r in rows if r["station"] in usable]
         report_rows(f"{heading}, open stations", [r for r in rows if r["station"] not in SKI_APART], say, verdict)
         report_rows(f"{heading}, BRW, EMPUT, SLIDE (position check failed; apart)",
-                    [r for r in rows if r["station"] in SKI_APART], say, verdict)
-    say("D6, D7: not scored this winter (NBM 5.0 has no past winter to fit on)")
+                    [r for r in rows if r["station"] in SKI_APART], say, verdict, names=("both",))
 
 
 def main(a: list[str]) -> int:
