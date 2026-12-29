@@ -1,0 +1,299 @@
+{
+ "_about": "Ideas ledger (format: design-trial-track-2026-12-29.md section 6, plus moved, brian_decision and the project page fields). status: open, parked, rejected (screen.reason required), in-trial, in-use, proven, dropped (brian_decision required). Entries are never deleted, so a rejected idea is not proposed again. Set moved to the date of any change.",
+ "decisions_waiting": [
+  "Start the first three trials, on the two past winters only?",
+  "Save January to April 2024 for one check of the mountain tops and the any-snow trial?",
+  "Accept weekly trial reports that show only the change from our live forecast?",
+  "Approve the two proposed data holds: winter 2023-24 out of ewg-2 training (released after the replay), and January to April 2024 reserved for that one replay?",
+  "Ensemble-odds row: Sierra and Rockies passed, Cascades and Wasatch failed. What happens to the Beta label?"
+ ],
+ "ideas": [
+  {
+   "id": "replay-2024",
+   "date": "2026-12-29",
+   "week": "2026-W53",
+   "author_code": null,
+   "author": "forecasting agent",
+   "about": "replay-2024",
+   "kind": "new",
+   "change": "Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once.",
+   "evidence": "ideas-elevation-faster-2026-12-29.md",
+   "data_in_hand": null,
+   "fools_us": "One part-winter, five top stations",
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "effort": "medium",
+   "lane": "fast",
+   "first_step": "Your yes to protect that winter, then a small probe that all three models exist for it.",
+   "earliest_date": "2027-01-31",
+   "owner": "data-engineer, Sonnet 5.6",
+   "model": null,
+   "steps_to_live": [],
+   "resembles": null,
+   "screen": {
+    "decision": null,
+    "reason": "",
+    "by": null,
+    "date": null
+   },
+   "marks": {},
+   "trial_id": null,
+   "status": "open",
+   "outcome": "Now a listed test (replay-2024 in claude/test-plans.json), which holds its card.",
+   "moved": "2026-12-29",
+   "brian_decision": null
+  },
+  {
+   "id": "fact-line",
+   "date": "2026-12-29",
+   "week": "2026-W53",
+   "author_code": null,
+   "author": "forecasting agent",
+   "about": "fact-line",
+   "kind": "use",
+   "title": "Gauge fact line in the resort sheet",
+   "change": "Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast.",
+   "evidence": "ideas-elevation-faster-2026-12-29.md",
+   "data_in_hand": null,
+   "fools_us": "Readers may take it as a forecast, or \"the top\" as the summit",
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "effort": "small",
+   "lane": "none",
+   "first_step": "Run the fixed checks on each resort's gauge record.",
+   "earliest_date": "2027-01-31",
+   "owner": "data-engineer, Sonnet 5.6",
+   "model": null,
+   "steps_to_live": [],
+   "resembles": null,
+   "screen": {
+    "decision": null,
+    "reason": "",
+    "by": null,
+    "date": null
+   },
+   "marks": {},
+   "trial_id": null,
+   "status": "open",
+   "outcome": "",
+   "moved": "2026-12-29",
+   "brian_decision": null,
+   "thread": "Snow by height",
+   "stage": "design",
+   "does": "Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast.",
+   "found": "Six resorts might qualify: Steamboat, Vail, Park City, Sierra-at-Tahoe, Homewood, Mt. Hood Skibowl. Jackson does not.",
+   "dataUsed": [
+    "SNOTEL gauges"
+   ],
+   "next": "Run the fixed checks on each resort's gauge record.",
+   "nextWho": "data-engineer, Sonnet 5.6",
+   "nextDate": "",
+   "better": "Print both heights, so nobody reads it as the summit. Must not use winter 2023-24 until the replay has run.",
+   "use": "Quickest thing skiers would see.",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Uses the same gauge records"
+    }
+   ],
+   "usableEstimate": "Late January 2027",
+   "usableSort": "2027-01-31",
+   "usableBasis": "Agent estimate. Needs the checks, a switch and the verifier, but no forecast test.",
+   "resultPointer": "ideas-elevation-faster-2026-12-29.md",
+   "lastRun": null
+  },
+  {
+   "id": "gefs-old",
+   "date": "2026-12-29",
+   "week": "2026-W53",
+   "author_code": null,
+   "author": "forecasting agent",
+   "about": "gefs-old",
+   "kind": "new",
+   "title": "Height fix on older winters with a stand-in",
+   "change": "Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend.",
+   "evidence": "ideas-elevation-faster-2026-12-29.md",
+   "data_in_hand": null,
+   "fools_us": "A coarse model's errors are not our blend's errors",
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "effort": "medium",
+   "lane": "fast",
+   "first_step": "Start only if the 2024 replay has too few storms.",
+   "earliest_date": null,
+   "owner": "forecasting, Opus 5.6",
+   "model": null,
+   "steps_to_live": [],
+   "resembles": null,
+   "screen": {
+    "decision": null,
+    "reason": "",
+    "by": null,
+    "date": null
+   },
+   "marks": {},
+   "trial_id": null,
+   "status": "parked",
+   "outcome": "",
+   "moved": "2026-12-29",
+   "brian_decision": null,
+   "thread": "Snow by height",
+   "stage": "parked",
+   "does": "Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend.",
+   "found": "Nothing yet.",
+   "dataUsed": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges"
+   ],
+   "next": "Start only if the 2024 replay has too few storms.",
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "",
+   "use": "",
+   "links": [
+    {
+     "to": "replay-2024",
+     "how": "Backup if it falls short"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "Supporting evidence only. It can't judge our own blend.",
+   "resultPointer": "ideas-elevation-faster-2026-12-29.md",
+   "lastRun": null
+  },
+  {
+   "id": "lidar",
+   "date": "2026-12-29",
+   "week": "2026-W53",
+   "author_code": null,
+   "author": "forecasting agent",
+   "about": "lidar",
+   "kind": "new",
+   "title": "NASA lidar snow maps",
+   "change": "Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019.",
+   "evidence": "ideas-elevation-faster-2026-12-29.md",
+   "data_in_hand": null,
+   "fools_us": "Melt at the base makes the ratio look too steep",
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "effort": "medium",
+   "lane": "none",
+   "first_step": "Pick usable flights after the old-winters stage.",
+   "earliest_date": null,
+   "owner": "forecasting, Opus 5.6",
+   "model": null,
+   "steps_to_live": [],
+   "resembles": null,
+   "screen": {
+    "decision": null,
+    "reason": "",
+    "by": null,
+    "date": null
+   },
+   "marks": {},
+   "trial_id": null,
+   "status": "parked",
+   "outcome": "",
+   "moved": "2026-12-29",
+   "brian_decision": null,
+   "thread": "Snow by height",
+   "stage": "parked",
+   "does": "Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019.",
+   "found": "Not pulled. Eight of our resorts sit inside a surveyed area's box, including Mammoth and Telluride. No Jackson, no Utah.",
+   "dataUsed": [
+    "NASA ASO lidar"
+   ],
+   "next": "Pick usable flights after the old-winters stage.",
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "Use only flights near peak snow, above the melting part.",
+   "use": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Would flag resorts where its ratio looks wrong"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "A plausibility check, never a verdict.",
+   "resultPointer": "ideas-elevation-faster-2026-12-29.md",
+   "lastRun": null
+  },
+  {
+   "id": "synoptic",
+   "date": "2026-12-29",
+   "week": "2026-W53",
+   "author_code": null,
+   "author": "forecasting agent",
+   "about": "synoptic",
+   "kind": "use",
+   "title": "On-mountain stations (Synoptic trial)",
+   "change": "Stations on the ski hill at several heights, such as Jackson, Alta and Crystal.",
+   "evidence": "scripts/archive/synoptic.js",
+   "data_in_hand": null,
+   "fools_us": "A few storms look like a pattern",
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "effort": "small",
+   "lane": "none",
+   "first_step": "Start the trial and add the token to GitHub Secrets. Ask about history first: a second trial usually isn't given.",
+   "earliest_date": null,
+   "owner": "You",
+   "model": null,
+   "steps_to_live": [],
+   "resembles": null,
+   "screen": {
+    "decision": null,
+    "reason": "",
+    "by": null,
+    "date": null
+   },
+   "marks": {},
+   "trial_id": null,
+   "status": "open",
+   "outcome": "",
+   "moved": "2026-12-29",
+   "brian_decision": null,
+   "thread": "Snow by height",
+   "stage": "you",
+   "does": "Stations on the ski hill at several heights, such as Jackson, Alta and Crystal.",
+   "found": "The collector runs daily and collects nothing: there is no token yet.",
+   "dataUsed": [
+    "Synoptic stations"
+   ],
+   "next": "Start the trial and add the token to GitHub Secrets. Ask about history first: a second trial usually isn't given.",
+   "nextWho": "You",
+   "nextDate": "",
+   "better": "Ask for 2024 to 2026 history at about 25 stations.",
+   "use": "",
+   "links": [
+    {
+     "to": "wind-past",
+     "how": "Also holds ridge wind stations"
+    },
+    {
+     "to": "ewg-2",
+     "how": "Could check it at resorts with no gauges"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "About three weeks of data shows 2 or 3 storms. Too few to score.",
+   "resultPointer": "scripts/archive/synoptic.js",
+   "lastRun": null,
+   "pageKind": "Source"
+  }
+ ]
+}

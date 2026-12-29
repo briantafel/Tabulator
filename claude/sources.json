@@ -1,0 +1,526 @@
+{
+ "_about": "Every data source and where it is used. proof = a file and a text that must be in it; the report says PROOF NOT FOUND otherwise. registry = ids in scripts/ops/health-registry.mjs; a watched source with no entry here is reported as collected but unused.",
+ "sources": [
+  {
+   "id": "snotel-gauges",
+   "name": "SNOTEL gauges",
+   "now": "Truth for nearly every western test",
+   "better": "Keep days over 150 mm when both instruments agree",
+   "use": "",
+   "state": "used",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-snotel"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "snotel"
+   },
+   "aliases": [
+    "SNOTEL gauges"
+   ]
+  },
+  {
+   "id": "bc-snow-pillows",
+   "name": "BC snow pillows",
+   "now": "Truth in western Canada",
+   "better": "Add more near the interior resorts",
+   "use": "",
+   "state": "used",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-bc-asws"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "bc-asws"
+   },
+   "aliases": [
+    "BC snow pillows"
+   ]
+  },
+  {
+   "id": "cocorahs-boards",
+   "name": "CoCoRaHS boards",
+   "now": "Truth for snow depth, mostly in valleys",
+   "better": "Few boards sit near resort height",
+   "use": "",
+   "state": "used",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-cocorahs"
+   ],
+   "proof": {
+    "file": "scripts/elevwater/extract.py",
+    "contains": "cocorahs"
+   },
+   "aliases": [
+    "CoCoRaHS boards"
+   ]
+  },
+  {
+   "id": "open-meteo-ecmwf-gfs-gem",
+   "name": "Open-Meteo: ECMWF, GFS, GEM",
+   "now": "The live blend",
+   "better": "Pull January to April 2024",
+   "use": "",
+   "state": "used",
+   "status": "in the live forecast",
+   "registry": [
+    "source-open-meteo-forecast"
+   ],
+   "proof": {
+    "file": "scripts/blend/lib.js",
+    "contains": "gfs_seamless"
+   },
+   "aliases": [
+    "Past model runs",
+    "Model runs"
+   ]
+  },
+  {
+   "id": "ecmwf-and-gefs-ensembles",
+   "name": "ECMWF and GEFS ensembles",
+   "now": "Days 7-10, ranges and odds",
+   "better": "",
+   "use": "Fourth model on days 1-3",
+   "state": "used",
+   "status": "in the live forecast",
+   "registry": [
+    "source-open-meteo-ensemble",
+    "source-dynamical-ens"
+   ],
+   "proof": {
+    "file": "scripts/projections/build.js",
+    "contains": "open-meteo-ensemble"
+   },
+   "aliases": [
+    "ECMWF and GEFS ensembles",
+    "ECMWF ensemble",
+    "GEFS ensemble"
+   ]
+  },
+  {
+   "id": "nbm",
+   "name": "NBM",
+   "now": "Snow line and maps",
+   "better": "Save its range fields too",
+   "use": "Big days, and 6-hour rain or snow",
+   "state": "used",
+   "status": "in the live forecast",
+   "registry": [
+    "source-nbm"
+   ],
+   "proof": {
+    "file": "public/flags.json",
+    "contains": "\"forecast.nbmSnowLine\": \"on\""
+   },
+   "aliases": [
+    "NBM"
+   ]
+  },
+  {
+   "id": "hrrr",
+   "name": "HRRR",
+   "now": "Tests and profiles",
+   "better": "Compare runs of equal age",
+   "use": "Join the blend on big days",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-hrrr-surface"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "noaa-hrrr"
+   },
+   "aliases": [
+    "HRRR"
+   ]
+  },
+  {
+   "id": "hrdps-canada",
+   "name": "HRDPS (Canada)",
+   "now": "Inside GEM, some checks",
+   "better": "No public history",
+   "use": "Canada's big-day trial next winter",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-hrdps"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "msc-hrdps"
+   },
+   "aliases": [
+    "HRDPS (Canada)"
+   ]
+  },
+  {
+   "id": "ecmwf-9-km",
+   "name": "ECMWF 9 km",
+   "now": "Nothing",
+   "better": "Fetch its history to October 2025",
+   "use": "Replace the 25 km version",
+   "state": "unused",
+   "status": "collected but unused",
+   "registry": [
+    "source-open-meteo-ifs9"
+   ],
+   "proof": {
+    "file": "scripts/archive/om-ifs9.js",
+    "contains": "ifs9"
+   },
+   "aliases": [
+    "ECMWF 9 km"
+   ]
+  },
+  {
+   "id": "gem-s-three-models",
+   "name": "GEM's three models",
+   "now": "Nothing",
+   "better": "",
+   "use": "Score them apart from mid-February",
+   "state": "unused",
+   "status": "collected but unused",
+   "registry": [
+    "source-open-meteo-gem_hrdps_continental",
+    "source-open-meteo-gem_regional",
+    "source-open-meteo-gem_global"
+   ],
+   "proof": {
+    "file": ".github/workflows/om-gem-parts.yml",
+    "contains": "gem"
+   },
+   "aliases": [
+    "GEM (three models)"
+   ]
+  },
+  {
+   "id": "ecmwf-ai-ensemble",
+   "name": "ECMWF AI ensemble",
+   "now": "Tests only",
+   "better": "Only one past winter",
+   "use": "Days 4-7 member, after April 14, 2027",
+   "state": "unused",
+   "status": "waiting for a test",
+   "registry": [],
+   "proof": {
+    "file": "claude/sources.json",
+    "contains": "ECMWF AI ensemble"
+   },
+   "aliases": [
+    "ECMWF AI ensemble"
+   ]
+  },
+  {
+   "id": "us-ai-ensemble",
+   "name": "US AI ensemble",
+   "now": "Scoring only",
+   "better": "",
+   "use": "Wait until the ECMWF one shows something",
+   "state": "unused",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-aigefs"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "noaa-aigefs"
+   },
+   "aliases": [
+    "US AI ensemble"
+   ]
+  },
+  {
+   "id": "upper-air-profiles",
+   "name": "Upper-air profiles",
+   "now": "Nothing in the forecast",
+   "better": "Too short a record until next winter",
+   "use": "Snow ratio from temperatures aloft, 2027-28",
+   "state": "unused",
+   "status": "collected but unused",
+   "registry": [
+    "source-hrrr-profile",
+    "source-gefs-profile"
+   ],
+   "proof": {
+    "file": "scripts/archive/upper_air.py",
+    "contains": "noaa-gefs"
+   },
+   "aliases": [
+    "Upper-air profiles"
+   ]
+  },
+  {
+   "id": "nws-point-forecast",
+   "name": "NWS point forecast",
+   "now": "Read-out and checks",
+   "better": "",
+   "use": "A second public benchmark, after the looks",
+   "state": "partly",
+   "status": "in the live forecast",
+   "registry": [
+    "source-nws"
+   ],
+   "proof": {
+    "file": "scripts/fetch-weather.js",
+    "contains": "api.weather.gov"
+   },
+   "aliases": [
+    "NWS point forecast"
+   ]
+  },
+  {
+   "id": "nohrsc-and-snodas",
+   "name": "NOHRSC and SNODAS",
+   "now": "Second-tier truth",
+   "better": "They lean on the same gauges",
+   "use": "",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-nohrsc-snowfall",
+    "source-snodas"
+   ],
+   "proof": {
+    "file": "scripts/verify/windows.py",
+    "contains": "nohrsc"
+   },
+   "aliases": [
+    "NOHRSC and SNODAS"
+   ]
+  },
+  {
+   "id": "synoptic-stations",
+   "name": "Synoptic stations",
+   "now": "Nothing: no token yet",
+   "better": "Ask for history before starting",
+   "use": "On-mountain heights and ridge wind",
+   "state": "unused",
+   "status": "waiting for a test",
+   "registry": [
+    "synoptic-capture"
+   ],
+   "proof": {
+    "file": "scripts/archive/synoptic.js",
+    "contains": "SYNOPTIC_TOKEN"
+   },
+   "aliases": [
+    "Synoptic (trial)"
+   ]
+  },
+  {
+   "id": "nasa-aso-lidar",
+   "name": "NASA ASO lidar",
+   "now": "Not collected",
+   "better": "Peak-snow flights only",
+   "use": "Check base-to-top ratios",
+   "state": "unused",
+   "status": "waiting for a test",
+   "registry": [],
+   "proof": {
+    "file": "claude/ideas-ledger.json",
+    "contains": "lidar"
+   },
+   "aliases": [
+    "NASA ASO lidar"
+   ]
+  },
+  {
+   "id": "paid-benchmark",
+   "name": "Paid benchmark",
+   "now": "The bar to beat; the app still reads it",
+   "better": "",
+   "use": "Phase out once our public-data model matches it",
+   "state": "used",
+   "status": "in the live forecast",
+   "registry": [
+    "source-snow-forecast"
+   ],
+   "proof": {
+    "file": "src/lib/forecast.js",
+    "contains": "forecast.json"
+   },
+   "aliases": [
+    "Paid benchmark"
+   ]
+  },
+  {
+   "id": "resort-reports-onthesnow",
+   "name": "Resort reports (OnTheSnow)",
+   "now": "Reported depths in the season page, not a forecast input",
+   "better": "",
+   "use": "",
+   "state": "used",
+   "status": "in the live forecast",
+   "registry": [
+    "source-onthesnow"
+   ],
+   "proof": {
+    "file": "scripts/scrape-reports.js",
+    "contains": "onthesnow"
+   },
+   "aliases": [
+    "Resort reports (OnTheSnow)"
+   ]
+  },
+  {
+   "id": "canada-weather-station-daily-snow-eccc",
+   "name": "Canada weather-station daily snow (ECCC)",
+   "now": "Truth in Canada",
+   "better": "",
+   "use": "",
+   "state": "used",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-eccc-daily"
+   ],
+   "proof": {
+    "file": "scripts/verify/eccc.py",
+    "contains": "eccc"
+   },
+   "aliases": [
+    "Canada weather-station daily snow (ECCC)"
+   ]
+  },
+  {
+   "id": "swiss-and-japanese-stations",
+   "name": "Swiss and Japanese stations",
+   "now": "Scored in Verify on their own windows",
+   "better": "",
+   "use": "",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-slf",
+    "source-amedas"
+   ],
+   "proof": {
+    "file": "scripts/verify/windows.py",
+    "contains": "amedas"
+   },
+   "aliases": [
+    "Swiss and Japanese stations"
+   ]
+  },
+  {
+   "id": "us-cooperative-observer-boards",
+   "name": "US cooperative observer boards",
+   "now": "Truth for the height test",
+   "better": "",
+   "use": "",
+   "state": "partly",
+   "status": "waiting for a test",
+   "registry": [
+    "source-nws-coop"
+   ],
+   "proof": {
+    "file": "scripts/elevwater/extract.py",
+    "contains": "nws-coop"
+   },
+   "aliases": [
+    "US cooperative observer boards"
+   ]
+  },
+  {
+   "id": "german-and-swiss-regional-ensembles",
+   "name": "German and Swiss regional ensembles",
+   "now": "Scored in Verify",
+   "better": "",
+   "use": "",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-dwd-icon-eps",
+    "source-meteoswiss-icon-eps"
+   ],
+   "proof": {
+    "file": "scripts/verify/build.py",
+    "contains": "dwd-icon-eps"
+   },
+   "aliases": [
+    "German and Swiss regional ensembles"
+   ]
+  },
+  {
+   "id": "ecmwf-open-data",
+   "name": "ECMWF open data",
+   "now": "Read by a Verify digest",
+   "better": "",
+   "use": "",
+   "state": "partly",
+   "status": "running alongside, not shown",
+   "registry": [
+    "source-ecmwf-opendata"
+   ],
+   "proof": {
+    "file": "scripts/verify/digest.py",
+    "contains": "ecmwf-opendata"
+   },
+   "aliases": [
+    "ECMWF open data"
+   ]
+  },
+  {
+   "id": "gust-fields-nbm-hrrr",
+   "name": "Gust fields (NBM, HRRR)",
+   "now": "Saved for the wind test",
+   "better": "",
+   "use": "",
+   "state": "unused",
+   "status": "waiting for a test",
+   "registry": [
+    "source-nbm-gust",
+    "source-hrrr-gust"
+   ],
+   "proof": {
+    "file": "scripts/archive/nbm.py",
+    "contains": "nbmgust"
+   },
+   "aliases": [
+    "Gust fields (NBM, HRRR)"
+   ]
+  },
+  {
+   "id": "resort-wind-observations",
+   "name": "Resort wind observations",
+   "now": "Saved, nothing in the forecast reads them",
+   "better": "",
+   "use": "",
+   "state": "unused",
+   "status": "waiting for a test",
+   "registry": [
+    "wind-obs-resorts",
+    "source-wind-obs"
+   ],
+   "proof": {
+    "file": "scripts/archive/wind-backfill.js",
+    "contains": "wind-obs"
+   },
+   "aliases": [
+    "Resort wind observations"
+   ]
+  },
+  {
+   "id": "world-wind-stations",
+   "name": "World wind stations",
+   "now": "Saved, nothing in the forecast reads them",
+   "better": "",
+   "use": "",
+   "state": "unused",
+   "status": "collected but unused",
+   "registry": [
+    "wind-world-stations"
+   ],
+   "proof": {
+    "file": "scripts/archive/wind-world.js",
+    "contains": "wind"
+   },
+   "aliases": [
+    "World wind stations"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,392 @@
+{
+ "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, killed, in-proof, live, dropped. Nothing is deleted. All entries here are designs awaiting a yes: no trial has run.",
+ "trials": [
+  {
+   "id": "event-model-1",
+   "title": "Chance of any snow (event model, method 2) instead of the blend at 2.5 mm",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "Call any snow from the event model instead of \"blend is 2.5 mm or more\"",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [
+    "open-meteo-previous-runs"
+   ],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "+0.031 and +0.021 hit score at 2.5 mm, days 1-3, in the November run; about 0 at 10 mm"
+   },
+   "fools_us": "Helps any-snow calls, not powder; its level moved between winters",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "blocked": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
+   "next": {
+    "step": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
+    "date": null,
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "see the event-model card"
+   },
+   "test_plan_id": "event-model-rerun",
+   "closed": null,
+   "dataUsed": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ]
+  },
+  {
+   "id": "lone-model",
+   "title": "Middle of three when one model stands alone",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "fools_us": "Rare case; may cut real 40 mm days",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read.",
+    "date": null,
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Big storms",
+   "stage": "trial",
+   "does": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
+   "found": "Nothing yet.",
+   "dataUsed": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "Watch that it doesn't cut real 40 mm days.",
+   "use": "",
+   "links": [
+    {
+     "to": "bigday",
+     "how": "Fixes why it failed: cuts only when one model is alone"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "One shared scorer with the last-three trial, both the same week",
+   "cannot": "Live scoring waits for wet-snow Test B"
+  },
+  {
+   "id": "nbm-hrrr",
+   "title": "Add NBM and HRRR on big days only",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "Lets the two US models join the blend when 20 mm or more is called.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "+0.012 to +0.027 hit score at 20 mm on old winters"
+   },
+   "fools_us": "Much of the old gain was a newer run, not a better model",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Your yes to start the trials, then the live comparison.",
+    "date": null,
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "Needs new days on the current NBM version."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Big storms",
+   "stage": "trial",
+   "does": "Lets the two US models join the blend when 20 mm or more is called.",
+   "found": "Old winters hint at a small gain at 20 mm. Both failed when used every day.",
+   "dataUsed": [
+    "NBM",
+    "HRRR",
+    "SNOTEL gauges"
+   ],
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "Compare model runs of the same age. Much of the old gain was just a newer run.",
+   "use": "",
+   "links": [
+    {
+     "to": "nbm-member",
+     "how": "Narrower version of the test that failed"
+    }
+   ],
+   "usableEstimate": "May 2027",
+   "usableSort": "2027-05-15",
+   "usableBasis": "Needs new days on the current NBM version.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "Score live and old winters at equal calls and equal run age",
+   "cannot": "About 3 storms a month"
+  },
+  {
+   "id": "gem-parts",
+   "title": "Canada's three models, scored apart",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "Scores the three GEM models separately instead of as one.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "fools_us": "One part-season; the model splice can look like skill",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Wait for about 30 storm dates.",
+    "date": "2027-02-15",
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "First lead about mid-February, proof next winter."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Big storms",
+   "stage": "trial",
+   "does": "Scores the three GEM models separately instead of as one.",
+   "found": "Collecting since December 28.",
+   "dataUsed": [
+    "GEM's three models"
+   ],
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "2027-02-15",
+   "better": "",
+   "use": "",
+   "links": [
+    {
+     "to": "lone-model",
+     "how": "GEM is often the model standing alone"
+    }
+   ],
+   "usableEstimate": "Winter 2027-28",
+   "usableSort": "2027-12-01",
+   "usableBasis": "First lead about mid-February, proof next winter.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "Nothing: its parts have no past record here",
+   "cannot": "About 30 storm dates"
+  },
+  {
+   "id": "block-6h",
+   "title": "Rain or snow by 6-hour block",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "Splits each day into 6-hour blocks instead of one all-or-nothing call.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "fools_us": "Station temperature is not resort temperature; few warm storms",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Join the station temperatures already saved, then run old winters.",
+    "date": null,
+    "who": "data-engineer, Sonnet 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "First lead in late January. Few warm storms."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Rain or snow",
+   "stage": "trial",
+   "does": "Splits each day into 6-hour blocks instead of one all-or-nothing call.",
+   "found": "Nothing yet. On big California days, over a quarter of the water fell on rain or mixed days.",
+   "dataUsed": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "nextWho": "data-engineer, Sonnet 5.6",
+   "nextDate": "",
+   "better": "",
+   "use": "",
+   "links": [
+    {
+     "to": "sheet-warm",
+     "how": "Could run it; it stays its own open test"
+    },
+    {
+     "to": "test-b",
+     "how": "New way at the same problem"
+    },
+    {
+     "to": "nbm-line",
+     "how": "Would replace its all-or-nothing call"
+    }
+   ],
+   "usableEstimate": "May 2027, the Sierra maybe 2028",
+   "usableSort": "2027-05-15",
+   "usableBasis": "First lead in late January. Few warm storms.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "Reuse old winters first, live second",
+   "cannot": "About 3 storms a month"
+  },
+  {
+   "id": "last-three",
+   "title": "Average our last three forecasts",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "For days 2-3, averages the newest forecast with the two before it.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "unknown"
+   },
+   "fools_us": "Smooths big days away; uses older data",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Run on the two old winters.",
+    "date": null,
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "Uses older data, so it has to win clearly."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Models and weights",
+   "stage": "trial",
+   "does": "For days 2-3, averages the newest forecast with the two before it.",
+   "found": "Nothing yet.",
+   "dataUsed": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "Watch for big days being smoothed away.",
+   "use": "",
+   "links": [],
+   "usableEstimate": "May 2027",
+   "usableSort": "2027-05-20",
+   "usableBasis": "Uses older data, so it has to win clearly.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "One shared scorer with the lone-model trial, both the same week",
+   "cannot": ""
+  },
+  {
+   "id": "gefs-member",
+   "title": "US ensemble average as a fourth model",
+   "owner": "forecasting",
+   "lane": "fast",
+   "status": "idea",
+   "created": "2026-12-29",
+   "change": "Adds it to the blend on days 1-3.",
+   "idea_id": null,
+   "variant_hash": null,
+   "inputs": [],
+   "main_measure": null,
+   "expected_gain": {
+    "value": null,
+    "basis": "0.00 to +0.02"
+   },
+   "fools_us": "Mostly volume; last winter already read",
+   "runs": [],
+   "ideas_tried_so_far": 0,
+   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "next": {
+    "step": "Wait behind the first three trials.",
+    "date": null,
+    "who": "forecasting, Opus 5.6"
+   },
+   "usable": {
+    "preview_earliest": null,
+    "headline_earliest": null,
+    "why": "Last winter's result has already been seen."
+   },
+   "test_plan_id": null,
+   "closed": null,
+   "thread": "Models and weights",
+   "stage": "trial",
+   "does": "Adds it to the blend on days 1-3.",
+   "found": "Known small gain: 0 to +0.02 in hit rate on last winter.",
+   "dataUsed": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges"
+   ],
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "",
+   "use": "",
+   "links": [],
+   "usableEstimate": "May 2027",
+   "usableSort": "2027-05-20",
+   "usableBasis": "Last winter's result has already been seen.",
+   "resultPointer": "design-trial-track-2026-12-29.md",
+   "lastRun": null,
+   "lever": "Reuse old winters first, live second",
+   "cannot": "About 3 storms a month"
+  }
+ ]
+}

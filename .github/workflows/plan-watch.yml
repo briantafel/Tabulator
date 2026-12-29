@@ -4,7 +4,8 @@ name: Test plan watch (names, dates, counts)
 # arriving, are the plan files there and unchanged, is a look near or overdue, is there a plan on any branch that is not
 # listed. It never scores and never opens a data file. Alerts: ONE issue, label test-plans; its own failure:
 # label plan-watch-failure.
-# Weekly without a clock of its own: it wakes after the daily season / long-range builds and skips once this ISO week is
+# It also writes the two weekly reports and the project page data to the branch reports/weekly (scripts/plans/report.mjs).
+# Weekly without a clock of its own: it wakes after the daily season / long-range builds (first each Friday, about 06:15 ET) and skips once this week is
 # checked (R2 plan-watch/latest.json). A push to main that touches plans or the list checks at once. Not yet watched by
 # health.yml (that registry is a protected file): if both daily builds stop, their own alerts fire.
 on:
@@ -34,6 +35,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      made: ${{ steps.check.outputs.made }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +47,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - name: Check the test plans
+        id: check
         timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +61,15 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          REPORT_DIR: ${{ runner.temp }}/reports
         run: node scripts/plans/watch.mjs run
+      - name: Hand the reports to the publish job
+        if: inputs.dry_run != true
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-reports
+          path: ${{ runner.temp }}/reports
+          if-no-files-found: ignore      # this week already done
       # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores.
       - name: Open an issue if the check itself failed
         if: failure() || cancelled()
@@ -68,5 +80,58 @@ jobs:
             const body = `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}\n\nThe weekly check of the test plans did not finish, so the tests are NOT being watched until it does. The app is not affected.`;
             const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "plan-watch-failure" });
             // Already open: refresh the link without a comment, so a lasting fault does not notify on every wake.
+            if (open.length) await github.rest.issues.update({ owner, repo, issue_number: open[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Test plan watch failed", body, labels: ["plan-watch-failure"], assignees: [owner] });
+
+  # The only job that can write. It checks nothing out and runs no code from the repository. Its push cannot start the
+  # Pages deploy or the guard: both run on main only, and GitHub starts no workflow from a push made with GITHUB_TOKEN.
+  # GitHub cannot limit a token to one branch, so the branch is fixed here: reports/weekly, and nothing else.
+  publish:
+    needs: check
+    if: ${{ !cancelled() && needs.check.result == 'success' && inputs.dry_run != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        id: get
+        continue-on-error: true          # no artifact when this week was already done; checked below
+        with:
+          name: weekly-reports
+          path: ${{ runner.temp }}/reports
+      - name: Publish the weekly reports to the reports/weekly branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          FROM: ${{ runner.temp }}/reports
+          MADE: ${{ needs.check.outputs.made }}
+        run: |
+          set -euo pipefail
+          if [ ! -f "$FROM/plan.json" ]; then
+            [ "$MADE" != true ] || { echo "Reports were written but did not arrive here."; exit 1; }
+            echo "No new reports (this week is already done)."; exit 0
+          fi
+          url="https://x-access-token:$GH_TOKEN@github.com/$REPO.git"
+          if git ls-remote --exit-code --heads "$url" reports/weekly >/dev/null; then
+            git clone -q --depth 1 --branch reports/weekly "$url" "$RUNNER_TEMP/pub"
+          else
+            git init -q -b reports/weekly "$RUNNER_TEMP/pub"
+          fi
+          cp "$FROM"/* "$RUNNER_TEMP/pub/"
+          cd "$RUNNER_TEMP/pub"
+          git add .
+          git diff --cached --quiet && { echo "Reports unchanged."; exit 0; }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Weekly test reports $(date -u +%F)"
+          git push -q "$url" HEAD:refs/heads/reports/weekly
+      - name: Open an issue if publishing failed
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const body = `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}\n\nThe weekly reports were not published. The check itself ran. The app is not affected.`;
+            const { data: open } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "plan-watch-failure" });
             if (open.length) await github.rest.issues.update({ owner, repo, issue_number: open[0].number, body });
             else await github.rest.issues.create({ owner, repo, title: "Test plan watch failed", body, labels: ["plan-watch-failure"], assignees: [owner] });
