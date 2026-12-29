@@ -101,7 +101,7 @@ Height must be counted once. On days with an NBM water fit, the pattern is NBM w
 
 **Stage B dates, fixed now:**
 
-- **Top and shape:** storms from the day after binding to 2027-12-10, November to April only. One look on **2027-12-15**. January to April gives about 17 weeks, so the minimum of 20 needs the next November. If it is still short, the look moves to 2028-05-01.
+- **Top and shape:** storms from the day after binding to 2027-12-10, November to April only. One look on **2027-12-15**. January to April gives about 17 weeks and November to 10 December about 6, so 20 of about 23 must have a storm. That is tight. **If this binds after about 20 January 2027, 20 weeks cannot be reached by then and the look moves to 2028-05-01.** If it is still short, the look moves to 2028-05-01.
 - **Base:** opened only once set L meets its minimums. Until then no below-mid score is computed. ewg-1's boards gave 16 storm weeks in a whole winter, so the base will **probably stay unchecked on 2027-12-15**. Its next date is 2028-05-01, using all days since binding.
 - Only counts may be read before a look. No minimum is lowered.
 
@@ -131,7 +131,21 @@ ewg-1 reserved a look on 2027-05-01. That fix has failed, so the look is **cance
 
 **Minimum after holding out:** at least 3 couples within 100 km of the pair (midpoint to midpoint) that share no station, the same rule a resort must meet. A pair with fewer is left out of the verdict and counted; it is never scored on the West average alone. At least 25 pairs in 4 ranges must remain, or the stage is UNINFORMATIVE.
 
-**SNOTEL coverage is not proven.** Some records start late: in the normals file, Grand Targhee's snow-water readings begin in winter 2006-07. **Before binding**, count the precipitation-gauge winters for every station in both periods, from station lists only, never values. Listed dates are upper bounds, because a gap inside a record does not show. The real count is read again at the counts step, and a stage that falls short there stops. If the minimums cannot be met, Stage A is redesigned or dropped before anything is scored.
+**SNOTEL coverage is not proven.** Some records start late: in the normals file, Grand Targhee's snow-water readings begin in winter 2006-07. **Before binding**, count the precipitation-gauge winters for every station in both periods, from station lists only, never values. Listed dates are upper bounds, because a gap inside a record does not show. The real count is read again at the counts step, and a stage that falls short there stops.
+
+**Second count, run 52459854326 (2026-12-29, commit 9f7f4e16, dates only; the rules were committed first, in 0a83143a):**
+
+| | Needed | Listed dates allow |
+|---|---|---|
+| Training | - | 816 stations, 752 couples |
+| **Stage A** (42 pairs outside Utah) | 25 pairs, 4 ranges | **27 in 4:** Cascades 10, Colorado 6, Northern Rockies 6, Sierra 5 |
+| **Stage B** (55 pairs with Utah) | 25 pairs, 4 ranges | **47 in 6:** Utah 13, Cascades 12, Colorado 7, Northern Rockies 7, Sierra 6, New Mexico 2 |
+| Set T | 3 pairs | All 4, with ten winters in both periods |
+| Resorts with 3 couples | - | 39 of 40, Jackson included; Mammoth has too few and stays at g = 1 |
+
+- **Stage A clears by 2 pairs only.** Gaps inside records could still sink it. If fewer than 25 are left at the counts step, Stage A does not run and no rule is changed to save it.
+- **Rule versions counted: four.** Three on the 322-station pool (midpoint 22 pairs in 3 ranges, both ends 19, either end up to 27 in 5) and this one. The wider pool is what moved it from 22 to 27, while the new winters rule took pairs away.
+- 9 of the 13 Utah pairs would also qualify for Stage A. They stay out of its verdict, as before. If the minimums cannot be met, Stage A is redesigned or dropped before anything is scored.
 
 ## 7. Rules
 
@@ -196,13 +210,13 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 - **Storm-to-storm change.** One ratio for every storm will be wrong in blocked or upslope storms, where the base can get as much as the top.
 - **Height or position.** Couples up to 30 km apart mix height with rain shadow, more than ewg-1's pairs did.
 - **Wind, drifting and summits.** SNOTEL gauges sit in sheltered clearings and miss some blown snow. If high gauges miss more, the true ratio is steeper than ours.
-- **Which stations survive.** Stage A can use only stations that existed by 2004, so it may have fewer pairs. The counts will say.
+- **Which stations survive.** Stage A can use only stations with 5 shared winters in 2004-14: 27 of 42 pairs at most. New Mexico has none, and Wyoming is only in set T.
 
 ## 9. Now, later, and cost
 
 | When | Step | Owner and model |
 |---|---|---|
-| First | Count SNOTEL gauge winters (counts only, needs Brian's yes) | data-engineer, Sonnet 5.6 |
+| Done | Count SNOTEL gauge winters, dates only (runs 52454998697 and 52459854326) | forecasting, Opus 5.6 |
 | Then | Verifier review; bind on main | verifier, Opus 5.6 |
 | After binding | Rules file, set T list, slope fitting and scorer, tested on made-up data (finds a planted gain, passes a null about as rarely as it should) | forecasting, Opus 5.6 |
 | After binding | Extractor: R2 first, then only missing station-winters | data-engineer, Sonnet 5.6 |
@@ -213,15 +227,16 @@ Near leads 1 to 3 decide leads 0 to 3. Leads 4 to 7 are read only if near passes
 | 2028-05-01 | Stage B, base, if set L is full by then | forecasting and verifier, Opus 5.6 |
 | Only after a pass and a separate yes | App and map change behind `forecast.elevationWater`, which stays off until then | product-ux and data-engineer, Sonnet 5.6 |
 
-**Data cost.** Training needs up to 322 stations x 10 winters; Stage A adds up to 110 pair stations x 10, plus set T. That is at most about 4,400 station-winters, less what ewg-1 already saved in R2. NRCS limited our requests on 2026-12-28, so the pull must be paced and resumable. Stage A needs no NBM files. Stage B needs NBM cut-outs for its days, for the map check and the reference arm. PRISM would be one small set of grids, size not checked. No new paid service.
+**Data cost.** Training now needs up to 816 stations x 10 winters (fewer, since only stations in a couple count); Stage A adds up to 110 pair stations x 10, plus set T. That is at most about 9,300 station-winters, twice the earlier plan, less what ewg-1 already saved in R2. NRCS limited our requests on 2026-12-28, so the pull must be paced and resumable. Stage A needs no NBM files. Stage B needs NBM cut-outs for its days, for the map check and the reference arm. PRISM would be one small set of grids, size not checked. No new paid service.
 
 ## 10. Decisions for Brian
 
-1. **Approve the SNOTEL count, then registering ewg-2 and running Stage A if the count is enough?** Recommended: yes. It can end a weak idea months early.
+1. **Register ewg-2 and run Stage A?** The count is done and is just enough on paper. Recommended: yes, after the verifier passes this version. It can end a weak idea months early.
 2. **Judge top and base separately?** This is a new rule. Recommended: yes, knowing the likely result is at best a changed top and an unchanged base. If no, nothing goes live until the base is checked, 2028-05-01 at the earliest on current board counts, and one failed half turns both off.
 3. **Accept a verdict no earlier than 2027-12-15, and cancel ewg-1's 2027-05-01 look?** Recommended: yes. Results by height for November and December 2026 are partly open, so those days cannot count.
 4. **PRISM:** may we use it as a cross-check, and will you send the license question?
 5. **After a Stage A pass, allow a preview on your device only,** labelled "estimate, base not checked"? Recommended: yes. It would not be a claim of better accuracy.
+6. **Hold the terrain-map scoring of 2026-27 until after 2027-12-15, and leave this winter's by-height board tables in the Verify report unread until the base look?** (Section 11.) Recommended: yes. Otherwise Stage B is no longer a clean test.
 
 ## 11. Other work this could collide with (checked 2026-12-29)
 
@@ -269,4 +284,5 @@ Added by the forecasting agent while applying these: the base's own date (2028-0
 4. The same rules apply to Stage B, with Utah.
 5. Storms follow the house rule and are never split for counting or resampling. Resampling by storm is added.
 6. Conflicts with other work: section 11.
-7. Pine Creek Pass is 695:ID, so its name is looked up in the whole list, not only in Wyoming.
+7. **Still open for the verifier:** "area" in the by-area resampling and the leave-an-area-out fitting is not defined yet. It must be, before binding and before any reading is opened.
+8. Pine Creek Pass is 695:ID, so its name is looked up in the whole list, not only in Wyoming.
