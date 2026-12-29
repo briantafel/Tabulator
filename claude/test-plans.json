@@ -969,11 +969,11 @@
    "files": [
     {
      "path": "claude/plan-wind-development-2026-12-29.md",
-     "sha256": "3f0e6b3ceded209f5594a9cc3cc20fef42c7f33124fd79f4041291be14c1ad8c"
+     "sha256": "4ff4aa74923bee53a048ca89e038a302f622eed0c61afb3eec31e49375e5182b"
     },
     {
      "path": "scripts/wind/dev-track.json",
-     "sha256": "aff21bd15849a2cf931172fca1413e055454809bfe5da96305be38949ed3437c"
+     "sha256": "8be19e6a6a57139a593639cfbdf80f0dda3eb11794f13d298a5255d157232161"
     }
    ],
    "looks": [
@@ -984,24 +984,24 @@
     }
    ],
    "needs": "HRRR pulled at 45 stations already in the archive (past winters), then weekly at open stations. NBM is parked",
-   "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters",
+   "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)",
    "source": "R2 wind-obs, NOAA HRRR archive",
-   "results_where": "private R2 wind/dev/ and the weekly run log (not built yet)",
+   "results_where": "private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml. First result pending",
    "feeds": [
     "wind-obs"
    ],
    "look_note": "runs weekly after the first result; one week's score is mostly noise",
-   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). dev-track.json may change; update its hash here.",
+   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). Pull and scorer built, verified and on main (ed87ee6c, 2026-12-29), started by hand only. No score seen yet. Before the first score: the second round of scorer changes in the plan. dev-track.json may change; update its hash here.",
    "page_id": "wind-dev",
    "thread": "Wind",
    "stage": "design",
    "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
-   "found": "Not started. The archive already holds gusts at 41 stations never compared with HRRR.",
+   "found": "No result yet. The pull and the scorer are built and checked.",
    "dataUsed": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Scorer changes, then pull HRRR at the 45 stations, then the first result.",
+   "next": "Pull HRRR for the five past winters, make the last scorer changes, then the first result.",
    "nextWho": "data-engineer, Sonnet 5.6",
    "nextDate": "2027-01-03",
    "better": "Sharp summits are what it lacks: their free history goes back only 7 days.",

@@ -42,8 +42,14 @@ Made-up weather, 15 stations, windy 12% of days, a forecast as good as HRRR in C
 
 **One week says almost nothing.** Read the season so far, and look for something broken rather than something better. The steady gains will come from the past winters and from new ideas. Scoring the same past winters again each week gives the same answer, so the job skips it until something changes.
 
+**Each candidate is compared on its own days.** The cells around a locked station stay closed this winter, so "highest gust in the cells around" (D3) has no value at five stations: Homewood (HMDC1), the Brighton road station (UTBTN), White Pine (UTWLC), Cardiff Peak (IFF) and Brighton (PC056). With one common set of days, D3 would have removed those five for every candidate. So each candidate meets the refitted HRRR only on the days both have. D3 is judged on fewer stations, and its score must not be put beside another candidate's; the past winters answer that.
+
 ## When a candidate earns a real test
-It beats HRRR with a refitted multiplier on the left-out past winters with its whole 90% range above zero, in at least 4 of 5 winters and most regions. On ordinary readings it also beats the locked number. It is no worse at 30 mph, and not clearly worse this winter. This bar was set before any score was seen. That earns a test, not a claim: with seven tries, the best one always looks better than it is.
+It beats HRRR with a refitted multiplier on the left-out past winters with its whole 90% range above zero, in at least 4 of 5 winters and most regions. On ordinary readings it also beats the locked number. It is no worse at 30 mph. Winters and regions are counted with both kinds of reading together.
+
+It must also not be clearly worse this winter: the season so far, both kinds of reading, at least 20 windy station-days (about two weeks). Until then that condition is open, and open is not a pass. So a "yes" from the past winters alone is never the whole answer.
+
+This bar was set before any score was seen. That earns a test, not a claim: with seven tries, the best one always looks better than it is.
 
 ## Changes to the scorer (data-engineer/wind-past-winter-pull, before the pull and before any score)
 1. **Stations:** take the 45 of `dev-track.json`; rebuild `dev-stations.json`. `kind_of()`: high, middle or low from `lower_share` alone; drop `NAMED_PASSES`. `region_of()` stays.
@@ -55,12 +61,21 @@ It beats HRRR with a refitted multiplier on the left-out past winters with its w
 7. **`measure()`, `step_up()`, `week_line()`:** three tables, reference D0R, the checks in `step_up`, and the run without Berthoud. A winter or region whose gain is missing is not counted as better or worse.
 8. **`READINGS`:** rewrite to match. **Tests:** an hourly report ending 08:50 is dropped and one ending 09:00 kept; a gust of 80 km/h in one hourly peak makes a windy day; mean 0 with no gust is calm, and ice after 3 hours; a made-up world where hourly peaks read 20% higher gives the same height number as without; no value is ever fitted across the two kinds.
 
+## Changes to the scorer, second round (data-engineer, before the first score; `scripts/wind/dev_score.py`)
+Words in `dev-track.json`: `weekly.station_days`, `lock.cells_not_stored`, `step_up.this_winter`, `step_up.past_line`. The pull and the past-winter tables do not change.
+1. **`report_rows()`, `tables()`:** the weekly report compares pairs, each candidate with `against(cand)` on the station-days where both have a value; D0 on its own days. `run_past()` keeps the common set.
+2. **Weekly printout:** per candidate the stations, station-days, windy station-days, both CSIs on those days, the gain and its range. Name the stations without D3 all season; warn about any not in `lock.cells_not_stored`.
+3. **`week_line()`:** add the state of (e), open, holds or fails, only from the deciding table of the season so far. Not from the new days, nor from BRW, EMPUT and SLIDE. No range or under 20 windy station-days is open.
+4. **`step_up()`, `table_lines()`:** `all` becomes `past_all`, with `"this winter (e)": "open"` beside it. The line reads "yes on past winters; (e), this winter, still open".
+5. **`READINGS`:** rewrite the "same station-days" line and add (e).
+6. **Tests:** a station without D3 stays in the tables of the others, with D3's gain from its own days; a candidate that joins later removes no earlier day; 19 windy days or no range is open, 20 with the high end below 0 fails; the deciding table is both kinds for D1 to D5 and ordinary for D0R; the past line is never a bare yes.
+
 ## Steps
 | # | Step | Who | When |
 |---|---|---|---|
 | 1 | Pull HRRR (gust, 80 m wind, winds at three pressure levels, ground height) at the 45 stations, past winters. Skip what is held. Test on one run first, then pull | data-engineer, Sonnet | 30-31 Dec |
 | 2 | Ground heights and exposure of the 45, by the committed method | data-engineer, Sonnet | with 1 |
-| 3 | Scorer on `wind_core.py` and `live_core.py`, guard first; tests on made-up data | data-engineer, Sonnet | 31 Dec - 2 Jan |
+| 3 | Scorer on `wind_core.py` and `live_core.py`, guard first; tests on made-up data. Built and verified (ed87ee6c); second round above still to do | data-engineer, Sonnet | 31 Dec - 2 Jan |
 | 4 | **First result:** the locked HRRR, the refitted one and candidates 1 to 4 on five past winters | forecasting, Opus | target 3 Jan |
 | 5 | Weekly job, Tuesdays, own workflow, writes only under `wind/dev/` | data-engineer builds, ops (Sonnet) schedules | first run 5 or 12 Jan |
 | 6 | Check of the guard and the first result before anyone acts on it | verifier, Opus | with 4 |

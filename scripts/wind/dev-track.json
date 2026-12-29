@@ -10,7 +10,24 @@
    "The stations of the hold wind-held-out-stations, any winter",
    "Writing outside wind/dev/ in the private bucket"
   ],
-  "may": "Past winters to 2026-04-30 everywhere else, the Colorado four included: their verdict is given, so they may teach but no longer prove."
+  "may": "Past winters to 2026-04-30 everywhere else, the Colorado four included: their verdict is given, so they may teach but no longer prove.",
+  "cells_not_stored": {
+   "rule": "From 2026-11-01 the pull stores no value for a grid cell that holds a locked station or whose middle is within 2 km of one. This stays: such a cell is a station-point forecast of the locked test.",
+   "effect": "D3 needs its whole box, so this winter D3 has no value at stations near a locked one. Past winters are whole, so D3's fit and its past score are not touched.",
+   "no_D3-5x5": [
+    "hads:HMDC1",
+    "rwis:UTBTN",
+    "rwis:UTWLC",
+    "nws:IFF",
+    "nws:PC056"
+   ],
+   "no_D3-3x3": [
+    "rwis:UTWLC",
+    "nws:IFF"
+   ],
+   "why": "One of the 25 cells is closed at each: SCTAM's at HMDC1, HDP's at the other four. At UTWLC and IFF it is among the inner nine. Worked out from positions and the HRRR grid alone, no wind read.",
+   "never": "The largest of the cells that are left does not stand in for the whole box: it reads lower than what D3's multiplier was fitted on. The closed cell is not opened either."
+  }
  },
  "pools": {
   "past": {
@@ -182,7 +199,7 @@
   "per_kind_of_reading": "In the log fit each kind of reading has its own starting level (intercept); the height, exposure, free-wind and place numbers are shared. The shift is fitted for each kind of reading apart, for D0R and D1 to D5 alike. A shift needs 20 windy station-days of that kind in the rows it is fitted on, else those rows get no value and are counted. D0 keeps its one number everywhere. A resort uses the ordinary shift."
  },
  "measures": [
-  "Three tables: ordinary readings, hourly peaks, both together. Same station-days for every candidate in a table",
+  "Three tables: ordinary readings, hourly peaks, both together. Past winters: the same station-days for every candidate in a table. This winter: weekly.station_days",
   "CSI, hit rate, false alarms and calls over events at 45 mph, and the same at 30 mph",
   "gain on D0R, on D0 (ordinary readings only: its number was fitted on them) and on 'same as today', with the 7-day and 3-day block range",
   "spread and middle of the log ratio, by region, kind of place and height gap",
@@ -192,25 +209,40 @@
  "weekly": {
   "when": "Tuesday, after the week's readings are in",
   "does": [
-   "Pulls the week's new HRRR and NBM runs at the open stations",
-   "Scores the new days for every candidate as it stood on the Monday before, then the season so far",
-   "Writes one table and one line saying better, worse or no difference shown"
+   "Pulls the week's new HRRR runs at the open stations. NBM is parked: none is pulled",
+   "Scores the new days for every candidate with the fitted numbers on record at that run, then the season so far. The numbers come from past winters only, and a day once recorded is never recalculated",
+   "Writes the tables, one line per candidate saying better, worse or no difference shown, and the state of step_up condition (e)"
   ],
+  "station_days": {
+   "rule": "This winter each candidate is compared with its reference on the station-days where both have a value (D1 to D5 with D0R, D0R with D0; D0 is shown on its own days). A candidate without a value takes no day away from the others.",
+   "why": "One common set for all would drop HMDC1, UTBTN, UTWLC, IFF and PC056 from every table because of D3 alone, IFF among them: one of the few high places outside the lock that send ordinary readings. It would also drop every earlier day from all tables when a new candidate joins.",
+   "printed": "Per candidate: stations, station-days, windy station-days, its CSI and the reference's CSI on those same days, the gain and its range. For D3 also the names of the stations it lacks. A station that lacks D3 all season and is not named in lock.cells_not_stored is a warning.",
+   "do_not_compare": "D3's CSI with another candidate's: the stations differ. Only gains on the same days count. D3 against the others is read from the past winters, where the days are the same."
+  },
   "skips": "The past winters are not scored again unless the code, this file or their data changed (hash on record): the answer would be the same. A week with no new days says so.",
   "loud": "Red when the guard refuses nothing at all (the lock is not working), when a source is missing, or when under half the open stations reported."
  },
  "step_up": {
   "needs": [
-   "Both kinds of reading together: gain in CSI at 45 mph on D0R with the whole 90% range above 0",
-   "Ordinary readings alone: CSI above D0 and not below D0R",
-   "Better than D0R in at least 4 of 5 winters (a winter counts with 10 or more windy station-days; with fewer than 4 such winters nothing steps up) and in more than half of the regions with 20 or more windy station-days",
-   "CSI at 30 mph not below D0R, and calls 0.67 to 1.5 times events in each kind of reading",
-   "On this winter's open stations: not clearly worse than D0R (the high end of the season's range is not below 0)"
+   "(a) Both kinds of reading together: gain in CSI at 45 mph on D0R with the whole 90% range above 0",
+   "(b) Ordinary readings alone: CSI above D0 and not below D0R",
+   "(c) Better than D0R in at least 4 of 5 winters (a winter counts with 10 or more windy station-days; with fewer than 4 such winters nothing steps up) and in more than half of the regions with 20 or more windy station-days",
+   "(d) CSI at 30 mph not below D0R, and calls 0.67 to 1.5 times events in each kind of reading",
+   "(e) On this winter's open stations: not clearly worse than D0R, read as step_up.this_winter says"
   ],
+  "counts": "Confirmed. The winter and region counts of (c) come from the past-winter table of both kinds of reading, all stations, gain on D0R. For D0R itself: the past-winter table of ordinary readings, gain on D0. The run without Berthoud is shown and decides nothing.",
+  "this_winter": {
+   "line": "Condition (e) is the line of the season so far, open stations without BRW, EMPUT and SLIDE, from the latest weekly run when the candidate's own rules file is written. The new-days block and the block of those three stations never decide it.",
+   "table": "D1 to D5: the table of both kinds of reading, gain on D0R, on the candidate's own station-days (weekly.station_days). D0R: the table of ordinary readings, gain on D0. The other tables are shown and decide nothing.",
+   "states": "open: under 20 windy station-days in that comparison, or no range. fails: the high end of the 90% range is below 0. holds: anything else.",
+   "open_is_not_a_pass": "Nothing steps up while (e) is open. With no data 'not clearly worse' would always be true. 20 windy station-days take about two weeks.",
+   "weak": "holds means only that no clear harm was seen. It is never quoted as a gain."
+  },
+  "past_line": "The past-winter score can answer (a) to (d) only. Its line reads 'yes on past winters; (e), this winter, still open', never a bare yes.",
   "then": "Its own rules file, frozen on main, tested on later days only (live-prereg.json, development.newcomer).",
   "caution": "With seven candidates the best one looks better than it is. That is why the step up only earns a test.",
   "set": "2026-12-29, before any score of this track was seen",
-  "D0R": "Steps up when, on ordinary readings, its gain on D0 has the whole 90% range above 0, it is better in at least 4 of 5 winters, and calls are 0.67 to 1.5 times events.",
+  "D0R": "Steps up when, on ordinary readings, its gain on D0 has the whole 90% range above 0, it is better in at least 4 of 5 winters, and calls are 0.67 to 1.5 times events. Then (e), as step_up.this_winter says for D0R.",
   "D7": "Set now, for when GFS is in. Each lead by itself: gain on 'same as today' with the whole 90% range above 0, CSI above chance and above 'always windy' (live-prereg.json, extra_floor), better in at least 4 of 5 winters and more than half of the regions, calls 0.67 to 1.5 times events.",
   "D6": "Set when there are two winters of NBM 5.0."
  },
@@ -223,7 +255,9 @@
    "A report with a mean of exactly 0 and no gust row is calm with a gust of 0: the loader writes no row for a gust of 0. Three hours of it is ice, by the ordinary rule.",
    "Otherwise the nws feed rule: no gust says nothing, a mean over the line is windy, a gust without a mean is judged by the gust. Ice rules unchanged."
   ],
-  "why_apart": "An hourly peak catches every gust and an ordinary report only recent ones, and fire-weather masts are lower than airport masts. The same wind reads differently. So the two kinds never share a multiplier (fit.per_kind_of_reading)."
+  "why_apart": "An hourly peak catches every gust and an ordinary report only recent ones, and fire-weather masts are lower than airport masts. The same wind reads differently. So the two kinds never share a multiplier (fit.per_kind_of_reading).",
+  "ski_area_stations": "The eight count as ordinary. They have no past rows to set a kind from, they are read by the same nws feed rule as the locked test's new summits, and a resort uses the ordinary multiplier. Not proven: a station's gust may be the highest of its whole reporting interval. If so it reads high for every candidate alike, which shows in the middle of its log ratio (a diagnostic, decides nothing).",
+  "hads_this_winter": "Confirmed: a HADS station keeps the kind set from its past rows, and hourly_peak keeps its rules and its multiplier when it is read through the nws feed. It is the same instrument; the feed only drops the label (every gust there is marked obs)."
  },
  "places": {
   "regions": "As region_of() in dev_stations.py: Northeast (east of 80 W), Sierra (west of 114.04 W), New Mexico (south of 37 N), Tetons-Yellowstone (43 N and north), Wasatch (west of 109.05 W), else Colorado. Approved.",
@@ -242,6 +276,19 @@
     "regions approved; kinds of place by terrain only",
     "four stations out: XMSNV, YLWM8, VT014, WSDNV",
     "this winter's airports keep the airport truth rules"
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "seen": "No score, no count of windy days and no reading. Station positions, the HRRR grid and the code at ed87ee6c only.",
+   "why": "Verifier's review of ed87ee6c, before the first score.",
+   "what": [
+    "D3 near locked stations: each candidate is compared with its reference on its own station-days this winter; the closed cells stay closed; five stations named",
+    "(c) counts confirmed: both kinds against D0R, D0R on ordinary readings against D0",
+    "(e) fixed: which table, 20 windy station-days, open is not a pass; now asked of D0R too",
+    "the past-winter line must say (e) is still open",
+    "ski-area stations ordinary, HADS through the nws feed hourly_peak: both confirmed",
+    "weekly.does no longer names NBM"
    ]
   }
  ]
