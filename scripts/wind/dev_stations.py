@@ -25,6 +25,7 @@ sys.path.insert(0, str(HERE))
 import terrain_search as ts  # noqa: E402  (its getSamples request, with retries and a loud stop)
 
 IEM = "https://mesonet.agron.iastate.edu/api/1/station/{}.json"
+NWS = "https://api.weather.gov/stations/{}"
 NETWORKS = {"hads": "_DCP", "rwis": "_RWIS", "iem": "_ASOS"}
 RADIUS_M, STEP_M, SUMMIT_SHARE = 500.0, 40, 0.8
 NAMED_PASSES = ("pass", "summit", "mt rose", "monte cristo", "spooner")
@@ -109,17 +110,23 @@ def main(out: str) -> int:
     from dev_guard import locked_stations
     repo, locked = repo_stations(), {s["id"]: s for s in locked_stations()}
     result, missing = {}, []
+    past = json.loads((HERE / "prereg.json").read_text())["station_pool"]["stations"]
+    listed = {s["station_id"].split(":")[1]: s["elevation_m"] for s in past}
     for station, pool in wanted().items():
         prefix, sid = station.split(":", 1)
         mine = repo.get(sid, {})
         meta = iem_meta(prefix, sid) if prefix in NETWORKS else None
         meta = meta or {}
+        if prefix == "nws" and "lat" not in mine:   # the Weather Service's own position
+            nws = get_json(NWS.format(sid))
+            meta = {"longitude": nws["geometry"]["coordinates"][0], "latitude": nws["geometry"]["coordinates"][1]}
         if sid in locked and pool == "past":
             lat, lon, src = locked[sid]["lat"], locked[sid]["lon"], "live-prereg.json"
         elif "lat" in mine:
             lat, lon, src = mine["lat"], mine["lon"], "repo wind-stations.json"
         else:
-            lat, lon, src = meta.get("latitude", meta.get("lat")), meta.get("longitude", meta.get("lon")), "IEM metadata"
+            lat, lon = meta.get("latitude", meta.get("lat")), meta.get("longitude", meta.get("lon"))
+            src = "api.weather.gov" if prefix == "nws" else "IEM metadata"
         if lat is None or lon is None:
             missing.append(station)
             continue
@@ -127,6 +134,7 @@ def main(out: str) -> int:
         hs = ts.heights(circle(lat, lon))
         ground, lower = hs[0], sum(h < hs[0] for h in hs[1:]) / (len(hs) - 1)
         elev = mine.get("elev", None if mine.get("noElev") else meta.get("elevation"))
+        elev = listed.get(sid, elev) if pool == "past" else elev   # the past test's listed height for the Colorado four
         name = mine.get("name") or meta.get("name") or sid
         result[station] = {"pool": pool, "name": name, "lat": round(lat, 6), "lon": round(lon, 6), "position_from": src,
                            "elev_m": None if elev is None else round(float(elev)), "ground_m": round(ground, 1),
