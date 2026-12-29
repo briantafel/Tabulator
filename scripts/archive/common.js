@@ -81,7 +81,11 @@ export async function fetchText(url, { retries = 2, delayMs = 2000, headers = {}
         // retry429: false — the caller stops the whole source instead of
         // spending minutes per request waiting out a quota (archive run
         // 2026-11-11, cancelled at its 60-min limit with nothing uploaded).
-        if (!retry429) { const e = new Error("HTTP 429 (rate limited)"); e.rateLimited = true; throw e; }
+        if (!retry429) {
+          const e = new Error("HTTP 429 (rate limited)"); e.rateLimited = true;
+          e.body = String(text); e.retryAfter = res.headers.get("retry-after");   // which limit it was, for the caller's log
+          throw e;
+        }
         wait = 60000 * (attempt + 1); throw new Error("HTTP 429 (rate limited)");
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
