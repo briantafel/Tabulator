@@ -68,11 +68,11 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Status: draft. Owner: forecasting.
 - Plan: `claude/prereg-elevation-water-ewg-2-DRAFT.md` (branch data/ewg-2-station-count, not on main)
 - Looks: 2027-05-05 (top and shape, possible); 2028-05-01 (top and shape last look; base)
-- Needs: Nine training winters of long-term SNOTEL records, 2014-15 to 2022-23 (stage A); storms from 2026-11-01 and days after binding (stage B)
+- Needs: Ten training winters of long-term SNOTEL records, 2014-15 to 2023-24 (stage A); storms from 2026-11-01 and days after binding (stage B)
 - How much: see the draft's Minimums section; not final
 - From: NRCS historical records
 - Results: not stated
-- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about 10 to 12 January 2027 for its tier checks. Draft sections 3 (training winters) and 14 (the 2024 replay).
+- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about 10 to 12 January 2027 for its tier checks. Sixth rule version, 2026-12-29: winter 2023-24 is back in training and the 2024 replay is gone from it (sections 3 and 14).
 
 ### any-snow-2024: Chance of any snow: one check on February to April 2024
 
@@ -84,17 +84,6 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - From: Open-Meteo Previous Runs, SNOTEL
 - Results: private R2 trials/any-snow-2024/, then this entry
 - Note: Frozen 2026-12-29 before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Not pinned: the job file that pulls and scores.
-
-### replay-2024: Replay our blend on January to April 2024
-
-- Status: draft. Owner: forecasting.
-- Plan: `claude/ideas-elevation-faster-2026-12-29.md` (branch data/ewg-2-station-count, not on main)
-- Looks: not stated (no date promised; February 2027 at the earliest)
-- Needs: Previous model runs January to April 2024, gauges, and Stage A's frozen slopes
-- How much: 12 storm weeks for a tier answer; 30 station-days
-- From: Open-Meteo Previous Runs (not pulled), SNOTEL
-- Results: not stated
-- Note: Designed, not registered or run. It may stop or support the height fix, never pass it. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7.
 
 ### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
 
@@ -238,6 +227,14 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict
 - Note: Correction C1 (2026-12-29, after the scores) changes no verdict.
 
+### replay-2024: Replay our blend on January to April 2024
+
+- Status: dropped. Owner: forecasting.
+- Plan: `claude/ideas-elevation-faster-2026-12-29.md` (branch data/ewg-2-station-count, not on main)
+- Results: not stated
+- Dropped 2026-12-29 (Brian): Yes to freezing the any-snow check on its own and releasing winter 2023-24 to the elevation test. The height half is dropped for good; the any-snow half is now the test any-snow-2024.
+- Note: Dropped 2026-12-29 before any pull or score. Designed, not registered or run. It may stop or support the height fix, never pass it. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7.
+
 ### wind-past-winter: Past-winter wind gust test
 
 - Status: done. Owner: forecasting.
@@ -333,23 +330,23 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 Holding deletes nothing. Every hold has a release condition. PROPOSED means not in force until Brian approves.
 
-### winter-2023-24-training: PROPOSED, not in force
+### winter-2023-24-training: released
 
-- What: Winter 2023-24 (mountain gauge records and what is learned from them), left out of ewg-2's training; the draft trains on nine winters, 2014-15 to 2022-23. Held, not lost.
-- Where: NRCS history (long records not pulled); ewg-1 totals for winters 2014-24 are in R2 under elevwater/ewg-1/ (path from scripts/elevwater/held.py; the bucket was not listed from here)
-- Held by: ewg-2. Why: So a replay of January to April 2024 is judged on a winter the slopes have not seen. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.
-- May still use it: Jobs already on main that score the ensembles at mid stations keep running. No by-height reading, fit, trial or fact line, and no training, until the replay has run. Nothing is deleted or moved.
-- Released when: The January to April 2024 replay has been run once; the winter then goes into the next ewg version, into the next ewg version
-- Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (sections 3 and 14)`, `claude/ideas-ledger.json`
+- What: Winter 2023-24: mountain gauge records and anything learned from them. In use again: it trains the ewg-2 height ratios (ten winters, 2014-15 to 2023-24).
+- Where: Daily snow-water, depth and precipitation readings: R2 archive/source=snotel/month=2023-11 to 2024-04 (the same place and shape as every other winter, so any model or agent reads it the usual way; stations near resorts). ewg-1's pair totals: R2 elevwater/ewg-1/ (path from scripts/elevwater/held.py). Long gauge records for the wider station pool: NRCS history, to be saved in R2 elevwater/ewg-2/. What is learned from it: the ewg-2 draft (branch data/ewg-2-station-count), then the slopes file it binds; this entry is the index. The bucket was not listed for this entry.
+- Held by: ewg-2. Why: Brian said yes on 2026-12-29 (about 11:26 New York) to freezing the any-snow check and then releasing winter 2023-24 to the elevation test. Cost, for good: once the height ratios have learned from it, no later test of height, or of height together with the any-snow model, may be judged on January to April 2024. History: held earlier the same day for a replay, on terms that did not cover a partly complete winter; the probe (run 52547657979) found ECMWF only from 2024-02-04.
+- May still use it: Any training, fit, by-height reading, fact line or trial. Not allowed: judging a height rule on it, changing the frozen any-snow check because of it, or setting any forecast against it before that check is scored. Nothing is deleted or moved.
+- Released when: Released 2026-12-29, into ewg-2, sixth rule version
+- Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (section 3)`, `claude/ideas-ledger.json`
 
-### jan-apr-2024-replay: PROPOSED, not in force
+### jan-apr-2024-replay: held
 
-- What: Past model runs and gauges, January to April 2024, reserved for one shared replay
-- Where: not pulled (design of 2026-12-29; the bucket was not listed from here)
-- Held by: replay-2024. Why: It can be scored honestly only once. Brian approved on 2026-12-29, on these terms: (1) check first that the weather model data exists for January-April 2024; (2) if it is not there, the winter goes straight back into use; (3) if it is there, the shared replay is run once, then the winter is released and goes into the next ewg version. Nothing learned from that winter is ever deleted or moved. This is the approval of record; an earlier line calling it settled is not. Probe of 2026-12-29 (run 52547657979, dates only, 10 western points, Open-Meteo Previous Runs): PARTLY there. ECMWF starts 2024-02-04, GFS and GEM 2024-01-20 (day 1; each later day of lead starts one day later, so day 3 is 02-06, 01-22, 01-22; day 7 is 02-10, 01-26, 01-26). No holes after the start, through 04-30. All three together: 87, 86, 85 of 121 days at days 1, 2, 3; 81 at day 7. The terms do not say what 'partly' means: that is open, so the status stays proposed.
-- May still use it: Station lists and a probe that the models exist. No scoring before the one registered run.
-- Released when: The one replay has been run
-- Rules: `branch data/ewg-2-station-count: claude/prereg-elevation-water-ewg-2-DRAFT.md (section 14)`, `claude/ideas-ledger.json`
+- What: Past model runs, January to April 2024 (ECMWF, GFS, GEM), reserved for the one any-snow score
+- Where: Open-Meteo Previous Runs (not pulled). When pulled: R2 trials/any-snow-2024/, never archive/, where the daily Verify would score it
+- Held by: any-snow-2024. Why: Brian said yes on 2026-12-29 (about 11:26 New York) to freezing the any-snow check and then releasing winter 2023-24 to the elevation test. The runs can be scored honestly only once. Dates (run 52547657979): all three models from 2024-02-04, 02-05 and 02-06 at days 1, 2 and 3, no holes to 04-30. The gauges of that winter are no longer held.
+- May still use it: The one frozen any-snow score. No other pull, score or comparison of our blend or its models on these dates until then. Jobs already on main that score the ensembles at mid stations keep running.
+- Released when: The any-snow check has been scored once
+- Rules: `claude/prereg-any-snow-2024-2026-12-29.md`, `scripts/trials/anysnow_2024.json`
 
 ### ewg-2-sealed-stations: PROPOSED, not in force
 
