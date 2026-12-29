@@ -295,13 +295,34 @@
      "words": "no sign",
      "why": "Ahead in both winters, clear in one, but does not clear the luck check (the best of 33 ideas does as well by luck in 2 draws of 10). 40 mm does not apply.",
      "note": "The gains are November's (run 46489374122), reproduced. New here: storm ranges and the luck check. The comparator's factors were fitted on 2024-25, which flatters the blend when 2024-25 is judged."
+    },
+    {
+     "date": "2026-12-29",
+     "kind": "proof",
+     "run_id": 52578987937,
+     "code_commit": "cd36005a",
+     "rows": 6630,
+     "station_days": 2210,
+     "storms": 8,
+     "diff": {
+      "early 2024": 0.0283
+     },
+     "range95": {
+      "early 2024": [
+       -0.0101,
+       0.0666
+      ]
+     },
+     "beats_luck": null,
+     "words": "no answer",
+     "why": "The deciding 95% range (leave one storm out) includes 0. 26 resorts. Test any-snow-2024."
     }
    ],
    "ideas_tried_so_far": 33,
    "kill_rule": "old_winter_rules.killed in this file",
    "blocked": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
    "next": {
-    "step": "No more old-winter runs. Its one independent check is any-snow-2024 in the test list: frozen, not scored. This season stays closed until the date cut is built.",
+    "step": "Nothing to run now. Early 2024 is used up. A further check needs new storms and a new plan written first. This season stays closed until the date cut is built.",
     "date": null,
     "who": "forecasting, Opus 5.6"
    },

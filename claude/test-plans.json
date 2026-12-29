@@ -539,7 +539,7 @@
    "id": "any-snow-2024",
    "title": "Chance of any snow: one check on February to April 2024",
    "owner": "forecasting",
-   "status": "bound",
+   "status": "done",
    "files": [
     {
      "path": "claude/prereg-any-snow-2024-2026-12-29.md",
@@ -575,42 +575,45 @@
     }
    ],
    "looks": [],
-   "look_note": "no date: one run, by hand, once the verifier has passed the job",
    "needs": "Open-Meteo Previous Runs for 2024-02-03 to 05-01 (not pulled) and SNOTEL daily readings (held)",
    "how_much": "6 storms, 10 weeks, 20 resorts, 90% of station-days",
    "source": "Open-Meteo Previous Runs, SNOTEL",
-   "results_where": "private R2 trials/any-snow-2024/, then this entry",
+   "results_where": "run 52578987937 (log) and private R2 trials/any-snow-2024/result.json",
    "feeds": [],
-   "unchecked": "one-off past pull (no live feed)",
-   "notes": "Frozen 2026-12-29 (cd36005a) before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Same day, before any score: gauge files copied and fingerprinted (run 52574410324), the job written, and a dated note added to the plan, so the plan's fingerprint was updated. No rule changed.",
+   "notes": "Frozen 2026-12-29 (cd36005a) before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Same day, before any score: gauge files copied and fingerprinted (run 52574410324), the job written, and a dated note added to the plan, so the plan's fingerprint was updated. No rule changed. Result recorded 2026-12-29. The plan and frozen files say 28 resorts; 26 had readings.",
    "thread": "Models and weights",
-   "stage": "testing",
+   "stage": "stopped",
    "does": "Tests the chance-of-any-snow model once, on a part-winter neither it nor our blend was fitted on.",
-   "found": "Nothing scored. The rules, model and station list are frozen.",
+   "found": "No answer. The model scored 0.028 higher than our blend, but with 8 storms the range runs from 0.010 lower to 0.067 higher, so it could be no gain at all. It used 26 resorts: Kirkwood's and Telluride's gauges did not exist yet.",
    "dataUsed": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "Verifier checks the job. Then it is started once, by hand.",
-   "nextWho": "verifier, Opus 5.6",
+   "next": "Done. It is never run again.",
+   "nextWho": "forecasting, Opus 5.6",
    "nextDate": "",
-   "better": "Nothing may change now.",
-   "use": "A pass lets us say \"confirmed on one part-winter\". It helps \"will it snow\", not powder days.",
+   "better": "",
+   "use": "",
    "links": [
     {
      "to": "event-model",
      "how": "The one independent check of it"
     }
    ],
-   "usableEstimate": "February 2027 at the earliest",
-   "usableSort": "2027-02-28",
-   "usableBasis": "\"No answer\" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.",
-   "lastRun": null,
-   "resultPointer": "claude/prereg-any-snow-2024-2026-12-29.md",
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "No answer is not a pass, so nothing goes live from it.",
+   "lastRun": {
+    "run": 52578987937,
+    "date": "2026-12-29"
+   },
+   "resultPointer": "run 52578987937 (2026-12-29): NO ANSWER",
    "pageTitle": "Any snow, checked on early 2024",
-   "lever": "Nothing left to build",
-   "cannot": "More storms: that spring is what it is",
-   "pageKind": "Test"
+   "lever": "",
+   "cannot": "",
+   "pageKind": "Test",
+   "result": "run 52578987937 (2026-12-29): NO ANSWER. Gain in hit score at equal calls +0.028 (blend 0.611, model 0.640), 2.5 mm, days 1-3, 2024-02-06 to 04-30. 95% ranges: whole storms +0.003 to +0.056, weeks +0.006 to +0.054, leave-one-storm-out -0.010 to +0.067. The widest decides, and it includes 0. 8 storms, 13 weeks, 6,630 rows, 92.9% usable. 26 resorts, not 28: Kirkwood (Lost Lakes gauge, began September 2024) and Telluride (Alta Lakes gauge, began September 2025) had no gauge that winter (run 52580379694, dates only). Verifier confirmed. Scored once; no rerun, other window or other threshold",
+   "useStatus": "waiting for a test"
   },
   {
    "id": "replay-2024",
@@ -1979,7 +1982,7 @@
    "thread": "Models and weights",
    "stage": "ready",
    "does": "Predicts whether it will snow at all, instead of reading it off the blend.",
-   "found": "Passed in November on both old winters: a small gain at 2.5 mm on days 1-3, none at 10 mm. Checked again on 2026-12-29 at equal calls: no sign, because it does not clear the luck check for 33 ideas tried.",
+   "found": "Passed in November on both old winters: a small gain at 2.5 mm on days 1-3, none at 10 mm. Two checks on 2026-12-29: no sign on the old winters (the luck check is not cleared), and no answer on early 2024.",
    "dataUsed": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges",
@@ -1993,19 +1996,19 @@
    "links": [
     {
      "to": "any-snow-2024",
-     "how": "Its one independent check"
+     "how": "Its one independent check: no answer"
     }
    ],
-   "usableEstimate": "February 2027 at the earliest",
-   "usableSort": "2027-02-28",
-   "usableBasis": "Needs the check on early 2024, the verifier and your yes. That check is small: about a 16 to 32% chance to pass if the gain is real.",
+   "usableEstimate": "No date",
+   "usableSort": "",
+   "usableBasis": "Early 2024 gave no answer. It needs new storms, a new plan, the verifier and your yes.",
    "kind": "Trial",
    "lastRun": null,
    "resultPointer": "Run 46489374122",
    "pageTitle": "Chance of any snow",
    "pageLast": "2026-11-30",
    "lever": "Build the 2026-12-24, days 1-3 cut now",
-   "cannot": "The one run on early 2024",
+   "cannot": "Early 2024 is used up",
    "notes": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut."
   },
   {
@@ -2143,17 +2146,15 @@
   },
   {
    "id": "jan-apr-2024-replay",
-   "status": "held",
+   "status": "released",
    "what": "Past model runs, January to April 2024 (ECMWF, GFS, GEM), reserved for the one any-snow score",
-   "where": "Open-Meteo Previous Runs (not pulled). When pulled: R2 trials/any-snow-2024/, never archive/, where the daily Verify would score it",
+   "where": "R2 trials/any-snow-2024/pull/ (ECMWF, GFS, GEM at 28 resorts, 2024-02-03 to 05-01); the result and pinned gauge copies are beside it",
    "holder": "any-snow-2024",
    "why": "Brian said yes on 2026-12-29 (about 11:26 New York) to freezing the any-snow check and then releasing winter 2023-24 to the elevation test. The runs can be scored honestly only once. Dates (run 52547657979): all three models from 2024-02-04, 02-05 and 02-06 at days 1, 2 and 3, no holes to 04-30. The gauges of that winter are no longer held.",
-   "may_use": "The one frozen any-snow score. No other pull, score or comparison of our blend or its models on these dates until then. Jobs already on main that score the ensembles at mid stations keep running.",
-   "release": "The any-snow check has been scored once",
+   "may_use": "Open again for training, fitting and trials. Not allowed: scoring the any-snow model on it again, or judging any height rule on January to April 2024, ever. Results on these dates are no longer independent for the any-snow model.",
+   "release": "Released 2026-12-29",
    "release_when": {
-    "closed": [
-     "any-snow-2024"
-    ]
+    "date": "2026-12-29"
    },
    "rules": [
     "claude/prereg-any-snow-2024-2026-12-29.md",
@@ -2163,6 +2164,11 @@
     "by": "Brian",
     "date": "2026-12-29",
     "state": "approved: kept for the any-snow check only"
+   },
+   "released": {
+    "date": "2026-12-29",
+    "by": "the hold's own release rule, approved by Brian",
+    "reason": "The one any-snow score has been run (52578987937, NO ANSWER)."
    }
   },
   {
