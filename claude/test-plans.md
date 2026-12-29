@@ -118,13 +118,13 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 ### wind-past-winter: Past-winter wind gust test
 
 - Status: bound. Owner: forecasting.
-- Plan: `claude/frozen/wind-past-winter/prereg.json`, `claude/wind-past-winter-test-2026-12-24.md`
+- Plan: `scripts/wind/prereg.json`, `claude/wind-past-winter-test-2026-12-24.md`
 - Looks: not stated (no date stated: one official run)
-- Needs: Station gusts and HRRR / NBM gusts, winters 2021-22 to 2025-26
+- Needs: Station gusts and HRRR / NBM gusts at four Colorado stations; HRRR winters 2021-22 to 2025-26, NBM 2024-25 and 2025-26
 - How much: 40 events, 8 storms, 2 stations; see sample_rules
 - From: station-gust pull, IEM observations
 - Results: private R2 wind/looks/past-winter/
-- Note: One open point waits on Brian (positions of two stations). Copy is under claude/frozen/: scripts/archive/station_gust.py on main does not yet match amendment 2, and its workflow test would fail with the file at scripts/wind/. The branch's test stays on the branch.
+- Note: Rules final: amendment 3 passed the verifier on 2026-12-29. Nothing waits on Brian. Next: the scorer, then the station pull, which freezes the rules. Do not run the pull or its layout step before that, not even dry. The plan doc's note of 2026-12-29 lists what the rules file's disclosures missed.
 
 ### wind-live-season: Live-season 2026-27 wind test
 

@@ -1,9 +1,9 @@
 {
   "id": "wind-past-winter-prereg-1",
   "written": "2026-12-24",
-  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. Brian, 2026-12-29 00:03 ET, yes to four points: add KMYP; add KC99; an under-covered station leaves that winter only; judge HRRR on three winters. Relayed by the coordinating session.",
+  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. Brian, 2026-12-29 00:03 ET, yes to four points: add KMYP; add KC99; an under-covered station leaves that winter only; judge HRRR on three winters. Relayed by the coordinating session. Brian, 2026-12-29, in chat: readmit K0CO and KMYP under the 500 m terrain rule if the verifier finds that acceptable; the verifier did, with conditions, all applied.",
   "before_any_result": "Written before any gust forecast was compared with any observation. Only row counts per station and year, station metadata and made-up data were looked at.",
-  "change_rule": "Rules may change only by a dated line in amendments, and only before the first of these: any run of counts mode on real data; any tally, by any means, of valid days, windy days or gust values at a pool station in a fit or judging winter; any KMYP reading loaded or looked at; any station-gust forecast row for a pool station read. From then on nothing in this file changes. The reads listed in disclosures came before this rule and do not start the freeze; any later one does, a dry run included. Every output records the sha256 of this file; test/wind-prereg.test.js pins it, and each amendment records the hash it replaced.",
+  "change_rule": "Rules may change only by a dated line in amendments, and only before the first of these, at any station in station_pool.stations, station_pool.held_out or station_pool.excluded: any run of counts mode on real data; any tally, by any means, of valid days, windy days or gust values in a fit or judging winter; any single gust or mean wind value from a fit or judging winter read or looked at; any KMYP reading loaded or looked at; any station-gust forecast row read. The first pull starts the freeze, a dry run included, and so does the pull script's layout step. Its check step (Breckenridge only) and positions step do not. From then on nothing in this file changes. The reads listed in disclosures came before this rule and do not start it. Every output records the sha256 of this file; test/wind-prereg.test.js pins it, and each amendment records the hash it replaced.",
   "amendments": [
     {
       "date": "2026-12-24",
@@ -43,6 +43,20 @@
         "HRRR version history recorded from NOAA's own pages",
         "forecast_key added",
         "False-pass odds and self-test limits re-run for the new layout"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "number": 3,
+      "previous_sha256": "d530d1819e6e40295ab3ea8e25d3d68285d1a97ae5677c4e90df3eb1be5777ec",
+      "seen": "No score, no observed gust, no tally, no forecast value beyond those already in disclosures. USGS ground heights and map positions only.",
+      "why": "The verifier returned FAIL to lock on amendment 2, for wording, and Brian's answer on Berthoud Pass and Monarch Pass came in.",
+      "changes": [
+        "The 500 m terrain rule was committed (91945f65), then run once: K0CO returns at 39.7954, -105.7639; KMYP stays held out",
+        "The last open point in pending_brian is closed",
+        "change_rule: covers every listed, held-out and excluded station and any single reading; the first pull starts the freeze, dry run included",
+        "disclosures: five more runs, and what the two station-gust runs also printed",
+        "'Clearly good' and 'modestly good' defined"
       ]
     }
   ],
@@ -220,6 +234,13 @@
         "elevation_m": 3680
       },
       {
+        "station_id": "iem:K0CO",
+        "name": "Berthoud Pass, summit of Colorado Mines Peak",
+        "lat": 39.7954,
+        "lon": -105.7639,
+        "elevation_m": 3808
+      },
+      {
         "station_id": "iem:KC99",
         "name": "Dakota Hill, summit",
         "lat": 39.8689,
@@ -238,18 +259,9 @@
       "iem:KCPW": "The page's embedded map: 37.49300, -106.80159; the looked-up point 37.4930, -106.8011 is 43 m east of it and is the one used. It is 3.2 km north of the page's own written position (N 37 27 52, W 106 48 16) and 4.8 km north of IEM's. The Forest Service puts Lobo Overlook 0.2 km away (37.4914, -106.8001), and a hiker's report describes a radio site there, which fits 'on a microwave tower'. Against it: the page's words put the station at the top of the ski area, half a mile south of the highway, while this point is north of the pass. So likely, not proven. HRRR's grid point changes with it, so the earlier printed grid points for KCPW no longer apply.",
       "iem:KMYP": "N 38 29 50, W 106 19 11. This is 1.49 km from IEM's position (38.484, -106.3168). The owner's position is used. Held out: see held_out.",
       "rule": "See position_rule.",
-      "iem:K0CO": "N 39 47 45, W 105 45 52, 0.22 km from IEM's position. Held out: see held_out."
+      "iem:K0CO": "terrain_search. The page's written position (N 39 47 45, W 105 45 52) is 62 m away, on ground 33.9 m too low. The Weather Service's own position is about 0.1 km away."
     },
     "held_out": [
-      {
-        "station_id": "iem:K0CO",
-        "name": "Berthoud Pass, summit of Mines Peak",
-        "lat": 39.7958,
-        "lon": -105.7644,
-        "elevation_m": 3808,
-        "ground_m": 3774.1,
-        "why": "Ground at the written position is 33.9 m below the listed height (limit 15 m)."
-      },
       {
         "station_id": "iem:KMYP",
         "name": "Monarch Pass, top of the tram",
@@ -257,12 +269,12 @@
         "lon": -106.3197,
         "elevation_m": 3667,
         "ground_m": 3623.1,
-        "why": "Ground at the written position is 43.9 m below the listed height (limit 15 m)."
+        "why": "Ground at the written position is 43.9 m below the listed height (limit 15 m), and no ground within 500 m comes closer than 36.5 m. So the listed height or the position is wrong, and which one is not known."
       }
     ],
     "position_rule": {
-      "rule": "A position qualifies if its USGS ground height (epqs.nationalmap.gov) is within 15 m of the height the state's page lists. KCPW has three candidates: exactly one must qualify, else it is held out. The other stations are judged on the page's written position: it qualifies, or the station is held out until its owner's position is confirmed. Committed with the lookup script before the first lookup (scripts/wind/ground_heights.py, commit 80b7df24).",
-      "by": "Ground height only. No forecast and no reading played any part, and none may. The dry run of 2026-12-24 read forecasts at KCPW's written position; that position was dropped for its height, not for what the forecasts said.",
+      "rule": "A position qualifies if its USGS ground height (epqs.nationalmap.gov) is within 15 m of the height the state's page lists. KCPW has three candidates: exactly one must qualify, else it is held out. The other stations are judged on the page's written position: it qualifies, or the station is held out until its owner's position is confirmed. Committed with the lookup script before the first lookup (scripts/wind/ground_heights.py, commit 80b7df24). Amended by terrain_search for K0CO and KMYP only.",
+      "by": "Ground height and, for K0CO and KMYP, the named place on a map. No forecast and no reading played any part, and none may. The dry run of 2026-12-24 read forecasts at KCPW's written position; that position was dropped for its height, not for what the forecasts said.",
       "after_freeze": "No position changes after the freeze in change_rule.",
       "heights_m": {
         "iem:KCPW": {
@@ -292,6 +304,93 @@
         }
       },
       "read": "2026-12-29, Actions run 52456187182"
+    },
+    "terrain_search": {
+      "approved": "Brian, 2026-12-29, on the condition that the verifier accept it",
+      "method": "scripts/wind/terrain_search.py, committed as 91945f65 before it was run. USGS 3DEP heights on a 20 m grid within 500 m of the written position; ground within 15 m of the listed height; all of it in one HRRR and one NBM grid cell; some of it within 100 m of the named place (Colorado Mines Peak's LiDAR summit; the upper end of the Monarch Crest Tramway). Same rule for both stations.",
+      "said_openly": "This loosens the height rule after its result. By the grid geometry alone each circle was already known to lie in one HRRR and one NBM cell, so the one-cell test could not fail. The height and named-place tests could, and for KMYP they did. No forecast or reading was involved.",
+      "final": "Run once, 2026-12-29, Actions run 52467143674. No second search, radius, spacing or tolerance. The only way back for KMYP is a position confirmed by its owner, through a dated amendment before the freeze; at the freeze that ends too.",
+      "results": {
+        "iem:K0CO": {
+          "matching_points": 42,
+          "of": 1961,
+          "near_named_place": 39,
+          "highest_ground_m": 3808.1,
+          "position": [
+            39.7954,
+            -105.7639
+          ],
+          "ground_m": 3795.0,
+          "from_written_m": 62,
+          "from_named_place_m": 49,
+          "hrrr_cell": 1058476,
+          "hrrr_edge_m": 549,
+          "nbm_cell": 1815943,
+          "nbm_edge_m": 486,
+          "result": "returns"
+        },
+        "iem:KMYP": {
+          "matching_points": 0,
+          "of": 1961,
+          "near_named_place": 0,
+          "highest_ground_m": 3630.5,
+          "hrrr_cell": 973903,
+          "hrrr_edge_m": 628,
+          "nbm_cell": 1682254,
+          "nbm_edge_m": 733,
+          "result": "stays held out"
+        }
+      },
+      "information_only": {
+        "note": "Same circle around the positions in use. Decides nothing and drops nobody.",
+        "iem:KCPW": {
+          "matching_points": 211,
+          "of": 1961,
+          "hrrr_cells_of_matching_ground": [
+            909121,
+            910920
+          ],
+          "nbm_cells_of_matching_ground": [
+            1581398
+          ],
+          "hrrr_cell": 910920,
+          "hrrr_edge_m": 258,
+          "nbm_cell": 1581398,
+          "nbm_edge_m": 372,
+          "reading": "The exact spot matters for HRRR: about 260 m the wrong way is another grid cell."
+        },
+        "iem:KCCU": {
+          "matching_points": 183,
+          "of": 1961,
+          "hrrr_cells_of_matching_ground": [
+            1038675
+          ],
+          "nbm_cells_of_matching_ground": [
+            1785443,
+            1785444
+          ],
+          "hrrr_cell": 1038675,
+          "hrrr_edge_m": 1119,
+          "nbm_cell": 1785444,
+          "nbm_edge_m": 273,
+          "reading": "The exact spot matters for NBM."
+        },
+        "iem:KC99": {
+          "matching_points": 114,
+          "of": 1961,
+          "hrrr_cells_of_matching_ground": [
+            1062080
+          ],
+          "nbm_cells_of_matching_ground": [
+            1822986
+          ],
+          "hrrr_cell": 1062080,
+          "hrrr_edge_m": 622,
+          "nbm_cell": 1822986,
+          "nbm_edge_m": 902,
+          "reading": "The exact spot does not matter."
+        }
+      }
     }
   },
   "time_zone": "America/Denver",
@@ -442,7 +541,7 @@
       "FAIL": "That source with one multiplier is not used for the wind veto. A different method needs new rules and winters not used here.",
       "UNRESOLVED": "Nothing changes. Say which rule was short and by how many events."
     },
-    "false_pass_note": "A source exactly as good as persistence passes by luck about 7 to 10 times in 100, and the chance that at least one of the two does is about 1 in 6 (the independent verifier's figures, made for the first layout). The author's made-up runs for the layout of amendment 2: HRRR 5 to 7 in 100, NBM up to 8 in 100, at least one up to about 1 in 7. Quote the higher figures."
+    "false_pass_note": "A source exactly as good as persistence passes by luck about 7 to 10 times in 100, and the chance that at least one of the two does is about 1 in 6 (the independent verifier's figures, made for the first layout). The author's made-up runs since amendment 2, over several station counts: HRRR 5 to 7 in 100, NBM up to 8 in 100, at least one up to about 1 in 7. Quote the higher figures."
   },
   "official_run": {
     "one_look": "One official run fits and judges both sources in one go. It takes a numbered record in the private bucket, wind/looks/past-winter/, with the hashes of this file and of the inputs and the code commit, before any score is computed. If a sample rule fails, the run is still made and records UNRESOLVED.",
@@ -592,7 +691,7 @@
   },
   "inherited_from_design": {
     "doc": "claude/wind-model-design-2026-12-22.md (Project)",
-    "note": "The author could not open the design doc. The independent verifier compared this file with its exact text on 2026-12-24; amendment 1 follows that comparison. Amendment 2 has not been checked yet. Everything not listed here is meant to match the design.",
+    "note": "The author could not open the design doc. The independent verifier compared this file with its exact text on 2026-12-24 (amendment 1) and checked amendment 2 on 2026-12-29 (amendment 3). Everything not listed here is meant to match the design.",
     "differences": [
       "Forecasts are read at the station, hourly or 3-hourly instants, not the archived 6-hour blocks at resorts.",
       "HRRR is judged at lead 1 only, because its runs end at 48 h. NBM keeps leads 1-3 pooled.",
@@ -608,7 +707,7 @@
       "An hour with an iced report needs an EVENT to be valid.",
       "A gap of over 2 h ends an ice run, and reports without a mean are skipped in it.",
       "HRRR is fitted on two winters and judged on three pooled (approved by Brian, 2026-12-29). The design had one fit and one judging winter.",
-      "A station whose position fails the ground-height check is held out."
+      "A station whose position fails the ground-height check is held out unless terrain_search returns it."
     ]
   },
   "pending_brian": {
@@ -619,7 +718,7 @@
         "status": "approved",
         "date": "2026-12-29",
         "question": "Add Monarch Pass to the pool?",
-        "note": "Approved, then held out by the position rule."
+        "note": "Approved, then held out: its listed height matches no ground near its position."
       },
       {
         "id": "add_KC99",
@@ -641,11 +740,10 @@
       },
       {
         "id": "positions_K0CO_KMYP",
-        "status": "pending",
+        "status": "approved",
         "question": "Berthoud Pass and Monarch Pass fail the height check at their written positions. Settle their positions first, or go without them?",
-        "why_now": "The freeze starts with the first pull, so a station left out then is out for good.",
-        "recommended": "Settle them by terrain, before any forecast or reading: search the ground within 500 m of the written position. If every point within 15 m of the listed height falls in one HRRR and one NBM grid cell, the exact spot does not matter and the station returns at the point nearest the written position. If not, or if no point fits, it stays out unless the owner confirms a position. This loosens the rule after its result was seen; no forecast or reading was involved.",
-        "otherwise": "Both stay in held_out and the test runs on three stations."
+        "date": "2026-12-29",
+        "note": "Approved: use the 500 m terrain rule, if the verifier accepts it. Result: K0CO returns, KMYP stays held out (station_pool.terrain_search)."
       }
     ]
   },
@@ -657,18 +755,43 @@
     },
     {
       "what": "Actions run 51632981602, 2026-12-24 (dry run of the station pull, branch claude/station-gust)",
-      "read": "Forecasts only, from four runs, at all five pool stations pooled. Printed per model and month of the run: HRRR 2024-10 minimum 11.9, mean 38.7, maximum 55.3 km/h; HRRR 2024-11 minimum 18.4, mean 42.2, maximum 58.4; NBM 2024-10 minimum 19.8, mean 35.2, maximum 52.9. Nothing per station. No observation. KCPW was read at the page's written position, 37.4644, -106.8044, which is no longer used.",
+      "read": "Forecasts only, from four runs, at all five pool stations pooled. Printed per model and month of the run: HRRR 2024-10 minimum 11.9, mean 38.7, maximum 55.3 km/h; HRRR 2024-11 minimum 18.4, mean 42.2, maximum 58.4; NBM 2024-10 minimum 19.8, mean 35.2, maximum 52.9. Nothing per station. No observation. KCPW was read at the page's written position, 37.4644, -106.8044, which is no longer used. The same run printed, for each station, its nearest HRRR and NBM grid point and HRRR's model ground height there: KCPW 3350 m at the written position and 3337 m at IEM's, KCCU 3332, K0CO 3512, KMYP 3408, KC99 3102. It also ran the match check at the Breckenridge resort point against archived 6-hour forecast gusts, six runs from 2025-01-15 to 2026-03-10, and printed matches only.",
       "judged": "Harmless. Two or so autumn days of forecasts, with no reading beside them, say nothing about skill. No threshold, multiplier rule or sample rule was changed after it. The author of these rules has seen these figures. They fall in what was the fit winter for both models and is now a judging winter for HRRR."
     },
     {
       "what": "Actions run 52454763704, 2026-12-29 (layout check, branch claude/station-gust)",
-      "read": "One HRRR run in each of 2021-22, 2022-23, 2023-24 and 2024-25 at KCCU, K0CO, KMYP and KC99 (KCPW left out). Printed counts of hours, rows and gaps, no value.",
-      "judged": "Harmless."
+      "read": "One HRRR run in each of 2021-22, 2022-23, 2023-24 and 2024-25 at KCCU, K0CO, KMYP and KC99 (KCPW left out). Printed counts of hours, rows and gaps, no value. It also ran the same Breckenridge match check, which includes runs of 2025-12-20 and 2026-03-10 in winter 2025-26, and printed matches only.",
+      "judged": "Harmless. Forecast against forecast, no value printed."
     },
     {
       "what": "Actions run 52456187182, 2026-12-29 (branch claude/wind-prereg)",
       "read": "USGS ground heights at the station positions, and NOAA's HRRR patch notes. No forecast, no reading.",
       "judged": "Harmless."
+    },
+    {
+      "what": "Actions run 45230058614, 2026-11-23 (wind archive check)",
+      "read": "Row counts for October 2023 to April 2024: iem:KCPW 35,761 rows, 7,194 of them gusts; iem:KCCU 34,928 and 5,873. That is HRRR's judging winter 2023-24. No value and no day count.",
+      "judged": "Harmless. It shows the two gust channels were alive, not how hard it blew."
+    },
+    {
+      "what": "Actions run 51416503671, 2026-12-23 (wind history probe, branch claude/wind-na)",
+      "read": "IEM's and the Weather Service's positions and heights for KCPW, KCCU, K0CO and KC99. The Weather Service puts K0CO at 39.79453, -105.76393. No reading at these stations was found in its log.",
+      "judged": "Harmless."
+    },
+    {
+      "what": "Actions runs 45179973699 (2026-11-23), 45547628527 (2026-11-25) and 47703620641 (2026-12-06), wind station probes",
+      "read": "The latest wind reading at KCPW and KCCU at that moment, with the gust when there was one. These are from winter 2026-27.",
+      "judged": "Harmless. That winter is not a fit or judging winter here."
+    },
+    {
+      "what": "Actions run 52466828783, 2026-12-29 (branch claude/wind-prereg)",
+      "read": "Where OpenStreetMap puts the Monarch tram's two ends. No height.",
+      "judged": "Harmless."
+    },
+    {
+      "what": "Actions run 52467143674, 2026-12-29 (branch claude/wind-prereg)",
+      "read": "The terrain search: USGS ground heights within 500 m of the five stations.",
+      "judged": "Harmless. No wind data of any kind."
     }
   ],
   "forecast_key": {
@@ -681,5 +804,24 @@
       "period_label"
     ],
     "rule": "One forecast row per key, newest fetched_at. HRRR and NBM, and different runs or leads for the same hour, are never merged. The observation key in truth.dedupe is never used on forecast rows. Two rows with the same key and fetched_at but different values stop the run."
+  },
+  "made_up_sources": {
+    "what": "The labels used wherever odds are quoted. They describe made-up sources, not HRRR or NBM.",
+    "r": "Correlation between the forecast and the real wind on the generator's normal scale, by lead",
+    "clearly_good": {
+      "1": 0.85,
+      "2": 0.8,
+      "3": 0.75
+    },
+    "modestly_good": {
+      "1": 0.7,
+      "2": 0.62,
+      "3": 0.55
+    },
+    "as_good_as_persistence": {
+      "1": 0.5,
+      "2": 0.25,
+      "3": 0.125
+    }
   }
 }

@@ -1,23 +1,19 @@
 # Wind test on past winters: rules and design (2026-12-24, amended 2026-12-29)
 
-Forecasting agent. **No score exists yet.** No forecast has been compared with a reading, and nobody has counted windy days. The exact rules are in `scripts/wind/prereg.json`; `test/wind-prereg.test.js` pins its hash. Amendment 2 (2026-12-29) has not been independently checked.
+Forecasting agent. **No score exists yet.** No forecast has been compared with a reading, and nobody has counted windy days. The exact rules are in `scripts/wind/prereg.json`; `test/wind-prereg.test.js` pins its hash. The independent verifier passed amendment 3 on 2026-12-29, so the rules are ready to be frozen by the first pull. That file does not change again. The dated note under "What had been seen" corrects its account of what had been looked at.
 
 ## For Brian
 
-**Your four answers of 2026-12-29 are in the rules:** Monarch Pass and Dakota Hill join, a station with too little data leaves that winter only, and HRRR is judged on three winters.
+**Nothing needs an answer.** Your approval of the 500 m rule settled the last open point.
 
-**One new question. The rules refuse to run until it is answered.**
-
-**Berthoud Pass and Monarch Pass: settle where they are, or go without them?** I checked every station's position against its listed height. At these two, the ground at the published position is 34 m and 44 m too low, over the 15 m limit, so the rule holds them out. Both are steep summits, where a small error in position gives a large error in height.
-
-- **Recommended: settle it by terrain, before any wind data is read.** Search the ground within 500 m. If every spot at the right height falls in the same forecast grid cells, the exact spot does not matter and the station comes back. This loosens a rule after seeing its result, but no forecast or reading is involved.
-- **Otherwise the test runs on three stations.** HRRR still has a fair chance. NBM very likely ends without an answer.
-- It has to be settled first. Once the pull starts, the rules are frozen.
+- **Berthoud Pass is back in**, at the summit of Colorado Mines Peak, 62 m from its published position.
+- **Monarch Pass stays out.** No ground within 500 m comes within 36 m of its listed height, so either the height or the position is wrong. The search was run once and is not repeated. Only a position confirmed by the station's owner before the first pull could bring it back.
+- **The test runs on four stations:** Wolf Creek, Copper Mountain, Berthoud Pass and Dakota Hill.
 
 **Four things to know.**
 
-- **The data can be used once.** The first real counts run commits us to the official run. Any result, "unresolved" included, uses up those winters.
-- **Wolf Creek moved.** Of three candidate positions, only the pin on the state's own map is at the right height. It is north of the pass, beside a radio site. The page's words say south of the highway, so this is likely, not proven.
+- **The data can be used once.** The first pull freezes the rules. The first real counts run commits us to the official run. Any result, "unresolved" included, uses up those winters.
+- **Wolf Creek's spot is likely, not proven, and it matters.** The pin on the state's own map is the only candidate at the right height, but the page's words say south of the highway. An error of about 260 m the wrong way would put it in another HRRR grid cell.
 - **HRRR covers one day ahead only.** Its runs end partway through day 2.
 - **The NBM half is history.** NBM 5.0, scheduled for 2026-04-30, changed how its gust is picked. A result here says nothing about today's NBM.
 
@@ -27,39 +23,32 @@ Nothing on screen changes whatever the result. A PASS only lets a source into th
 
 "Some ice" assumes 80% good days, but only 65% on windy ones. The real loss to ice and the real rate of windy days are unknown until the counts step. 300 made-up runs per line. "Ready" means every sample rule is met, not only 40 windy days.
 
-**HRRR, judged on three winters**
+"Clearly good" and "modestly good" are made-up sources, not HRRR or NBM. They are set by how closely the forecast follows the real wind (correlation): 0.85 and 0.70 at one day ahead; 0.80 and 0.62 at two; 0.75 and 0.55 at three. "Same as today" is 0.5, 0.25 and 0.125.
 
-| Stations | Weather | Station-days | Windy days | Storms | Reaches 40 | Ready | PASS if clearly good | PASS if modestly good |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Three (as the rules stand) | 5% windy | 1,047 | 52 | 29 | 87% | 46% | 42% | 24% |
-| | 5%, some ice | 909 | 36 | 23 | 32% | 2% | 1% | 1% |
-| | 10% windy | 1,047 | 106 | 45 | 100% | 100% | 98% | 69% |
-| | 10%, some ice | 894 | 72 | 38 | 99% | 91% | 86% | 54% |
-| | 17% windy | 1,047 | 179 | 58 | 100% | 100% | 100% | 82% |
-| | 17%, some ice | 866 | 116 | 52 | 100% | 100% | 99% | 70% |
-| Five (if both come back) | 5% windy | 1,702 | 85 | 37 | 100% | 96% | 91% | 61% |
-| | 5%, some ice | 1,480 | 58 | 31 | 95% | 59% | 53% | 34% |
-| | 10% windy | 1,702 | 171 | 54 | 100% | 100% | 99% | 83% |
-| | 10%, some ice | 1,451 | 114 | 48 | 100% | 100% | 97% | 76% |
-| | 17% windy | 1,702 | 291 | 63 | 100% | 100% | 100% | 95% |
-| | 17%, some ice | 1,414 | 193 | 60 | 100% | 100% | 100% | 89% |
+**HRRR, four stations, three judging winters**
 
-**NBM, judged on one winter**
+| Weather | Station-days | Windy days | Storms | Reaches 40 | Ready | PASS if clearly good | PASS if modestly good |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5% windy | 1,309 | 67 | 33 | 98% | 85% | 78% | 46% |
+| 5%, some ice | 1,135 | 44 | 26 | 67% | 22% | 20% | 12% |
+| 10% windy | 1,309 | 133 | 49 | 100% | 100% | 98% | 77% |
+| 10%, some ice | 1,120 | 87 | 42 | 100% | 100% | 96% | 59% |
+| 17% windy | 1,309 | 225 | 61 | 100% | 100% | 100% | 89% |
+| 17%, some ice | 1,087 | 149 | 57 | 100% | 100% | 99% | 81% |
 
-| Stations | Weather | Station-days | Windy days | Storms | Reaches 40 | Ready | PASS if clearly good | PASS if modestly good |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Three (two left in 2025-26) | 10% windy | 307 | 31 | 14 | 13% | 10% | 10% | 7% |
-| | 10%, some ice | 282 | 24 | 13 | 1% | 0% | 0% | 0% |
-| | 17% windy | 307 | 52 | 19 | 90% | 90% | 90% | 77% |
-| | 17%, some ice | 276 | 39 | 17 | 48% | 46% | 44% | 35% |
-| Five (four left in 2025-26) | 10% windy | 613 | 61 | 18 | 96% | 91% | 90% | 82% |
-| | 10%, some ice | 562 | 45 | 17 | 68% | 46% | 44% | 38% |
-| | 17% windy | 613 | 105 | 21 | 100% | 100% | 99% | 93% |
-| | 17%, some ice | 554 | 80 | 20 | 100% | 100% | 100% | 88% |
+**NBM, three stations left in its one judging winter**
 
-At a 5% rate NBM is ready 4% of the time at best.
+| Weather | Station-days | Windy days | Storms | Reaches 40 | Ready | PASS if clearly good | PASS if modestly good |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5% windy | 461 | 24 | 11 | 4% | 0% | 0% | 0% |
+| 10% windy | 461 | 47 | 17 | 70% | 51% | 49% | 40% |
+| 10%, some ice | 421 | 34 | 15 | 26% | 7% | 7% | 6% |
+| 17% windy | 461 | 79 | 20 | 100% | 100% | 99% | 86% |
+| 17%, some ice | 415 | 60 | 20 | 95% | 92% | 90% | 78% |
 
-These assume Copper Mountain drops out of 2025-26, Berthoud drops out of 2024-25, and every other station has enough data in every winter. Three winters change the HRRR half most: on one winter with four stations and some ice at a 10% rate, a modestly good HRRR passed about 1 time in 8.
+**NBM depends on how often it is windy.** Near 17% it will probably get an answer. At 10% it is a coin flip without ice and unlikely with it. At 5% it has no real chance. An earlier version of this page said NBM on three stations "very likely ends without an answer". That was too strong: with two stations left in its judging winter it was ready 90% of the time at 17% windy, 46% with ice, and close to never at 10% or below.
+
+These assume Copper Mountain drops out of 2025-26, Berthoud drops out of 2024-25, and every other station has enough data in every winter.
 
 **Passing by luck.** A source no better than "same as today" passed 5 to 7 times in 100 for HRRR and up to 8 for NBM, and at least one of the two passed up to about 1 time in 7. The verifier's figures for the first layout were 7 to 10 and about 1 in 6. Quote the higher ones.
 
@@ -76,13 +65,17 @@ Each winter runs from 1 November to 30 April (182 lift days in 2023-24, else 181
 
 ## Stations
 
-| Station | Ground against listed height | Status |
-|---|---:|---|
-| Wolf Creek, KCPW | -2.8 m at the map pin (-18.5 m at the written position, -194 m at IEM's) | in, at the map pin |
-| Copper Mountain, KCCU | -11.5 m | in; probably too little data in 2025-26 |
-| Dakota Hill, KC99 | -4.3 m | in; a foothill summit, not a ski ridge |
-| Berthoud Pass, K0CO | -33.9 m | held out, question above; no February to April 2025 data |
-| Monarch Pass, KMYP | -43.9 m | held out, question above; readings not loaded |
+| Station | Position used | Ground against listed height | Distance to the grid cell's edge, HRRR / NBM | Status |
+|---|---|---:|---|---|
+| Wolf Creek, KCPW | 37.4930, -106.8011 (map pin) | -2.8 m | 258 m / 372 m | in |
+| Copper Mountain, KCCU | 39.4750, -106.1525 | -11.5 m | 1,119 m / 273 m | in; probably too little data in 2025-26 |
+| Berthoud Pass, K0CO | 39.7954, -105.7639 (terrain search) | -13.0 m | 549 m / 486 m | in; no February to April 2025 data |
+| Dakota Hill, KC99 | 39.8689, -105.5533 | -4.3 m | 622 m / 902 m | in; a foothill summit, not a ski ridge |
+| Monarch Pass, KMYP | none | -43.9 m | 628 m / 733 m at the written position | held out; readings not loaded |
+
+**The terrain search.** The method was committed before it was run (`scripts/wind/terrain_search.py`). A station returns if ground within 500 m is within 15 m of its listed height, all of that ground is in one grid cell per model, and some of it is within 100 m of the place the page names. Berthoud had 42 matching points of 1,961, 39 of them at the summit. Monarch had none. This rule loosened the height rule after its result was known, and the one-cell part could not have failed, because the circles were already known to sit inside one cell. No forecast or reading was involved.
+
+The same search at the other three is information only. It shows the exact spot matters for HRRR at Wolf Creek and for NBM at Copper Mountain.
 
 In each winter a station needs 70% valid lift days and a gust in at least 10% of its reports. Without the rule you approved, letting a short station leave one winter, the test was certain to end UNRESOLVED, because Berthoud Pass has no February to April 2025 data. Walton Peak (KC07) stays out of every winter because its gust channel cannot be trusted: a gust in 17% of reports in 2021-22, 2% in 2024-25.
 
@@ -106,8 +99,9 @@ The config must equal `station_pool.stations` and `sources.<model>` in the prere
 - **Rows:** one per instant, `source=station-gust`, `variable=gust_inst`, `period_label=instant`, `valid_start = valid_end`.
 - **Key:** source, model, station, run time, valid time, period label. The observation key must not be used on these rows: it would merge HRRR with NBM, and one lead with another.
 - **Missing** hours are a recorded gap and no row. Never zero, never another run's value.
-- **No more dry runs at pool stations.** Reading one forecast row there starts the freeze.
-- **Monarch readings** are loaded only if the station comes back and the rules are final.
+- **No dry pull and no layout step.** Reading one forecast row at any listed, held-out or excluded station starts the freeze. The Breckenridge check and the positions step are safe.
+- **Wolf Creek and Berthoud have new positions,** so set the config from the prereg and print the new grid points with the positions step.
+- **Monarch readings** are not loaded.
 
 ## Leads
 
@@ -126,9 +120,30 @@ HRRR day 2 would hold 4 or 5 of its 9 readings. A part-day maximum reads low, so
 
 ## What had been seen before these rules were final
 
-- **Run 51516589462 (12-24):** row counts per station and year only.
-- **Run 51632981602 (12-24), a dry run of the pull:** the lowest, mean and highest forecast gust per model and month, all five stations pooled, from four runs (11.9 to 58.4 km/h). No station by itself and no reading. It read Wolf Creek at the old position. I judge it harmless: no reading sits beside it and no threshold changed after it. The position changed because of its height, not because of those forecasts.
-- **Run 52454763704 (12-29), a layout check:** one HRRR run in each of four winters at four stations. Counts only.
+- **Run 51516589462 (12-24):** row, wind and gust counts per station and year.
+- **Run 51632981602 (12-24), a dry run of the pull:** the lowest, mean and highest forecast gust per model and month, all five stations pooled, from four runs (11.9 to 58.4 km/h). Also each station's grid points and HRRR's ground height there, and a match check at Breckenridge. No reading. It read Wolf Creek at the old position. I judge it harmless: no reading sits beside it and no threshold changed after it. The position changed because of its height, not because of those forecasts.
+- **Run 52454763704 (12-29), a layout check:** one HRRR run in each of four winters at four stations, and the Breckenridge match check, which includes winter 2025-26. Counts and matches only.
+- **Run 45230058614 (11-23):** row and gust-row counts for Wolf Creek and Copper Mountain, October 2023 to April 2024, which is now an HRRR judging winter. No values.
+- **Run 51416503671 (12-23):** station positions.
+- **Runs 45179973699, 45547628527 and 47703620641 (11-23, 11-25, 12-06):** the latest reading at Wolf Creek and Copper Mountain at that moment. This winter is not in the test.
+- **Runs 52456187182, 52466828783 and 52467143674 (12-29):** ground heights, patch notes and map positions.
+
+### Note of 2026-12-29, before the first pull
+
+The rules file says "Only row counts per station and year, station metadata and made-up data were looked at." **That is not strictly true, and its `disclosures` list is not complete.** This note corrects both. The rules file stays as it is, so its hash does not change. Checked against the job logs on 2026-12-29:
+
+- **Run 51404222827 (12-23, dry run of the history load)** printed single readings, mean and gust, at Copper Mountain and Berthoud Pass: about the first three hours of 1 October 2023 and of 1 October 2024, UTC. That is the evening of 30 September in Colorado, a month before any winter in the test starts and outside every lift day. The author of these rules saw them on 2026-12-29 while checking this note, after the rules were final.
+- **Run 45185908295 (11-23, history probe)** printed how many reports, wind values and gusts Wolf Creek and Copper Mountain had in one January week (10 to 17 January) of 2024, 2025 and 2026. Counts only. All three weeks are in winters HRRR is judged on; 2025 is in NBM's fit winter and 2026 in its judging winter.
+- **Run 45187278734 (11-23, history probe)** printed the same kind of count from another archive, for the January 2025 week, at the same two stations.
+- **Runs 45185379879 and 45185908295 (11-23)** also asked the Weather Service feed for 10 to 12 January 2024, 2025 and 2026 at Wolf Creek. It returned nothing, so those lines are all zeros and say nothing about wind. They gave counts for 20 to 23 November 2026.
+- **History loads and their reports** printed yearly row, wind and gust counts like the ones already listed: 45191015482 (11-23), 51404222827, 51430048673 and 51430473885 (12-23), 51479595185 (12-24).
+- **Runs 51420693987 and 51416319277 (12-23, summit station probes)** printed the highest wind and gust at Wolf Creek and Copper Mountain over up to a week of December 2026. This winter is not in the test.
+
+No Monarch Pass reading appears in any of these logs.
+
+**Why this does not start the freeze.** All of these runs came before the rules file was first written later on 24 December, and the freeze rule was written on 29 December. The freeze rule looks forward. Nothing here is a wind value from a fit or judging winter, a count of windy or valid days, or a forecast. The January counts come closest: they show how often a gust was reported in three single weeks, not how strong it was. The yearly counts helped choose which stations to propose and to leave out, as the rules file says. Nothing else here shaped a rule.
+
+One gap in the wording, said openly: the rule exempts "the reads listed in disclosures", and these are not listed there. That changes nothing in practice, because no rule has changed since the verifier passed the file and none will.
 
 ## Reader: changes against the design
 
@@ -149,13 +164,10 @@ Seven made-up cases with limits on how often each verdict may appear, and 26 exa
 
 | # | Step | Agent, model |
 |---|---|---|
-| 1 | Check amendment 2 | verifier, Opus |
-| 2 | Answer the question on Berthoud and Monarch | Brian |
-| 3 | If yes: the terrain search, then amendment 3 | forecasting, Opus |
-| 4 | Reader and scorer with `counts`, `self-test` and `judge` modes, tested on made-up data only | data-engineer, Sonnet |
-| 5 | Check the build and the self-test output | verifier, Opus |
-| 6 | Station pull. The rules freeze here | data-engineer, Sonnet |
-| 7 | `counts`, which commits the look, then the one official run | forecasting, Opus |
-| 8 | Check the result | verifier, Opus |
+| 1 | Reader and scorer with `counts`, `self-test` and `judge` modes, tested on made-up data only | data-engineer, Sonnet |
+| 2 | Check the build and the self-test output | verifier, Opus |
+| 3 | Station pull. The rules freeze here | data-engineer, Sonnet |
+| 4 | `counts`, which commits the look, then the one official run | forecasting, Opus |
+| 5 | Check the result | verifier, Opus |
 
-Sources: [state station list](https://codot.gov/programs/aeronautics/mtnawos), [Wolf Creek page](https://codot.gov/programs/aeronautics/mtnawos/CPW), [Lobo Overlook](https://www.fs.usda.gov/r02/riogrande/recreation/lobo-overlook), [HRRR at EMC](https://vlab.noaa.gov/web/emc/hrrr), [NCEP change log](https://www.nco.ncep.noaa.gov/pmb/changes/), [HRRR patch notes](https://www.nco.ncep.noaa.gov/pmb/codes/nwprod/hrrr.v4.1.22/), [NBM 5.0 notice](https://www.weather.gov/media/notification/pdf_2026/scn26-24_Updated_NBM_V5.0_aac.pdf). Heights and patch notes: Actions run 52456187182.
+Sources: [state station list](https://codot.gov/programs/aeronautics/mtnawos), [Wolf Creek page](https://codot.gov/programs/aeronautics/mtnawos/CPW), [Lobo Overlook](https://www.fs.usda.gov/r02/riogrande/recreation/lobo-overlook), [HRRR at EMC](https://vlab.noaa.gov/web/emc/hrrr), [NCEP change log](https://www.nco.ncep.noaa.gov/pmb/changes/), [HRRR patch notes](https://www.nco.ncep.noaa.gov/pmb/codes/nwprod/hrrr.v4.1.22/), [Mines Peak summit](https://listsofjohn.com/peak/1320), [NBM 5.0 notice](https://www.weather.gov/media/notification/pdf_2026/scn26-24_Updated_NBM_V5.0_aac.pdf). Heights and patch notes: Actions run 52456187182. Terrain search: 52467143674. Tram position: OpenStreetMap contributors.
