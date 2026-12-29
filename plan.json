@@ -1,0 +1,1517 @@
+{
+ "asOf": "2026-12-29",
+ "status": "Made by script from the test list, trials, ideas ledger and source list. It prints what is recorded; it scores nothing. No chat links in this copy: the weekly task must add them (--chats) before updating the page.",
+ "items": [
+  {
+   "id": "issued",
+   "thread": "Are we better?",
+   "stage": "testing",
+   "title": "Our 3-day snow against the paid benchmark",
+   "does": "The headline test: do we beat the paid forecast?",
+   "found": "Not read yet. Reading early would spoil it.",
+   "data": [
+    "Our issued forecasts",
+    "Paid benchmark",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "First look on the fixed date.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-02-02",
+   "launch": "",
+   "sort": "",
+   "basis": "Nothing to launch. It decides what we may claim. Second look April 14, 2027.",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "Agree now what the result means for the paid subscription.",
+   "src": "scripts/issued/prereg.json",
+   "kind": "Test"
+  },
+  {
+   "id": "midpoint",
+   "thread": "Big storms",
+   "stage": "testing",
+   "title": "Midpoint when the blend stands far above",
+   "does": "On days our blend is far above the ensemble, use the point halfway between.",
+   "found": "Not read yet. It may not reach its 30 dates in time.",
+   "data": [
+    "Our issued forecasts",
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "One look on the fixed date.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-04-14",
+   "launch": "Late April 2027, if it passes",
+   "sort": "2027-04-25",
+   "basis": "Fixed look date, then the verifier and your yes.",
+   "last": "",
+   "links": [
+    {
+     "to": "blend-ens",
+     "how": "Grew out of it"
+    }
+   ],
+   "better": "",
+   "use": "If it passes: a \"models disagree\" note first, the number second.",
+   "src": "scripts/issued/forward-prereg.json",
+   "kind": "Test"
+  },
+  {
+   "id": "wet-snow",
+   "thread": "Big storms",
+   "stage": "testing",
+   "title": "Wet-day snow ratio, and the 25 mm limit again",
+   "does": "Tests how fluffy snow is on wet days, and retests the limit on new days.",
+   "found": "Not read yet.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "CoCoRaHS boards",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "First look on the fixed date. Report counts weekly so a shortfall shows early.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-05-01",
+   "launch": "May 2027 for the limit, May 2028 for the ratio",
+   "sort": "2027-05-15",
+   "basis": "The error budget expects the limit to fail again.",
+   "last": "",
+   "links": [
+    {
+     "to": "bigday",
+     "how": "Second try of its limit"
+    },
+    {
+     "to": "ewg-2",
+     "how": "Shares ten snow boards"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "prereg-wet-snow-2026-12-28.md",
+   "kind": "Test"
+  },
+  {
+   "id": "ne-factors",
+   "thread": "Models and weights",
+   "stage": "live",
+   "title": "No correction in Vermont and New York, days 4-7",
+   "does": "Stops applying a correction learned elsewhere.",
+   "found": "Live as a repair, not a proven gain.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "CoCoRaHS boards"
+   ],
+   "next": "First look on the fixed date.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-05-01",
+   "launch": "Live since December 2026",
+   "sort": "2026-12-24",
+   "basis": "",
+   "last": "",
+   "links": [],
+   "better": "Add government snow sites in both states.",
+   "use": "",
+   "src": "prereg-northeast-factors-2026-12-23.md",
+   "kind": "Test"
+  },
+  {
+   "id": "ens-row",
+   "thread": "Looking ahead",
+   "stage": "you",
+   "title": "Can the Beta label come off the odds row?",
+   "does": "Scores the ensemble odds in Looking ahead on past winters.",
+   "found": "Scored: the Sierra and Rockies passed, the Cascades and Wasatch failed. The Cascades live check could not be made. Not yet checked by the verifier. Forecasting calls the Rockies pass fragile.",
+   "data": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges"
+   ],
+   "next": "Decide what to do with the Beta label, region by region, after the verifier checks the result.",
+   "who": "verifier, Opus 5.6, then you",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "Waits on the verifier and your decision.",
+   "last": "2026-12-29",
+   "links": [],
+   "better": "",
+   "use": "Removing the label for a region needs the verifier and your yes.",
+   "src": "run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict",
+   "kind": "Test"
+  },
+  {
+   "id": "ewg-1-f",
+   "thread": "Snow by height",
+   "stage": "waiting",
+   "title": "Height fix, second look this winter",
+   "does": "The same failed fix, judged on winter 2026-27.",
+   "found": "Nothing yet.",
+   "data": [
+    "SNOTEL gauges",
+    "CoCoRaHS boards",
+    "NBM"
+   ],
+   "next": "Cancel it when the long-record version is locked in.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-05-01",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Replaced by it once that is locked in"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "scripts/elevwater/ewg-1.json",
+   "kind": "Test"
+  },
+  {
+   "id": "ewg-2",
+   "thread": "Snow by height",
+   "stage": "design",
+   "title": "Height fix from long gauge records",
+   "does": "A fixed base-to-top ratio for each resort, learned from many winters of mountain gauges.",
+   "found": "Nothing scored yet. The verifier called the design sound but not ready to lock in. Its changes are written and need one more check. The draft now trains on nine winters, 2014-15 to 2022-23; 2023-24 is left out for the replay.",
+   "data": [
+    "SNOTEL gauges",
+    "CoCoRaHS boards"
+   ],
+   "next": "Final check, then your yes to lock it in and run the old-winters stage.",
+   "who": "verifier, Opus 5.6",
+   "when": "2027-01-10",
+   "launch": "February 2027 at best: top half only, opt-in estimate",
+   "sort": "2027-02-15",
+   "basis": "Needs the old-winters stage to pass and working turn-off rules. A real verdict comes in May 2027 at the earliest for the top, and May 2028 for the base.",
+   "last": "",
+   "links": [
+    {
+     "to": "replay-2024",
+     "how": "May stop or support it early for the top half; cannot replace its first look"
+    },
+    {
+     "to": "fact-line",
+     "how": "Shares its gauge records"
+    },
+    {
+     "to": "downscale",
+     "how": "Shares stations; 13 of 14 stay open to both"
+    }
+   ],
+   "better": "Leave winter 2023-24 out of its training, so January to April 2024 stays unseen.",
+   "use": "Opt-in estimate above mid-mountain, plus the gauge fact line.",
+   "src": "Branch data/ewg-2-station-count",
+   "kind": "Test"
+  },
+  {
+   "id": "replay-2024",
+   "thread": "Snow by height",
+   "stage": "design",
+   "title": "Replay our blend on January to April 2024",
+   "does": "Rebuilds the forecast we ship on a part-winter we never pulled, then scores it once.",
+   "found": "Nothing yet. This is the fastest route to a real answer on our own forecast.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "A probe that all three models exist from January 2024, then one run with Stage A's frozen slopes. It may stop or support the fix, never pass it.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "February 2027 at the earliest",
+   "sort": "2027-02-28",
+   "basis": "Verifier's estimate. Nobody has confirmed yet that all three models reach back to January 2024. If one starts in February, there may be too few storm weeks for an answer.",
+   "last": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "May stop or support it for the top half; cannot replace its first look"
+    },
+    {
+     "to": "event-model",
+     "how": "Third winter to confirm it"
+    }
+   ],
+   "better": "Six top stations, Thaynes Canyon included. Five are needed, so one may be lost.",
+   "use": "One shared scoring run for two ideas: the height fix and the chance of any snow.",
+   "src": "claude/ideas-elevation-faster-2026-12-29.md (branch data/ewg-2-station-count)",
+   "kind": "Test"
+  },
+  {
+   "id": "nbm-line",
+   "thread": "Rain or snow",
+   "stage": "live",
+   "title": "NBM snow line in the sheet, days 1-3",
+   "does": "Uses the national blend's snow line to turn rain days into rain.",
+   "found": "Live. In the 12-08 test its combined hit score at 10 cm on day 1 went from 0.50 to 0.56.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "First review: keep or revert.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-01-02",
+   "launch": "Live since December 2026",
+   "sort": "2026-12-12",
+   "basis": "",
+   "last": "",
+   "links": [
+    {
+     "to": "nbm-line-far",
+     "how": "The review decides whether it extends"
+    },
+    {
+     "to": "test-c",
+     "how": "Same line, more ranges"
+    }
+   ],
+   "better": "Read the review on time.",
+   "use": "",
+   "src": "scripts/verify/nbm_line_check.py",
+   "kind": "Test"
+  },
+  {
+   "id": "nbm-line-far",
+   "thread": "Rain or snow",
+   "stage": "testing",
+   "title": "NBM snow line on days 0 and 4-6",
+   "does": "Extends the same rule to more days.",
+   "found": "Not read yet.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Read it with the first review.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-01-02",
+   "launch": "January 2027, if the review says keep",
+   "sort": "2027-01-15",
+   "basis": "Also needs enough warm storms. If there are too few, it waits.",
+   "last": "",
+   "links": [
+    {
+     "to": "nbm-line",
+     "how": "Depends on its review"
+    }
+   ],
+   "better": "",
+   "use": "The switch already exists and is off.",
+   "src": "scripts/verify/nbm_line_check.py",
+   "kind": "Test"
+  },
+  {
+   "id": "refit",
+   "thread": "Models and weights",
+   "stage": "testing",
+   "title": "Weekly refit of the blend weights",
+   "does": "Relearns the weights each week and compares them with the live ones.",
+   "found": "No gain shown so far. Days 4-7 are on hold because old US model data was faulty.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Monthly review against its gate.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-01-08",
+   "launch": "",
+   "sort": "",
+   "basis": "Runs until the gate says promote or revert.",
+   "last": "",
+   "links": [],
+   "better": "Resample whole storms, not single days.",
+   "use": "",
+   "src": "public/refit-report.json",
+   "kind": "Test"
+  },
+  {
+   "id": "wind-past",
+   "thread": "Wind",
+   "stage": "design",
+   "title": "Wind gusts on past winters",
+   "does": "Tests whether two US weather models can warn when gusts will top 45 mph at four Colorado mountain stations: Wolf Creek, Copper Mountain, Berthoud Pass and Dakota Hill.",
+   "found": "Not scored yet. Nothing waits on you. The station search is done: Berthoud Pass is back in, and Monarch Pass stays out because no ground near its listed spot is high enough.",
+   "data": [
+    "Station gusts",
+    "HRRR",
+    "NBM"
+   ],
+   "next": "Match the download program to the four stations, then the verifier checks it before anything is downloaded.",
+   "who": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "After the rules lock: download the old forecasts, build the scorer, then one official run. NBM may not have enough windy days for an answer.",
+   "last": "",
+   "links": [
+    {
+     "to": "wind-live",
+     "how": "Sets up the live-season test"
+    }
+   ],
+   "better": "More ridge stations.",
+   "use": "A public source to replace paid wind.",
+   "src": "wind-past-winter-test-2026-12-24.md",
+   "kind": "Test"
+  },
+  {
+   "id": "wind-live",
+   "thread": "Wind",
+   "stage": "waiting",
+   "title": "Wind gusts this winter",
+   "does": "The same test on live days.",
+   "found": "Rules not written.",
+   "data": [
+    "Station gusts"
+   ],
+   "next": "Write the rules.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "Test list",
+   "kind": "Test"
+  },
+  {
+   "id": "ecmwf-9",
+   "thread": "Models and weights",
+   "stage": "trial",
+   "title": "ECMWF 9 km instead of 25 km",
+   "does": "Swaps in the sharper version of our best model.",
+   "found": "Collected since December 22, not used.",
+   "data": [
+    "ECMWF 9 km",
+    "SNOTEL gauges"
+   ],
+   "next": "Pull its history back to October 2025.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "May 2027 or later",
+   "sort": "2027-05-20",
+   "basis": "Only one old winter exists, so proof needs new days.",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "Fetching the history starts it.",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "verify-redesign",
+   "thread": "Are we better?",
+   "stage": "design",
+   "title": "Scoring rules for the new Verify",
+   "does": "Updates the rules for the redesigned scoring page.",
+   "found": "Draft only.",
+   "data": [
+    "Our issued forecasts"
+   ],
+   "next": "Finish the draft.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "",
+   "links": [],
+   "better": "Include the trials from the start.",
+   "use": "",
+   "src": "prereg-amendment-draft-2026-12-22.md",
+   "kind": "Test"
+  },
+  {
+   "id": "tahoe-map",
+   "thread": "Maps",
+   "stage": "parked",
+   "title": "Tahoe regional map",
+   "does": "Pass or fail gate for map amounts at gauges.",
+   "found": "Enough stations were found, but it was never scored.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "Pull the old NBM grids.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "plan-tahoe-map-gate-2026-12-11.md",
+   "kind": "Test"
+  },
+  {
+   "id": "tahoe-snow",
+   "thread": "Maps",
+   "stage": "parked",
+   "title": "Tahoe new snow against the Snow Lab board",
+   "does": "Checks our snow numbers against a hand-measured board.",
+   "found": "Never run. Access to the data was blocked.",
+   "data": [
+    "Snow Lab board",
+    "SNOTEL gauges"
+   ],
+   "next": "Import the Snow Lab file.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "",
+   "links": [
+    {
+     "to": "wet-snow",
+     "how": "Could be truth for the snow ratio in the Sierra"
+    }
+   ],
+   "better": "",
+   "use": "PR #78 may hold the import.",
+   "src": "plan-newsnow-truth-gate-2026-12-21.md",
+   "kind": "Test"
+  },
+  {
+   "id": "cascades-map",
+   "thread": "Maps",
+   "stage": "parked",
+   "title": "Cascades map at outside stations",
+   "does": "The same map check for the Cascades.",
+   "found": "Not enough data. The Hood history is missing.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "Find the Hood history.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-22",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "Census 50930689747",
+   "kind": "Test"
+  },
+  {
+   "id": "sheet-warm",
+   "thread": "Rain or snow",
+   "stage": "parked",
+   "title": "Do we call snow on warm days?",
+   "does": "Checks the sheet on warm storm days.",
+   "found": "Not run again. The first check found over-calling on warm days; the coast needs about 52 more warm dates, which that report put at one to two winters.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Stays its own open test until it has a result. It may be run inside the 6-hour trial.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-03-01",
+   "launch": "",
+   "sort": "",
+   "basis": "March 2027 is the proposed rerun date, likely too early for the coast.",
+   "last": "2026-12-07",
+   "links": [
+    {
+     "to": "block-6h",
+     "how": "Could be run with it; stays its own open test"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "Run 47868582474",
+   "kind": "Test"
+  },
+  {
+   "id": "downscale",
+   "thread": "Snow by height",
+   "stage": "waiting",
+   "title": "Fine terrain detail against gauges",
+   "does": "Tests whether our detailed terrain map beats the raw model cell.",
+   "found": "Never scored. The code that pulls its data was never written.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "Save the map values now, so they can be scored later.",
+   "who": "ops, Sonnet 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "Its Wasatch stations give 10 to 12 deciding cases a season, and it needs 30.",
+   "last": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Shares stations"
+    }
+   ],
+   "better": "Add more ranges than the Wasatch.",
+   "use": "Turn on saving of map values. The branch needs updating first.",
+   "src": "PR #12",
+   "kind": "Test"
+  },
+  {
+   "id": "buoy",
+   "thread": "Looking ahead",
+   "stage": "waiting",
+   "title": "Powder Buoy",
+   "does": "Tests whether a Hawaii buoy signals Utah storms.",
+   "found": "Not read yet.",
+   "data": [
+    "NOAA buoy 51001",
+    "SNOTEL gauges"
+   ],
+   "next": "Needs three live winters.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "After winter 2028-29",
+   "sort": "2029-05-01",
+   "basis": "Three winters from 2026-27.",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "scripts/research/buoy-stats.js",
+   "kind": "Test"
+  },
+  {
+   "id": "blend-ens",
+   "thread": "Big storms",
+   "stage": "stopped",
+   "title": "Blend or ensemble middle in big storms",
+   "does": "Asks which is right when the two disagree.",
+   "found": "The blend stays. The ensemble middle ran too dry in big western storms.",
+   "data": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Done.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-24",
+   "links": [
+    {
+     "to": "midpoint",
+     "how": "Led to the midpoint test"
+    },
+    {
+     "to": "lone-model",
+     "how": "Showed our biggest calls run high"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "claude/results-blend-vs-ensemble-2026-12-24.md (run 51531972662): BLEND BETTER",
+   "kind": "Test"
+  },
+  {
+   "id": "ewg-1",
+   "thread": "Snow by height",
+   "stage": "stopped",
+   "title": "Height fix from the national blend",
+   "does": "Uses the national blend's water at each height to split snow between base, mid and top.",
+   "found": "Failed. It got the gap between high and low gauges closer to real, but made water below mid-mountain worse. The switch stays off.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "None. Its lessons went into the long-record version.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-29",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Its failure below mid is why nothing below mid ships early"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 52448870389 (2026-12-29): FAIL",
+   "kind": "Test"
+  },
+  {
+   "id": "bigday",
+   "thread": "Big storms",
+   "stage": "stopped",
+   "title": "25 mm limit on days 1-3, first try",
+   "does": "Trims our correction on very wet days.",
+   "found": "Failed. It lost real 40 mm days.",
+   "data": [
+    "SNOTEL gauges",
+    "Our issued forecasts"
+   ],
+   "next": "Done. A second version is inside the wet-snow test.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-27",
+   "links": [
+    {
+     "to": "wet-snow",
+     "how": "Carried on there"
+    },
+    {
+     "to": "lone-model",
+     "how": "A narrower version of the same idea"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 52130394408: FAIL",
+   "kind": "Test"
+  },
+  {
+   "id": "test-b",
+   "thread": "Rain or snow",
+   "stage": "stopped",
+   "title": "Warm cap on days 4-6",
+   "does": "Turns marginal warm days to rain further out.",
+   "found": "Not enough data: 99 warm days of the 100 needed. The hit rate also fell, so one more day would not have saved it.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Closed for last winter. Needs a new plan to retry.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-23",
+   "links": [
+    {
+     "to": "block-6h",
+     "how": "Next attempt at the same problem"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 51245322641: NOT ENOUGH DATA, closed for 2025-26",
+   "kind": "Test"
+  },
+  {
+   "id": "test-c-result",
+   "thread": "Rain or snow",
+   "stage": "stopped",
+   "title": "NBM snow line in more ranges (Test C)",
+   "does": "The scored test of the snow line in more ranges.",
+   "found": "Wasatch passed stage 2 and stage 3; Northeast and BC Interior failed; the northern Rockies had too little data.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges",
+    "CoCoRaHS boards"
+   ],
+   "next": "Done. The Wasatch decision is tracked separately.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-23",
+   "links": [
+    {
+     "to": "test-c",
+     "how": "Its decision: turned on"
+    }
+   ],
+   "better": "The northern Rockies were short of rain days. Add a winter.",
+   "use": "",
+   "src": "run 51247353098 stage 2 (2026-12-23): Wasatch PASS, Northeast FAIL, BC Interior FAIL, northern Rockies NOT ENOUGH DATA; run 51249998041 stage 3: Wasatch ACCEPT. The Wasatch switch decision is the open entry snow-line-wasatch-decision",
+   "kind": "Test"
+  },
+  {
+   "id": "sheet-warm-first",
+   "thread": "Rain or snow",
+   "stage": "stopped",
+   "title": "Does the sheet over-call snow on warm days (2026-12-07)",
+   "does": "The first check of how the sheet does on warm storm days.",
+   "found": "The sheet over-called snow on warm days in the Cascades and, barely, in Tahoe. Cypress also ran high but had too few warm days for a verdict.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Done. Its rerun is tracked separately.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-07",
+   "links": [
+    {
+     "to": "sheet-warm",
+     "how": "Its rerun"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA, Wasatch control FAIL too",
+   "kind": "Test"
+  },
+  {
+   "id": "neighbour",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Per-mountain amounts from neighbors",
+   "does": "Corrects each mountain using nearby ones.",
+   "found": "Failed. Neighbors added nothing beyond a mountain's own record.",
+   "data": [
+    "SNOTEL gauges"
+   ],
+   "next": "Retry only with stations within 5 km, once pairing is fixed.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-01",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "run 46726877990 (2026-12-01): PASS-AMOUNT FAIL, PASS-PRIOR FAIL",
+   "kind": "Test"
+  },
+  {
+   "id": "storm-type",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Correct by storm direction",
+   "does": "Adjusts snow by the wind direction aloft.",
+   "found": "Failed. It worked with the wind that happened, not with the wind that was forecast.",
+   "data": [
+    "ERA5",
+    "Open-Meteo: ECMWF, GFS, GEM"
+   ],
+   "next": "Done.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-01",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "runs 46643829349 and 46645590396 (2026-12-01): FAIL-F at 10 mm, leads 1-3 (the direction from observed wind did not carry over to forecast wind)",
+   "kind": "Test"
+  },
+  {
+   "id": "event-model-first",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Event model vs blend-v1",
+   "does": "The first scored test of the chance-of-snow model.",
+   "found": "In November method 2 passed its gate and method 1a failed.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Done. The rerun is tracked separately.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-11-30",
+   "links": [
+    {
+     "to": "event-model",
+     "how": "Its open next step"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 46489374122 (2026-11-30): method 2 PASS, method 1a FAIL (the last gate block in the log is the real one). Its next step, a rerun on this season, is the open entry event-model-rerun",
+   "kind": "Test"
+  },
+  {
+   "id": "nbm-member",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "NBM as an everyday fourth model",
+   "does": "Adds the national blend to ours on all days.",
+   "found": "Failed at 10 mm. Our blend beat NBM there last winter.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "Done.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-11-24",
+   "links": [
+    {
+     "to": "nbm-hrrr",
+     "how": "Retried on big days only"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 45450719859 (2026-11-24): NBM as a fourth member, leads 1-3, FAIL; NBM alone beats blend-v1, FAIL",
+   "kind": "Test"
+  },
+  {
+   "id": "om-day1",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Timing of day-1 model runs",
+   "does": "Checks whether run age skews day-1 scores.",
+   "found": "The result is in the run log and needs a plain summary.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM"
+   ],
+   "next": "Match run ages in every comparison.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-11-24",
+   "links": [
+    {
+     "to": "nbm-hrrr",
+     "how": "Its lesson applies there"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 45475246392 (2026-11-24): NBM latest, NBM earliest and HRRR latest UNKNOWABLE; HRRR first REAL (the day-1 lead of the blend holds); Test B (archive equals API) FAIL",
+   "kind": "Test"
+  },
+  {
+   "id": "canada-wet",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Is the BC interior too wet?",
+   "does": "Checks our water in the Kootenays and Rockies.",
+   "found": "Not too wet last winter, but that rests on three resorts. The winter before was mixed.",
+   "data": [
+    "BC snow pillows",
+    "SNOTEL gauges"
+   ],
+   "next": "Add more pillows.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-11-25",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)",
+   "kind": "Test"
+  },
+  {
+   "id": "event-model",
+   "thread": "Models and weights",
+   "stage": "ready",
+   "title": "Chance of any snow",
+   "does": "Predicts whether it will snow at all, instead of reading it off the blend.",
+   "found": "Passed in November on both old winters: a small gain at 2.5 mm on days 1-3. No gain at 10 mm. Its next step was never run.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges",
+    "BC snow pillows"
+   ],
+   "next": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "February 2027 at the earliest",
+   "sort": "2027-02-28",
+   "basis": "Needs the 2024 check, the verifier and your yes. That check is small: if the gain is real, it would show it only about half the time.",
+   "last": "2026-11-30",
+   "links": [
+    {
+     "to": "replay-2024",
+     "how": "Third winter to confirm it"
+    }
+   ],
+   "better": "Not ready as a printed percent: its level moved between winters.",
+   "use": "Trial 1. Helps \"will it snow\", not powder days.",
+   "src": "Run 46489374122",
+   "kind": "Trial"
+  },
+  {
+   "id": "test-c",
+   "thread": "Rain or snow",
+   "stage": "live",
+   "title": "NBM snow line in more ranges",
+   "does": "Checks the snow line in the Wasatch, Northeast and BC Interior.",
+   "found": "The Wasatch passed every stage: a small gain, with the combined hit score at 10 cm going from 0.537 to 0.547 on day 1. The Northeast and BC Interior failed because the line sits too high there and would erase real snow.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges",
+    "CoCoRaHS boards"
+   ],
+   "next": "Check the first forecast built with it. Then write a rule for when to turn it off.",
+   "who": "Claude, then forecasting, Opus 5.6",
+   "when": "",
+   "launch": "Switched on December 29, 2026, Wasatch only",
+   "sort": "2026-12-29",
+   "basis": "The first forecast built with it has not been checked yet.",
+   "last": "2026-12-22",
+   "links": [
+    {
+     "to": "nbm-line",
+     "how": "Extends it to the Wasatch"
+    },
+    {
+     "to": "block-6h",
+     "how": "A possible route for the Northeast and BC Interior"
+    }
+   ],
+   "better": "The Northern Rockies were 2 rain days short. Add a winter.",
+   "use": "Used at seven Wasatch resorts on days 1-3. One switch turns it off.",
+   "src": "Test C stage 3 ACCEPT (run 51249998041); approved by Brian 2026-12-29; forecast.snowLineWide turned on for the Wasatch, leads 1-3 (commit 017b9a36)",
+   "kind": "Test"
+  },
+  {
+   "id": "hrrr-member",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "HRRR as an everyday fourth model",
+   "does": "Adds the short-range US model to ours on day 1.",
+   "found": "Failed at 10 mm.",
+   "data": [
+    "HRRR",
+    "SNOTEL gauges"
+   ],
+   "next": "Done.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-11-22",
+   "links": [
+    {
+     "to": "nbm-hrrr",
+     "how": "Retried on big days only"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)",
+   "kind": "Test"
+  },
+  {
+   "id": "lone-model",
+   "thread": "Big storms",
+   "stage": "trial",
+   "title": "Middle of three when one model stands alone",
+   "does": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
+   "found": "Nothing yet.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest.",
+   "last": "",
+   "links": [
+    {
+     "to": "bigday",
+     "how": "Fixes why it failed: cuts only when one model is alone"
+    }
+   ],
+   "better": "Watch that it doesn't cut real 40 mm days.",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "nbm-hrrr",
+   "thread": "Big storms",
+   "stage": "trial",
+   "title": "Add NBM and HRRR on big days only",
+   "does": "Lets the two US models join the blend when 20 mm or more is called.",
+   "found": "Old winters hint at a small gain at 20 mm. Both failed when used every day.",
+   "data": [
+    "NBM",
+    "HRRR",
+    "SNOTEL gauges"
+   ],
+   "next": "Your yes to start the trials, then the live comparison.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "May 2027",
+   "sort": "2027-05-15",
+   "basis": "Needs new days on the current NBM version.",
+   "last": "",
+   "links": [
+    {
+     "to": "nbm-member",
+     "how": "Narrower version of the test that failed"
+    }
+   ],
+   "better": "Compare model runs of the same age. Much of the old gain was just a newer run.",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "gem-parts",
+   "thread": "Big storms",
+   "stage": "trial",
+   "title": "Canada's three models, scored apart",
+   "does": "Scores the three GEM models separately instead of as one.",
+   "found": "Collecting since December 28.",
+   "data": [
+    "GEM's three models"
+   ],
+   "next": "Wait for about 30 storm dates.",
+   "who": "forecasting, Opus 5.6",
+   "when": "2027-02-15",
+   "launch": "Winter 2027-28",
+   "sort": "2027-12-01",
+   "basis": "First lead about mid-February, proof next winter.",
+   "last": "",
+   "links": [
+    {
+     "to": "lone-model",
+     "how": "GEM is often the model standing alone"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "block-6h",
+   "thread": "Rain or snow",
+   "stage": "trial",
+   "title": "Rain or snow by 6-hour block",
+   "does": "Splits each day into 6-hour blocks instead of one all-or-nothing call.",
+   "found": "Nothing yet. On big California days, over a quarter of the water fell on rain or mixed days.",
+   "data": [
+    "NBM",
+    "SNOTEL gauges"
+   ],
+   "next": "Join the station temperatures already saved, then run old winters.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "May 2027, the Sierra maybe 2028",
+   "sort": "2027-05-15",
+   "basis": "First lead in late January. Few warm storms.",
+   "last": "",
+   "links": [
+    {
+     "to": "sheet-warm",
+     "how": "Could run it; it stays its own open test"
+    },
+    {
+     "to": "test-b",
+     "how": "New way at the same problem"
+    },
+    {
+     "to": "nbm-line",
+     "how": "Would replace its all-or-nothing call"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "last-three",
+   "thread": "Models and weights",
+   "stage": "trial",
+   "title": "Average our last three forecasts",
+   "does": "For days 2-3, averages the newest forecast with the two before it.",
+   "found": "Nothing yet.",
+   "data": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Run on the two old winters.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "May 2027",
+   "sort": "2027-05-20",
+   "basis": "Needs days up to 2027-05-01. Uses older data, so it has to win clearly.",
+   "last": "",
+   "links": [],
+   "better": "Watch for big days being smoothed away.",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "gefs-member",
+   "thread": "Models and weights",
+   "stage": "trial",
+   "title": "US ensemble average as a fourth model",
+   "does": "Adds it to the blend on days 1-3.",
+   "found": "Known small gain: 0 to +0.02 in hit rate on last winter.",
+   "data": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges"
+   ],
+   "next": "Wait behind the first three trials.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "May 2027",
+   "sort": "2027-05-20",
+   "basis": "Needs days up to 2027-05-01. Last winter's result has already been seen.",
+   "last": "",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "design-trial-track-2026-12-29.md",
+   "kind": "Trial"
+  },
+  {
+   "id": "fact-line",
+   "thread": "Snow by height",
+   "stage": "design",
+   "title": "Gauge fact line in the resort sheet",
+   "does": "Shows how much more water a high gauge catches than a lower one nearby. It changes no forecast.",
+   "found": "Six resorts might qualify: Steamboat, Vail, Park City, Sierra-at-Tahoe, Homewood, Mt. Hood Skibowl. Jackson does not.",
+   "data": [
+    "SNOTEL gauges"
+   ],
+   "next": "Run the fixed checks on each resort's gauge record.",
+   "who": "data-engineer, Sonnet 5.6",
+   "when": "",
+   "launch": "Late January 2027",
+   "sort": "2027-01-31",
+   "basis": "Agent estimate. Needs the checks, a switch and the verifier, but no forecast test.",
+   "last": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Uses the same gauge records"
+    }
+   ],
+   "better": "Print both heights, so nobody reads it as the summit. Must not use winter 2023-24 until the replay has run.",
+   "use": "Quickest thing skiers would see.",
+   "src": "ideas-elevation-faster-2026-12-29.md",
+   "kind": "Idea"
+  },
+  {
+   "id": "gefs-old",
+   "thread": "Snow by height",
+   "stage": "parked",
+   "title": "Height fix on older winters with a stand-in",
+   "does": "Tests the height ratio on 2020-21 to 2022-23 using the US ensemble instead of our blend.",
+   "found": "Nothing yet.",
+   "data": [
+    "ECMWF and GEFS ensembles",
+    "SNOTEL gauges"
+   ],
+   "next": "Start only if the 2024 replay has too few storms.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "Supporting evidence only. It can't judge our own blend.",
+   "last": "",
+   "links": [
+    {
+     "to": "replay-2024",
+     "how": "Backup if it falls short"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "ideas-elevation-faster-2026-12-29.md",
+   "kind": "Idea"
+  },
+  {
+   "id": "lidar",
+   "thread": "Snow by height",
+   "stage": "parked",
+   "title": "NASA lidar snow maps",
+   "does": "Compares our base-to-top ratio with 50 m snow maps measured from aircraft, 2013 to 2019.",
+   "found": "Not pulled. Eight of our resorts sit inside a surveyed area's box, including Mammoth and Telluride. No Jackson, no Utah.",
+   "data": [
+    "NASA ASO lidar"
+   ],
+   "next": "Pick usable flights after the old-winters stage.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "A plausibility check, never a verdict.",
+   "last": "",
+   "links": [
+    {
+     "to": "ewg-2",
+     "how": "Would flag resorts where its ratio looks wrong"
+    }
+   ],
+   "better": "Use only flights near peak snow, above the melting part.",
+   "use": "",
+   "src": "ideas-elevation-faster-2026-12-29.md",
+   "kind": "Idea"
+  },
+  {
+   "id": "synoptic",
+   "thread": "Snow by height",
+   "stage": "you",
+   "title": "On-mountain stations (Synoptic trial)",
+   "does": "Stations on the ski hill at several heights, such as Jackson, Alta and Crystal.",
+   "found": "The collector runs daily and collects nothing: there is no token yet.",
+   "data": [
+    "Synoptic stations"
+   ],
+   "next": "Start the trial and add the token to GitHub Secrets. Ask about history first: a second trial usually isn't given.",
+   "who": "You",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "About three weeks of data shows 2 or 3 storms. Too few to score.",
+   "last": "",
+   "links": [
+    {
+     "to": "wind-past",
+     "how": "Also holds ridge wind stations"
+    },
+    {
+     "to": "ewg-2",
+     "how": "Could check it at resorts with no gauges"
+    }
+   ],
+   "better": "Ask for 2024 to 2026 history at about 25 stations.",
+   "use": "",
+   "src": "scripts/archive/synoptic.js",
+   "kind": "Source"
+  }
+ ],
+ "sources": [
+  {
+   "name": "SNOTEL gauges",
+   "now": "Truth for nearly every western test; snowpack in Shaping up",
+   "better": "Keep days over 150 mm when both instruments agree",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "BC snow pillows",
+   "now": "Truth in western Canada; snow depth on devices opted into the observed-depth preview, off by default",
+   "better": "Add more near the interior resorts",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "CoCoRaHS boards",
+   "now": "Truth for snow depth, mostly in valleys",
+   "better": "Few boards sit near resort height",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "Open-Meteo: ECMWF, GFS, GEM",
+   "now": "The live blend",
+   "better": "Pull January to April 2024",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "ECMWF and GEFS ensembles",
+   "now": "Days 7-10, ranges and odds",
+   "better": "",
+   "use": "Fourth model on days 1-3",
+   "state": "used"
+  },
+  {
+   "name": "NBM",
+   "now": "Snow line and maps",
+   "better": "Save its range fields too",
+   "use": "Big days, and 6-hour rain or snow",
+   "state": "used"
+  },
+  {
+   "name": "HRRR",
+   "now": "Tests and profiles",
+   "better": "Compare runs of equal age",
+   "use": "Join the blend on big days",
+   "state": "partly"
+  },
+  {
+   "name": "HRDPS (Canada)",
+   "now": "Inside GEM, some checks",
+   "better": "No public history",
+   "use": "Canada's big-day trial next winter",
+   "state": "partly"
+  },
+  {
+   "name": "ECMWF 9 km",
+   "now": "Nothing",
+   "better": "Fetch its history to October 2025",
+   "use": "Replace the 25 km version",
+   "state": "unused"
+  },
+  {
+   "name": "GEM's three models",
+   "now": "Nothing",
+   "better": "",
+   "use": "Score them apart from mid-February",
+   "state": "unused"
+  },
+  {
+   "name": "ECMWF AI ensemble",
+   "now": "Tests only",
+   "better": "Only one past winter",
+   "use": "Days 4-7 member, after April 14, 2027",
+   "state": "unused"
+  },
+  {
+   "name": "US AI ensemble",
+   "now": "Scoring only",
+   "better": "",
+   "use": "Wait until the ECMWF one shows something",
+   "state": "unused"
+  },
+  {
+   "name": "Upper-air profiles",
+   "now": "Nothing in the forecast",
+   "better": "Too short a record until next winter",
+   "use": "Snow ratio from temperatures aloft, 2027-28",
+   "state": "unused"
+  },
+  {
+   "name": "NWS point forecast",
+   "now": "Sky and temperature in the read-out, and checks",
+   "better": "",
+   "use": "A second public benchmark, after the looks",
+   "state": "partly"
+  },
+  {
+   "name": "NOHRSC and SNODAS",
+   "now": "Second-tier truth",
+   "better": "They lean on the same gauges",
+   "use": "",
+   "state": "partly"
+  },
+  {
+   "name": "Synoptic stations",
+   "now": "Nothing: no token yet",
+   "better": "Ask for history before starting",
+   "use": "On-mountain heights and ridge wind",
+   "state": "unused"
+  },
+  {
+   "name": "NASA ASO lidar",
+   "now": "Not collected",
+   "better": "Peak-snow flights only",
+   "use": "Check base-to-top ratios",
+   "state": "unused"
+  },
+  {
+   "name": "Paid benchmark",
+   "now": "The bar to beat. Our snow amounts do not use it unless ours are missing. Wind, the wind and temperature correction on days 7-10, the default \"-3 days\" and the fallback still do",
+   "better": "",
+   "use": "Phase out once our public-data model matches it",
+   "state": "used"
+  },
+  {
+   "name": "Resort reports (OnTheSnow)",
+   "now": "Reported depths in the season page, not a forecast input",
+   "better": "",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "Canada weather-station daily snow (ECCC)",
+   "now": "Truth in Canada",
+   "better": "",
+   "use": "",
+   "state": "used"
+  },
+  {
+   "name": "Swiss and Japanese stations",
+   "now": "Scored in Verify on their own windows",
+   "better": "",
+   "use": "",
+   "state": "partly"
+  },
+  {
+   "name": "US cooperative observer boards",
+   "now": "Truth for the height test",
+   "better": "",
+   "use": "",
+   "state": "partly"
+  },
+  {
+   "name": "German and Swiss regional ensembles",
+   "now": "Scored in Verify",
+   "better": "",
+   "use": "",
+   "state": "partly"
+  },
+  {
+   "name": "ECMWF open data",
+   "now": "Read by a Verify digest",
+   "better": "",
+   "use": "",
+   "state": "partly"
+  },
+  {
+   "name": "Gust fields (NBM, HRRR)",
+   "now": "Saved for the wind test",
+   "better": "",
+   "use": "",
+   "state": "unused"
+  },
+  {
+   "name": "Resort wind observations",
+   "now": "Saved, nothing in the forecast reads them",
+   "better": "",
+   "use": "",
+   "state": "unused"
+  },
+  {
+   "name": "World wind stations",
+   "now": "Saved, nothing in the forecast reads them",
+   "better": "",
+   "use": "",
+   "state": "unused"
+  }
+ ],
+ "decisions": [
+  "Start the first three trials, on the two past winters only?",
+  "Save January to April 2024 for one check of the mountain tops and the any-snow trial?",
+  "Accept weekly trial reports that show only the change from our live forecast?",
+  "Approve the two proposed data holds: winter 2023-24 out of ewg-2 training (released after the replay), and January to April 2024 reserved for that one replay?",
+  "Ensemble-odds row: Sierra and Rockies passed, Cascades and Wasatch failed. What happens to the Beta label?"
+ ]
+}
