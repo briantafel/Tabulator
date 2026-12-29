@@ -456,6 +456,14 @@ const NOT_RAIN = /\b(not|no|without|rather than|instead of)\s+(any\s+|just\s+)?(
 const LIGHT_WIND = /\b(winds?|breezes?)\b(?:(?!snow|flurr)[^,;.]){0,25}?\blight(er)?\b/gi;
 /* An overview sentence that names nowhere but claims everywhere. */
 const EVERYWHERE = /\b(every|all|each)\b[^,.;]{0,20}\b(mountains?|resorts?|regions?)\b|\beverywhere\b/i;
+/* "Rain at the base" is a claim about the bottom tier only, so our base tier decides it. */
+const BASE_WORDS = /\b(at|near|around|on|in)\s+(the\s+)?(base|bases|bottom|lower (elevations?|slopes|mountain)|low elevations?)\b/i;
+const HIGH_WORDS = /\b(summits?|tops?|peaks?|upper|to bottom|base[- ]to|both)\b/i;
+const wetBase = (d) => d.tiers?.base === "rain" || d.tiers?.base === "mix";
+/* A sentence naming no resort: "light" is judged on the region's typical
+   (median) resort, unless the leader has a day this big. */
+const HUGE_IN = 2 * HEAVY_MIN_IN;
+const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const DAY_WORD = `(?:${DOW.join("|")}|Christmas Eve|Christmas Day|Christmas)`;
 
 function daysNamed(text, days) {
@@ -491,7 +499,8 @@ const namesResort = (text, r) => {
   return [full, short.length >= 5 ? short : full].some((n) => new RegExp(`\\b${escape(n)}\\b`, "i").test(text));
 };
 
-/** `pick(clause, sentence)` says which resorts a clause is about. */
+/** `pick(clause, sentence)` says which resorts a clause is about; a list with
+ *  `.region` set is a guess for a sentence that named none. */
 function clashesIn(text, resorts, pick) {
   if (!resorts.length) return [];
   const dated = resorts.flatMap((r) => r.days ?? []);
@@ -517,9 +526,18 @@ function clashesIn(text, resorts, pick) {
       const wet = clause.replace(NOT_RAIN, "");
       const rainText = inTown ? wet.replace(inTown, "") : wet;
       const mixing = MIXING.test(clause) && about.every((r) => !r.townForecast);
-      const rain = !rainOk && !mixing && RAIN_WORDS.test(rainText) && worst(RAIN_MIN_IN, (d) => d.tiers?.mid !== "mix");
+      /* A claim about the base only is excused day by day and resort by resort, where our base tier is wet. */
+      const atBase = BASE_WORDS.test(clause) && !MID_WORDS.test(clause) && !HIGH_WORDS.test(clause);
+      const rain = !rainOk && !mixing && RAIN_WORDS.test(rainText)
+        && worst(RAIN_MIN_IN, (d) => d.tiers?.mid !== "mix" && !(atBase && wetBase(d)));
       if (rain) say("rain", rain);
-      const light = LIGHT_WORDS.test(clause.replace(LIGHT_WIND, "")) && worst(HEAVY_MIN_IN);
+      const typical = () => {
+        const byDay = new Map();
+        for (const r of about.region) for (const d of r.days ?? []) if (!days.size || days.has(d.dow)) byDay.set(d.dow, [...(byDay.get(d.dow) ?? []), d.in]);
+        const [dow, v] = [...byDay].map(([k, a]) => [k, median(a)]).sort((a, b) => b[1] - a[1])[0] ?? [];
+        return v >= HEAVY_MIN_IN ? { r: { name: "the region's typical resort" }, d: { dow, in: v } } : worst(HUGE_IN);
+      };
+      const light = LIGHT_WORDS.test(clause.replace(LIGHT_WIND, "")) && (about.region && !EVERYWHERE.test(sentence) ? typical() : worst(HEAVY_MIN_IN));
       if (light) say("light snow", light);
       const topOnly = TOP_ONLY.test(clause) && worst(RAIN_MIN_IN);
       if (topOnly) say("snow only up high", topOnly);
@@ -537,7 +555,7 @@ export function readoutClashes(text, region) {
       const named = resorts.filter((r) => namesResort(t, r));
       if (named.length) return named;
     }
-    return resorts.slice(0, 1);
+    return Object.assign(resorts.slice(0, 1), { region: resorts });
   });
 }
 
@@ -556,6 +574,28 @@ export function overviewClashes(text, regions = []) {
     return EVERYWHERE.test(sentence) ? tops(regions) : [];
   });
 }
+
+/* A sentence that leans on the one before it goes when that one goes. */
+const LEANS = /^(it|its|that|this|these|those|they|then|there|also|but|and|so|both|most of (it|that))\b|\b(accompan\w+ it|the same)\b/i;
+
+/** `text` without the sentences `clashes(sentence)` objects to (never
+ *  reworded). null when nothing was objected to, or nothing is left. */
+export function dropClashing(text, clashes) {
+  const all = String(text ?? "").split(/(?<=[.!?])(?<!\b(?:Mt|St)\.)(?<!\b[ap]\.m\.)\s+/).filter(Boolean);
+  let dropped = false;
+  const left = all.filter((s) => (dropped = clashes(s).length > 0 || (dropped && LEANS.test(s))) === false);
+  return left.length && left.length < all.length ? left.join(" ") : null;
+}
+/* A trimmed region must still carry its story: the top resort and its total or
+ * biggest day. Otherwise the template says more. */
+function trimRegion(text, g) {
+  const left = dropClashing(text, (s) => readoutClashes(s, g)), top = g?.resorts?.[0];
+  /* namesResort drops the dot in "Mt."; the text has to match it. */
+  if (!left || !top || !namesResort(left.replace(/\b(Mt|St)\./g, "$1"), top)) return null;
+  const figure = (n) => n != null && new RegExp(`(?<![\\d.])${n}\\s*(["”]|inch)`, "i").test(left);
+  return figure(top.totalIn) || figure(top.peak?.in) ? left : null;
+}
+const trimOverview = (text, facts) => dropClashing(text, (s) => overviewClashes(s, facts.regions));
 
 /** True when every problem is with "ahead": the regions and overview are
  *  fine, so the read-out can ship without its look-ahead. */
@@ -698,9 +738,18 @@ export function carryForward(prev, facts, now = new Date()) {
   const earlier = new Map(prev.regions.filter((r) => r.basis).map((r) => [r.key, r]));
   const template = new Map(templateReadout(facts).regions.map((r) => [r.key, r.text]));
   const keep = new Set(facts.regions.filter((g) => earlier.get(g.key)?.basis === regionBasis(g)).map((g) => g.key));
+  const cut = new Set();
+  const said = new Map(facts.regions.filter((g) => keep.has(g.key)).map((g) => {
+    const old = earlier.get(g.key), less = trimRegion(old.text, g);
+    if (less || old.trimmed) cut.add(g.key);
+    return [g.key, less ?? old.text];
+  }));
+  const overview = trimOverview(prev.overview, facts) ?? prev.overview ?? null;
   const draft = () => ({
-    regions: facts.regions.map((g) => ({ key: g.key, text: keep.has(g.key) ? earlier.get(g.key).text : template.get(g.key) })),
-    overview: prev.overview ?? null,
+    regions: facts.regions.map((g) => (keep.has(g.key)
+      ? { key: g.key, text: said.get(g.key), ...(cut.has(g.key) ? { trimmed: true } : {}) }
+      : { key: g.key, text: template.get(g.key) })),
+    overview,
     ahead: prev.ahead?.text ?? null,
   });
 
@@ -712,9 +761,12 @@ export function carryForward(prev, facts, now = new Date()) {
   if (problems.some((p) => p.startsWith("overview"))) out.overview = null;
   if (problems.some((p) => p.startsWith("ahead"))) out.ahead = null;
   if (validateReadout(out, facts).length) return null;
-  const complete = keep.size === facts.regions.length && prev.regions.length === facts.regions.length
+  /* A trimmed piece is not the whole read-out: the writer still gets asked. */
+  const overviewTrimmed = out.overview != null && (!!prev.overviewTrimmed || out.overview !== prev.overview);
+  const trimmed = [...keep].some((k) => cut.has(k)) || overviewTrimmed;
+  const complete = !trimmed && keep.size === facts.regions.length && prev.regions.length === facts.regions.length
     && out.overview === (prev.overview ?? null) && out.ahead === (prev.ahead?.text ?? null);
-  return { ...out, kept: [...keep], complete, writtenAt: new Date(writtenAt).toISOString() };
+  return { ...out, ...(overviewTrimmed ? { overviewTrimmed: true } : {}), kept: [...keep], complete, writtenAt: new Date(writtenAt).toISOString() };
 }
 
 /* --------------------------------------------------------------- salvage */
@@ -745,22 +797,31 @@ export function salvageReadout(drafts, facts, carried = null) {
       const r = d.regions.find((x) => x?.key === g.key);
       if (typeof r?.text === "string" && !c.some((x) => x.text === r.text)) c.push({ text: r.text, from: "claude" });
     }
-    if (carriedText.has(g.key) && !c.some((x) => x.text === carriedText.get(g.key))) c.push({ text: carriedText.get(g.key), from: "carried" });
+    for (const x of [...c]) {
+      const text = trimRegion(x.text, g);
+      if (text && !c.some((y) => y.text === text)) c.push({ text, from: "claude", trimmed: true });
+    }
+    if (carriedText.has(g.key) && !c.some((x) => x.text === carriedText.get(g.key))) c.push({ text: carriedText.get(g.key), from: "carried", trimmed: carried.regions.find((r) => r.key === g.key)?.trimmed });
     c.push({ text: template.get(g.key), from: "template" });
     return [g.key, c];
   }));
-  const pieces = (get) => {
+  const overviewCuts = new Set();
+  const pieces = (get, trim = () => null) => {
     const c = [];
     for (const d of list) { const v = get(d); if (v != null && !c.includes(v)) c.push(v); }
+    for (const x of [...c]) { const t = trim(x); if (t && !c.includes(t)) { c.push(t); overviewCuts.add(t); } }
     const v = get(carried ?? {}); if (v != null && !c.includes(v)) c.push(v);
     return [...c, null];
   };
-  const overviews = pieces((d) => d.overview), aheads = pieces((d) => (typeof d.ahead === "string" ? d.ahead : d.ahead?.text));
+  const overviews = pieces((d) => d.overview, (t) => trimOverview(t, facts)), aheads = pieces((d) => (typeof d.ahead === "string" ? d.ahead : d.ahead?.text));
 
   const at = new Map(facts.regions.map((g) => [g.key, 0]));
   let oi = 0, ai = 0;
   const draft = () => ({
-    regions: facts.regions.map((g) => ({ key: g.key, text: cands.get(g.key)[at.get(g.key)].text })),
+    regions: facts.regions.map((g) => {
+      const c = cands.get(g.key)[at.get(g.key)];
+      return { key: g.key, text: c.text, ...(c.trimmed ? { trimmed: true } : {}) };
+    }),
     overview: overviews[oi], ahead: aheads[ai],
   });
   for (let round = 0; round < 40; round++) {
@@ -772,6 +833,7 @@ export function salvageReadout(drafts, facts, carried = null) {
       if (!kept.length) return null;
       return {
         ...out, kept,
+        ...(out.overview != null && (overviewCuts.has(out.overview) || (carried?.overviewTrimmed && out.overview === carried.overview)) ? { overviewTrimmed: true } : {}),
         fresh: kept.filter((k) => from(k) === "claude"),
         swapped: facts.regions.map((g) => g.key).filter((k) => from(k) === "template"),
         overviewDropped: out.overview == null && list.some((d) => d.overview != null),

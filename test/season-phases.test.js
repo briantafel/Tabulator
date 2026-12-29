@@ -129,6 +129,8 @@ test("season.yml: a degraded run raises the deduped season-failure issue (not ju
     return fn(github, { serverUrl: "https://g", repo: { owner: "o", repo: "r" }, runId: 1, eventName: "push", sha: "abc123def" }, { env }).then(() => captured);
   };
   return Promise.all([
+    decide({ DEGRADED: "avalanche-no-zone", DETAIL: "No zone for x.", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /no forecast zone/); assert.match(x.body, /WAS built and saved and nothing ran out of time\. No zone for x/); assert.doesNotMatch(x.body, /carried forward|not read fresh/); }),
+    decide({ DEGRADED: "cpc,avalanche-no-zone", DETAIL: "No zone for x.", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /not read fresh: cpc\. No zone for x/); }),
     decide({ DEGRADED: "cpc", BUILD: "success", COMMIT: "success", REDEPLOY: "success" }).then((x) => { assert.match(x.title, /ran out of time/); assert.match(x.body, /WAS built and saved.*cpc/); }),
     decide({ DEGRADED: "", BUILD: "success", COMMIT: "success", REDEPLOY: "failure" }).then((x) => { assert.match(x.body, /WAS refreshed and pushed.*redeploy step failed/); assert.doesNotMatch(x.body, /was not refreshed/); }),
     decide({ DEGRADED: "", BUILD: "failure", COMMIT: "skipped", REDEPLOY: "skipped" }).then((x) => { assert.match(x.body, /was not refreshed/); assert.match(x.title, /build failed/); }),
@@ -153,13 +155,13 @@ test("avalanche: a resort skipped for time keeps its 14-day history (no stub ent
 
 test("pages.yml: the build job and every build step have limits (a hung step ends RED so the alert job fires); normal run is far inside them", () => {
   const b = wfOf("pages.yml", "build");
-  assert.equal(b["timeout-minutes"], 15);
+  assert.equal(b["timeout-minutes"], 18);
   const total = b.steps.reduce((a, s) => a + (s["timeout-minutes"] ?? 0), 0);
   assert.ok(b.steps.every((s) => s["timeout-minutes"] > 0), "every step needs its own limit");
-  assert.ok(total <= 14, `step limits sum to ${total} min, must stay under the 15-min job limit`);
-  // measured on 40 successful runs (2026-12-19): build job 39-75 s, longest step (npm test) 38 s at most; the smallest limit is 60 s per quick step, 3 min for npm ci/test
+  assert.ok(total <= 17, `step limits sum to ${total} min, must stay under the 18-min job limit`);
+  // npm test ran 89-181 s on 2026-12-24 (a 3 min limit cut a passing run): it keeps about 2x the slowest; npm ci 3 min, quick steps 60 s
   const lim = (re) => b.steps.find((s) => re.test(s.name ?? s.run ?? s.uses ?? ""))["timeout-minutes"];
-  assert.ok(lim(/npm test/) * 60 >= 38 * 4 && lim(/npm ci/) >= 3);
+  assert.ok(lim(/npm test/) * 60 >= 181 * 1.9 && lim(/npm test/) <= 8 && lim(/npm ci/) >= 3);
   const alert = wfOf("pages.yml", "alert");
   assert.match(alert.if, /needs\.build\.result == 'failure'/);
   assert.doesNotMatch(read("../.github/workflows/pages.yml"), /\$\{\{[^}]*[-+*/][^}]*\d[^}]*\}\}/, "no arithmetic inside ${{ }}");

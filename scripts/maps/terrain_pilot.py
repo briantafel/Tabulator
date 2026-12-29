@@ -905,7 +905,7 @@ def run(out, rid, px=4096, work=None, app=False, hires=False):
     NON_US = r.get("region") == "Canada"
     elev = json.loads((ROOT / "src/data/resort-elevations.json").read_text())["resorts"].get(rid, {})
     rings, area_name = rm.ski_area(r, elev.get("osm_id"), elev.get("osm_name") or r.get("name"))
-    oid = elev.get("osm_id") or ("fallback" if rm.EXTRA_IDS else None)     # no id on file: the fallback's ids stand in
+    oid = elev.get("osm_id") or rm.PINNED_AREAS.get(rid) or ("fallback" if rm.EXTRA_IDS else None)     # no id on file: the fallback's ids stand in
     pts = np.array([p for ring in rings for p in ring])
     la0, la1, lo0, lo1 = pts[:, 0].min(), pts[:, 0].max(), pts[:, 1].min(), pts[:, 1].max()
     lat_c, lon_c = (la0 + la1) / 2, (lo0 + lo1) / 2

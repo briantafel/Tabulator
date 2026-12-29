@@ -1,0 +1,4 @@
+{
+  "note": "US/Canada resorts a person expects to be in no avalanche forecast zone (avalanche.org polygons / Avalanche Canada point endpoint). scripts/season/build.js raises an error for any OTHER resort that lands in none. Adding an id only silences that error; it never gives or removes a rating. Seeded 2026-12-24 from the 14:08Z season run: Northeast and Santa Fe resorts. northstar is left off on purpose: unconfirmed.",
+  "ids": ["gore", "jay-peak", "killington", "mount-snow", "pico", "ski-santa-fe", "smugglers-notch", "stowe", "stratton", "sugarbush"]
+}

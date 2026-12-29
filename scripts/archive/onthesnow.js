@@ -22,11 +22,11 @@
  *     recentLastModified, forecast: [{date, snow}] ×8, history: null }
  * Values are centimetres (5.08 = the 2" the page shows).
  *
- * Also here: the one-time /historical-snowfall parser — monthly resort
- * totals back to 2012-13 — used by backfill-runner.js.
+ * Also here: the one-time /historical-snowfall parser — month averages and
+ * season totals back to 2012-13 — used by backfill-runner.js.
  * ------------------------------------------------------------------ */
 
-import { findObject, flightRows, parseReportsPage, resolve, Unresolved } from "../parse-reports.js";
+import { findObject, flightRows, parseReportsPage, Unresolved } from "../parse-reports.js";
 import { fetchText, saveRaw, sleep, zonedToUtc } from "./common.js";
 import { createOtsTimer } from "./ots-timing.js";
 
@@ -102,15 +102,28 @@ export function skireportToRows(html, { resort, fetchedAt, runId }) {
   return rows;
 }
 
-/** /historical-snowfall: one row per month back to 2012-13, resort-reported. */
+/** /historical-snowfall, resort-reported. The page holds two lists, both of
+ *  {date, totalSnow, snowDays, …} in cm:
+ *    snowfallInfoMonthly  an average per calendar month over past seasons; the
+ *                         year in `date` is a placeholder, not that month's year
+ *    snowfallInfoAnnual   one total per season, `date`'s year = season start
+ *  Both are written as "reported_month_*" at the month of `date`, monthly list
+ *  first and one entry per date — the same rows as before the 2026-12-22 page
+ *  change, when they were rows of their own. They now sit deep inside a React
+ *  element row (findObject). */
 export function historyToRows(html, { resort, fetchedAt, runId }) {
   const rows = flightRows(html);
   if (!rows) throw new Error("no RSC stream on the historical page");
+  const o = findObject(rows, ["snowfallInfoMonthly", "snowfallInfoAnnual"]);
+  if (!o) throw new Error("no snowfall history object (snowfallInfoMonthly/Annual) — the page shape moved");
+  const lists = [o.snowfallInfoMonthly, o.snowfallInfoAnnual];
+  if (!lists.every(Array.isArray)) throw new Error("snowfall history lists are not lists — the page shape moved");
   const out = [];
   const seen = new Set();
-  for (const v of rows.values()) {
-    const m = resolve(rows, v);
-    if (!m || typeof m !== "object" || Array.isArray(m) || !DATE.test(m.date ?? "") || !("totalSnow" in m)) continue;
+  for (const m of lists.flat()) {
+    const lost = m instanceof Unresolved ? m : Object.values(m ?? {}).find((v) => v instanceof Unresolved);
+    if (lost) throw new Error(`snowfall history points at ${lost.ref}, which is not in the page — the shape moved`);
+    if (!DATE.test(m?.date ?? "") || !("totalSnow" in m)) throw new Error("snowfall history entry without date/totalSnow — the page shape moved");
     if (seen.has(m.date)) continue;
     seen.add(m.date);
     const start = zonedToUtc(m.date, 0, resort.tz);
@@ -118,11 +131,13 @@ export function historyToRows(html, { resort, fetchedAt, runId }) {
     const next = new Date(Date.UTC(y, mo, 1)).toISOString().slice(0, 10);
     const at = { source: "onthesnow", kind: "observation", resort_id: resort.id, fetched_at: fetchedAt,
       valid_start: start, valid_end: zonedToUtc(next, 0, resort.tz), period_label: "monthly",
-      run_id: runId, parser_version: "ots-history-1" };
+      run_id: runId, parser_version: "ots-history-2" };
+    /* The page sends max base 0, not null, when it has no base depth at all, and shows "–": missing, not zero. */
+    const maxBase = m.maxBaseDepth === 0 && m.baseDepth == null ? null : m.maxBaseDepth;
     for (const [variable, val, unit] of [
       ["reported_month_snow", m.totalSnow, "cm"], ["reported_month_snow_days", m.snowDays, "days"],
       ["reported_month_biggest_snowfall", m.biggestSnowfall, "cm"], ["reported_month_base_depth", m.baseDepth, "cm"],
-      ["reported_month_summit_depth", m.summitDepth, "cm"], ["reported_month_max_base_depth", m.maxBaseDepth, "cm"],
+      ["reported_month_summit_depth", m.summitDepth, "cm"], ["reported_month_max_base_depth", maxBase, "cm"],
     ]) if (num(val) != null) out.push({ ...at, variable, value: num(val), unit });
   }
   if (!out.length) throw new Error("historical page parsed to zero months");

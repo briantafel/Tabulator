@@ -3,6 +3,7 @@
 
     python3 scripts/archive/station_gust.py <workDir> pull [--model hrrr|nbm|all] [--dry-run] [--limit N]
     python3 scripts/archive/station_gust.py <workDir> check
+    python3 scripts/archive/station_gust.py <workDir> layout | positions
 
 Spec: claude/wind-past-winter-test-2026-12-24.md (branch claude/wind-prereg). Everything that may still change is in the
 CONFIG block below. This script reads forecasts only: it never reads an observation and computes no score.
@@ -11,10 +12,12 @@ pull   one row per station, run and instant, as issued: source=station-gust, var
        instant, resort_id null, valid_start = valid_end. One parquet per model and month of the run, uploaded as each
        month finishes, then one marker per run (station-gust/done/<model>-<yyyymmddhh>.json, which lists the forecast
        hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
-       another run's value. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
+       another run's value. A real pull refuses to start while any station position is pending. No gust value of the
+       pool stations is ever printed: counts, gaps and pass/fail only. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
 check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
        (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
        grid-point distances. Exit 1 unless every block matches to 0.01 km/h.
+layout   one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cells.
 positions  for each station every candidate position (spec, repo, IEM metadata), its grid cell and model terrain height.
 """
 from __future__ import annotations
@@ -43,15 +46,19 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------- CONFIG (the spec's choices, all in one place)
 STATIONS = (  # id, lat, lon: the state's own site pages, as in the spec (not IEM's positions)
-    ("iem:KCPW", 37.4644, -106.8044),   # Wolf Creek Pass
+    ("iem:KCPW", None, None),           # Wolf Creek Pass: PENDING, forecasting chooses (KCPW_CANDIDATES)
     ("iem:KCCU", 39.475, -106.1525),    # Copper Mountain
     ("iem:K0CO", 39.7958, -105.7644),   # Berthoud Pass
     ("iem:KMYP", 38.4972, -106.3197),   # Monarch Pass
     ("iem:KC99", 39.8689, -105.5533),   # Dakota Hill
 )
+KCPW_CANDIDATES = {  # 1.65 km apart, different HRRR cells; until one is in STATIONS a real pull refuses to run
+    "spec (state airport page)": (37.4644, -106.8044),
+    "repo and IEM": (37.45, -106.8),
+}
 MAX_KM = 3.0
 SOURCES = {  # model -> run cycle (UTC), forecast hours, run dates (inclusive)
-    "hrrr": dict(cycle=18, hours=tuple(range(20, 30)), runs="20241031-20250429,20251031-20260429"),
+    "hrrr": dict(cycle=18, hours=tuple(range(20, 30)), runs="20211031-20220429,20221031-20230429,20231031-20240429,20241031-20250429,20251031-20260429"),
     "nbm": dict(cycle=18, hours=(21, 24, 27, 45, 48, 51, 69, 72, 75), runs="20241029-20250429,20251029-20260429"),
 }
 CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is already archived
@@ -65,12 +72,18 @@ SOURCE = "station-gust"
 PARSER_VERSION = "station-gust-1"
 VALUE_BOUNDS = (0.0, 450.0)      # km/h, one instant
 MONTH_MEAN_BOUNDS = (5.0, 150.0)  # km/h, mean of a model-month over all stations
+LAYOUT_RUNS = {"reference": "2025011518", "new": ("2022011518", "2023011518", "2024011518")}  # HRRR, one per added winter
 MATCH_TOL = 0.01
 TIME_LIMIT_S = 165 * 60
 
 
+def pending() -> list[str]:
+    return [s for s, la, lo in STATIONS if la is None or lo is None]
+
+
 def points() -> list[dict]:
-    return [{"id": s, "latlon": [la, lo]} for s, la, lo in STATIONS]
+    """The stations that have a position. A pending one is left out (dry runs only: pull() refuses a real run)."""
+    return [{"id": s, "latlon": [la, lo]} for s, la, lo in STATIONS if la is not None and lo is not None]
 
 
 def km(a: float, b: float, c: float, d: float) -> float:
@@ -175,7 +188,7 @@ def rows_of(model: str, cycle: datetime, vals: dict[int, np.ndarray], pts: dict,
                 holes.append(f"{sid}@f{lead:03d}")
                 continue
             if not VALUE_BOUNDS[0] <= v <= VALUE_BOUNDS[1]:
-                raise RuntimeError(f"implausible gust {v:.1f} km/h at {sid} f{lead:03d}: not archived")
+                raise RuntimeError(f"implausible gust at {sid} f{lead:03d} (outside the fixed bounds): not archived")
             rows.append({
                 "source": SOURCE, "kind": "forecast", "resort_id": None, "tier": None, "elevation_m": None,
                 "lat": round(pts[sid][1], 4), "lon": round(pts[sid][2], 4), "station_id": sid,
@@ -205,7 +218,7 @@ def write_month(work: Path, model: str, month: str, run_id: str, rows: list[dict
     if rows:
         mean = sum(r["value"] for r in rows) / len(rows)
         if not MONTH_MEAN_BOUNDS[0] <= mean <= MONTH_MEAN_BOUNDS[1]:
-            raise RuntimeError(f"unit check failed, not archived: mean gust {mean:.1f} km/h outside {MONTH_MEAN_BOUNDS}")
+            raise RuntimeError("unit check failed, not archived: the month mean is outside the fixed bounds")
         (d / "rows").mkdir(parents=True, exist_ok=True)
         with gzip.open(d / "rows" / f"{SOURCE}.ndjson.gz", "wt") as f:
             for r in rows:
@@ -227,11 +240,15 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
         raise SystemExit("no bucket: set R2_BUCKET (or use --dry-run)")
     if limit and not dry:
         raise SystemExit("--limit is for dry runs only")
+    if pending() and not dry:
+        raise SystemExit(f"REFUSED: position pending for {', '.join(pending())}; forecasting sets it in STATIONS before a real pull")
     started = time.time()
     done = done_keys() if os.environ.get("R2_BUCKET") else set()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = iso(datetime.now(timezone.utc))
     lines, failures = [], []
+    if pending():
+        lines.append(f"PENDING position, left out of this dry run: {', '.join(pending())}")
     for model in models:
         wanted = cycles_of(model)
         todo = [c for c in wanted if f"{model}-{c:%Y%m%d%H}" not in done]
@@ -241,6 +258,7 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
             todo = todo[:limit]
             lines.append(f"{model}: DRY SAMPLE, only the first {len(todo)} of them")
         hours, pts, total, gaps, runs = SOURCES[model]["hours"], None, 0, [], 0
+        checked_month = None
         for month in sorted({f"{c:%Y-%m}" for c in todo}):
             if time.time() - started > TIME_LIMIT_S:
                 failures.append(f"{model} {month} and later: time limit, not run (dispatch again; marked runs are skipped)")
@@ -252,11 +270,17 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 try:
                     refs = locate(model, cycle, hours)
                     present = [r for r in refs.values() if r is not None]
-                    if present and pts is None:
-                        pts = grid_points(model, present[0], points())
-                        for sid, la, lo in STATIONS:
-                            lines.append(f"  {model} {sid}: grid point {pts[sid][1]:.4f},{pts[sid][2]:.4f}, {km(la, lo, pts[sid][1], pts[sid][2]):.2f} km away")
-                            log(lines[-1])
+                    if present and checked_month != month:  # the grid is read again each month: a changed grid must not pass
+                        now_pts = grid_points(model, present[0], points())
+                        if pts is None:
+                            pts = now_pts
+                            for p in points():
+                                sid, (la, lo) = p["id"], p["latlon"]
+                                lines.append(f"  {model} {sid}: grid point {pts[sid][1]:.4f},{pts[sid][2]:.4f}, {km(la, lo, pts[sid][1], pts[sid][2]):.2f} km away")
+                                log(lines[-1])
+                        elif now_pts != pts:
+                            raise RuntimeError("the model grid differs from the first month's")
+                        checked_month = month
                     vals = read_points(model, refs, pts) if present else {}
                     got, holes = rows_of(model, cycle, vals, pts, fetched_at, run_id) if present else ([], [])
                 except Exception as e:  # this run gets no marker and is asked again; the others go on
@@ -283,9 +307,9 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 continue
             total += len(rows)
             runs += len(markers)
-            v = [r["value"] for r in rows]
-            log(f"  {model} {month}: {len(markers)} runs, {len(rows)} rows, gust min {min(v):.1f} mean {sum(v) / len(v):.1f} "
-                f"max {max(v):.1f} km/h, {time.time() - t0:.0f} s" + (" (dry run)" if dry else ", uploaded"))
+            # counts only: the values of the pool stations are not printed anywhere
+            log(f"  {model} {month}: {len(markers)} runs, {len(rows)} rows, plausibility pass, {time.time() - t0:.0f} s"
+                + (" (dry run)" if dry else ", uploaded"))
         lines.append(f"{model}: {runs} runs, {total} rows{' (dry run, nothing uploaded)' if dry else ''}, {len(gaps)} runs with gaps")
         lines += [f"  gap {g}" for g in gaps]
     lines += [f"FAILED {f}" for f in failures]
@@ -364,6 +388,55 @@ def check(work: Path) -> int:
     return 0 if ok else 1
 
 
+# ---------------------------------------------------------------- layout of the added winters (no values printed)
+def message_keys(ref) -> dict:
+    """What the gust message says it is, and its grid."""
+    import eccodes
+    url, rng = ref
+    gid = eccodes.codes_new_from_message(get_range(url, *rng))
+    try:
+        return {k: eccodes.codes_get(gid, k) for k in ("shortName", "units", "typeOfLevel", "level", "gridType", "Nx", "Ny")}
+    finally:
+        eccodes.codes_release(gid)
+
+
+def layout(work: Path) -> int:
+    """One HRRR run in each added winter against a 2024-25 run: same path, one GUST:surface line per hour, same message
+    description and grid, same cells, and the pull's own read and row functions give a full set. Prints counts only."""
+    hours, want = SOURCES["hrrr"]["hours"], None
+    lines, ok = [], True
+    if pending():
+        lines.append(f"PENDING position, left out: {', '.join(pending())}")
+    for stamp in (LAYOUT_RUNS["reference"], *LAYOUT_RUNS["new"]):
+        t0 = time.time()
+        try:
+            cycle = datetime.strptime(stamp, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+            refs = locate("hrrr", cycle, hours)
+            gone = [h for h in hours if refs[h] is None]
+            if gone:
+                raise RuntimeError(f"no file for f{gone}")
+            keys = [message_keys(refs[h]) for h in hours]
+            pts = grid_points("hrrr", refs[hours[0]], points())
+            rows, holes = rows_of("hrrr", cycle, read_points("hrrr", refs, pts), pts, iso(cycle), "layout")
+            got = (keys[0], pts)
+            want = want or got
+            same = all(k == keys[0] for k in keys) and got == want
+            full = len(rows) == len(hours) * len(points()) and not holes
+            ok &= same and full
+            lines.append(f"hrrr {stamp}: {len(hours) - len(gone)}/{len(hours)} hours, {len(rows)} rows, {len(holes)} gaps, "
+                         f"field and grid {'same as reference' if same else 'DIFFER: ' + str(keys[0])}, "
+                         f"{'PASS' if same and full else 'FAIL'}, {time.time() - t0:.0f} s")
+            if stamp == LAYOUT_RUNS["reference"]:
+                lines.append(f"  reference field: {keys[0]}")
+        except Exception as e:
+            ok = False
+            lines.append(f"hrrr {stamp}: FAIL {e}")
+        log(lines[-1])
+    lines.append("LAYOUT CHECK PASSED" if ok else "LAYOUT CHECK FAILED: do not run the pull")
+    report("station-gust layout check of the added HRRR winters", lines)
+    return 0 if ok else 1
+
+
 # ---------------------------------------------------------------- positions (metadata and model terrain only)
 def candidate_positions() -> dict[str, list[tuple[str, float, float]]]:
     """station_id -> [(where the position comes from, lat, lon)]. Station metadata only: no reading is asked for."""
@@ -371,7 +444,10 @@ def candidate_positions() -> dict[str, list[tuple[str, float, float]]]:
     out = {}
     for sid, la, lo in STATIONS:
         short = sid.split(":")[1]
-        out[sid] = [("spec (state airport page, Colorado Division of Aeronautics)", la, lo)]
+        if la is None:
+            out[sid] = [(f"config candidate: {n}", *p) for n, p in KCPW_CANDIDATES.items()]
+        else:
+            out[sid] = [("spec (state airport page, Colorado Division of Aeronautics)", la, lo)]
         repo = next((s for part in ("nws", "iem") for ss in listed[part].values() for s in ss
                      if s["id"] == short and "lat" in s), None)
         if repo:
@@ -421,7 +497,7 @@ def positions(work: Path) -> int:
                     continue
                 cell, glat, glon = pts[f"{sid}|{n}"]
                 h = "not available" if height is None else f"{height[cell]:.0f} m"
-                lines.append(f"    {la:.4f},{lo:.4f} [{where}] {km(cs[0][1], cs[0][2], la, lo):.2f} km from spec; cell {cell} at "
+                lines.append(f"    {la:.4f},{lo:.4f} [{where}] {km(cs[0][1], cs[0][2], la, lo):.2f} km from the first; cell {cell} at "
                              f"{glat:.4f},{glon:.4f}, {km(la, lo, glat, glon):.2f} km away, model terrain {h}")
     report("station positions and grid cells (no readings)", lines)
     return 0
@@ -436,13 +512,15 @@ def report(title: str, lines: list[str]) -> None:
 
 
 def main(a: list[str]) -> int:
-    if len(a) < 2 or a[1] not in ("pull", "check", "positions"):
+    if len(a) < 2 or a[1] not in ("pull", "check", "positions", "layout"):
         print(__doc__)
         return 2
     work = Path(a[0])
     work.mkdir(parents=True, exist_ok=True)
     if a[1] == "check":
         return check(work)
+    if a[1] == "layout":
+        return layout(work)
     if a[1] == "positions":
         return positions(work)
     model = a[a.index("--model") + 1] if "--model" in a else "all"

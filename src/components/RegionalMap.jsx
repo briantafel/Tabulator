@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText,
-  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, CHIP_FS, NUM_FS, DOT_R,
+  bandPaths, pathData, layoutChips, layoutNumbers, chipLabel, shortDay, rangeText, stillKeepOut,
+  LINE, bandFill, LEGEND_SOURCE, stillCaption, legendNote, UNSCORED_NOTE, isUnscoredRegion, bandBottom, homeTop, stillCrop, CHIP_FS, NUM_FS, DOT_R,
 } from "../lib/regionalDraw.js";
 import { clampView, zoomAt, panBy, pinchStep, doubleTapTarget } from "../lib/panzoom.js";
 
@@ -73,9 +73,9 @@ function Labels({ chips, placed, numbers, k = 1 }) {
 }
 
 /** Chips and numbers in a given screen space: dots at frame position x sc + offset, type at its fixed size. */
-function layout(sc, day, k, ox, oy, bounds, quiet = false) {
+function layout(sc, day, k, ox, oy, bounds, quiet = false, avoid = []) {
   const chips = sc.L.resorts.map((r, i) => ({ id: r.id, label: chipLabel(r.name, day.totals[i]), x: ox + (r.chip[1] + 0.5) * day.k * k, y: oy + (r.chip[0] + 0.5) * day.k * k }));
-  const { placed, ok } = layoutChips(chips, bounds);
+  const { placed, ok } = layoutChips(chips, bounds, CHIP_FS, avoid);
   if (!ok && !quiet) console.warn(`regional map: ${sc.cfg.id}: a chip label could not be placed clear of the others`);
   const taken = [...placed.map((p) => p.box), ...chips.map((c) => [c.x - DOT_R, c.y - DOT_R, c.x + DOT_R, c.y + DOT_R])];
   const lines = {};
@@ -118,16 +118,19 @@ export function RegionalStill({ rm, onOpen, loop = false }) {
   const date = sc.win.dates[day === last ? count - 1 : q];
   /* Square crop of the 402 x 874 frame, centred on the chips and their labels (Figma 4281:836: scene 1 scaled to the width).
      A square scene is the whole picture: no header or card to keep clear of. */
-  const bounds = useMemo(() => [SAFE.side, square ? SAFE.side : SAFE.top, fw - SAFE.side, fh - (square ? SAFE.side : SAFE.bottom)], [fw, fh, square]);
-  const lay = useMemo(() => layout(sc, day, 1, 0, 0, bounds), [sc, day, bounds]);
+  /* A square picture whose dots may sit near its edges (scenes.json marginCss, the 100 km Sierra frame) lets a label go to 1 px
+     of the edge, so it stays beside its dot and clear of its neighbours. */
+  const inset = sc.cfg.marginCss != null ? 1 : SAFE.side;
+  const bounds = useMemo(() => (square ? [inset, inset, fw - inset, fh - inset] : [SAFE.side, SAFE.top, fw - SAFE.side, fh - SAFE.bottom]), [fw, fh, square, inset]);
+  /* The play button and day pill sit over the crop, so the labels are placed twice: once to find the crop, then clear of them. */
+  const avoid = useMemo(() => {
+    const first = layout(sc, last, 1, 0, 0, bounds, true);
+    return stillKeepOut(fw, stillCrop(first.placed, first.chips, fw, fh), loop);
+  }, [sc, last, bounds, fw, fh, loop]);
+  const lay = useMemo(() => layout(sc, day, 1, 0, 0, bounds, false, avoid), [sc, day, bounds, avoid]);
   /* a loop keeps one crop, the last day's, so the picture never shifts between frames */
-  const cropLay = useMemo(() => (loop ? layout(sc, last, 1, 0, 0, bounds, true) : lay), [loop, sc, last, bounds, lay]);
-  const y0 = useMemo(() => {
-    const lay = cropLay;
-    const ys = lay.placed.flatMap((p) => [p.box[1], p.box[3]]).concat(lay.chips.map((c) => c.y));
-    const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
-    return Math.max(0, Math.min(fh - fw, mid - fw / 2));
-  }, [cropLay, fw, fh]);
+  const cropLay = useMemo(() => (loop ? layout(sc, last, 1, 0, 0, bounds, true, avoid) : lay), [loop, sc, last, bounds, lay, avoid]);
+  const y0 = useMemo(() => stillCrop(cropLay.placed, cropLay.chips, fw, fh), [cropLay, fw, fh]);
   /* contour numbers that fall inside the crop and clear of the play button */
   const nums = lay.numbers.filter((n) => n.y > y0 + 8 && n.y < y0 + fw - 8 && !(n.x > fw - 56 && n.y > y0 + fw - 56)
     && !(loop && n.x < 130 && n.y < y0 + 48));
@@ -152,7 +155,7 @@ export function RegionalStill({ rm, onOpen, loop = false }) {
       {loop && (
         <div className="rm-loop-legend">
           <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
-          <LevelLegend levels={rm.levels} />
+          <LevelLegend levels={day?.geo?.scale ?? rm.levels} />
         </div>
       )}
       <figcaption className="rm-still-cap">
@@ -357,7 +360,7 @@ export function RegionalFullscreen({ rm, startScene, onClose }) {
               ))}
             </div>
             <div className="rmf-lg-h"><b>Running snowfall</b><span>{rangeText(sc.win.dates[0], sc.win.dates[n - 1])}</span></div>
-            <LevelLegend levels={rm.levels} />
+            <LevelLegend levels={day?.geo?.scale ?? rm.levels} />
             <div className="rmf-lg-f"><span>{LEGEND_SOURCE}</span></div>
             {hasNotes && (
               /* Every tab's note lines sit in ONE grid cell and only this tab's is seen, so the block is as tall as the longest tab's

@@ -1,0 +1,182 @@
+name: Elevation-water test (ewg-1), by hand
+# 2026-12-28. Step 3 of claude/prereg-elevation-water-2026-12-28.md. MANUAL ONLY: no schedule, nothing starts it, and nothing
+# here changes the app. The repository and these logs are public: no paid data is read and no secret is printed.
+#   mode=freeze   station LISTS only -> scripts/elevwater/lists.json, printed and uploaded as an artifact. Commit it to main.
+#   mode=extract  needs lists.json and ewg-1.json committed. Saves to R2 as it goes; a rerun pulls only what is missing.
+#   mode=counts   (default) sample counts from the newest saved extract. No gain, ratio or score.
+#   mode=score    LOCKED. A "started" marker is saved first, so it can never run twice. Needs score_stamp = the data stamp printed by the counts run that forecasting has read and the
+#                 verifier has signed off. One run: once a result is saved it is never computed again.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "freeze, extract, counts, or score (locked)"
+        type: choice
+        options: [freeze, extract, counts, score]
+        default: counts
+      score_stamp:
+        description: "score only: data stamp from the counts run that forecasting read and the verifier passed"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: elevwater
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      MODE: ${{ inputs.mode }}
+      SCORE_STAMP: ${{ inputs.score_stamp }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check what this mode is allowed to do
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          committed() { git ls-files --error-unmatch "$1" >/dev/null 2>&1; }
+          if [ "$MODE" = score ] && ! [[ "$SCORE_STAMP" =~ ^[0-9a-f]{16}$ ]]; then
+            echo "::error::score is locked: give score_stamp, the 16-character data stamp of the counts run that was read and passed"; exit 1
+          fi
+          if [ "$MODE" = freeze ]; then
+            if committed scripts/elevwater/lists.json; then
+              echo "::notice::scripts/elevwater/lists.json is already committed; the lists are frozen. Nothing pulled, nothing done."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          else
+            if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::$MODE runs on main only: the rules bind once committed there"; exit 1; fi
+            for f in scripts/elevwater/lists.json scripts/elevwater/ewg-1.json; do
+              committed "$f" || { echo "::error::$f is not committed; $MODE refuses to run"; exit 1; }
+            done
+            if [ "$MODE" = score ] && committed scripts/elevwater/result.json; then
+              echo "::notice::scripts/elevwater/result.json is already committed; one scoring run per set. Nothing done."
+              echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'extract'
+        with:
+          node-version: "22"
+
+      - name: Install
+        if: steps.gate.outputs.go == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkgs="numpy==2.5.3"
+          if [ "$MODE" = extract ]; then pkgs="$pkgs duckdb==2.0.0 eccodes eccodeslib rasterio scipy"; fi
+          pip install -q $pkgs
+
+      - name: Freeze the station lists
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'freeze'
+        shell: bash
+        env:   # R2 keys only on the steps that use them, never where pip installs
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          python3 scripts/elevwater/pull_metadata.py --out "$RUNNER_TEMP/meta" --store "s3://$R2_BUCKET"
+          python3 scripts/elevwater/freeze_lists.py --snotel "$RUNNER_TEMP/meta/stations.json" --boards "$RUNNER_TEMP/meta/boards.json" \
+            --out scripts/elevwater/lists.json
+          # Also in the log: a cloud session cannot download artifacts.
+          echo "lists.json sha256 $(sha256sum scripts/elevwater/lists.json | cut -d' ' -f1)"
+          echo "-----BEGIN lists.json-----"
+          cat scripts/elevwater/lists.json
+          echo "-----END lists.json-----"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'freeze'
+        with:
+          name: ewg-1-lists
+          path: scripts/elevwater/lists.json
+          if-no-files-found: error
+
+      - name: Extract (saved data is kept, only what is missing is pulled)
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'extract'
+        shell: bash
+        env:   # R2 keys only on the steps that use them, never where pip installs
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          python3 scripts/elevwater/pull_metadata.py --out "$RUNNER_TEMP/meta" --store "s3://$R2_BUCKET"
+          python3 scripts/elevwater/extract.py --lists scripts/elevwater/lists.json --stations "$RUNNER_TEMP/meta/stations.json" \
+            --store "s3://$R2_BUCKET" --out "$RUNNER_TEMP/data" --work "$RUNNER_TEMP/work" --time-budget-min 180
+
+      - name: Counts only
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'counts'
+        shell: bash
+        env:   # R2 keys only on the steps that use them, never where pip installs
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          python3 scripts/elevwater/held.py fetch --store "s3://$R2_BUCKET" --out "$RUNNER_TEMP/data"
+          python3 scripts/elevwater/score_pairs.py "$RUNNER_TEMP/data"
+
+      - name: Score (one run)
+        id: score
+        if: steps.gate.outputs.go == 'true' && env.MODE == 'score'
+        shell: bash
+        env:   # R2 keys only on the steps that use them, never where pip installs
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          s="s3://$R2_BUCKET"
+          if python3 scripts/elevwater/held.py score-state --store "$s"; then
+            echo "::notice::a result is already saved in the archive; one scoring run per set. Nothing computed."; exit 0
+          else
+            rc=$?; [ "$rc" = 3 ] || exit "$rc"     # 3 = never started; anything else is a failure
+          fi
+          python3 scripts/elevwater/held.py fetch --store "$s" --stamp "$SCORE_STAMP" --out "$RUNNER_TEMP/data"
+          python3 scripts/elevwater/score_pairs.py "$RUNNER_TEMP/data" > "$RUNNER_TEMP/counts.txt"
+          cat "$RUNNER_TEMP/counts.txt"
+          python3 scripts/elevwater/held.py check-minimums "$RUNNER_TEMP/counts.txt"
+          python3 scripts/elevwater/held.py start-score --store "$s" --stamp "$SCORE_STAMP"
+          # Output is held back until the result is saved: nothing is shown that a failed save could let someone compute again.
+          python3 scripts/elevwater/score_pairs.py "$RUNNER_TEMP/data" --score --out "$RUNNER_TEMP/result.json" > "$RUNNER_TEMP/score.log"
+          python3 scripts/elevwater/held.py save-result --store "$s" "$RUNNER_TEMP/result.json"
+          cat "$RUNNER_TEMP/score.log"
+
+      - uses: actions/upload-artifact@v4
+        if: always() && env.MODE == 'score' && steps.score.outcome != 'skipped'
+        with:
+          name: ewg-1-result
+          path: ${{ runner.temp }}/result.json
+          if-no-files-found: ignore

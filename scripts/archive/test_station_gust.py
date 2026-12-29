@@ -10,12 +10,14 @@ import station_gust as sg
 
 UTC = timezone.utc
 C = datetime(2025, 1, 15, 18, tzinfo=UTC)
-PTS = {s: (i, la, lo) for i, (s, la, lo) in enumerate(sg.STATIONS)}
+SET = tuple((s, 37.4644, -106.8044) if la is None else (s, la, lo) for s, la, lo in sg.STATIONS)  # KCPW filled in
+PTS = {s: (i, la, lo) for i, (s, la, lo) in enumerate(SET)}
 
 
 def test_config_counts_match_the_spec():
-    assert len(sg.cycles_of("hrrr")) == 362 and len(sg.cycles_of("nbm")) == 366
-    assert 362 * len(sg.SOURCES["hrrr"]["hours"]) * len(sg.STATIONS) == 18100
+    assert len(sg.cycles_of("hrrr")) == 906 and len(sg.cycles_of("nbm")) == 366
+    assert 906 * len(sg.SOURCES["hrrr"]["hours"]) * len(sg.STATIONS) == 45300
+    assert sorted({c.year + (c.month > 6) for c in sg.cycles_of("hrrr")}) == [2022, 2023, 2024, 2025, 2026]
     assert 366 * len(sg.SOURCES["nbm"]["hours"]) * len(sg.STATIONS) == 16470
     assert all(c.hour == 18 for m in sg.SOURCES for c in sg.cycles_of(m))
 
@@ -25,7 +27,9 @@ def test_stations_equal_the_prereg_when_it_is_here():
     if not p.exists():
         pytest.skip("prereg.json is on branch claude/wind-prereg, not merged here yet")
     pre = json.loads(p.read_text())
-    assert tuple((s["station_id"], s["lat"], s["lon"]) for s in pre["station_pool"]["stations"]) == sg.STATIONS
+    theirs = {s["station_id"]: (s["lat"], s["lon"]) for s in pre["station_pool"]["stations"]}
+    assert list(theirs) == [s for s, _, _ in sg.STATIONS]
+    assert all(theirs[s] == (la, lo) for s, la, lo in sg.STATIONS if la is not None)
     for m, cfg in sg.SOURCES.items():
         assert tuple(pre["sources"][m]["forecast_hours"]) == cfg["hours"]
         assert pre["sources"][m]["cycle_utc"] == cfg["cycle"]
@@ -65,6 +69,7 @@ def fake(monkeypatch, tmp_path):
     """Two HRRR runs of one month; no network, no bucket."""
     uploads, state = [], {"done": set(), "lack": set(), "boom": set()}
     monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setattr(sg, "STATIONS", SET)
     monkeypatch.setattr(sg, "cycles_of", lambda m: [C, C + timedelta(days=1)])
     monkeypatch.setattr(sg, "done_keys", lambda: state["done"])
     monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: PTS)
@@ -138,3 +143,43 @@ def test_nbm_takes_only_the_plain_gust_line_and_exactly_one():
     assert sg.nbm_gust_line("\n".join([plain, spread, prob, pct]), 21) == (0, 99)
     assert sg.nbm_gust_line("\n".join([spread, prob, pct]), 21) is None
     assert sg.nbm_gust_line("\n".join([plain, plain.replace("1:0:", "2:100:")]), 21) is None
+
+
+def test_kcpw_is_pending_and_a_real_pull_refuses_before_asking_for_anything(monkeypatch, tmp_path):
+    assert sg.pending() == ["iem:KCPW"] and len(sg.points()) == 4
+    monkeypatch.setenv("R2_BUCKET", "b")
+    for name in ("done_keys", "locate", "upload"):
+        monkeypatch.setattr(sg, name, lambda *a, **k: pytest.fail("touched before refusing"))
+    with pytest.raises(SystemExit, match="REFUSED.*KCPW"):
+        sg.pull(tmp_path, ["hrrr"], False, 0)
+
+
+def test_no_gust_value_is_printed(fake, capsys, monkeypatch):
+    work, uploads, state = fake
+    monkeypatch.setattr(sg, "read_points", lambda m, refs, p: {h: np.full(5, 12.3456) for h, r in refs.items() if r})
+    assert sg.pull(work, ["hrrr"], True, 0) == 0
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert "100 rows" in text and "44.4" not in text and "km/h" not in text
+    with pytest.raises(RuntimeError) as e:
+        sg.rows_of("hrrr", C, {20: np.full(5, 200.0)}, PTS, "t", "r")
+    assert "720" not in str(e.value)
+
+
+def test_a_changed_grid_fails_that_month(fake, monkeypatch):
+    work, uploads, state = fake
+    monkeypatch.setattr(sg, "cycles_of", lambda m: [C, C + timedelta(days=31)])
+    grids = iter([PTS, {k: (v[0] + 1, v[1], v[2]) for k, v in PTS.items()}])
+    monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: next(grids))
+    assert sg.pull(work, ["hrrr"], False, 0) == 1
+    assert list(markers(work)) == ["hrrr-2025011518"]
+
+
+def test_layout_passes_only_when_field_grid_and_rows_agree(fake, monkeypatch, capsys):
+    work = fake[0]
+    monkeypatch.setattr(sg, "message_keys", lambda ref: {"shortName": "gust"})
+    assert sg.layout(work) == 0
+    calls = iter([{"shortName": "gust"}] * 10 + [{"shortName": "other"}] * 30)
+    monkeypatch.setattr(sg, "message_keys", lambda ref: next(calls))
+    assert sg.layout(work) == 1
+    assert "km/h" not in capsys.readouterr().err

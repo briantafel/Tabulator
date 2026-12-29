@@ -133,6 +133,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     fit covers (public/blend-factor-overrides.json leadRules has the list and the scoring dates). File-only, off when missing: off gives
  *     the pooled factors back. Turning it off or on again also needs the rule's "issued" dates changed, or the scoring jobs stop with an
  *     error. Read by scripts/blend and scripts/issued, not by the app.
+ *   forecast.gfsFarFactor (2026-12-25) GFS water at leads 5-7 uses the region's lead-4 factor instead of the 2.0 learned from faulty rows.
+ *   forecast.bigDayFactorLimit (2026-12-25) at leads 4-7 the water factors act on the first 25 mm of a day only. Both: farRules in
+ *     public/blend-factor-overrides.json, file-only, off when missing (off is the old number exactly), and a flip also needs that rule's
+ *     "issued" dates changed or the scoring jobs stop. Read by scripts/blend and scripts/issued, not by the app.
  *   radar.regionalMap (2026-12-02) the regional snowfall map: a still under the Wasatch read-out and its fullscreen player
  *     (components/RegionalMap.jsx, public/regional/scenes.json, grids from scripts/maps/regional_app.py in terrain-refresh.yml).
  *     A Settings row. "off" (the default) also stops the refresh from building its grids, so it costs no Actions time;
@@ -146,6 +150,10 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *     row. Off, or when that scene fails any check: the range's own still, as before. Child of radar.regionalMap.
  *   ops.ifsHresArchive (2026-12-22, Brian) the ECMWF 9 km archive collector (scripts/archive/om-ifs9.js, om-ifs9.yml) fetches only
  *     when this is "on". Archive only: nothing the app shows or any score reads depends on it. Read by the script, not the app.
+ *   ops.gemPartsArchive (2026-12-27, Brian) GEM's component models are archived apart (scripts/archive/om-gem-parts.js,
+ *     om-gem-parts.yml, started by blend.yml) only when this is "on". Archive only: the blend still reads gem_seamless.
+ *   ops.nwsCoopArchive (2026-12-28, Brian) NWS COOP daily snowfall and precipitation are archived (scripts/archive/nws-coop.js,
+ *     nws-coop.yml, started by archive.yml) only when this is "on" (ships "off": dry run first). Truth data, archive only: nothing shown or scored reads it.
  *   ops.publishGate (2026-12-21) the publish gate (scripts/ops/publish-gate.mjs, gated-commit.sh): before a workflow commits a data
  *     file it compares it with the live one and holds it if it is worse (fewer resorts, older run, missing keys). "off" (the
  *     default) is today's behaviour (see below for what that relies on); "preview" runs every check and reports but never holds; "on" lets each artifact
@@ -187,12 +195,16 @@ export const FLAGS = Object.freeze([
   F("forecast.snowLineWide", "file", null, { parent: "forecast.nbmSnowLine" }),
   F("forecast.warmCapFar", "file", null),
   F("forecast.northeastFactorOne", "file", null),
+  F("forecast.gfsFarFactor", "file", null),
+  F("forecast.bigDayFactorLimit", "file", null),
   F("radar.regionalMap", "row", "regionalMap", { storage: "regionalMap" }),
   F("terrain.onMountain", "row", null, { storage: "onMountain", parent: "terrain.map" }),
   F("radar.regionalPreview", "row", null, { storage: "regionalPreview", parent: "radar.regionalMap" }),
   F("radar.regionalWideStill", "row", null, { storage: "regionalWideStill", parent: "radar.regionalMap" }),
   F("ops.publishGate", "server", null),
   F("ops.ifsHresArchive", "file", null),
+  F("ops.gemPartsArchive", "file", null),
+  F("ops.nwsCoopArchive", "file", null),
 ]);
 
 /* Names that have been switches and must never be reused, so an old phone or an old flags.json can't switch a

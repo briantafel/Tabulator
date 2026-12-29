@@ -29,6 +29,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
 import sketch as sk  # noqa: E402
+from pinned_areas import PINNED_AREAS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -82,6 +83,7 @@ EXTRA_IDS = set()      # ski-area ids found by the name fallback; lifts and runs
 
 def ski_area(r, osm_id, elev_name=None):
     """The resort's OpenSkiMap ski area (id from resort-elevations.json): outline rings."""
+    osm_id = osm_id or PINNED_AREAS.get(r["id"])
     if not osm_id:
         print(f"WARNING {r['id']}: no OpenSkiMap id in resort-elevations.json; finding the area by name and distance")
     for f in stream_features("ski_areas"):
@@ -102,6 +104,9 @@ def ski_area(r, osm_id, elev_name=None):
             name = f["properties"].get("name")
             print(f"ski area: '{name}' ({len(rings)} rings)")
             return rings, name
+    if osm_id and osm_id == PINNED_AREAS.get(r["id"]):
+        # no name fallback for a pinned id: it is what drew the neighbour
+        sys.exit(f"{r['id']}: pinned OpenSkiMap area {osm_id} not found or has no outline; update scripts/maps/pinned_areas.py")
     # The stored id is gone from today's export (OpenSkiMap re-keys and merges areas). Fall back, loudly, to the ski areas
     # whose name shares a distinctive word with the stored name and whose outline is within 8 km of the resort's point.
     name0 = (elev_name or "").lower()
@@ -312,7 +317,7 @@ def main():
         s = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in (P(la, lo) for la, lo in seq))
         return s + (" Z" if close else "")
 
-    lifts, runs = lifts_runs(crop, elev.get("osm_id"))
+    lifts, runs = lifts_runs(crop, elev.get("osm_id") or PINNED_AREAS.get(a.resort))
 
     # Skiable-terrain outline: the resort's runs (areas filled, lines given a ~45 m width),
     # joined across the gaps between neighbouring runs (closing ~110 m), holes filled.

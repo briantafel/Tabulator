@@ -21,6 +21,7 @@ import { execFileSync } from "node:child_process";
  * Brian already watches); the others get "<name>-failure", which GitHub creates on first use. `what` says what was lost. */
 const W = (workflow, label, title, what, mainOnly = false) => ({ workflow, label, title, what, mainOnly });
 export const WATCHED = [
+  W("health.yml", "health-check-failure", "Data health check run cancelled", "hourly data health check (the next hour's run repeats it)"),
   W("archive.yml", "archive-failure", "Forecast archive run failed", "archive pass (Snow-Forecast, SNOTEL, NWS, ... — cannot be refilled later)", true),
   W("forecast.yml", "scrape-failure", "Forecast scrape failed", "forecast scrape (the sheet's numbers)"),
   W("backfill.yml", "archive-failure", "Forecast archive backfill failed", "history backfill pass"),
@@ -45,6 +46,7 @@ export const WATCHED = [
   W("refit-blend.yml", "refit-failure", "Scheduled blend refit run cancelled", "weekly refit of the blend (the review of it is monthly)"),
   W("synoptic.yml", "synoptic-failure", "Synoptic capture failed", "Synoptic capture (paid trial; history may not be fetchable later; run backfill)", true),
   W("issued-score.yml", "issued-score-failure", "Issued-forecast weekly count run cancelled", "weekly issued-forecast export and sample count (rebuilt from git on the next run)"),
+  W("forward-check.yml", "forward-check-failure", "Forward test weekly check run cancelled", "weekly data check of the blend-vs-ensemble forward test (run it again by hand)"),
   W("hrrr-backfill.yml", "hrrr-backfill-failure", "HRRR backfill run cancelled", "HRRR precipitation backfill (disabled since 2026-11-19; listed so a re-enable is watched)"),
   W("normals.yml", "normals-failure", "Station history (normals) run cancelled", "monthly station-history build"),
   W("enso-history.yml", "enso-history-failure", "El Nino history run cancelled", "yearly El Nino history build"),
@@ -53,7 +55,7 @@ export const WATCHED = [
 /* Scheduled on purpose NOT watched. watchdog.yml: it runs this very script, a cancelled one is a displaced duplicate of another
  * watchdog run (the Worker and the GitHub cron both start it), and its own health is watched by watchdog-issue.js and
  * scheduler-stall.js. */
-export const EXEMPT = { "watchdog.yml": "runs this script; its health is watched by watchdog-issue.js and scheduler-stall.js" };
+export const EXEMPT = { "guard.yml": "a newer push displaces a waiting run by design: the next run checks everything since the last checked commit; the health check watches that nothing stays unchecked", "watchdog.yml": "runs this script; its health is watched by watchdog-issue.js and scheduler-stall.js" };
 export const LOOKBACK_HOURS = 26;
 export const marker = (id) => `cancelled-run:${id}`;
 

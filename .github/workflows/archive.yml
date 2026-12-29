@@ -347,6 +347,19 @@ jobs:
             done
           fi
 
+      # NWS COOP measured snow and water (archive only, nws-coop.yml). Its own workflow, so it can neither delay nor
+      # break this pass; it skips a 12-hour slot it already has.
+      - name: Start the NWS COOP collection
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          on=$(python3 -c "import json; print(json.load(open('public/flags.json')).get('ops.nwsCoopArchive', 'off'))")
+          if [ "$on" != "on" ]; then echo "ops.nwsCoopArchive is $on: not started"; exit 0; fi
+          gh workflow run nws-coop.yml --ref main || { echo "::error title=NWS COOP collection not started::nws-coop.yml could not be dispatched; this archive pass is unaffected"; exit 1; }
+
       # Paid Snow-Forecast snapshots cannot be refilled, so a refused or failed pass is asked again later from a fresh
       # runner (2 retries, ~15 and ~25 min after). The manifest in runs/ records every attempt's status. This run
       # still goes red below; a green retry never hides it.

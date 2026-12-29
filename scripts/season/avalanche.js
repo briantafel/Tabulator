@@ -46,6 +46,28 @@ export function zoneFor([lat, lon], layer) {
   };
 }
 
+/** For the log only: the zone whose outline comes closest to a point that no zone
+ *  contains. It is NEVER used to rate the resort; it tells a person whether
+ *  "outside" means 300 m from an edge or 300 km from any forecast area. */
+export function nearestZone([lat, lon], layer) {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180), ky = 110.57;
+  let best = null;
+  for (const f of layer?.features ?? []) {
+    const g = f.geometry;
+    const polys = g?.type === "Polygon" ? [g.coordinates] : g?.type === "MultiPolygon" ? g.coordinates : [];
+    for (const ring of polys.flat()) {
+      for (let i = 1; i < ring.length; i++) {
+        const ax = (ring[i - 1][0] - lon) * kx, ay = (ring[i - 1][1] - lat) * ky;
+        const dx = (ring[i][0] - lon) * kx - ax, dy = (ring[i][1] - lat) * ky - ay;
+        const t = dx || dy ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy))) : 0;
+        const km = Math.hypot(ax + t * dx, ay + t * dy);
+        if (!best || km < best.km) best = { km, zone: f.properties?.name ?? null, centerId: f.properties?.center_id ?? null };
+      }
+    }
+  }
+  return best;
+}
+
 const PERSISTENT = /persistent/i;
 
 /** avalanche.org forecast product → bands, problems. Shape documented by

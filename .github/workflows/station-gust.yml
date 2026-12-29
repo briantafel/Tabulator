@@ -2,14 +2,15 @@ name: Station gust pull (wind test, one-off)
 
 # claude/wind-past-winter-test-2026-12-24.md: HRRR and NBM forecast gusts of two past winters read at five Colorado ridge
 # stations (scripts/archive/station_gust.py). Writes only source=station-gust rows and station-gust/done/ markers; reads no
-# observation and computes no score. Run "check" first: it must say MATCH CHECK PASSED. Each model-month uploads as it
+# observation and computes no score. HRRR covers five winters (2021-22 to 2025-26), NBM two. A real pull refuses to run
+# while a station position is pending. Run "check" and "layout" first: both must say PASSED. Each model-month uploads as it
 # finishes; dispatching again skips marked runs. Manual only.
 on:
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        options: [check, positions, pull]
+        options: [check, layout, positions, pull]
         default: check
       model:
         type: choice

@@ -14,7 +14,7 @@ import {
 } from "../src/lib/regionalDraw.js";
 
 const cfg = JSON.parse(readFileSync(new URL("../public/regional/scenes.json", import.meta.url), "utf8"));
-const withStatus = (s) => { const c = structuredClone(cfg); for (const r of ["tahoe", "coast", "cascades"]) c.regions[r].snowLevel = s; return c; };
+const withStatus = (s) => { const c = structuredClone(cfg); for (const r of ["tahoe", "coast", "cascades", "sierra-central", "northeast", "rockies-north"]) c.regions[r].snowLevel = s; return c; };
 const ids = (c, o) => openScenes(c, o).map((s) => s.id);
 const WAS = cfg.scenes.filter((s) => s.region === "wasatch").map((s) => s.id);
 
@@ -32,8 +32,8 @@ test("gate: all four statuses, with and without the preview switch", () => {
 
 test("openScenes on the real scenes.json: unscored opens for everyone, pending restores today's behaviour exactly", () => {
   assert.deepEqual(ids(withStatus("pending")), WAS, "pending: Wasatch only, as today");
-  assert.deepEqual(ids(withStatus("pending"), { preview: true }), cfg.scenes.map((s) => s.id), "pending + preview: all, as today");
-  assert.deepEqual(ids(withStatus("unscored")), cfg.scenes.map((s) => s.id), "unscored: all, no preview needed");
+  assert.deepEqual(ids(withStatus("pending"), { preview: true, sheet: true }), cfg.scenes.map((s) => s.id), "pending + preview: all, as today");
+  assert.deepEqual(ids(withStatus("unscored"), { sheet: true }), cfg.scenes.map((s) => s.id), "unscored: all, no preview needed");
   assert.deepEqual(ids(withStatus("unscored"), { preview: true }), ids(withStatus("unscored")), "the preview switch changes nothing for unscored");
   const one = withStatus("pending"); one.regions.tahoe.snowLevel = "unscored";
   assert.deepEqual([...new Set(ids(one).map((i) => cfg.scenes.find((s) => s.id === i).region))], ["wasatch", "tahoe"], "per region");

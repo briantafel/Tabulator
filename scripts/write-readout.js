@@ -297,6 +297,7 @@ export async function run({
     generatedAt: now.toISOString(),
     forecastGeneratedAt: forecast.generatedAt,
     ...(variant === "ours" ? { snowfall: "tabulator", blendGeneratedAt: blendStamp(blend) } : {}),
+    ...(writer === "claude" && out.overviewTrimmed ? { overviewTrimmed: true } : {}),
     quiet: facts.quiet,
     writer,
     ...(writtenAt ? { writtenAt } : {}),
@@ -305,7 +306,7 @@ export async function run({
     overview: out.overview ?? null,
     regions: out.regions.map((r) => {
       const g = facts.regions.find((x) => x.key === r.key);
-      return { key: r.key, title: titles[r.key] ?? r.key, text: r.text, ...(g && claudeKeys.has(r.key) ? { basis: regionBasis(g) } : {}) };
+      return { key: r.key, title: titles[r.key] ?? r.key, text: r.text, ...(g && claudeKeys.has(r.key) ? { basis: regionBasis(g), ...(r.trimmed ? { trimmed: true } : {}) } : {}) };
     }),
     ahead: out.ahead
       ? { text: out.ahead, sources: facts.ahead.map(({ source, issuedAt, url }) => ({ name: source, issuedAt, url })) }
