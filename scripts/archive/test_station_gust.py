@@ -59,12 +59,47 @@ def pool(d):
     lambda d: d["sources"].update(hrdps=dict(d["sources"]["hrrr"])),
     lambda d: d.update(position_pending=["iem:KCPW"]),
 ])
-def test_the_rules_file_altered_is_refused(tmp_path, change):
+def test_the_rules_file_altered_is_refused(monkeypatch, tmp_path, change):
+    """The field checks by themselves: the pin is moved to the altered file, so the hash is not what refuses."""
     d = json.loads(RULES.read_text())
     change(d)
     p = tmp_path / "prereg.json"
-    p.write_text(json.dumps(d))
-    assert sg.prereg_problems(p)
+    write_pinned(monkeypatch, p, json.dumps(d))
+    out = sg.prereg_problems(p)
+    assert out and not any("sha256" in x for x in out)
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["event"].update(threshold_mph=40),
+    lambda d: d["sources"]["nbm"].update(leads=[1, 2]),
+    lambda d: d["sources"]["hrrr"]["winters"].update(fit=d["sources"]["hrrr"]["winters"]["judge"][:2],
+                                                     judge=d["sources"]["hrrr"]["winters"]["fit"] + d["sources"]["hrrr"]["winters"]["judge"][2:]),
+], ids=["edited threshold", "edited NBM leads", "swapped winters"])
+def test_an_edit_the_field_checks_cannot_see_is_refused_by_the_hash(monkeypatch, tmp_path, change):
+    d = json.loads(RULES.read_text())
+    change(d)
+    assert d != json.loads(RULES.read_text())
+    p = tmp_path / "prereg.json"
+    p.write_text(json.dumps(d, indent=2))
+    assert [x for x in sg.prereg_problems(p) if "not the pinned " + RULES_SHA in x]
+    monkeypatch.setenv("R2_BUCKET", "b")
+    monkeypatch.setattr(sg, "PREREG", p)
+    for name in ("bucket", "locate", "grid_points", "read_points"):
+        monkeypatch.setattr(sg, name, lambda *a, _n=name: pytest.fail(f"{_n} called before refusing"))
+    for dry in (False, True):
+        with pytest.raises(SystemExit, match="sha256"):
+            sg.pull(tmp_path, ["hrrr"], dry, 0)
+    with pytest.raises(SystemExit, match="no layout.*sha256"):
+        sg.layout(tmp_path)
+
+
+def test_the_pin_is_the_amendment_3_file():
+    assert sg.PREREG_SHA256 == RULES_SHA
+
+
+def write_pinned(monkeypatch, path, text):
+    path.write_text(text)
+    monkeypatch.setattr(sg, "PREREG_SHA256", hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 def test_the_rules_file_on_this_branch_agrees_when_it_is_here():
@@ -111,7 +146,7 @@ def fake(monkeypatch, tmp_path):
     monkeypatch.setattr(sg, "prereg_problems", lambda: [])
     monkeypatch.setattr(sg, "recover", lambda *a: [])
     monkeypatch.setattr(sg, "cycles_of", lambda m: [C, C + timedelta(days=1)])
-    monkeypatch.setattr(sg, "done_keys", lambda: state["done"])
+    monkeypatch.setattr(sg, "done_keys", lambda work: state["done"])
     monkeypatch.setattr(sg, "grid_points", lambda m, ref, p: PTS)
 
     def locate(m, cycle, hours):
@@ -233,6 +268,7 @@ def test_a_changed_grid_fails_that_month(fake, monkeypatch):
 
 def test_layout_passes_only_when_field_grid_and_rows_agree(fake, monkeypatch, capsys):
     work = fake[0]
+    monkeypatch.setattr(sg, "prereg_problems", lambda: [])
     asked = []
 
     def grid(m, ref, p):
@@ -242,7 +278,7 @@ def test_layout_passes_only_when_field_grid_and_rows_agree(fake, monkeypatch, ca
     monkeypatch.setattr(sg, "grid_points", grid)
     monkeypatch.setattr(sg, "message_keys", lambda ref: {"shortName": "gust"})
     assert sg.layout(work) == 0
-    assert set(asked) == {"breckenridge"}   # no pool station is read, with or without a rules file
+    assert set(asked) == {"breckenridge"}   # no pool station is read
     calls = iter([{"shortName": "gust"}] * 10 + [{"shortName": "other"}] * 30)
     monkeypatch.setattr(sg, "message_keys", lambda ref: next(calls))
     assert sg.layout(work) == 1
@@ -383,6 +419,11 @@ ONE = "WHERE rowid = 0"
     (f"UPDATE t SET period_label = NULL {ONE}", "period_label"),
     (f"UPDATE t SET valid_end = valid_end + INTERVAL 30 MINUTE, valid_start = valid_end + INTERVAL 30 MINUTE {ONE}", "valid_end"),
     (f"UPDATE t SET lat = lat + 0.03 {ONE}", "grid point"),
+    (f"UPDATE t SET value = NULL {ONE}", "value (1 rows)"),
+    (f"UPDATE t SET value = 'nan'::DOUBLE {ONE}", "value (1 rows)"),
+    (f"UPDATE t SET value = 'infinity'::DOUBLE {ONE}", "value (1 rows)"),
+    (f"UPDATE t SET value = -0.1 {ONE}", "value (1 rows)"),
+    (f"UPDATE t SET value = 450.1 {ONE}", "value (1 rows)"),
     ("DELETE FROM t", "has no rows"),
     (f"INSERT INTO t SELECT * FROM t {ONE}", "twice"),
 ])
@@ -425,6 +466,55 @@ def test_a_recovered_value_gap_the_source_also_lacks_is_marked(stored, monkeypat
     assert m["recovered"] and m["missing_hours"] == [] and m["missing_values"][0] == "iem:KCCU@f020"
 
 
+def stopped_upload(stored):
+    """Rows and upload record in the bucket, no marker: what a job killed while marking leaves."""
+    b, run, state = stored
+    b.die = (RuntimeError, 0)
+    assert run() == 1
+    b.die = None
+    return b, run, next((b.root / "station-gust/upload").glob("*.json"))
+
+
+def test_the_upload_record_names_the_rules_file_and_goes_before_the_rows(stored):
+    b, run, record = stopped_upload(stored)
+    assert json.loads(record.read_text())["prereg_sha256"] == RULES_SHA
+    assert record.stem in next(b.root.rglob("*.parquet")).name
+    assert run() == 0
+    assert {json.loads(p.read_text())["prereg_sha256"] for p in b.root.glob("station-gust/done/*.json")} == {RULES_SHA}
+
+
+@pytest.mark.parametrize("spoil", [
+    lambda p: p.unlink(),
+    lambda p: p.write_text(json.dumps({"prereg_sha256": "0" * 64})),
+    lambda p: p.write_text(json.dumps({"run_id": "x"})),
+    lambda p: p.write_text("not json"),
+], ids=["no record", "another hash", "no hash", "unreadable"])
+def test_rows_uploaded_under_another_or_unknown_rules_are_not_marked(stored, capsys, spoil):
+    b, run, record = stopped_upload(stored)
+    spoil(record)
+    capsys.readouterr()
+    assert run() == 1 and b.markers() == [] and len(b.rows()) == 80
+    assert "uploaded under the pinned rules file" in capsys.readouterr().err
+
+
+def test_a_new_pin_does_not_adopt_rows_of_the_old_one(stored, monkeypatch, capsys):
+    b, run, record = stopped_upload(stored)
+    monkeypatch.setattr(sg, "PREREG_SHA256", "1" * 64)
+    assert run() == 1 and b.markers() == []
+
+
+@pytest.mark.parametrize("marker", [{"prereg_sha256": "0" * 64}, {"key": "x"}], ids=["another hash", "no hash"])
+def test_a_marker_from_other_rules_stops_any_pull(stored, marker):
+    b, run, state = stored
+    d = b.root / "station-gust/done"
+    d.mkdir(parents=True)
+    (d / "nbm-2025011518.json").write_text(json.dumps(marker))
+    for dry in (False, True):
+        with pytest.raises(SystemExit, match="another rules file hash"):
+            sg.pull(b.root.parent / f"w{dry}", ["hrrr"], dry, 0)
+    assert not list(b.root.rglob("*.parquet"))
+
+
 # ---------------------------------------------------------------- the rules file
 def rules():
     two = lambda first, last: {"first_valid_day": first, "last_valid_day": last, "days": 181}
@@ -458,7 +548,7 @@ def test_the_rules_file_must_agree(monkeypatch, tmp_path, change, why):
     if change:
         change(d)
     p = tmp_path / "prereg.json"
-    p.write_text(json.dumps(d))
+    write_pinned(monkeypatch, p, json.dumps(d))
     out = sg.prereg_problems(p)
     assert out == [] if why is None else any(why in x for x in out)
 
@@ -469,6 +559,8 @@ def test_no_rules_file_refuses_before_touching_anything(monkeypatch, tmp_path):
     monkeypatch.setattr(sg, "PREREG", tmp_path / "none.json")
     for name in ("bucket", "locate", "grid_points", "read_points"):
         monkeypatch.setattr(sg, name, lambda *a, _n=name: pytest.fail(f"{_n} called before refusing"))
+    with pytest.raises(SystemExit, match="no layout"):
+        sg.layout(tmp_path)
     for dry, limit in ((False, 0), (True, 0), (True, 2)):
         with pytest.raises(SystemExit, match="not on this branch"):
             sg.pull(tmp_path, ["hrrr"], dry, limit)
@@ -502,7 +594,7 @@ def test_anything_short_of_a_clear_answer_refuses(monkeypatch, tmp_path, change)
     d = rules()
     change(d)
     p = tmp_path / "prereg.json"
-    p.write_text(json.dumps(d))
+    write_pinned(monkeypatch, p, json.dumps(d))
     assert sg.prereg_problems(p)
 
 
@@ -512,14 +604,14 @@ def test_a_refused_station_that_left_the_pool_and_config_is_accepted(monkeypatch
     d["pending_brian"]["items"][1]["status"] = "refused"
     d["pending_brian"]["items"][2]["status"] = "refused"
     p = tmp_path / "prereg.json"
-    p.write_text(json.dumps(d))
+    write_pinned(monkeypatch, p, json.dumps(d))
     assert sg.prereg_problems(p) == []
 
 
 def test_a_status_written_twice_is_refused(monkeypatch, tmp_path):
     monkeypatch.setattr(sg, "STATIONS", SET)
     p = tmp_path / "prereg.json"
-    p.write_text(json.dumps(rules()).replace('"status": "approved"', '"status": "pending", "status": "approved"', 1))
+    write_pinned(monkeypatch, p, json.dumps(rules()).replace('"status": "approved"', '"status": "pending", "status": "approved"', 1))
     assert any("twice" in x for x in sg.prereg_problems(p))
 
 

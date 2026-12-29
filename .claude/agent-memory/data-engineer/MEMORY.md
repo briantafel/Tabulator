@@ -51,11 +51,11 @@
 - Station-gust pull (wind test; merged to main 12-29; guards and amendment-3 config on claude/station-gust-guards):
   scripts/archive/station_gust.py (config block at top; check | layout | positions | pull), station-gust.yml (dry_run default true).
   Config is copied from scripts/wind/prereg.json (claude/wind-prereg e4f2fee7): KCPW, KCCU, K0CO, KC99. KMYP (Monarch) is
-  held out: never pull, load or count it (wind-stations.json still has its "history_only" entry, loaded only when
-  WB_STATION=KMYP; do not run that). Any pull, dry or real, or a layout at pool points starts the rules freeze: pulls refuse
+  held out: never pull, load or count it (wind-stations.json keeps its "history_only" entry). Any pull, dry or real, or a layout at pool points starts the rules freeze: pulls refuse
   unless prereg.json is on the branch and matches (stations, held-out, hours, cycles, run dates, winters, field, model, all
-  BRIAN_ITEMS answered). The guard does not pin the file's hash (test/wind-prereg.test.js on that branch does); markers
-  carry it. check and layout read the Breckenridge point only; positions reads grid and terrain only. Print no gust values
+  BRIAN_ITEMS answered). Guard pins the file's sha256 (PREREG_SHA256): a new amendment needs a new pin, config and test copy.
+  Markers and station-gust/upload/<run_id>.json (written before rows) carry it; other or unknown refuses. layout refuses like pull.
+  wind-backfill.js refuses KCPW, KCCU, K0CO, KC99, KMYP (HELD_FOR_WIND_TEST) until the official run is recorded. check and layout read the Breckenridge point only; positions reads grid and terrain only. Print no gust values
   of pool stations. Test copy of the rules: scripts/archive/fixtures/station-gust-rules-e4f2fee7.json (a changed rules file
   needs a new copy). HRRR five winters, NBM two. Unmarked uploaded months are recovered from their rows, gaps re-checked.
   health-registry.mjs (UNWATCHED_SOURCES entry) is guard-protected.

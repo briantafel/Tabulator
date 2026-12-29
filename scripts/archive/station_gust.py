@@ -14,12 +14,13 @@ pull   one row per station, run and instant, as issued: source=station-gust, var
        hours the source does not have). Marked runs are skipped. A missing hour is a gap: no row, never zero, never
        another run's value. A run whose rows are already in the bucket but has no marker (a stopped job) is marked
        from those rows and not written again. It also refuses unless scripts/wind/prereg.json is on the branch,
-       has nothing pending, and lists the same stations, hours, cycles, run dates and winters as CONFIG. Every marker carries that file's sha256. A pull, dry or real, refuses to start while any station position is pending. No gust value of the
+       has nothing pending, has the sha256 pinned here (PREREG_SHA256) and lists the same stations, hours, cycles, run dates and winters as CONFIG.
+       Every marker and upload record carries that hash; a marker or uploaded month with another, or none, stops it. A pull, dry or real, refuses to start while any station position is pending. No gust value of the
        pool stations is ever printed: counts, gaps and pass/fail only. --dry-run uploads nothing and marks nothing; --limit N takes only N runs per model (dry only).
 check  the same fetch code at the Breckenridge resort point, whose gusts are already archived as 6-hour maxima
        (gust-backfill.yml): HRRR 18z over all hours and NBM 12z. Forecast against forecast only; prints matches and
        grid-point distances. Exit 1 unless every block matches to 0.01 km/h.
-layout   one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cell,
+layout   (refuses like pull until the rules file is here and agrees) one HRRR run in each added winter (2021-22 to 2023-24) against a 2024-25 run: same field, grid and cell,
            read at the resort point of check, never at a pool station.
 positions  for each station its position in CONFIG and those of the repo and IEM metadata: grid cell, distance to the
            cell's edge and model terrain height.
@@ -70,7 +71,9 @@ CHECK = {  # the match check: resort point and runs whose 6-hour gust_max is alr
 
 # Brian's questions that the rules file must carry (pending_brian.items). "add_<station>" refused: that station leaves the pool.
 BRIAN_ITEMS = ("add_KMYP", "add_KC99", "under_covered_station_leaves", "hrrr_three_judging_winters", "positions_K0CO_KMYP")
-PREREG = ROOT / "scripts/wind/prereg.json"  # arrives from claude/wind-prereg; a real pull refuses without it
+PREREG = ROOT / "scripts/wind/prereg.json"  # arrives from claude/wind-prereg; any pull refuses without it
+# the one rules file a pull runs under (amendment 3). A new amendment needs a new value here, with the config it brings.
+PREREG_SHA256 = "45509d6242b2ad7836f46b746fe64310a577a1a6db83de0bbf7c182e49fad020"
 SOURCE = "station-gust"
 PARSER_VERSION = "station-gust-1"
 VALUE_BOUNDS = (0.0, 450.0)      # km/h, one instant
@@ -152,10 +155,6 @@ def brian_problems(d: dict) -> list[str]:
     return out
 
 
-def prereg_sha256() -> str:
-    return hashlib.sha256(PREREG.read_bytes()).hexdigest()
-
-
 def no_twice(pairs):
     keys = [k for k, _ in pairs]
     if len(set(keys)) != len(keys):
@@ -169,6 +168,9 @@ def prereg_problems(path: Path | None = None) -> list[str]:
     if not path.exists():
         return ["scripts/wind/prereg.json is not on this branch"]
     try:
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        if sha != PREREG_SHA256:
+            return [f"prereg.json sha256 is {sha}, not the pinned {PREREG_SHA256}"]
         d = json.loads(path.read_text(), object_pairs_hook=no_twice)
         out = brian_problems(d) + [f"pending in prereg.json: {p.rstrip('.')}" for p in pending_flags(d)]
         theirs = sorted(((s["station_id"], s["lat"], s["lon"]) for s in d["station_pool"]["stations"]), key=lambda s: s[0])
@@ -196,7 +198,7 @@ def prereg_problems(path: Path | None = None) -> list[str]:
             if winters != config_winters(model):
                 out.append(f"{model}: winters differ (prereg {sorted(winters)}, config {sorted(config_winters(model))})")
         return out
-    except (ValueError, KeyError, TypeError, AttributeError) as e:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         return [f"prereg.json could not be read as expected: {type(e).__name__} {e}"]
 
 
@@ -302,11 +304,43 @@ def rows_of(model: str, cycle: datetime, vals: dict[int, np.ndarray], pts: dict,
     return rows, holes
 
 
-def done_keys() -> set[str]:
-    r = bucket("ls", f"s3://{os.environ['R2_BUCKET']}/station-gust/done/")
+def done_keys(work: Path) -> set[str]:
+    """The marked runs. Every marker is read: one written under another rules file, or under none, stops the pull."""
+    prefix = f"s3://{os.environ['R2_BUCKET']}/station-gust/done/"
+    r = bucket("ls", prefix)
     if r.returncode and (r.returncode != 1 or r.stderr.strip()):  # `ls` of an empty prefix: exit 1, no stderr
         raise RuntimeError(f"listing done markers failed (exit {r.returncode}): {r.stderr.strip()[-300:]}")
-    return {l.split()[-1][:-5] for l in r.stdout.splitlines() if l.strip().endswith(".json")}
+    keys = {l.split()[-1][:-5] for l in r.stdout.splitlines() if l.strip().endswith(".json")}
+    if not keys:
+        return keys
+    d = work / "done"
+    d.mkdir(parents=True, exist_ok=True)
+    r = bucket("cp", prefix, str(d), "--recursive", "--exclude", "*", "--include", "*.json")
+    if r.returncode:
+        raise RuntimeError(f"reading done markers failed (exit {r.returncode}): {r.stderr.strip()[-300:]}")
+    other = sorted(k for k in keys if recorded_hash(d / f"{k}.json") != PREREG_SHA256)
+    if other:
+        raise SystemExit(f"REFUSED: {len(other)} done markers carry another rules file hash, or none (first {other[0]}); look by hand")
+    return keys
+
+
+def recorded_hash(path: Path) -> str | None:
+    """The rules hash a marker or an upload record carries; None when the file is absent or cannot be read so."""
+    try:
+        return json.loads(path.read_text())["prereg_sha256"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def uploaded_under(work: Path, run_id: str) -> str | None:
+    """The rules hash an upload was made under, from station-gust/upload/<run_id>.json (written before its rows)."""
+    d = work / "upload-records"
+    d.mkdir(parents=True, exist_ok=True)
+    prefix = f"s3://{os.environ['R2_BUCKET']}/station-gust/upload/"
+    r = bucket("cp", prefix, str(d), "--recursive", "--exclude", "*", "--include", f"{run_id}.json")
+    if r.returncode:
+        raise RuntimeError(f"could not read the upload record of {run_id}: {r.stderr.strip()[-300:]}")
+    return recorded_hash(d / f"{run_id}.json")
 
 
 def upload(src: Path, key: str, *extra: str) -> None:
@@ -316,7 +350,8 @@ def upload(src: Path, key: str, *extra: str) -> None:
 
 
 def write_month(work: Path, model: str, month: str, run_id: str, rows: list[dict], markers: list[dict], dry: bool) -> None:
-    """Parquet first, markers after: a run is marked only when its rows are in the bucket."""
+    """The upload record (which rules file) first, then parquet, then markers: no row is in the bucket without its
+    record, and a run is marked only when its rows are."""
     d = work / run_id
     if rows:
         mean = sum(r["value"] for r in rows) / len(rows)
@@ -331,6 +366,10 @@ def write_month(work: Path, model: str, month: str, run_id: str, rows: list[dict
     if dry:
         return
     if rows:
+        (d / "record").mkdir(parents=True, exist_ok=True)
+        (d / "record" / f"{run_id}.json").write_text(json.dumps(
+            {"run_id": run_id, "prereg_sha256": PREREG_SHA256, "parser_version": PARSER_VERSION}))
+        upload(d / "record", "station-gust/upload/", "--recursive")
         upload(d / "up", "", "--recursive")
     write_markers(d, markers)
 
@@ -381,7 +420,7 @@ def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: 
     con = duckdb.connect()
     con.execute("SET TimeZone = 'UTC'")
     cur = con.execute("SELECT filename, source, kind, model, variable, unit, period_label, parser_version, station_id, lat, lon, "
-                      "epoch(issued_at) AS issued, epoch(valid_start) AS starts, epoch(valid_end) AS ends, run_id "
+                      "epoch(issued_at) AS issued, epoch(valid_start) AS starts, epoch(valid_end) AS ends, run_id, value "
                       "FROM read_parquet(?, union_by_name = true, filename = true, hive_partitioning = false)", [files])
     names = [c[0] for c in cur.description]
     found = [dict(zip(names, x)) for x in cur.fetchall()]
@@ -404,6 +443,9 @@ def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: 
             bad.append("station")
         elif (x["lat"], x["lon"]) != (round(p[1], 4), round(p[2], 4)):
             bad.append("grid point")
+        v = x["value"]
+        if v is None or not math.isfinite(v) or not VALUE_BOUNDS[0] <= v <= VALUE_BOUNDS[1]:
+            bad.append("value")
         for k in bad:
             wrong[k] = wrong.get(k, 0) + 1
     if wrong:
@@ -412,6 +454,10 @@ def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: 
     keys = [(x["station_id"], x["issued"], x["ends"]) for x in found]
     if len(set(keys)) != len(keys):
         raise RuntimeError("the bucket already holds the same row twice; look by hand")
+    unknown = sorted(str(i) for i in {x["run_id"] for x in found} if i is None or uploaded_under(work, i) != PREREG_SHA256)
+    if unknown:
+        raise RuntimeError(f"rows in the bucket were not uploaded under the pinned rules file, or it cannot be known which "
+                           f"(run_id {', '.join(unknown)}); not marked, look by hand")
     markers = []
     for cycle in todo:
         rows = [x for x in found if x["issued"] == cycle.timestamp()]
@@ -424,7 +470,8 @@ def recover(work: Path, model: str, month: str, todo: list[datetime], of_month: 
         missing = [h for h in hours if all(x != h for _, x in got)]
         markers.append({"key": f"{model}-{cycle:%Y%m%d%H}", "cycle": iso(cycle), "model": model, "rows": len(rows),
                         "missing_hours": missing, "missing_values": [f"{s}@f{h:03d}" for s, h in gaps if h not in missing],
-                        "run_id": rows[0]["run_id"], "parser_version": PARSER_VERSION, "recovered": True})
+                        "run_id": rows[0]["run_id"], "parser_version": PARSER_VERSION, "prereg_sha256": PREREG_SHA256,
+                        "recovered": True})
     return markers
 
 
@@ -437,11 +484,10 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
     if why:  # a dry run too: reading forecasts at the pool's points is what freezes the test's rules
         raise SystemExit("REFUSED, no pull, dry or real: " + "; ".join(why))
     started = time.time()
-    done = done_keys() if os.environ.get("R2_BUCKET") else set()
+    done = done_keys(work) if os.environ.get("R2_BUCKET") else set()
     gh = f"{os.environ.get('GITHUB_RUN_ID', 'local')}-{os.environ.get('GITHUB_RUN_ATTEMPT', '1')}"
     fetched_at = iso(datetime.now(timezone.utc))
-    rules = prereg_sha256() if PREREG.exists() else None  # None only where a test stands in for the check
-    lines, failures = [f"rules file sha256 {rules}"], []
+    lines, failures = [f"rules file sha256 {PREREG_SHA256}"], []
     for model in models:
         wanted = cycles_of(model)
         todo = [c for c in wanted if f"{model}-{c:%Y%m%d%H}" not in done]
@@ -464,7 +510,6 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 try:
                     found = recover(work, model, month, of_month, [c for c in wanted if f"{c:%Y-%m}" == month])
                     if found:
-                        found = [{**m, "prereg_sha256": rules} for m in found]
                         write_markers(work / f"recovered-{run_id}", found)
                         written_before = True
                         runs_back = {m["key"] for m in found}
@@ -504,7 +549,7 @@ def pull(work: Path, models: list[str], dry: bool, limit: int) -> int:
                 rows += got
                 markers.append({"key": key, "cycle": iso(cycle), "model": model, "rows": len(got), "missing_hours": missing,
                                 "missing_values": holes, "run_id": run_id, "parser_version": PARSER_VERSION,
-                                "prereg_sha256": rules})
+                                "prereg_sha256": PREREG_SHA256})
             if not markers:
                 continue
             if not rows and not written_before:
@@ -617,6 +662,9 @@ def message_keys(ref) -> dict:
 def layout(work: Path) -> int:
     """One HRRR run in each added winter against a 2024-25 run: same path, one GUST:surface line per hour, same message
     description and grid, same cells, and the pull's own read and row functions give a full set. Prints counts only."""
+    why = prereg_problems()
+    if why:  # the rules count this step as the start of their freeze
+        raise SystemExit("REFUSED, no layout: " + "; ".join(why))
     hours, want = SOURCES["hrrr"]["hours"], None
     lines, ok = [], True
     point = resort_point()  # never a pool station: this mode runs before the rules are final

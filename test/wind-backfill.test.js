@@ -1,7 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced, lookups } from "../scripts/archive/wind-backfill.js";
+import { speedToKmh, monthWindows, winterOf, parseIemAsos, parseHadsRaw, hadsRows, detectUnit, eccchourlyRows, ecccDailyRows, snotelWindRows, snotelQuery, statsOf, summaryTable, isCompleteMonth, markerCounts, spansOf, rowMonth, parseIemRwis, listStations, routes, deadSensor, badSnotelMonth, runIdFor, runStamp, settledRange, misplaced, lookups, heldForTest, HELD_FOR_WIND_TEST } from "../scripts/archive/wind-backfill.js";
 
 const ctx = { fetchedAt: "2026-11-23T20:00:00.000Z", runId: "wind-hist-test" };
 
@@ -252,18 +256,55 @@ test("station list: held and unconfirmed stations are out, listed positions back
 });
 
 test("lookups: a run limited to one station asks IEM about that station only", () => {
-  const l = [{ id: "KJAC", iem: null, net: null }, { id: "K0CO", iem: "0CO", net: "CO_ASOS" }, { id: "RSMNV", iem: null, net: null }];
-  assert.deepEqual(lookups(l, "ASOS", []).map((s) => s.id), ["KJAC", "K0CO"]);
-  assert.deepEqual(lookups(l, "ASOS", ["K0CO"]).map((s) => s.id), ["K0CO"]);
-  assert.deepEqual(lookups(l, "ASOS", ["iem:K0CO"]).map((s) => s.id), ["K0CO"]);
+  const l = [{ id: "KJAC", iem: null, net: null }, { id: "KTRK", iem: "TRK", net: "CA_ASOS" }, { id: "RSMNV", iem: null, net: null }];
+  assert.deepEqual(lookups(l, "ASOS", []).map((s) => s.id), ["KJAC", "KTRK"]);
+  assert.deepEqual(lookups(l, "ASOS", ["KTRK"]).map((s) => s.id), ["KTRK"]);
+  assert.deepEqual(lookups(l, "ASOS", ["iem:KTRK"]).map((s) => s.id), ["KTRK"]);
   assert.deepEqual(lookups(l, "DCP", ["hads:RSMNV"]).map((s) => s.id), ["RSMNV"]);
 });
 
-test("a history-only station is looked up only when named, has no resort, and is outside the live collector's list", () => {
+test("a history-only station has no resort and is outside the live collector's list", () => {
   const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
   const myp = listStations(f).find((s) => s.id === "KMYP");
   assert.deepEqual([myp.iem, myp.net, myp.resorts], ["MYP", "CO_ASOS", []]);
-  assert.deepEqual(lookups(listStations(f), "ASOS", ["KMYP"]).map((s) => s.id), ["KMYP"]);
-  assert.ok(!lookups(listStations(f), "ASOS", []).some((s) => s.id === "KMYP"));
   assert.ok(!Object.values(f.nws).flat().some((s) => s.id === "KMYP"));
+  const other = [{ id: "KXXX", onRequest: true }];
+  assert.deepEqual(lookups(other, "ASOS", []), []);
+  assert.deepEqual(lookups(other, "ASOS", ["KXXX"]).map((s) => s.id), ["KXXX"]);
+});
+
+test("wind test: the five stations are held, under every name, and left out of every lookup", () => {
+  assert.deepEqual(HELD_FOR_WIND_TEST, ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"]);
+  for (const n of ["KCPW", "kccu", "iem:K0CO", "0CO", "C99", "hads:KC99", " MYP ", "nws:KMYP", "CPW"]) assert.ok(heldForTest(n), n);
+  for (const n of ["KTRK", "CO057", "iem:KLXV", "", null]) assert.ok(!heldForTest(n), String(n));
+  const f = JSON.parse(readFileSync(new URL("../src/data/wind-stations.json", import.meta.url), "utf8"));
+  for (const kind of ["ASOS", "DCP", "RWIS"]) for (const only of [[], ["KCPW", "KCCU", "K0CO", "KC99", "KMYP"]]) assert.deepEqual(lookups(listStations(f), kind, only).filter((s) => heldForTest(s.id)), []);
+});
+
+const cli = (env, dir) => spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/archive/wind-backfill.js", import.meta.url)), join(dir, "work")], {
+  encoding: "utf8", timeout: 30000, env: { PATH: process.env.PATH, WB_LOCAL_BUCKET: join(dir, "bucket"), ...env } });
+
+test("wind test: naming a held station refuses the run, dry or real, any source, before anything is asked or written", () => {
+  for (const id of ["KCPW", "KCCU", "K0CO", "KC99", "KMYP", "KTRK,iem:KMYP", "0CO"]) for (const WB_DRY of ["1", "0"]) for (const WB_SOURCE of ["iem-asos", "iem-hads", "report"]) {
+    const dir = mkdtempSync(join(tmpdir(), "wb-held-"));
+    const r = cli({ WB_SOURCE, WB_DRY, WB_STATION: id, WB_START: "2024-01-01", WB_END: "2024-01-31" }, dir);
+    assert.notEqual(r.status, 0, id);
+    assert.match(r.stderr, /REFUSED, dry or real/);
+    assert.doesNotMatch(r.stderr, /stations:|note:|network:/);
+    assert.ok(!existsSync(join(dir, "bucket")));
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("wind test: the report leaves the held stations' counts out", () => {
+  const dir = mkdtempSync(join(tmpdir(), "wb-report-"));
+  mkdirSync(join(dir, "bucket/backfill/done"), { recursive: true });
+  for (const id of ["KCPW", "KC99", "KTRK"]) writeFileSync(join(dir, `bucket/backfill/done/wind-iem-asos-2024-01-${id}.json`),
+    JSON.stringify({ source: "iem-asos", station_id: `iem:${id}`, month: "2024-01", rows: 7, by_var: {} }));
+  const r = cli({ WB_SOURCE: "report" }, dir);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /iem:KTRK/);
+  assert.doesNotMatch(r.stdout, /iem:(KCPW|KC99)/);
+  assert.match(r.stdout, /Not shown, held for the past-winter wind test/);
+  rmSync(dir, { recursive: true, force: true });
 });
