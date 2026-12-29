@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 import core
+import held as H
 import score_pairs as S
 
 RANGES = ["Sierra", "Cascades", "Northern Rockies", "Wyoming", "Colorado"]
@@ -176,6 +177,32 @@ def test_thin_tier_is_not_checked_not_passed(tmp_path):
     assert r["tiers"]["above"]["status"] == "not checked" and r["allowed"]["above"] == "preview only"
 
 
+def test_the_printed_samples_are_the_ones_the_score_uses(tmp_path):
+    D = S.load(tmp_path, world(tmp_path))
+    c, (t, dropped), L = S.guard_counts(D, "2025-26", [1, 2, 3]), S.tiers(D, "2025-26", [1, 2, 3]), S.low_boards(D, "2025-26", [1, 2, 3])
+    for k in t:
+        assert {x: c["tiers"][k][x] for x in ("rows", "events", "event_weeks")} == {x: t[k][x] for x in ("rows", "events", "event_weeks")}
+        assert bool(c["tiers"][k]["short"]) == (t[k]["status"] == "not checked")
+    assert c["tiers"]["mid"]["short"] and c["guard_rows_dropped"] == dropped
+    assert {x: c["low_boards"][x] for x in ("rows", "dropped", "boards", "event_weeks", "discordant")} == {x: L[x] for x in ("rows", "dropped", "boards", "event_weeks", "discordant")}
+    assert bool(c["low_boards"]["short"]) == (L["status"] == "not checked")
+    assert c["cold_pillow"]["range_storms"] == S.evaluate(D, [1, 2, 3])["cold_pillow"]["range_storms"] > 0
+
+
+def test_a_pair_without_a_gauge_is_named(tmp_path):
+    D = S.load(tmp_path, world(tmp_path))
+    assert S.pairs_left_out(D, "2025-26", [1, 2, 3]) == {}
+    p = D["pairs"][0]
+    for (st, _), o in D["obs"].items():
+        if st == p["high"]:
+            o["prec"] = None
+    got = S.pairs_left_out(D, "2025-26", [1, 2, 3])
+    assert list(got) == [p["id"]]
+    x = got[p["id"]]
+    assert x["days_without_gauge_high"] == x["days"] == 181 and x["days_without_gauge_low"] == 0
+    assert x["storms_usable"] == x["storms_with_both_gauges"] == 0 < x["storms"] == x["storms_with_nbm"]
+
+
 def test_guard_harm_and_a_wetter_top_both_stop_it(tmp_path):
     lists = world(tmp_path)
     D = S.load(tmp_path, lists)
@@ -243,6 +270,10 @@ def test_command_line_counts_by_default_and_scores_once(tmp_path, monkeypatch, c
     S.main()
     shown = capsys.readouterr().out
     assert "gain" not in shown and "ratio" not in shown and "event_weeks" in shown
+    assert not any(w in shown for w in ("csi", "pod", "bias", "brier", "error", "harm", "log_", "gauge_gain"))
+    assert all(w in shown for w in ("low_boards", "discordant", "cold_pillow", "pairs with no usable storm"))
+    (tmp_path / "counts.txt").write_text(shown)
+    H.check_minimums(tmp_path / "counts.txt")                  # still reads the main counts, which come first
     out = tmp_path / "result.json"
     monkeypatch.setattr("sys.argv", base + ["--score", "--out", str(out)])
     S.main()
