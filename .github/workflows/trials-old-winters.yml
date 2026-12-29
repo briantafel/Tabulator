@@ -40,7 +40,7 @@ jobs:
       - name: Mode, and the rules as they stand on main
         run: |
           MODE=$(head -1 scripts/trials/run.txt | cut -d' ' -f1)
-          case "$MODE" in counts|freeze|score|gauges) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
+          case "$MODE" in counts|freeze|score|gauges|presence) echo "MODE=$MODE" >> "$GITHUB_ENV" ;; *) echo "::error::unknown mode"; exit 1 ;; esac
           git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY" main
           git show FETCH_HEAD:claude/trials.json > /tmp/rules-main.json
           git show FETCH_HEAD:public/blend.json | cmp - public/blend.json
@@ -51,7 +51,7 @@ jobs:
         with:
           node-version: "22"
       - name: Copy and fingerprint the gauge files (bytes only)
-        if: env.MODE == 'gauges'
+        if: env.MODE == 'gauges' || env.MODE == 'presence'
         env:   # R2 keys only on this step
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -60,9 +60,11 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-        run: python3 scripts/trials/run_anysnow_2024.py copy-gauges --store "s3://$R2_BUCKET" --out /tmp/gauges.json
+        run: |
+          if [ "$MODE" = presence ]; then python3 scripts/trials/presence_2024.py; exit 0; fi
+          python3 scripts/trials/run_anysnow_2024.py copy-gauges --store "s3://$R2_BUCKET" --out /tmp/gauges.json
       - name: Download the saved snapshot (read only)
-        if: env.MODE != 'gauges'
+        if: env.MODE != 'gauges' && env.MODE != 'presence'
         env:   # R2 keys only on this step
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
