@@ -1,9 +1,9 @@
 {
   "id": "wind-past-winter-prereg-1",
   "written": "2026-12-24",
-  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. The points in pending_brian are NOT approved.",
+  "approved": "Brian, 2026-12-24: start the past-winter wind test, rules first. Brian, 2026-12-29 00:03 ET, yes to four points: add KMYP; add KC99; an under-covered station leaves that winter only; judge HRRR on three winters. Relayed by the coordinating session.",
   "before_any_result": "Written before any gust forecast was compared with any observation. Only row counts per station and year, station metadata and made-up data were looked at.",
-  "change_rule": "Rules may change only by a dated line in amendments, before the first run of counts mode and before any gust reading of KMYP is loaded or looked at. From then on nothing in this file changes: not the pool, winters, thresholds, sample rules or multiplier rule. Every output records the sha256 of this file; test/wind-prereg.test.js pins it, and each amendment records the hash it replaced.",
+  "change_rule": "Rules may change only by a dated line in amendments, and only before the first of these: any run of counts mode on real data; any tally, by any means, of valid days, windy days or gust values at a pool station in a fit or judging winter; any KMYP reading loaded or looked at; any station-gust forecast row for a pool station read. From then on nothing in this file changes. The reads listed in disclosures came before this rule and do not start the freeze; any later one does, a dry run included. Every output records the sha256 of this file; test/wind-prereg.test.js pins it, and each amendment records the hash it replaced.",
   "amendments": [
     {
       "date": "2026-12-24",
@@ -23,10 +23,31 @@
         "pending_brian added: the file cannot be used until he answers",
         "Every known difference from the design listed; sources of the station positions recorded"
       ]
+    },
+    {
+      "date": "2026-12-29",
+      "number": 2,
+      "previous_sha256": "07410fdaa42fbd27e184979e22db17da50248b8efc606811346f7e76b342e254",
+      "seen": "No score, no observed gust, no tally of valid or windy days. KMYP not loaded, counts mode not built. Everything about these stations that had been read or printed by then is in disclosures.",
+      "why": "Brian's four answers of 2026-12-29, the verifier's review of the station pull, and a height check of the station positions.",
+      "changes": [
+        "Brian's three open points answered yes",
+        "HRRR: fitted on 2021-22 and 2022-23, judged once on 2023-24, 2024-25 and 2025-26 pooled. NBM unchanged",
+        "Rules for pooled winters: coverage per winter, blocks inside a winter, 10 windy days in at least two of the three judging winters",
+        "Random floor worked out within each winter as well as station and lead",
+        "change_rule: the freeze starts earlier and covers tallies and forecast reads",
+        "The first counts run on real data commits the look",
+        "disclosures added",
+        "KCPW position decided by ground height: the map pin on the state's page",
+        "K0CO and KMYP held out: their written positions fail the same height check. New open point in pending_brian",
+        "HRRR version history recorded from NOAA's own pages",
+        "forecast_key added",
+        "False-pass odds and self-test limits re-run for the new layout"
+      ]
     }
   ],
-  "question": "At exposed Colorado ridge stations, did the evening-before HRRR gust (1 day ahead) and NBM gust (1 to 3 days ahead), each with one multiplier fitted on the winter before, call lift-hour gusts over 45 mph better than 'same as today' and better than chance?",
-  "claim_scope": "Winter 2025-26, the stations below, read at the station itself. They are exposed high stations. Dakota Hill is a foothill summit east of the Divide, not a ski ridge. An NBM verdict is for leads 1 to 3 pooled and is not to be quoted for day 1 alone; an HRRR verdict is for day 1 only. Not a claim about any resort, about winds elsewhere, about a paid source, or about a model version other than the one that ran.",
+  "question": "At exposed Colorado high stations, did the evening-before HRRR gust (1 day ahead) and NBM gust (1 to 3 days ahead), each with one multiplier fitted on earlier winters, call lift-hour gusts over 45 mph better than 'same as today' and better than chance?",
+  "claim_scope": "HRRR: winters 2023-24 to 2025-26. NBM: winter 2025-26. The stations below, read at the station itself. They are exposed high stations. Dakota Hill is a foothill summit east of the Divide, not a ski ridge. An NBM verdict is for leads 1 to 3 pooled and is not to be quoted for day 1 alone; an HRRR verdict is for day 1 only. Not a claim about any resort, about winds elsewhere, about a paid source, or about a model version other than the one that ran.",
   "public_data_only": true,
   "sources": {
     "hrrr": {
@@ -50,7 +71,65 @@
       ],
       "instants_per_day": 9,
       "why_lead_1_only": "The newest full HRRR run usable at 18:00 local is 18z, and it ends 48 h later. Day 2 lift hours run to forecast hour 52 or 53, so only 4 or 5 of 9 instants exist. A part-day maximum reads low, so it is never used. Longer leads are not available from HRRR at all.",
-      "version_note": "No HRRR version change is known between the two winters."
+      "version_note": "HRRR v4 in all five winters. NOAA's Environmental Modeling Center gives 2020-12-02 for v4 and calls it the last HRRR upgrade at NCEP (vlab.noaa.gov/web/emc/hrrr; emc.ncep.noaa.gov hrrr.php, copy of 2026-12-13). NCEP's change log has no later HRRR entry (nco.ncep.noaa.gov/pmb/changes, copy of 2026-12-27, checked to its end in 2007 except the last few entries). It was not frozen byte for byte: NCEP's patch notes in hrrr.v4.1.22 (read 2026-12-29, Actions run 52456187182) list the move to a new computer (go-live 2022-06-28, between the two fit winters), a Great Lakes height fix (2022-05), new satellite and vegetation inputs (GOES-18 and weekly vegetation data; GOES-19, 2025-04), Great Lakes ice and post-processing fixes (2023-06) and smoke fixes. No note names wind, the boundary layer or GUST. Versions 4.1.2, .3, .5, .14, .16, .17 and .22 have no note there, so 'no gust change' is what NOAA documents, not proof.",
+      "winters": {
+        "fit": [
+          {
+            "winter": "2021-22",
+            "first_valid_day": "2021-11-01",
+            "last_valid_day": "2022-04-30",
+            "days": 181
+          },
+          {
+            "winter": "2022-23",
+            "first_valid_day": "2022-11-01",
+            "last_valid_day": "2023-04-30",
+            "days": 181
+          }
+        ],
+        "judge": [
+          {
+            "winter": "2023-24",
+            "first_valid_day": "2023-11-01",
+            "last_valid_day": "2024-04-30",
+            "days": 182
+          },
+          {
+            "winter": "2024-25",
+            "first_valid_day": "2024-11-01",
+            "last_valid_day": "2025-04-30",
+            "days": 181
+          },
+          {
+            "winter": "2025-26",
+            "first_valid_day": "2025-11-01",
+            "last_valid_day": "2026-04-30",
+            "days": 181
+          }
+        ]
+      },
+      "run_dates": [
+        [
+          "2021-10-31",
+          "2022-04-29"
+        ],
+        [
+          "2022-10-31",
+          "2023-04-29"
+        ],
+        [
+          "2023-10-31",
+          "2024-04-29"
+        ],
+        [
+          "2024-10-31",
+          "2025-04-29"
+        ],
+        [
+          "2025-10-31",
+          "2026-04-29"
+        ]
+      ]
     },
     "nbm": {
       "model": "nbm",
@@ -88,7 +167,35 @@
           "15:00"
         ],
         "note": "Three snapshots of an 8 h window, one hour later by the clock in daylight time. A peak between them, or after 14:00 or 15:00, is not seen."
-      }
+      },
+      "winters": {
+        "fit": [
+          {
+            "winter": "2024-25",
+            "first_valid_day": "2024-11-01",
+            "last_valid_day": "2025-04-30",
+            "days": 181
+          }
+        ],
+        "judge": [
+          {
+            "winter": "2025-26",
+            "first_valid_day": "2025-11-01",
+            "last_valid_day": "2026-04-30",
+            "days": 181
+          }
+        ]
+      },
+      "run_dates": [
+        [
+          "2024-10-29",
+          "2025-04-29"
+        ],
+        [
+          "2025-10-29",
+          "2026-04-29"
+        ]
+      ]
     }
   },
   "not_tested": {
@@ -96,13 +203,13 @@
     "others": "ECMWF ensemble gust (25 km, 6-hour blocks), HRDPS (no public history), Snow-Forecast (paid). The gust_max rows already archived are not used: they are at resort points and in 6-hour blocks that do not match lift hours."
   },
   "station_pool": {
-    "rule": "This list is closed, subject to pending_brian. A station leaves a winter only by station_rule or gust_channel_rule in sample_rules, never by its score. Forecasts are read at these coordinates, nearest model grid point by great-circle distance, no choice by height, no height correction. A station whose nearest point is over 3 km away stops the pull.",
+    "rule": "This list is closed, subject to pending_brian. A station leaves a winter only by station_rule or gust_channel_rule in sample_rules, never by its score. Stations in held_out are not pulled, loaded, counted or scored. Forecasts are read at these coordinates, nearest model grid point by great-circle distance, no choice by model height, no height correction. A station whose nearest point is over 3 km away stops the pull.",
     "stations": [
       {
         "station_id": "iem:KCPW",
-        "name": "Wolf Creek Pass, tower at the top of the ski area",
-        "lat": 37.4644,
-        "lon": -106.8044,
+        "name": "Wolf Creek Pass, map pin on the state's page (north side of the pass)",
+        "lat": 37.493,
+        "lon": -106.8011,
         "elevation_m": 3584
       },
       {
@@ -113,20 +220,6 @@
         "elevation_m": 3680
       },
       {
-        "station_id": "iem:K0CO",
-        "name": "Berthoud Pass, summit of Mines Peak",
-        "lat": 39.7958,
-        "lon": -105.7644,
-        "elevation_m": 3808
-      },
-      {
-        "station_id": "iem:KMYP",
-        "name": "Monarch Pass, top of the tram",
-        "lat": 38.4972,
-        "lon": -106.3197,
-        "elevation_m": 3667
-      },
-      {
         "station_id": "iem:KC99",
         "name": "Dakota Hill, summit",
         "lat": 39.8689,
@@ -135,31 +228,78 @@
       }
     ],
     "excluded": {
-      "iem:KC07": "Walton Peak: fails gust_channel_rule. On yearly counts, a gust in 1.8% of reports with a mean in 2024-25 and 3.5% in 2025-26, against the 10% needed",
+      "iem:KC07": "Walton Peak: fails gust_channel_rule in 2024-25 and 2025-26 (on yearly counts, a gust in 1.8% and 3.5% of reports with a mean, against the 10% needed). On the same counts it would pass in 2021-22 (17%) and 2023-24 (12%) and miss narrowly in 2022-23 (9%). It stays out of every winter, because a channel fading like that cannot be trusted earlier either",
       "rwis:CO057, rwis:CO070": "road stations below the ridges",
       "hads:CAPC2, hads:HTDC2": "no gust",
       "iem:KLXV": "valley airport"
     },
     "position_sources": {
       "all": "Degrees, minutes and seconds on the Colorado Division of Aeronautics' own site pages (codot.gov/programs/aeronautics/mtnawos/<id>; Dakota Hill under 'Mountain AWOS Sites/DakotaHill_C99', Berthoud under 'mtnawos/dfs0CO'), read 2026-12-24 through a web tool that returned stored copies. Not checked against a map or a survey.",
-      "iem:KCPW": "N 37 27 52, W 106 48 16. This is 1.65 km from the position in src/data/wind-stations.json and the archive (37.45, -106.8, IEM's). The map embedded on the same page seems to put its pin 3.2 km further north; that was decoded by the web tool, not confirmed. The written position is used. The nearest grid point may be one cell off.",
-      "iem:KMYP": "N 38 29 50, W 106 19 11. This is 1.49 km from IEM's position (38.484, -106.3168). The owner's position is used.",
-      "rule": "Positions are fixed here. They are not changed after a forecast has been read."
+      "iem:KCPW": "The page's embedded map: 37.49300, -106.80159; the looked-up point 37.4930, -106.8011 is 43 m east of it and is the one used. It is 3.2 km north of the page's own written position (N 37 27 52, W 106 48 16) and 4.8 km north of IEM's. The Forest Service puts Lobo Overlook 0.2 km away (37.4914, -106.8001), and a hiker's report describes a radio site there, which fits 'on a microwave tower'. Against it: the page's words put the station at the top of the ski area, half a mile south of the highway, while this point is north of the pass. So likely, not proven. HRRR's grid point changes with it, so the earlier printed grid points for KCPW no longer apply.",
+      "iem:KMYP": "N 38 29 50, W 106 19 11. This is 1.49 km from IEM's position (38.484, -106.3168). The owner's position is used. Held out: see held_out.",
+      "rule": "See position_rule.",
+      "iem:K0CO": "N 39 47 45, W 105 45 52, 0.22 km from IEM's position. Held out: see held_out."
+    },
+    "held_out": [
+      {
+        "station_id": "iem:K0CO",
+        "name": "Berthoud Pass, summit of Mines Peak",
+        "lat": 39.7958,
+        "lon": -105.7644,
+        "elevation_m": 3808,
+        "ground_m": 3774.1,
+        "why": "Ground at the written position is 33.9 m below the listed height (limit 15 m)."
+      },
+      {
+        "station_id": "iem:KMYP",
+        "name": "Monarch Pass, top of the tram",
+        "lat": 38.4972,
+        "lon": -106.3197,
+        "elevation_m": 3667,
+        "ground_m": 3623.1,
+        "why": "Ground at the written position is 43.9 m below the listed height (limit 15 m)."
+      }
+    ],
+    "position_rule": {
+      "rule": "A position qualifies if its USGS ground height (epqs.nationalmap.gov) is within 15 m of the height the state's page lists. KCPW has three candidates: exactly one must qualify, else it is held out. The other stations are judged on the page's written position: it qualifies, or the station is held out until its owner's position is confirmed. Committed with the lookup script before the first lookup (scripts/wind/ground_heights.py, commit 80b7df24).",
+      "by": "Ground height only. No forecast and no reading played any part, and none may. The dry run of 2026-12-24 read forecasts at KCPW's written position; that position was dropped for its height, not for what the forecasts said.",
+      "after_freeze": "No position changes after the freeze in change_rule.",
+      "heights_m": {
+        "iem:KCPW": {
+          "listed": 3584,
+          "written 37.4644, -106.8044": 3565.5,
+          "IEM and repo 37.45, -106.8": 3389.6,
+          "map pin 37.4930, -106.8011": 3581.2
+        },
+        "iem:KCCU": {
+          "listed": 3680,
+          "written": 3668.5,
+          "IEM": 3672.4
+        },
+        "iem:K0CO": {
+          "listed": 3808,
+          "written": 3774.1,
+          "IEM 39.7939, -105.7639": 3789.0
+        },
+        "iem:KMYP": {
+          "listed": 3667,
+          "written": 3623.1,
+          "IEM 38.484, -106.3168": 3331.4
+        },
+        "iem:KC99": {
+          "listed": 3334,
+          "written": 3329.7
+        }
+      },
+      "read": "2026-12-29, Actions run 52456187182"
     }
   },
   "time_zone": "America/Denver",
   "winters": {
-    "fit": {
-      "first_valid_day": "2024-11-01",
-      "last_valid_day": "2025-04-30",
-      "days": 181
-    },
-    "judge": {
-      "first_valid_day": "2025-11-01",
-      "last_valid_day": "2026-04-30",
-      "days": 181
-    },
-    "rule": "Days are local calendar dates of the lift day. Observations are also read 31 days before the first day (gust-channel rule) and 3 days before it (persistence)."
+    "where": "sources.<model>.winters. Each source has its own fit and judging winters; every one is 1 November to 30 April.",
+    "rule": "Days are local calendar dates of the lift day. Observations are also read 31 days before each winter's first day (gust-channel rule) and 3 days before it (persistence). A winter's gust-channel and ice runs use only that stretch.",
+    "overlap": "2024-25 is NBM's fit winter and one of HRRR's judging winters. The two sources are fitted and judged apart, so nothing passes from one to the other.",
+    "pooling": "HRRR's fit winters are pooled for one multiplier. Its three judging winters are pooled for one verdict. Each judging winter is also printed alone, deciding nothing."
   },
   "lead": {
     "decision_time_local": "18:00",
@@ -183,7 +323,7 @@
   },
   "truth": {
     "rows": "source=wind-obs, kind=observation, model=iem-asos, station_id as listed (never the nws: twin of the same sensor), variables wind_speed_mean, wind_gust_max, wind_dir_mean, period_label obs.",
-    "dedupe": "One row per (station_id, variable, valid_end, period_label): newest fetched_at, then highest run_id. If two rows with the same fetched_at differ in value, stop.",
+    "dedupe": "Observations only. One row per (station_id, variable, valid_end, period_label): newest fetched_at, then highest run_id. If two rows with the same fetched_at differ in value, stop.",
     "report": "All rows of one station and valid_end are one report.",
     "report_status_45mph": [
       "Checked in this order.",
@@ -224,21 +364,22 @@
     "rule": "Same tables, printed only. Its own multiplier is NOT fitted; the 45 mph one is used."
   },
   "rows": {
-    "rule": "A row is one station, one lift day, one lead. It is used only when the forecast, the truth and the persistence value all exist. The same rows score the source and both floors. Dropped rows are counted by reason.",
-    "event_count": "Events are distinct (station, lift day) pairs among used rows. Leads never multiply the count."
+    "rule": "A row is one station, one lift day, one lead, in one winter. It is used only when the forecast, the truth and the persistence value all exist. The same rows score the source and both floors. Dropped rows are counted by reason.",
+    "event_count": "An event is a windy station-day: a distinct (station, lift day) pair among used rows. Leads never multiply the count.",
+    "report_samples_as": "Every sample is reported three ways: station-days (distinct station and lift day), windy station-days, and storms (episode_rule). Rows are never called days or events. The ranges rest on date blocks, not on rows."
   },
   "fit": {
-    "what": "One multiplier per source, all its leads and all qualifying stations together, on the fit winter only.",
+    "what": "One multiplier per source, all its leads, all qualifying stations and all its fit winters together, on fit winters only.",
     "rule": "E = observed events among the source's fit rows (rows here, so each lead counts). Sort forecast values from high to low; u = midpoint of the E-th and (E+1)-th; multiplier = 72.42048 / u. If those two are equal, use the cut between distinct values whose number of calls is nearest E; on a tie, the one with fewer calls.",
-    "limits": "A multiplier under 0.5 or over 3 stops the run as a probable unit or grid fault. The fit winter must itself meet min_stations and min_events, else UNRESOLVED.",
-    "never": "No multiplier per station, lead, month or wind direction. No second form tried."
+    "limits": "A multiplier under 0.5 or over 3 stops the run as a probable unit or grid fault. A source's fit winters, pooled, must meet min_stations and min_events, else UNRESOLVED.",
+    "never": "No multiplier per station, winter, lead, month or wind direction. No second form tried."
   },
   "floors": {
     "persistence": "The observed event status of the lift day on date D (known at 18:00), used for D+1, D+2 and D+3. Missing if that day is not valid.",
-    "random": "Chance with the source's own number of calls. Within each station and lead, expected hits = calls x events / rows; summed over them, CSI = H / (calls + events - H). Computed exactly, not drawn, and recomputed inside every resample."
+    "random": "Chance with the source's own number of calls. Within each station, winter and lead, expected hits = calls x events / rows; summed over them, CSI = H / (calls + events - H). Computed exactly, not drawn, and recomputed inside every resample."
   },
   "headline": {
-    "metric": "CSI = hits / (hits + misses + false alarms), all the source's leads pooled, judging winter, source with its multiplier minus each floor",
+    "metric": "CSI = hits / (hits + misses + false alarms), all the source's leads pooled, the source's judging winters pooled, source with its multiplier minus each floor",
     "always_beside_it": [
       "POD",
       "misses per 100 windy days",
@@ -250,11 +391,11 @@
     "tables": {
       "as_issued": "No multiplier, 45 mph as the model gave it. Always printed.",
       "fitted": "With the fit-winter multiplier. The verdict table.",
-      "same_calls": "The cut is set on the judging rows by the fit rule, so calls match events, all stations and leads pooled. Always printed. It uses the judging winter's own count, so it can only take a PASS away."
+      "same_calls": "The cut is set on the judging rows by the fit rule, so calls match events, all stations, leads and judging winters pooled. Always printed. It uses the judging winters' own count, so it can only take a PASS away."
     }
   },
   "independence": {
-    "blocks": "By lift date, counted from the winter's first day. Whole dates are resampled with every station and lead in them.",
+    "blocks": "By lift date, counted from each winter's first day. No block crosses winters; a winter's last block may be short. The blocks of all a source's judging winters go into one list, and whole blocks are drawn from it with every station and lead in them.",
     "block_days": 7,
     "plan_block_days": 3,
     "draws": 10000,
@@ -267,51 +408,55 @@
   "sample_rules": {
     "coverage_first": "All rules here are checked before any forecast value is compared with an observation. If one fails for a source, no score is computed for it and its verdict is UNRESOLVED. That verdict is final (official_run).",
     "min_station_truth_share": 0.7,
-    "station_rule": "Valid lift days / 181, per station and winter. A station below it is out of that winter's rows and the test goes on with the rest (pending_brian). It may be in one winter and out of the other.",
+    "station_rule": "Valid lift days / days in that winter (182 in 2023-24, else 181), per station and winter. A station below it is out of that winter only, and the test goes on with the rest (Brian, 2026-12-29).",
     "min_stations": 2,
     "min_events": 40,
     "max_station_event_share": 0.7,
     "min_events_per_station": 10,
     "stations_with_min_events": 2,
     "min_episodes": 8,
-    "episode_rule": "Dates with an event at any used station, in order. A new episode starts when 2 or more dates without one lie between.",
+    "episode_rule": "A storm. Dates with an event at any used station, in order, within one winter. A new one starts when 2 or more dates without an event lie between.",
     "min_event_blocks": 6,
     "event_block_rule": "7-day blocks with at least one event",
     "min_forecast_share": 0.8,
     "forecast_share_rule": "Of rows with truth and persistence, the share that also has the forecast; the same among those with an observed event. Presence only.",
-    "applies_to": "Judging winter: all. Fit winter: min_station_truth_share, gust_channel_rule, min_stations, min_events.",
-    "gust_channel_rule": "In each winter, a station needs a gust in at least 10% of its reports with a mean, over all hours from first to last valid day. Below that it is out of that winter. Applies to every station. KC07 fails this rule.",
+    "applies_to": "min_station_truth_share and gust_channel_rule: each station in each winter. The rest: a source's judging winters pooled. Fit winters pooled: min_stations and min_events. min_forecast_share: judging winters pooled.",
+    "gust_channel_rule": "In each winter, a station needs a gust in at least 10% of its reports with a mean, over all hours from first to last valid day. Below that it is out of that winter. Applies to every station. KC07 fails it in 2024-25 and 2025-26 and is excluded by name.",
     "min_gust_report_share": 0.1,
     "calls_ratio": {
       "min": 0.67,
       "max": 1.5,
       "rule": "The source's calls with the fitted multiplier / observed events, both counted over all used judging rows. A condition for PASS, both ends included."
-    }
+    },
+    "min_events_per_winter": 10,
+    "winters_with_min_events": 2,
+    "winter_rule": "HRRR only: at least two of its three judging winters need 10 or more events each."
   },
   "verdicts": {
     "each_source_alone": true,
     "PASS": "Sample rules met; AND calls with the fitted multiplier are between 0.67 and 1.5 times observed events over all used judging rows; AND the low end of the CSI range is above 0 against persistence AND against random; AND the same_calls CSI is above both floors' CSI, the random floor there using the same_calls number of calls (point values).",
     "FAIL": "Sample rules met; the high end of the CSI range is below 0 against persistence OR against random.",
-    "UNRESOLVED": "Anything else, a failed sample rule included. Not a fail and not a tie. If only the calls limit fails, say so: the multiplier did not carry from one winter to the next.",
+    "UNRESOLVED": "Anything else, a failed sample rule included. Not a fail and not a tie. If only the calls limit fails, say so: the multiplier did not carry from the fit winters to the judging winters.",
     "then": {
       "PASS": "The source may enter the live-season wind test. HRRR's multiplier goes with it, frozen. NBM's does not (version change). No veto, screen or resort number changes on a PASS.",
-      "FAIL": "That source with one multiplier is not used for the wind veto. A different method needs new rules and a winter not used here.",
+      "FAIL": "That source with one multiplier is not used for the wind veto. A different method needs new rules and winters not used here.",
       "UNRESOLVED": "Nothing changes. Say which rule was short and by how many events."
     },
-    "false_pass_note": "A source exactly as good as persistence passes by luck about 7 to 10 times in 100, and the chance that at least one of the two does is about 1 in 6 (the independent verifier's figures). The author's made-up runs with the calls limit in place gave 4 to 9 in 100 and about 1 in 8. Quote the higher figures."
+    "false_pass_note": "A source exactly as good as persistence passes by luck about 7 to 10 times in 100, and the chance that at least one of the two does is about 1 in 6 (the independent verifier's figures, made for the first layout). The author's made-up runs for the layout of amendment 2: HRRR 5 to 7 in 100, NBM up to 8 in 100, at least one up to about 1 in 7. Quote the higher figures."
   },
   "official_run": {
     "one_look": "One official run fits and judges both sources in one go. It takes a numbered record in the private bucket, wind/looks/past-winter/, with the hashes of this file and of the inputs and the code commit, before any score is computed. If a sample rule fails, the run is still made and records UNRESOLVED.",
     "no_second_try": "No rerun to try another multiplier, station, threshold, window or source version. A rerun is only to correct a documented error in code or data, with a written reason and the independent verifier's confirmation before it. Every run is kept and shown.",
     "before_it": [
-      "Every item in pending_brian answered",
+      "No status in pending_brian is 'pending'",
       "Independent verifier passes this file",
       "Pull and truth load complete",
       "self_test passes on the commit that will run",
       "counts mode has printed coverage"
     ],
-    "counts_mode": "Prints, by station and winter: valid days, truth share, gust-report share, event days, days lost by reason (each ice rule by itself), forecast presence. It never prints or stores a forecast value, a hit, a miss or a false alarm.",
-    "no_second_look": "Any verdict, UNRESOLVED included, and including UNRESOLVED from a sample rule, ends the use of winter 2025-26 for this question. No second look."
+    "counts_mode": "Prints, by station and winter: valid days, truth share, gust-report share, windy days, storms, days lost by reason (each ice rule by itself), forecast presence. It never prints or stores a forecast value, a hit, a miss or a false alarm.",
+    "no_second_look": "Any verdict, UNRESOLVED included, and including UNRESOLVED from a sample rule, ends the use of that source's judging winters for this question. No second look.",
+    "counts_commits": "The first counts run on real data commits the look. The official run must follow whatever counts shows. If it is not made, the verdict is recorded as UNRESOLVED and the judging winters are used up."
   },
   "margins": {
     "not_worse": null,
@@ -326,8 +471,9 @@
   "diagnostics": {
     "decide_nothing": true,
     "list": [
+      "HRRR: each judging winter alone, with its station-days, windy days and storms",
       "each lead alone (NBM 1, 2, 3)",
-      "HRRR minus NBM at lead 1 on rows both have, with the same range method; no winner is named",
+      "HRRR minus NBM at lead 1, winter 2025-26 only, on rows both have, with the same range method; no winner is named",
       "each station alone, counts first; a CSI only with 10 events or more",
       "each station left out in turn",
       "without the 7-day block that helps most",
@@ -350,7 +496,10 @@
       "replicates": 300,
       "draws": 1000,
       "seed": 20261224,
-      "skill": "r by lead"
+      "skill": "r by lead",
+      "hrrr_shape": "Two fit winters and three judging winters, lead 1",
+      "nbm_shape": "One fit winter and one judging winter, leads 1 to 3",
+      "winters": "Built apart, so no run of weather crosses from one to the next"
     },
     "statistical_cases": [
       {
@@ -374,7 +523,7 @@
         "r": {
           "1": 0
         },
-        "expect": "PASS share at most 0.02, FAIL share at least 0.6"
+        "expect": "PASS share at most 0.02, FAIL share at least 0.9"
       },
       {
         "name": "no skill, NBM shape",
@@ -390,7 +539,7 @@
         "r": {
           "1": 0.95
         },
-        "expect": "PASS share at least 0.9; mean multiplier 1.5 within 0.1"
+        "expect": "PASS share at least 0.95; mean multiplier 1.5 within 0.1"
       },
       {
         "name": "strong, NBM shape",
@@ -404,16 +553,18 @@
       {
         "name": "too few events",
         "r": {
-          "1": 0.95
+          "1": 0.95,
+          "2": 0.93,
+          "3": 0.9
         },
-        "event_rate": 0.03,
-        "expect": "UNRESOLVED every time, and the score function is never called"
+        "event_rate": 0.01,
+        "expect": "In both shapes UNRESOLVED every time, and the score function is never called"
       }
     ],
     "exact_cases": [
       "Fit: forecasts 10, 20, 30, 40, 50 with 2 events give u = 35 and multiplier 72.42048 / 35.",
       "Fit tie: forecasts 10, 30, 30, 30, 50 with 2 events give one call (u = 40), since 1 call is nearer 2 than 4.",
-      "Random floor: one station, 100 rows, 20 calls, 10 events give H = 2 and CSI = 2/28.",
+      "Random floor: one station and winter, 100 rows, 20 calls, 10 events give H = 2 and CSI = 2/28. Two winters of 100 rows, one with 20 calls and 0 events, one with 0 calls and 10 events, give H = 0.",
       "Verdict: calls 1.51 times events with all else passing is UNRESOLVED, and so is 0.66; 1.5 and 0.67 pass.",
       "A gust of exactly 72.42048 is not an event; 72.43 is.",
       "Mean 52.9 without a gust is NO EVENT, 53.0 is UNKNOWN, 73.0 is EVENT; with no gust row for 31 days, 52.9 is UNKNOWN and 73.0 is still EVENT.",
@@ -431,49 +582,104 @@
       "Forecasts times 1000, or swapped between two stations: the first stops the run, the second lowers the CSI.",
       "A failed sample rule records UNRESOLVED and the score function is never called.",
       "Any pending_brian item still pending, margins or live_season filled in, or a file hash other than the pinned one: counts and judge refuse.",
-      "counts mode output holds none of: forecast value, hit, miss, false alarm, CSI, POD, FAR."
+      "counts mode output holds none of: forecast value, hit, miss, false alarm, CSI, POD, FAR.",
+      "Blocks: 2024-04-30 and 2024-11-01 are never in one block, 3-day or 7-day; 2024-02-29 is a lift day and 2023-24 has 182.",
+      "Pooled HRRR judging winters with 45 events split 38, 6 and 1 are UNRESOLVED (winter_rule); split 30, 14 and 1 they are not stopped by it.",
+      "A station under 70% in one winter is absent from that winter and present in the others.",
+      "Forecast rows: the same station and hour from HRRR and NBM, or from two runs, are both kept; the same key stored twice counts once.",
+      "A held_out station's rows change nothing."
     ]
   },
   "inherited_from_design": {
     "doc": "claude/wind-model-design-2026-12-22.md (Project)",
-    "note": "The author could not open the design doc. The independent verifier compared this file with its exact text on 2026-12-24; amendment 1 follows that comparison and has not been re-checked. Everything not listed here is meant to match the design.",
+    "note": "The author could not open the design doc. The independent verifier compared this file with its exact text on 2026-12-24; amendment 1 follows that comparison. Amendment 2 has not been checked yet. Everything not listed here is meant to match the design.",
     "differences": [
       "Forecasts are read at the station, hourly or 3-hourly instants, not the archived 6-hour blocks at resorts.",
       "HRRR is judged at lead 1 only, because its runs end at 48 h. NBM keeps leads 1-3 pooled.",
       "PASS also needs the same_calls table to agree. It can only take a PASS away.",
-      "KMYP and KC99 join the three stations named by Brian, chosen on siting and row counts (pending Brian).",
-      "An under-covered station leaves that winter and the test goes on (pending Brian).",
+      "KMYP and KC99 were added to the three stations named by Brian, chosen on siting and row counts (approved by Brian, 2026-12-29).",
+      "An under-covered station leaves that winter and the test goes on (approved by Brian, 2026-12-29).",
       "gust_channel_rule is new. It can only remove a station.",
       "wind-v1, the plain average of the scaled sources, is not computed and gets no verdict.",
       "Forecast instants include 08:00 local, while truth reports start just after 08:00.",
-      "The random floor is worked out within each station and lead, then summed. That is a harder floor than one pooled over stations.",
+      "The random floor is worked out within each station, winter and lead, then summed. That is a harder floor than one pooled over stations.",
       "A missing mean is judged report by report, not for the whole hour.",
       "A gust below its own mean makes the report missing, unless the mean alone is over the line.",
       "An hour with an iced report needs an EVENT to be valid.",
-      "A gap of over 2 h ends an ice run, and reports without a mean are skipped in it."
+      "A gap of over 2 h ends an ice run, and reports without a mean are skipped in it.",
+      "HRRR is fitted on two winters and judged on three pooled (approved by Brian, 2026-12-29). The design had one fit and one judging winter.",
+      "A station whose position fails the ground-height check is held out."
     ]
   },
   "pending_brian": {
-    "rule": "counts, judge and the KMYP load refuse to run while any status is 'pending'. His answer is recorded here as 'approved' or 'refused' with its date, through a dated amendment that also makes the change below. The self-test may run.",
+    "rule": "counts, judge, the station pull and the KMYP load refuse to run while any status is 'pending'. An answer is recorded here with its date, through a dated amendment that also makes the change it calls for. The self-test may run.",
     "items": [
       {
         "id": "add_KMYP",
-        "status": "pending",
+        "status": "approved",
+        "date": "2026-12-29",
         "question": "Add Monarch Pass to the pool?",
-        "if_refused": "KMYP leaves station_pool and is not loaded."
+        "note": "Approved, then held out by the position rule."
       },
       {
         "id": "add_KC99",
-        "status": "pending",
-        "question": "Add Dakota Hill to the pool?",
-        "if_refused": "KC99 leaves station_pool."
+        "status": "approved",
+        "date": "2026-12-29",
+        "question": "Add Dakota Hill to the pool?"
       },
       {
         "id": "under_covered_station_leaves",
+        "status": "approved",
+        "date": "2026-12-29",
+        "question": "May a station with under 70% valid lift days, or a failed gust channel, be left out of that winter while the test goes on with the rest?"
+      },
+      {
+        "id": "hrrr_three_judging_winters",
+        "status": "approved",
+        "date": "2026-12-29",
+        "question": "Judge HRRR on 2023-24, 2024-25 and 2025-26 pooled, fitted on 2021-22 and 2022-23?"
+      },
+      {
+        "id": "positions_K0CO_KMYP",
         "status": "pending",
-        "question": "May a station with under 70% valid lift days, or a failed gust channel, be left out of that winter while the test goes on with the rest?",
-        "if_refused": "Any pool station short of either rule makes the result UNRESOLVED."
+        "question": "Berthoud Pass and Monarch Pass fail the height check at their written positions. Settle their positions first, or go without them?",
+        "why_now": "The freeze starts with the first pull, so a station left out then is out for good.",
+        "recommended": "Settle them by terrain, before any forecast or reading: search the ground within 500 m of the written position. If every point within 15 m of the listed height falls in one HRRR and one NBM grid cell, the exact spot does not matter and the station returns at the point nearest the written position. If not, or if no point fits, it stays out unless the owner confirms a position. This loosens the rule after its result was seen; no forecast or reading was involved.",
+        "otherwise": "Both stay in held_out and the test runs on three stations."
       }
     ]
+  },
+  "disclosures": [
+    {
+      "what": "Actions run 51516589462, 2026-12-24 (station history report)",
+      "read": "Row counts per station and year: reports, gusts, directions. No value, no day count, no windy-day count.",
+      "judged": "Harmless. It shaped which stations were proposed, not any rule about skill."
+    },
+    {
+      "what": "Actions run 51632981602, 2026-12-24 (dry run of the station pull, branch claude/station-gust)",
+      "read": "Forecasts only, from four runs, at all five pool stations pooled. Printed per model and month of the run: HRRR 2024-10 minimum 11.9, mean 38.7, maximum 55.3 km/h; HRRR 2024-11 minimum 18.4, mean 42.2, maximum 58.4; NBM 2024-10 minimum 19.8, mean 35.2, maximum 52.9. Nothing per station. No observation. KCPW was read at the page's written position, 37.4644, -106.8044, which is no longer used.",
+      "judged": "Harmless. Two or so autumn days of forecasts, with no reading beside them, say nothing about skill. No threshold, multiplier rule or sample rule was changed after it. The author of these rules has seen these figures. They fall in what was the fit winter for both models and is now a judging winter for HRRR."
+    },
+    {
+      "what": "Actions run 52454763704, 2026-12-29 (layout check, branch claude/station-gust)",
+      "read": "One HRRR run in each of 2021-22, 2022-23, 2023-24 and 2024-25 at KCCU, K0CO, KMYP and KC99 (KCPW left out). Printed counts of hours, rows and gaps, no value.",
+      "judged": "Harmless."
+    },
+    {
+      "what": "Actions run 52456187182, 2026-12-29 (branch claude/wind-prereg)",
+      "read": "USGS ground heights at the station positions, and NOAA's HRRR patch notes. No forecast, no reading.",
+      "judged": "Harmless."
+    }
+  ],
+  "forecast_key": {
+    "key": [
+      "source",
+      "model",
+      "station_id",
+      "issued_at",
+      "valid_end",
+      "period_label"
+    ],
+    "rule": "One forecast row per key, newest fetched_at. HRRR and NBM, and different runs or leads for the same hour, are never merged. The observation key in truth.dedupe is never used on forecast rows. Two rows with the same key and fetched_at but different values stop the run."
   }
 }
