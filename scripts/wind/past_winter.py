@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""The past-winter wind test: reader, counts, official run. Rules: scripts/wind/prereg.json; arithmetic: core.py.
+
+    python3 scripts/wind/past_winter.py <workDir> self-test
+    python3 scripts/wind/past_winter.py <workDir> counts
+    python3 scripts/wind/past_winter.py <workDir> judge [--rerun-reason TEXT --verifier-ref TEXT]
+
+self-test  made-up data only. counts and judge refuse unless the rules file has the pinned sha256, nothing in it is pending,
+the station pull is complete and the observation load is complete; judge also needs a counts run on record, and runs the
+self-test on the same commit first. Every counts and judge run takes a numbered record under wind/looks/past-winter/ in the
+private bucket BEFORE anything is tallied or scored; nothing there is overwritten. The first counts run commits the look.
+Neither mode prints a reading or a forecast value."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import traceback
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import core as c  # noqa: E402  (core puts scripts/issued on the path)
+from r2 import Store  # noqa: E402
+
+LOOKS = "wind/looks/past-winter/"
+TRUTH_PREFIX = "backfill/done/wind-iem-asos-"
+OBS_COLUMNS = "source, kind, model, station_id, variable, epoch(valid_end), period_label, value, epoch(fetched_at), run_id"
+FC_KEYS = "source, model, station_id, epoch(issued_at), epoch(valid_end), period_label"
+
+
+def utc(epoch: float) -> datetime:
+    return datetime.fromtimestamp(epoch, c.UTC)
+
+
+# ---------------------------------------------------------------- what must be there before counts or judge
+def expected_runs(rules: dict) -> list[tuple[str, datetime]]:
+    out = []
+    for model, src in rules["sources"].items():
+        for first, last in src["run_dates"]:
+            d = date.fromisoformat(first)
+            while d <= date.fromisoformat(last):
+                out.append((model, datetime(d.year, d.month, d.day, src["cycle_utc"], tzinfo=c.UTC)))
+                d += timedelta(days=1)
+    return out
+
+
+def all_winters(rules: dict) -> list[c.Winter]:
+    seen = {w.name: w for model in rules["sources"] for w in c.winters_of(rules, model)}
+    return [seen[k] for k in sorted(seen)]
+
+
+def months(first: date, last: date) -> list[str]:
+    out, d = [], first.replace(day=1)
+    while d <= last:
+        out.append(f"{d:%Y-%m}")
+        d = (d + timedelta(days=32)).replace(day=1)
+    return out
+
+
+def truth_months(rules: dict) -> list[str]:
+    return sorted({m for w in all_winters(rules) for m in months(w.first - timedelta(days=c.STRETCH_DAYS), w.last)})
+
+
+def fetch(store: Store, keys: list[str], work: Path) -> dict[str, Path]:
+    """The files for these keys, one bulk copy per folder (one request per file would take longer than the job). Every
+    key asked for must arrive."""
+    if store.bucket is None:
+        return {k: store.get(k, work / "files" / k) for k in keys}
+    endpoint = f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"
+    for folder in sorted({k.rsplit("/", 1)[0] for k in keys}):
+        names = [k.rsplit("/", 1)[1] for k in keys if k.rsplit("/", 1)[0] == folder]
+        only = [x for n in names for x in ("--include", n)] if len(names) <= 200 else ["--include", "*"]
+        r = subprocess.run(["aws", "s3", "cp", f"s3://{store.bucket}/{folder}/", str(work / "files" / folder), "--recursive",
+                            "--only-show-errors", "--exclude", "*", *only, "--endpoint-url", endpoint], capture_output=True, text=True)
+        if r.returncode:
+            raise c.Refused(f"the bucket read of {folder}/ failed (aws exit {r.returncode})")
+    got = {k: work / "files" / k for k in keys}
+    absent = [k for k, f in got.items() if not f.is_file()]
+    if absent:
+        raise c.Refused(f"the bucket read was partial: {len(absent)} files did not arrive (first {absent[0]})")
+    return got
+
+
+def pull_markers(rules: dict, store: Store, work: Path, pin: str) -> dict[tuple[str, datetime], int]:
+    """(model, run) -> rows the pull wrote. Refuses unless every run of the rules is marked under this rules file."""
+    have = set(store.list("station-gust/done/"))
+    want = {(m, t): f"station-gust/done/{m}-{t:%Y%m%d%H}.json" for m, t in expected_runs(rules)}
+    lacking = [k for k in want.values() if k not in have]
+    if lacking:
+        raise c.Refused(f"the station pull is not complete: {len(lacking)} of {len(want)} runs are not marked (first {lacking[0]})")
+    out, other = {}, 0
+    files = fetch(store, list(want.values()), work)
+    for k, key in want.items():
+        m = json.loads(files[key].read_text())
+        other += m.get("prereg_sha256") != pin
+        out[k] = m.get("rows")
+    if other:
+        raise c.Refused(f"{other} pull markers carry another rules file hash, or none")
+    return out
+
+
+def truth_markers(rules: dict, store: Store, work: Path) -> dict[tuple[str, str], int]:
+    """(station, month) -> rows the history load wrote. Refuses unless every station-month is marked done."""
+    have = set(store.list(TRUTH_PREFIX))
+    want = {(s, m): f"{TRUTH_PREFIX}{m}-{s.split(':')[1]}.json" for s in c.pool(rules) for m in truth_months(rules)}
+    lacking = [k for k in want.values() if k not in have]
+    if lacking:
+        raise c.Refused(f"the observation load is not complete: {len(lacking)} of {len(want)} station-months are not marked "
+                        f"(first {lacking[0]})")
+    out = {}
+    files = fetch(store, list(want.values()), work)
+    for k, key in want.items():
+        m = json.loads(files[key].read_text())
+        if not m.get("to") or not isinstance(m.get("rows"), int):
+            raise c.Refused(f"{key} does not say it covers the whole month")
+        out[k] = m["rows"]
+    return out
+
+
+# ---------------------------------------------------------------- reading the archive
+def parquet(store: Store, prefixes: list[str], work: Path, hashes: dict) -> list[str]:
+    keys = [k for prefix in prefixes for k in store.list(prefix) if k.endswith(".parquet")]
+    files = fetch(store, keys, work)
+    for key, f in files.items():
+        hashes[key] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return [str(f) for f in files.values()]
+
+
+def query(files: list[str], columns: str, where: str, args: list) -> list[tuple]:
+    import duckdb
+    if not files:
+        raise c.Refused("no archive files to read")
+    con = duckdb.connect()
+    con.execute("SET TimeZone = 'UTC'")
+    return con.execute(f"SELECT {columns} FROM read_parquet(?, union_by_name = true, hive_partitioning = false) WHERE {where}",
+                       [files, *args]).fetchall()
+
+
+def load_reports(rules: dict, store: Store, work: Path, loaded: dict, hashes: dict) -> dict[str, list]:
+    stations = c.pool(rules)
+    files = parquet(store, [f"archive/source=wind-obs/month={m}/" for m in truth_months(rules)], work, hashes)
+    rows = query(files, OBS_COLUMNS, "source = 'wind-obs' AND kind = 'observation' AND model = 'iem-asos' AND "
+                 "period_label = 'obs' AND list_contains(?, station_id)", [stations])
+    rows = [(*r[:5], utc(r[5]), r[6], r[7], r[8], r[9]) for r in rows]
+    have = {(r[3], f"{r[5]:%Y-%m}") for r in rows}
+    short = sorted(k for k, n in loaded.items() if n and k not in have)
+    if short:
+        raise c.Refused(f"{len(short)} station-months are marked with rows but none can be read (first {short[0]})")
+    return c.reports_from_rows(rows, stations)
+
+
+def load_forecast(rules: dict, store: Store, work: Path, marked: dict, hashes: dict, values: bool) -> list[tuple]:
+    """Forecast rows. values=False (counts) does not select the value column at all."""
+    ms = sorted({f"{t:%Y-%m}" for _, t in marked})
+    files = parquet(store, [f"archive/source=station-gust/month={m}/" for m in ms], work, hashes)
+    rows = query(files, FC_KEYS + (", value, epoch(fetched_at)" if values else ""),
+                 "source = 'station-gust' AND list_contains(?, station_id)", [c.pool(rules)])
+    rows = [(r[0], r[1], r[2], utc(r[3]), utc(r[4]), *r[5:]) for r in rows]
+    keys: dict[tuple, set] = {}
+    for r in rows:
+        keys.setdefault((r[1], r[3]), set()).add((r[2], r[4], r[5]))
+    wrong = [k for k, n in marked.items() if len(keys.get(k, ())) != n]
+    if wrong:
+        raise c.Refused(f"the archive does not hold what the pull marked for {len(wrong)} runs "
+                        f"(first {wrong[0][0]} {wrong[0][1]:%Y-%m-%d})")
+    return rows
+
+
+def read_truth(rules: dict, reports: dict) -> dict[tuple[str, str], c.Read]:
+    return {(s, w.name): c.Read(rules, reports[s], w) for s in c.pool(rules) for w in all_winters(rules)}
+
+
+def presence(rules: dict, keys: list[tuple]) -> dict[tuple, tuple[int, int]]:
+    """(model, station, winter, lead) -> (lift days with every instant, days). From keys alone."""
+    have = {(r[1], r[2], r[3], r[4]) for r in keys if r[5] == "instant"}
+    out = {}
+    for model, src in rules["sources"].items():
+        for w in c.winters_of(rules, model):
+            for lead in src["leads"]:
+                runs = [(c.run_of(rules, model, w.date(d), lead), c.instants(rules, model, w.date(d), lead)) for d in range(w.days)]
+                for s in c.pool(rules):
+                    out[(model, s, w.name, lead)] = (sum(all((model, s, run, t) in have for t in ts) for run, ts in runs), w.days)
+    return out
+
+
+def source_data(rules: dict, model: str, reads: dict, fc: dict) -> c.Data:
+    winters, leads, stations = c.winters_of(rules, model), rules["sources"][model]["leads"], c.pool(rules)
+    data = c.Data(model, stations, winters, leads)
+    for s, station in enumerate(stations):
+        for w, wi in enumerate(winters):
+            r = reads[(station, wi.name)]
+            data.truth[s, w, :len(r.truth)] = r.truth
+            data.truth30[s, w, :len(r.truth30)] = r.truth30
+            data.gust_max[s, w, :wi.days] = r.gust_max
+            data.gust_share[s, w] = r.gust_share
+            for d in range(wi.days):
+                for li, lead in enumerate(leads):
+                    data.f[s, w, d, li] = c.day_value(rules, fc, model, station, wi.date(d), lead)
+    return data
+
+
+# ---------------------------------------------------------------- counts output (no forecast value, no score)
+def counts_lines(rules: dict, reads: dict, present: dict) -> list[str]:
+    r = rules["sample_rules"]
+    out = ["Coverage, by station and winter (lift days; nothing here compares a forecast with an observation)"]
+    names = sorted({w for _, w in reads})
+    for winter in names:
+        pooled = []
+        for (station, w), x in sorted(reads.items()):
+            if w != winter:
+                continue
+            truth = x.truth[c.PRE_DAYS:]
+            days, valid = len(truth), int((truth >= 0).sum())
+            windy = [(0, int(d)) for d in np.flatnonzero(truth == c.EVENT)]
+            ok = valid / days >= r["min_station_truth_share"] and x.gust_share >= r["min_gust_report_share"]
+            pooled += windy if ok else []   # a storm is dates with an event at any used station
+            out.append(f"{winter} {station}: {'in' if ok else 'OUT of this winter'}; valid days {valid} of {days} "
+                       f"(truth share {valid / days:.0%}); gust-report share {x.gust_share:.1%} "
+                       f"({x.gust_reports} of {x.reports_with_mean}); windy days {len(windy)}; storms {c.storms(windy)}")
+            out.append("    days lost: " + ", ".join(f"{k} {v}" for k, v in x.lost.items()))
+            out.append("    lost to ice: " + "; ".join(f"{rule} {v['reports']} reports, {v['station-hours']} station-hours, "
+                                                      f"{v['lift days']} lift days" for rule, v in x.ice.items()))
+            have = [f"{m} day {lead}: {n} of {d}" for (m, s, wn, lead), (n, d) in sorted(present.items()) if (s, wn) == (station, w)]
+            out.append("    forecast presence: " + ("; ".join(have) or "none"))
+        out.append(f"{winter} stations in: storms {c.storms(pooled)}")
+    return out
+
+
+# ---------------------------------------------------------------- the record
+def records(store: Store, kind: str) -> list[dict]:
+    """Every earlier run of a kind ('counts' or 'run'), oldest first, with whether it finished."""
+    keys = store.list(LOOKS)
+    numbers = sorted({int(m[1]) for k in keys if (m := re.match(re.escape(LOOKS + kind) + r"(\d+)/", k))})
+    out = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for n in numbers:
+            base = f"{LOOKS}{kind}{n}/"
+            if base + "claim.json" not in keys:
+                raise c.Refused(f"{base} has files but no claim; look at the record by hand")
+            claim = json.loads(store.get(base + "claim.json", Path(tmp) / "c.json").read_text())
+            out.append({"number": n, **claim, "finished": base + "result.json" in keys})
+    return out
+
+
+def record(store: Store, kind: str, number: int, name: str, body: dict) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / name
+        f.write_text(json.dumps(body, indent=1, default=str))
+        store.put_new(f"{LOOKS}{kind}{number}/{name}", f)
+
+
+def code_commit() -> str:
+    sha = os.environ.get("GITHUB_SHA")
+    if not sha:
+        r = subprocess.run(["git", "-C", str(c.HERE), "rev-parse", "HEAD"], capture_output=True, text=True)
+        sha = r.stdout.strip() if not r.returncode else ""
+    if not sha:
+        raise c.Refused("the code commit is not known")
+    return sha
+
+
+def inputs_hash(hashes: dict) -> str:
+    return hashlib.sha256(json.dumps(sorted(hashes.items())).encode()).hexdigest()
+
+
+def gate(store: Store, work: Path, rules_path: Path, pin: str):
+    rules = c.load_rules(rules_path, pin)
+    c.check_open(rules)
+    return rules, pull_markers(rules, store, work, pin), truth_markers(rules, store, work)
+
+
+def counts(store: Store, work: Path, say, rules_path: Path = c.PREREG, pin: str = c.PREREG_SHA256) -> list[str]:
+    rules, pulled, loaded = gate(store, work, rules_path, pin)
+    commit = code_commit()
+    hashes: dict = {}
+    reports = load_reports(rules, store, work, loaded, hashes)
+    keys = load_forecast(rules, store, work, pulled, hashes, values=False)
+    number = len(records(store, "counts")) + 1
+    claim = {"rules_sha256": pin, "inputs_sha256": inputs_hash(hashes), "commit": commit,
+             "at": datetime.now(c.UTC).isoformat()}
+    record(store, "counts", number, "claim.json", claim)   # before anything is tallied
+    say(f"counts run {number} is on record; the look is committed")
+    lines = counts_lines(rules, read_truth(rules, reports), presence(rules, keys))
+    record(store, "counts", number, "result.json", {**claim, "lines": lines})
+    for line in lines:
+        say(line)
+    return lines
+
+
+def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", rules_path: Path = c.PREREG,
+          pin: str = c.PREREG_SHA256, self_test=None) -> dict:
+    rules, pulled, loaded = gate(store, work, rules_path, pin)
+    if not any(x["finished"] and x["rules_sha256"] == pin for x in records(store, "counts")):
+        raise c.Refused("no finished counts run is on record for this rules file")
+    earlier = records(store, "run")
+    if earlier and not (reason.strip() and verifier.strip()):
+        raise c.Refused(f"the official run is on record ({len(earlier)} so far). A rerun is only to correct a documented error: "
+                        "it needs --rerun-reason and --verifier-ref")
+    commit = code_commit()
+    if self_test is None:
+        import selftest
+        self_test = selftest.run
+    tested = self_test(rules)
+    if not tested["ok"]:
+        raise c.Refused("the self-test does not pass on this commit; nothing was read from the test data")
+    hashes: dict = {}
+    reports = load_reports(rules, store, work, loaded, hashes)
+    rows = load_forecast(rules, store, work, pulled, hashes, values=True)
+    number = len(earlier) + 1
+    claim = {"rules_sha256": pin, "inputs_sha256": inputs_hash(hashes), "commit": commit, "at": datetime.now(c.UTC).isoformat(),
+             "rerun_reason": reason or None, "verifier_ref": verifier or None, "self_test": tested}
+    record(store, "run", number, "claim.json", claim)   # before any score is computed
+    say(f"official run {number} is on record")
+    reads = read_truth(rules, reports)
+    fc = c.forecast_index(rows, c.pool(rules))
+    datas = {m: source_data(rules, m, reads, fc) for m in rules["sources"]}
+    result = {"sources": {m: c.judge_source(rules, d) for m, d in datas.items()}, "choices": c.CHOICES}
+    scored = {m: r["multiplier"] for m, r in result["sources"].items() if "multiplier" in r}
+    result["diagnostics"] = {m: c.diagnostics(rules, datas[m], k) for m, k in scored.items()}
+    result["hrrr_minus_nbm"] = (c.between_sources(rules, datas["hrrr"], scored["hrrr"], datas["nbm"], scored["nbm"])
+                                if len(scored) == 2 else None)
+    record(store, "run", number, "result.json", {**{k: claim[k] for k in ("rules_sha256", "inputs_sha256", "commit")}, **result})
+    for m, r in result["sources"].items():
+        say(f"{m}: {r['verdict']}" + "".join(f"\n    {w}" for w in r["why"]))
+    say(json.dumps(result, indent=1, default=str))
+    return result
+
+
+def say_and_summarise(line: str) -> None:
+    print(line, flush=True)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write(line + "\n")
+
+
+def main(a: list[str]) -> int:
+    if len(a) < 2 or a[1] not in ("self-test", "counts", "judge"):
+        print(__doc__)
+        return 2
+    work, mode = Path(a[0]), a[1]
+    work.mkdir(parents=True, exist_ok=True)
+    opt = lambda name: a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else ""
+    try:
+        if mode == "self-test":
+            import selftest
+            out = selftest.run(c.load_rules(), say_and_summarise)
+            say_and_summarise("SELF-TEST PASSED" if out["ok"] else "SELF-TEST FAILED")
+            return 0 if out["ok"] else 1
+        c.check_open(c.load_rules())   # refuse before the bucket is touched
+        if not os.environ.get("R2_BUCKET"):
+            raise c.Refused("no bucket: set R2_BUCKET")
+        store = Store(f"s3://{os.environ['R2_BUCKET']}")
+        if mode == "counts":
+            counts(store, work, say_and_summarise)
+        else:
+            judge(store, work, say_and_summarise, opt("--rerun-reason"), opt("--verifier-ref"))
+        return 0
+    except c.Refused as e:
+        say_and_summarise(f"REFUSED: {e}")
+        return 2
+    except c.Stop as e:
+        say_and_summarise(f"STOPPED: {e}")
+        return 3
+    except Exception as e:  # noqa: BLE001  a library's message can quote a value: name and place only
+        say_and_summarise(f"FAILED: {type(e).__name__}")
+        for f in traceback.extract_tb(e.__traceback__):   # no source lines or messages
+            print(f"  {Path(f.filename).name}:{f.lineno} in {f.name}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

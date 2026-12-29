@@ -529,6 +529,7 @@ sources:
       - "HRRR GUST:surface, forecast hours 20-29. NBM GUST:10 m above ground, hours 21,24,27,45,48,51,69,72,75. An hour the source does not have, or a point with no value, is no row (never zero, never another run's) and is listed in the run's marker station-gust/done/<model>-<yyyymmddhh>.json. The marker also carries prereg_sha256, the hash of the rules file the pull ran under, as does station-gust/upload/<run_id>.json, written before that upload's rows."
       - "Row key, one row per: source, model, station_id, issued_at, valid_end, period_label. A rerun never writes a key twice: runs already in the month's files are marked from them (marker field recovered), not fetched again."
       - "Not a resort forecast: no reader picks it up by source. Never pool with gust_max (6-hour block maximum)."
+      - "The wind test (scripts/wind/past_winter.py) keeps its record of counts and official runs under wind/looks/past-winter/ (counts<n>/ and run<n>/, claim.json then result.json; never overwritten)."
 
 variables:
   snow: { unit: cm, meaning: New snowfall over the valid period. Snow-Forecast prints an em-dash for none; stored as 0. NWS gives it in mm and is converted. }
