@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The past-winter wind test: reader, counts, official run. Rules: scripts/wind/prereg.json; arithmetic: core.py.
+"""The past-winter wind test: reader, counts, official run. Rules: scripts/wind/prereg.json; arithmetic: wind_core.py.
 
     python3 scripts/wind/past_winter.py <workDir> self-test
     python3 scripts/wind/past_winter.py <workDir> counts
@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import core as c  # noqa: E402  (core puts scripts/issued on the path)
+import wind_core as c  # noqa: E402  (core puts scripts/issued on the path)
 from r2 import Store  # noqa: E402
 
 LOOKS = "wind/looks/past-winter/"
@@ -305,7 +305,7 @@ def judge(store: Store, work: Path, say, reason: str = "", verifier: str = "", r
                         "it needs --rerun-reason and --verifier-ref")
     commit = code_commit()
     if self_test is None:
-        import selftest
+        import wind_selftest as selftest
         self_test = selftest.run
     tested = self_test(rules)
     if not tested["ok"]:
@@ -349,7 +349,7 @@ def main(a: list[str]) -> int:
     opt = lambda name: a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else ""
     try:
         if mode == "self-test":
-            import selftest
+            import wind_selftest as selftest
             out = selftest.run(c.load_rules(), say_and_summarise)
             say_and_summarise("SELF-TEST PASSED" if out["ok"] else "SELF-TEST FAILED")
             return 0 if out["ok"] else 1

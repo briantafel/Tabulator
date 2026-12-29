@@ -1,5 +1,5 @@
 """The self-test of scripts/wind/prereg.json (self_test): every exact check and every made-up statistical case, run through
-the functions of core.py that the real run uses. Made-up data only. Any failure blocks the official run."""
+the functions of wind_core.py that the real run uses. Made-up data only. Any failure blocks the official run."""
 from __future__ import annotations
 
 import copy
@@ -9,7 +9,7 @@ from statistics import NormalDist
 
 import numpy as np
 
-import core as c
+import wind_core as c
 
 UTC = c.UTC
 

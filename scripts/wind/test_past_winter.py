@@ -8,9 +8,9 @@ import duckdb
 import numpy as np
 import pytest
 
-import core as c
+import wind_core as c
 import past_winter as p
-import selftest as s
+import wind_selftest as s
 
 RULES = c.load_rules()
 SHA = c.PREREG_SHA256

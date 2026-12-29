@@ -1,6 +1,6 @@
 """The rules of the past-winter wind test (scripts/wind/prereg.json) as pure functions: reading observations into lift
 days, forecast values, samples, sample rules, the fit, the floors, the ranges and the verdict. No network, no bucket.
-The made-up data of selftest.py and the real run of past_winter.py go through these same functions.
+The made-up data of wind_selftest.py and the real run of past_winter.py go through these same functions.
 
 Numbers that the rules file holds as numbers are read from it. Those it holds only as words are the constants below, each
 with its words. CHOICES lists what the words leave open and how it was read here; none of it is silent."""
