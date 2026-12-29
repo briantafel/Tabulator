@@ -30,6 +30,7 @@ EM, SRC = T.EM, T.B.SOURCE
 RULES, MODEL, STATIONS = HERE / "anysnow_2024.json", HERE / "anysnow_2024_model.json", HERE / "anysnow_2024_stations.json"
 READ, WINDOW = ("2024-02-04", "2024-04-30"), ("2024-02-06", "2024-04-30")
 MAX_GAIN = 150.0
+PAIRS_BEFORE = "2026-11-30"      # the saved pairs were built that day: NRCS readings fetched later may have been edited since
 T975 = {2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
         16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086}
 
@@ -38,14 +39,14 @@ def sha(p) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def table(files: list[str], stations: list[dict], out: str, dates: list[tuple[str, str]]) -> None:
+def table(files: list[str], stations: list[dict], out: str, dates: list[tuple[str, str]], before: str = "2100-01-01") -> None:
     """Archive rows -> one row per model, station, day and lead, the way scripts/verify/build.py does it: 6-hour blocks split over
     local days pro rata, a day counts only when fully covered; temperature weighted by the water of each block; the gauge's gain
     is that date's snow-water reading minus the date before's (the end-of-day reading build.py settles on with real data; fixed here), below 0 set to 0, above 150 mm missing, a missing reading missing."""
     con = duckdb.connect(); con.execute("SET TimeZone = 'UTC'")
     con.register("sdf", pd.DataFrame(stations)); con.execute("CREATE TABLE s AS SELECT * FROM sdf")
     span = " OR ".join(f"local_date BETWEEN DATE '{a}' AND DATE '{b}'" for a, b in dates)
-    con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({files}, union_by_name = true, hive_partitioning = false)")
+    con.execute(f"CREATE VIEW raw AS SELECT * FROM read_parquet({files}, union_by_name = true, hive_partitioning = false) WHERE fetched_at < TIMESTAMPTZ '{before} 00:00:00+00'")
     con.execute(f"""CREATE TABLE blk AS SELECT r.resort_id, s.tz, r.model, CAST(regexp_extract(r.period_label, '(\\d+)$', 1) AS INT) AS lead, r.variable,
           r.valid_start, r.valid_end, r.value FROM raw r JOIN s USING (resort_id)
         WHERE r.source = '{SRC}' AND r.kind = 'forecast' AND r.variable IN ('precip', 'temp_min', 'temp_max') AND r.value IS NOT NULL
@@ -118,7 +119,7 @@ def parity(pairs: str, arch: str) -> None:
     st = json.loads(STATIONS.read_text())["scored"]
     with tempfile.TemporaryDirectory() as t:
         T.old_only(pairs, f"{t}/o.parquet")
-        table(archive(arch, every_month()), st, f"{t}/n.parquet", list(T.WINTERS.values()))
+        table(archive(arch, every_month()), st, f"{t}/n.parquet", list(T.WINTERS.values()), PAIRS_BEFORE)
         con = duckdb.connect()
         ids = tuple(s["resort_id"] for s in st)
         q = con.execute(f"""WITH o AS (SELECT * FROM read_parquet('{t}/o.parquet') WHERE source = '{SRC}' AND lead_day BETWEEN 1 AND 7 AND resort_id IN {ids}),
