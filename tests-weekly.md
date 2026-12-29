@@ -420,7 +420,7 @@ Data feeds as checked on 2026-12-29.
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Could be used: February 2027 at the earliest. Basis: Needs the 2024 check, the verifier and your yes. That check is small: if the gain is real, it would show it only about half the time.
 - Goal: goals not in this copy
-- Trial event-model-1: idea. Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
+- Trial event-model-1: running. Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
 

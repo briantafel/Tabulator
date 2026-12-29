@@ -12,9 +12,9 @@
 - in the live forecast: 16
 - shown in the app, not a forecast input: 4
 - behind a switch, off: 7
-- running alongside, not shown: 9
+- running alongside, not shown: 11
 - collected but unused: 4
-- waiting for a test: 35
+- waiting for a test: 33
 - not collected: 1
 - failed: 7
 - dropped: 0
@@ -268,7 +268,25 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## running alongside, not shown (9)
+## running alongside, not shown (11)
+
+### Middle of three when one model stands alone (trial)
+
+- Proof: design-trial-track-2026-12-29.md
+- Feeds: Big storms
+- Days since last use or test: never run
+- Next: Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read. (forecasting, Opus 5.6)
+- Make it better: Watch that it doesn't cut real 40 mm days.
+- Put it to use: no suggestion yet
+
+### Add NBM and HRRR on big days only (trial)
+
+- Proof: design-trial-track-2026-12-29.md
+- Feeds: Big storms
+- Days since last use or test: never run
+- Next: Your yes to start the trials, then the live comparison. (forecasting, Opus 5.6)
+- Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
+- Put it to use: no suggestion yet
 
 ### CoCoRaHS boards (source)
 
@@ -389,7 +407,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (35)
+## waiting for a test (33)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -570,24 +588,6 @@
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
-
-### Middle of three when one model stands alone (trial)
-
-- Proof: design-trial-track-2026-12-29.md
-- Feeds: Big storms
-- Days since last use or test: never run
-- Next: Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read. (forecasting, Opus 5.6)
-- Make it better: Watch that it doesn't cut real 40 mm days.
-- Put it to use: no suggestion yet
-
-### Add NBM and HRRR on big days only (trial)
-
-- Proof: design-trial-track-2026-12-29.md
-- Feeds: Big storms
-- Days since last use or test: never run
-- Next: Your yes to start the trials, then the live comparison. (forecasting, Opus 5.6)
-- Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
-- Put it to use: no suggestion yet
 
 ### Canada's three models, scored apart (trial)
 
