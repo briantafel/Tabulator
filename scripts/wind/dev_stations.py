@@ -41,13 +41,14 @@ def wanted() -> dict[str, str]:
 def repo_stations() -> dict[str, dict]:
     listed, out = json.loads((ROOT / "src/data/wind-stations.json").read_text()), {}
     for part in ("nws", "iem", "history_only"):
-        for group in (listed.get(part) or {}).values():
+        block = listed.get(part) or []
+        for group in (block.values() if isinstance(block, dict) else [block]):
             for s in group:
-                old = out.setdefault(s.get("iem", s["id"]), {})
+                old = out.setdefault(s["id"], {})
+                if "iem" in s:
+                    out.setdefault(s["iem"], old)
                 old.update({k: v for k, v in s.items() if k in ("name", "lat", "lon", "elev", "noElev") and v is not None})
                 old["nws"] = old.get("nws", False) or part == "nws"
-                if "iem" in s:
-                    out.setdefault(s["id"], old)
     return out
 
 
