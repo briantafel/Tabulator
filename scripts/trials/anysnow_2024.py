@@ -150,8 +150,8 @@ def smoke(arch: str, pulled: str) -> None:
           coalesce(sum(k.value) FILTER (WHERE variable = 'precip') / nullif(sum(o.value) FILTER (WHERE variable = 'precip'), 0), 1) FROM k LEFT JOIN o USING (resort_id, model, period_label, variable, valid_start) GROUP BY 1 ORDER BY 1""").fetchall()
     for r in q:
         print("pull check, January 2025, %s: rows %d, also in the archive %d, different %d, largest difference %.2f, water now / then %.3f" % r)
-    # GEM's own history at Open-Meteo has moved since it was archived (known since run 45475246392, test B: 76% of blocks equal), so it is printed, not judged
-    if len(q) != 3 or any(r[2] < 0.99 * r[1] or (r[3] > 0.01 * r[1] and r[0] != "gem_seamless") for r in q):
+    # Open-Meteo's stored history shifts a little after the fact (GEM: run 45475246392, test B). Small shifts are printed; a real mismatch stops
+    if len(q) != 3 or any(r[2] < 0.99 * r[1] or r[4] > 0.25 or abs(r[5] - 1) > 0.05 for r in q):
         raise SystemExit("PULL CHECK FAILED")
     print("PULL CHECK OK")
 
