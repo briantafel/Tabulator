@@ -57,10 +57,15 @@ The new-summit lines assume HRRR is as skilful there as in Colorado. **The real 
 
 ## What a PASS allows
 - **Colorado four:** "it held in a second test at these stations". Nothing else.
-- **New summits:** it may be proposed to Brian for the wind veto at US resorts, day 1 only, with the hit rate and false alarms found. No veto turns on by itself.
+- **New summits:** it works beyond Colorado, and may be the public day-1 gust source in later wind work.
 - **Never:** a claim about a resort, day 2, Canada, the Cascades, the Northeast, a paid source or closed lifts.
 
-**What the veto should need (a proposal, not a rule).** It catches at least 2 in 3 windy days and at most 1 in 3 calls is wrong, in the new summits together, and it catches at least half in every region with 20 windy days. A veto removes a resort outright, so a wrong call costs a good powder day. HRRR in Colorado: 63% caught, 36% wrong, just short of both. Until it gets there, a warning fits better than a veto. Neither test shows that 45 mph closes lifts.
+**Nothing in the app or the forecast changes**, whatever the verdict. Neither group shows that 45 mph closes lifts.
+
+## Meanwhile: work goes on every week
+Finding something better does not wait for this test (`claude/plan-wind-development-2026-12-29.md`). That work uses past winters and stations outside this test. It never reads these 15 stations, or any within 2 km, from 1 November 2026 on.
+
+**A better candidate can join this winter.** It gets its own frozen rules and counts from the second day after they reach main. It may use these same stations, because nobody has read them, and it is read at the same look. At most two may join before the first look, and all are reported. None can change this test's verdict.
 
 ## Truth and forecasts
 - **Colorado:** the same airport reports as before, loaded from Iowa State after April. Nobody loads them earlier.

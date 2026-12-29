@@ -122,8 +122,14 @@
   },
   "allows": {
     "colorado_four_PASS": "May say: held up in a second test, at these four stations. Nothing else changes.",
-    "new_summits_PASS": "May say: also works at these summits. HRRR day 1 with this multiplier may be proposed to Brian for the wind veto at US resorts, with the hit rate and false alarms measured here. No veto is switched on by a PASS.",
+    "new_summits_PASS": "May say: also works at these summits. It may be used as the public day-1 gust source in later wind work. Nothing in the app or the forecast changes on a PASS.",
     "never": "No claim about a resort, day 2 or later, Canada, the Cascades, the Northeast, a paid source, lift closures, or HRRR against another model."
+  },
+  "development": {
+    "allowed": "Wind work goes on every week beside this test (scripts/wind/dev-track.json): other candidates, fitted and scored on past winters and on this winter's stations outside this test.",
+    "never": "It never reads, counts or prints a reading or a station-point forecast of 2026-11-01 or later at the 15 stations here or within 2 km of one (scripts/wind/dev_guard.py), and never changes the candidate, stations, days or rules of this test.",
+    "newcomer": "A better candidate gets its own rules file with its own id, every number in it frozen, on main before its first day. Its days start the second day after that. It may use the days of these 15 stations from then on, because nobody has read them. It is read at the same looks as this test, never earlier, on its own days only, against HRRR as frozen here and the same floors. It cannot change this test's verdict.",
+    "how_many": "At most two newcomers for the first look, and every one is reported, passed or not. Each adds its own chance of a lucky pass."
   },
   "diagnostics_decide_nothing": ["each station and region, counts first, a CSI only with 10 windy days", "each station and region left out", "new_summits without STORM", "as issued (no multiplier) and same_calls tables", "30 mph", "forecast against observed gust, median by station", "HRRR model ground against station ground, beside that ratio (material for a later correction)"],
   "disclosures": [

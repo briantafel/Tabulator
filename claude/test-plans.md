@@ -127,6 +127,17 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: private R2 wind/looks/live-2026-27/ (scorer not built yet)
 - Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Set status to bound when the verifier has passed it.
 
+### wind-dev: Weekly wind development
+
+- Status: draft. Owner: forecasting.
+- Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
+- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)) (runs weekly after the first result; one week's score is mostly noise)
+- Needs: HRRR and NBM pulled at 49 stations already in the archive (past winters), then weekly at open stations
+- How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters
+- From: R2 wind-obs, NOAA HRRR and NBM archives
+- Results: private R2 wind/dev/ and the weekly run log (not built yet)
+- Note: Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). dev-track.json may change; update its hash here.
+
 ### ecmwf-9km: ECMWF 9 km in the blend or scores
 
 - Status: planned. Owner: forecasting.
@@ -413,7 +424,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 
 ### wind-live-2026-27-days: held
 
-- What: Gust readings and station-point gust forecasts at the 15 stations of the live wind test, from its first lift day on
+- What: Gust readings and station-point gust forecasts of 2026-11-01 or later at the 15 stations of the live wind test, and at any station within 2 km of one
 - Where: R2 wind-obs; IEM and NOAA HRRR archive for what is not pulled yet
 - Held by: wind-live-season. Why: Reading or counting them before the look would spoil the test
 - May still use it: Collecting and saving them; checks that rows arrive (counts of rows, no values)

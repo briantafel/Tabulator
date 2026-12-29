@@ -1,0 +1,201 @@
+{
+ "id": "wind-dev",
+ "written": "2026-12-29",
+ "asked": "Brian, 2026-12-29: keep testing wind on a schedule and improve it faster (relayed by the coordinating session).",
+ "what": "Open development, not a test. It finds better wind candidates on data outside the locked live test (scripts/wind/live-prereg.json). Nothing here is a verdict, and nothing it does changes the locked candidate, the app or the forecast. This file may change; each run records its hash.",
+ "lock": {
+  "guard": "scripts/wind/dev_guard.py: every row passes allowed() before it is counted, scored or printed.",
+  "never": [
+   "From 2026-11-01 on: any reading or station-point forecast at the 15 locked stations, or at any station within 2 km of one",
+   "The stations of the hold wind-held-out-stations, any winter",
+   "Writing outside wind/dev/ in the private bucket"
+  ],
+  "may": "Past winters to 2026-04-30 everywhere else, the Colorado four included: their verdict is given, so they may teach but no longer prove."
+ },
+ "pools": {
+  "past": {
+   "stations": [
+    "hads:AFRC1",
+    "hads:BLPC2",
+    "hads:CIMN5",
+    "hads:DJTC2",
+    "hads:DRYC2",
+    "hads:DUCC1",
+    "hads:HMDC1",
+    "hads:HVSC1",
+    "hads:KNXN2",
+    "hads:LVPN5",
+    "hads:MIDN5",
+    "hads:MMNV1",
+    "hads:PCRI1",
+    "hads:PVPN2",
+    "hads:RNYC1",
+    "hads:SODC2",
+    "hads:TADC1",
+    "hads:TAPC2",
+    "hads:TRUN5",
+    "hads:WDRN5",
+    "hads:WFRV1",
+    "hads:YLWM8",
+    "iem:K0CO",
+    "iem:KAXX",
+    "iem:KC99",
+    "iem:KCCU",
+    "iem:KCPW",
+    "iem:KN24",
+    "iem:KPSO",
+    "iem:KTEX",
+    "rwis:CO054",
+    "rwis:CO055",
+    "rwis:CO092",
+    "rwis:CO095",
+    "rwis:CO100",
+    "rwis:DXCNV",
+    "rwis:KTET",
+    "rwis:RSMNV",
+    "rwis:SPRNV",
+    "rwis:UTBTN",
+    "rwis:UTCDF",
+    "rwis:UTMFS",
+    "rwis:UTMON",
+    "rwis:UTONM",
+    "rwis:UTPOW",
+    "rwis:UTWLC",
+    "rwis:VT014",
+    "rwis:WSDNV",
+    "rwis:XMSNV"
+   ],
+   "winters": [
+    "2021-22",
+    "2022-23",
+    "2023-24",
+    "2024-25",
+    "2025-26"
+   ],
+   "how": "Already in the archive (load report, Actions run 51516589462, counts only): 3,000 or more gust rows in at least two of these winters, at 2,100 m or more or within 450 m of the nearest lift top, minus the holds. SNOTEL wind waits: its hourly highest is another kind of reading and most sites stand in trees.",
+   "use": "A station-winter needs 70% good lift days. Airports by the past test's truth rules, all others by the live test's nws feed rule."
+  },
+  "this_winter": {
+   "ski_area_stations": [
+    "BRW",
+    "DVP",
+    "EMPUT",
+    "IFF",
+    "MBY",
+    "PC056",
+    "PG959",
+    "SLIDE"
+   ],
+   "also": "The past-pool stations that are still collected and pass the guard",
+   "from": "2026-12-24",
+   "never_fitted_on": [
+    "BRW",
+    "EMPUT",
+    "SLIDE"
+   ],
+   "why": "Those three fail the position check, so their HRRR cell may be the wrong one. They are shown apart."
+  }
+ },
+ "forecasts": {
+  "held": "HRRR lead 1 and NBM leads 1 to 3 at the Colorado four only (run 52524421024). Gusts at resort points are 6-hour maxima, so they do not fit lift hours.",
+  "to_pull": {
+   "hrrr": {
+    "run": "18z",
+    "forecast_hours": "20 to 30",
+    "fields": [
+     "GUST:surface",
+     "WIND or UGRD/VGRD:80 m above ground",
+     "UGRD/VGRD:850, 700 and 500 mb",
+     "HGT:850, 700 and 500 mb",
+     "HGT:surface, once"
+    ],
+    "points": "nearest cell and the 5 x 5 cells around it (gust), nearest cell (the rest)",
+    "runs": "906 past runs, then each week's new ones"
+   },
+   "nbm": {
+    "run": "18z",
+    "forecast_hours": "as the past test, leads 1 to 3",
+    "field": "GUST:10 m above ground, plain line",
+    "runs": "winter 2024-25 on. Versions 4.2, 4.3 and 5.0 are never pooled."
+   },
+   "gfs": {
+    "run": "18z",
+    "leads": "1 to 5, 3-hourly",
+    "field": "GUST:surface",
+    "runs": "second step: checks whether days 2 to 5 are worth anything"
+   }
+  }
+ },
+ "candidates": [
+  {
+   "id": "D0",
+   "what": "HRRR gust x 1.0348000285775523, the locked one. Every other is measured against it."
+  },
+  {
+   "id": "D1",
+   "what": "HRRR gust, multiplier depends on how much lower HRRR's ground is than the station's (two fitted numbers)",
+   "at_a_resort": "yes: both heights are known"
+  },
+  {
+   "id": "D2",
+   "what": "D1 plus how exposed the spot is: the share of lower ground within 500 m (three numbers)",
+   "at_a_resort": "yes"
+  },
+  {
+   "id": "D3",
+   "what": "Highest HRRR gust in the 3 x 3 or 5 x 5 cells around, one multiplier each",
+   "at_a_resort": "yes"
+  },
+  {
+   "id": "D4",
+   "what": "The larger of HRRR's gust and a fitted share of its free wind at the station's height (two numbers)",
+   "at_a_resort": "yes. Best guess for sharp summits."
+  },
+  {
+   "id": "D5",
+   "what": "One multiplier per kind of place: summit or ridge, pass, slope or valley",
+   "at_a_resort": "yes"
+  },
+  {
+   "id": "D6",
+   "what": "Day 1: plain average of the HRRR and NBM gusts, each with its own multiplier",
+   "at_a_resort": "yes"
+  },
+  {
+   "id": "D7",
+   "what": "Days 2 and 3: NBM, and GFS after it is pulled, one multiplier per lead. Measured against 'same as today', not against D0.",
+   "at_a_resort": "yes"
+  }
+ ],
+ "fit": {
+  "on": "Past winters only, all days with a usable reading, on the log of observed over forecast gust, then one shift so that calls match events at 45 mph. This winter's days are never fitted on.",
+  "checked_by": "Leaving out one region and one winter together, fitting on the rest and scoring only what was left out. Every past number printed is one of these."
+ },
+ "measures": [
+  "CSI, hit rate, false alarms and calls over events at 45 mph",
+  "the same at 30 mph, where events are several times more common",
+  "spread and middle of the log ratio, by region, kind of place and height gap",
+  "gain on D0 and on 'same as today' with the 7-day and 3-day block range",
+  "number of candidates tried so far"
+ ],
+ "weekly": {
+  "when": "Tuesday, after the week's readings are in",
+  "does": [
+   "Pulls the week's new HRRR and NBM runs at the open stations",
+   "Scores the new days for every candidate as it stood on the Monday before, then the season so far",
+   "Writes one table and one line saying better, worse or no difference shown"
+  ],
+  "skips": "The past winters are not scored again unless the code, this file or their data changed (hash on record): the answer would be the same. A week with no new days says so.",
+  "loud": "Red when the guard refuses nothing at all (the lock is not working), when a source is missing, or when under half the open stations reported."
+ },
+ "step_up": {
+  "needs": [
+   "In the left-out past winters: gain in CSI at 45 mph on D0 with the whole 90% range above 0",
+   "Better in at least 4 of 5 winters and in more than half of the regions with 20 or more windy days",
+   "Not worse at 30 mph, and calls 0.67 to 1.5 times events",
+   "On this winter's open stations: not clearly worse"
+  ],
+  "then": "Its own rules file, frozen on main, tested on later days only (live-prereg.json, development.newcomer). D7 steps up against 'same as today'.",
+  "caution": "With seven candidates the best one looks better than it is. That is why the step up only earns a test."
+ }
+}

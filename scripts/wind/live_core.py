@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wind_core as c  # noqa: E402
 
 PREREG = Path(__file__).resolve().parent / "live-prereg.json"
-PREREG_SHA256 = "2850e5d9fa709e169832249b9517e1202579883e349f916882e768d4073c20d2"
+PREREG_SHA256 = "6f1d31b22803eeef34df2b11f08c6dcfacb0172267577912f6e638d312569fde"
 FLOORS = ("persistence", "random", "always_windy")
 
 
