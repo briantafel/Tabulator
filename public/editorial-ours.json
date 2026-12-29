@@ -1,146 +1,92 @@
 {
- "generatedAt": "2026-12-29T01:12:31.284Z",
+ "generatedAt": "2026-12-29T02:11:52.237Z",
  "forecastGeneratedAt": "2026-12-28T21:07:56.627Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-29T01:12:27.047Z",
+ "blendGeneratedAt": "2026-12-29T02:11:46.374Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-29T00:11:56.095Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-29",
   "to": "2027-01-02",
   "days": 5,
   "toLabel": "Saturday Jan 2"
  },
- "overview": "A long run of storms from the Pacific reaches California on Tuesday and keeps coming through New Year's Day. The Sierra gets the heaviest snow. The Rockies and Wasatch see snow from Wednesday, and the Northeast gets a Nor'easter that ends Tuesday.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A quick system moved through today, then a stronger atmospheric river arrives Tuesday and stays through New Year's Day. Strong southwest winds bring blizzard conditions to the high peaks, with the heaviest snow Wednesday. Bear Valley leads with 161\" for the week, with 69\" possible on Wednesday alone. The NWS blizzard warning runs Tuesday through Saturday.",
-   "basis": "17pxryz"
+   "text": "Bear Valley is forecast for about 156\". The National Weather Service has heavy snow at Bear Valley Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 153\". Sugar Bowl and Palisades follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 147\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Tuesday, Tuesday night, Wednesday, Wednesday night, Thursday, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "The forecasters call this a major winter storm, with waves of heavy snow and ridgeline gusts over 100 mph. Mammoth leads with 114\" for the week, and the NWS is calling for more, 135 to 178 inches Tuesday through Saturday. Expect travel to be very hard for days, so plan to stay put.",
-   "basis": "s55zg9"
-  },
-  {
-   "key": "the Wasatch",
-   "title": "Wasatch",
-   "text": "Pacific moisture reaches the Wasatch mainly on Thursday, with the mountain snow mostly north of I-80. Snow levels climb near 6,000 feet midweek and drop again by Saturday. Brighton leads with 37\" for the week, and Thursday is the best day. Snow totals could grow, but forecasters are not yet confident in the amounts.",
-   "basis": "18t2rp"
+   "text": "Mammoth is forecast for about 117\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Tuesday night, Wednesday, Wednesday night, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 135 to 178 inches Tuesday through Saturday. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A long, wet Pacific surge brings heavy snow to the central Idaho mountains from Wednesday through Friday, with warm air keeping snow off the valley floors. Sun Valley leads with 41\" for the week, and the NWS is calling for more, 38 to 68 inches Tuesday night through Saturday. A winter storm watch covers Tuesday night through Friday. Jackson Hole is also in the snow, with 25\" for the week.",
-   "basis": "18ae610"
+   "text": "Sun Valley is forecast for about 50\". Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Tuesday night and Wednesday. The NWS is calling for more at Jackson Hole: 24 to 44 inches Tuesday night through Saturday night. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
+  },
+  {
+   "key": "the Wasatch",
+   "title": "Wasatch",
+   "text": "Powder Mountain is forecast for about 38\", 26\" of it Thursday. Brighton and Solitude follow."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 28\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
+   "text": "Cypress Mountain is forecast for about 32\". Whistler follows. Heavy snow at Cypress Mountain Tuesday and Wednesday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 24\". Mt. Hood Meadows and Timberline follow."
+   "text": "Mt. Bachelor is forecast for about 23\". Mt. Hood Meadows and Timberline follow."
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Le Massif is forecast for about 25\", 24\" of it Tuesday. Smugglers' Notch and Stowe follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
+   "text": "Le Massif is forecast for about 25\", all of it Tuesday. Jay Peak and Smugglers' Notch follow. Heavy snow at Le Massif Tuesday. Winter Storm Warning at Le Massif from Tuesday to Wednesday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 21\", 13\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 20\", 15\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow is steady through the week, with the heaviest day on Wednesday. Big White forecasts 11 inches on Wednesday and 19 inches in total.",
-   "basis": "1xfrsd9",
-   "trimmed": true
+   "text": "Big White is forecast for about 13\", 7\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "A southwest flow brings snow showers to the San Juan and Sangre de Cristo ranges Friday night through Saturday, with stronger winds. Wolf Creek leads with 13\" for the week, and Saturday is the peak day. Taos and Ski Santa Fe follow close behind. The NWS is watching for higher totals as the weekend develops.",
-   "basis": "1025e8o"
+   "text": "Wolf Creek is forecast for about 12\", all of it Saturday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 10 to 18 inches Friday night through Saturday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow mostly holds off until Friday night and Saturday. Telluride forecasts 7 inches on Saturday and 8 inches total. The National Weather Service says snow could reach 9 to 17 inches at Telluride from Friday night through Saturday night. Crested Butte and Vail see lighter totals of 6 and 3 inches.",
-   "basis": "9m8sdk"
+   "text": "Telluride is forecast for about 7\", 6\" of it Saturday. Crested Butte and Vail follow. The NWS is calling for more at Telluride: 9 to 17 inches Friday night through Saturday night."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-29T01:12:27.047Z"
+   "issuedAt": "2026-12-29T02:11:46.374Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-28T21:16:32.357Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-28T21:25:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-28T21:00:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-29T00:36:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-29T00:01:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:15:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:45:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:05:00+00:00"
-  },
-  {
-   "name": "NWS BTV Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:48:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:37:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:20:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-28T23:38:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-29T01:12:31.284Z"
+   "issuedAt": "2026-12-29T02:11:52.237Z"
   }
  ],
  "api": {
