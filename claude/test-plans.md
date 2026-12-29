@@ -125,7 +125,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - How much: Per group: 40 windy station-days, 8 storms, 6 windy weeks; 70% good days per station
 - From: R2 wind-obs (nws), IEM, NOAA HRRR archive
 - Results: private R2 wind/looks/live-2026-27/ (scorer not built yet)
-- Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Verifier passed head 7557dcd5 on 2026-12-29.
+- Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Verifier passed head 7557dcd5 on 2026-12-29. Before 2027-05-10 (data-engineer): a counts-only load path for KCPW, KCCU, K0CO, KC99, since the hold blocks their own truth load; do not just lift the hold. Also leave out the stations within 2 km of a locked one (UTPOW has Iowa State history).
 
 ### wind-dev: Weekly wind development
 
