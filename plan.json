@@ -1033,18 +1033,18 @@
    "stage": "trial",
    "title": "Middle of three when one model stands alone",
    "does": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
-   "found": "Nothing yet.",
+   "found": "No sign on the old winters. It lost 13 of our 230 correct calls on 40 mm days.",
    "data": [
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges"
    ],
-   "next": "Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read.",
+   "next": "Nothing to build. Retest only for a changed idea written down first.",
    "who": "forecasting, Opus 5.6",
    "when": "",
    "launch": "",
    "sort": "",
    "basis": "No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest.",
-   "last": "",
+   "last": "2026-12-29",
    "links": [
     {
      "to": "bigday",
@@ -1053,7 +1053,7 @@
    ],
    "better": "Watch that it doesn't cut real 40 mm days.",
    "use": "",
-   "src": "design-trial-track-2026-12-29.md",
+   "src": "trials.json, run 52553885962",
    "kind": "Trial"
   },
   {
@@ -1062,19 +1062,19 @@
    "stage": "trial",
    "title": "Add NBM and HRRR on big days only",
    "does": "Lets the two US models join the blend when 20 mm or more is called.",
-   "found": "Old winters hint at a small gain at 20 mm. Both failed when used every day.",
+   "found": "No sign when the model runs are the same age. With runs 7 hours newer, one winter of two leans its way.",
    "data": [
     "NBM",
     "HRRR",
     "SNOTEL gauges"
    ],
-   "next": "Your yes to start the trials, then the live comparison.",
+   "next": "No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains.",
    "who": "forecasting, Opus 5.6",
    "when": "",
    "launch": "May 2027",
    "sort": "2027-05-15",
    "basis": "Needs new days on the current NBM version.",
-   "last": "",
+   "last": "2026-12-29",
    "links": [
     {
      "to": "nbm-member",
@@ -1083,7 +1083,7 @@
    ],
    "better": "Compare model runs of the same age. Much of the old gain was just a newer run.",
    "use": "",
-   "src": "design-trial-track-2026-12-29.md",
+   "src": "trials.json, run 52553885962",
    "kind": "Trial"
   },
   {

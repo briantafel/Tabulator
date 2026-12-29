@@ -42,8 +42,8 @@ Data feeds as checked on 2026-12-29.
 | event-model | ready | 2026-11-30 (an earlier run; this entry itself has not run) | none set | February 2027 at the earliest | goals not in this copy |
 | test-c | live | run 51249998041, 2026-12-23 | none set | Switched on December 29, 2026, Wasatch only | goals not in this copy |
 | hrrr-member | stopped | run 45066700832, 2026-11-22 | none set | can't estimate | goals not in this copy |
-| lone-model | trial | never | none set | can't estimate | goals not in this copy |
-| nbm-hrrr | trial | never | none set | May 2027 | goals not in this copy |
+| lone-model | trial | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
+| nbm-hrrr | trial | run 52553885962, 2026-12-29 | none set | May 2027 | goals not in this copy |
 | gem-parts | trial | never | 2027-02-15 | Winter 2027-28 | goals not in this copy |
 | block-6h | trial | never | none set | May 2027, the Sierra maybe 2028 | goals not in this copy |
 | last-three | trial | never | none set | May 2027 | goals not in this copy |
@@ -448,10 +448,10 @@ Data feeds as checked on 2026-12-29.
 
 ## lone-model: Middle of three when one model stands alone
 
-- Last ran: never
-- Found: Nothing yet. (pointer: design-trial-track-2026-12-29.md)
+- Last ran: run 52553885962, 2026-12-29
+- Found: No sign on the old winters. It lost 13 of our 230 correct calls on 40 mm days. (pointer: trials.json, run 52553885962)
 - Data: feeds no trial run yet. So far: not counted. Needed: not stated.
-- Next: Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read. (forecasting, Opus 5.6)
+- Next: Nothing to build. Retest only for a changed idea written down first. (forecasting, Opus 5.6)
 - Could be used: can't estimate. No date. The 2024 replay is not its proof. It may be saved live, but not scored until wet-snow Test B has a result, 2027-05-01 at the earliest.
 - Goal: goals not in this copy
 - Make it better: Watch that it doesn't cut real 40 mm days.
@@ -459,10 +459,10 @@ Data feeds as checked on 2026-12-29.
 
 ## nbm-hrrr: Add NBM and HRRR on big days only
 
-- Last ran: never
-- Found: Old winters hint at a small gain at 20 mm. Both failed when used every day. (pointer: design-trial-track-2026-12-29.md)
+- Last ran: run 52553885962, 2026-12-29
+- Found: No sign when the model runs are the same age. With runs 7 hours newer, one winter of two leans its way. (pointer: trials.json, run 52553885962)
 - Data: feeds no trial run yet. So far: not counted. Needed: not stated.
-- Next: Your yes to start the trials, then the live comparison. (forecasting, Opus 5.6)
+- Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
 - Could be used: May 2027. Basis: Needs new days on the current NBM version.
 - Goal: goals not in this copy
 - Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.

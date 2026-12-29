@@ -272,19 +272,19 @@
 
 ### Middle of three when one model stands alone (trial)
 
-- Proof: design-trial-track-2026-12-29.md
+- Proof: trials.json, run 52553885962
 - Feeds: Big storms
-- Days since last use or test: never run
-- Next: Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read. (forecasting, Opus 5.6)
+- Days since last use or test: 0
+- Next: Nothing to build. Retest only for a changed idea written down first. (forecasting, Opus 5.6)
 - Make it better: Watch that it doesn't cut real 40 mm days.
 - Put it to use: no suggestion yet
 
 ### Add NBM and HRRR on big days only (trial)
 
-- Proof: design-trial-track-2026-12-29.md
+- Proof: trials.json, run 52553885962
 - Feeds: Big storms
-- Days since last use or test: never run
-- Next: Your yes to start the trials, then the live comparison. (forecasting, Opus 5.6)
+- Days since last use or test: 0
+- Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
 - Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
 - Put it to use: no suggestion yet
 
