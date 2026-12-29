@@ -535,6 +535,71 @@
    "cannot": "The made-up-data tests; 12 and 20 storm weeks; no extra look and no counting days before binding"
   },
   {
+   "id": "any-snow-2024",
+   "title": "Chance of any snow: one check on February to April 2024",
+   "owner": "forecasting",
+   "status": "bound",
+   "files": [
+    {
+     "path": "claude/prereg-any-snow-2024-2026-12-29.md",
+     "sha256": "e828da2586f3eab2960f83fd95bfa483ca572627917e02cf4cdf5f6c84657e38"
+    },
+    {
+     "path": "scripts/trials/anysnow_2024.json",
+     "sha256": "83ffdf8d335071ef793f38016e974df22ebe9f8d5378b113604cb7acfdb20c46"
+    },
+    {
+     "path": "scripts/trials/anysnow_2024_model.json",
+     "sha256": "7a10541aa651d05420da0ec3ec7b53872d6faac0c7f0b758874124be614a3b43"
+    },
+    {
+     "path": "scripts/trials/anysnow_2024_stations.json",
+     "sha256": "194e7f9b366c20b792c9278320b24ccfaff16356d07e481834c101e2f77347b2"
+    },
+    {
+     "path": "scripts/trials/anysnow_2024.py",
+     "sha256": "a3589472b682cae880d053a1d08c6f164e59a38f6eac13b2fb996f2d7825df32"
+    }
+   ],
+   "looks": [],
+   "look_note": "no date: one run, once the pull-and-score job exists and the verifier has checked it",
+   "needs": "Open-Meteo Previous Runs for 2024-02-03 to 05-01 (not pulled) and SNOTEL daily readings (held)",
+   "how_much": "6 storms, 10 weeks, 20 resorts, 90% of station-days",
+   "source": "Open-Meteo Previous Runs, SNOTEL",
+   "results_where": "private R2 trials/any-snow-2024/, then this entry",
+   "feeds": [],
+   "unchecked": "one-off past pull (no live feed)",
+   "notes": "Frozen 2026-12-29 before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Not pinned: the job file that pulls and scores.",
+   "thread": "Models and weights",
+   "stage": "testing",
+   "does": "Tests the chance-of-any-snow model once, on a part-winter neither it nor our blend was fitted on.",
+   "found": "Nothing scored. The rules, model and station list are frozen.",
+   "dataUsed": [
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "SNOTEL gauges"
+   ],
+   "next": "Verifier checks the freeze. Then the pull-and-score job is built and run once.",
+   "nextWho": "verifier, Opus 5.6",
+   "nextDate": "",
+   "better": "Nothing may change now.",
+   "use": "A pass lets us say \"confirmed on one part-winter\". It helps \"will it snow\", not powder days.",
+   "links": [
+    {
+     "to": "event-model",
+     "how": "The one independent check of it"
+    }
+   ],
+   "usableEstimate": "February 2027 at the earliest",
+   "usableSort": "2027-02-28",
+   "usableBasis": "\"No answer\" is the likely result: about a 16 to 32% chance to pass if the gain is real. Live use also needs the verifier and your yes.",
+   "lastRun": null,
+   "resultPointer": "claude/prereg-any-snow-2024-2026-12-29.md",
+   "pageTitle": "Any snow, checked on early 2024",
+   "lever": "Build the pull-and-score job",
+   "cannot": "More storms: that spring is what it is",
+   "pageKind": "Test"
+  },
+  {
    "id": "replay-2024",
    "title": "Replay our blend on January to April 2024",
    "owner": "forecasting",

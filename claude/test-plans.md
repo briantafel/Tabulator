@@ -74,6 +74,17 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: not stated
 - Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about 10 to 12 January 2027 for its tier checks. Draft sections 3 (training winters) and 14 (the 2024 replay).
 
+### any-snow-2024: Chance of any snow: one check on February to April 2024
+
+- Status: bound. Owner: forecasting.
+- Plan: `claude/prereg-any-snow-2024-2026-12-29.md`, `scripts/trials/anysnow_2024.json`, `scripts/trials/anysnow_2024_model.json`, `scripts/trials/anysnow_2024_stations.json`, `scripts/trials/anysnow_2024.py`
+- Looks: not stated (no date: one run, once the pull-and-score job exists and the verifier has checked it)
+- Needs: Open-Meteo Previous Runs for 2024-02-03 to 05-01 (not pulled) and SNOTEL daily readings (held)
+- How much: 6 storms, 10 weeks, 20 resorts, 90% of station-days
+- From: Open-Meteo Previous Runs, SNOTEL
+- Results: private R2 trials/any-snow-2024/, then this entry
+- Note: Frozen 2026-12-29 before winter 2023-24's gauge records were released to the elevation work. Scored once. Nothing by height. Freeze run 52567931017 (old winters only). Not pinned: the job file that pulls and scores.
+
 ### replay-2024: Replay our blend on January to April 2024
 
 - Status: draft. Owner: forecasting.
