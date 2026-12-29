@@ -249,7 +249,7 @@
    "files": [
     {
      "path": "claude/prereg-ensemble-row-hindcast-2026-12-29.md",
-     "sha256": "752f485d73e47d40b15d0b732a30556e97672e5b4e61e52010698ac36956820d"
+     "sha256": "3e9a5421b819303cc5a3afcb2a7298a5f9c25e85a6996f9382b9dab874c42252"
     }
    ],
    "looks": [],
@@ -261,7 +261,7 @@
     "projections"
    ],
    "unchecked": "past-winter archive presence",
-   "look_note": "no date stated; counts run 52459923591 (2026-12-29) done, score not yet run"
+   "look_note": "no date stated; coverage and counts runs done (52459923591, 52463739819), score not yet run; plan amended once (A1) before any score"
   },
   {
    "id": "ewg-1-set-f",
@@ -299,27 +299,27 @@
    ],
    "unchecked": "NBM grids (no live collector for them)",
    "feeds_from": "2026-11-01",
-   "notes": "The near test (ewg-1) failed. The plan does not say whether set F is still run; the ewg-2 draft cancels this look if it binds. Open until a result or Brian drops it."
+   "notes": "The near test (ewg-1) failed. The plan does not say whether set F is still run. Both reserved looks (2027-05-01, 2028-05-01) stay live until ewg-2 binds, which cancels them. Open until a result or Brian drops it."
   },
   {
    "id": "ewg-2",
-   "title": "Elevation water from long-term station ratios (DRAFT, not bound)",
+   "title": "Elevation water from long-term station ratios (draft, not bound)",
    "owner": "forecasting",
    "status": "draft",
    "files": [],
    "looks": [
     {
-     "date": "2027-01-20",
-     "kind": "deadline",
-     "label": "bind by about this date or the look slips"
+     "date": "2027-05-05",
+     "kind": "fixed",
+     "label": "top and shape, possible"
     },
     {
-     "date": "2027-12-15",
+     "date": "2028-05-01",
      "kind": "fixed",
-     "label": "earliest look in the draft"
+     "label": "top and shape last look; base"
     }
    ],
-   "needs": "Long-term SNOTEL records (stage A); days after binding (stage B)",
+   "needs": "Long-term SNOTEL records (stage A); storms from 2026-11-01 and days after binding (stage B)",
    "how_much": "see the draft's Minimums section; not final",
    "source": "NRCS historical records",
    "results_where": "not stated",
@@ -328,11 +328,10 @@
    "off_main": [
     {
      "branch": "data/ewg-2-station-count",
-     "path": "claude/prereg-elevation-water-ewg-2-DRAFT.md",
-     "sha256": "1d360315d580e73dabb70a8bed4785ccb97b9636ce6cdad90beb2b1c5ab2c67b"
+     "path": "claude/prereg-elevation-water-ewg-2-DRAFT.md"
     }
    ],
-   "notes": "Being revised on its branch, so deliberately not copied."
+   "notes": "Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about the end of January 2027 for its tier checks."
   },
   {
    "id": "nbm-line-review",

@@ -55,7 +55,7 @@ A test that exists only on a side branch counts as not existing. Every entry sta
 
 - Status: bound. Owner: forecasting.
 - Plan: `claude/prereg-ensemble-row-hindcast-2026-12-29.md`
-- Looks: not stated (no date stated; counts run 52459923591 (2026-12-29) done, score not yet run)
+- Looks: not stated (no date stated; coverage and counts runs done (52459923591, 52463739819), score not yet run; plan amended once (A1) before any score)
 - Needs: Past ensemble members and SNOTEL; live check on the issued row from 2026-11-17
 - How much: 5 storm cycles in 2025-26 per region; at least 20 live windows
 - From: R2 archive (past winters); public/projections.json history
@@ -70,18 +70,18 @@ A test that exists only on a side branch counts as not existing. Every entry sta
 - How much: same rules and minimums as ewg-1
 - From: SNOTEL, CoCoRaHS / COOP, NBM grids
 - Results: not stated
-- Note: The near test (ewg-1) failed. The plan does not say whether set F is still run; the ewg-2 draft cancels this look if it binds. Open until a result or Brian drops it.
+- Note: The near test (ewg-1) failed. The plan does not say whether set F is still run. Both reserved looks (2027-05-01, 2028-05-01) stay live until ewg-2 binds, which cancels them. Open until a result or Brian drops it.
 
-### ewg-2: Elevation water from long-term station ratios (DRAFT, not bound)
+### ewg-2: Elevation water from long-term station ratios (draft, not bound)
 
 - Status: draft. Owner: forecasting.
 - Plan: `claude/prereg-elevation-water-ewg-2-DRAFT.md` (branch data/ewg-2-station-count, not on main)
-- Looks: 2027-01-20 (bind by about this date or the look slips) [deadline]; 2027-12-15 (earliest look in the draft)
-- Needs: Long-term SNOTEL records (stage A); days after binding (stage B)
+- Looks: 2027-05-05 (top and shape, possible); 2028-05-01 (top and shape last look; base)
+- Needs: Long-term SNOTEL records (stage A); storms from 2026-11-01 and days after binding (stage B)
 - How much: see the draft's Minimums section; not final
 - From: NRCS historical records
 - Results: not stated
-- Note: Being revised on its branch, so deliberately not copied.
+- Note: Draft, not bound, being revised on its branch, so not copied and not fingerprinted. When it binds, ewg-1's reserved looks of 2027-05-01 and 2028-05-01 are cancelled (dated amendment, same commit); until then they stay live. The draft says binding is needed by about the end of January 2027 for its tier checks.
 
 ### nbm-line-review: NBM snow line in the sheet: reversal review, leads 1-3
 
