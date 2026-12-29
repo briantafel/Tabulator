@@ -17,7 +17,7 @@
   }
  },
  "cutoff": "2026-12-27",
- "generatedAt": "2026-12-29T14:08Z",
+ "generatedAt": "2026-12-29T21:17Z",
  "fitted_on": "2025-26 + 2026-27 through 2026-12-27, leads 1-7, strict SNOTEL/BC pairs, mid tier, liquid",
  "factor_rule": "region factor shrunk to pooled with n_wet/(n_wet+40), clamped [0.5, 2.0]",
  "weights": {
@@ -31,30 +31,30 @@
    "gem_seamless": 0.238,
    "gfs_seamless": 0.34
   },
-  "1": {
-   "ecmwf_ifs025": 0.426,
-   "gem_seamless": 0.268,
-   "gfs_seamless": 0.306
+  "3": {
+   "ecmwf_ifs025": 0.377,
+   "gem_seamless": 0.273,
+   "gfs_seamless": 0.349
   },
   "4": {
    "ecmwf_ifs025": 0.407,
    "gem_seamless": 0.246,
    "gfs_seamless": 0.348
   },
-  "7": {
-   "ecmwf_ifs025": 0.352,
-   "gem_seamless": 0.304,
-   "gfs_seamless": 0.344
-  },
   "6": {
    "ecmwf_ifs025": 0.39,
    "gem_seamless": 0.271,
    "gfs_seamless": 0.34
   },
-  "3": {
-   "ecmwf_ifs025": 0.377,
-   "gem_seamless": 0.273,
-   "gfs_seamless": 0.349
+  "7": {
+   "ecmwf_ifs025": 0.352,
+   "gem_seamless": 0.304,
+   "gfs_seamless": 0.344
+  },
+  "1": {
+   "ecmwf_ifs025": 0.426,
+   "gem_seamless": 0.268,
+   "gfs_seamless": 0.306
   }
  },
  "factors": {
@@ -201,43 +201,6 @@
   "gfs_seamless|5|Idaho": 1.658,
   "ecmwf_ifs025|6|Montana": 1.256,
   "ecmwf_ifs025|3|Montana": 1.298,
-  "gem_seamless|3|Colorado": 1.088,
-  "gem_seamless|3|Utah": 1.018,
-  "gem_seamless|4|New Mexico": 1.202,
-  "gem_seamless|7|Washington": 0.675,
-  "ecmwf_ifs025|2|Washington": 0.657,
-  "gfs_seamless|3|Nevada": 1.346,
-  "gfs_seamless|5|New Mexico": 2.0,
-  "gem_seamless|3|Oregon": 0.709,
-  "gem_seamless|1|Washington": 0.568,
-  "gfs_seamless|6|New Mexico": 2.0,
-  "gfs_seamless|4|Washington": 0.502,
-  "gem_seamless|3|Montana": 1.034,
-  "gem_seamless|2|New Mexico": 1.037,
-  "ecmwf_ifs025|1|Washington": 0.639,
-  "ecmwf_ifs025|4|Wyoming": 1.584,
-  "ecmwf_ifs025|4|New Mexico": 1.568,
-  "ecmwf_ifs025|3|Washington": 0.654,
-  "gfs_seamless|2|Washington": 0.508,
-  "gfs_seamless|5|Wyoming": 1.993,
-  "ecmwf_ifs025|6|Washington": 0.661,
-  "gfs_seamless|7|Idaho": 1.865,
-  "gem_seamless|3|California": 1.072,
-  "gfs_seamless|1|Washington": 0.526,
-  "gem_seamless|4|Wyoming": 0.738,
-  "gem_seamless|3|Canada": 0.957,
-  "ecmwf_ifs025|5|Nevada": 1.502,
-  "ecmwf_ifs025|7|Idaho": 0.924,
-  "gfs_seamless|6|Wyoming": 2.0,
-  "gem_seamless|5|Wyoming": 0.72,
-  "gem_seamless|2|Wyoming": 0.5,
-  "gfs_seamless|3|Idaho": 0.922,
-  "gem_seamless|6|Wyoming": 0.745,
-  "gfs_seamless|7|Nevada": 2.0,
-  "gem_seamless|6|New Mexico": 1.034,
-  "gem_seamless|5|New Mexico": 1.272,
-  "ecmwf_ifs025|7|Nevada": 1.487,
-  "ecmwf_ifs025|5|Idaho": 0.956,
   "gfs_seamless|7|California": 1.787,
   "gfs_seamless|1|Wyoming": 0.831,
   "gfs_seamless|3|Colorado": 1.06,
@@ -288,7 +251,44 @@
   "gfs_seamless|1|New Mexico": 0.816,
   "ecmwf_ifs025|7|Montana": 1.293,
   "ecmwf_ifs025|5|Montana": 1.402,
-  "gem_seamless|3|Idaho": 0.969
+  "gem_seamless|3|Idaho": 0.969,
+  "gem_seamless|3|Colorado": 1.088,
+  "gem_seamless|3|Utah": 1.018,
+  "gem_seamless|4|New Mexico": 1.202,
+  "gem_seamless|7|Washington": 0.675,
+  "ecmwf_ifs025|2|Washington": 0.657,
+  "gfs_seamless|3|Nevada": 1.346,
+  "gfs_seamless|5|New Mexico": 2.0,
+  "gem_seamless|3|Oregon": 0.709,
+  "gem_seamless|1|Washington": 0.568,
+  "gfs_seamless|6|New Mexico": 2.0,
+  "gfs_seamless|4|Washington": 0.502,
+  "gem_seamless|3|Montana": 1.034,
+  "gem_seamless|2|New Mexico": 1.037,
+  "ecmwf_ifs025|1|Washington": 0.639,
+  "ecmwf_ifs025|4|Wyoming": 1.584,
+  "ecmwf_ifs025|4|New Mexico": 1.568,
+  "ecmwf_ifs025|3|Washington": 0.654,
+  "gfs_seamless|2|Washington": 0.508,
+  "gfs_seamless|5|Wyoming": 1.993,
+  "ecmwf_ifs025|6|Washington": 0.661,
+  "gfs_seamless|7|Idaho": 1.865,
+  "gem_seamless|3|California": 1.072,
+  "gfs_seamless|1|Washington": 0.526,
+  "gem_seamless|4|Wyoming": 0.738,
+  "gem_seamless|3|Canada": 0.957,
+  "ecmwf_ifs025|5|Nevada": 1.502,
+  "ecmwf_ifs025|7|Idaho": 0.924,
+  "gfs_seamless|6|Wyoming": 2.0,
+  "gem_seamless|5|Wyoming": 0.72,
+  "gem_seamless|2|Wyoming": 0.5,
+  "gfs_seamless|3|Idaho": 0.922,
+  "gem_seamless|6|Wyoming": 0.745,
+  "gfs_seamless|7|Nevada": 2.0,
+  "gem_seamless|6|New Mexico": 1.034,
+  "gem_seamless|5|New Mexico": 1.272,
+  "ecmwf_ifs025|7|Nevada": 1.487,
+  "ecmwf_ifs025|5|Idaho": 0.956
  },
  "pooled_factors": {
   "ecmwf_ifs025|4": 1.047,
