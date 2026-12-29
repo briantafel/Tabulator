@@ -191,7 +191,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | Blend against ensemble (done) | None | Done: the blend stays |
 | 25 mm limit, first test (failed) | Trial 2: cut only when one model stands alone | None |
 | Warm cap, days 4-6 (no verdict) | A new plan on this winter's days | None |
-| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter | **The Wasatch passed stage 2:** run stage 3 |
+| NBM line, more ranges (done) | Northern Rockies was 2 rain days short; add a winter | **The Wasatch passed all three stages** (run 51249998041, days 1-3, small gain) and has waited for a decision since 2026-12-22. Turn it on: decision 5 |
 | Sheet on warm days (done) | Trial 7 | None |
 | Neighbour amounts (failed) | Only stations within 5 km, after the pairing is fixed | None |
 | Storm type (failed) | None: forecast labels carried almost no signal | None |
@@ -215,7 +215,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 | NWS point forecast | Read-out, checks | None | A second public benchmark, after the looks |
 | NOHRSC, SNODAS | Second-tier truth | They use the same gauges | None for proof |
 
-**This week's "put it into use":** run Wasatch stage 3, and rerun trial 1. Both passed their last step and have waited since.
+**This week's "put it into use":** decide on the Wasatch snow line, and rerun trial 1. Both passed their last test and have waited since.
 
 ## Decisions for Brian
 
@@ -223,6 +223,7 @@ Results cannot decide it in four weeks: too few storms. So judge the ideas, blin
 2. **Protect January to April 2024** for one shared scoring run: the tops, plus trials 1 and 2? Recommended: yes. Settle it before ewg-2 binds, because its training would otherwise use that winter.
 3. **Accept the print rules in section 2?** You would see changes, not our live score, until each look. Recommended: yes.
 4. **Fable for 4 weekly passes,** with the blind comparison, then decide? Recommended: yes.
+5. **Turn on NBM's snow line for the Wasatch, days 1 to 3?** Past winters, 10 cm of snow: hit rate 0.537 to 0.547 on day 1 and 0.468 to 0.473 on days 2-3; false alarms down about 0.01; no loss on cold days. Small, but passed by rules written first. Left to do: a dated note in the issued-score rules, a verifier check, the range added to `public/snow-line.json`, then `forecast.snowLineWide` on. Recommended: yes, after the 2027-01-02 review of the same rule in the other ranges, which checks it on the current NBM.
 
 ## Sources
 Error budget 2026-12-28 (storm rates); `claude/state-2026-11-29-event-model.md`; runs 46489374122, 45450719859, 45066700832; `claude/state-2026-11-22-past-winters.md`; the test list on branch ops/test-plans-on-main; `scripts/verify/build.py`; `.github/workflows/blend.yml`.
