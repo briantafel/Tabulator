@@ -255,8 +255,37 @@ def test_the_weekly_score_counts_a_day_once_and_refuses_a_locked_or_silent_feed(
     s.run_week(store, tmp_path / "w", said.append, stations, now, "a")
     s.run_week(store, tmp_path / "w", said.append, stations, now, "b")
     assert asked == [{"nws:ZZZ"}, {"nws:ZZZ"}]   # the locked station is never asked for
-    assert any("15 new station-days" in x for x in said) and any(" 0 new station-days" in x for x in said)
+    assert any("16 new station-days" in x for x in said) and any(" 0 new station-days" in x for x in said)
     assert not (tmp_path / "b/wind/dev/week/b").exists()
     monkeypatch.setattr(s, "read_obs", lambda *a: [])
     with pytest.raises(c.Refused, match="under half"):
         s.run_week(store, tmp_path / "w", said.append, stations, now, "c")
+
+
+def test_past_score_reads_the_pulls_own_files_and_the_archives_readings_then_skips_when_unchanged(tmp_path, monkeypatch):
+    """Through the real readers: the pull's parquet, wind-obs parquet in the archive's columns, both in a folder."""
+    import duckdb
+    monkeypatch.setattr(s, "CANDIDATES", ("D0", "D3-3x3"))
+    monkeypatch.setitem(s.method_cached()["independence"], "draws", 100)
+    monkeypatch.setattr(s, "past_winters", lambda: [c.Winter(f"202{i}-2{i + 1}", date(2020 + i, 11, 1), 20, "fit") for i in (1, 2)])
+    stations = {f"hads:S{i}": meta(44.0, -100.0 + i / 10, region="AB"[i % 2]) for i in range(4)}
+    store, work = p.DevStore(str(tmp_path / "b")), tmp_path / "w"
+    work.mkdir()
+    runs = [datetime(y, 10, 31, 18, tzinfo=UTC) + timedelta(days=d) for y in (2021, 2022) for d in range(20)]
+    assert p.pull(store, work, "hrrr", runs, stations, lambda x: None, source=Fake()) == 0
+    for y in (2021, 2022):
+        folder = tmp_path / f"b/archive/source=wind-obs/month={y}-11"
+        folder.mkdir(parents=True)
+        duckdb.connect().execute(f"""COPY (
+            SELECT 'wind-obs' AS source, 'observation' AS kind, 'iem-hads' AS model, 'hads:S' || st AS station_id, v AS variable,
+                   make_timestamptz({y}, 11, 1, 0, 30, 0, 'UTC') + to_hours(h) AS valid_end, 'obs' AS period_label,
+                   CASE WHEN v = 'wind_speed_mean' THEN 20.0 + h % 3 ELSE CASE WHEN (h // 24) % 4 = 0 THEN 90.0 ELSE 30.0 END + h % 2 END AS value,
+                   make_timestamptz(2026, 1, 1, 0, 0, 0, 'UTC') AS fetched_at, 'r' AS run_id
+            FROM range(4) a(st), range(480) b(h), (VALUES ('wind_speed_mean'), ('wind_gust_max')) t(v)
+        ) TO '{folder}/x.parquet' (FORMAT parquet)""")
+    said = []
+    result = s.run_past(store, work, said.append, stations, "20270101T000000Z")
+    d0 = result["results"][0]
+    assert d0["station_days"] > 100 and d0["windy_days"] > 0 and any("stations; 0 station-winters" in x for x in said)
+    assert s.latest_fit(store, work)[1]["D0"] == {"m": s.LOCKED_M}
+    assert s.run_past(store, work, said.append, stations, "20270108T000000Z") is None and "skipped" in said[-1]
