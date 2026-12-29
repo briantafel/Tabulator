@@ -1,12 +1,200 @@
 {
- "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, killed, in-proof, live, dropped. Nothing is deleted. All entries here are designs awaiting a yes: no trial has run.",
+ "_about": "Trials (format: design-trial-track-2026-12-29.md section 6, plus the fields the project page needs). status: idea, running, lead, killed, in-proof, live, dropped. Nothing is deleted. Brian said yes on 2026-12-29 to the first three (event-model-1, lone-model, nbm-hrrr) on winters 2024-25 and 2025-26; the rest are designs awaiting a yes.",
+ "old_winter_rules": {
+  "bound": false,
+  "written": "2026-12-29, before any score. bound turns true, on main, once the counts have fixed the storm rule; the scorer refuses until then.",
+  "scorer": "scripts/trials/old_winters.py",
+  "data": "The saved pairs file of run 46489374122 (sha256 bf3cfa13...), so all trials read what the November event-model run read. Valid days 1 November to 30 April of winters 2024-25 and 2025-26 only.",
+  "refused": "Winter 2023-24 (held for the January to April 2024 replay) and every row of this season. The code stops, it does not skip.",
+  "rows": "West without Washington (known truth problem), strict mid stations, daily water, days 1-3 pooled, every input present in both arms",
+  "directions": "Fit on one winter, judge on the other, both ways",
+  "equal_calls": "The blend is re-cut to make exactly as many calls as the trial, days 1-3 together, one cut for all stations. The other way round is printed as a reading.",
+  "storm_rule": "Storm day: a share of West stations measured 10 mm or more. Storm days up to 2 days apart are one storm; other days join the nearest one. The share is the one of 0.05, 0.10, 0.15, 0.20, 0.25, 0.30 whose storms per winter, averaged over the two, come nearest 17 (smaller share on a tie). Set from counts, before any score.",
+  "storm_share": null,
+  "storm_gap_days": 2,
+  "range": "90%, 2,000 draws, the wider of whole storms and 7-day blocks",
+  "luck_check": "Trial and blend swapped at random, whole storms, 2,000 draws, all three trials together, the cut redone each draw. Statistic: gain in both winters over its storm-to-storm error. Must exceed what the best of all ideas ever tried reaches in 9 draws of 10. Ideas without saved rows count as extra draws from the same spread.",
+  "lead": "All of: gain above 0 in both winters; range above 0 in at least one and not wholly below 0 in the other; luck check cleared; no harm at 40 mm",
+  "harm_40mm": "Both winters together: fewer 40 mm hits than the blend at its own cut, or equal-calls hit score down by more than 0.01",
+  "killed": "Any of: gain below 0 in both winters; range wholly below 0 in one; calls differ on fewer than 10 dates in two winters",
+  "otherwise": "no sign",
+  "no_rerun": "One score run. A second one only to fix a fault in the code, recorded here.",
+  "not_covered": "A lead here is not proof and changes nothing in the app. Both winters have been used many times.",
+  "ideas_tried": [
+   {
+    "id": "new-factors",
+    "what": "Tighter wet-day factors (shrink 120, limits 0.67 to 1.5)",
+    "source": "scripts/model/blend.py factor_check"
+   },
+   {
+    "id": "trace-floor",
+    "what": "Call a blended day under a few mm dry",
+    "source": "scripts/model/blend.py trace_floor"
+   },
+   {
+    "id": "model-rain-share",
+    "what": "Rain share from the models themselves",
+    "source": "design list, 2026-12-29"
+   },
+   {
+    "id": "regional-snow-ratios",
+    "what": "Snow ratios by region",
+    "source": "design list, 2026-12-29"
+   },
+   {
+    "id": "nbm-member",
+    "what": "NBM as a fourth member every day",
+    "source": "run 45450719859"
+   },
+   {
+    "id": "nbm-alone",
+    "what": "NBM alone instead of the blend",
+    "source": "run 45450719859"
+   },
+   {
+    "id": "hrrr-member",
+    "what": "HRRR as a member on day 1",
+    "source": "run 45066700832"
+   },
+   {
+    "id": "gefs-member",
+    "what": "GEFS mean as a fourth member",
+    "source": "design list, 2026-12-29"
+   },
+   {
+    "id": "event-cal-1a",
+    "what": "Call-rate calibration",
+    "source": "run 46489374122"
+   },
+   {
+    "id": "event-cal-1b",
+    "what": "Hit-score calibration",
+    "source": "run 46489374122"
+   },
+   {
+    "id": "event-model-1",
+    "what": "Chance of any snow, method 2 (trial 1)",
+    "source": "run 46489374122"
+   },
+   {
+    "id": "per-resort-amounts",
+    "what": "Amount factors by mountain",
+    "source": "design list, 2026-12-29"
+   },
+   {
+    "id": "neighbour-1",
+    "what": "Neighbour amounts, form 1",
+    "source": "scripts/model/neighbour_shrink.py"
+   },
+   {
+    "id": "neighbour-2",
+    "what": "Neighbour amounts, form 2",
+    "source": "same"
+   },
+   {
+    "id": "neighbour-3",
+    "what": "Neighbour amounts, form 3",
+    "source": "same"
+   },
+   {
+    "id": "neighbour-4",
+    "what": "Neighbour amounts, form 4",
+    "source": "same"
+   },
+   {
+    "id": "storm-type",
+    "what": "Factors by storm type",
+    "source": "scripts/model/storm_type.py"
+   },
+   {
+    "id": "bigday-near",
+    "what": "25 mm limit on factors, days 1-3",
+    "source": "run 52130394408"
+   },
+   {
+    "id": "bigday-far",
+    "what": "25 mm limit on factors, days 4-7",
+    "source": "run 51864785887"
+   },
+   {
+    "id": "gfs-cap",
+    "what": "GFS far factor held to 1.2",
+    "source": "branch diag/gfs-lead57"
+   },
+   {
+    "id": "gfs-drop",
+    "what": "GFS dropped on days 5-7",
+    "source": "branch diag/gfs-lead57"
+   },
+   {
+    "id": "gfs-far-factor",
+    "what": "GFS takes its day-4 factor on days 5-7",
+    "source": "run 51864785887"
+   },
+   {
+    "id": "warm-cap",
+    "what": "Warm cap, days 4-6",
+    "source": "run 51245322641"
+   },
+   {
+    "id": "nbm-line",
+    "what": "NBM snow line",
+    "source": "tests A to C"
+   },
+   {
+    "id": "ens-median",
+    "what": "Ensemble median instead of the blend, days 4-7",
+    "source": "run 51531972662"
+   },
+   {
+    "id": "ens-p75",
+    "what": "Ensemble upper quarter instead of the blend",
+    "source": "run 51531972662"
+   },
+   {
+    "id": "ens-max-cap",
+    "what": "Blend held to the ensemble maximum",
+    "source": "forecasting notebook"
+   },
+   {
+    "id": "ewg-1",
+    "what": "Water by height",
+    "source": "claude/prereg-elevation-water-2026-12-28.md"
+   },
+   {
+    "id": "odds-spread",
+    "what": "Spread calibration of the odds row",
+    "source": "run 52467726401"
+   },
+   {
+    "id": "odds-slope",
+    "what": "Slope calibration of the odds row",
+    "source": "run 52467726401"
+   },
+   {
+    "id": "weekly-refit",
+    "what": "Weekly refit of the blend",
+    "source": "public/blend-refit.json"
+   },
+   {
+    "id": "lone-model",
+    "what": "Middle of three when one model stands alone (trial 2)",
+    "source": "this file"
+   },
+   {
+    "id": "nbm-hrrr",
+    "what": "NBM and HRRR on big days only (trial 3)",
+    "source": "this file"
+   }
+  ]
+ },
  "trials": [
   {
    "id": "event-model-1",
    "title": "Chance of any snow (event model, method 2) instead of the blend at 2.5 mm",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "idea",
+   "status": "running",
    "created": "2026-12-29",
    "change": "Call any snow from the event model instead of \"blend is 2.5 mm or more\"",
    "idea_id": null,
@@ -14,15 +202,15 @@
    "inputs": [
     "open-meteo-previous-runs"
    ],
-   "main_measure": null,
+   "main_measure": "csi_equal_calls_2.5mm_d1_3",
    "expected_gain": {
     "value": null,
     "basis": "At equal calls: +0.029 (0.016 to 0.042) and +0.013 (-0.003 to +0.030) hit score at 2.5 mm, days 1-3, in the November run; about 0 at 10 mm"
    },
    "fools_us": "Helps any-snow calls, not powder; its level moved between winters",
    "runs": [],
-   "ideas_tried_so_far": 0,
-   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "ideas_tried_so_far": 33,
+   "kill_rule": "old_winter_rules.killed in this file",
    "blocked": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
    "next": {
     "step": "Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.",
@@ -40,28 +228,38 @@
     "Open-Meteo: ECMWF, GFS, GEM",
     "SNOTEL gauges",
     "BC snow pillows"
-   ]
+   ],
+   "prerun": {
+    "written": "2026-12-29, before scoring",
+    "one_change": "The any-snow call comes from event_model.py method 2, unchanged. The comparator stays November's: the shipped blend, whose factors were fitted on 2024-25, so judging 2024-25 flatters the blend.",
+    "known_before": "Equal-calls results of run 46489374122 were known before this was written: +0.029 and +0.013. Not a blind test. This run adds only the storm ranges and the luck check November lacked, and must reproduce those two numbers to 0.001 or it is void. 40 mm does not apply: only the any-snow call changes.",
+    "lead_rule": "old_winter_rules.lead",
+    "kill_rule": "old_winter_rules.killed",
+    "refused": "winter 2023-24 and every row of this season, in code"
+   }
   },
   {
    "id": "lone-model",
    "title": "Middle of three when one model stands alone",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "idea",
+   "status": "running",
    "created": "2026-12-29",
    "change": "If one model is over twice the others on a 20 mm day, use the middle value instead of the blend.",
    "idea_id": null,
    "variant_hash": null,
-   "inputs": [],
-   "main_measure": null,
+   "inputs": [
+    "open-meteo-previous-runs"
+   ],
+   "main_measure": "csi_equal_calls_20mm_d1_3",
    "expected_gain": {
     "value": null,
     "basis": "unknown"
    },
    "fools_us": "Rare case; may cut real 40 mm days",
    "runs": [],
-   "ideas_tried_so_far": 0,
-   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "ideas_tried_so_far": 33,
+   "kill_rule": "old_winter_rules.killed in this file",
    "next": {
     "step": "Your yes to start the trials, then a run on the two old winters. Live: save only, no score before wet-snow Test B is read.",
     "date": null,
@@ -98,28 +296,40 @@
    "resultPointer": "design-trial-track-2026-12-29.md",
    "lastRun": null,
    "lever": "One shared scorer with the last-three trial, both the same week",
-   "cannot": "Live scoring waits for wet-snow Test B"
+   "cannot": "Live scoring waits for wet-snow Test B",
+   "prerun": {
+    "written": "2026-12-29, before scoring",
+    "one_change": "When the highest corrected model is over 2 times the mean of the other two and the blend is 20 mm or more, the amount becomes the middle of the three corrected models. No other factor or limit is tried.",
+    "known_before": "Nothing scored. The 25 mm limit, a wider version of the idea, failed by losing 40 mm days.",
+    "lead_rule": "old_winter_rules.lead",
+    "kill_rule": "old_winter_rules.killed",
+    "refused": "winter 2023-24 and every row of this season, in code"
+   }
   },
   {
    "id": "nbm-hrrr",
    "title": "Add NBM and HRRR on big days only",
    "owner": "forecasting",
    "lane": "fast",
-   "status": "idea",
+   "status": "running",
    "created": "2026-12-29",
    "change": "Lets the two US models join the blend when 20 mm or more is called.",
    "idea_id": null,
    "variant_hash": null,
-   "inputs": [],
-   "main_measure": null,
+   "inputs": [
+    "open-meteo-previous-runs",
+    "nbm",
+    "noaa-hrrr"
+   ],
+   "main_measure": "csi_equal_calls_20mm_d1_3",
    "expected_gain": {
     "value": null,
     "basis": "+0.012 to +0.027 hit score at 20 mm on old winters, not at equal calls"
    },
    "fools_us": "Much of the old gain was a newer run, not a better model",
    "runs": [],
-   "ideas_tried_so_far": 0,
-   "kill_rule": "see claude/design-trial-track-2026-12-29.md section 3",
+   "ideas_tried_so_far": 33,
+   "kill_rule": "old_winter_rules.killed in this file",
    "next": {
     "step": "Your yes to start the trials, then the live comparison.",
     "date": null,
@@ -157,7 +367,15 @@
    "resultPointer": "design-trial-track-2026-12-29.md",
    "lastRun": null,
    "lever": "Score live and old winters at equal calls and equal run age",
-   "cannot": "About 3 storms a month"
+   "cannot": "About 3 storms a month",
+   "prerun": {
+    "written": "2026-12-29, before scoring",
+    "one_change": "When the blend or corrected NBM is 20 mm or more, the blend is replaced by the same blend refitted with NBM (days 1-3) and HRRR (day 1) as extra members. Same age: NBM's 12Z run of the issue day (19 h before the day starts, Mountain) and HRRR's 18Z run (13 h) against the blend's average of 14 h. NBM has only 0Z and 12Z in the archive, so 12Z is 5 h older; it is never newer. The 0Z runs (7 h) are printed as a reading and decide nothing.",
+    "known_before": "2025-26 was seen in November, as members every day, not at equal calls: NBM +0.012 with its later run and +0.001 with its earlier run at 20 mm; HRRR +0.027 and +0.009. 2024-25 as a judged winter is unseen.",
+    "lead_rule": "old_winter_rules.lead",
+    "kill_rule": "old_winter_rules.killed",
+    "refused": "winter 2023-24 and every row of this season, in code"
+   }
   },
   {
    "id": "gem-parts",
