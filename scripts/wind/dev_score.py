@@ -655,6 +655,23 @@ def table_lines(result: dict) -> list[str]:
     return out + [""] + ["- " + r for r in result["readings"]]
 
 
+def step_input_lines(result: dict, fits: dict) -> list[str]:
+    """For the log: every candidate's fitted numbers as fit.json holds them (full precision), and the gains by winter and by
+    region that step_up (c) reads. Fitted numbers, gains and counts only, never a reading."""
+    out = ["", "Fitted numbers on all past rows, as in fit.json:"]
+    out += [f"fit {cand}: {json.dumps(fits[cand], sort_keys=True, default=float) if cand in fits else 'none'}"
+            for cand in CANDIDATES]
+    out += ["", "Gains by winter and by region that step_up (c) reads (all stations; windy station-days in brackets):"]
+    for cand in (k for k in CANDIDATES if k != "D0"):
+        where = deciding(cand)
+        m = result["tables"]["all stations"][where]["candidates"].get(cand) or {}
+        for key in ("winter", "region"):
+            parts = "; ".join(f"{k} {'none' if v['gain'] is None else format(v['gain'], '+.3f')} [{v['windy_days']}]"
+                              for k, v in (m.get("by_" + key) or {}).items())
+            out.append(f"{cand} by {key}, {where} readings, gain on {against(cand)}: {parts or 'none'}")
+    return out
+
+
 # ---------------------------------------------------------------- reading the bucket
 def months_between(first: date, last: date) -> list[str]:
     return past.months(first, last)
@@ -821,7 +838,7 @@ def run_past(store, work: Path, say, stations: dict, stamp: str, ignore_record: 
                                     "left_out_readings_differ": unsure, "readings_counts": n,
                                     "reports_that_differ": {s: len(v) for s, v in differ.items() if v},
                                     "forecast_hours_that_differ": fc_differ, **result})
-    for line in table_lines(result):
+    for line in table_lines(result) + step_input_lines(result, fits):
         say(line)
     return result
 
