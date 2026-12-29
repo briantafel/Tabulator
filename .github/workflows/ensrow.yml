@@ -1,0 +1,88 @@
+name: Ensemble-row hindcast, by hand
+# 2026-12-29. Can the Beta tag come off the Looking ahead ensemble-odds row? Rules: claude/prereg-ensemble-row-hindcast-2026-12-29.md.
+# MANUAL ONLY: no schedule, nothing starts it, it writes nothing to the bucket or the repository and nothing in the app reads it.
+# Public models and public truth only, so the report is printed in the open.
+#   mode=counts  (default) sample sizes only. Prints no skill.
+#   mode=score   the scores. Main only: the rules bind once committed there.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "counts (samples only) or score"
+        type: choice
+        options: [counts, score]
+        default: counts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensrow
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODE: ${{ inputs.mode }}
+    steps:
+      - name: Main only
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::runs on main only: the rules bind once committed there"; exit 1; fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the row as issued is the git history of public/projections.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -q duckdb==2.0.0 numpy==2.5.3 pytest==9.1.1 pytz==2025.2
+
+      - name: Tests
+        run: python3 -m pytest -q scripts/ensrow
+
+      - name: Download what it reads (never uploads)
+        shell: bash
+        env:   # R2 keys only on this step
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          D="$RUNNER_TEMP/data"
+          for s in dynamical-ens snotel bc-asws open-meteo-ensemble nohrsc-snowfall; do
+            aws s3 sync "s3://$R2_BUCKET/archive/source=$s/" "$D/archive/source=$s/" --endpoint-url "$ENDPOINT" --only-show-errors
+            echo "$s: $(find "$D/archive/source=$s" -name '*.parquet' | wc -l) files, $(du -sh "$D/archive/source=$s" | cut -f1)"
+          done
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/station_pairs.csv" "$D/station_pairs.csv" --endpoint-url "$ENDPOINT" --only-show-errors
+          aws s3 ls "s3://$R2_BUCKET/verify/latest/station_pairs.csv" --endpoint-url "$ENDPOINT"
+
+      - name: Run
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/data"
+          python3 scripts/ensrow/hindcast.py "$D/archive" "$D/station_pairs.csv" "$RUNNER_TEMP/out" --mode "$MODE"
+          cat "$RUNNER_TEMP/out/ensrow_report.md" >> "$GITHUB_STEP_SUMMARY"
+          # Also in the log: a cloud session cannot download artifacts.
+          if [ "$MODE" = score ]; then
+            echo "-----BEGIN ensrow_windows.csv-----"; cat "$RUNNER_TEMP/out/ensrow_windows.csv"; echo "-----END ensrow_windows.csv-----"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ensrow-${{ inputs.mode }}
+          path: ${{ runner.temp }}/out/
+          retention-days: 90
+          if-no-files-found: warn
