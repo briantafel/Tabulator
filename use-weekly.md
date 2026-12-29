@@ -283,7 +283,7 @@
 
 - Proof: "noaa-hrrr" in scripts/verify/build.py
 - Feeds: Tests and profiles
-- Days since last use or test: 37
+- Days since last use or test: 0
 - Next: see Put it to use (data-engineer)
 - Make it better: Compare runs of equal age
 - Put it to use: Join the blend on big days
@@ -447,10 +447,10 @@
 
 ### Wind gusts on past winters (test)
 
-- Proof: wind-past-winter-test-2026-12-24.md
+- Proof: run 52545381813 (2026-12-29): HRRR PASS (day 1, winters 2023-24 to 2025-26), NBM UNRESOLVED (days 1-3, winter 2025-26). Verifier confirmed. claude/results-wind-past-winter-2026-12-29.md
 - Feeds: Wind
-- Days since last use or test: never run
-- Next: The rules locked on December 29, 2026. The old forecasts are downloading. When all 1,272 forecast runs are in, count the windy days once. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
+- Days since last use or test: 0
+- Next: Done. HRRR may enter the live-season wind test. (forecasting, Opus 5.6)
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
 
@@ -459,7 +459,7 @@
 - Proof: Test list
 - Feeds: Wind
 - Days since last use or test: never run
-- Next: Write the rules. (forecasting, Opus 5.6)
+- Next: Write the rules before counting any windy day this winter. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
@@ -793,7 +793,7 @@
 - wet-snow-forward: held. Held by wet-snow. Released when: Both looks are recorded or the test is closed.
 - northeast-forward: held. Held by northeast-factors. Released when: Both looks are recorded or the test is closed.
 - ewg-1-set-f: held. Held by ewg-1-set-f. Released when: The look is recorded, or the test is dropped or cancelled.
-- wind-held-out-stations: held. Held by wind-past-winter. Released when: The test closes, or a dated amendment brings the station back in.
+- wind-held-out-stations: released. Held by wind-past-winter. Released when: The test closes, or a dated amendment brings the station back in.
 
 ## Ideas
 

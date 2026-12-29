@@ -333,22 +333,22 @@
   {
    "id": "wind-past",
    "thread": "Wind",
-   "stage": "design",
+   "stage": "stopped",
    "title": "Wind gusts on past winters",
    "does": "Tests whether two US weather models can warn when gusts will top 45 mph at four Colorado mountain stations: Wolf Creek, Copper Mountain, Berthoud Pass and Dakota Hill.",
-   "found": "Not scored yet. Nothing waits on you. The station search is done: Berthoud Pass is back in, and Monarch Pass stays out because no ground near its listed spot is high enough.",
+   "found": "HRRR passed: one day ahead it caught 63 of 100 windy days, 36 of 100 warnings were false, and it clearly beat \"same as today\". NBM has no verdict: it warned too rarely and its lead could be luck. Four Colorado stations only.",
    "data": [
     "Station gusts",
     "HRRR",
     "NBM"
    ],
-   "next": "The rules locked on December 29, 2026. The old forecasts are downloading. When all 1,272 forecast runs are in, count the windy days once.",
-   "who": "data-engineer, Sonnet 5.6, then verifier, Opus 5.6",
+   "next": "Done. HRRR may enter the live-season wind test.",
+   "who": "forecasting, Opus 5.6",
    "when": "",
    "launch": "",
    "sort": "",
-   "basis": "Needs the download to finish, then a count of windy days and one official run. NBM may not have enough windy days for an answer.",
-   "last": "",
+   "basis": "It allows HRRR into the live-season test. It does not make the 45 mph rule ready: HRRR still misses 37 of 100 windy days.",
+   "last": "2026-12-29",
    "links": [
     {
      "to": "wind-live",
@@ -357,7 +357,7 @@
    ],
    "better": "More ridge stations.",
    "use": "A public source to replace paid wind.",
-   "src": "wind-past-winter-test-2026-12-24.md",
+   "src": "run 52545381813 (2026-12-29): HRRR PASS (day 1, winters 2023-24 to 2025-26), NBM UNRESOLVED (days 1-3, winter 2025-26). Verifier confirmed. claude/results-wind-past-winter-2026-12-29.md",
    "kind": "Test"
   },
   {
@@ -366,11 +366,12 @@
    "stage": "waiting",
    "title": "Wind gusts this winter",
    "does": "The same test on live days.",
-   "found": "Rules not written.",
+   "found": "Rules not written. HRRR may enter, with its correction fixed at 1.0348; NBM has no verdict from past winters.",
    "data": [
-    "Station gusts"
+    "Station gusts",
+    "HRRR"
    ],
-   "next": "Write the rules.",
+   "next": "Write the rules before counting any windy day this winter.",
    "who": "forecasting, Opus 5.6",
    "when": "",
    "launch": "",

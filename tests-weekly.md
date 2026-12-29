@@ -17,7 +17,7 @@ Data feeds as checked on 2026-12-29.
 | nbm-line | live | never | 2027-01-02 | Live since December 2026 | goals not in this copy |
 | nbm-line-far | testing | never | 2027-01-02 | January 2027, if the review says keep | goals not in this copy |
 | refit | testing | never | 2027-01-08 | can't estimate | goals not in this copy |
-| wind-past | design | never | none set | can't estimate | goals not in this copy |
+| wind-past | stopped | run 52545381813, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | wind-live | waiting | never | none set | can't estimate | goals not in this copy |
 | ecmwf-9 | trial | never | none set | May 2027 or later | goals not in this copy |
 | verify-redesign | design | never | none set | can't estimate | goals not in this copy |
@@ -172,11 +172,11 @@ Data feeds as checked on 2026-12-29.
 
 ## wind-past: Wind gusts on past winters
 
-- Last ran: never
-- Found: Not scored yet. Nothing waits on you. The station search is done: Berthoud Pass is back in, and Monarch Pass stays out because no ground near its listed spot is high enough. (pointer: wind-past-winter-test-2026-12-24.md)
+- Last ran: run 52545381813, 2026-12-29
+- Found: HRRR passed: one day ahead it caught 63 of 100 windy days, 36 of 100 warnings were false, and it clearly beat "same as today". NBM has no verdict: it warned too rarely and its lead could be luck. Four Colorado stations only. (pointer: run 52545381813 (2026-12-29): HRRR PASS (day 1, winters 2023-24 to 2025-26), NBM UNRESOLVED (days 1-3, winter 2025-26). Verifier confirmed. claude/results-wind-past-winter-2026-12-29.md)
 - Data: feeds NOT CHECKED, not checked: one-off past-winter pull (no live feed). So far: not counted. Needed: 40 events, 8 storms, 2 stations; see sample_rules.
-- Next: The rules locked on December 29, 2026. The old forecasts are downloading. When all 1,272 forecast runs are in, count the windy days once. (data-engineer, Sonnet 5.6, then verifier, Opus 5.6)
-- Could be used: can't estimate. Needs the download to finish, then a count of windy days and one official run. NBM may not have enough windy days for an answer.
+- Next: Done. HRRR may enter the live-season wind test. (forecasting, Opus 5.6)
+- Could be used: can't estimate. It allows HRRR into the live-season test. It does not make the 45 mph rule ready: HRRR still misses 37 of 100 windy days.
 - Goal: goals not in this copy
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
@@ -184,9 +184,9 @@ Data feeds as checked on 2026-12-29.
 ## wind-live: Wind gusts this winter
 
 - Last ran: never
-- Found: Rules not written. (pointer: Test list)
+- Found: Rules not written. HRRR may enter, with its correction fixed at 1.0348; NBM has no verdict from past winters. (pointer: Test list)
 - Data: feeds NOT CHECKED, not checked: no rules yet. So far: not counted. Needed: not stated.
-- Next: Write the rules. (forecasting, Opus 5.6)
+- Next: Write the rules before counting any windy day this winter. (forecasting, Opus 5.6)
 - Could be used: can't estimate
 - Goal: goals not in this copy
 - Make it better: no suggestion yet
