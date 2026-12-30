@@ -132,7 +132,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Status: planned. Owner: forecasting.
 - Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
 - Looks: 2027-01-05 (first result on past winters (target 2027-01-03)), recorded: run 52627380031 (2026-12-29): D1, D2 and D5 yes on past winters, (e) still open; D0R, D3, D4 no. Nothing joins the live test yet. claude/results-wind-dev-2026-12-29.md; 2027-01-02 (condition (e) on this winter's days: needs 20 windy station-days and a range. 14 after run 52682700397 (days to 2026-12-28). A run can show it from 2027-01-02 UTC, not before) [earliest] (runs weekly; one week's score is mostly noise)
-- Needs: Weekly runs at the open stations (run once by hand on 2026-12-29, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked
+- Needs: Weekly runs at the open stations (scheduled Tuesdays since 2026-12-30). HRRR for the past winters is held. NBM is parked
 - How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)
 - From: R2 wind-obs, NOAA HRRR archive
 - Results: claude/results-wind-dev-2026-12-29.md; private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml

@@ -998,7 +998,7 @@
    "thread": "Wind",
    "stage": "design",
    "does": "Would check whether HRRR corrected for height and exposure beats plain HRRR at the 15 locked stations.",
-   "found": "Nothing scored. On made-up weather the test can hardly tell the two apart: all 15 stations are exposed, so the correction changes HRRR there by -11% to +5%. Even a correct D2 passes about 16 times in 100 by 2028.",
+   "found": "Nothing scored. On made-up weather the test can hardly tell the two apart: all 15 stations are exposed, so the correction changes HRRR there by -11% to +5% (if HRRR's ground is level with or below each station, which was not read). Even a correct D2 passes about 16 times in 100 by 2028.",
    "dataUsed": [
     "Station gusts",
     "HRRR"
@@ -1056,7 +1056,7 @@
      "label": "condition (e) on this winter's days: needs 20 windy station-days and a range. 14 after run 52682700397 (days to 2026-12-28). A run can show it from 2027-01-02 UTC, not before"
     }
    ],
-   "needs": "Weekly runs at the open stations (run once by hand on 2026-12-29, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked",
+   "needs": "Weekly runs at the open stations (scheduled Tuesdays since 2026-12-30). HRRR for the past winters is held. NBM is parked",
    "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)",
    "source": "R2 wind-obs, NOAA HRRR archive",
    "results_where": "claude/results-wind-dev-2026-12-29.md; private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml",
