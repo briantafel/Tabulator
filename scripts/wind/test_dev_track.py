@@ -778,6 +778,27 @@ def test_a_listed_station_is_scored_from_iowa_and_the_compare_prints_counts(tmp_
     assert not any("WARNING: under" in x for x in said)
 
 
+def test_no_iowa_day_is_recorded_or_scored_until_enough_fire_weather_stations_pass(tmp_path, monkeypatch):
+    """The listed station passes but two are needed: only the relay's station is recorded, and the run is red. The next run,
+    with enough, records every held-back day; after that a shortfall holds nothing back."""
+    store = iowa_week(tmp_path, monkeypatch, False, lambda t: [("wind_speed_mean", 20.0 + t.hour % 3), ("wind_gust_max", 90.0)])
+    real, said = s.too_few_fire, []
+    monkeypatch.setattr(s, "too_few_fire", lambda source, usable, old: real({**source, "hads:Q": "iem-hads"}, usable, old))
+    with pytest.raises(c.Refused, match="no counted station-day at all for hourly_peak"):
+        s.run_week(store, tmp_path / "w", said.append, BOTH, WHEN, "a")
+    assert {r["station"] for r in recorded(tmp_path, "a")} == {"iem:YYY"}
+    assert any(x.startswith("HELD BACK") and " 16 station-days" in x for x in said)
+    assert any(x.startswith("season so far, open stations: 16 station-days") for x in said)
+    assert any(x.startswith("  hads:ZZZ: ") for x in said)   # the counts are still printed
+    monkeypatch.setattr(s, "too_few_fire", real)
+    s.run_week(store, tmp_path / "w", said.append, BOTH, WHEN, "b")
+    assert [r["station"] for r in recorded(tmp_path, "b")] == ["hads:ZZZ"] * 16
+    source = {f"hads:{i}": "iem-hads" for i in range(21)} | {"rwis:U": "iem-rwis"}
+    some = lambda n: {f"hads:{i}" for i in range(n)} | {"rwis:U"}
+    assert real(source, some(13), []) and not real(source, some(14), [])
+    assert real(source, some(13), [{"station": "iem:YYY"}]) and not real(source, some(13), [{"station": "hads:3"}])
+
+
 def test_a_recorded_day_without_its_iowa_source_is_set_aside_and_does_not_block_the_day(tmp_path, monkeypatch):
     store = iowa_week(tmp_path, monkeypatch, True, lambda t: [("wind_speed_mean", 20.0 + t.hour % 3),
                                                              ("wind_gust_max", 30.0 + t.hour % 2)])

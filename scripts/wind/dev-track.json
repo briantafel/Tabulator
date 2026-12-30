@@ -300,7 +300,8 @@
    "stored": "wind/dev/obs/ in the private bucket, rows as the Iowa loader writes them. Months loaded later into the archive are the same rows; the newest fetch counts.",
    "on_record": "Every recorded station-day says which source it was read from. A recorded day of a station listed here without its Iowa source is set aside: not counted, not scored, not treated as done, and its number is printed. The one exception to 'a day once recorded is never recalculated'.",
    "kind_check": "The column each station's gust came from is printed. A station whose column is of the other kind than its set kind is named; its gusts are dropped by the kinds rule.",
-   "feed_rule": "Unchanged for every station: a report without a gust says nothing. No gust is never read as calm, and 6 lift hours stay the minimum."
+   "feed_rule": "Unchanged for every station: a report without a gust says nothing. No gust is never read as calm, and 6 lift hours stay the minimum.",
+   "first_record": "No day of a station listed here is recorded or scored until, in one run, at least 14 of the fire-weather stations pass the 70% rule. Until then the run records the other stations only, prints the counts and ends red; the days held back stay free for a later run. Once such days are on record, a later shortfall is a warning."
   }
  },
  "places": {

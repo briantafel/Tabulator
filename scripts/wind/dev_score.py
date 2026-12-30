@@ -766,6 +766,13 @@ def fetch_columns(store, work: Path) -> dict[str, str]:
 GOOD_FIRE, BOTH_FROM = 14, date(2026, 12, 1)
 
 
+def too_few_fire(source: dict, usable: set, old: list[dict]) -> bool:
+    """source_this_winter.first_record: no day of a station read from Iowa goes on record until GOOD_FIRE fire-weather
+    stations pass the 70% rule in one run. Once such days are on record it no longer holds anything back."""
+    fire = [s for s, model in source.items() if model == "iem-hads"]
+    return bool(fire) and sum(s in usable for s in fire) < min(GOOD_FIRE, len(fire)) and not any(r["station"] in source for r in old)
+
+
 def speed_band(gust: float) -> str:
     return "over 45 mph" if gust > LINE else "30 to 45 mph" if gust > LINE30 else "30 mph or less"
 
@@ -807,8 +814,8 @@ def iowa_lines(source: dict, reports: dict, relay: dict, rows: list[tuple], kind
     if fire:
         passed = sum(s in usable for s in fire)
         out.append(f"fire-weather stations passing the 70% rule: {passed} of {len(fire)}")
-        if len(fire) == 21 and passed < GOOD_FIRE:
-            out.append(f"WARNING: under {GOOD_FIRE} of 21. The design says: stop and come back; do not loosen a rule")
+        if passed < min(GOOD_FIRE, len(fire)):
+            out.append(f"WARNING: under {min(GOOD_FIRE, len(fire))} of {len(fire)}. Bring it back to forecasting; do not loosen a rule")
     return out
 
 
@@ -1105,6 +1112,11 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
             keep["source"] = source.get(sid, "nws")
             keep["values"] = {k: (v if math.isfinite(v) else None) for k, v in calls.items()}
             new.append(keep)
+    if too_few_fire(source, usable, old):   # before anything is recorded or scored
+        kept = [r for r in new if r["station"] not in source]
+        say(f"HELD BACK: too few fire-weather stations pass, so {len(new) - len(kept)} station-days of stations read from Iowa are "
+            "not recorded and not scored; the counts below say why")
+        new = kept
     say(f"forecasts read: {len(fc)} station-hours; {fc_differ} dropped because two rows of one fetch differ")
     say(f"this winter: {len(reported)} of {len(pool)} open stations reported in the last 8 days; guard refused {refused} forecast "
         f"rows and {n['refused by the guard']} readings; {len(new)} new station-days; fitted numbers {fit_key}")

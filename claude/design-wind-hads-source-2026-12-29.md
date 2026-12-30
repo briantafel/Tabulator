@@ -57,4 +57,8 @@ Counts only, no readings, on main with Brian's yes. This session cannot reach ei
 
 **Good enough:** at least 14 of the 21 fire-weather stations pass the 70% rule. If fewer do, stop and come back; do not loosen a rule.
 
+**No Iowa day is recorded or scored before that (ruled 2026-12-29, after the build).** Scoring one uses up the last change that may reach back to Dec 24. So the weekly run checks the 14 first. Under 14 it records only the other stations, prints the counts and ends red; the held-back days stay free for the next run. UTMON waits with them. Once such days are on record, a later shortfall is only a warning. No separate counts-only run is needed.
+
+**Two choices of the build, accepted:** a failed unit check drops all fire-weather stations for that run (a wrong unit would be worse, and the days wait); a station already fetched today (UTC) with readings is skipped.
+
 Point 2 also matters for the live test, whose new summits use the same relay. Its rules are frozen, so the answer can only be a note beside its result.
