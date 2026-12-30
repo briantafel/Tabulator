@@ -1,0 +1,244 @@
+{
+  "id": "wind-live-d2-2026-27",
+  "DRAFT": "NOT IN FORCE. No day counts under this file. It becomes rules only when `newcomer_d2.py lock` has written live-d2.json from it, the verifier has passed that file, and Brian has merged it. Until then any of it may change.",
+  "drafted": "2026-12-29",
+  "question": "Does the evening-before HRRR gust, corrected for the height HRRR gets wrong and for how exposed the spot is (candidate D2), call lift-hour gusts over 45 mph better than plain HRRR as locked, at the same stations and on the same days?",
+  "base": {
+    "file": "scripts/wind/live-prereg.json",
+    "sha256": "6f1d31b22803eeef34df2b11f08c6dcfacb0172267577912f6e638d312569fde",
+    "rule": "Everything holds as written there (stations, groups, truth, sample rules, floors, looks, HRRR version, ranges), except where this file says otherwise. This is a newcomer under development.newcomer. It cannot change that test's rules or verdict."
+  },
+  "candidate": {
+    "value": "HRRR gust x m x exp(b x gap + c x exposure), strictly over 45 mph, on the same 9 hours of the same 18z run",
+    "m": 0.7954853491315783,
+    "b": 0.35745977677415475,
+    "c": 0.18138504334109273,
+    "gap_km_held_between": [
+      -0.4784000000000001,
+      0.3665
+    ],
+    "gap": "Station ground (stations below) minus HRRR's own ground (HGT:surface) at the grid cell used for the gust, in km. HRRR's ground is read at the look, from the same runs: it is terrain, not weather, and does not change inside v4. Missing, or not the same in every run: stop.",
+    "from": "The numbers of D2 for ordinary readings, fitted on past winters 2021-22 to 2025-26, all 45 stations: log of run 52647854528. The Colorado four's past winters are among them. Never refitted.",
+    "ordinary_everywhere": "All 15 stations use the ordinary number, as dev-track.json readings.ski_area_stations says."
+  },
+  "stations": {
+    "what": "USGS ground in m and the share of the ground within 500 m that is lower. Terrain only, no wind. Four: scripts/wind/dev-stations.json. Eleven: run 52553050536, the share printed as a whole percent (the rounding moves the forecast by under 0.1%).",
+    "KCPW": [
+      3581.2,
+      0.986
+    ],
+    "KCCU": [
+      3668.5,
+      0.838
+    ],
+    "K0CO": [
+      3797.3,
+      0.986
+    ],
+    "KC99": [
+      3329.7,
+      0.998
+    ],
+    "HDP": [
+      3342.3,
+      1.0
+    ],
+    "SB2": [
+      2804.9,
+      0.94
+    ],
+    "UTPW3": [
+      2868.6,
+      1.0
+    ],
+    "UTPWD": [
+      2713.5,
+      0.98
+    ],
+    "JHS": [
+      3148.9,
+      0.94
+    ],
+    "GTFM": [
+      3000.5,
+      0.99
+    ],
+    "SIBSV": [
+      2646.0,
+      0.89
+    ],
+    "SUMAM": [
+      2561.6,
+      0.82
+    ],
+    "SCTAM": [
+      2475.7,
+      0.93
+    ],
+    "MTH03": [
+      3364.3,
+      1.0
+    ],
+    "STORM": [
+      3210.6,
+      0.97
+    ]
+  },
+  "window": {
+    "first_lift_day": "2027-01-04, or the second calendar day (America/Denver) after the day live-d2.json reached main, whichever is later",
+    "last_lift_day": "as the main test",
+    "own_days": "Plain HRRR and the floors are scored again on this file's days only. No earlier day is ever added."
+  },
+  "verdict": {
+    "each_group_alone": true,
+    "PASS": "The main test's PASS, with D2 in HRRR's place, and the low end of the 90% range of CSI(D2) minus CSI(HRRR as locked) above 0.",
+    "FAIL": "The main test's FAIL, or the high end of that range below 0.",
+    "UNRESOLVED": "Anything else, a failed sample rule included.",
+    "allows": "A PASS: 'corrected HRRR was better than plain HRRR at these stations, one winter'. Colorado's past winters helped fit D2, so new_summits is the fair question. Never what live-prereg.json allows.never lists.",
+    "reported": "Beside the main test and any other newcomer, passed or not."
+  },
+  "lucky_pass": {
+    "how": "python3 scripts/wind/newcomer_d2.py odds: made-up weather only, 400 runs a line",
+    "table": [
+      {
+        "case": "Colorado four as in the past, HRRR ground 370 m low",
+        "D2 over HRRR": [
+          1.02,
+          1.05
+        ],
+        "CSI gain on HRRR, middle": 0.015,
+        "PASS at look 1": 0.113,
+        "PASS in the end": 0.285,
+        "FAIL in the end": 0.02
+      },
+      {
+        "case": "Colorado four as in the past, HRRR ground 100 m low",
+        "D2 over HRRR": [
+          0.927,
+          0.955
+        ],
+        "CSI gain on HRRR, middle": -0.028,
+        "PASS at look 1": 0.003,
+        "PASS in the end": 0.003,
+        "FAIL in the end": 0.54
+      },
+      {
+        "case": "Colorado four, no better than same as today",
+        "D2 over HRRR": [
+          1.02,
+          1.05
+        ],
+        "CSI gain on HRRR, middle": 0.015,
+        "PASS at look 1": 0.0,
+        "PASS in the end": 0.005,
+        "FAIL in the end": 0.195
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 0.6 per windy day, ground 0 m low",
+        "D2 over HRRR": [
+          0.892,
+          0.922
+        ],
+        "CSI gain on HRRR, middle": -0.077,
+        "PASS at look 1": 0.0,
+        "PASS in the end": 0.0,
+        "FAIL in the end": 0.997
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 0.6 per windy day, ground 370 m low",
+        "D2 over HRRR": [
+          1.017,
+          1.051
+        ],
+        "CSI gain on HRRR, middle": 0.027,
+        "PASS at look 1": 0.203,
+        "PASS in the end": 0.627,
+        "FAIL in the end": 0.013
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 0.94 per windy day, ground 0 m low",
+        "D2 over HRRR": [
+          0.892,
+          0.922
+        ],
+        "CSI gain on HRRR, middle": -0.057,
+        "PASS at look 1": 0.0,
+        "PASS in the end": 0.0,
+        "FAIL in the end": 0.88
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 0.94 per windy day, ground 370 m low",
+        "D2 over HRRR": [
+          1.017,
+          1.051
+        ],
+        "CSI gain on HRRR, middle": 0.008,
+        "PASS at look 1": 0.08,
+        "PASS in the end": 0.163,
+        "FAIL in the end": 0.03
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 1.4 per windy day, ground 0 m low",
+        "D2 over HRRR": [
+          0.892,
+          0.922
+        ],
+        "CSI gain on HRRR, middle": -0.009,
+        "PASS at look 1": 0.033,
+        "PASS in the end": 0.04,
+        "FAIL in the end": 0.15
+      },
+      {
+        "case": "New summits, 10% windy, HRRR calls 1.4 per windy day, ground 370 m low",
+        "D2 over HRRR": [
+          1.017,
+          1.051
+        ],
+        "CSI gain on HRRR, middle": -0.013,
+        "PASS at look 1": 0.003,
+        "PASS in the end": 0.003,
+        "FAIL in the end": 0.39
+      },
+      {
+        "case": "New summits, 10% windy, no better than same as today, ground 0 m low",
+        "D2 over HRRR": [
+          0.892,
+          0.922
+        ],
+        "CSI gain on HRRR, middle": -0.029,
+        "PASS at look 1": 0.0,
+        "PASS in the end": 0.0,
+        "FAIL in the end": 0.755
+      },
+      {
+        "case": "New summits, 10% windy, no better than same as today, ground 370 m low",
+        "D2 over HRRR": [
+          1.017,
+          1.051
+        ],
+        "CSI gain on HRRR, middle": 0.008,
+        "PASS at look 1": 0.005,
+        "PASS in the end": 0.03,
+        "FAIL in the end": 0.055
+      },
+      {
+        "case": "New summits, 10% windy, D2 exactly right, HRRR ground 0 to 370 m low",
+        "D2 over HRRR": [
+          0.903,
+          1.051
+        ],
+        "CSI gain on HRRR, middle": 0.007,
+        "PASS at look 1": 0.08,
+        "PASS in the end": 0.16,
+        "FAIL in the end": 0.038
+      }
+    ],
+    "quote": "In every made-up case where D2 was no better than 'same as today', or no better than plain HRRR, it passed by the second look in at most 4 of 100 runs, per group.",
+    "what_it_can_show": "Little. All 15 stations are exposed (82 to 100% of the ground around is lower), so D2 multiplies plain HRRR by 0.89 (HRRR's ground level with the station) to 1.05 (370 m or more too low) and changes few calls. In a world where D2 is exactly right it gained 0.007 CSI and passed 16 times in 100 by 2028. Its past-winter gain came from telling exposed places from sheltered ones, which these stations cannot test. If HRRR's ground is level with the summits, D2 lowers the forecast there and mostly fails.",
+    "not_known": "HRRR's ground at these stations was not read for this draft; both ends were tried."
+  },
+  "entry": {
+    "rule": "dev-track.json step_up (e), read from the season so far, open stations, both readings, D2's line. The first run whose line is not 'open' decides: runs are not repeated until one holds.",
+    "run": null
+  }
+}

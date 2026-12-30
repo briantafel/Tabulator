@@ -116,12 +116,23 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: private R2 wind/looks/live-2026-27/ (scorer not built yet)
 - Note: HRRR enters with multiplier 1.0348000285775523 frozen (past-winter PASS, run 52545381813). December 2026 maxima at Wolf Creek, Copper and the new summits were printed on 2026-12-23; see disclosures. Verifier passed head 7557dcd5 on 2026-12-29. Before 2027-05-10 (data-engineer): a counts-only load path for KCPW, KCCU, K0CO, KC99, since the hold blocks their own truth load; do not just lift the hold. Also leave out the stations within 2 km of a locked one (UTPOW has Iowa State history).
 
+### wind-live-d2: Corrected HRRR (D2) in the live wind test (draft, not bound)
+
+- Status: draft. Owner: forecasting.
+- Plan: `scripts/wind/live-d2-DRAFT.json`, `scripts/wind/newcomer_d2.py`
+- Looks: 2027-06-15 (look 1, from 2027-05-10, the main test's look; only if locked); 2028-06-15 (look 2, from 2028-05-10, only for a group UNRESOLVED at look 1)
+- Needs: A week run whose (e) line for D2 holds (20 windy station-days and a range; possible from the run of 2027-01-02 UTC), then live-d2.json, verifier pass, Brian's yes and merge. Counts from the second day after the merge, 2027-01-04 at the earliest
+- How much: as wind-live-season, per group
+- From: as wind-live-season
+- Results: not stated
+- Note: NOT IN FORCE. The draft may change until locked; update its hashes here (delete them, then node scripts/plans/watch.mjs pin).
+
 ### wind-dev: Weekly wind development
 
 - Status: planned. Owner: forecasting.
 - Plan: `claude/plan-wind-development-2026-12-29.md`, `scripts/wind/dev-track.json`
-- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)), recorded: run 52627380031 (2026-12-29): D1, D2 and D5 yes on past winters, (e) still open; D0R, D3, D4 no. Nothing joins the live test yet. claude/results-wind-dev-2026-12-29.md; 2027-01-05 (condition (e) on this winter's days: needs 20 windy station-days, about 2027-01-21 at the earliest on a very small sample; Tuesday 2027-01-26 on the schedule) [earliest] (runs weekly; one week's score is mostly noise)
-- Needs: Weekly runs at the open stations (run once by hand on 2026-12-29, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked
+- Looks: 2027-01-05 (first result on past winters (target 2027-01-03)), recorded: run 52627380031 (2026-12-29): D1, D2 and D5 yes on past winters, (e) still open; D0R, D3, D4 no. Nothing joins the live test yet. claude/results-wind-dev-2026-12-29.md; 2027-01-02 (condition (e) on this winter's days: needs 20 windy station-days and a range. 14 after run 52682700397 (days to 2026-12-28). A run can show it from 2027-01-02 UTC, not before) [earliest] (runs weekly; one week's score is mostly noise)
+- Needs: Weekly runs at the open stations (scheduled Tuesdays since 2026-12-30). HRRR for the past winters is held. NBM is parked
 - How much: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)
 - From: R2 wind-obs, NOAA HRRR archive
 - Results: claude/results-wind-dev-2026-12-29.md; private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml
