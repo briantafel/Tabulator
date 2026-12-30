@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-30T02:11:59.867Z",
+ "generatedAt": "2026-12-30T03:12:05.072Z",
  "forecastGeneratedAt": "2026-12-29T21:08:03.099Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-30T02:11:55.356Z",
+ "blendGeneratedAt": "2026-12-30T03:12:01.149Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-30T01:11:41.972Z",
@@ -18,12 +18,12 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 147\". The National Weather Service has heavy snow at Bear Valley Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
+   "text": "Bear Valley is forecast for about 148\". The National Weather Service has heavy snow at Bear Valley Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 141\", 74\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 139\", 72\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
@@ -33,17 +33,12 @@
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 56\", 30\" of it Thursday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Wednesday night to Friday."
+   "text": "Brighton is forecast for about 55\", 30\" of it Thursday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 40\", 20\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Wednesday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
-  },
-  {
-   "key": "the Cascades",
-   "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 28\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Tuesday to Thursday."
+   "text": "Sun Valley is forecast for about 40\". Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Wednesday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
   },
   {
    "key": "the Coast Mountains",
@@ -51,9 +46,14 @@
    "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Wednesday, Thursday and Sunday."
   },
   {
+   "key": "the Cascades",
+   "title": "Cascades",
+   "text": "Mt. Bachelor is forecast for about 28\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Tuesday to Thursday."
+  },
+  {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 18\", 11\" of it Wednesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 18\", 12\" of it Wednesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the southern Rockies",
@@ -70,14 +70,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 12\", 10\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
+   "text": "Big White is forecast for about 13\", 11\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-30T02:11:55.356Z"
+   "issuedAt": "2026-12-30T03:12:01.149Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -125,7 +125,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-30T02:11:59.867Z"
+   "issuedAt": "2026-12-30T03:12:05.072Z"
   }
  ],
  "api": {
