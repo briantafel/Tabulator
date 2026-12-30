@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-30T19:11:45.350Z",
+ "generatedAt": "2026-12-30T20:11:58.650Z",
  "forecastGeneratedAt": "2026-12-30T06:08:05.468Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-30T19:11:39.392Z",
+ "blendGeneratedAt": "2026-12-30T20:11:55.361Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-30T18:12:03.848Z",
@@ -23,28 +23,27 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 125\", 67\" of it Wednesday. Palisades and Sierra-at-Tahoe follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Kirkwood is forecast for about 123\", 66\" of it Wednesday. Palisades and Sierra-at-Tahoe follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 98\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Tuesday to Saturday."
+   "text": "Mammoth is forecast for about 93\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 54\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Wednesday night. Winter Weather Advisory at Brighton from Wednesday night to Friday."
+   "text": "Brighton is forecast for about 58\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Wednesday night. Winter Weather Advisory at Brighton from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A wet system brings heavy snow to the central Idaho mountains today and tonight, with strong southerly winds in the southern hills and Snake River Plain. Sun Valley leads at 38 inches, mostly on Wednesday. Snow is possible on the valley floor late tonight and Thursday morning, though confidence is low. Jackson Hole and Grand Targhee see several rounds of snow through Thursday.",
-   "basis": "kepjik"
+   "text": "Jackson Hole is forecast for about 39\". Sun Valley and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Wednesday. Winter Storm Warning at Jackson Hole from Wednesday to Thursday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 27\". Whistler follows. Heavy snow at Cypress Mountain Wednesday, Thursday and Sunday."
+   "text": "Cypress Mountain is forecast for about 30\". Whistler follows. Heavy snow at Cypress Mountain Wednesday, Thursday and Sunday."
   },
   {
    "key": "the Cascades",
@@ -52,15 +51,15 @@
    "text": "Mt. Bachelor is forecast for about 22\", 11\" of it Sunday. Mt. Baker and Mt. Hood Meadows follow. The NWS is calling for more at Mt. Baker: 9 to 23 inches Wednesday through Sunday night. Winter Weather Advisory at Mt. Bachelor from Tuesday night to Thursday."
   },
   {
-   "key": "the Kootenays",
-   "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 14\", 9\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
-  },
-  {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
    "text": "A cold front brings snow showers to the mountains of New Mexico and southern Colorado starting Friday night, with the stronger snow arriving Saturday. Wolf Creek leads at 16 inches. The National Weather Service expects more snow there on Friday night through Saturday night, with winds gusting to 55 mph.",
    "basis": "1m3bz5b"
+  },
+  {
+   "key": "the Kootenays",
+   "title": "Kootenays",
+   "text": "RED Mountain is forecast for about 13\", 8\" of it Wednesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the central Rockies",
@@ -71,8 +70,7 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow showers are expected on Wednesday and Thursday, with Big White leading at 11 inches. Environment Canada expects snow levels near 1,000 metres Wednesday, falling to valley bottom overnight. Kelowna sees a mix of sun and cloud through Friday, with snow returning on Saturday.",
-   "basis": "w8lni2"
+   "text": "Big White is forecast for about 11\", 6\" of it Wednesday. SilverStar and Sun Peaks follow."
   },
   {
    "key": "the Northeast",
@@ -84,7 +82,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-30T19:11:39.392Z"
+   "issuedAt": "2026-12-30T20:11:55.361Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -100,15 +98,15 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-30T05:43:00+00:00"
+   "issuedAt": "2026-12-30T19:18:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-30T19:37:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
    "issuedAt": "2026-12-30T18:08:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-30T17:01:00+00:00"
   },
   {
    "name": "NWS PDT Area Forecast Discussion",
@@ -140,7 +138,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-30T19:11:45.350Z"
+   "issuedAt": "2026-12-30T20:11:58.650Z"
   }
  ],
  "api": {
