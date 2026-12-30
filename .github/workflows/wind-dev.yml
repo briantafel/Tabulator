@@ -1,8 +1,9 @@
 name: Wind development track (outside the locked test)
 
 # Settings: scripts/wind/dev-track.json. The lock: scripts/wind/dev_guard.py. Open development: nothing here changes the app,
-# the forecast or the locked candidate. Plain scripts, no LLM. Manual only for now; the Tuesday schedule is ops' to add
-# (mode week: pull, then score). HRRR only: NBM is parked in dev-track.json.
+# the forecast or the locked candidate. Plain scripts, no LLM. The Worker starts mode week Tuesdays 16:07 UTC
+# (workers/scheduler/index.js; pull, then score); the other modes are started by hand. A failed or cancelled run opens an issue.
+# HRRR only: NBM is parked in dev-track.json.
 #   sample      one past HRRR run, nothing stored: counts, size and seconds. No secrets used.
 #   pull        past winters at the 45 past-pool stations, one job per winter. Runs already held are skipped.
 #   week        this winter's new runs at the open stations, the readings of the stations read from Iowa State
@@ -15,9 +16,11 @@ on:
       mode:
         type: choice
         options: [sample, pull, week, score-past]
-        default: sample
+        default: week
 
-permissions: { contents: read }
+permissions:
+  contents: read
+  issues: write    # alert issue on failure
 
 concurrency: { group: wind-dev, cancel-in-progress: false }
 
@@ -75,3 +78,15 @@ jobs:
                   exit "$obs" ;;
             score-past) python3 scripts/wind/dev_score.py work past ;;
           esac
+
+      # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores. Public repo: the run link only.
+      - name: Open an issue on failure
+        if: failure() || cancelled()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const body = `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "wind-dev-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Wind development run failed", body, labels: ["wind-dev-failure"] });
