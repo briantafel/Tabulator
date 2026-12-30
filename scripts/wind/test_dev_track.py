@@ -240,6 +240,19 @@ def test_a_made_up_height_error_is_found_in_three_tables_and_with_and_without_be
     assert set(result["step_up"]) == {"D0R", "D1"} and any("D1" in line for line in s.table_lines(result))
 
 
+def test_the_log_shows_the_gains_step_up_reads_by_winter_and_region():
+    cell = lambda gain, windy=50: {"gain": gain, "windy_days": windy}
+    d1 = {"by_winter": {"2021-22": cell(0.04), "2022-23": cell(None, 0)}, "by_region": {"A": cell(-0.012)}}
+    d0r = {"by_winter": {"2021-22": cell(-0.08)}, "by_region": {"B": cell(0.0)}}
+    tables = {"ordinary": {"candidates": {"D0R": d0r}}, "both": {"candidates": {"D1": d1}}}
+    lines = s.step_input_lines({"tables": {"all stations": tables}}, {"D1": {"b": 0.1 + 0.2}})
+    assert 'fit D1: {"b": 0.30000000000000004}' in lines and "fit D2: none" in lines
+    assert "D1 by winter, both readings, gain on D0R: 2021-22 +0.040 [50]; 2022-23 none [0]" in lines
+    assert "D1 by region, both readings, gain on D0R: A -0.012 [50]" in lines
+    assert "D0R by winter, ordinary readings, gain on D0: 2021-22 -0.080 [50]" in lines
+    assert "D2 by region, both readings, gain on D0R: none" in lines
+
+
 def test_fewer_than_four_windy_winters_steps_nothing_up():
     cell = {"windy_days": 50, "gain": 0.1}
     mine = {"by_winter": {w: (cell if i < 3 else {"windy_days": 9, "gain": 0.1}) for i, w in enumerate("abcde")}}
@@ -665,4 +678,10 @@ def test_past_score_reads_the_pulls_own_files_and_the_archives_readings_then_ski
     assert any("2 reports at 1 stations dropped as missing (hads:S1 2)" in x for x in said)
     record = s.latest_fit(store, work)[1]
     assert record["fits"]["D0"] == L and record["reading_kinds"] == {sid: s.ORDINARY for sid in stations}
+    for cand in s.CANDIDATES:   # the log carries the fitted numbers exactly as fit.json does
+        line = next(x for x in said if x.startswith(f"fit {cand}: "))
+        text = line.split(": ", 1)[1]
+        assert (None if text == "none" else json.loads(text)) == record["fits"].get(cand)
+    assert "D0" in record["fits"]
+    assert sum(x.startswith("D0R by ") for x in said) == 2 and not any(x.startswith("D0 by ") for x in said)
     assert s.run_past(store, work, said.append, stations, "20270108T000000Z") is None and "skipped" in said[-1]
