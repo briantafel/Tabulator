@@ -711,3 +711,137 @@ def test_past_score_reads_the_pulls_own_files_and_the_archives_readings_then_ski
     assert "D0" in record["fits"]
     assert sum(x.startswith("D0R by ") for x in said) == 2 and not any(x.startswith("D0 by ") for x in said)
     assert s.run_past(store, work, said.append, stations, "20270108T000000Z") is None and "skipped" in said[-1]
+
+
+# ---------------------------------------------------------------- stations read from Iowa this winter
+def test_the_listed_stations_are_past_pool_allowed_and_all_open(monkeypatch):
+    held, listed, now = p.stations(), p.source_this_winter(), datetime(2027, 1, 1, tzinfo=UTC)
+    assert sum(m == "iem-hads" for m in listed.values()) == 21 and [s for s, m in listed.items() if m == "iem-rwis"] == ["rwis:UTMON"]
+    assert all(held[s]["pool"] == "past" and g.allowed(s, held[s]["lat"], held[s]["lon"], now) for s in listed)
+    assert set(listed) <= set(p.open_stations(held, now)) and "hads:AFRC1" in p.open_stations(held, now)
+    monkeypatch.setattr(p, "source_this_winter", lambda: {})
+    assert "hads:AFRC1" not in p.open_stations(held, now)
+
+
+def iowa_week(tmp_path, monkeypatch, relay_gust, iowa_rows, listed=("hads:ZZZ",), fire_kind=s.HOURLY):
+    """One listed station and one ordinary one. The relay sends both a mean every hour; the listed one's Iowa rows are
+    iowa_rows(time) -> [(variable, value)] at the same times."""
+    days = [date(2026, 12, 24) + timedelta(days=i) for i in range(16)]
+    store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, days)
+    monkeypatch.setattr(p, "source_this_winter", lambda: {x: "iem-hads" for x in listed})
+    monkeypatch.setattr(s, "latest_fit", lambda *a: ("x", {"fits": {"D0": L}, "reading_kinds": {"hads:ZZZ": fire_kind}}))
+    nws, forecasts = s.read_obs, s.read_forecasts
+
+    def obs(*a):
+        rows = [("nws:YYY", *r[1:]) for r in nws(*a)]
+        return rows + [("nws:ZZZ", *r[1:]) for r in nws(*a) if relay_gust or r[2] != "wind_gust_max"]
+
+    def dev(store_, work, ids, hashes):
+        assert ids == ["hads:ZZZ"]
+        times = sorted({r[3] for r in nws(store_, work, None, None, hashes)})
+        return [("hads:ZZZ", "iem-hads", v, t, "1h" if v == "wind_gust_max" else "obs", x, 2.0, "i")
+                for t in times for v, x in iowa_rows(t)]
+
+    monkeypatch.setattr(s, "read_obs", obs)
+    monkeypatch.setattr(s, "read_dev_obs", dev)
+    monkeypatch.setattr(s, "read_forecasts", lambda *a: forecasts(*a) + [{**r, "station_id": "iem:YYY"} for r in forecasts(*a)])
+    return store
+
+
+BOTH = {"hads:ZZZ": OPEN, "iem:YYY": OPEN}
+WHEN = datetime(2027, 1, 10, tzinfo=UTC)
+
+
+def recorded(tmp_path, stamp):
+    return json.loads((tmp_path / f"b/wind/dev/week/{stamp}/rows.json").read_text())
+
+
+def test_relay_rows_of_a_listed_station_are_ignored_even_when_iowa_is_silent(tmp_path, monkeypatch):
+    store = iowa_week(tmp_path, monkeypatch, True, lambda t: [])
+    said = []
+    with pytest.raises(c.Refused, match="no counted station-day at all for hourly_peak"):
+        s.run_week(store, tmp_path / "w", said.append, BOTH, WHEN, "a")
+    assert {r["station"] for r in recorded(tmp_path, "a")} == {"iem:YYY"}
+    assert {r["source"] for r in recorded(tmp_path, "a")} == {"nws"}
+    assert any("no report from Iowa" in x and x.endswith("hads:ZZZ") for x in said)
+
+
+def test_a_listed_station_is_scored_from_iowa_and_the_compare_prints_counts(tmp_path, monkeypatch):
+    store = iowa_week(tmp_path, monkeypatch, False, lambda t: [("wind_speed_mean", 20.0 + t.hour % 3),
+                                                              ("wind_gust_max", 90.0 if t.hour == 18 else 30.0 + t.hour % 2)])
+    said = []
+    s.run_week(store, tmp_path / "w", said.append, BOTH, WHEN, "a")
+    mine = [r for r in recorded(tmp_path, "a") if r["station"] == "hads:ZZZ"]
+    assert len(mine) == 16 and {(r["source"], r["reading"], r["o"]) for r in mine} == {("iem-hads", s.HOURLY, True)}
+    assert any(x.startswith("  over 45 mph: 20 reports, relay lacks the gust in 20; both have it in 0") for x in said)
+    assert any(x == "fire-weather stations passing the 70% rule: 1 of 1" for x in said)
+    assert not any("WARNING: under" in x for x in said)
+
+
+def test_a_recorded_day_without_its_iowa_source_is_set_aside_and_does_not_block_the_day(tmp_path, monkeypatch):
+    store = iowa_week(tmp_path, monkeypatch, True, lambda t: [("wind_speed_mean", 20.0 + t.hour % 3),
+                                                             ("wind_gust_max", 30.0 + t.hour % 2)])
+    old = {"station": "hads:ZZZ", "date": "2026-12-24", "region": "Colorado", "kind": "high", "reading": s.HOURLY,
+           "winter": "2026-27", "w": 0, "d": 0, "o": True, "p": False, "o30": True, "p30": False, "obs_gust": 99.0, "dz": 0.1,
+           "values": {"D0": 99.0}}
+    s.put_json(store, "wind/dev/week/0/rows.json", [old, {**old, "station": "iem:YYY", "d": 1, "date": "2026-12-25"}])
+    said = []
+    s.run_week(store, tmp_path / "w", said.append, BOTH, WHEN, "a")
+    assert any(x.startswith("set aside: 1 recorded station-days") for x in said)
+    new = {(r["station"], r["date"]): r for r in recorded(tmp_path, "a")}
+    assert new[("hads:ZZZ", "2026-12-24")]["source"] == "iem-hads" and new[("hads:ZZZ", "2026-12-24")]["o"] is False
+    assert ("iem:YYY", "2026-12-25") not in new   # an unlisted station's record without a source stays done
+    assert any(x.startswith("season so far, open stations: 32 station-days") for x in said)
+
+
+def test_a_mean_of_zero_without_a_gust_is_calm_from_iowa_and_missing_from_the_relay():
+    winter = c.Winter("x", date(2021, 11, 1), 3, "fit")
+    calm = peak_days(calm_hours={(2, 10), (2, 12)})
+    calm = [(t, m, None if t.astimezone(s.ZoneInfo("America/Denver")).hour == 14 else gu, d) for t, m, gu, d in calm]
+    day2 = lambda iowa: s.day_truth("hads:x", OPEN, calm, winter, s.HOURLY, iowa=iowa)["truth"][c.PRE_DAYS + 1]
+    assert day2(True) == c.NO_EVENT and day2(False) == c.MISSING
+    assert [g for _t, m, g, _d in s.hourly_reports(calm, "America/Denver", iowa=False) if m == 0.0] == [None, None]
+
+
+def test_a_calm_report_without_a_gust_is_not_counted_as_a_gust():
+    winter = c.Winter("x", date(2021, 11, 1), 3, "fit")
+    calm = peak_days(calm_hours={(d, h) for d in (1, 2, 3) for h in range(9, 17)})
+    truth = s.day_truth("hads:x", OPEN, calm, winter, s.HOURLY)
+    line = s.uncounted_line("hads:x", OPEN, calm, winter, s.HOURLY, truth, False)
+    assert "with a gust 0;" in line and line.endswith("reporting 3, with a gust 0")
+
+
+def test_a_kind_whose_only_rows_are_at_a_station_not_counted_is_red():
+    rows, said = [{"station": "hads:A", "reading": s.HOURLY}], []
+    s.check_kinds({"hads:A": s.HOURLY}, rows, {"hads:A"}, said.append)
+    assert said == []
+    with pytest.raises(c.Refused, match="no counted station-day at all for hourly_peak"):
+        s.check_kinds({"hads:A": s.HOURLY}, rows, set(), said.append)
+
+
+def test_a_locked_station_in_the_list_stops_the_week_before_anything_is_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(p, "source_this_winter", lambda: {"hads:HDP": "iem-hads"})
+    monkeypatch.setattr(s, "read_obs", lambda *a: pytest.fail("read"))
+    stations = {"hads:HDP": meta(LOCKED["lat"], LOCKED["lon"])}
+    with pytest.raises(c.Stop, match="the guard refuses: hads:HDP"):
+        s.run_week(p.DevStore(str(tmp_path / "b")), tmp_path / "w", lambda x: None, stations, WHEN, "a")
+
+
+def test_rows_fetched_from_iowa_are_read_back_from_wind_dev_obs(tmp_path):
+    import gzip
+    import to_parquet
+    rows = tmp_path / "rows"
+    rows.mkdir()
+    row = {"source": "wind-obs", "kind": "observation", "station_id": "hads:AFRC1", "model": "iem-hads", "variable": "wind_gust_max",
+           "valid_end": "2026-12-24T18:00:00Z", "period_label": "1h", "value": 40.0, "fetched_at": "2026-12-30T00:00:00Z", "run_id": "r"}
+    with gzip.open(rows / "wind-obs.ndjson.gz", "wt") as f:
+        f.write(json.dumps(row) + "\n")
+    to_parquet.main(str(rows), str(tmp_path / "pq"), "r-hads-AFRC1", "2026-12")
+    store = p.DevStore(str(tmp_path / "b"))
+    made = next((tmp_path / "pq").rglob("*.parquet"))
+    store.put_new("wind/dev/obs/month=2026-12/r-hads-AFRC1.parquet", made)
+    got = s.read_dev_obs(store, tmp_path / "w", ["hads:AFRC1"], {})
+    assert got == [("hads:AFRC1", "iem-hads", "wind_gust_max", datetime(2026, 12, 24, 18, tzinfo=UTC), "1h", 40.0,
+                    datetime(2026, 12, 30, tzinfo=UTC).timestamp(), "r")]
+    s.put_json(store, "wind/dev/obs/done/1-hads-AFRC1.json", {"station_id": "hads:AFRC1", "column": "UPHRGZ"})
+    assert s.fetch_columns(store, tmp_path / "w") == {"hads:AFRC1": "UPHRGZ"}

@@ -5,8 +5,8 @@ verdict, and nothing changes the locked candidate, the app or the forecast.
     python3 scripts/wind/dev_score.py <workDir> past    fit and check on past winters, one region and one winter left out
     python3 scripts/wind/dev_score.py <workDir> week    this winter's new days with the fitted numbers on record
 
-Both run from main only, read forecasts from wind/dev/forecast/ and readings from archive/source=wind-obs/, and write only
-under wind/dev/. EVERY row, forecast or reading, passes dev_guard.allowed() before it is counted, scored or printed, and
+Both run from main only, read forecasts from wind/dev/forecast/ and readings from archive/source=wind-obs/ (`week` also
+from wind/dev/obs/, which scripts/archive/wind-dev-obs.js fills), and write only under wind/dev/. EVERY row, forecast or reading, passes dev_guard.allowed() before it is counted, scored or printed, and
 lock_check() proves on each run that the guard still refuses the locked stations. No reading is printed.
 `past` is skipped when the code, dev-track.json, dev-stations.json and the list of input files are unchanged.
 `week` scores a station-day once, with the numbers on record at that run, and never recalculates it.
@@ -62,7 +62,10 @@ READINGS = [
     "Station height is USGS ground at its position; exposure is the live test's measure; regions and kinds of place are "
     "dev-track.json's.",
     "Kind of reading: hourly_peak when over half of a station's past gust rows carry period 1h, else ordinary (ski-area "
-    "stations have no past rows: ordinary). It stays the same this winter on the nws feed.",
+    "stations have no past rows: ordinary). It stays the same this winter.",
+    "This winter's source: the stations of readings.source_this_winter from the Iowa loader's rows (archive and wind/dev/obs/) "
+    "and nothing else; all others from the nws feed. Nothing is filled across. A recorded day of a listed station without "
+    "its Iowa source is set aside. A mean of 0 without a gust is calm in Iowa rows only; from the nws feed the gust is missing.",
     "Airports (iem:) by the past test's truth rules, this winter too; other ordinary stations by the live test's nws feed "
     "rule; hourly_peak stations by readings.hourly_peak. The 70% rule is applied to the winter, or the season so far.",
     "D1, D2, D4, D5: log of observed over forecast with one starting level per kind of reading, the other numbers shared. "
@@ -199,28 +202,29 @@ def say_differ(say, n: dict, differ: dict, out: list[str], asked: int) -> None:
                      "lift-hour reports. A fault in the archive, not noise: nothing was scored")
 
 
-def hourly_reports(reports: list[tuple], zone: str, had_other: set = frozenset()) -> list[tuple]:
+def hourly_reports(reports: list[tuple], zone: str, had_other: set = frozenset(), iowa: bool = True) -> list[tuple]:
     """readings.hourly_peak, before the feed rule: a report counts only when its whole hour is inside 08:00 to 16:00 local
-    (one ending after 08:00 and before 09:00 is dropped), and a mean of exactly 0 with no gust row is a gust of 0."""
+    (one ending after 08:00 and before 09:00 is dropped). In the Iowa loader's rows only (iowa), a mean of exactly 0 with no
+    gust row is a gust of 0; in the nws feed a gust that is not there is missing."""
     tz, out = ZoneInfo(zone), []
     for t, mean, gust, direction in reports:
         local = t.astimezone(tz)
         if local.hour == 8 and (local.minute or local.second):
             continue
-        if gust is None and mean == 0 and t not in had_other:
+        if iowa and gust is None and mean == 0 and t not in had_other:
             gust = 0.0
         out.append((t, mean, gust, direction))
     return out
 
 
 def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, reading: str = ORDINARY,
-              had_other: set = frozenset()) -> dict:
+              had_other: set = frozenset(), iowa: bool = True) -> dict:
     """The winter's lift days of one station: status at 45 and 30 mph with PRE_DAYS before, highest gust, and whether the
     station-winter is usable (70% good lift days; airports also 10% of reports with a gust)."""
     rules = rules_for(meta["zone"])
     airport = sid.startswith("iem:")   # by the station, not the feed: this winter its reports come from the nws feed
     if reading == HOURLY:
-        reports = hourly_reports(reports, meta["zone"], had_other)
+        reports = hourly_reports(reports, meta["zone"], had_other, iowa)
     if not airport:
         reports = live.feed_reports(rules, reports)
     r = c.Read(rules, reports, winter)
@@ -229,24 +233,34 @@ def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, read
     return {"truth": r.truth, "truth30": r.truth30, "gust_max": r.gust_max, "usable": ok}
 
 
-def uncounted_line(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, reading: str, had_other: set,
-                   truth: dict, unsure: bool) -> str:
-    """Why a station is not counted, in counts only (never a reading): how many lift hours arrived, and how many of them
-    with a gust. The same reports day_truth reads, before its feed rule."""
+def arrived(reports: list[tuple], zone_name: str, first: date, last: date, reading: str) -> tuple[int, int, dict, dict]:
+    """Counts only: lift-hour reports, those with a gust, and day -> lift hours reporting and reporting with a gust. A gust
+    is one that was sent: a calm report without one is not counted as a gust."""
     if reading == HOURLY:
-        reports = hourly_reports(reports, meta["zone"], had_other)
-    zone, sent, gusts, hours, gust_hours = ZoneInfo(meta["zone"]), 0, 0, {}, {}
+        reports = hourly_reports(reports, zone_name, iowa=False)   # the whole-hour rule only, no gust added
+    zone, sent, gusts, hours, gust_hours = ZoneInfo(zone_name), 0, 0, {}, {}
     for t, _mean, gust, _direction in reports:
         local = t.astimezone(zone)
         h = c.lift_hour(local)
-        if h is None or not winter.first <= local.date() <= winter.last:
+        if h is None or not first <= local.date() <= last:
             continue
         sent += 1
         hours.setdefault(local.date(), set()).add(h)
         if gust is not None:
             gusts += 1
             gust_hours.setdefault(local.date(), set()).add(h)
-    enough = lambda days: sum(len(v) >= c.MIN_VALID_HOURS for v in days.values())
+    return sent, gusts, hours, gust_hours
+
+
+def enough(days: dict) -> int:
+    return sum(len(v) >= c.MIN_VALID_HOURS for v in days.values())
+
+
+def uncounted_line(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, reading: str, truth: dict,
+                   unsure: bool) -> str:
+    """Why a station is not counted, in counts only (never a reading): how many lift hours arrived, and how many of them
+    with a gust. The same reports day_truth reads, before its calm and feed rules."""
+    sent, gusts, hours, gust_hours = arrived(reports, meta["zone"], winter.first, winter.last, reading)
     return (f"  {sid} ({reading}): known days {int((truth['truth'][c.PRE_DAYS:] >= 0).sum())} of {winter.days}; lift-hour "
             f"reports {sent}, with a gust {gusts}; days with {c.MIN_VALID_HOURS} or more lift hours reporting {enough(hours)}, "
             f"with a gust {enough(gust_hours)}" + ("; left out, readings differ" if unsure else ""))
@@ -710,16 +724,92 @@ def read_obs(store, work: Path, winters: list[c.Winter], models: dict[str, str],
         if not keys:
             continue
         hashes.update({k: 1 for k in keys})
-        files = past.fetch(store, keys, work)
-        got = past.query([str(f) for f in files.values()],
-                         "station_id, model, variable, epoch(valid_end), period_label, value, epoch(fetched_at), run_id",
-                         "source = 'wind-obs' AND kind = 'observation' AND list_contains(?, station_id) AND list_contains(?, variable)",
-                         [sorted(models), sorted(c.OBS_VARS)])
-        rows += [(r[0], r[1], r[2], datetime.fromtimestamp(r[3], UTC), r[4], r[5], r[6], r[7]) for r in got]
-        for f in files.values():
-            f.unlink()
+        got = reading_rows(store, work, keys, sorted(models))
+        rows += got
         say(f"readings {m}: {len(keys)} files, {len(got)} rows, {time.monotonic() - began:.0f} s so far")
     return rows
+
+
+def reading_rows(store, work: Path, keys: list[str], ids: list[str]) -> list[tuple]:
+    files = past.fetch(store, keys, work)
+    got = past.query([str(f) for f in files.values()],
+                     "station_id, model, variable, epoch(valid_end), period_label, value, epoch(fetched_at), run_id",
+                     "source = 'wind-obs' AND kind = 'observation' AND list_contains(?, station_id) AND list_contains(?, variable)",
+                     [ids, sorted(c.OBS_VARS)])
+    for f in files.values():
+        f.unlink()
+    return [(r[0], r[1], r[2], datetime.fromtimestamp(r[3], UTC), r[4], r[5], r[6], r[7]) for r in got]
+
+
+def read_dev_obs(store, work: Path, ids: list[str], hashes: dict) -> list[tuple]:
+    """This winter's rows of the Iowa loader for the listed stations (wind/dev/obs/, scripts/archive/wind-dev-obs.js)."""
+    keys = [k for k in store.list(f"{dp.PREFIX}obs/month=") if k.endswith(".parquet")]
+    if not keys or not ids:
+        return []
+    hashes.update({k: 1 for k in keys})
+    return reading_rows(store, work, keys, ids)
+
+
+def fetch_columns(store, work: Path) -> dict[str, str]:
+    """station -> the source column its gust came from, as the newest fetch that had one says."""
+    keys = sorted(k for k in store.list(f"{dp.PREFIX}obs/done/") if k.endswith(".json"))   # names start with the fetch time
+    out = {}
+    if keys:
+        files = past.fetch(store, keys, work / "obs-done")
+        for k in keys:
+            m = json.loads(files[k].read_text())
+            if m.get("column"):
+                out[m["station_id"]] = m["column"]
+    return out
+
+
+GOOD_FIRE, BOTH_FROM = 14, date(2026, 12, 1)
+
+
+def speed_band(gust: float) -> str:
+    return "over 45 mph" if gust > LINE else "30 to 45 mph" if gust > LINE30 else "30 mph or less"
+
+
+def iowa_lines(source: dict, reports: dict, relay: dict, rows: list[tuple], kinds: dict, columns: dict, pool: dict,
+               usable: set, now: datetime) -> list[str]:
+    """What the design asks of the stations read from Iowa, counts only, never a reading: what arrived since 1 December,
+    the column and kind of its gusts, how the nws relay compares at the same station and time, and how many pass."""
+    out = ["stations read from Iowa, since 1 December (counts only):"]
+    other_kind, bands = [], {b: [0, 0, 0, 0] for b in ("30 mph or less", "30 to 45 mph", "over 45 mph")}
+    for sid in sorted(source):
+        zone = ZoneInfo(pool[sid]["zone"])
+        mine = [r for r in reports.get(sid, []) if r[0].astimezone(zone).date() >= BOTH_FROM]
+        _sent, _gusts, hours, gust_hours = arrived(mine, pool[sid]["zone"], BOTH_FROM, now.date(), kinds[sid])
+        labels = [r[4] for r in rows if r[0] == sid and r[2] == "wind_gust_max" and r[3].astimezone(zone).date() >= BOTH_FROM]
+        peaks = labels.count("1h")
+        if labels and (HOURLY if peaks > len(labels) - peaks else ORDINARY) != kinds[sid]:
+            other_kind.append(f"{sid} (set {kinds[sid]})")
+        age = f"newest {(now - mine[-1][0]).total_seconds() / 3600:.0f} h old" if mine else "NO REPORT"
+        out.append(f"  {sid}: {len(mine)} reports, {sum(r[2] is not None for r in mine)} with a gust; days with "
+                   f"{c.MIN_VALID_HOURS} or more lift hours {enough(hours)}, with a gust {enough(gust_hours)}; {age}; gust "
+                   f"column {columns.get(sid, 'not on record')}")
+        theirs = {t: gust for t, mean, gust, _d in relay.get("nws:" + sid.split(":")[1], []) if mean is not None}
+        for t, mean, gust, _d in mine:
+            if mean is None or gust is None or t not in theirs:
+                continue
+            b = bands[speed_band(gust)]
+            b[0] += 1
+            b[1] += theirs[t] is None
+            if theirs[t] is not None:
+                b[2] += 1
+                b[3] += abs(theirs[t] - gust) <= 1.609344
+    if other_kind:
+        out.append(f"WARNING: gust column of the other kind than the set kind, so its gusts are dropped: {', '.join(other_kind)}")
+    out.append("same station and time in both sources, both with a speed, Iowa with a gust, by Iowa's gust:")
+    out += [f"  {name}: {n} reports, relay lacks the gust in {lack}; both have it in {both}, within 1 mph in {near}"
+            for name, (n, lack, both, near) in bands.items()]
+    fire = [s for s, model in source.items() if model == "iem-hads"]
+    if fire:
+        passed = sum(s in usable for s in fire)
+        out.append(f"fire-weather stations passing the 70% rule: {passed} of {len(fire)}")
+        if len(fire) == 21 and passed < GOOD_FIRE:
+            out.append(f"WARNING: under {GOOD_FIRE} of 21. The design says: stop and come back; do not loosen a rule")
+    return out
 
 
 FC_COLUMNS = ["station_id", "model", "issued_at", "valid_end", "fetched_at", "gust_kmh", "gust_3x3_max_kmh",
@@ -954,11 +1044,20 @@ def d3_lines(rows: list[dict], fits: dict) -> list[str]:
 def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) -> None:
     """A station-day is put on record only with its HRRR value; one without waits for a later run. Everything that can
     refuse the run is checked before anything is written."""
+    listed = dp.source_this_winter()
+    locked = sorted(s for s in listed if s in stations and not guard.allowed(s, stations[s]["lat"], stations[s]["lon"], now))
+    if locked:
+        raise c.Stop(f"source_this_winter lists stations the guard refuses: {', '.join(locked)}. Nothing was read")
     pool = dp.open_stations(stations, now)
-    ids = {s: "nws:" + s.split(":")[1] for s in pool}
+    source = {s: m for s, m in listed.items() if s in pool}
+    ids = {s: s if s in source else "nws:" + s.split(":")[1] for s in pool}
     last = now.date() - timedelta(days=2)   # its readings are in
     old = [r for k in sorted(store.list(f"{dp.PREFIX}week/")) if k.endswith("/rows.json") for r in get_json(store, k, work)]
+    aside = [r for r in old if r["station"] in listed and r.get("source") != listed[r["station"]]]
+    old = [r for r in old if r["station"] not in listed or r.get("source") == listed[r["station"]]]
     done = {(r["station"], r["date"]) for r in old}
+    say(f"set aside: {len(aside)} recorded station-days of stations read from Iowa that were recorded without that source; "
+        "not counted, not scored, not treated as done")
     if last < THIS_FROM:
         say("this winter: no day to score yet")
         return
@@ -968,8 +1067,11 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     by_obs = {ids[s]: m for s, m in pool.items()}
     kinds = {ids[s]: fit["reading_kinds"].get(s, ORDINARY) for s in pool}   # set from past rows, kept this winter
     hashes: dict = {}
-    feed = {o: "nws" for o in by_obs}
-    raw = read_obs(store, work, [winter], feed, hashes)
+    feed = {ids[s]: source.get(s, "nws") for s in pool}
+    # the relay's rows of a listed station are read for the counts that compare the sources, and for nothing else
+    relay = {"nws:" + s.split(":")[1]: pool[s] for s in source}
+    raw = read_obs(store, work, [winter], {**feed, **{o: "nws" for o in relay}}, hashes)
+    raw += read_dev_obs(store, work, sorted(source), hashes)
     reports, n, other, differ = open_reports(raw, by_obs, feed, kinds)
     unsure = [o for o, m in by_obs.items() if too_many_differ(reports[o], differ[o], m["zone"], winter)]
     say_differ(say, n, differ, unsure, len(by_obs))
@@ -986,11 +1088,11 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     for sid, meta in sorted(pool.items()):
         o = ids[sid]
         # the station's own id decides the airport rules; the feed id is what its reports are under
-        truth = day_truth(sid, meta, reports[o], winter, kinds[o], other[o])
+        truth = day_truth(sid, meta, reports[o], winter, kinds[o], other[o], iowa=sid in source)
         if truth["usable"] and o not in unsure:   # the 70% rule (and, at airports, the gust share) on the season so far
             usable.add(sid)
         else:
-            why.append(uncounted_line(sid, meta, reports[o], winter, kinds[o], other[o], truth, o in unsure))
+            why.append(uncounted_line(sid, meta, reports[o], winter, kinds[o], truth, o in unsure))
         for r in rows_of_winter(sid, meta, truth, fc, winter, 0, kinds[o]):
             if (sid, r["date"]) in done:
                 continue
@@ -1000,6 +1102,7 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
             calls = {cand: value(cand, r, fits[cand]) for cand in CANDIDATES if cand in fits}
             keep = {k: r[k] for k in ("station", "region", "kind", "reading", "winter", "w", "d", "date", "o", "p", "o30",
                                       "p30", "obs_gust", "dz")}
+            keep["source"] = source.get(sid, "nws")
             keep["values"] = {k: (v if math.isfinite(v) else None) for k, v in calls.items()}
             new.append(keep)
     say(f"forecasts read: {len(fc)} station-hours; {fc_differ} dropped because two rows of one fetch differ")
@@ -1012,6 +1115,14 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
         put_json(store, f"{dp.PREFIX}week/{stamp}/rows.json", new)
     else:
         say("this winter: no new day this week")
+    silent = sorted(s for s in source if s not in reported)
+    if silent:
+        say(f"WARNING: no report from Iowa in the last 8 days, days wait for a later run: {', '.join(silent)}")
+    if source:
+        relayed = open_reports(raw, relay, {o: "nws" for o in relay}, {})[0]
+        for line in iowa_lines(source, reports, relayed, guarded(raw, by_obs, feed)[0], {s: kinds[ids[s]] for s in source},
+                               fetch_columns(store, work), pool, usable, now):
+            say(line)
     out = sorted(set(pool) - usable)
     if out:
         say(f"not counted so far (under 70% good lift days, an airport's gust share, or readings that differ): {', '.join(out)}")

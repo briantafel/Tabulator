@@ -5,7 +5,8 @@ name: Wind development track (outside the locked test)
 # (mode week: pull, then score). HRRR only: NBM is parked in dev-track.json.
 #   sample      one past HRRR run, nothing stored: counts, size and seconds. No secrets used.
 #   pull        past winters at the 45 past-pool stations, one job per winter. Runs already held are skipped.
-#   week        this winter's new runs at the open stations, then their score.
+#   week        this winter's new runs at the open stations, the readings of the stations read from Iowa State
+#               (dev-track.json, readings.source_this_winter), then their score.
 #   score-past  fit on past winters, one region and one winter left out. Skipped when nothing changed.
 # pull, week and score-past run from main only and write only under wind/dev/ in the private bucket.
 on:
@@ -45,6 +46,9 @@ jobs:
         with: { fetch-depth: 0, filter: "blob:none" }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        if: inputs.mode == 'week'
+        with: { node-version: "22" }
       - run: pip install eccodes eccodeslib numpy duckdb==2.0.0 pytz pytest
       - name: Tests
         run: GITHUB_STEP_SUMMARY= python3 -m pytest -q scripts/wind/test_dev_guard.py scripts/wind/test_dev_track.py
@@ -65,6 +69,9 @@ jobs:
           case "$MODE" in
             pull) python3 scripts/archive/wind_dev_pull.py work pull --winter "$WINTER" ;;
             week) python3 scripts/archive/wind_dev_pull.py work week
-                  python3 scripts/wind/dev_score.py work week ;;
+                  # a station Iowa did not answer for must not stop the others' score; the job still ends red
+                  obs=0; node scripts/archive/wind-dev-obs.js work/obs || obs=$?
+                  python3 scripts/wind/dev_score.py work week
+                  exit "$obs" ;;
             score-past) python3 scripts/wind/dev_score.py work past ;;
           esac
