@@ -229,6 +229,29 @@ def day_truth(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, read
     return {"truth": r.truth, "truth30": r.truth30, "gust_max": r.gust_max, "usable": ok}
 
 
+def uncounted_line(sid: str, meta: dict, reports: list[tuple], winter: c.Winter, reading: str, had_other: set,
+                   truth: dict, unsure: bool) -> str:
+    """Why a station is not counted, in counts only (never a reading): how many lift hours arrived, and how many of them
+    with a gust. The same reports day_truth reads, before its feed rule."""
+    if reading == HOURLY:
+        reports = hourly_reports(reports, meta["zone"], had_other)
+    zone, sent, gusts, hours, gust_hours = ZoneInfo(meta["zone"]), 0, 0, {}, {}
+    for t, _mean, gust, _direction in reports:
+        local = t.astimezone(zone)
+        h = c.lift_hour(local)
+        if h is None or not winter.first <= local.date() <= winter.last:
+            continue
+        sent += 1
+        hours.setdefault(local.date(), set()).add(h)
+        if gust is not None:
+            gusts += 1
+            gust_hours.setdefault(local.date(), set()).add(h)
+    enough = lambda days: sum(len(v) >= c.MIN_VALID_HOURS for v in days.values())
+    return (f"  {sid} ({reading}): known days {int((truth['truth'][c.PRE_DAYS:] >= 0).sum())} of {winter.days}; lift-hour "
+            f"reports {sent}, with a gust {gusts}; days with {c.MIN_VALID_HOURS} or more lift hours reporting {enough(hours)}, "
+            f"with a gust {enough(gust_hours)}" + ("; left out, readings differ" if unsure else ""))
+
+
 # ---------------------------------------------------------------- forecasts
 def forecast_index(rows: list[dict], stations: dict) -> tuple[dict, int, int]:
     """-> ((model, station, issued, valid) -> row of the newest fetch, rows refused by the guard, hours dropped). The guard
@@ -959,13 +982,15 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
                         "pull the week first. Nothing was written")
     if len(reported) < len(pool) / 2:
         raise c.Refused(f"under half the open stations reported ({len(reported)} of {len(pool)}). Nothing was written")
-    new, usable, waiting = [], set(), 0
+    new, usable, waiting, why = [], set(), 0, []
     for sid, meta in sorted(pool.items()):
         o = ids[sid]
         # the station's own id decides the airport rules; the feed id is what its reports are under
         truth = day_truth(sid, meta, reports[o], winter, kinds[o], other[o])
         if truth["usable"] and o not in unsure:   # the 70% rule (and, at airports, the gust share) on the season so far
             usable.add(sid)
+        else:
+            why.append(uncounted_line(sid, meta, reports[o], winter, kinds[o], other[o], truth, o in unsure))
         for r in rows_of_winter(sid, meta, truth, fc, winter, 0, kinds[o]):
             if (sid, r["date"]) in done:
                 continue
@@ -990,6 +1015,8 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
     out = sorted(set(pool) - usable)
     if out:
         say(f"not counted so far (under 70% good lift days, an airport's gust share, or readings that differ): {', '.join(out)}")
+        for line in why:
+            say(line)
     for line in d3_lines(everything, fits):
         say(line)
     for heading, rows, verdict in (("new days", new, False), ("season so far", everything, True)):
@@ -998,6 +1025,23 @@ def run_week(store, work: Path, say, stations: dict, now: datetime, stamp: str) 
                     decides=verdict)
         report_rows(f"{heading}, BRW, EMPUT, SLIDE (position check failed; apart)",
                     [r for r in rows if r["station"] in SKI_APART], say, verdict, names=("both",))
+    check_kinds({s: kinds[ids[s]] for s in pool}, everything, usable, say)
+
+
+def check_kinds(kinds: dict[str, str], rows: list[dict], usable: set, say) -> None:
+    """A whole kind of reading with no counted station-day is a fault, not a quiet week: the run goes red, after what it
+    could score has been recorded and printed."""
+    empty = []
+    for kind in KINDS:
+        asked = [s for s, k in kinds.items() if k == kind]
+        if asked and not any(r["reading"] == kind and r["station"] in usable for r in rows):
+            empty.append(f"{kind} ({len(asked)} open stations)")
+    if not empty:
+        return
+    message = (f"no counted station-day at all for {' and '.join(empty)}. The tables above leave that kind out; the "
+               "counts under 'not counted so far' show what arrived")
+    say("WARNING: " + message)
+    raise c.Refused(message)
 
 
 def main(a: list[str]) -> int:
