@@ -35,6 +35,15 @@
   "cascades-bachelor": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Mt. Bachelor", "tab": "Bachelor",
                         "resorts": ["mt-bachelor"], "frame_width_km": 13.0},
   "cascades-hood": {"region": "cascades", "regionTitle": "Cascades", "readoutKey": "the Cascades", "title": "Mt. Hood", "tab": "Hood",
-                    "resorts": ["mt-hood-meadows", "timberline", "mt-hood-skibowl"]}
+                    "resorts": ["mt-hood-meadows", "timberline", "mt-hood-skibowl"]},
+  "co-vail-summit": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Vail + Summit County", "tab": "Vail + Summit", "resorts": ["vail", "breckenridge", "arapahoe-basin"]},
+  "co-vail": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Vail", "tab": "Vail", "frame_width_km": 13.0, "resorts": ["vail"]},
+  "co-summit": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Breckenridge + A-Basin", "tab": "Summit", "resorts": ["breckenridge", "arapahoe-basin"]},
+  "co-elks": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Aspen Highlands + Crested Butte", "tab": "Elks", "resorts": ["aspen-highlands", "crested-butte"]},
+  "co-steamboat": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Steamboat", "tab": "Steamboat", "frame_width_km": 13.0, "resorts": ["steamboat"]},
+  "co-telluride": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Telluride", "tab": "Telluride", "frame_width_km": 13.0, "resorts": ["telluride"]},
+  "co-central-wide": {"region": "rockies-central", "regionTitle": "Central Rockies", "readoutKey": "the central Rockies", "title": "Central Rockies", "tab": "Central Rockies", "still_only": true, "frame_width_km": 100.0, "margin_css": 14, "resorts": ["vail", "breckenridge", "arapahoe-basin", "aspen-highlands", "crested-butte"]},
+  "rockies-bigsky": {"region": "rockies-north", "regionTitle": "Northern Rockies", "readoutKey": "the northern Rockies", "title": "Big Sky", "tab": "Big Sky", "frame_width_km": 13.0, "resorts": ["big-sky"]},
+  "rockies-whitefish": {"region": "rockies-north", "regionTitle": "Northern Rockies", "readoutKey": "the northern Rockies", "title": "Whitefish", "tab": "Whitefish", "frame_width_km": 13.0, "resorts": ["whitefish"]}
  }
 }
