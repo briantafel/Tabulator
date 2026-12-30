@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-30T01:11:41.972Z",
+ "generatedAt": "2026-12-30T02:11:59.867Z",
  "forecastGeneratedAt": "2026-12-29T21:08:03.099Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-30T01:11:38.793Z",
+ "blendGeneratedAt": "2026-12-30T02:11:55.356Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-30T01:11:41.972Z",
@@ -18,50 +18,42 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A strong atmospheric river is driving this storm, with a blizzard warning in place through early Saturday. Heavy snow and strong winds are expected Wednesday, with snow continuing through New Year's Day. Bear Valley leads with 151\" in total, and its biggest day is Wednesday at 67\". Travel will be very difficult.",
-   "basis": "1043yjg"
+   "text": "Bear Valley is forecast for about 147\". The National Weather Service has heavy snow at Bear Valley Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same atmospheric river is hitting Tahoe, with a blizzard warning through Saturday. Snow is heavy Wednesday and continues into the weekend. Kirkwood leads with 144\", peaking at 73\" on Wednesday. Expect strong winds and near-zero visibility at the crest.",
-   "basis": "29d4h6"
+   "text": "Kirkwood is forecast for about 141\", 74\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A major storm arrives Wednesday with heavy snow and strong southwest winds, and a blizzard warning runs through Saturday. Mammoth is the top resort at 103\" in total, with its biggest day Wednesday at 49\". A short break in the snow is possible Thursday, but the storm stays active through Friday.",
-   "basis": "1tt80k6"
+   "text": "Mammoth is forecast for about 98\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Tuesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "The storm brings snow Wednesday night and again Thursday, with a second system Saturday. Brighton leads with 61\" in total, and its biggest day is Thursday at 27\". Forecasters expect strong southwest winds over the passes Wednesday.",
-   "basis": "o5rf51"
+   "text": "Brighton is forecast for about 56\", 30\" of it Thursday. Solitude and Alta follow. Winter Weather Advisory at Brighton from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A cold front brings snow Wednesday, with a brief break Thursday into Friday. The NWS is calling for more snow through the weekend. Sun Valley leads at 39\" in total, peaking at 18\" on Wednesday. Winds could gust 30 to 60 mph across the region through Thursday.",
-   "basis": "kpursr"
+   "text": "Sun Valley is forecast for about 40\", 20\" of it Wednesday. Jackson Hole and Grand Targhee follow. The National Weather Service has heavy snow at Sun Valley Wednesday. Winter Storm Watch at Sun Valley from Tuesday night to Friday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A low off the coast brings snow to the Oregon Cascades Tuesday night through Wednesday, with a lull Thursday. A trough arrives Friday, with a mix of rain and snow at lower elevations and lower confidence in snow totals. Mt. Bachelor leads at 28\" in total.",
-   "basis": "4y1fj0"
+   "text": "Mt. Bachelor is forecast for about 28\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Tuesday to Thursday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls on the coastal ranges Wednesday, with wind gusts near 50 km/h at the Vancouver-area forecast point. Cypress Mountain leads at 28\" in total, peaking at 9\" Wednesday. Whistler gets periods of snow Saturday and Sunday night.",
-   "basis": "18zzafv"
+   "text": "Cypress Mountain is forecast for about 29\". Whistler follows. Heavy snow at Cypress Mountain Wednesday, Thursday and Sunday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow arrives Wednesday and the snow line rises briefly to 800 metres at Trail and Nelson. Saturday brings more snow, with a few flurries Sunday. RED Mountain leads at 18\" in total, peaking at 12\" on Wednesday.",
-   "basis": "1d346mg"
+   "text": "RED Mountain is forecast for about 18\", 11\" of it Wednesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the southern Rockies",
@@ -73,20 +65,19 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 14\", 9\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 22 inches Friday night through Sunday."
+   "text": "Telluride is forecast for about 13\", 9\" of it Saturday. Steamboat and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 22 inches Friday night through Sunday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow arrives Wednesday, with the snow line rising to around 1000 metres later in the day. Saturday brings more snow to the Okanagan. Big White leads at 11\" in total, peaking at 8\" on Wednesday.",
-   "basis": "16eh6ww"
+   "text": "Big White is forecast for about 12\", 10\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-30T01:11:38.793Z"
+   "issuedAt": "2026-12-30T02:11:55.356Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -118,7 +109,7 @@
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-29T23:14:00+00:00"
+   "issuedAt": "2026-12-30T01:31:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -134,7 +125,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-30T01:11:41.972Z"
+   "issuedAt": "2026-12-30T02:11:59.867Z"
   }
  ],
  "api": {
