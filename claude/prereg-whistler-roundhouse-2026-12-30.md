@@ -53,7 +53,23 @@ Also printed, deciding nothing: each winter, each lead group, POD, FAR, number o
 At leads 1-3 the Canada factors add only about 15% to the water. On made-up data with very good models and 288 station-days, the range was still about 0.05 either side. **"No difference shown" against Canada is the likely answer.** One gauge gives one weather history: 540 lead-day rows are at most 180 days, and far fewer storms.
 
 ## Sample
-**DRAFT until the counts run is written in here** (gauge days, gaps, forecast days; no gauge amount). The rules above do not change after that run.
+Counts run 52814267130 (2026-12-30), no gauge amount printed. Files: pairs `19771853e97fb4cc`, truth `6b84707e423e0e8f`, both from the verify run of that morning.
+
+| | 2024-25 | 2025-26 |
+|---|---|---|
+| Nov-Apr days | 181 | 181 |
+| Gauge days | 155 | 153 |
+| Dropped after a gap | 1 | 1 |
+| **Station-days used** | **154** | **152** |
+| Of those, 10 mm or more **forecast** (blend x1.0, lead 1) | 40, in 10 storms | 43, in 15 storms |
+| 10 mm days forecast while the gauge was missing | 8 | 9 |
+
+- So about 306 station-days and roughly 25 storms carry 918 rows at leads 1-3. The gauge's own storm count is printed with the score.
+- ECMWF, GEM, GFS and NBM are there at every lead in both winters. HRRR is there at lead 1 only. **HRDPS has no past winter at Whistler, so it cannot be scored.**
+- Missing days were about as wet as used ones in the forecasts (7.7 against 6.2 mm, and 8.1 against 8.9), so the gaps do not look like lost storms.
+- The GFS fault is there at Whistler too: at leads 5-7 it holds 0.31 to 0.55 of its lead 1 water.
+
+**Frozen 2026-12-30 with these counts. No rule changed after they were read.**
 
 ## One run
 `scripts/diag/whistler_roundhouse.py score`, by hand through `.github/workflows/whistler-roundhouse.yml`. It refuses unless this page and the script match the hashes in `claude/test-plans.json` and the test is bound. A code fault may be fixed only if no rule changes, with a dated note here.

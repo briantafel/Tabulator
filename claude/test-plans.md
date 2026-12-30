@@ -232,14 +232,14 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 ### whistler-roundhouse: Whistler forecasts against the Roundhouse gauge
 
-- Status: draft. Owner: forecasting.
+- Status: bound. Owner: forecasting.
 - Plan: `claude/prereg-whistler-roundhouse-2026-12-30.md`, `scripts/diag/whistler_roundhouse.py`
 - Looks: not stated
 - Needs: ECCC daily precipitation at 1108906 and archived model runs, Nov-Apr 2024-25 and 2025-26 (held)
 - How much: each winter: 60 station-days, 20 of 10 mm or more, 8 storms
 - From: R2 verify/latest eccc_pairs.parquet, eccc_truth.parquet
 - Results: whistler-roundhouse.yml run log; private R2 verify/whistler-roundhouse/<run>/
-- Note: Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Waits for the counts run before it is bound.
+- Note: Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Counts run 52814267130; frozen 2026-12-30 before any past-winter gauge amount was read.
 
 ## Closed
 

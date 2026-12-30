@@ -2226,11 +2226,11 @@
    "id": "whistler-roundhouse",
    "title": "Whistler forecasts against the Roundhouse gauge",
    "owner": "forecasting",
-   "status": "draft",
+   "status": "bound",
    "files": [
     {
      "path": "claude/prereg-whistler-roundhouse-2026-12-30.md",
-     "sha256": "ca85f637773a68266c8c745d158f7c73ab3980b92ac2e7cecb30e9dec2a00f1d"
+     "sha256": "45edc12d96b3bbd4bfecadaf0f0671f3ec22969e476203f8a059fadea145605e"
     },
     {
      "path": "scripts/diag/whistler_roundhouse.py",
@@ -2243,7 +2243,7 @@
    "source": "R2 verify/latest eccc_pairs.parquet, eccc_truth.parquet",
    "results_where": "whistler-roundhouse.yml run log; private R2 verify/whistler-roundhouse/<run>/",
    "feeds": [],
-   "notes": "Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Waits for the counts run before it is bound.",
+   "notes": "Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Counts run 52814267130; frozen 2026-12-30 before any past-winter gauge amount was read.",
    "thread": "Models and weights",
    "stage": "testing",
    "does": "Checks our Whistler water, with and without the Canada factors, against the mountain's own gauge.",
@@ -2253,7 +2253,7 @@
     "Open-Meteo: ECMWF, GFS, GEM",
     "NBM"
    ],
-   "next": "Counts, then one score.",
+   "next": "One score.",
    "nextWho": "forecasting, Opus 5.6",
    "nextDate": "",
    "better": "",
