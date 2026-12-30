@@ -14,7 +14,7 @@
 - behind a switch, off: 7
 - running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 37
+- waiting for a test: 38
 - not collected: 1
 - failed: 8
 - dropped: 1
@@ -389,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (37)
+## waiting for a test (38)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -588,6 +588,15 @@
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
+
+### Whistler against its own mountain gauge (test)
+
+- Proof: run 52816328209 (2026-12-30, code 671955de): x1.0 LOWER than the Canada factors at 10 mm, leads 1-3; NO DIFFERENCE SHOWN against NBM
+- Feeds: Models and weights
+- Days since last use or test: 0
+- Next: Brian decides whether to design a proper test of the Whistler factor. Nothing changes until then. (forecasting, Opus 5.6)
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
 
 ### Middle of three when one model stands alone (trial)
 

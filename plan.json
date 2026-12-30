@@ -1138,6 +1138,36 @@
    "kind": "Test"
   },
   {
+   "id": "whistler-roundhouse",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Whistler against its own mountain gauge",
+   "does": "Checks our Whistler water, with and without the Canada factors, against the mountain's own gauge.",
+   "found": "At 10 mm, days 1-3, our water without the Canada factors scored lower than with them (0.53 against 0.58), because it calls fewer such days. No difference shown at 2.5 or 20 mm, or against NBM. One gauge, 355 m above the forecast point.",
+   "data": [
+    "Environment Canada gauges",
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "NBM"
+   ],
+   "next": "Brian decides whether to design a proper test of the Whistler factor. Nothing changes until then.",
+   "who": "forecasting, Opus 5.6",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "One gauge above the forecast point cannot set a factor.",
+   "last": "2026-12-30",
+   "links": [
+    {
+     "to": "canada-eccc",
+     "how": "Same factors, other resorts"
+    }
+   ],
+   "better": "",
+   "use": "",
+   "src": "run 52816328209 (2026-12-30, code 671955de): x1.0 LOWER than the Canada factors at 10 mm, leads 1-3; NO DIFFERENCE SHOWN against NBM",
+   "kind": "Test"
+  },
+  {
    "id": "lone-model",
    "thread": "Big storms",
    "stage": "stopped",
