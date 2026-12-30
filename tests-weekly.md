@@ -45,6 +45,7 @@ Data feeds as checked on 2026-12-30.
 | event-model | ready | 2026-11-30 (an earlier run; this entry itself has not run) | none set | No date | goals not in this copy |
 | test-c | live | run 51249998041, 2026-12-23 | none set | Switched on December 29, 2026, Wasatch only | goals not in this copy |
 | hrrr-member | stopped | run 45066700832, 2026-11-22 | none set | can't estimate | goals not in this copy |
+| canada-eccc | stopped | run 52717953143, 2026-12-30 | none set | can't estimate | goals not in this copy |
 | lone-model | stopped | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | nbm-hrrr | stopped | run 52553885962, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | gem-parts | trial | never | 2027-02-15 | Winter 2027-28 | goals not in this copy |
@@ -477,6 +478,17 @@ Data feeds as checked on 2026-12-30.
 - Found: Failed at 10 mm. (pointer: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02))
 - Data: feeds NOT CHECKED. So far: not counted. Needed: not stated.
 - Next: Done. (forecasting, Opus 5.6)
+- Could be used: can't estimate
+- Goal: goals not in this copy
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
+
+## canada-eccc: Do refit Canada water factors do better?
+
+- Last ran: run 52717953143, 2026-12-30
+- Found: The new factors did worse, so the old ones stay. Entry added 2026-12-30, after the result. (pointer: runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay)
+- Data: feeds NOT CHECKED. So far: not counted. Needed: not stated.
+- Next: Nothing. A new test needs its own entry. (forecasting)
 - Could be used: can't estimate
 - Goal: goals not in this copy
 - Make it better: no suggestion yet

@@ -16,7 +16,7 @@
 - collected but unused: 4
 - waiting for a test: 37
 - not collected: 1
-- failed: 7
+- failed: 8
 - dropped: 1
 
 ## in the live forecast (16)
@@ -735,7 +735,7 @@
 - Make it better: Peak-snow flights only
 - Put it to use: Check base-to-top ratios
 
-## failed (7)
+## failed (8)
 
 ### Height fix from the national blend (test)
 
@@ -797,6 +797,15 @@
 - Feeds: Models and weights
 - Days since last use or test: 38
 - Next: Done. (forecasting, Opus 5.6)
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
+
+### Do refit Canada water factors do better? (test)
+
+- Proof: runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay
+- Feeds: Models and weights
+- Days since last use or test: 0
+- Next: Nothing. A new test needs its own entry. (forecasting)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 

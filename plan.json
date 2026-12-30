@@ -1115,6 +1115,29 @@
    "kind": "Test"
   },
   {
+   "id": "canada-eccc",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "title": "Do refit Canada water factors do better?",
+   "does": "Tries new Canada water factors fitted on government gauges.",
+   "found": "The new factors did worse, so the old ones stay. Entry added 2026-12-30, after the result.",
+   "data": [
+    "Environment Canada gauges"
+   ],
+   "next": "Nothing. A new test needs its own entry.",
+   "who": "forecasting",
+   "when": "",
+   "launch": "",
+   "sort": "",
+   "basis": "",
+   "last": "2026-12-30",
+   "links": [],
+   "better": "",
+   "use": "",
+   "src": "runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay",
+   "kind": "Test"
+  },
+  {
    "id": "lone-model",
    "thread": "Big storms",
    "stage": "stopped",
