@@ -19,3 +19,4 @@
 - False job reds (12-30 09:51, #91/#92, health run 52725026433): job-watchdog and job-dynamical-history read "last success 12.7 h ago" although both had hourly successes up to 09:07; likely a stale answer from GitHub's runs list. Check the runs API before acting; cleared on the 10:07 health run, no change made.
 - wind-obs #93 (12-30): third ECCC outage of this kind (09:07 run 0/20; 10:07 run 20/20, 53 stations, 6 h window). Same as #82/#85, no change.
 - MeteoSwiss 12-29 12Z (#88): still incomplete at 10:08 on 12-30, under 1 h to our 23 h limit; treat as lost (second notification sent). #88 should clear on the next successful regional-eps run (not yet seen).
+- MeteoSwiss 12-29 12Z (#88): last-chance dispatch 10:57 on 12-30 (run 52735490119) found it still incomplete; lost. #88 should clear on the next successful run (13:07 or later). Already notified twice; do not repeat.
