@@ -106,7 +106,7 @@
     "PG959",
     "SLIDE"
    ],
-   "also": "The past-pool stations that are still collected and pass the guard",
+   "also": "The past-pool stations that are still collected, by the nws feed or by readings.source_this_winter, and pass the guard. That adds AFRC1, which the nws feed does not carry.",
    "from": "2026-12-24",
    "never_fitted_on": [
     "BRW",
@@ -247,12 +247,12 @@
   "D6": "Set when there are two winters of NBM 5.0."
  },
  "readings": {
-  "kinds": "Each station has one kind of reading, set from its past rows: hourly_peak when over half of its gust rows carry period 1h, else ordinary. Gust rows of the other kind are dropped and counted. The kind stays the same this winter, also when the station is then read through the Weather Service feed.",
+  "kinds": "Each station has one kind of reading, set from its past rows: hourly_peak when over half of its gust rows carry period 1h, else ordinary. Gust rows of the other kind are dropped and counted. The kind stays the same this winter.",
   "ordinary": "iem stations (airports): the past test's truth rules, this winter too, because the Weather Service relays the same airport reports. All others: the live test's nws feed rule.",
   "hourly_peak": [
    "HADS stations send the highest gust of the past hour (UPHRGZ). It is used, not dropped.",
    "A report counts only when its whole hour is inside 08:00 to 16:00 local. So a report ending after 08:00 and before 09:00 is dropped before the lift hours are read. A station reporting at ten to the hour then has at most 7 of 8 hours, and still needs 6.",
-   "A report with a mean of exactly 0 and no gust row is calm with a gust of 0: the loader writes no row for a gust of 0. Three hours of it is ice, by the ordinary rule.",
+   "A report with a mean of exactly 0 and no gust row is calm with a gust of 0: the Iowa loader writes no row for a gust of 0. Three hours of it is ice, by the ordinary rule. This holds for rows of the Iowa loader only, never for the Weather Service feed, where a gust that is not there is missing.",
    "Otherwise the nws feed rule: no gust says nothing, a mean over the line is windy, a gust without a mean is judged by the gust. Ice rules unchanged."
   ],
   "two_that_differ": {
@@ -265,7 +265,43 @@
   },
   "why_apart": "An hourly peak catches every gust and an ordinary report only recent ones, and fire-weather masts are lower than airport masts. The same wind reads differently. So the two kinds never share a multiplier (fit.per_kind_of_reading).",
   "ski_area_stations": "The eight count as ordinary. They have no past rows to set a kind from, they are read by the same nws feed rule as the locked test's new summits, and a resort uses the ordinary multiplier. Not proven: a station's gust may be the highest of its whole reporting interval. If so it reads high for every candidate alike, which shows in the middle of its log ratio (a diagnostic, decides nothing).",
-  "hads_this_winter": "Confirmed: a HADS station keeps the kind set from its past rows, and hourly_peak keeps its rules and its multiplier when it is read through the nws feed. It is the same instrument; the feed only drops the label (every gust there is marked obs)."
+  "source_this_winter": {
+   "rule": "A station of the past pool that is listed here is read this winter from the source its past winters came from (Iowa Environmental Mesonet, same loader code, same columns), and from nothing else.",
+   "iem-hads": [
+    "hads:AFRC1",
+    "hads:BLPC2",
+    "hads:CIMN5",
+    "hads:DJTC2",
+    "hads:DRYC2",
+    "hads:DUCC1",
+    "hads:HMDC1",
+    "hads:HVSC1",
+    "hads:KNXN2",
+    "hads:LVPN5",
+    "hads:MIDN5",
+    "hads:MMNV1",
+    "hads:PCRI1",
+    "hads:PVPN2",
+    "hads:RNYC1",
+    "hads:SODC2",
+    "hads:TADC1",
+    "hads:TAPC2",
+    "hads:TRUN5",
+    "hads:WDRN5",
+    "hads:WFRV1"
+   ],
+   "iem-rwis": [
+    "rwis:UTMON"
+   ],
+   "all_others": "The nws feed, as before. Their days are already on record and scored, so their source does not change.",
+   "why": "The Weather Service feed has a gust on about half of these stations' reports (median 47% of the reports with a speed, run 52652834627), so a lift day almost never reaches 6 hours. The Iowa archive had a gust in 94 to 100% of the hours with a speed at 20 of the 21 fire-weather stations in October and November 2026 (Mount Mansfield 79%), and 99% at UTMON (run 51516589462). The multipliers for hourly peaks were fitted on the Iowa rows.",
+   "never_mixed": "No hour, day or station is filled from the nws feed. When the Iowa source has no answer the hours are missing, the station is named, and its days wait for the next run.",
+   "from": "2026-12-24, the first day of this winter, as for every other station. Readings are fetched from 2026-12-01, because the ice rules and the days before look back; earlier ones are in the archive.",
+   "stored": "wind/dev/obs/ in the private bucket, rows as the Iowa loader writes them. Months loaded later into the archive are the same rows; the newest fetch counts.",
+   "on_record": "Every recorded station-day says which source it was read from. A recorded day of a station listed here without its Iowa source is set aside: not counted, not scored, not treated as done, and its number is printed. The one exception to 'a day once recorded is never recalculated'.",
+   "kind_check": "The column each station's gust came from is printed. A station whose column is of the other kind than its set kind is named; its gusts are dropped by the kinds rule.",
+   "feed_rule": "Unchanged for every station: a report without a gust says nothing. No gust is never read as calm, and 6 lift hours stay the minimum."
+  }
  },
  "places": {
   "regions": "As region_of() in dev_stations.py: Northeast (east of 80 W), Sierra (west of 114.04 W), New Mexico (south of 37 N), Tetons-Yellowstone (43 N and north), Wasatch (west of 109.05 W), else Colorado. Approved.",
@@ -306,6 +342,19 @@
    "what": [
     "readings.two_that_differ: dropped as missing and counted; a station-winter over 2% is out; the run stops only when over 10% of them are"
    ]
+  },
+  {
+   "date": "2026-12-29, after the first weekly run",
+   "seen": "The first weekly run (52635505205): 57 ordinary station-days of 24 to 27 December, 3 windy, and every candidate's CSI on them (all equal but D4, which was lower), plus 4 days at a station shown apart. No day of a fire-weather station or of UTMON was printed or scored; 8 recorded days belong to stations not counted, which ones is not known. The past-winter scores of both kinds. Counts of arriving rows (52652834627, 51516589462).",
+   "why": "No fire-weather station was counted: the nws feed leaves out about half their gusts.",
+   "what": [
+    "readings.source_this_winter: 21 fire-weather stations from iem-hads and UTMON from iem-rwis, the sources of their past winters; replaces hads_this_winter",
+    "the calm rule for a mean of 0 without a gust holds for the Iowa loader's rows only",
+    "AFRC1 joins this winter's stations"
+   ],
+   "not_changed": "The feed rule, the 6 hours, the 70% rule, the kinds, the fitted numbers, the candidates, step_up and every day already counted. The locked live test.",
+   "effect_on_e": "Table 'both' of (e) now holds both kinds, as written before any score. Its 20 windy station-days may come sooner: about 1.1 a day instead of 0.75, a guess from the past rate of 2.4% at hourly-peak stations. On past winters D2's gain on D0R was smaller at those stations (+0.113) than at ordinary ones (+0.151), so the change does not favour D2 by size.",
+   "last": "This is the last change of source or reading rule that reaches back to 24 December. Once a day of these stations has been scored, a further change counts only for days after it is on main."
   }
  ]
 }
