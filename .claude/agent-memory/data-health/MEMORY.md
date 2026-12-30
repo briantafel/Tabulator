@@ -16,3 +16,6 @@
 - job-terrain-refresh (#89, 12-30): le-massif and mont-sainte-anne fail the anchor check (NBM box max 0.2 in vs IFS ~7 in) on the 03:12-05:12 runs. Map/forecast logic, not ours to change; on Open Issues as Brian's call. Don't repeat the notification for this.
 - #89 cleared (12-30 08:12 refresh run 52709521523): both maps rendered as terrain only, no snow layers, because the new blend was under 0.5 in. NBM had been near-dry while an older blend was high; the refusal needs no decision unless it returns.
 - wind-world 08:07 12-30 (run 52708814524): IEM connect timeout on ENEV only, transient; one dispatch (mode=live, dry_run=false: the dispatch default is dry_run=true) run 52716352734 green.
+- False job reds (12-30 09:51, #91/#92, health run 52725026433): job-watchdog and job-dynamical-history read "last success 12.7 h ago" although both had hourly successes up to 09:07; likely a stale answer from GitHub's runs list. Check the runs API before acting; cleared on the 10:07 health run, no change made.
+- wind-obs #93 (12-30): third ECCC outage of this kind (09:07 run 0/20; 10:07 run 20/20, 53 stations, 6 h window). Same as #82/#85, no change.
+- MeteoSwiss 12-29 12Z (#88): still incomplete at 10:08 on 12-30, under 1 h to our 23 h limit; treat as lost (second notification sent). #88 should clear on the next successful regional-eps run (not yet seen).
