@@ -468,7 +468,7 @@
 - Proof: run 52627380031 (2026-12-29), past winters only; checked by the verifier. claude/results-wind-dev-2026-12-29.md
 - Feeds: Wind
 - Days since last use or test: 1
-- Next: Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6)
+- Next: Build the Iowa source for the fire-weather stations, then weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (data-engineer, Sonnet 5.6, to build; ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6)
 - Make it better: Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.
 - Put it to use: Finds the candidate that replaces plain HRRR.
 

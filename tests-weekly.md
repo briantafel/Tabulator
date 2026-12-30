@@ -210,7 +210,7 @@ Data feeds as checked on 2026-12-30.
 - Last ran: run 52627380031, 2026-12-29
 - Found: First score, five past winters: correcting HRRR for height and exposure (D2) lifts the hit score from 0.33 to 0.40, mostly by cutting false warnings from 58 to 43 in 100. Few of these stations are sharp summits, and this winter is not checked yet. (pointer: run 52627380031 (2026-12-29), past winters only; checked by the verifier. claude/results-wind-dev-2026-12-29.md)
 - Data: feeds arriving. So far: not counted. Needed: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more).
-- Next: Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6), 2027-01-21
+- Next: Build the Iowa source for the fire-weather stations, then weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (data-engineer, Sonnet 5.6, to build; ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6), 2027-01-21
 - Could be used: can't estimate. A candidate still needs its own test on later days.
 - Goal: goals not in this copy
 - Make it better: Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.
