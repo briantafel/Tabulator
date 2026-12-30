@@ -1,97 +1,154 @@
 {
- "generatedAt": "2026-12-30T15:12:09.715Z",
+ "generatedAt": "2026-12-30T16:11:42.426Z",
  "forecastGeneratedAt": "2026-12-30T06:08:05.468Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-30T15:12:03.997Z",
+ "blendGeneratedAt": "2026-12-30T16:11:39.362Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-30T16:11:42.426Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-30",
   "to": "2027-01-03",
   "days": 5,
   "toLabel": "Sunday Jan 3"
  },
- "overview": null,
+ "overview": "Several Pacific systems move through the West this week. The Sierra and the Wasatch get an atmospheric river and a deepening trough on Wednesday and Thursday, with more snow on the weekend. Oregon and Washington stay unsettled, and the Rockies get a mix of storms and wind.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 137\", 70\" of it Wednesday. The National Weather Service has heavy snow at Bear Valley Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Bear Valley from Tuesday to Saturday."
+   "text": "A strong Pacific storm is bringing heavy snow and wind to the Sierra. A Blizzard Warning runs until 4 AM Saturday. Bear Valley expects the biggest stretch, with 70 inches Wednesday and 33 on Thursday, for a total of 134\". Winds are strong, and travel over the passes is advised against.",
+   "basis": "34lmop"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 126\", 67\" of it Wednesday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Kirkwood from Tuesday to Saturday."
+   "text": "Heavy snow and strong southwest wind affect Tahoe through Wednesday and Thursday under the same storm. A Blizzard Warning is in effect until Saturday. Kirkwood leads with 68 inches on Wednesday, and Sunday brings another heavy-snow day. Gusts reach 79 mph on Wednesday.",
+   "basis": "inspsg"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 97\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Wednesday night, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Tuesday to Saturday."
+   "text": "The Eastern Sierra sits under the same blizzard, with peak snow and wind through Wednesday night. Mammoth expects 45 inches Wednesday, and June Mountain sees 36. A second round of heavy snow is likely Friday, and forecasters say confidence in its amount is lower. An Avalanche Watch is in effect Tuesday through Wednesday.",
+   "basis": "bcj8de"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Brighton is forecast for about 62\". Solitude and Alta follow. Winter Weather Advisory at Brighton from Wednesday night to Friday."
+   "text": "Snow comes to the Wasatch Thursday and Friday, with heavier snow again Saturday. Brighton leads with 26 inches Thursday. The Weather Service calls for heavy snow in the mountains, with the snow line near 5,600 to 6,600 feet. Winds are strong Thursday. A Winter Weather Advisory runs from Wednesday night to Friday.",
+   "basis": "881rmz"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Jackson Hole is forecast for about 36\". Grand Targhee and Sun Valley follow. Winter Storm Warning at Jackson Hole from Wednesday to Thursday night."
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 24\". Whistler follows. Heavy snow at Cypress Mountain Wednesday, Thursday and Sunday."
+   "text": "An atmospheric river is feeding moisture into western Wyoming and southeast Idaho. Jackson Hole expects 16 inches Thursday, and Sun Valley gets 20 on Wednesday. Snow falls at valley level at times. A Winter Storm Warning runs through Thursday night. Wind is strong east of the Divide.",
+   "basis": "1r71ona"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 24\", 12\" of it Sunday. Mt. Hood Meadows and Timberline follow. The National Weather Service has heavy snow at Mt. Hood Meadows Wednesday. Winter Weather Advisory at Mt. Bachelor from Tuesday night to Thursday."
+   "text": "Oregon's Cascades get snow from a cold front Wednesday and again as a deep trough arrives Friday into the weekend. Mt. Bachelor expects 12 inches Sunday. Forecasters say confidence in advisory-level totals is low, but snow may reach lowland valleys. A Winter Weather Advisory is in effect through Thursday.",
+   "basis": "7cg1iz"
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain gets heavy snow Wednesday and again Thursday, with 8 inches on Wednesday. Whistler's snow is lighter, with snow at valley level around Thursday. Strong southeast wind hits West Vancouver Wednesday. Snow returns across the region on the weekend.",
+   "basis": "cnldhy"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 15\", 9\" of it Wednesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Wednesday."
+   "text": "RED Mountain is forecast for about 14\", 10\" of it Wednesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Wednesday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 16\", 13\" of it Saturday. Taos and Ski Santa Fe follow. The NWS is calling for more at Wolf Creek: 15 to 26 inches Friday night through Saturday night."
+   "text": "Snow arrives Saturday as a Pacific system moves in. Wolf Creek expects 11 inches Saturday, with the Weather Service raising the forecast to 15 to 26 inches from Friday night through Saturday night. Taos gets 8 inches Saturday. Strong southwest wind and gusts to 55 mph are forecast.",
+   "basis": "1bwiuzf"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Telluride is forecast for about 12\", 8\" of it Saturday. Steamboat and Crested Butte follow."
+   "text": "Telluride and Steamboat see snow Saturday and Sunday from the same Pacific system. Telluride expects 8 inches Saturday and 4 Sunday. Steamboat gets 7 inches Sunday. Forecasters have the storm track shifting north, so eastern snowfall is trending lower.",
+   "basis": "1opwoop"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 13\", 7\" of it Wednesday. Sun Peaks and SilverStar follow. Heavy snow at Big White Wednesday."
+   "text": "Big White gets 7 inches Wednesday, with a snow line near 1,000 metres. Sun Peaks and SilverStar see lighter snow Wednesday and Thursday. Kelowna has snow Saturday.",
+   "basis": "tme0u7"
   },
   {
    "key": "the Northeast",
    "title": "Northeast",
-   "text": "Stowe is forecast for about 7\", all of it Wednesday. Smugglers' Notch and Jay Peak follow."
+   "text": "Vermont's ski areas get a quick burst of snow Wednesday, with about 6 inches at Smugglers' Notch, Stowe and Jay Peak. Northwest wind gusts reach 37 to 38 mph.",
+   "basis": "172yygb"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-30T15:12:03.997Z"
+   "issuedAt": "2026-12-30T16:11:39.362Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-30T06:16:56.414Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-30T13:03:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-30T10:58:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-30T05:43:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-30T10:16:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-30T11:37:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-30T12:23:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-30T13:49:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-30T11:20:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-30T11:20:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-30T12:08:00+00:00"
+  },
+  {
+   "name": "NWS BTV Area Forecast Discussion",
+   "issuedAt": "2026-12-30T11:22:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-30T15:12:09.715Z"
+   "issuedAt": "2026-12-30T16:11:42.426Z"
   }
  ],
  "api": {
   "day": "2026-12-30",
-  "calls": 7
+  "calls": 8
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
