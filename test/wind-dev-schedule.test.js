@@ -13,7 +13,7 @@ test("the Worker starts wind-dev Tuesdays 16:07 UTC and no other time", () => {
   }
 });
 
-test("the dispatch the Worker sends says mode week (the manual default, sample, stores nothing)", async (t) => {
+test("the dispatch the Worker sends says mode week (sample stores nothing)", async (t) => {
   const sent = [];
   t.mock.method(globalThis, "fetch", async (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return { status: 204 }; });
   t.mock.method(console, "log", () => {});
@@ -29,4 +29,10 @@ test("a failed or cancelled run opens an issue that carries the run link and not
   assert.equal(wf.permissions.issues, "write");
   assert.match(step.with.script, /const body = `Run: \$\{context\.serverUrl\}\/\$\{owner\}\/\$\{repo\}\/actions\/runs\/\$\{context\.runId\}`;/);
   assert.doesNotMatch(step.with.script, /readFileSync|process\.env/);
+});
+
+test("a run started without a mode is a week run, so a rerun cannot turn the health check green without doing the week", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const yml = await readFile(new URL("../.github/workflows/wind-dev.yml", import.meta.url), "utf8");
+  assert.match(yml, /options: \[sample, pull, week, score-past\]\n\s+default: week\n/);
 });

@@ -16,7 +16,7 @@ on:
       mode:
         type: choice
         options: [sample, pull, week, score-past]
-        default: sample
+        default: week
 
 permissions:
   contents: read
