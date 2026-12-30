@@ -1,8 +1,8 @@
 # First wind development score: five past winters (2026-12-29)
 
-**Three corrections beat plain HRRR on past winters. None may join the live test yet: the check on this winter's days (condition e) has not been read.** Best guess to join is D2, around mid-January.
+**On ordinary readings, three corrections beat plain HRRR on past winters (at hourly-peak stations none does: D2 and D5 tie it and D1 is below it). None may join the live test yet: the check on this winter's days (condition e) has not been read.** Best guess to join is D2, around mid-January.
 
-Run 52627380031 (`wind-dev.yml`, score-past, commit 9f506a72), scored once. 27,921 station-days at 45 stations, 1,347 of them windy (gust over 45 mph in lift hours), winters 2021-22 to 2025-26. All 906 HRRR runs were held. Every score is on a region and a winter left out of the fit. Development, not a verdict. Not yet checked by the verifier.
+Run 52627380031 (`wind-dev.yml`, score-past, commit 9f506a72), scored once. 27,921 station-days at 45 stations, 1,347 of them windy (gust over 45 mph in lift hours), winters 2021-22 to 2025-26. All 906 HRRR runs were held. Every score is on a region and a winter left out of the fit. Development, not a verdict. Scores and step-up logic checked by the verifier. One more score-past run is expected, only to print the fitted numbers; it must reproduce these scores.
 
 ## The result
 Ordinary readings: 14,802 station-days, 1,036 windy. This is the kind a resort would use.
@@ -31,30 +31,21 @@ Ordinary readings: 14,802 station-days, 1,036 windy. This is the kind a resort w
 - **It holds at 30 mph:** D2 0.556 and D5 0.563, against 0.507.
 
 ## What it does not show
-- **That it works at ski summits.** Only 12 of the 45 stations are sharply exposed. Of those that send ordinary readings, four are the Colorado four and one is not (Monte Cristo).
+- **That it works at ski summits.** Only 12 of the 45 stations are sharply exposed. How many of them send ordinary readings is not settled: the Colorado four and Monte Cristo do, and four fire-weather stations in the pool are also classed ordinary; if two of those are the sharp ones (likely, not proven), the count is seven.
 - **A wide result.** The Colorado four supply about 7 in 10 of the windy days in the table above (estimated from the past test's counts, run 52542696847).
-- **A gain at the fire-weather stations.** Their readings are the highest gust of the past hour (13,119 station-days, 311 windy). There D2 scores 0.193 and D5 0.191, level with plain HRRR at 0.192, though HRRR gets there with 4.0 warnings per windy day against about 1. D2 is still wrong in 68% of its warnings there.
+- **A gain at the fire-weather stations.** Their readings are the highest gust of the past hour (13,119 station-days, 311 windy). There D2 scores 0.193 and D5 0.191, level with plain HRRR at 0.192 (D1 is well below, at 0.132), though HRRR gets there with 4.0 warnings per windy day against about 1. D2 is still wrong in 68% of its warnings there.
 - **That D2 beats D5.** They are 0.014 apart and no range was made for that gap.
 - **How wide the doubt really is.** The ranges come from resampling weeks, not stations. They do not cover how a new mountain might differ. Seven candidates were tried, so the best looks better than it is.
 - **Which winters and regions gained.** The run says the bars were met (4 of 5 winters, over half the regions). The split is in the private result file, not in the log.
 - Anything about this winter, day 2 or later, lift closures, or a paid forecast.
 
 ## Does one join the live test now? No
-The rules set before any score say: nothing steps up while (e) is open, and open is not a pass. (e) needs a weekly run that shows at least 20 windy station-days this winter. The weekly mode has never been run. The fitted numbers are also only in the private bucket (`fit.json` of this run), and the rules file must quote them exactly. So no rules file is written, not even a draft that could be taken for one.
+The rules set before any score say: nothing steps up while (e) is open, and open is not a pass. (e) needs a weekly run that shows at least 20 windy station-days this winter. The first weekly run (52635505205, started by hand) counted 3 windy station-days of 57, over 24-27 December, and no fire-weather station; that gap is being traced. The fitted numbers are also only in the private bucket (`fit.json` of this run), and the rules file must quote them exactly. So no rules file is written, not even a draft that could be taken for one.
 
-**When.** On past rates the 39 open stations give about 1 windy station-day a day, counted from 24 December, and a run sees days up to two days back.
-
-| | Date |
-|---|---|
-| First scheduled reading, likely too few | 5 January |
-| About even odds of reaching 20 | 12 January |
-| Likely | 14 to 19 January, sooner if stormy |
-| Rules on main 14 January: first counted day | 16 January, 105 of the main test's 117 days |
-
-The plan said "about two weeks"; nearer three is my estimate now. The wait costs little: about 12 counted days of 117.
+**When.** The first weekly run shows about 0.75 windy station-days a day (a very small sample). At that rate 20 arrive around 19-20 January. Rules merged around then count from two days later, about 99 of the main test's 117 days, with the same May look.
 
 **Which one, decided now, before this winter's days are seen:**
-- **D2 takes one place** if its (e) holds at the first run that reaches 20 windy station-days.
+- **D2 takes one place** if its (e) holds on the latest weekly run when its rules file is written, which needs at least 20 windy station-days.
 - **D1 does not:** it is D2 without exposure, and scored lower.
 - **D5 does not:** it uses the same exposure in a rougher form, so it would mostly repeat D2 and add its own chance of a lucky pass. It steps in only if D2's (e) fails and its own holds.
 - **The second place stays free** for a new idea from the list below. After about mid-February too few days are left for the May look.
@@ -70,7 +61,7 @@ Sizes are guesses. Each idea adds to the count of tries, now seven, on the same 
 
 | # | What | Why | Guess at the gain | Effort | Who |
 |---|---|---|---|---|---|
-| 1 | Run the weekly job now, then on its Tuesday schedule | Opens the way for D2 and shows any fault early | None itself; it unlocks +0.07 | 10 minutes | ops, Sonnet |
+| 1 | Put the weekly job on its Tuesday schedule, and fix the missing fire-weather days | Opens the way for D2 | None itself; it unlocks +0.07 | Small; the schedule needs Brian's approval | ops and data-engineer, Sonnet |
 | 2 | Print the fitted numbers and the gains by winter and region in the log | The rules file needs the first; we are blind to the second | None itself | Small | data-engineer, Sonnet |
 | 3 | Exposure measured wider: 1, 2 and 5 km, not only 500 m | Exposure was the largest step after height (+0.029 from D1 to D2) | +0.01 to +0.03 | Heights at 45 + 15 points, no new weather data | forecasting, Opus; data-engineer, Sonnet |
 | 4 | Later HRRR run (00z, out in the evening), alone and averaged with 18z | Six hours fresher; averaging calms single-run noise. For day 1 it still arrives the evening before | +0.01 to +0.03 | One pull, about 30 minutes | data-engineer, Sonnet |

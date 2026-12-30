@@ -989,7 +989,7 @@
      "label": "condition (e) on this winter's days: needs 20 windy station-days, about even odds by 2027-01-12, likely by 2027-01-19"
     }
    ],
-   "needs": "Weekly runs at the open stations (never run yet, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked",
+   "needs": "Weekly runs at the open stations (run once by hand on 2026-12-29, and not scheduled yet: ops). HRRR for the past winters is held. NBM is parked",
    "how_much": "No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more)",
    "source": "R2 wind-obs, NOAA HRRR archive",
    "results_where": "claude/results-wind-dev-2026-12-29.md; private R2 wind/dev/score/ and wind/dev/week/, and the run log of wind-dev.yml",
@@ -997,7 +997,7 @@
     "wind-obs"
    ],
    "look_note": "runs weekly; one week's score is mostly noise",
-   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). First score: run 52627380031, 7 candidates tried; do not rerun. Decided 2026-12-29, before any day of this winter was scored: D2 joins the live test if its (e) holds at the first run with 20 windy station-days; D5 only if D2's fails and its own holds; the second place stays free for a new idea. The rules file needs D2's fitted numbers, which are only in private R2 (fit.json of that run). dev-track.json may change; update its hash here.",
+   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). First score: run 52627380031, 7 candidates tried; one more run is expected only to print the fitted numbers, and must reproduce the scores. Decided 2026-12-29, before any day of this winter was scored: D2 joins the live test if its (e) holds on the latest weekly run, with at least 20 windy station-days, when its rules are written; D5 only if D2's fails and its own holds; the second place stays free for a new idea. The rules file needs D2's fitted numbers, which are only in private R2 (fit.json of that run). dev-track.json may change; update its hash here.",
    "page_id": "wind-dev",
    "thread": "Wind",
    "stage": "testing",
@@ -1009,7 +1009,7 @@
    ],
    "next": "Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test.",
    "nextWho": "ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6",
-   "nextDate": "2027-01-12",
+   "nextDate": "2027-01-19",
    "better": "Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.",
    "use": "Finds the candidate that replaces plain HRRR.",
    "links": [],
@@ -1022,7 +1022,7 @@
    },
    "resultPointer": "run 52627380031 (2026-12-29), past winters only; verifier check pending. claude/results-wind-dev-2026-12-29.md",
    "pageTitle": "Making wind better every week",
-   "lever": "Run the weekly job now and put it on its Tuesday schedule",
+   "lever": "Put the weekly run on its Tuesday schedule and fix the missing fire-weather days",
    "cannot": "Proof on days nobody has used"
   },
   {
