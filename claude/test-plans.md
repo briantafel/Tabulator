@@ -230,17 +230,6 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Results: not stated
 - Note: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut.
 
-### whistler-roundhouse: Whistler forecasts against the Roundhouse gauge
-
-- Status: bound. Owner: forecasting.
-- Plan: `claude/prereg-whistler-roundhouse-2026-12-30.md`, `scripts/diag/whistler_roundhouse.py`
-- Looks: not stated
-- Needs: ECCC daily precipitation at 1108906 and archived model runs, Nov-Apr 2024-25 and 2025-26 (held)
-- How much: each winter: 60 station-days, 20 of 10 mm or more, 8 storms
-- From: R2 verify/latest eccc_pairs.parquet, eccc_truth.parquet
-- Results: whistler-roundhouse.yml run log; private R2 verify/whistler-roundhouse/<run>/
-- Note: Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Counts run 52814267130; frozen 2026-12-30 before any past-winter gauge amount was read.
-
 ## Closed
 
 ### ensemble-row-hindcast: Hindcast of the Looking ahead ensemble-odds row
@@ -361,6 +350,13 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Status: done. Owner: forecasting.
 - Plan: `claude/canada-water-refit-test.md`
 - Results: runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay
+
+### whistler-roundhouse: Whistler forecasts against the Roundhouse gauge
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/prereg-whistler-roundhouse-2026-12-30.md`, `scripts/diag/whistler_roundhouse.py`
+- Results: run 52816328209 (2026-12-30, code 671955de): against blend Canada, BLEND x1.0 LOWER; against NBM, NO DIFFERENCE SHOWN. Leads 1-3, both winters: 918 rows, 306 station-days (142 / 78 / 32 at 2.5 / 10 / 20 mm), 29 storms (11 and 18). CSI 10 mm: x1.0 0.53, Canada 0.58, NBM 0.50. x1.0 minus Canada -0.047 (95% -0.085 to -0.012; 2024-25 -0.043, -0.089 to +0.011; 2025-26 -0.050, -0.122 to -0.001); 2.5 mm +0.002 (-0.015 to 0.018); 20 mm +0.008 (-0.038 to 0.049). x1.0 minus NBM: 10 mm +0.029 (-0.014 to 0.075), 2.5 mm +0.020 (-0.027 to 0.069), 20 mm +0.076 (-0.027 to 0.196). Volume over gauge: x1.0 1.06 (0.92 to 1.22), Canada 1.25 (1.08 to 1.44), NBM 0.85 (0.72 to 0.99); no verdict on volume. Reading: with equal numbers of calls x1.0, Canada and NBM all score 0.55, so Canada's lead comes from calling 10 mm more often (1.14 against 1.02 times the gauge's days), not from telling days apart better. The sign holds with days after a gap kept and with the gauge at x1.25, x1.5 and x2; with the gauge day one earlier it goes to +0.007, but that day matches ECMWF worse (0.50 against 0.79). By the plan this is a reason for a proper test, not for putting the Canada factors back. HRDPS not scored: no past winters at Whistler. Verifier check pending
+- Note: Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Counts run 52814267130; frozen 2026-12-30 before any past-winter gauge amount was read.
 
 ## Data held, reserved or set aside
 

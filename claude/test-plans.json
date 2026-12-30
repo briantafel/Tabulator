@@ -2226,7 +2226,7 @@
    "id": "whistler-roundhouse",
    "title": "Whistler forecasts against the Roundhouse gauge",
    "owner": "forecasting",
-   "status": "bound",
+   "status": "done",
    "files": [
     {
      "path": "claude/prereg-whistler-roundhouse-2026-12-30.md",
@@ -2245,15 +2245,15 @@
    "feeds": [],
    "notes": "Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Counts run 52814267130; frozen 2026-12-30 before any past-winter gauge amount was read.",
    "thread": "Models and weights",
-   "stage": "testing",
+   "stage": "stopped",
    "does": "Checks our Whistler water, with and without the Canada factors, against the mountain's own gauge.",
-   "found": "Not read yet.",
+   "found": "At 10 mm, days 1-3, our water without the Canada factors scored lower than with them (0.53 against 0.58), because it calls fewer such days. No difference shown at 2.5 or 20 mm, or against NBM. One gauge, 355 m above the forecast point.",
    "dataUsed": [
     "Environment Canada gauges",
     "Open-Meteo: ECMWF, GFS, GEM",
     "NBM"
    ],
-   "next": "One score.",
+   "next": "Brian decides whether to design a proper test of the Whistler factor. Nothing changes until then.",
    "nextWho": "forecasting, Opus 5.6",
    "nextDate": "",
    "better": "",
@@ -2267,11 +2267,16 @@
    "usableEstimate": "",
    "usableSort": "",
    "usableBasis": "One gauge above the forecast point cannot set a factor.",
-   "lastRun": null,
-   "resultPointer": "prereg-whistler-roundhouse-2026-12-30.md",
+   "lastRun": {
+    "run": 52816328209,
+    "date": "2026-12-30"
+   },
+   "resultPointer": "run 52816328209 (2026-12-30, code 671955de): x1.0 LOWER than the Canada factors at 10 mm, leads 1-3; NO DIFFERENCE SHOWN against NBM",
    "pageTitle": "Whistler against its own mountain gauge",
    "lever": "",
-   "cannot": ""
+   "cannot": "",
+   "result": "run 52816328209 (2026-12-30, code 671955de): against blend Canada, BLEND x1.0 LOWER; against NBM, NO DIFFERENCE SHOWN. Leads 1-3, both winters: 918 rows, 306 station-days (142 / 78 / 32 at 2.5 / 10 / 20 mm), 29 storms (11 and 18). CSI 10 mm: x1.0 0.53, Canada 0.58, NBM 0.50. x1.0 minus Canada -0.047 (95% -0.085 to -0.012; 2024-25 -0.043, -0.089 to +0.011; 2025-26 -0.050, -0.122 to -0.001); 2.5 mm +0.002 (-0.015 to 0.018); 20 mm +0.008 (-0.038 to 0.049). x1.0 minus NBM: 10 mm +0.029 (-0.014 to 0.075), 2.5 mm +0.020 (-0.027 to 0.069), 20 mm +0.076 (-0.027 to 0.196). Volume over gauge: x1.0 1.06 (0.92 to 1.22), Canada 1.25 (1.08 to 1.44), NBM 0.85 (0.72 to 0.99); no verdict on volume. Reading: with equal numbers of calls x1.0, Canada and NBM all score 0.55, so Canada's lead comes from calling 10 mm more often (1.14 against 1.02 times the gauge's days), not from telling days apart better. The sign holds with days after a gap kept and with the gauge at x1.25, x1.5 and x2; with the gauge day one earlier it goes to +0.007, but that day matches ECMWF worse (0.50 against 0.79). By the plan this is a reason for a proper test, not for putting the Canada factors back. HRDPS not scored: no past winters at Whistler. Verifier check pending",
+   "useStatus": "waiting for a test"
   }
  ],
  "to_rule_on": {
