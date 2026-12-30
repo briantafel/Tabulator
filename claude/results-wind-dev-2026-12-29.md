@@ -1,6 +1,6 @@
 # First wind development score: five past winters (2026-12-29)
 
-**On ordinary readings, three corrections beat plain HRRR on past winters (at hourly-peak stations none does: D2 and D5 tie it and D1 is below it). None may join the live test yet: the check on this winter's days (condition e) has not been read.** Best guess to join is D2, around mid-January.
+**On ordinary readings, three corrections beat plain HRRR on past winters (at hourly-peak stations none does: D2 and D5 tie it and D1 is below it). None may join the live test yet: the check on this winter's days (condition e) has not been read.** Best guess to join is D2, around January 21.
 
 Run 52627380031 (`wind-dev.yml`, score-past, commit 9f506a72), scored once. 27,921 station-days at 45 stations, 1,347 of them windy (gust over 45 mph in lift hours), winters 2021-22 to 2025-26. All 906 HRRR runs were held. Every score is on a region and a winter left out of the fit. Development, not a verdict. Scores and step-up logic checked by the verifier. One more score-past run is expected, only to print the fitted numbers; it must reproduce these scores.
 
@@ -42,7 +42,9 @@ Ordinary readings: 14,802 station-days, 1,036 windy. This is the kind a resort w
 ## Does one join the live test now? No
 The rules set before any score say: nothing steps up while (e) is open, and open is not a pass. (e) needs a weekly run that shows at least 20 windy station-days this winter. The first weekly run (52635505205, started by hand) counted 3 windy station-days of 57, over 24-27 December, and no fire-weather station; that gap is being traced. The fitted numbers are also only in the private bucket (`fit.json` of this run), and the rules file must quote them exactly. So no rules file is written, not even a draft that could be taken for one.
 
-**When.** The first weekly run shows about 0.75 windy station-days a day (a very small sample). At that rate 20 arrive around 19-20 January. Rules merged around then count from two days later, about 99 of the main test's 117 days, with the same May look.
+**When.** The first weekly run shows about 0.75 windy station-days a day, from only 3 windy days, so the date is a guess. At that rate the 20th windy day falls around 19-20 January and shows in a run about 21 January (runs score days two days back). A run started by hand on 21-22 January would let the rules count about 97 of the main test's 117 days; waiting for the next Tuesdays would mean the 26 January run and about 93. Same May look.
+
+**Added after a print-only rerun (run 52647854528, 2026-12-30), whose 48 score rows are identical to the first run.** The fitted numbers and the winter and region gains are now in its log. Against D0R (the weaker reference, not D0), D2 gains in all 5 winters (+0.103 to +0.163) and in 4 of the 5 regions with 20 or more windy station-days. **D2 is worse than D0R in New Mexico (-0.024 on 99 windy station-days), where D5 gains (+0.106).** Wherever this page says the split or the numbers are only in the private file, or that one more run is expected, this replaces it.
 
 **Which one, decided now, before this winter's days are seen:**
 - **D2 takes one place** if its (e) holds on the latest weekly run when its rules file is written, which needs at least 20 windy station-days.
