@@ -973,7 +973,7 @@
     },
     {
      "path": "scripts/wind/dev-track.json",
-     "sha256": "69aa8373991e16e6f696feab07b005cd79f9cc7b0ad0f4217deaa7a56f0ca596"
+     "sha256": "76093e8acad83d874fb41103a2d6957e4eaede72a4ef75e13260c132fab1c101"
     }
    ],
    "looks": [
@@ -997,7 +997,7 @@
     "wind-obs"
    ],
    "look_note": "runs weekly; one week's score is mostly noise",
-   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). First score: run 52627380031, 7 candidates tried; the print-only rerun 52647854528 reproduced them. Decided 2026-12-29, before any day of this winter was scored: D2 joins the live test if its (e) holds on the latest weekly run, with at least 20 windy station-days, when its rules are written; D5 only if D2's fails and its own holds; the second place stays free for a new idea. The rules file needs D2's fitted numbers, printed in the log of run 52647854528. dev-track.json may change; update its hash here.",
+   "notes": "Never reads the 15 stations of wind-live-season, or any within 2 km, from 2026-11-01 (scripts/wind/dev_guard.py). First score: run 52627380031, 7 candidates tried; the print-only rerun 52647854528 reproduced them. Decided 2026-12-29, before any day of this winter was scored: D2 joins the live test if its (e) holds on the latest weekly run, with at least 20 windy station-days, when its rules are written; D5 only if D2's fails and its own holds; the second place stays free for a new idea. The rules file needs D2's fitted numbers, printed in the log of run 52647854528. dev-track.json may change; update its hash here. Changed 2026-12-29 after the first weekly run (57 ordinary station-days seen, no fire-weather day): the fire-weather stations and UTMON are read from their past winters' source (claude/design-wind-hads-source-2026-12-29.md). No weekly run until that is built.",
    "page_id": "wind-dev",
    "thread": "Wind",
    "stage": "testing",
@@ -1007,8 +1007,8 @@
     "Station gusts",
     "HRRR"
    ],
-   "next": "Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test.",
-   "nextWho": "ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6",
+   "next": "Build the Iowa source for the fire-weather stations, then weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test.",
+   "nextWho": "data-engineer, Sonnet 5.6, to build; ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6",
    "nextDate": "2027-01-21",
    "better": "Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.",
    "use": "Finds the candidate that replaces plain HRRR.",

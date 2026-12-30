@@ -42,6 +42,7 @@ import on_main  # noqa: E402
 from r2 import Store  # noqa: E402
 
 STATIONS_FILE = HERE.parent / "wind" / "dev-stations.json"
+TRACK_FILE = HERE.parent / "wind" / "dev-track.json"
 PREFIX = "wind/dev/"
 PARSER_VERSION = "wind-dev-1"
 UTC = timezone.utc
@@ -88,10 +89,18 @@ def stations() -> dict[str, dict]:
     return json.loads(STATIONS_FILE.read_text())
 
 
+def source_this_winter() -> dict[str, str]:
+    """station -> the Iowa loader it is read from this winter (dev-track.json, readings.source_this_winter). Every other
+    station is read from the nws feed."""
+    rule = json.loads(TRACK_FILE.read_text())["readings"]["source_this_winter"]
+    return {s: model for model in ("iem-hads", "iem-rwis") for s in rule[model]}
+
+
 def open_stations(all_: dict, now: datetime) -> dict:
-    """This winter's stations: the past pool still collected live, and the ski-area ones, minus everything the guard
-    refuses now."""
-    return {s: m for s, m in all_.items() if m["live_nws"] and guard.allowed(s, m["lat"], m["lon"], now)}
+    """This winter's stations: the past pool still collected (by the nws feed, or listed in source_this_winter) and the
+    ski-area ones, minus everything the guard refuses now."""
+    listed = source_this_winter()
+    return {s: m for s, m in all_.items() if (m["live_nws"] or s in listed) and guard.allowed(s, m["lat"], m["lon"], now)}
 
 
 def winter_runs(model: str, winter: str) -> list[datetime]:

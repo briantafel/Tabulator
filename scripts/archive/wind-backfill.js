@@ -467,7 +467,7 @@ export function routes(s, kind) {
   const airport = /^K[A-Z]{3}$/.test(s.id);
   return kind === "ASOS" ? airport : !airport;
 }
-async function iemStation(id, netRe) {
+export async function iemStation(id, netRe) {
   let j;
   // IEM often refuses a connection for a while: one unanswered lookup leaves that station out (loudly), not the whole load
   try { j = await getJson(`https://mesonet.agron.iastate.edu/api/1/station/${id}.json`, { okEmpty404: true, tries: 5, timeout: 60000 }); }
@@ -478,7 +478,7 @@ async function iemStation(id, netRe) {
 
 /** Compare IEM's position of a station with NWS's. A difference over POS_MAX_KM, or a position that cannot be checked
  *  because NWS did not answer, leaves the station out and fails the run. A station NWS does not carry (404) passes. */
-async function placeError(nwsId, meta) {
+export async function placeError(nwsId, meta) {
   try {
     const j = await getJson(`https://api.weather.gov/stations/${nwsId}`, { accept: "application/geo+json", okEmpty404: true, tries: 3 });
     const g = j?.geometry?.coordinates;
@@ -487,7 +487,7 @@ async function placeError(nwsId, meta) {
 }
 
 /** Source adapters. prepare() -> {stations, notes}; fetchChunk(station, win, ctx) -> {rows, raw, rejected}. */
-const ADAPTERS = {
+export const ADAPTERS = {
   "iem-asos": {
     model: "iem-asos", spanMonths: 12,
     async prepare() {
@@ -649,7 +649,7 @@ async function ecccStations(kind) {
 
 /** HADS unit check: pair the last 3 days of IEM HADS readings with the NWS API's reading of the same station (km/h, unit stated by NWS)
  *  and find which unit makes them agree. Aborts the source when it matches no known unit. */
-async function checkHadsUnit(stations, notes) {
+export async function checkHadsUnit(stations, notes) {
   const end = Date.now() - 3600e3, start = end - 72 * 3600e3;
   const iso = (t) => new Date(t).toISOString().slice(0, 16) + "Z", isoS = (t) => new Date(t).toISOString().slice(0, 19) + "Z";
   const ratios = [], per = [];
