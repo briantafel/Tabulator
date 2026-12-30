@@ -64,7 +64,7 @@ import tempfile  # noqa: E402
 cfg = R.load_scenes()
 meta = {"snowbird": {"region": "Utah"}, "whistler": {"region": "Canada"}, "cypress": {"region": "Canada"}, "mt-baker": {"region": "Washington"}}
 for sc in cfg["scenes"]:
-    want = "copernicus" if sc["id"] in ("coast-whistler", "coast-cypress", "cascades-baker") else "usgs"
+    want = "copernicus" if sc["id"] in ("coast-whistler", "coast-cypress", "cascades-baker", "ne-jay") else "usgs"
     assert R.dem_source(sc, {**meta, **{c["id"]: {"region": "Canada"} for s2 in cfg["scenes"] if s2["region"] == "coast" for c in s2["chips"]}}) == want, sc["id"]
     # the live Wasatch scenes keep 3DEP (and their caches); the Coast scenes (Canadian chips) and Baker (scene says so) read Copernicus
 coast = {"id": "coast-t", "bbox_lonlat": [-123.5, 49.2, -122.8, 50.3], "chips": [{"id": "whistler"}, {"id": "cypress"}]}
