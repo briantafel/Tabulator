@@ -82,7 +82,7 @@ export const SCHEDULE = [
   // 2026-12-24 (Brian): the forward test's data check, Wednesday, an hour after issued-score. A red run opens an issue.
   { file: "forward-check.yml", every: 24, offset: 14, dow: 3 },
   // 2026-12-29 (Brian): the wind development track's weekly run (this winter's new runs and readings, then their score),
-  // Tuesday 16:07 UTC. `inputs` are sent with the dispatch: without mode "week" the manual default is `sample`, which stores nothing.
+  // Tuesday 16:07 UTC. `inputs` are sent with the dispatch: mode "week" is named so the row does not depend on the manual default.
   { file: "wind-dev.yml", every: 24, offset: 16, dow: 2, inputs: { mode: "week" } },
 ];
 
