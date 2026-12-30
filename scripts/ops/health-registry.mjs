@@ -45,6 +45,7 @@ export const JOBS = [
   J("refit-blend.yml", "forecasting", 168, 192, 1),
   J("issued-score.yml", "forecasting", 168, 192, 1),
   J("forward-check.yml", "forecasting", 168, 192, 1, { notBefore: "2026-12-30T18:00:00Z" }),
+  J("wind-dev.yml", "forecasting", 168, 192, 1, { notBefore: "2027-01-05T20:00:00Z" }),
   J("backfill.yml", "data-engineer", 24, 40, 1),
   J("synoptic.yml", "data-engineer", 24, 48, 1),      // GitHub cron only: starts 5-19 h late
   J("normals.yml", "data-engineer", 744, 840, 1),
