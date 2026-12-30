@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-29",
+ "asOf": "2026-12-30",
  "status": "Made by script from the test list, trials, ideas ledger and source list. It prints what is recorded; it scores nothing. No chat links in this copy: the weekly task must add them (--chats) before updating the page.",
  "items": [
   {
@@ -417,25 +417,25 @@
   {
    "id": "wind-dev",
    "thread": "Wind",
-   "stage": "design",
+   "stage": "testing",
    "title": "Making wind better every week",
    "does": "Tries better ways to forecast gusts every week, on five past winters and on stations outside the locked test.",
-   "found": "No result yet. The pull and the scorer are built and checked.",
+   "found": "First score, five past winters: correcting HRRR for height and exposure (D2) lifts the hit score from 0.33 to 0.40, mostly by cutting false warnings from 58 to 43 in 100. Few of these stations are sharp summits, and this winter is not checked yet.",
    "data": [
     "Station gusts",
     "HRRR"
    ],
-   "next": "Pull HRRR for the five past winters, make the last scorer changes, then the first result.",
-   "who": "data-engineer, Sonnet 5.6",
-   "when": "2027-01-03",
+   "next": "Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test.",
+   "who": "ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6",
+   "when": "2027-01-21",
    "launch": "",
    "sort": "",
    "basis": "A candidate still needs its own test on later days.",
-   "last": "",
+   "last": "2026-12-29",
    "links": [],
-   "better": "Sharp summits are what it lacks: their free history goes back only 7 days.",
+   "better": "Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.",
    "use": "Finds the candidate that replaces plain HRRR.",
-   "src": "claude/plan-wind-development-2026-12-29.md",
+   "src": "run 52627380031 (2026-12-29), past winters only; checked by the verifier. claude/results-wind-dev-2026-12-29.md",
    "kind": "Test"
   },
   {

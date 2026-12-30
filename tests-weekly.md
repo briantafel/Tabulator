@@ -1,8 +1,8 @@
-# Tests, week of 2026-12-29
+# Tests, week of 2026-12-30
 
 What is recorded. Nothing here was scored for this report. Minimum samples are counted in storms, which means reading values, so they are not counted here.
 
-Data feeds as checked on 2026-12-29.
+Data feeds as checked on 2026-12-30.
 
 | test | stage | last ran | next look | our estimate | goal |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@ Data feeds as checked on 2026-12-29.
 | refit | testing | never | 2027-01-08 | can't estimate | goals not in this copy |
 | wind-past | stopped | run 52545381813, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | wind-live | design | never | 2027-01-04 | can't estimate | goals not in this copy |
-| wind-dev | design | never | 2027-01-03 | can't estimate | goals not in this copy |
+| wind-dev | testing | run 52627380031, 2026-12-29 | 2027-01-21 | can't estimate | goals not in this copy |
 | ecmwf-9 | trial | never | none set | May 2027 or later | goals not in this copy |
 | verify-redesign | design | never | none set | can't estimate | goals not in this copy |
 | tahoe-map | parked | never | none set | can't estimate | goals not in this copy |
@@ -207,13 +207,13 @@ Data feeds as checked on 2026-12-29.
 
 ## wind-dev: Making wind better every week
 
-- Last ran: never
-- Found: No result yet. The pull and the scorer are built and checked. (pointer: claude/plan-wind-development-2026-12-29.md)
+- Last ran: run 52627380031, 2026-12-29
+- Found: First score, five past winters: correcting HRRR for height and exposure (D2) lifts the hit score from 0.33 to 0.40, mostly by cutting false warnings from 58 to 43 in 100. Few of these stations are sharp summits, and this winter is not checked yet. (pointer: run 52627380031 (2026-12-29), past winters only; checked by the verifier. claude/results-wind-dev-2026-12-29.md)
 - Data: feeds arriving. So far: not counted. Needed: No minimum: open development, never a verdict. A candidate steps up only on five left-out past winters, plus a season so far that is not clearly worse (20 windy station-days or more).
-- Next: Pull HRRR for the five past winters, make the last scorer changes, then the first result. (data-engineer, Sonnet 5.6), 2027-01-03
+- Next: Weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6), 2027-01-21
 - Could be used: can't estimate. A candidate still needs its own test on later days.
 - Goal: goals not in this copy
-- Make it better: Sharp summits are what it lacks: their free history goes back only 7 days.
+- Make it better: Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.
 - Put it to use: Finds the candidate that replaces plain HRRR.
 
 ## ecmwf-9: ECMWF 9 km instead of 25 km
@@ -555,8 +555,8 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Open ideas and their age
 
-- fact-line: 0 days old
-- synoptic: 0 days old
+- fact-line: 1 days old
+- synoptic: 1 days old
 
 ### Rejected or dropped (do not propose again without a new fact)
 
