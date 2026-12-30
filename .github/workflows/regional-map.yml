@@ -46,6 +46,12 @@ jobs:
       REGIONAL_INCLUDE_PENDING: ${{ inputs.include_pending == true && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
+      # TEMPORARY, this throwaway branch only (never merge): main plus the unmerged scenes and reliefs.
+      - name: Overlay the unmerged scenes and reliefs
+        if: github.ref_name == 'tmp-regional-grids-b12'
+        run: |
+          git fetch -q --depth 1 origin 3ffe7dac49401cd5b2eb26262f17d3b66ee667b6
+          git checkout FETCH_HEAD -- public/regional
       - id: gate
         run: |
           mode=$(python3 -c "import json; f=json.load(open('public/flags.json')); print(f.get('radar.regionalMap', f.get('regionalMap', 'off')))")
@@ -99,6 +105,18 @@ jobs:
           git commit -q -m "Regional grids (run ${{ github.run_id }})"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" regional-live
           echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Keep the dry run's grids on this branch
+        if: always() && env.DRY == 'true' && github.ref_name == 'tmp-regional-grids-b12'
+        run: |
+          mkdir -p tmp-grids
+          cp live/regional/* tmp-grids/
+          cp stage/regional/regional-report.json tmp-grids/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git reset -q
+          git add tmp-grids
+          git commit -q -m "Dry-run grids (run ${{ github.run_id }}), never merge"
+          git push -q origin HEAD:refs/heads/tmp-regional-grids-b12
       - name: Redeploy the site
         if: steps.pub.outputs.pushed == 'true'
         run: gh workflow run pages.yml --ref main
