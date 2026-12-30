@@ -20,6 +20,7 @@ Data feeds as checked on 2026-12-30.
 | refit | testing | never | 2027-01-08 | can't estimate | goals not in this copy |
 | wind-past | stopped | run 52545381813, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | wind-live | design | never | 2027-01-04 | can't estimate | goals not in this copy |
+| wind-live-d2 | design | never | 2027-01-05 | can't estimate | goals not in this copy |
 | wind-dev | testing | run 52627380031, 2026-12-29 | 2027-01-21 | can't estimate | goals not in this copy |
 | ecmwf-9 | trial | never | none set | May 2027 or later | goals not in this copy |
 | verify-redesign | design | never | none set | can't estimate | goals not in this copy |
@@ -204,6 +205,17 @@ Data feeds as checked on 2026-12-30.
 - Goal: goals not in this copy
 - Make it better: The weekly development track can bring up to two better candidates into the same May look.
 - Put it to use: A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.
+
+## wind-live-d2: Corrected wind gusts at summits
+
+- Last ran: never
+- Found: Nothing scored. On made-up weather the test can hardly tell the two apart: all 15 stations are exposed, so the correction changes HRRR there by -11% to +5% (if HRRR's ground is level with or below each station, which was not read). Even a correct D2 passes about 16 times in 100 by 2028. (pointer: scripts/wind/live-d2-DRAFT.json)
+- Data: feeds arriving. So far: not counted. Needed: as wind-live-season, per group.
+- Next: Your call whether D2 takes one of the two places. If yes, one week run by hand from 2027-01-02, then lock. (forecasting, Opus 5.6, then verifier, Opus 5.6), 2027-01-05
+- Could be used: can't estimate. Nothing in the app changes on a verdict.
+- Goal: goals not in this copy
+- Make it better: Give the place to an idea that changes from day to day, such as a later HRRR run.
+- Put it to use: Would show the correction does no harm at summits.
 
 ## wind-dev: Making wind better every week
 

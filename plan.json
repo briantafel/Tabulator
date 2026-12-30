@@ -415,6 +415,39 @@
    "kind": "Test"
   },
   {
+   "id": "wind-live-d2",
+   "thread": "Wind",
+   "stage": "design",
+   "title": "Corrected wind gusts at summits",
+   "does": "Would check whether HRRR corrected for height and exposure beats plain HRRR at the 15 locked stations.",
+   "found": "Nothing scored. On made-up weather the test can hardly tell the two apart: all 15 stations are exposed, so the correction changes HRRR there by -11% to +5% (if HRRR's ground is level with or below each station, which was not read). Even a correct D2 passes about 16 times in 100 by 2028.",
+   "data": [
+    "Station gusts",
+    "HRRR"
+   ],
+   "next": "Your call whether D2 takes one of the two places. If yes, one week run by hand from 2027-01-02, then lock.",
+   "who": "forecasting, Opus 5.6, then verifier, Opus 5.6",
+   "when": "2027-01-05",
+   "launch": "",
+   "sort": "",
+   "basis": "Nothing in the app changes on a verdict.",
+   "last": "",
+   "links": [
+    {
+     "to": "wind-live",
+     "how": "Same stations, days and looks"
+    },
+    {
+     "to": "wind-dev",
+     "how": "Its condition (e) opens the way"
+    }
+   ],
+   "better": "Give the place to an idea that changes from day to day, such as a later HRRR run.",
+   "use": "Would show the correction does no harm at summits.",
+   "src": "scripts/wind/live-d2-DRAFT.json",
+   "kind": "Test"
+  },
+  {
    "id": "wind-dev",
    "thread": "Wind",
    "stage": "testing",

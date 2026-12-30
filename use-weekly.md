@@ -14,7 +14,7 @@
 - behind a switch, off: 7
 - running alongside, not shown: 9
 - collected but unused: 4
-- waiting for a test: 36
+- waiting for a test: 37
 - not collected: 1
 - failed: 7
 - dropped: 1
@@ -389,7 +389,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## waiting for a test (36)
+## waiting for a test (37)
 
 ### Our 3-day snow against the paid benchmark (test)
 
@@ -462,6 +462,15 @@
 - Next: Counting starts 2027-01-04; first look from 2027-05-10. (data-engineer, Sonnet 5.6)
 - Make it better: The weekly development track can bring up to two better candidates into the same May look.
 - Put it to use: A PASS at the new summits makes HRRR the public day-1 gust source for later wind work.
+
+### Corrected wind gusts at summits (test)
+
+- Proof: scripts/wind/live-d2-DRAFT.json
+- Feeds: Wind
+- Days since last use or test: never run
+- Next: Your call whether D2 takes one of the two places. If yes, one week run by hand from 2027-01-02, then lock. (forecasting, Opus 5.6, then verifier, Opus 5.6)
+- Make it better: Give the place to an idea that changes from day to day, such as a later HRRR run.
+- Put it to use: Would show the correction does no harm at summits.
 
 ### Making wind better every week (test)
 
