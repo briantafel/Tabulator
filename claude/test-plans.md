@@ -345,6 +345,12 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 - Plan: rule in `scripts/model/blend_hrrr.py`
 - Results: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)
 
+### canada-water-eccc: Canada water factors refit on Environment Canada gauges
+
+- Status: done. Owner: forecasting.
+- Plan: `claude/canada-water-refit-test.md`
+- Results: runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay
+
 ## Data held, reserved or set aside
 
 Holding deletes nothing. Every hold has a release condition. PROPOSED means not in force until Brian approves.

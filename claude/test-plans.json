@@ -2178,6 +2178,49 @@
    "resultPointer": "run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)",
    "useStatus": "failed",
    "pageTitle": "HRRR as an everyday fourth model"
+  },
+  {
+   "id": "canada-water-eccc",
+   "title": "Canada water factors refit on Environment Canada gauges",
+   "owner": "forecasting",
+   "status": "done",
+   "files": [
+    {
+     "path": "claude/canada-water-refit-test.md",
+     "sha256": "5395b8afadb68e62065b27f1c65573cd7a698a38416e63ebf6c51f339c63bfa2"
+    }
+   ],
+   "looks": [],
+   "needs": "ECCC daily precipitation and past forecasts, 2024-25 to fit, 2025-26 to judge",
+   "how_much": "not stated",
+   "source": "R2 eccc-daily, open-meteo-previous-runs",
+   "results_where": "verify.yml run logs (Canada water report); claude/canada-water-refit-test.md",
+   "feeds": [],
+   "page_id": "canada-eccc",
+   "thread": "Models and weights",
+   "stage": "stopped",
+   "does": "Tries new Canada water factors fitted on government gauges.",
+   "found": "The new factors did worse, so the old ones stay. Entry added 2026-12-30, after the result.",
+   "dataUsed": [
+    "Environment Canada gauges"
+   ],
+   "next": "Nothing. A new test needs its own entry.",
+   "nextWho": "forecasting",
+   "nextDate": "",
+   "better": "",
+   "use": "",
+   "links": [],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "",
+   "lastRun": {
+    "run": 52717953143,
+    "date": "2026-12-30"
+   },
+   "resultPointer": "runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay",
+   "result": "runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay",
+   "useStatus": "failed",
+   "pageTitle": "Do refit Canada water factors do better?"
   }
  ],
  "to_rule_on": {
