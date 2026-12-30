@@ -607,6 +607,31 @@ def test_a_week_with_no_hrrr_at_all_writes_nothing(tmp_path, monkeypatch):
     assert not (tmp_path / "b/wind/dev/week").exists()
 
 
+def test_a_kind_of_reading_with_no_counted_day_is_red_after_the_rest_is_recorded_and_says_why(tmp_path, monkeypatch):
+    """Hourly reports at ten past with no gust, mean under the line: the feed rule drops them all (dev-track.json), so no
+    day is known. The ordinary station still counts and is recorded; the run then fails and prints counts only."""
+    days = [date(2026, 12, 24) + timedelta(days=i) for i in range(16)]
+    store = week_setup(tmp_path, monkeypatch, "hads:ZZZ", 30.0, days)
+    monkeypatch.setattr(s, "latest_fit", lambda *a: ("x", {"fits": {"D0": {"m": {k: s.LOCKED_M for k in s.KINDS}}},
+                                                       "reading_kinds": {"hads:ZZZ": s.HOURLY}}))
+    one, forecasts = s.read_obs, s.read_forecasts
+
+    def obs(*a):
+        good = [("nws:YYY", *r[1:]) for r in one(*a)]
+        silent = [("nws:ZZZ", *r[1:3], r[3] + timedelta(minutes=10), *r[4:]) for r in one(*a) if r[2] == "wind_speed_mean"]
+        return good + silent
+
+    monkeypatch.setattr(s, "read_obs", obs)
+    monkeypatch.setattr(s, "read_forecasts", lambda *a: forecasts(*a) + [{**r, "station_id": "iem:YYY"} for r in forecasts(*a)])
+    said = []
+    with pytest.raises(c.Refused, match="no counted station-day at all for hourly_peak .1 open stations"):
+        s.run_week(store, tmp_path / "w", said.append, {"hads:ZZZ": OPEN, "iem:YYY": OPEN}, datetime(2027, 1, 10, tzinfo=UTC), "a")
+    assert (tmp_path / "b/wind/dev/week/a/rows.json").exists()
+    assert any(x.startswith("season so far, open stations: 16 station-days") for x in said)
+    line = next(x for x in said if x.startswith("  hads:ZZZ"))
+    assert "known days 0 of 16" in line and "with a gust 0;" in line and "reporting 16, with a gust 0" in line
+
+
 def test_an_airport_keeps_the_past_tests_truth_rule_on_this_winters_feed(tmp_path, monkeypatch):
     """A gust in one report in five: the airport rule reads the calm no-gust reports as calm; the summit feed rule drops
     them. An airport with no gust at all fails the gust share."""
@@ -619,7 +644,8 @@ def test_an_airport_keeps_the_past_tests_truth_rule_on_this_winters_feed(tmp_pat
     days = [date(2026, 12, 24) + timedelta(days=i) for i in range(16)]
     store = week_setup(tmp_path, monkeypatch, "iem:ZZZ", None, days)
     said = []
-    s.run_week(store, tmp_path / "w", said.append, {"iem:ZZZ": OPEN}, datetime(2027, 1, 10, tzinfo=UTC), "a")
+    with pytest.raises(c.Refused, match="no counted station-day at all for ordinary .1 open stations"):
+        s.run_week(store, tmp_path / "w", said.append, {"iem:ZZZ": OPEN}, datetime(2027, 1, 10, tzinfo=UTC), "a")
     assert any("not counted so far" in x and "iem:ZZZ" in x for x in said)
     assert any(x.startswith("season so far, open stations: 0 station-days") for x in said)
 
