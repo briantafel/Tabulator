@@ -2221,6 +2221,57 @@
    "result": "runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay",
    "useStatus": "failed",
    "pageTitle": "Do refit Canada water factors do better?"
+  },
+  {
+   "id": "whistler-roundhouse",
+   "title": "Whistler forecasts against the Roundhouse gauge",
+   "owner": "forecasting",
+   "status": "draft",
+   "files": [
+    {
+     "path": "claude/prereg-whistler-roundhouse-2026-12-30.md",
+     "sha256": "ca85f637773a68266c8c745d158f7c73ab3980b92ac2e7cecb30e9dec2a00f1d"
+    },
+    {
+     "path": "scripts/diag/whistler_roundhouse.py",
+     "sha256": "d16b8a5e28184a465c39fe8a8ed93b9772db5fedf34678f835b1c22baf227239"
+    }
+   ],
+   "looks": [],
+   "needs": "ECCC daily precipitation at 1108906 and archived model runs, Nov-Apr 2024-25 and 2025-26 (held)",
+   "how_much": "each winter: 60 station-days, 20 of 10 mm or more, 8 storms",
+   "source": "R2 verify/latest eccc_pairs.parquet, eccc_truth.parquet",
+   "results_where": "whistler-roundhouse.yml run log; private R2 verify/whistler-roundhouse/<run>/",
+   "feeds": [],
+   "notes": "Report only. The gauge is 355 m above the forecast point, outside the 350 m strict rule. Waits for the counts run before it is bound.",
+   "thread": "Models and weights",
+   "stage": "testing",
+   "does": "Checks our Whistler water, with and without the Canada factors, against the mountain's own gauge.",
+   "found": "Not read yet.",
+   "dataUsed": [
+    "Environment Canada gauges",
+    "Open-Meteo: ECMWF, GFS, GEM",
+    "NBM"
+   ],
+   "next": "Counts, then one score.",
+   "nextWho": "forecasting, Opus 5.6",
+   "nextDate": "",
+   "better": "",
+   "use": "",
+   "links": [
+    {
+     "to": "canada-water-eccc",
+     "how": "Same factors, other resorts"
+    }
+   ],
+   "usableEstimate": "",
+   "usableSort": "",
+   "usableBasis": "One gauge above the forecast point cannot set a factor.",
+   "lastRun": null,
+   "resultPointer": "prereg-whistler-roundhouse-2026-12-30.md",
+   "pageTitle": "Whistler against its own mountain gauge",
+   "lever": "",
+   "cannot": ""
   }
  ],
  "to_rule_on": {

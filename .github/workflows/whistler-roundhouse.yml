@@ -1,0 +1,53 @@
+name: Whistler forecasts against the Roundhouse gauge (report only, by hand)
+
+# Test `whistler-roundhouse` (claude/prereg-whistler-roundhouse-2026-12-30.md). Reads the two ECCC files of the latest verify run; verify is not
+# rerun and nothing in the app changes. counts prints no gauge amount. score runs once, and refuses unless the test is bound and unchanged.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "counts or score"
+        type: choice
+        options: [counts, score]
+        default: counts
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install duckdb==2.0.0 "numpy>=2,<3" pandas
+      - name: Test on made-up data
+        run: python3 scripts/diag/test_whistler_roundhouse.py
+      - name: Fetch the ECCC files of the latest verify run
+        run: |
+          ENDPOINT="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          for f in eccc_pairs.parquet eccc_truth.parquet; do
+            aws s3 cp "s3://$R2_BUCKET/verify/latest/$f" "/tmp/$f" --endpoint-url "$ENDPOINT" --only-show-errors
+            echo "$f $(sha256sum "/tmp/$f" | cut -c1-16) $(aws s3api head-object --bucket "$R2_BUCKET" --key "verify/latest/$f" --endpoint-url "$ENDPOINT" --query LastModified --output text)" | tee -a provenance.txt
+          done
+      - name: Counts or score
+        run: |
+          python3 scripts/diag/whistler_roundhouse.py "$MODE" /tmp/eccc_pairs.parquet /tmp/eccc_truth.parquet out | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo; echo "Inputs: $(tr '\n' ';' < provenance.txt)"; } | tee -a "out/whistler_roundhouse_$MODE.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save to the private bucket
+        run: |
+          aws s3 cp out/ "s3://$R2_BUCKET/verify/whistler-roundhouse/$GITHUB_RUN_ID/" --recursive --endpoint-url "https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com" --only-show-errors
