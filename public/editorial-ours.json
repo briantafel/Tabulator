@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-31T00:11:50.715Z",
+ "generatedAt": "2026-12-31T01:11:56.058Z",
  "forecastGeneratedAt": "2026-12-30T21:07:59.457Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T00:11:46.850Z",
+ "blendGeneratedAt": "2026-12-31T01:11:53.250Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-31T00:11:50.715Z",
@@ -30,34 +30,27 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "A major winter storm with gusts of 80 to 120 mph on the ridges brings near-zero visibility through Thursday. Mammoth has 29 inches on Thursday and 20 on Friday. More snow arrives over New Year's weekend, with a blizzard warning and an avalanche warning in effect.",
-   "basis": "sn2603"
+   "text": "Mammoth is forecast for about 53\", 29\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday. Avalanche Warning at Mammoth from Wednesday to Thursday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A strong atmospheric river pushes moisture inland, with a first wave Thursday and Friday and a second Saturday as snow levels drop below 5,000 feet. Brighton has 25 inches on Thursday and Alta 22. Snowbird and Alta each see 10 inches Saturday.",
-   "basis": "9sdzmq"
+   "text": "Brighton is forecast for about 49\", 26\" of it Thursday. Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Brighton from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Heavy snow arrives in the western mountains Wednesday night and runs through Thursday midday, with a Winter Storm Warning at Jackson Hole and Grand Targhee. Strong winds from South Pass to Casper ease Thursday afternoon. Jackson Hole leads at 31 inches for the week, with its biggest day Thursday at 16 inches.",
-   "basis": "1enucz4",
-   "trimmed": true
+   "text": "Jackson Hole is forecast for about 32\", 17\" of it Thursday. Grand Targhee and Sun Valley follow. Winter Storm Warning at Jackson Hole from Wednesday to Thursday night."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls in the Coast Mountains on Thursday and Friday, then heavier snow arrives Sunday and Monday. Whistler and Cypress Mountain are on the Vancouver-area forecast, with Cypress leading at 34 inches for the week and its biggest day Monday at 15 inches.",
-   "basis": "4xmmhm",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 35\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Sunday and Monday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow falls on the Oregon and Washington Cascades through Thursday, with Mt. Bachelor forecast 4 inches Thursday. A band of snow returns Saturday, and the Pacific Northwest sees an active pattern into early January. Mt. Bachelor has 12 inches Monday and Mt. Baker 13.",
-   "basis": "1kgnwvw"
+   "text": "Mt. Bachelor is forecast for about 29\". Mt. Baker and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Wednesday to Thursday."
   },
   {
    "key": "the central Rockies",
@@ -74,15 +67,14 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow falls early in the week and tapers to flurries after Saturday. Revelstoke sees 4 inches Thursday and Whitewater 2 on Thursday and Sunday. Trail is forecast snow Saturday, and RED Mountain sees 3 inches Monday.",
-   "basis": "38qb9l"
+   "text": "Revelstoke is forecast for about 7\". RED Mountain and Whitewater follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T00:11:46.850Z"
+   "issuedAt": "2026-12-31T01:11:53.250Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -98,11 +90,11 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-30T19:18:00+00:00"
+   "issuedAt": "2026-12-31T00:25:00+00:00"
   },
   {
    "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-30T22:30:00+00:00"
+   "issuedAt": "2026-12-31T00:54:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -113,12 +105,12 @@
    "issuedAt": "2026-12-31T00:03:00+00:00"
   },
   {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-30T23:35:00+00:00"
-  },
-  {
    "name": "NWS SEW Area Forecast Discussion",
    "issuedAt": "2026-12-30T23:14:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-30T23:35:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -134,7 +126,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T00:11:50.715Z"
+   "issuedAt": "2026-12-31T01:11:56.058Z"
   }
  ],
  "api": {
