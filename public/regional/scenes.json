@@ -109,6 +109,7 @@
    "wideStill": "ne-vermont"
   },
   "rockies-north": {
+   "scaleGroup": "rockies-north",
    "readoutKey": "the northern Rockies",
    "title": "Northern Rockies",
    "snowLevel": "unscored",
@@ -119,6 +120,7 @@
    "still": "rockies-tetons"
   },
   "rockies-sheet": {
+   "scaleGroup": "rockies-north",
    "sheetOf": "the northern Rockies",
    "title": "Northern Rockies",
    "snowLevel": "unscored",
