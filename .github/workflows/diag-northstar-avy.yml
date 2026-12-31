@@ -1,0 +1,24 @@
+# Throwaway, read-only diagnostic. Delete the branch after reading the log. Never merge.
+name: diag northstar avalanche outline
+on:
+  push:
+    branches: [claude/diag-northstar-avy]
+    paths: [".github/workflows/diag-northstar-avy.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install ijson
+      - name: OpenSkiMap terrain
+        run: |
+          python scripts/maps/fetch_osm.py "$RUNNER_TEMP/osm"
+          python diag/extract.py "$RUNNER_TEMP/osm"
+      - name: One fetch of the avalanche.org map layer
+        run: curl -fsS --max-time 60 -A "tabulator/1.0" -o diag/layer.json https://api.avalanche.org/v2/public/products/map-layer
+      - run: node diag/check.mjs
