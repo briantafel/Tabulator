@@ -1,0 +1,344 @@
+{
+ "resort": "june-mountain",
+ "ski_area": "June Mountain",
+ "date_utc": "2026-12-31",
+ "frame_km": 6.715,
+ "px": 4096,
+ "m_per_px": 1.639,
+ "frame_bbox_lonlat": [
+  -119.112674,
+  37.723007,
+  -119.036383,
+  37.783327
+ ],
+ "crop": [
+  -119.09969096413323,
+  37.73602269971255,
+  -119.05163534325766,
+  37.77401720028746
+ ],
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m)",
+  "native_res_deg": 9.259259259259259e-05,
+  "native_res_m": [
+   10.3,
+   8.1
+  ],
+  "native_res_m_note": "N-S x E-W",
+  "native_shape": [
+   710,
+   898
+  ],
+  "voids_filled_fraction": 0.0,
+  "heightmap_px": 2231,
+  "heightmap_spacing_m": 3.28,
+  "heightmap_z_m": [
+   2207.5,
+   3505.4
+  ],
+  "heightmap_quantisation_m": 0.02,
+  "upsample_note": "bicubic from the native grid; detail is limited by the native DEM, not the mesh"
+ },
+ "snow": {
+  "nbm_checked": true,
+  "cross_check": null,
+  "source": "NBM",
+  "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+  "run": "2026-12-31T06:00:00+00:00",
+  "grid": "NBM 2.5 km",
+  "slr": "NBM's own snow ratio",
+  "nbm_check": "inside the NBM grid, values present"
+ },
+ "caption_source": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+ "relief": {
+  "clipped_pct": 0.0,
+  "darkest1pct_grey_pct": 55.3,
+  "darkest1pct_value": 141.0,
+  "median_value": 217.0,
+  "raw_clipped_pct": 0.0,
+  "raw_p_lo": 164.33,
+  "raw_p_hi": 217.33,
+  "lights": "even",
+  "exposure": -0.9,
+  "exaggeration": 2.0,
+  "levels": {
+   "p_lo": 0.5,
+   "p_hi": 99.7,
+   "out_lo": 0.52,
+   "out_hi": 0.975,
+   "gamma": 0.85
+  },
+  "samples": 48,
+  "mesh_vertex_spacing_m": 5.71
+ },
+ "blender": {
+  "displacement_check": "displacement check: max error 1.17e-06 of the height range, 39887 distinct 16-bit levels sampled",
+  "blend_mb": 5.4,
+  "render_s": 1098.0,
+  "blender_wall_s": 1099
+ },
+ "svg_scale_vs_1800px_maps": 1.433,
+ "nosnow": false,
+ "low": false,
+ "inside_range_in": [
+  53.2,
+  87.6
+ ],
+ "levels_in": [
+  54.0,
+  57.0,
+  60.0,
+  63.0,
+  66.0,
+  69.0,
+  72.0,
+  75.0,
+  78.0,
+  81.0,
+  84.0,
+  87.0
+ ],
+ "base": [
+  2308.6,
+  53.5
+ ],
+ "top": [
+  3087.4,
+  87.6
+ ],
+ "lifts": 7,
+ "lifts_dropped": [
+  {
+   "name": "J5",
+   "type": "chair_lift",
+   "reason": "status abandoned"
+  }
+ ],
+ "runs_dropped": [],
+ "runs": 33,
+ "outline": "skiable terrain from runs",
+ "outline_acres": 923,
+ "app": {
+  "ref_viewport": [
+   402.0,
+   874.0
+  ],
+  "band": {
+   "side": 10.0,
+   "top": 64.0,
+   "bottom": 118.0
+  },
+  "m_per_ref_px": 7.683,
+  "full": {
+   "img": "june-mountain-full.webp",
+   "px": [
+    2312,
+    4096
+   ],
+   "ref": [
+    493.33,
+    874.0
+   ],
+   "focus": {
+    "x0": 0.1128,
+    "y0": 0.2093,
+    "x1": 0.8872,
+    "y1": 0.7289
+   },
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.1553,
+      "y": 0.2693,
+      "in": 54.0
+     },
+     {
+      "x": 0.3421,
+      "y": 0.2507,
+      "in": 57.0
+     },
+     {
+      "x": 0.3516,
+      "y": 0.2731,
+      "in": 60.0
+     },
+     {
+      "x": 0.343,
+      "y": 0.2967,
+      "in": 63.0
+     },
+     {
+      "x": 0.2219,
+      "y": 0.3643,
+      "in": 66.0
+     },
+     {
+      "x": 0.2522,
+      "y": 0.3719,
+      "in": 69.0
+     },
+     {
+      "x": 0.5186,
+      "y": 0.4601,
+      "in": 72.0
+     },
+     {
+      "x": 0.6978,
+      "y": 0.5076,
+      "in": 75.0
+     },
+     {
+      "x": 0.6638,
+      "y": 0.6057,
+      "in": 78.0
+     },
+     {
+      "x": 0.702,
+      "y": 0.6673,
+      "in": 81.0
+     },
+     {
+      "x": 0.5644,
+      "y": 0.6946,
+      "in": 84.0
+     },
+     {
+      "x": 0.5527,
+      "y": 0.7141,
+      "in": 87.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.1463,
+      "y": 0.2554,
+      "kind": "base",
+      "in": 53.5,
+      "ft": 7574
+     },
+     {
+      "x": 0.5339,
+      "y": 0.7135,
+      "kind": "top",
+      "in": 87.6,
+      "ft": 10129
+     }
+    ]
+   }
+  },
+  "sheet": {
+   "img_clean": "june-mountain-sheet.webp",
+   "img": "june-mountain-sheet-baked.webp",
+   "side_m": 3789,
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.1553,
+      "y": 0.1458,
+      "in": 54.0
+     },
+     {
+      "x": 0.3421,
+      "y": 0.1128,
+      "in": 57.0
+     },
+     {
+      "x": 0.3516,
+      "y": 0.1527,
+      "in": 60.0
+     },
+     {
+      "x": 0.343,
+      "y": 0.1943,
+      "in": 63.0
+     },
+     {
+      "x": 0.2219,
+      "y": 0.3142,
+      "in": 66.0
+     },
+     {
+      "x": 0.2522,
+      "y": 0.3277,
+      "in": 69.0
+     },
+     {
+      "x": 0.5186,
+      "y": 0.4839,
+      "in": 72.0
+     },
+     {
+      "x": 0.6978,
+      "y": 0.5682,
+      "in": 75.0
+     },
+     {
+      "x": 0.6638,
+      "y": 0.7421,
+      "in": 78.0
+     },
+     {
+      "x": 0.702,
+      "y": 0.8512,
+      "in": 81.0
+     },
+     {
+      "x": 0.5644,
+      "y": 0.8997,
+      "in": 84.0
+     },
+     {
+      "x": 0.5527,
+      "y": 0.9342,
+      "in": 87.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.1463,
+      "y": 0.1213,
+      "kind": "base",
+      "in": 53.5,
+      "ft": 7574
+     },
+     {
+      "x": 0.5339,
+      "y": 0.9331,
+      "kind": "top",
+      "in": 87.6,
+      "ft": 10129
+     }
+    ]
+   }
+  }
+ },
+ "busiest_crop_xy": [
+  1844,
+  1872,
+  1024
+ ],
+ "timing_s": {
+  "setup_s": 53,
+  "dem_s": 3,
+  "relief_s": 1102,
+  "snow_s": 11,
+  "vectors_s": 14,
+  "compose_s": 96,
+  "total_s": 1279
+ },
+ "files": [
+  "june-mountain-full.webp",
+  "june-mountain-heightmap16.png",
+  "june-mountain-meta.json",
+  "june-mountain-relief.png",
+  "june-mountain-sheet-baked.webp",
+  "june-mountain-sheet.webp",
+  "june-mountain-tiles.json",
+  "june-mountain-vectors.svg",
+  "june-mountain.blend",
+  "june-mountain.png",
+  "june-mountain.svg"
+ ]
+}

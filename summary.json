@@ -1,0 +1,37 @@
+{
+ "tag": "terrain-pilot-2026-12-31-r52977907252",
+ "release": "https://github.com/briantafel/Tabulator/releases/tag/terrain-pilot-2026-12-31-r52977907252",
+ "rows": [
+  {
+   "resort": "bear-valley",
+   "dem": "USGS 3DEP 1/3 arc-sec (10 m), native 10.3 x 8.1 m (heightmap 3.11 m)",
+   "snow": "NBM 2026-12-31 06Z",
+   "frame_km": 6.38,
+   "m_per_px": 1.558,
+   "clipped_pct": 0.0,
+   "darkest1_pct": 54.1,
+   "blend_mb": 5.4,
+   "render_min": 10.9,
+   "total_min": 12.6,
+   "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+   "nbm_check": "inside the NBM grid, values present",
+   "slr": "NBM's own snow ratio"
+  },
+  {
+   "resort": "june-mountain",
+   "dem": "USGS 3DEP 1/3 arc-sec (10 m), native 10.3 x 8.1 m (heightmap 3.28 m)",
+   "snow": "NBM 2026-12-31 06Z",
+   "frame_km": 6.715,
+   "m_per_px": 1.639,
+   "clipped_pct": 0.0,
+   "darkest1_pct": 55.3,
+   "blend_mb": 5.4,
+   "render_min": 18.3,
+   "total_min": 21.3,
+   "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+   "nbm_check": "inside the NBM grid, values present",
+   "slr": "NBM's own snow ratio"
+  }
+ ],
+ "failed": []
+}

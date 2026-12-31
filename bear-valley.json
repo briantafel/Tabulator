@@ -1,0 +1,278 @@
+{
+ "resort": "bear-valley",
+ "ski_area": "Bear Valley",
+ "date_utc": "2026-12-31",
+ "frame_km": 6.38,
+ "px": 4096,
+ "m_per_px": 1.558,
+ "frame_bbox_lonlat": [
+  -120.08944,
+  38.453386,
+  -120.016229,
+  38.510696
+ ],
+ "crop": [
+  -120.08182379772218,
+  38.461354799712545,
+  -120.02479540227783,
+  38.50599580028746
+ ],
+ "dem": {
+  "source": "USGS 3DEP 1/3 arc-sec (10 m)",
+  "native_res_deg": 9.259259259259259e-05,
+  "native_res_m": [
+   10.3,
+   8.1
+  ],
+  "native_res_m_note": "N-S x E-W",
+  "native_shape": [
+   677,
+   865
+  ],
+  "voids_filled_fraction": 0.0,
+  "heightmap_px": 2241,
+  "heightmap_spacing_m": 3.11,
+  "heightmap_z_m": [
+   1388.6,
+   2696.5
+  ],
+  "heightmap_quantisation_m": 0.02,
+  "upsample_note": "bicubic from the native grid; detail is limited by the native DEM, not the mesh"
+ },
+ "snow": {
+  "nbm_checked": true,
+  "cross_check": null,
+  "source": "NBM",
+  "caption": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+  "run": "2026-12-31T06:00:00+00:00",
+  "grid": "NBM 2.5 km",
+  "slr": "NBM's own snow ratio",
+  "nbm_check": "inside the NBM grid, values present"
+ },
+ "caption_source": "NOAA NBM \u2022 Tabulator terrain-adjusted",
+ "relief": {
+  "clipped_pct": 0.0,
+  "darkest1pct_grey_pct": 54.1,
+  "darkest1pct_value": 138.0,
+  "median_value": 207.3,
+  "raw_clipped_pct": 0.0,
+  "raw_p_lo": 170.0,
+  "raw_p_hi": 215.33,
+  "lights": "even",
+  "exposure": -0.9,
+  "exaggeration": 2.0,
+  "levels": {
+   "p_lo": 0.5,
+   "p_hi": 99.7,
+   "out_lo": 0.52,
+   "out_hi": 0.975,
+   "gamma": 0.85
+  },
+  "samples": 48,
+  "mesh_vertex_spacing_m": 5.45
+ },
+ "blender": {
+  "displacement_check": "displacement check: max error 1.57e-06 of the height range, 35556 distinct 16-bit levels sampled",
+  "blend_mb": 5.4,
+  "render_s": 657.0,
+  "blender_wall_s": 658
+ },
+ "svg_scale_vs_1800px_maps": 1.773,
+ "nosnow": false,
+ "low": false,
+ "inside_range_in": [
+  60.1,
+  79.2
+ ],
+ "levels_in": [
+  63.0,
+  66.0,
+  69.0,
+  72.0,
+  75.0,
+  78.0
+ ],
+ "base": [
+  2018.3,
+  61.6
+ ],
+ "top": [
+  2585.2,
+  79.2
+ ],
+ "lifts": 9,
+ "lifts_dropped": [
+  {
+   "name": "Cub",
+   "type": "chair_lift",
+   "reason": "status abandoned"
+  }
+ ],
+ "runs_dropped": [],
+ "runs": 96,
+ "outline": "skiable terrain from runs",
+ "outline_acres": 1237,
+ "app": {
+  "ref_viewport": [
+   402.0,
+   874.0
+  ],
+  "band": {
+   "side": 10.0,
+   "top": 64.0,
+   "bottom": 118.0
+  },
+  "m_per_ref_px": 7.299,
+  "full": {
+   "img": "bear-valley-full.webp",
+   "px": [
+    2800,
+    4096
+   ],
+   "ref": [
+    597.46,
+    874.0
+   ],
+   "focus": {
+    "x0": 0.1803,
+    "y0": 0.1508,
+    "x1": 0.8197,
+    "y1": 0.7874
+   },
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.5789,
+      "y": 0.2003,
+      "in": 63.0
+     },
+     {
+      "x": 0.6175,
+      "y": 0.2406,
+      "in": 66.0
+     },
+     {
+      "x": 0.5854,
+      "y": 0.26,
+      "in": 69.0
+     },
+     {
+      "x": 0.6144,
+      "y": 0.3235,
+      "in": 72.0
+     },
+     {
+      "x": 0.5611,
+      "y": 0.3842,
+      "in": 75.0
+     },
+     {
+      "x": 0.5082,
+      "y": 0.458,
+      "in": 78.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.5234,
+      "y": 0.1801,
+      "kind": "base",
+      "in": 61.6,
+      "ft": 6622
+     },
+     {
+      "x": 0.4968,
+      "y": 0.4178,
+      "kind": "top",
+      "in": 79.2,
+      "ft": 8482
+     }
+    ]
+   }
+  },
+  "sheet": {
+   "img_clean": "bear-valley-sheet.webp",
+   "img": "bear-valley-sheet-baked.webp",
+   "side_m": 4361,
+   "labels": {
+    "frame": "fractions of this picture, 0-1 from the top-left",
+    "depth": [
+     {
+      "x": 0.5789,
+      "y": 0.1069,
+      "in": 63.0
+     },
+     {
+      "x": 0.6175,
+      "y": 0.1658,
+      "in": 66.0
+     },
+     {
+      "x": 0.5854,
+      "y": 0.1943,
+      "in": 69.0
+     },
+     {
+      "x": 0.6144,
+      "y": 0.2871,
+      "in": 72.0
+     },
+     {
+      "x": 0.5611,
+      "y": 0.3759,
+      "in": 75.0
+     },
+     {
+      "x": 0.5082,
+      "y": 0.484,
+      "in": 78.0
+     }
+    ],
+    "marks": [
+     {
+      "x": 0.5234,
+      "y": 0.0774,
+      "kind": "base",
+      "in": 61.6,
+      "ft": 6622
+     },
+     {
+      "x": 0.4968,
+      "y": 0.4251,
+      "kind": "top",
+      "in": 79.2,
+      "ft": 8482
+     }
+    ]
+   }
+  }
+ },
+ "busiest_crop_xy": [
+  1848,
+  768,
+  1024
+ ],
+ "timing_s": {
+  "setup_s": 17,
+  "dem_s": 2,
+  "relief_s": 659,
+  "snow_s": 16,
+  "vectors_s": 8,
+  "compose_s": 53,
+  "total_s": 756
+ },
+ "files": [
+  "bear-valley-full.webp",
+  "bear-valley-heightmap16.png",
+  "bear-valley-meta.json",
+  "bear-valley-relief.png",
+  "bear-valley-sheet-baked.webp",
+  "bear-valley-sheet.webp",
+  "bear-valley-tiles.json",
+  "bear-valley-vectors.svg",
+  "bear-valley.blend",
+  "bear-valley.png",
+  "bear-valley.svg"
+ ]
+}
