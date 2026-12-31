@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-31T08:12:05.567Z",
+ "generatedAt": "2026-12-31T09:11:58.527Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T08:12:01.597Z",
+ "blendGeneratedAt": "2026-12-31T09:11:55.395Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-31T08:12:05.567Z",
@@ -24,38 +24,32 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "The same atmospheric river stalls over Tahoe through Thursday, bringing heavy snow and blizzard conditions. Palisades leads with 69\" total and 27\" on Thursday, with a second heavy round Sunday. Expect the same windy, unsettled pattern into next week, with the main snow Thursday and Sunday.",
-   "basis": "2tow4e"
+   "text": "Palisades is forecast for about 68\". Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Thursday. Blizzard Warning at Palisades from Wednesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 55\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Wednesday to Saturday."
+   "text": "Mammoth is forecast for about 53\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 54 to 80 inches Thursday through Sunday night. Blizzard Warning at Mammoth from Wednesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A broad system brings snow to northern Utah Thursday and Friday, with mountain snow levels around 5,500 to 7,000 feet. Powder Mountain leads with 43\" total and 18\" on Thursday. Alta and Snowbird see heavy snow Saturday. The NWS calls for more, 39 to 67 inches from Thursday through Monday, at Alta, with a Winter Weather Advisory in effect Wednesday night through Friday.",
-   "basis": "qctlpp"
+   "text": "Powder Mountain is forecast for about 47\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow falls across western Wyoming through Thursday and into Friday, with another heavier burst Thursday evening into Friday morning. Jackson Hole leads with 32\" total and 16\" on Thursday, under a Winter Storm Warning through Thursday night. Winds are strongest around Casper and South Pass Thursday morning. A cooler air mass brings scattered snow showers this weekend.",
-   "basis": "fs4uh9"
+   "text": "Grand Targhee is forecast for about 31\". Jackson Hole and Sun Valley follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow falls on the Cascades through Thursday, with the lower valleys getting rain or a mix. Mt. Bachelor leads with 30\" total and sees heavy snow Sunday and Monday, when Mt. Hood Meadows and Timberline also get 15\" on Monday. Forecasters have moderate to high confidence in a weekend and Monday round, though amounts remain uncertain.",
-   "basis": "12ff2tx"
+   "text": "Mt. Bachelor is forecast for about 31\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain leads with 34\" total, with heavy snow Thursday and Monday. Snow levels fall low on Friday and Sunday, so expect a snow-rain mix in the valleys.",
-   "basis": "1e0zv6p",
-   "trimmed": true
+   "text": "Cypress Mountain is forecast for about 33\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Sunday and Monday."
   },
   {
    "key": "the southern Rockies",
@@ -70,20 +64,19 @@
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow builds in the Kootenays this weekend and into Monday. Whitewater leads with 11\" total and 4\" on Monday. Trail and Nelson forecasts show periods of snow Saturday and Sunday, with snow again Monday at RED Mountain and Fernie.",
-   "basis": "19ze90d"
+   "text": "Whitewater is forecast for about 10\". RED Mountain and Fernie follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 9\". Sun Peaks and SilverStar follow."
+   "text": "Big White is forecast for about 8\". Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T08:12:01.597Z"
+   "issuedAt": "2026-12-31T09:11:55.395Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -119,11 +112,11 @@
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:50:00+00:00"
+   "issuedAt": "2026-12-31T08:30:00+00:00"
   },
   {
    "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:17:00+00:00"
+   "issuedAt": "2026-12-31T08:10:00+00:00"
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
@@ -131,7 +124,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T08:12:05.567Z"
+   "issuedAt": "2026-12-31T09:11:58.527Z"
   }
  ],
  "api": {
