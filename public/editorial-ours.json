@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-31T21:16:54.459Z",
+ "generatedAt": "2026-12-31T23:12:04.077Z",
  "forecastGeneratedAt": "2026-12-31T21:08:08.380Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T21:11:36.700Z",
+ "blendGeneratedAt": "2026-12-31T23:11:58.193Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -21,22 +21,27 @@
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 82\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Saturday night and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
+   "text": "Kirkwood is forecast for about 81\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Saturday night and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 71\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Avalanche Warning at Mammoth from Thursday to Friday."
+   "text": "Mammoth is forecast for about 72\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Avalanche Warning at Mammoth from Thursday to Friday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Crystal Mountain is forecast for about 49\", 30\" of it Tuesday. Timberline and Mt. Hood Meadows follow. The National Weather Service has rain mixed in at Crystal Mountain Tuesday night."
+   "text": "Crystal Mountain is forecast for about 48\", 30\" of it Tuesday. Timberline and Mt. Hood Meadows follow. The National Weather Service has rain mixed in at Crystal Mountain Tuesday night."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 44\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Friday night to Sunday."
+   "text": "Alta is forecast for about 45\". Powder Mountain and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Alta from Friday night to Sunday."
+  },
+  {
+   "key": "the northern Rockies",
+   "title": "Northern Rockies",
+   "text": "Grand Targhee is forecast for about 45\". Sun Valley and Jackson Hole follow. Winter Storm Warning at Grand Targhee from Thursday to Friday."
   },
   {
    "key": "the Coast Mountains",
@@ -44,24 +49,19 @@
    "text": "Cypress Mountain is forecast for about 50\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Monday and Tuesday."
   },
   {
-   "key": "the northern Rockies",
-   "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 44\". Sun Valley and Jackson Hole follow. Winter Storm Warning at Grand Targhee from Thursday to Friday."
-  },
-  {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain is forecast for about 21\", 14\" of it Tuesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Tuesday."
-  },
-  {
-   "key": "the central Rockies",
-   "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 17\", 12\" of it Sunday. Telluride and Crested Butte follow."
+   "text": "RED Mountain is forecast for about 22\", 14\" of it Tuesday. Whitewater and Revelstoke follow. Heavy snow at RED Mountain Tuesday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
    "text": "Wolf Creek is forecast for about 19\", 16\" of it Saturday. Ski Santa Fe and Taos follow. The NWS is calling for more at Wolf Creek: 17 to 30 inches Friday night through Saturday night. Winter Storm Watch at Wolf Creek from Saturday to Sunday."
+  },
+  {
+   "key": "the central Rockies",
+   "title": "Central Rockies",
+   "text": "Steamboat is forecast for about 15\", 11\" of it Sunday. Telluride and Crested Butte follow."
   },
   {
    "key": "the Okanagan",
@@ -73,7 +73,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T21:11:36.700Z"
+   "issuedAt": "2026-12-31T23:11:58.193Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -81,7 +81,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T21:16:54.459Z"
+   "issuedAt": "2026-12-31T23:12:04.077Z"
   }
  ],
  "api": {
