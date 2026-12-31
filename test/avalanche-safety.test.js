@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { markAvalanche, dangerIn } from "../src/lib/avalanche-safety.js";
 import { outlook } from "../src/lib/outlook.js";
 import { bestOf } from "../src/lib/rank.js";
+import { forecastRow } from "../src/lib/lookahead.js";
+import { tripRegions } from "../src/lib/season.js";
 
 const now = new Date(2026, 11, 31, 12);
 const resort = (id, name, snow) => ({ id, name, days: [{ date: "2026-12-31", snow }] });
@@ -35,4 +37,13 @@ test("written read-out text for a ruled-out region is replaced", () => {
   const m = markAvalanche(resorts, ratings);
   assert.match(dangerIn(m, { key: "the Central Sierra", text: "Bear Valley is the top pick." }), /extreme here/);
   assert.equal(dangerIn(m, { key: "the Wasatch", text: "Alta is the top pick." }), null);
+});
+
+test("past the forecast: no dangerous region leads and no dangerous resort is named leader", () => {
+  const m = markAvalanche([...resorts, resort("brighton", "Brighton", 30)], ratings);
+  const row = forecastRow([m[0], m[3], m[4]], false);
+  assert.doesNotMatch(row.segs.map((x) => x.t).join(""), /Bear Valley leads/);
+  const season = { resorts: Object.fromEntries(m.map((r) => [r.id, { station: { id: r.id }, new14Cm: r.id === "alta" || r.id === "brighton" ? 1 : 500 }])) };
+  const { regions } = tripRegions({ resorts: [] }, m, season);
+  assert.equal(regions[0]?.name, "the Wasatch");
 });

@@ -167,7 +167,8 @@ export async function loadForecast() {
   const blend = preset ? null : await getJson("blend-forecast.json", null);
 
   /* Season to date (scripts/season → lib/season.js), same rule. */
-  const season = (flags["season.shapingUp"] === "off" && flags["season.observedDepth"] === "off") || preset ? null : await getJson("season.json", null);
+  // Fetched whatever the season switches say: the avalanche veto reads it.
+  const season = preset ? null : await getJson("season.json", null);
 
   /* Long-range odds (scripts/longrange), same rule, and not when projections are "off" for everyone (the plan
      makes projections its parent in step 6); lib/longrange.js says when they are not shown. */

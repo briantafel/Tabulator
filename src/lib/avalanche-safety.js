@@ -26,6 +26,17 @@ export function markAvalanche(resorts, avalanche) {
   });
 }
 
+/** "Avalanche danger is extreme at A, B and high at C. Don't plan to go there right now.", or null.
+ *  With `all`, every resort is under it and they are not listed. */
+export function dangerLine(resorts) {
+  const risky = (resorts ?? []).filter((r) => r.avyUnsafe);
+  if (!risky.length) return null;
+  const levels = [...new Set(risky.map((r) => r.avyUnsafe))].sort((a, b) => b - a);
+  if (risky.length === resorts.length && levels.length === 1) return `Avalanche danger is ${dangerWord(levels[0])} here. Don't plan to go right now.`;
+  const where = levels.map((l) => `${dangerWord(l)} at ${risky.filter((r) => r.avyUnsafe === l).map((r) => r.name).join(", ")}`);
+  return `Avalanche danger is ${where.join(" and ")}. Don't plan to go there right now.`;
+}
+
 /** The line that replaces a read-out region's written text when the whole
  *  region is ruled out, or the text names a resort that is. Else null. */
 export function dangerIn(resorts, region) {
@@ -33,7 +44,6 @@ export function dangerIn(resorts, region) {
   const risky = here.filter((r) => r.avyUnsafe);
   if (!risky.length) return null;
   const all = risky.length === here.length;
-  const named = risky.filter((r) => String(region.text).includes(r.name));
-  if (!all && !named.length) return null;
-  return `Avalanche danger is ${dangerWord(Math.max(...risky.map((r) => r.avyUnsafe)))} ${all ? "here" : `at ${risky.map((r) => r.name).join(", ")}`}. Don't plan to go ${all ? "" : "there "}right now, however much snow is forecast.`;
+  if (!all && !risky.some((r) => String(region.text).includes(r.name))) return null;
+  return dangerLine(here);
 }
