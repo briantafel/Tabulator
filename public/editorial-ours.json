@@ -1,140 +1,87 @@
 {
- "generatedAt": "2026-12-31T19:11:42.354Z",
+ "generatedAt": "2026-12-31T20:11:43.056Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T19:11:38.478Z",
+ "blendGeneratedAt": "2026-12-31T20:11:39.052Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-31T19:11:42.354Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-31",
   "to": "2027-01-04",
   "days": 5,
   "toLabel": "Monday Jan 4"
  },
- "overview": "A series of Pacific storms keeps the West snowy. The Sierra and Utah get the heaviest snow through Friday, a brief break comes Saturday, and another system arrives late Saturday night. Storms track across the Northwest and Rockies through the weekend, with Colorado mostly wind.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "An atmospheric river, a moist Pacific flow, is driving heavy snow and blizzard conditions through early Saturday. Bear Valley is the top pick, with about 35 inches Thursday. Winds are strong, so expect poor travel. A brief break comes Saturday before the next storm arrives late that night, and forecasters expect an unsettled pattern into the first week of January.",
-   "basis": "ih18yv"
-  },
-  {
-   "key": "Tahoe",
-   "title": "Tahoe",
-   "text": "The same atmospheric river is hitting Tahoe with heavy snow and wind through Friday. Kirkwood is the strongest of the group, with about 32 inches on Thursday, and blizzard warnings run through Saturday. Snow levels drop near 4,700 feet on Friday, so lower slopes may be wetter. The next storm arrives late Saturday night.",
-   "basis": "6cbfyc"
+   "text": "Bear Valley is forecast for about 76\". The National Weather Service has heavy snow at Bear Valley Thursday and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Heavy snow continues through Thursday afternoon, with blizzard-like conditions on exposed ridges. Mammoth is the top pick, with about 29 inches Thursday and another 27 Friday. Snow winds down Friday night, then a faster storm brings more snow late Saturday through Sunday. Ridgetop gusts reach 60 to 80 mph.",
-   "basis": "1a27ldf"
+   "text": "Mammoth is forecast for about 70\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Wednesday to Saturday."
+  },
+  {
+   "key": "Tahoe",
+   "title": "Tahoe",
+   "text": "Kirkwood is forecast for about 68\". Palisades and Sierra-at-Tahoe follow. The National Weather Service has heavy snow at Kirkwood Thursday and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A moist Pacific flow brings snow to the Wasatch Thursday, then a storm Friday evening through Saturday. Alta has about 40 inches so far this week and is the top pick. The National Weather Service calls for more, 39 to 67 inches Thursday through Monday, and a winter weather advisory runs through Friday. Strong south winds gust near 40 mph.",
-   "basis": "1n6miua"
+   "text": "Alta is forecast for about 42\". Snowbird and Powder Mountain follow. The National Weather Service has heavy snow at Alta Saturday. The NWS is calling for more at Alta: 39 to 67 inches Thursday through Monday. Winter Weather Advisory at Alta from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Snow is steady west of the Divide, with the heaviest falling Thursday evening and overnight. Grand Targhee leads with about 17 inches Thursday, and Jackson Hole has about 16. Snow tapers Friday, then another disturbance brings light snow Saturday into Sunday. Winds gust to 50 mph east of the Divide.",
-   "basis": "16ymwj7"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 32\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Sunday and Monday."
+   "text": "Grand Targhee is forecast for about 35\". Sun Valley and Jackson Hole follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A cold front brings snow to the passes Saturday night through Sunday, with a 60 to 80 percent chance of at least a foot at Santiam and Willamette Passes. Mt. Bachelor sees about 14 inches Sunday. Timberline could see 16 to 35 inches Saturday night through Monday night.",
-   "basis": "f4xo3l",
-   "trimmed": true
+   "text": "Mt. Bachelor is forecast for about 27\". Timberline and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Thursday and Monday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Temperatures run well above normal through Saturday, so snow levels will be high. Moderate to heavy snow arrives Saturday and Sunday, with the most in the southern mountains. Telluride is the top pick, with about 8 inches Saturday and the National Weather Service calls for 13 to 24 inches Friday night through Monday. Winds gust 30 to 50 mph Friday through Saturday night.",
-   "basis": "1cq9vyf"
+   "text": "Steamboat is forecast for about 17\", 12\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 24 inches Friday night through Monday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Mild, windy weather continues through Friday. Heavy snow moves into the southwest mountains Saturday, with the most at Wolf Creek, about 12 inches. The National Weather Service calls for 14 to 23 inches Friday night through Saturday night. Southeast Colorado sees more wind than snow through Sunday.",
-   "basis": "1kceu9r"
+   "text": "Wolf Creek is forecast for about 19\", 16\" of it Saturday. Ski Santa Fe and Taos follow."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow builds in the Kootenays from Friday night into the weekend. Whitewater is the top pick, though totals are light so far, about 3 inches Thursday. Snow is expected Saturday, with more Sunday night into Monday.",
-   "basis": "zuj517"
+   "text": "Whitewater is forecast for about 9\". RED Mountain and Revelstoke follow."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow falls through the Okanagan this week, with the heaviest on Thursday. Big White is the top pick, with about 3 inches Thursday. Sun Peaks and SilverStar see lighter totals. More periods of snow arrive Sunday into Monday.",
-   "basis": "1cpdmcr"
+   "text": "Sun Peaks is forecast for about 7\". Big White and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T19:11:38.478Z"
+   "issuedAt": "2026-12-31T20:11:39.052Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-31T06:17:04.967Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-31T10:00:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-31T10:28:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-31T12:23:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-31T19:02:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-31T17:34:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-31T17:17:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-31T18:21:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-31T19:05:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-31T17:38:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-31T17:06:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T19:11:42.354Z"
+   "issuedAt": "2026-12-31T20:11:43.056Z"
   }
  ],
  "api": {
