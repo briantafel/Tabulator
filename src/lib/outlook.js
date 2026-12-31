@@ -169,6 +169,11 @@ export function stormWord(rows, weather, peakDayIn) {
   return peakDayIn < LIGHT_BELOW_IN_DAY ? "light" : "moderate";
 }
 const JOIN_SHARE = 0.25;
+/* radar.rockiesParts (Brian, 2026-12-31: "the Rockies" runs almost the whole country north to south): the list of ranges names
+   the part or parts of the Rockies getting snow, north to south, never "the Rockies". Wording only: which ranges are listed,
+   their order and every threshold are the same; a part is named when its best resort passes the range's own test. */
+const ROCKIES = "the Rockies";
+const ROCKIES_PARTS = ["northern", "central", "southern"];
 const MAX_RANGES = 3;
 const WET_DAY_CM = 1; // a day counts toward "over the next N days" from here
 
@@ -224,9 +229,10 @@ export function unitsOf(rows) {
  *                     resort it belongs to (flags.json `peakResort`, Brian
  *                     2026-11-19; reordered 2026-12-18). Off: the original
  *                     sentence in the header comment.
+ * @param opts.parts   name the Rockies by part (flags.json `radar.rockiesParts`); off: "the Rockies"
  * @returns segments [{ t, hot }] — never null
  */
-export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false } = {}) {
+export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false, parts = false } = {}) {
   const rows = snowRows(resorts, now);
 
   const nDays = Math.max(0, ...rows.map((r) => r.snow.length));
@@ -234,6 +240,9 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   if (!biggest || cmToIn(biggest.total) < QUIET_IN) {
     return [{ t: `No significant snow anywhere in the next ${nDays || 6} days.`, hot: false }];
   }
+
+  // What a range's best resort needs to be listed.
+  const enough = Math.max(biggest.total * JOIN_SHARE, QUIET_IN * 2.54);
 
   // The ranges the storm is crossing, in the order it reaches them.
   const byRange = new Map();
@@ -248,7 +257,7 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
       const when = wet.reduce((s, r) => s + r.when * r.total, 0) / (wet.reduce((s, r) => s + r.total, 0) || 1);
       return { name, top, when };
     })
-    .filter((g) => g.top >= Math.max(biggest.total * JOIN_SHARE, QUIET_IN * 2.54))
+    .filter((g) => g.top >= enough)
     .sort((a, b) => b.top - a.top)
     .slice(0, MAX_RANGES)
     .sort((a, b) => a.when - b.when || b.top - a.top);
@@ -296,7 +305,20 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const through = [];
   crossing.forEach((g, i) => {
     if (i) through.push({ t: i === crossing.length - 1 ? " and " : ", ", hot: true });
-    through.push(...place(g.name, { kind: "range", key: g.name }));
+    const named = parts && g.name === ROCKIES
+      ? ROCKIES_PARTS.filter((p) => rows.some((r) => r.sub === `the ${p} Rockies` && r.total >= enough))
+      : [];
+    if (!named.length) {
+      through.push(...place(g.name, { kind: "range", key: g.name }));
+      return;
+    }
+    // "the northern Rockies", "the northern and southern Rockies": each word opens its own part.
+    through.push({ t: "the ", hot: true });
+    named.forEach((p, j) => {
+      const last = j === named.length - 1;
+      if (j) through.push({ t: last ? " and " : ", ", hot: true });
+      through.push({ t: last ? `${p} Rockies` : p, hot: true, link: { kind: "sub", key: `the ${p} Rockies` } });
+    });
   });
 
   /* Brian, 2026-11-19: "up to 39\"" sat beside "the Wasatch, with Brighton"

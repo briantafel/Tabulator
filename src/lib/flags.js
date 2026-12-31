@@ -102,6 +102,9 @@ export const MODES = Object.freeze(["off", "preview", "on"]);
  *   radar.peakResort (2026-11-19) the radar headline names the resort the "up to" amount belongs to. From 2026-12-18 it
  *     also puts the headline in regional-to-local order (ranges, best bet, then the state or resort and its amount);
  *     off restores the original sentence.
+ *   radar.rockiesParts (2026-12-31, Brian) the radar headline names the northern, central or southern Rockies, whichever is
+ *     getting snow, instead of "the Rockies", and each opens a page with that part's resorts and maps. Wording only. A Settings
+ *     row; off restores "the Rockies" and its one page.
  *   terrain.map (2026-11-19) Snow by terrain on the resort sheet, for resorts in public/terrain/index.json.
  *   terrain.zoom (2026-11-19) the expand button and fullscreen pan/zoom map.
  *   terrain.vectors (2026-11-20) labels drawn by the app as vectors over a labels-free picture.
@@ -181,6 +184,7 @@ export const FLAGS = Object.freeze([
   F("season.staleReports", "row", null, { storage: "staleReports", parent: "season.shapingUp" }),
   F("season.observedDepth", "row", null, { storage: "observedDepth" }),
   F("radar.peakResort", "file", "peakResort"),
+  F("radar.rockiesParts", "row", null, { storage: "rockiesParts" }),
   F("terrain.map", "file", "terrainMap"),
   F("terrain.zoom", "file", "terrainZoom", { parent: "terrain.map" }),
   F("terrain.vectors", "file", "terrainVectors", { parent: "terrain.map" }),

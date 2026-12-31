@@ -244,7 +244,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const sources = sheetSources(regions);
     for (const [rid, from] of Object.entries(sources)) {
       const drawn = scales.get(from).scaledTo(levelsFor(from));
-      if (drawn.state === "ready") regions[rid] = { ...drawn, id: rid, status: regions[rid].status, region: { ...drawn.region, sheetOf: cfg.regions[rid].sheetOf } };
+      if (drawn.state === "ready") regions[rid] = { ...drawn, id: rid, status: regions[rid].status, region: { ...drawn.region, sheetOf: cfg.regions[rid].sheetOf, alsoIn: cfg.regions[rid].alsoIn } };
     }
     /* previewed: the ranges this phone sees only through the preview switch (whatever their state), each marked preview: true for the
        caption; the field is absent when the preview is off, so the result is exactly as before. */
@@ -260,7 +260,7 @@ export function useRegionalMap({ enabled, sheets, now = Date.now(), refreshSheet
     const byKey = (key) => all.find((r) => r.state === "ready" && r.region.readoutKey === key) ?? null;
     /* The pictures on a range's sheet: its own sheet regions when it has them, else the read-out map of the same name. */
     const sheetMaps = (key) => {
-      const own = all.filter((r) => r.state === "ready" && r.region.sheetOf === key);
+      const own = all.filter((r) => r.state === "ready" && (r.region.sheetOf === key || r.region.alsoIn === key));
       if (own.length) return own;
       const one = byKey(key);
       return one ? [one] : [];

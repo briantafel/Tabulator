@@ -31,3 +31,12 @@ test("until the wide picture can be drawn, Tahoe's stands in; the Eastern Sierra
   assert.deepEqual(sheetSources({ ...base, t: { ...base.t, poster: {} } }), { t: "t" });
   assert.deepEqual(sheetSources({ ...base, tahoe: { state: "quiet", region: {} } }), { t: "t" });
 });
+
+/* The Rockies' pages (Brian, 2026-12-31): each part's page has its own picture; the whole range's page (radar.rockiesParts off) has all three. */
+test("Rockies: one picture per part, shown on the part's page and on the whole range's", () => {
+  const rk = Object.entries(cfg.regions).filter(([, r]) => r.alsoIn === "the Rockies");
+  assert.deepEqual(rk.map(([, r]) => r.sheetOf), ["the northern Rockies", "the central Rockies", "the southern Rockies"]);
+  const all = rk.flatMap(([, r]) => r.scenes.flatMap((id) => cfg.scenes.find((s) => s.id === id).chips.map((c) => c.id)));
+  assert.equal(new Set(all).size, 15);
+  assert.deepEqual(cfg.regions["rockies-north"].scenes, ["rockies-tetons", "rockies-sunvalley"], "the read-out's northern Rockies is unchanged");
+});

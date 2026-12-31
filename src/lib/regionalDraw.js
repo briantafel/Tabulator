@@ -315,7 +315,8 @@ export function pickWideStill(rg, scenes, still, bad = {}) {
   return { scene: s };
 }
 /* Pictures of a range's own sheet (no switch: Brian, 2026-12-24: "the Sierra" gets two). A region with
-   `sheetOf` is drawn only on that range's sheet, never in the read-out (it has no readoutKey). `fallback` names a region whose
+   `sheetOf` is drawn only on that range's sheet, never in the read-out (it has no readoutKey); `alsoIn` names a second sheet that
+   shows it too (the Rockies' parts on the whole range's sheet, radar.rockiesParts off). `fallback` names a region whose
    picture stands in while this one's own wide picture cannot be drawn (Tahoe's, until Bear Valley has a forecast). */
 /** For each sheetOf region, which ready region supplies its picture: { [rid]: sourceRid }. A region with neither is left out. */
 export function sheetSources(regions) {
