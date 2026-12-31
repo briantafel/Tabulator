@@ -1,65 +1,62 @@
 {
- "generatedAt": "2026-12-31T09:11:58.527Z",
+ "generatedAt": "2026-12-31T10:11:50.902Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T09:11:55.395Z",
+ "blendGeneratedAt": "2026-12-31T10:11:46.516Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2026-12-31T08:12:05.567Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2026-12-31",
   "to": "2027-01-04",
   "days": 5,
   "toLabel": "Monday Jan 4"
  },
- "overview": "A series of Pacific storms moves through the West this week. The first, an atmospheric river, hits California and the Sierra through Friday, with a brief lull Saturday. Another wave follows late Saturday, and forecasters expect an unsettled pattern into early January.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A strong atmospheric river is driving this week's storm, with blizzard conditions along and south of I-80 through early Saturday and strong winds of 50 to 70 mph. Bear Valley leads with 72\" total and a 35\" Thursday. Palisades, Kirkwood and Sugar Bowl all see heavy snow Thursday and again Sunday. Expect a brief break Saturday before the next system arrives late that night.",
-   "basis": "1p5gy19"
+   "text": "Bear Valley is forecast for about 75\". The National Weather Service has heavy snow at Bear Valley Thursday and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades is forecast for about 68\". Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Thursday. Blizzard Warning at Palisades from Wednesday to Saturday."
+   "text": "Kirkwood is forecast for about 67\", 35\" of it Thursday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Thursday and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 53\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 54 to 80 inches Thursday through Sunday night. Blizzard Warning at Mammoth from Wednesday to Saturday."
+   "text": "Mammoth is forecast for about 59\", 31\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Wednesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 47\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Wednesday night to Friday."
+   "text": "Powder Mountain is forecast for about 48\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 31\". Jackson Hole and Sun Valley follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
+   "text": "Grand Targhee is forecast for about 32\", 17\" of it Thursday. Jackson Hole and Sun Valley follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 31\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
+   "text": "Mt. Bachelor is forecast for about 30\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 33\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Sunday and Monday."
+   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday, Sunday and Monday."
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 15\", 13\" of it Saturday. Ski Santa Fe and Taos follow. The NWS is calling for more at Wolf Creek: 14 to 23 inches Friday night through Saturday night."
+   "text": "Wolf Creek is forecast for about 16\", 13\" of it Saturday. Ski Santa Fe and Taos follow."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 14\", 8\" of it Sunday. Crested Butte and Telluride follow. The NWS is calling for more at Steamboat: 10 to 23 inches Saturday through Monday."
+   "text": "Steamboat is forecast for about 16\", 9\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 24 inches Friday night through Monday."
   },
   {
    "key": "the Kootenays",
@@ -76,55 +73,15 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T09:11:55.395Z"
+   "issuedAt": "2026-12-31T10:11:46.516Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-31T06:17:04.967Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2026-12-30T22:16:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2026-12-30T20:47:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:48:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:42:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:55:00+00:00"
-  },
-  {
-   "name": "NWS PDT Area Forecast Discussion",
-   "issuedAt": "2026-12-31T06:00:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:29:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2026-12-31T08:30:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2026-12-31T08:10:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-31T05:55:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T09:11:58.527Z"
+   "issuedAt": "2026-12-31T10:11:50.902Z"
   }
  ],
  "api": {
