@@ -29,6 +29,7 @@
 
 import { tempSeverity, windSeverity, rainRisk } from "./scoring.js";
 import { snowWithUnit } from "./units.js";
+import { dangerWord } from "./avalanche-safety.js";
 import { rank, bestOf, vetoOf, inSpring, cornDay } from "./rank.js";
 import { coldLow } from "./temps.js";
 import {
@@ -240,6 +241,11 @@ export function tripVerdict(rows, metric) {
      sentence name the same resort by construction rather than by two files
      agreeing to. They did not, once. */
   const best = bestOf(ranked);
+  const risky = ranked.filter((r) => r.avyUnsafe);
+  const warn = risky.length
+    ? `Avalanche danger is ${dangerWord(Math.max(...risky.map((r) => r.avyUnsafe)))} at ${risky.length === ranked.length ? "every resort here" : risky.map((r) => r.name).join(", ")}. Don't plan to go ${risky.length === ranked.length ? "" : "there "}right now.`
+    : null;
+  if (!best) return [{ t: warn, hot: true }];
   const days = forecastDays(best.win).length;
   const { hi, lo, loNight, wind } = extremes(best.win);
   const spring = inSpring(best);
@@ -256,6 +262,7 @@ export function tripVerdict(rows, metric) {
     { t: temp.bang ? " " : ", and " },
     { t: `${temp.bang ? "W" : "w"}inds are ${windWord(wind)}`, hot: true },
     { t: closingWord({ total: best.total ?? 0, days, hi, lo, loNight, wind, rain: rainRisk(best), spring }) },
+    ...(warn ? [{ t: ` ${warn}`, hot: true }] : []),
   ];
 }
 

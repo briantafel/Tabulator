@@ -272,8 +272,18 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const over = span === 1 ? "today" : `the next ${span} days`;
 
   // Best bet: ranges, with the Rockies broken into their parts.
-  const units = unitsOf(rows);
-  const [bestName, bestRows] = units.entries().next().value;
+  // Never from a resort under High or Extreme avalanche danger (lib/avalanche-safety.js).
+  const safe = rows.filter((r) => !r.avyUnsafe);
+  const units = unitsOf(safe);
+  // Ranges the storm reaches where a whole sub-range is ruled out: said out loud.
+  const blocked = [...unitsOf(rows).values()]
+    .filter((rs) => rs.every((r) => r.avyUnsafe) && Math.max(...rs.map((r) => r.total)) >= enough);
+  const danger = blocked.length
+    ? [{ t: ` Avalanche danger is ${blocked.some((rs) => rs.some((r) => r.avyUnsafe >= 5)) ? "extreme" : "high"} in ${[...new Set(blocked.map((rs) => rs[0].range))].join(" and ")}, so don't plan to go there right now.`, hot: true }]
+    : [];
+  const safeTop = safe.reduce((a, b) => (b.total > (a?.total ?? -1) ? b : a), null);
+  const noPick = !safeTop || cmToIn(safeTop.total) < QUIET_IN;
+  const [bestName, bestRows] = noPick ? [null, rows] : units.entries().next().value;
 
   // Then one step closer: the state, or the resort when the unit is one state
   // — "the Sierra, with California" says the same place twice. Tahoe always
@@ -286,13 +296,6 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     ? { t: [...states.entries()].sort((a, b) => b[1] - a[1])[0][0], link: { kind: "state" } }
     : { t: topResort.name, link: { kind: "resort", id: topResort.id } };
   closer.link.key = closer.t;
-
-  const inches = cmToIn(biggest.total);
-  const peakDay = cmToIn(Math.max(...rows.filter((r) => crossingNames.has(r.range)).flatMap((r) => r.snow)));
-  const word = stormWord(rows.filter((r) => crossingNames.has(r.range)), weather, peakDay);
-  const amount = metric
-    ? `${Math.max(1, Math.round(biggest.total))}cm`
-    : `${Math.max(1, Math.round(inches))}"`;
 
   /* Brian, 2026-10-29: each range is tappable, and so is the place the
      sentence closes on. "the" stays outside the link — he bracketed
@@ -318,11 +321,28 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     });
   });
 
+  if (noPick) {
+    return [
+      { t: `A ${stormWord(rows.filter((r) => crossingNames.has(r.range)), weather, cmToIn(Math.max(...rows.filter((r) => crossingNames.has(r.range)).flatMap((r) => r.snow))))} storm is moving through `, hot: false },
+      ...through,
+      { t: ".", hot: false },
+      ...danger,
+      { t: " No pick for now.", hot: false },
+    ];
+  }
+
+  const inches = cmToIn(safeTop.total);
+  const peakDay = cmToIn(Math.max(...rows.filter((r) => crossingNames.has(r.range)).flatMap((r) => r.snow)));
+  const word = stormWord(rows.filter((r) => crossingNames.has(r.range)), weather, peakDay);
+  const amount = metric
+    ? `${Math.max(1, Math.round(safeTop.total))}cm`
+    : `${Math.max(1, Math.round(inches))}"`;
+
   /* Brian, 2026-11-19: "up to 39\"" sat beside "the Wasatch, with Brighton"
      while the 39\" was Kirkwood's, so it read as Brighton's number. Name the
      resort it belongs to — unless the sentence already closes on that resort. */
-  const peakAt = namePeak && !(closer.link.kind === "resort" && closer.link.id === biggest.id)
-    ? [{ t: " at ", hot: false }, { t: biggest.name, hot: true, link: { kind: "resort", id: biggest.id, key: biggest.name } }]
+  const peakAt = namePeak && !(closer.link.kind === "resort" && closer.link.id === safeTop.id)
+    ? [{ t: " at ", hot: false }, { t: safeTop.name, hot: true, link: { kind: "resort", id: safeTop.id, key: safeTop.name } }]
     : [];
 
   /* Brian, 2026-12-18: the sentence should go from regional to local, and the
@@ -344,7 +364,9 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     return [
       { t: `A ${word} storm is moving through `, hot: false },
       ...through,
-      { t: ". The best bet for snow is ", hot: false },
+      { t: ".", hot: false },
+      ...danger,
+      { t: " The best bet for snow is ", hot: false },
       ...place(bestName, { kind: kindOf(bestName), key: bestName }),
       { t: ". ", hot: false },
       { t: closer.t, hot: true, link: closer.link },
@@ -368,7 +390,9 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     { t: amount, hot: true },
     ...(peakAt.length ? [{ t: " falling", hot: false }, ...peakAt, { t: " over ", hot: false }] : [{ t: " falling over ", hot: false }]),
     { t: over, hot: true },
-    { t: ". The best bet for snow is ", hot: false },
+    { t: ".", hot: false },
+    ...danger,
+    { t: " The best bet for snow is ", hot: false },
     ...place(bestName, { kind: kindOf(bestName), key: bestName }),
     { t: ", with ", hot: false },
     { t: closer.t, hot: true, link: closer.link },

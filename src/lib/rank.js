@@ -135,7 +135,8 @@ export const byRank = (x, y) => (y.rank - x.rank) || ((y.total ?? 0) - (x.total 
  *  case the deepest of them is named — the same rule the verdict already
  *  used, now shared rather than duplicated. */
 export function bestOf(rows) {
-  const usable = (rows ?? []).filter(Boolean);
+  // Avalanche danger has no fallback: better no pick than a dangerous one.
+  const usable = (rows ?? []).filter((r) => r && !r.avyUnsafe);
   if (!usable.length) return null;
   const open = usable.filter((r) => !vetoOf(r));
   return (open.length ? open : usable).reduce((a, b) => (byRank(a, b) <= 0 ? a : b));
