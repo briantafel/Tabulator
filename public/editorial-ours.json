@@ -1,52 +1,59 @@
 {
- "generatedAt": "2026-12-31T10:11:50.902Z",
+ "generatedAt": "2026-12-31T11:11:52.353Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T10:11:46.516Z",
+ "blendGeneratedAt": "2026-12-31T11:11:46.231Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-31T11:11:52.353Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-31",
   "to": "2027-01-04",
   "days": 5,
   "toLabel": "Monday Jan 4"
  },
- "overview": null,
+ "overview": "An atmospheric river is hitting California through Friday, then a faster storm moves in late Saturday and runs into Sunday. Storms also reach Utah, Oregon, Colorado and southwest Idaho, with the next system arriving around Friday into the weekend.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 75\". The National Weather Service has heavy snow at Bear Valley Thursday and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
+   "text": "A strong atmospheric river is pushing heavy, wind-driven snow into the Sierra through early Saturday, with blizzard conditions at the high elevations. Bear Valley's peak day is Thursday with 37\". Palisades and Kirkwood are not far behind. The NWS expects a brief break Saturday, then another storm late Saturday into Sunday. A blizzard warning runs Wednesday through Saturday.",
+   "basis": "qti45m"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 67\", 35\" of it Thursday. Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Thursday and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
+   "text": "The same atmospheric river is bringing heavy snow and strong southwest winds to the Tahoe area through Thursday. Kirkwood is the top resort here with 65\" in total, and its peak is Thursday. Sugar Bowl sees a similar pattern. Snow levels drop to around 4,500 feet by Friday, and another storm is expected Sunday. A blizzard warning covers Wednesday through Saturday.",
+   "basis": "1kuor3q"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 59\", 31\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Wednesday to Saturday."
+   "text": "Heavy snow and strong ridge-top winds keep going into Thursday, with blizzard-like conditions at exposed heights. Mammoth leads with 59\" total, and its peak is Thursday at 31\". The break Friday night is short. A faster storm brings more snow late Saturday night through Sunday. Blizzard and avalanche warnings are in effect.",
+   "basis": "d6snmx"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Powder Mountain is forecast for about 48\". Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Wednesday night to Friday."
+   "text": "Alta is forecast for about 47\". Powder Mountain and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Alta from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 32\", 17\" of it Thursday. Jackson Hole and Sun Valley follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
+   "text": "Grand Targhee is forecast for about 33\", 17\" of it Thursday. Jackson Hole and Sun Valley follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 30\". Mt. Hood Meadows and Timberline follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
+   "text": "Snow is falling in the Cascades through Thursday, with a break Friday before the next system arrives. Mt. Bachelor leads with 29\" total, and its biggest day is Monday with 12\". NWS forecasters have only moderate confidence in the storm arriving Saturday into Monday, and it depends on the position of an atmospheric river.",
+   "basis": "1orjzek"
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 31\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Friday, Sunday and Monday."
+   "text": "Cypress Mountain sees heavy snow Thursday and Friday, and its peak day is Monday with 11\". Whistler has lighter snow with flurries on Thursday and Friday. Snow returns Sunday, with a heavier day Monday. Snow levels stay low, around 1,000 to 2,200 feet. Environment Canada's forecast for West Vancouver shows no snow in town for the coming days.",
+   "basis": "4zygrr"
   },
   {
    "key": "the southern Rockies",
@@ -56,37 +63,80 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 16\", 9\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 24 inches Friday night through Monday."
+   "text": "Steamboat sees its peak on Sunday with 9\", after a slow start. Snow showers come Saturday through Monday. Telluride and Crested Butte get snow Saturday, too. Winds are a factor in southwest Colorado.",
+   "basis": "1c15ch6"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 10\". RED Mountain and Fernie follow."
+   "text": "Whitewater and RED Mountain see light snow through Friday, then picking up Saturday and Monday, with RED's peak on Monday at 5\". Environment Canada forecasts snow for Nelson and Trail from Friday night into Sunday night, though that is in town, not the ski areas.",
+   "basis": "1qnw8lv"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White is forecast for about 8\". Sun Peaks and SilverStar follow."
+   "text": "Big White and Sun Peaks see light snow through the week, with snow showers Sunday and Monday. The most snow falls Thursday and Monday. Big White's best day is Thursday with 3\".",
+   "basis": "1udc9oi"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T10:11:46.516Z"
+   "issuedAt": "2026-12-31T11:11:46.231Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-31T06:17:04.967Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:00:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:28:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-31T05:48:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:05:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:32:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-31T06:00:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-31T05:29:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-31T08:30:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-31T08:10:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-31T05:55:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T10:11:50.902Z"
+   "issuedAt": "2026-12-31T11:11:52.353Z"
   }
  ],
  "api": {
   "day": "2026-12-31",
-  "calls": 5
+  "calls": 6
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
