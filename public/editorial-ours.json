@@ -1,47 +1,57 @@
 {
- "generatedAt": "2026-12-31T20:11:43.056Z",
+ "generatedAt": "2026-12-31T21:11:42.328Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T20:11:39.052Z",
+ "blendGeneratedAt": "2026-12-31T21:11:36.700Z",
  "quiet": false,
- "writer": "template",
+ "writer": "claude",
+ "writtenAt": "2026-12-31T21:11:42.328Z",
+ "model": "claude-haiku-5-5",
  "window": {
   "from": "2026-12-31",
   "to": "2027-01-04",
   "days": 5,
   "toLabel": "Monday Jan 4"
  },
- "overview": null,
+ "overview": "A run of Pacific storms reaches California and the Sierra first, with the heaviest snow there Thursday and again Sunday. Utah and Idaho get waves through the weekend, the northern Rockies see snow west of the Divide, and the Pacific Northwest turns unsettled from late Saturday into next week.",
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 76\". The National Weather Service has heavy snow at Bear Valley Thursday and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
+   "text": "An atmospheric river is driving heavy mountain snow and blizzard conditions through early Saturday, with strong winds and the next storm arriving late Saturday night. Bear Valley leads the range with 76\" on the season, and its Thursday brings a peak of 34\". A Blizzard Warning runs from Wednesday to Saturday.",
+   "basis": "1b406y0"
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 70\". June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. Blizzard Warning at Mammoth from Wednesday to Saturday."
+   "text": "Heavy snow and ridge-top gusts of 60 to 80 mph keep whiteout conditions in the high country through Thursday afternoon. Mammoth's Thursday peaks at 29\", and June Mountain's Friday brings 29\". Another system arrives late Saturday night and runs through Sunday, with a Blizzard Warning through Saturday and an Avalanche Warning for Wednesday and Thursday.",
+   "basis": "dirwrf"
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Kirkwood is forecast for about 68\". Palisades and Sierra-at-Tahoe follow. The National Weather Service has heavy snow at Kirkwood Thursday and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
+   "text": "Snow falls through Thursday and into Friday, with the strongest winds in the first half of the week. Kirkwood's Thursday is the peak at 33\", and it sits on top of the range for totals at 68\".",
+   "basis": "n6l2co",
+   "trimmed": true
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta is forecast for about 42\". Snowbird and Powder Mountain follow. The National Weather Service has heavy snow at Alta Saturday. The NWS is calling for more at Alta: 39 to 67 inches Thursday through Monday. Winter Weather Advisory at Alta from Wednesday night to Friday."
+   "text": "Snow falls in the Wasatch through Thursday, then picks up again Friday evening through Saturday evening, with some rain in the valleys. Alta leads with 17\" on Thursday, and the National Weather Service says totals could climb to 67\" from Thursday through Monday, with a Winter Weather Advisory running Wednesday night to Friday.",
+   "basis": "8m6qgr"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Grand Targhee is forecast for about 35\". Sun Valley and Jackson Hole follow. Winter Storm Warning at Grand Targhee from Wednesday to Thursday night."
+   "text": "Snow continues west of the Divide and is heaviest tonight, though the main system clears by Friday afternoon with little more to add. A second disturbance brings some snow east of the Divide late Saturday into Sunday. Grand Targhee peaks at 16\" on Thursday, and Sun Valley's heavy snow arrives Friday and Saturday at 11\" each day.",
+   "basis": "1fh37f4"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Mt. Bachelor is forecast for about 27\". Timberline and Mt. Hood Meadows follow. Winter Weather Advisory at Mt. Bachelor from Wednesday night to Thursday."
+   "text": "Mt. Bachelor's Sunday peaks at 11\" and Timberline's Monday at 16\". Forecasters expect an active pattern into early next week, possibly with an atmospheric river around Tuesday.",
+   "basis": "10tdqae",
+   "trimmed": true
   },
   {
    "key": "the Coast Mountains",
@@ -51,42 +61,86 @@
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat is forecast for about 17\", 12\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Telluride: 13 to 24 inches Friday night through Monday."
+   "text": "Warm temperatures hold through Saturday before a front brings moderate to heavy snow Saturday and Sunday, with the largest amounts in the southern mountains. Gusts of 30 to 50 mph are common Friday through Saturday night. Steamboat's Sunday peaks at 12\" and Telluride's Saturday at 10\".",
+   "basis": "bbwum5"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Wolf Creek is forecast for about 19\", 16\" of it Saturday. Ski Santa Fe and Taos follow."
+   "text": "Near-record warmth holds through Friday before a strong westerly wind arrives Saturday, with gusts up to 55 mph. Wolf Creek's Saturday brings 16\", and the Winter Storm Watch for the eastern San Juans warns of blowing snow and hazardous travel.",
+   "basis": "16w6thc"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Whitewater is forecast for about 9\". RED Mountain and Revelstoke follow."
+   "text": "Snow is light through the Kootenays, with Whitewater's Monday the peak at 4\" and Revelstoke's Thursday at 4\". Nelson sees periods of snow over the weekend.",
+   "basis": "cpz6xv"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Sun Peaks is forecast for about 7\". Big White and SilverStar follow."
+   "text": "Light snow comes in patches, with Big White and Sun Peaks each seeing about 3\" on Thursday and Monday. SilverStar's Thursday peak is 4\".",
+   "basis": "1pul3n1"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T20:11:39.052Z"
+   "issuedAt": "2026-12-31T21:11:36.700Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2026-12-31T06:17:04.967Z"
   },
   {
+   "name": "NWS STO Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:00:00+00:00"
+  },
+  {
+   "name": "NWS REV Area Forecast Discussion",
+   "issuedAt": "2026-12-31T10:28:00+00:00"
+  },
+  {
+   "name": "NWS SLC Area Forecast Discussion",
+   "issuedAt": "2026-12-31T20:31:00+00:00"
+  },
+  {
+   "name": "NWS RIW Area Forecast Discussion",
+   "issuedAt": "2026-12-31T19:02:00+00:00"
+  },
+  {
+   "name": "NWS PIH Area Forecast Discussion",
+   "issuedAt": "2026-12-31T20:52:00+00:00"
+  },
+  {
+   "name": "NWS PDT Area Forecast Discussion",
+   "issuedAt": "2026-12-31T17:17:00+00:00"
+  },
+  {
+   "name": "NWS PQR Area Forecast Discussion",
+   "issuedAt": "2026-12-31T18:21:00+00:00"
+  },
+  {
+   "name": "NWS GJT Area Forecast Discussion",
+   "issuedAt": "2026-12-31T19:05:00+00:00"
+  },
+  {
+   "name": "NWS PUB Area Forecast Discussion",
+   "issuedAt": "2026-12-31T20:30:00+00:00"
+  },
+  {
+   "name": "NWS ABQ Area Forecast Discussion",
+   "issuedAt": "2026-12-31T19:16:00+00:00"
+  },
+  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T20:11:43.056Z"
+   "issuedAt": "2026-12-31T21:11:42.328Z"
   }
  ],
  "api": {
   "day": "2026-12-31",
-  "calls": 9
+  "calls": 10
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
