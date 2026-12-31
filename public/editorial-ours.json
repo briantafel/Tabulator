@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-31T06:17:26.209Z",
+ "generatedAt": "2026-12-31T07:11:40.254Z",
  "forecastGeneratedAt": "2026-12-31T06:08:01.858Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2026-12-31T06:12:02.271Z",
+ "blendGeneratedAt": "2026-12-31T07:11:37.211Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2026-12-31T06:12:08.054Z",
@@ -18,31 +18,32 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A strong atmospheric river is driving heavy snow and blizzard conditions along and south of I-80 through early Saturday, with winds of 50 to 70 mph. Bear Valley leads with 38 inches on Thursday, and Palisades and Kirkwood are close behind. A brief break comes Saturday before the next storm arrives late Saturday night.",
-   "basis": "11oju16"
+   "text": "Bear Valley is forecast for about 67\", 37\" of it Thursday. The National Weather Service has heavy snow at Bear Valley Thursday and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Tahoe is under the same atmospheric river and blizzard conditions as the central Sierra, with heavy snow through Thursday. Palisades leads with 25 inches on Thursday, and winds gust near 79 mph there. Snow returns Sunday as another system arrives.",
-   "basis": "1q8r35g"
+   "text": "Palisades is forecast for about 60\". Kirkwood and Sugar Bowl follow. The National Weather Service has heavy snow at Palisades Thursday. Blizzard Warning at Palisades from Wednesday to Saturday."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 51\", 28\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 54 to 80 inches Thursday through Sunday night. Blizzard Warning at Mammoth from Wednesday to Saturday."
+   "text": "Mammoth is forecast for about 48\", 26\" of it Thursday. June Mountain follows. The National Weather Service has heavy snow at Mammoth Thursday, Thursday night and New Year's Day. The NWS is calling for more at Mammoth: 54 to 80 inches Thursday through Sunday night. Blizzard Warning at Mammoth from Wednesday to Saturday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Snow starts Thursday as a cold front moves through northern Utah, with snow levels near 6,000 to 7,000 feet. Powder Mountain leads with 16 inches on Thursday. Another system brings heavier snow to the mountains Friday into the weekend, with snow levels dropping below 5,000 feet by late Saturday.",
-   "basis": "ljg5vi"
+   "text": "Powder Mountain is forecast for about 42\". Brighton and Alta follow. The NWS is calling for more at Brighton: 36 to 62 inches Thursday through Monday. Winter Weather Advisory at Powder Mountain from Wednesday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Western Wyoming is under a winter storm warning, with heavy snow in the mountains through Thursday night. Jackson Hole leads with 16 inches on Thursday, and another band of heavier snow comes Thursday night into Friday morning. Sun Valley in Idaho has its heavy snow Friday and Saturday.",
-   "basis": "9eey6i"
+   "text": "Jackson Hole is forecast for about 33\". Grand Targhee and Sun Valley follow. Winter Storm Warning at Jackson Hole from Wednesday to Thursday night."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Cypress Mountain is forecast for about 34\". Whistler follows. Heavy snow at Cypress Mountain Thursday, Sunday and Monday."
   },
   {
    "key": "the Cascades",
@@ -51,29 +52,19 @@
    "basis": "x0og27"
   },
   {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Cypress Mountain leads with 8 inches on Thursday, then a stronger push of snow arrives Sunday into Monday. Cypress expects 11 inches Monday, and Whistler sees 7 inches that day.",
-   "basis": "xg1vd4",
-   "trimmed": true
-  },
-  {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Snow arrives Saturday as a storm moves through the San Juans, with Wolf Creek leading at 12 inches that day. The NWS is calling for more there, 14 to 23 inches Friday night through Saturday night. Ski Santa Fe and Taos also get heavy snow Saturday.",
-   "basis": "1hjpn9b"
+   "text": "Wolf Creek is forecast for about 15\", 13\" of it Saturday. Ski Santa Fe and Taos follow. The NWS is calling for more at Wolf Creek: 14 to 23 inches Friday night through Saturday night."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat sees snow showers starting Saturday, with 8 inches on Sunday. Telluride gets 7 inches Saturday, and the NWS is calling for more there, 13 to 24 inches from Friday night through Monday. Crested Butte gets a steady snow Saturday through Monday.",
-   "basis": "vwi4z"
+   "text": "Steamboat is forecast for about 15\", 8\" of it Sunday. Telluride and Crested Butte follow. The NWS is calling for more at Steamboat: 10 to 23 inches Saturday through Monday."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Snow comes and goes in the Kootenays this week. Whitewater and Revelstoke each see only a few inches Thursday, with lighter flurries through the weekend. Nelson gets periods of snow Saturday and Sunday night.",
-   "basis": "1kqc801"
+   "text": "Whitewater is forecast for about 9\". Revelstoke and RED Mountain follow."
   },
   {
    "key": "the Okanagan",
@@ -86,7 +77,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2026-12-31T06:12:02.271Z"
+   "issuedAt": "2026-12-31T07:11:37.211Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -138,7 +129,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2026-12-31T06:17:26.209Z"
+   "issuedAt": "2026-12-31T07:11:40.254Z"
   }
  ],
  "api": {
