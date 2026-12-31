@@ -109,6 +109,7 @@
    "wideStill": "ne-vermont"
   },
   "rockies-north": {
+   "scaleGroup": "rockies-north",
    "readoutKey": "the northern Rockies",
    "title": "Northern Rockies",
    "snowLevel": "unscored",
@@ -118,7 +119,43 @@
    ],
    "still": "rockies-tetons"
   },
-  "rockies-sheet": {"sheetOf": "the Rockies", "fallback": "rockies-north", "title": "Northern Rockies", "snowLevel": "unscored", "scenes": ["rockies-tetons", "rockies-sunvalley"], "still": "rockies-tetons"}
+  "rockies-sheet": {
+   "scaleGroup": "rockies-north",
+   "sheetOf": "the northern Rockies",
+   "title": "Northern Rockies",
+   "snowLevel": "unscored",
+   "scenes": [
+    "rockies-tetons",
+    "rockies-sunvalley",
+    "rockies-bigsky",
+    "rockies-whitefish"
+   ],
+   "still": "rockies-tetons"
+  },
+  "rockies-central": {
+   "readoutKey": "the central Rockies",
+   "title": "Central Rockies",
+   "snowLevel": "unscored",
+   "scenes": [
+    "co-vail",
+    "co-summit",
+    "co-elks",
+    "co-steamboat",
+    "co-telluride"
+   ],
+   "still": "co-vail"
+  },
+  "rockies-south": {
+   "readoutKey": "the southern Rockies",
+   "title": "Southern Rockies",
+   "snowLevel": "unscored",
+   "scenes": [
+    "co-wolfcreek",
+    "nm-taos",
+    "nm-santafe"
+   ],
+   "still": "co-wolfcreek"
+  }
  },
  "scenes": [
   {
@@ -983,6 +1020,292 @@
      "dot_css": [
       203.0,
       391.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-wolfcreek",
+   "region": "rockies-south",
+   "title": "Wolf Creek",
+   "tab": "Wolf Creek",
+   "relief": "co-wolfcreek-relief.webp",
+   "bbox_lonlat": [
+    -106.87356,
+    37.333527,
+    -106.72644,
+    37.587423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "wolf-creek",
+     "name": "Wolf Creek",
+     "dot_css": [
+      201.7,
+      387.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nm-taos",
+   "region": "rockies-south",
+   "title": "Taos",
+   "tab": "Taos",
+   "relief": "nm-taos-relief.webp",
+   "bbox_lonlat": [
+    -105.522704,
+    36.443527,
+    -105.377296,
+    36.697423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "taos",
+     "name": "Taos",
+     "dot_css": [
+      205.0,
+      385.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nm-santafe",
+   "region": "rockies-south",
+   "title": "Ski Santa Fe",
+   "tab": "Santa Fe",
+   "relief": "nm-santafe-relief.webp",
+   "bbox_lonlat": [
+    -105.868974,
+    35.653527,
+    -105.725026,
+    35.907423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "ski-santa-fe",
+     "name": "Ski Santa Fe",
+     "dot_css": [
+      212.3,
+      380.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-vail",
+   "region": "rockies-central",
+   "title": "Vail",
+   "tab": "Vail",
+   "relief": "co-vail-relief.webp",
+   "bbox_lonlat": [
+    -106.445781,
+    39.473527,
+    -106.294219,
+    39.727423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "vail",
+     "name": "Vail",
+     "dot_css": [
+      209.7,
+      375.7
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-summit",
+   "region": "rockies-central",
+   "title": "Breckenridge + A-Basin",
+   "tab": "Summit",
+   "relief": "co-summit-relief.webp",
+   "bbox_lonlat": [
+    -106.096879,
+    39.329408,
+    -105.858121,
+    39.729782
+   ],
+   "frame_m": [
+    20500.0,
+    44569.7
+   ],
+   "chips": [
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "dot_css": [
+      21.0,
+      561.0
+     ]
+    },
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "dot_css": [
+      381.7,
+      215.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-elks",
+   "region": "rockies-central",
+   "title": "Aspen Highlands + Crested Butte",
+   "tab": "Elks",
+   "relief": "co-elks-relief.webp",
+   "bbox_lonlat": [
+    -107.103532,
+    38.660215,
+    -106.713468,
+    39.319367
+   ],
+   "frame_m": [
+    33750.0,
+    73376.9
+   ],
+   "chips": [
+    {
+     "id": "aspen-highlands",
+     "name": "Aspen Highlands",
+     "dot_css": [
+      250.3,
+      208.3
+     ]
+    },
+    {
+     "id": "crested-butte",
+     "name": "Crested Butte",
+     "dot_css": [
+      155.7,
+      566.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-steamboat",
+   "region": "rockies-central",
+   "title": "Steamboat",
+   "tab": "Steamboat",
+   "relief": "co-steamboat-relief.webp",
+   "bbox_lonlat": [
+    -106.85172,
+    40.313527,
+    -106.69828,
+    40.567423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "steamboat",
+     "name": "Steamboat",
+     "dot_css": [
+      199.7,
+      386.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-telluride",
+   "region": "rockies-central",
+   "title": "Telluride",
+   "tab": "Telluride",
+   "relief": "co-telluride-relief.webp",
+   "bbox_lonlat": [
+    -107.909003,
+    37.778527,
+    -107.760997,
+    38.032423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "telluride",
+     "name": "Telluride",
+     "dot_css": [
+      201.0,
+      385.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rockies-bigsky",
+   "region": "rockies-sheet",
+   "title": "Big Sky",
+   "tab": "Big Sky",
+   "relief": "rockies-bigsky-relief.webp",
+   "bbox_lonlat": [
+    -111.502964,
+    45.140527,
+    -111.337036,
+    45.394423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "big-sky",
+     "name": "Big Sky",
+     "dot_css": [
+      178.3,
+      376.3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rockies-whitefish",
+   "region": "rockies-sheet",
+   "title": "Whitefish",
+   "tab": "Whitefish",
+   "relief": "rockies-whitefish-relief.webp",
+   "bbox_lonlat": [
+    -114.441064,
+    48.340527,
+    -114.264936,
+    48.594423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "whitefish",
+     "name": "Whitefish",
+     "dot_css": [
+      209.7,
+      354.3
      ]
     }
    ]

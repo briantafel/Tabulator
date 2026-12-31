@@ -41,12 +41,12 @@ assert B.frame_problem([44500.0, 96753.7], chips[:1]) is not None            # a
 assert B.safe_margins(one, [[206.0, 380.0, 290.0, 394.0]]) == {"left": 185.0, "right": 96.0, "top": 308.0, "bottom": 176.0}
 D = B.defs()
 single = {k: v for k, v in D.items() if len(v["resorts"]) == 1}
-assert sorted(single) == ["cascades-bachelor", "cascades-baker", "cascades-crystal", "cascades-stevens", "coast-cypress", "coast-whistler", "ne-jay", "ne-whiteface", "rockies-sunvalley"], sorted(single)
+assert sorted(single) == ["cascades-bachelor", "cascades-baker", "cascades-crystal", "cascades-stevens", "co-steamboat", "co-telluride", "co-vail", "co-wolfcreek", "coast-cypress", "coast-whistler", "ne-jay", "ne-whiteface", "nm-santafe", "nm-taos", "rockies-bigsky", "rockies-sunvalley", "rockies-whitefish"], sorted(single)
 for sid, d in single.items():
     assert 12.0 <= d["frame_width_km"] <= 16.0 and 25.0 <= d["frame_width_km"] * 874 / 402 <= 35.0, sid      # 13 km -> 28.3 km
 assert D["cascades-baker"]["dem"] == "copernicus"
 assert D["cascades-hood"]["resorts"] == ["mt-hood-meadows", "timberline", "mt-hood-skibowl"] and D["cascades-hood"]["region"] == "cascades" and "frame_width_km" not in D["cascades-hood"]  # 3 resorts: narrowest-frame search
-assert {D[k]["region"] for k in single} == {"coast", "cascades", "northeast", "rockies-north"}
+assert {D[k]["region"] for k in single} == {"coast", "cascades", "northeast", "rockies-north", "rockies-central", "rockies-south", "rockies-sheet"}
 assert [k for k in D if D[k]["region"] == "coast"] == ["coast-whistler", "coast-cypress"]
 # merge: new regions arrive gated (pending), the Wasatch is untouched, an existing region keeps its switch, a scene is replaced by id
 sj = {"regions": {"wasatch": {"readoutKey": "the Wasatch", "title": "Wasatch", "snowLevel": "n/a", "scenes": ["w1"], "still": "w1"}},

@@ -169,6 +169,11 @@ export function stormWord(rows, weather, peakDayIn) {
   return peakDayIn < LIGHT_BELOW_IN_DAY ? "light" : "moderate";
 }
 const JOIN_SHARE = 0.25;
+/* Brian, 2026-12-31: "the Rockies" runs almost the whole country north to south, so the list of ranges names the part or
+   parts of it getting snow, north to south. Wording only: which ranges are listed, their order and every threshold are the
+   same; a part is named when its best resort passes the range's own test (so at least one always does). */
+const ROCKIES = "the Rockies";
+const ROCKIES_PARTS = ["northern", "central", "southern"];
 const MAX_RANGES = 3;
 const WET_DAY_CM = 1; // a day counts toward "over the next N days" from here
 
@@ -235,6 +240,9 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
     return [{ t: `No significant snow anywhere in the next ${nDays || 6} days.`, hot: false }];
   }
 
+  // What a range's best resort needs to be listed.
+  const enough = Math.max(biggest.total * JOIN_SHARE, QUIET_IN * 2.54);
+
   // The ranges the storm is crossing, in the order it reaches them.
   const byRange = new Map();
   for (const r of rows) {
@@ -248,7 +256,7 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
       const when = wet.reduce((s, r) => s + r.when * r.total, 0) / (wet.reduce((s, r) => s + r.total, 0) || 1);
       return { name, top, when };
     })
-    .filter((g) => g.top >= Math.max(biggest.total * JOIN_SHARE, QUIET_IN * 2.54))
+    .filter((g) => g.top >= enough)
     .sort((a, b) => b.top - a.top)
     .slice(0, MAX_RANGES)
     .sort((a, b) => a.when - b.when || b.top - a.top);
@@ -296,7 +304,18 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const through = [];
   crossing.forEach((g, i) => {
     if (i) through.push({ t: i === crossing.length - 1 ? " and " : ", ", hot: true });
-    through.push(...place(g.name, { kind: "range", key: g.name }));
+    if (g.name !== ROCKIES) {
+      through.push(...place(g.name, { kind: "range", key: g.name }));
+      return;
+    }
+    // "the northern Rockies", "the northern and southern Rockies": each word opens its own part.
+    const named = ROCKIES_PARTS.filter((p) => rows.some((r) => r.sub === `the ${p} Rockies` && r.total >= enough));
+    through.push({ t: "the ", hot: true });
+    named.forEach((p, j) => {
+      const last = j === named.length - 1;
+      if (j) through.push({ t: last ? " and " : ", ", hot: true });
+      through.push({ t: last ? `${p} Rockies` : p, hot: true, link: { kind: "sub", key: `the ${p} Rockies` } });
+    });
   });
 
   /* Brian, 2026-11-19: "up to 39\"" sat beside "the Wasatch, with Brighton"
@@ -357,12 +376,17 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   ];
 }
 
+/* Pages that also list a neighbour their map shows (Brian, 2026-12-31: the Central Sierra map has Kirkwood). Listing
+   only: the neighbour keeps its own group for the headline and write-up. */
+const ALSO_LISTED = { "the Central Sierra": ["kirkwood"] };
+
 /** The resorts a tapped place stands for. */
 export function membersOf(link) {
   if (!link) return [];
   if (link.kind === "resort") return [link.id];
   const field = link.kind === "sub" ? "sub" : link.kind === "state" ? "state" : "range";
-  return Object.entries(RANGES).filter(([, v]) => v[field] === link.key).map(([id]) => id);
+  const own = Object.entries(RANGES).filter(([, v]) => v[field] === link.key).map(([id]) => id);
+  return link.kind === "sub" ? [...own, ...(ALSO_LISTED[link.key] ?? [])] : own;
 }
 
 /** Heading for a place's card: "Sierra", "Northern Rockies", "Montana". */

@@ -19,7 +19,7 @@ test("Bear Valley alone can be the best bet, named once, with its own sheet", ()
   const link = segs.find((s) => s.t === "Central Sierra").link;
   assert.equal(link.kind, "sub");
   assert.equal(titleOf(link), "Central Sierra");
-  assert.deepEqual(membersOf(link), ["bear-valley"]);
+  assert.deepEqual(membersOf(link), ["bear-valley", "kirkwood"]);   // Kirkwood is on the map, so it is listed (Brian, 2026-12-31)
 });
 
 test("June Mountain sits with Mammoth in the Eastern Sierra; neither new resort is Tahoe", () => {
