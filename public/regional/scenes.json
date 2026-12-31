@@ -117,7 +117,8 @@
     "rockies-sunvalley"
    ],
    "still": "rockies-tetons"
-  }
+  },
+  "rockies-sheet": {"sheetOf": "the Rockies", "fallback": "rockies-north", "title": "Northern Rockies", "snowLevel": "unscored", "scenes": ["rockies-tetons", "rockies-sunvalley"], "still": "rockies-tetons"}
  },
  "scenes": [
   {
