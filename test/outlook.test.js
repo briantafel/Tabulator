@@ -29,7 +29,7 @@ test("Brian's own example comes out as he wrote it", () => {
     telluride: [0, 0, 3, 4, 0, 0],
   }), { now: NOW }));
   assert.equal(s,
-    'A moderate storm is moving through [the Rockies], with up to [17"] falling over ' +
+    'A moderate storm is moving through [the northern Rockies], with up to [17"] falling over ' +
     "[the next 5 days]. The best bet for snow is [the northern Rockies], with [Montana] " +
     "the strongest move right now.");
 });
@@ -41,7 +41,7 @@ test("a one-state range names the resort, not the state again", () => {
 
 test("the storm's ranges are listed in the order it reaches them", () => {
   const s = say(outlook(feed({ kirkwood: [20, 10, 0, 0, 0, 0], alta: [0, 5, 15, 0, 0, 0], telluride: [0, 0, 5, 15, 0, 0] }), { now: NOW }));
-  assert.match(s, /through \[the Sierra, the Wasatch and the Rockies\]/);
+  assert.match(s, /through \[the Sierra, the Wasatch and the central Rockies\]/);
 });
 
 test("a quiet week says so instead of inventing a storm", () => {
@@ -61,7 +61,7 @@ test("the ranges and the closing place are tappable, nothing else is", () => {
     alta: [0, 0, 10, 0, 0, 0], "big-sky": [0, 0, 0, 12, 0, 0],
   }), { now: NOW });
   const links = segs.filter((s) => s.link).map((s) => s.t);
-  assert.deepEqual(links, ["Sierra", "Wasatch", "Rockies", "Tahoe", "Kirkwood"]);
+  assert.deepEqual(links, ["Sierra", "Wasatch", "northern Rockies", "Tahoe", "Kirkwood"]);
   const kirk = segs.find((s) => s.t === "Kirkwood").link;
   assert.deepEqual(membersOf(kirk), ["kirkwood"]);
   assert.deepEqual(membersOf({ kind: "range", key: "the Wasatch" }).sort(),
@@ -140,36 +140,29 @@ test("namePeak: the ranges, state and resort are all still tappable", () => {
   assert.deepEqual(membersOf(segs.find((x) => x.t === "Mt. Bachelor").link), ["mt-bachelor"]);
 });
 
-/* radar.rockiesParts (Brian, 2026-12-31): the list names the part of the Rockies getting snow, not "the Rockies". */
-const bothWays = (week) => [say(outlook(feed(week), { now: NOW })), say(outlook(feed(week), { now: NOW, parts: true }))];
+/* Brian, 2026-12-31: the list names the part of the Rockies getting snow, never "the Rockies". */
+const listed = (week) => say(outlook(feed(week), { now: NOW }));
 
 test("Rockies by part: one part, two parts, three parts, north to south", () => {
-  const [off, one] = bothWays({ "big-sky": [0, 10, 15, 10, 8, 0] });
-  assert.match(off, /through \[the Rockies\]/);
-  assert.match(one, /through \[the northern Rockies\]/);
-  assert.match(bothWays({ "big-sky": [0, 20, 0, 0, 0, 0], taos: [0, 18, 0, 0, 0, 0] })[1], /through \[the northern and southern Rockies\]/);
-  assert.match(bothWays({ taos: [0, 20, 0, 0, 0, 0], vail: [0, 18, 0, 0, 0, 0], "big-sky": [0, 16, 0, 0, 0, 0] })[1],
+  assert.match(listed({ "big-sky": [0, 10, 15, 10, 8, 0] }), /through \[the northern Rockies\]/);
+  assert.match(listed({ "big-sky": [0, 20, 0, 0, 0, 0], taos: [0, 18, 0, 0, 0, 0] }), /through \[the northern and southern Rockies\]/);
+  assert.match(listed({ taos: [0, 20, 0, 0, 0, 0], vail: [0, 18, 0, 0, 0, 0], "big-sky": [0, 16, 0, 0, 0, 0] }),
     /through \[the northern, central and southern Rockies\]/);
 });
 
-test("Rockies by part: a part under the range's own threshold is not named; the other ranges and the rest of the text do not move", () => {
-  const [off, on] = bothWays({ kirkwood: [0, 40, 0, 0, 0, 0], alta: [0, 0, 30, 0, 0, 0], "big-sky": [0, 0, 0, 20, 0, 0], taos: [0, 0, 0, 3, 0, 0] });
-  assert.match(off, /through \[the Sierra, the Wasatch and the Rockies\]/);
-  assert.equal(on, off.replace("the Rockies]", "the northern Rockies]"));
-  // the Rockies under the threshold as a whole: not named either way
-  const [a, b] = bothWays({ kirkwood: [0, 60, 0, 0, 0, 0], vail: [0, 3, 0, 0, 0, 0] });
-  assert.equal(a, b);
+test("Rockies by part: a part under the range's own threshold is not named", () => {
+  assert.match(listed({ kirkwood: [0, 40, 0, 0, 0, 0], alta: [0, 0, 30, 0, 0, 0], "big-sky": [0, 0, 0, 20, 0, 0], taos: [0, 0, 0, 3, 0, 0] }),
+    /through \[the Sierra, the Wasatch and the northern Rockies\]/);
 });
 
 test("Rockies by part: each part opens only its own resorts; Telluride is central", () => {
-  const segs = outlook(feed({ "big-sky": [0, 20, 0, 0, 0, 0], telluride: [0, 18, 0, 0, 0, 0] }), { now: NOW, parts: true });
+  const segs = outlook(feed({ "big-sky": [0, 20, 0, 0, 0, 0], telluride: [0, 18, 0, 0, 0, 0] }), { now: NOW });
   const link = (t) => segs.find((s) => s.t === t).link;
   assert.equal(titleOf(link("northern")), "Northern Rockies");
   assert.ok(membersOf(link("northern")).includes("big-sky") && !membersOf(link("northern")).includes("telluride"));
   assert.ok(membersOf(link("central Rockies")).includes("telluride") && !membersOf(link("central Rockies")).includes("wolf-creek"));
 });
 
-test("Rockies by part: the Canadian Rockies are untouched", () => {
-  const [off, on] = bothWays({ "lake-louise": [0, 20, 0, 0, 0, 0] });
-  assert.equal(on, off);
+test("Rockies by part: the Canadian Rockies keep their name", () => {
+  assert.match(listed({ "lake-louise": [0, 20, 0, 0, 0, 0] }), /through \[the Canadian Rockies\]/);
 });

@@ -107,8 +107,6 @@ export default function Tabulator() {
   const [rPreviewOverride, setRPreviewOverride] = useState(() => loadSaved("regionalPreview", null));
   /* And for the 3D terrain view (terrain.onMountain, 2026-12-18). */
   const [view3dOverride, setView3dOverride] = useState(() => loadSaved("onMountain", null));
-  /* And for the Rockies named by part (radar.rockiesParts, 2026-12-31). */
-  const [partsOverride, setPartsOverride] = useState(() => loadSaved("rockiesParts", null));
   /* And for the all-mountain still (radar.regionalWideStill, 2026-12-23). */
   const [wideOverride, setWideOverride] = useState(() => loadSaved("regionalWideStill", null));
   /* The regional map's fullscreen player: { scene } while open. */
@@ -173,7 +171,6 @@ export default function Tabulator() {
     "forecast.ensembleWarning": ensOverride,
     "radar.regionalMap": regionalOverride,
     "radar.regionalPreview": rPreviewOverride,
-    "radar.rockiesParts": partsOverride,
     "radar.regionalWideStill": wideOverride,
     "terrain.onMountain": view3dOverride,
   });
@@ -213,10 +210,6 @@ export default function Tabulator() {
      local: ranges, best bet, then the state or resort with its own amount. No Settings row;
      flags.json `radar.peakResort: "off"` restores the original sentence for everyone. */
   const peakOn = flags["radar.peakResort"];
-  /* The headline says which part of the Rockies is getting snow, and each part opens its own page (Brian, 2026-12-31). */
-  const partsMode = modes["radar.rockiesParts"];
-  const partsOn = flags["radar.rockiesParts"];
-  const chooseParts = (on) => setPartsOverride(nextOverride(on, partsMode));
   /* Snow by terrain on the resort sheet (Brian, 2026-11-19: "roll this out for Alta only").
      No Settings row; flags.json `terrain.map: "off"` removes it for everyone, and with it zoom, vectors and live. */
   const terrainOn = flags["terrain.map"];
@@ -333,7 +326,6 @@ export default function Tabulator() {
   useEffect(() => { saveLocal("regionalMap", regionalOverride); }, [regionalOverride]);
   useEffect(() => { saveLocal("regionalPreview", rPreviewOverride); }, [rPreviewOverride]);
   useEffect(() => { saveLocal("regionalWideStill", wideOverride); }, [wideOverride]);
-  useEffect(() => { saveLocal("rockiesParts", partsOverride); }, [partsOverride]);
   useEffect(() => { saveLocal("onMountain", view3dOverride); }, [view3dOverride]);
   /* The browser's own chrome follows the grey panel while it is open. */
   useEffect(() => {
@@ -564,13 +556,6 @@ export default function Tabulator() {
               {flags["radar.regionalMap"] && !snowOn && <span className="stamp warn">Regional map needs the Tabulator snowfall.</span>}
               {regionalOn && regional.status && <span className="stamp warn">{regional.status}</span>}
             </div>}
-            {canChoose(partsMode) && <div className="set">
-              <span className="set-label">Rockies by region</span>
-              <span className="pill sm">
-                <button className={!partsOn ? "on" : ""} onClick={() => chooseParts(false)}>Off</button>
-                <button className={partsOn ? "on" : ""} onClick={() => chooseParts(true)}>On</button>
-              </span>
-            </div>}
             {canChoose(wideMode) && flags["radar.regionalMap"] && <div className="set">
               <span className="set-label">All mountains in the range picture</span>
               <span className="pill sm">
@@ -780,7 +765,7 @@ export default function Tabulator() {
           {onMtnSeen && flags["terrain.onMountain"] && <Terrain3D hidden={tab !== TAB_ONMTN} />}
 
           {feed && tab === "radar" && (
-            <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn} rockiesParts={partsOn}
+            <Radar resorts={base.resorts} dates={sfDates} metric={metric} onPlace={openPlace} namePeak={peakOn}
               gridResorts={projections ? feed.resorts : base.resorts}
               gridDates={projections ? dates.slice(0, MAX_DAYS) : sfDates}
               editorial={feed.snowfall

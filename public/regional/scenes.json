@@ -130,8 +130,7 @@
     "rockies-bigsky",
     "rockies-whitefish"
    ],
-   "still": "rockies-tetons",
-   "alsoIn": "the Rockies"
+   "still": "rockies-tetons"
   },
   "rockies-central": {
    "readoutKey": "the central Rockies",
@@ -146,36 +145,8 @@
    ],
    "still": "co-vail"
   },
-  "rockies-sheet-central": {
-   "sheetOf": "the central Rockies",
-   "alsoIn": "the Rockies",
-   "fallback": "rockies-central",
-   "title": "Central Rockies",
-   "snowLevel": "unscored",
-   "scenes": [
-    "co-vail",
-    "co-summit",
-    "co-elks",
-    "co-steamboat",
-    "co-telluride"
-   ],
-   "still": "co-vail"
-  },
   "rockies-south": {
    "readoutKey": "the southern Rockies",
-   "title": "Southern Rockies",
-   "snowLevel": "unscored",
-   "scenes": [
-    "co-wolfcreek",
-    "nm-taos",
-    "nm-santafe"
-   ],
-   "still": "co-wolfcreek"
-  },
-  "rockies-sheet-south": {
-   "sheetOf": "the southern Rockies",
-   "alsoIn": "the Rockies",
-   "fallback": "rockies-south",
    "title": "Southern Rockies",
    "snowLevel": "unscored",
    "scenes": [

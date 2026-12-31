@@ -169,9 +169,9 @@ export function stormWord(rows, weather, peakDayIn) {
   return peakDayIn < LIGHT_BELOW_IN_DAY ? "light" : "moderate";
 }
 const JOIN_SHARE = 0.25;
-/* radar.rockiesParts (Brian, 2026-12-31: "the Rockies" runs almost the whole country north to south): the list of ranges names
-   the part or parts of the Rockies getting snow, north to south, never "the Rockies". Wording only: which ranges are listed,
-   their order and every threshold are the same; a part is named when its best resort passes the range's own test. */
+/* Brian, 2026-12-31: "the Rockies" runs almost the whole country north to south, so the list of ranges names the part or
+   parts of it getting snow, north to south. Wording only: which ranges are listed, their order and every threshold are the
+   same; a part is named when its best resort passes the range's own test (so at least one always does). */
 const ROCKIES = "the Rockies";
 const ROCKIES_PARTS = ["northern", "central", "southern"];
 const MAX_RANGES = 3;
@@ -229,10 +229,9 @@ export function unitsOf(rows) {
  *                     resort it belongs to (flags.json `peakResort`, Brian
  *                     2026-11-19; reordered 2026-12-18). Off: the original
  *                     sentence in the header comment.
- * @param opts.parts   name the Rockies by part (flags.json `radar.rockiesParts`); off: "the Rockies"
  * @returns segments [{ t, hot }] — never null
  */
-export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false, parts = false } = {}) {
+export function outlook(resorts, { now = new Date(), metric = false, weather = null, namePeak = false } = {}) {
   const rows = snowRows(resorts, now);
 
   const nDays = Math.max(0, ...rows.map((r) => r.snow.length));
@@ -305,14 +304,12 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const through = [];
   crossing.forEach((g, i) => {
     if (i) through.push({ t: i === crossing.length - 1 ? " and " : ", ", hot: true });
-    const named = parts && g.name === ROCKIES
-      ? ROCKIES_PARTS.filter((p) => rows.some((r) => r.sub === `the ${p} Rockies` && r.total >= enough))
-      : [];
-    if (!named.length) {
+    if (g.name !== ROCKIES) {
       through.push(...place(g.name, { kind: "range", key: g.name }));
       return;
     }
     // "the northern Rockies", "the northern and southern Rockies": each word opens its own part.
+    const named = ROCKIES_PARTS.filter((p) => rows.some((r) => r.sub === `the ${p} Rockies` && r.total >= enough));
     through.push({ t: "the ", hot: true });
     named.forEach((p, j) => {
       const last = j === named.length - 1;
