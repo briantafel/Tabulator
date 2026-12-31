@@ -118,7 +118,28 @@
    ],
    "still": "rockies-tetons"
   },
-  "rockies-sheet": {"sheetOf": "the Rockies", "fallback": "rockies-north", "title": "Northern Rockies", "snowLevel": "unscored", "scenes": ["rockies-tetons", "rockies-sunvalley"], "still": "rockies-tetons"}
+  "rockies-sheet": {
+   "sheetOf": "the Rockies",
+   "fallback": "rockies-north",
+   "title": "Northern Rockies",
+   "snowLevel": "unscored",
+   "scenes": [
+    "rockies-tetons",
+    "rockies-sunvalley"
+   ],
+   "still": "rockies-tetons"
+  },
+  "rockies-south": {
+   "readoutKey": "the southern Rockies",
+   "title": "Southern Rockies",
+   "snowLevel": "pending",
+   "scenes": [
+    "co-wolfcreek",
+    "nm-taos",
+    "nm-santafe"
+   ],
+   "still": "co-wolfcreek"
+  }
  },
  "scenes": [
   {
@@ -983,6 +1004,87 @@
      "dot_css": [
       203.0,
       391.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "co-wolfcreek",
+   "region": "rockies-south",
+   "title": "Wolf Creek",
+   "tab": "Wolf Creek",
+   "relief": "co-wolfcreek-relief.webp",
+   "bbox_lonlat": [
+    -106.87356,
+    37.333527,
+    -106.72644,
+    37.587423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "wolf-creek",
+     "name": "Wolf Creek",
+     "dot_css": [
+      201.7,
+      387.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nm-taos",
+   "region": "rockies-south",
+   "title": "Taos",
+   "tab": "Taos",
+   "relief": "nm-taos-relief.webp",
+   "bbox_lonlat": [
+    -105.522704,
+    36.443527,
+    -105.377296,
+    36.697423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "taos",
+     "name": "Taos",
+     "dot_css": [
+      205.0,
+      385.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nm-santafe",
+   "region": "rockies-south",
+   "title": "Ski Santa Fe",
+   "tab": "Santa Fe",
+   "relief": "nm-santafe-relief.webp",
+   "bbox_lonlat": [
+    -105.868974,
+    35.653527,
+    -105.725026,
+    35.907423
+   ],
+   "frame_m": [
+    13000.0,
+    28263.7
+   ],
+   "chips": [
+    {
+     "id": "ski-santa-fe",
+     "name": "Ski Santa Fe",
+     "dot_css": [
+      212.3,
+      380.3
      ]
     }
    ]
