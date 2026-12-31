@@ -1,5 +1,4 @@
 import { tripRegions, regionParagraph, surfaceChips, persistentLayerSegs, vsNormal, reported } from "../lib/season.js";
-import { dangerLine } from "../lib/avalanche-safety.js";
 import { snowpack } from "../lib/depths.js";
 import { lookAhead, CONF } from "../lib/lookahead.js";
 import { snowWithUnit } from "../lib/units.js";
@@ -35,10 +34,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
            Sugar Bowl and Northstar all read the Palisades Tahoe pillow);
            the table below still lists every resort. */
         const seen = new Set();
-        /* A leading region recommends, so it leaves dangerous resorts off its cards; nothing dangerous is ever coral. */
-        const firstSafe = g.rows.find((x) => !x.r.avyUnsafe)?.r.id;
-        const pool = g.leading ? g.rows.filter((x) => !x.r.avyUnsafe) : g.rows;
-        const top = pool.filter(({ s }) => (seen.has(s.station.id) ? false : seen.add(s.station.id))).slice(0, 3);
+        const top = g.rows.filter(({ s }) => (seen.has(s.station.id) ? false : seen.add(s.station.id))).slice(0, 3);
         return (
           <section key={g.name} className="su-region">
             <p className="su-small su-dynamic">
@@ -52,7 +48,6 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
               <h3>{g.name.replace(/^the /, "The ")} so far</h3>
               {asOf && <span>as of {shortDate(asOf)}</span>}
             </div>
-            {dangerLine(g.rows.map((x) => x.r)) && <p className="su-prose"><b>{dangerLine(g.rows.map((x) => x.r))}</b></p>}
             <p className="su-prose">
               {[...regionParagraph(g, metric), ...(persistentLayerSegs(g.rows, season) ?? [])].map((s, i) => (
                 s.hot ? <b key={i}>{s.t}</b>
@@ -85,7 +80,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
                 ? <><h3>Best of {g.name} so far</h3><span>top {top.length} of {g.rows.length}</span></>
                 : <h3>Your resorts here</h3>}
             </div>
-            {top.map(({ r, s }) => {
+            {top.map(({ r, s }, i) => {
               const sf = snowpack(byId(r.id));
               const rep = reported(s, now, { stale: staleReports });
               /* Snow-Forecast prints 0 / 0 before a resort reports; that is
@@ -98,7 +93,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
               return (
                 <button key={r.id} className="su-card" onClick={() => onOpenResort?.(byId(r.id))}>
                   <div className="su-card-h">
-                    <span className={`su-name${r.id === firstSafe ? " hot" : ""}`}>{r.name}</span>
+                    <span className={`su-name${i === 0 ? " hot" : ""}`}>{r.name}</span>
                     <span className="su-pct">{vsNormal(s)}</span>
                   </div>
                   <div className="su-stats">
@@ -125,10 +120,10 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
             <div className="su-h su-h2"><h3>Every resort</h3></div>
               <div className="su-table">
                 <div className="su-tr su-th"><span>Resort</span><span>vs normal</span><span>7 days, reported</span><span>Last big day</span></div>
-                {g.rows.map(({ r, s }) => {
+                {g.rows.map(({ r, s }, i) => {
                   const rp = reported(s, now, { stale: staleReports });
                   return (
-                    <div key={r.id} className={`su-tr${r.id === firstSafe ? " hot" : ""}`}>
+                    <div key={r.id} className={`su-tr${i === 0 ? " hot" : ""}`}>
                       <span>{r.name}</span>
                       <span>{vsNormal(s, { short: true })}</span>
                       <span>{rp?.last7Cm != null ? `${sw(rp.last7Cm)}${rp.stale ? ` (older, ${rp.ageH} h old)` : ""}` : "—"}</span>

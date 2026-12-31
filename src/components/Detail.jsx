@@ -5,7 +5,6 @@ import { snowWithUnit, tempTxt, windTxt, elevTxt, cmToIn, snowUnit } from "../li
 import { shortDate, weekdayShort, priorSpan } from "../lib/dates.js";
 import { rainRisk, windSeverity, tempSeverity, before } from "../lib/scoring.js";
 import { resortVerdict } from "../lib/verdict.js";
-import { dangerLine } from "../lib/avalanche-safety.js";
 import { resortVoice } from "../lib/voice.js";
 import { copyVoice } from "../lib/flags.js";
 import { toDays, sfDays, skyFollowsSnow, skyFromOurs, iconPaths, shortLabel } from "../lib/wx.js";
@@ -153,11 +152,7 @@ export default function Detail({
   /* Two voices for the summary while Brian reads the new one. "classic" is
      the old sentence; voice.js has been the default since 2026-10-31.
      ?copy=classic switches one browser back, ?copy=next undoes that. */
-  const summary = (copyVoice() === "next" ? resortVoice : resortVerdict)(r, metric);
-  // High or Extreme avalanche danger replaces the snow talk: no "epic" beside a warning.
-  const verdict = r.avyUnsafe
-    ? [{ t: dangerLine([r]), hot: true }]
-    : summary;
+  const verdict = (copyVoice() === "next" ? resortVoice : resortVerdict)(r, metric);
   /* NWS covers the United States only, so most resorts have nothing here
      yet and the section simply does not render — a strip of six dashes
      would be worse than no strip. */

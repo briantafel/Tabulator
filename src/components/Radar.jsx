@@ -3,7 +3,6 @@ import { fromIso } from "../lib/dates.js";
 import { snowWithUnit, cellSnowTxt, farCellSnowTxt, purpleAlpha, CELL_KO_FROM } from "../lib/units.js";
 import { outlook } from "../lib/outlook.js";
 import { readoutMatches } from "../lib/readout.js";
-import { dangerIn } from "../lib/avalanche-safety.js";
 import { GLASS, STAR } from "./tripIcons.js";
 import ResortSearch from "./ResortSearch.jsx";
 import { useResortSearch } from "../lib/useResortSearch.js";
@@ -163,8 +162,7 @@ export default function Radar({
           {editorial.regions.map((g) => (
             <div key={g.key} className="rd-read-g">
               <h3 className="rd-read-h">{g.title}</h3>
-              {/* The written text was not told about avalanche danger and can call a resort a "pick": replaced, not shown beside it. */}
-              <p className="rd-read-p">{dangerIn(resorts, g) ?? g.text}</p>
+              <p className="rd-read-p">{g.text}</p>
               {(() => {
                 const rm = regional?.byKey(g.key);
                 /* The loop belongs to the read-out's FIRST range, the highlighted one, and never moves down to a lower one (Brian, 2026-12-23). */
