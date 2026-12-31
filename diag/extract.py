@@ -1,5 +1,5 @@
 import json, sys, ijson
-OID = json.load(open("src/data/resort-elevations.json"))["northstar"]["osm_id"]
+OID = json.load(open("src/data/resort-elevations.json"))["resorts"]["northstar"]["osm_id"]
 out = {"osm_id": OID, "features": []}
 for kind in ("ski_areas", "lifts", "runs"):
     n = 0
