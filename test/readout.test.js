@@ -293,7 +293,7 @@ test(`the daily cap holds across runs: ${DAILY_CAP} calls, then none`, async () 
   // Pressing Run workflow over and over: the counter carries in the file.
   const root2 = await sandbox();
   const api2 = fakeApi(() => ({ text: "not json" }));
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < DAILY_CAP; i++) {
     await run({ root: root2, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl: api2.fetchImpl, gather: noAhead, log: quiet });
   }
   assert.equal(api2.calls.length, DAILY_CAP);
@@ -480,22 +480,42 @@ test("past the reuse window, a fresh draft still wins over a carried one", async
   assert.equal(carryForward(null, facts0(), NOW), null);
 });
 
+test("a template file keeps the last Claude text, and a later run uses it again", async () => {
+  const prev = earlierClaude();
+  prev.regions.forEach((r) => { r.basis = "stale"; });
+  const root = await sandbox({ prev });
+  const noCall = { root, env: { ANTHROPIC_API_KEY: "k" }, now: NOW, fetchImpl: fakeApi(() => assert.fail()).fetchImpl, gather: noAhead, log: quiet };
+  const first = (await run(noCall)).editorial;
+  assert.equal(first.writer, "template");
+  assert.deepEqual(first.lastClaude.regions, prev.regions);
+  const second = (await run(noCall)).editorial;
+  assert.deepEqual(second.lastClaude.regions, prev.regions, "kept through a second template file");
+
+  // The numbers come back to what the saved text was written from.
+  const held = earlierClaude();
+  const root2 = await sandbox({ prev: { writer: "template", api: held.api, lastClaude: held } });
+  const back = (await run({ ...noCall, root: root2 })).editorial;
+  assert.equal(back.writer, "claude");
+  assert.deepEqual(back.regions.map((r) => r.text), held.regions.map((r) => r.text));
+  assert.equal(back.lastClaude, undefined);
+});
+
 // --- pacing the day's calls, and what the fingerprint watches (2026-11-26) ---
 
 test("the day's calls are paced: little overnight, all of them by the end of the UTC day", () => {
   const at = (hhmm) => callsAllowedBy(new Date(`2026-11-26T${hhmm}:00Z`));
   assert.equal(at("00:07"), MAX_ATTEMPTS, "a full try (draft + retry) even in the first hour of the day");
-  assert.ok(at("04:22") <= 3, "04:22Z (11:22 PM ET) was when the cap ran out on 11-26");
-  assert.equal(at("10:59"), 5);   // 6 AM ET: the night's share is 50 %
-  assert.equal(at("11:07"), 6);
-  assert.ok(at("17:00") >= 6 && at("17:00") <= 8);
+  assert.ok(at("04:22") <= DAILY_CAP / 4, "04:22Z (11:22 PM ET) was when the cap ran out on 11-26");
+  assert.equal(at("10:59"), DAILY_CAP / 2);// 6 AM ET: the night's share is 50 %
+  assert.equal(at("11:07"), Math.ceil(DAILY_CAP * (0.5 + 0.5 / 13)));
+  assert.ok(at("17:00") > DAILY_CAP / 2 && at("17:00") < DAILY_CAP);
   assert.equal(at("23:30"), DAILY_CAP);
   let last = 0;
   for (let h = 0; h < 24; h++) { const n = at(`${String(h).padStart(2, "0")}:30`); assert.ok(n >= last); last = n; }
 });
 
 test("overnight, a run past the hour's allowance makes no call and keeps the earlier text", async () => {
-  const root = await sandbox({ prev: { api: { day: "2026-10-30", calls: 3 } } });
+  const root = await sandbox({ prev: { api: { day: "2026-10-30", calls: callsAllowedBy(new Date("2026-10-30T03:07:00Z")) } } });
   const api = fakeApi(() => assert.fail("over the pace"));
   const { status } = await run({ root, env: { ANTHROPIC_API_KEY: "k" }, now: new Date("2026-10-30T03:07:00Z"), fetchImpl: api.fetchImpl, gather: noAhead, log: quiet });
   assert.equal(api.calls.length, 0);

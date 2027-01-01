@@ -43,7 +43,7 @@ export const VARIANTS = {
 export const blendStamp = (blend) => blend?.generatedAt ?? blend?.fetchedAt ?? null;
 
 export const MAX_ATTEMPTS = 2;
-export const DAILY_CAP = 10; // was 6; raised 2026-11-18 (Brian) for the two read-outs and manual runs
+export const DAILY_CAP = 24; // 6, then 10 (2026-11-18), then one a forecast build (Brian, 2027-01-01)
 /**
  * How many of the day's calls may be spent by `now` (UTC day, resets 7 PM ET).
  * The blend now builds hourly and each rewrite can use 2 calls, so an
@@ -64,6 +64,9 @@ export function callsAllowedBy(now, cap = DAILY_CAP) {
   // attempt (2026-11-29).
   return Math.min(cap, Math.max(MAX_ATTEMPTS, Math.ceil(cap * share)));
 }
+/** What carryForward needs from a Claude read-out, and nothing else. */
+const keepText = ({ writer, model, generatedAt, writtenAt, overview, overviewTrimmed, regions, ahead }) =>
+  ({ writer, model, generatedAt, writtenAt, overview, overviewTrimmed, regions, ahead });
 export const MAX_INPUT_CHARS = 60000; // the forecasters' discussions roughly double the fact sheet
 export const MAX_TOKENS = 2000;
 export const TIMEOUT_MS = 45000;
@@ -156,6 +159,10 @@ export async function run({
 
   /* Any text, new or carried, that says something our numbers contradict is named in the run's warnings. */
   const clashes = new Set();
+  /* The last Claude read-out: the file itself, or the copy a template file keeps of it, so that one run
+     without a call does not throw the text away for every run after it (2027-01-01). carryForward still
+     checks its age and every number against today's facts. */
+  const last = prev?.writer === "claude" ? prev : prev?.lastClaude ?? null;
   const noteClashes = (from, regions) => {
     for (const r of regions ?? []) {
       for (const c of readoutClashes(r?.text, facts.regions.find((g) => g.key === r?.key))) clashes.add(`${from}, ${r.key}: ${c}`);
@@ -168,14 +175,14 @@ export async function run({
      region, written under REUSE_HOURS ago): reuse it and save the calls.
      The Tabulator read-out is rewritten on every forecast run even when the
      blend it quotes hasn't changed. */
-  const carried = facts.quiet ? null : carryForward(prev, facts, now);
+  const carried = facts.quiet ? null : carryForward(last, facts, now);
   const fresh = carried?.complete && now.getTime() - Date.parse(carried.writtenAt) < REUSE_HOURS * 3600e3;
   let writtenAt = null;
 
   if (facts.quiet) {
     out = { regions: [], overview: null, ahead: null };
   } else if (fresh) {
-    out = carried; writer = "claude"; model = prev.model ?? null; writtenAt = carried.writtenAt;
+    out = carried; writer = "claude"; model = last.model ?? null; writtenAt = carried.writtenAt;
     log("readout: nothing has changed since the last read-out — reused, no API call");
   } else if (!key) {
     log("readout: no ANTHROPIC_API_KEY — template");
@@ -274,7 +281,7 @@ export async function run({
      falling back to the bare template. */
   if (!out && !facts.quiet) {
     if (carried) {
-      out = carried; writer = "claude"; model = prev.model ?? null; writtenAt = carried.writtenAt;
+      out = carried; writer = "claude"; model = last.model ?? null; writtenAt = carried.writtenAt;
       status.warnings.push(`no new read-out — kept ${carried.kept.length} of ${facts.regions.length} regions from the one written ${carried.writtenAt}`);
     }
   }
@@ -300,6 +307,7 @@ export async function run({
     ...(writer === "claude" && out.overviewTrimmed ? { overviewTrimmed: true } : {}),
     quiet: facts.quiet,
     writer,
+    ...(writer === "template" && last ? { lastClaude: keepText(last) } : {}),
     ...(writtenAt ? { writtenAt } : {}),
     ...(model ? { model } : {}),
     window: facts.window,
