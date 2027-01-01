@@ -849,21 +849,21 @@
    "mt-hood-skibowl": 4
   },
   "2026-12-31": {
-   "palisades": 38,
-   "heavenly": 26,
-   "kirkwood": 47,
+   "palisades": 39,
+   "heavenly": 28,
+   "kirkwood": 49,
    "sugar-bowl": 37,
-   "northstar": 27,
-   "mt-rose": 12,
-   "sierra-at-tahoe": 35,
+   "northstar": 28,
+   "mt-rose": 14,
+   "sierra-at-tahoe": 37,
    "homewood": 33,
-   "mammoth": 59,
-   "june-mountain": 52,
-   "bear-valley": 47,
+   "mammoth": 58,
+   "june-mountain": 54,
+   "bear-valley": 49,
    "mt-baker": 0,
-   "crystal": 0,
+   "crystal": 1,
    "stevens-pass": 0,
-   "mt-bachelor": 0,
+   "mt-bachelor": 1,
    "telluride": 0,
    "crested-butte": 0,
    "aspen-highlands": 0,
@@ -871,29 +871,29 @@
    "vail": 0,
    "breckenridge": 0,
    "arapahoe-basin": 0,
-   "snowbird": 11,
-   "alta": 12,
-   "brighton": 13,
-   "solitude": 11,
-   "park-city": 13,
-   "snowbasin": 12,
+   "snowbird": 9,
+   "alta": 9,
+   "brighton": 9,
+   "solitude": 9,
+   "park-city": 9,
+   "snowbasin": 9,
    "powder-mountain": 17,
-   "jackson-hole": 21,
-   "grand-targhee": 18,
-   "sun-valley": 4,
+   "jackson-hole": 13,
+   "grand-targhee": 11,
+   "sun-valley": 3,
    "big-sky": 0,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 1,
-   "whistler": 2,
-   "lake-louise": 2,
+   "whistler": 3,
+   "lake-louise": 1,
    "kicking-horse": 2,
    "fernie": 0,
-   "red-mountain": 0,
-   "whitewater": 0,
+   "red-mountain": 2,
+   "whitewater": 1,
    "panorama": 0,
    "kimberley": 0,
-   "big-white": 0,
+   "big-white": 1,
    "silverstar": 0,
    "sun-peaks": 0,
    "sunshine": 2,
@@ -5332,57 +5332,57 @@
    "palisades": {
     "am": 27,
     "pm": 10,
-    "night": 1
+    "night": 2
    },
    "heavenly": {
     "am": 17,
-    "pm": 8,
-    "night": 1
+    "pm": 7,
+    "night": 4
    },
    "kirkwood": {
     "am": 33,
-    "pm": 12,
-    "night": 2
+    "pm": 10,
+    "night": 6
    },
    "sugar-bowl": {
     "am": 27,
-    "pm": 10,
-    "night": 0
+    "pm": 9,
+    "night": 1
    },
    "northstar": {
     "am": 19,
-    "pm": 8,
-    "night": 0
+    "pm": 7,
+    "night": 2
    },
    "mt-rose": {
     "am": 8,
     "pm": 4,
-    "night": 0
+    "night": 2
    },
    "sierra-at-tahoe": {
     "am": 25,
-    "pm": 9,
-    "night": 1
+    "pm": 8,
+    "night": 4
    },
    "homewood": {
     "am": 23,
-    "pm": 9,
-    "night": 1
+    "pm": 8,
+    "night": 2
    },
    "mammoth": {
     "am": 21,
-    "pm": 21,
-    "night": 17
+    "pm": 17,
+    "night": 20
    },
    "june-mountain": {
     "am": 18,
-    "pm": 16,
-    "night": 18
+    "pm": 15,
+    "night": 21
    },
    "bear-valley": {
     "am": 34,
-    "pm": 11,
-    "night": 2
+    "pm": 9,
+    "night": 6
    },
    "mt-baker": {
     "am": 0,
@@ -5391,7 +5391,7 @@
    },
    "crystal": {
     "am": 0,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "stevens-pass": {
@@ -5401,7 +5401,7 @@
    },
    "mt-bachelor": {
     "am": 0,
-    "pm": 0,
+    "pm": 1,
     "night": 0
    },
    "telluride": {
@@ -5442,32 +5442,32 @@
    "snowbird": {
     "am": 4,
     "pm": 4,
-    "night": 3
+    "night": 1
    },
    "alta": {
     "am": 4,
-    "pm": 5,
-    "night": 3
+    "pm": 4,
+    "night": 1
    },
    "brighton": {
     "am": 4,
-    "pm": 5,
-    "night": 4
+    "pm": 4,
+    "night": 1
    },
    "solitude": {
     "am": 4,
     "pm": 4,
-    "night": 3
+    "night": 1
    },
    "park-city": {
     "am": 4,
-    "pm": 5,
-    "night": 4
+    "pm": 4,
+    "night": 1
    },
    "snowbasin": {
     "am": 2,
-    "pm": 2,
-    "night": 8
+    "pm": 3,
+    "night": 4
    },
    "powder-mountain": {
     "am": 4,
@@ -5476,17 +5476,17 @@
    },
    "jackson-hole": {
     "am": 2,
-    "pm": 3,
-    "night": 16
+    "pm": 2,
+    "night": 9
    },
    "grand-targhee": {
     "am": 2,
-    "pm": 3,
-    "night": 13
+    "pm": 2,
+    "night": 7
    },
    "sun-valley": {
     "am": 0,
-    "pm": 2,
+    "pm": 1,
     "night": 2
    },
    "big-sky": {
@@ -5512,12 +5512,12 @@
    "whistler": {
     "am": 2,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "lake-louise": {
     "am": 1,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "kicking-horse": {
     "am": 2,
@@ -5532,12 +5532,12 @@
    "red-mountain": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 2
    },
    "whitewater": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "panorama": {
     "am": 0,
@@ -5552,7 +5552,7 @@
    "big-white": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "silverstar": {
     "am": 0,
@@ -5681,5 +5681,5 @@
    }
   }
  },
- "updatedAt": "2026-12-31T21:08:08.380Z"
+ "updatedAt": "2027-01-01T06:07:50.870Z"
 }
