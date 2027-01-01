@@ -1,559 +1,59 @@
 {
- "updatedAt": "2026-12-31T16:44:28.513Z",
+ "updatedAt": "2027-01-01T10:09:19.425Z",
  "method": "EWMA α=0.2 of per-run medians; wind = SF ÷ ensemble, temp = SF − ensemble",
  "resorts": {
   "palisades": {
    "wind": {
-    "factor": 2.259,
-    "runs": 79
+    "factor": 2.178,
+    "runs": 80
    },
    "temp": {
-    "offset": 0.049,
-    "runs": 79
+    "offset": 0.199,
+    "runs": 80
    },
    "lastRun": {
     "wind": {
-     "factor": 2.0202020202020203,
+     "factor": 1.8518518518518519,
      "days": 5
     },
     "temp": {
-     "offset": -0.30000000000000004,
+     "offset": 0.8,
      "days": 5
     }
    }
   },
   "heavenly": {
    "wind": {
-    "factor": 1.922,
-    "runs": 79
+    "factor": 1.865,
+    "runs": 80
    },
    "temp": {
-    "offset": 0.301,
-    "runs": 79
+    "offset": 0.401,
+    "runs": 80
    },
    "lastRun": {
     "wind": {
-     "factor": 1.7509727626459144,
+     "factor": 1.6363636363636365,
      "days": 5
     },
     "temp": {
-     "offset": 0.30000000000000004,
+     "offset": 0.8,
      "days": 5
     }
    }
   },
   "kirkwood": {
    "wind": {
-    "factor": 2.092,
-    "runs": 79
+    "factor": 2.001,
+    "runs": 80
    },
    "temp": {
-    "offset": 0.508,
-    "runs": 79
+    "offset": 0.586,
+    "runs": 80
    },
    "lastRun": {
     "wind": {
-     "factor": 1.717557251908397,
-     "days": 5
-    },
-    "temp": {
-     "offset": 1.2999999999999998,
-     "days": 5
-    }
-   }
-  },
-  "sugar-bowl": {
-   "wind": {
-    "factor": 2.153,
-    "runs": 79
-   },
-   "temp": {
-    "offset": -0.194,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.882845188284519,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.09999999999999998,
-     "days": 5
-    }
-   }
-  },
-  "northstar": {
-   "wind": {
-    "factor": 2.014,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 0.205,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.7676767676767675,
-     "days": 5
-    },
-    "temp": {
-     "offset": 0.6,
-     "days": 5
-    }
-   }
-  },
-  "mt-rose": {
-   "wind": {
-    "factor": 2.185,
-    "runs": 79
-   },
-   "temp": {
-    "offset": -0.687,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.7571884984025559,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.7000000000000002,
-     "days": 5
-    }
-   }
-  },
-  "sierra-at-tahoe": {
-   "wind": {
-    "factor": 1.854,
-    "runs": 79
-   },
-   "temp": {
-    "offset": 0.085,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.5267175572519085,
-     "days": 5
-    },
-    "temp": {
-     "offset": 0.2,
-     "days": 5
-    }
-   }
-  },
-  "homewood": {
-   "wind": {
-    "factor": 1.563,
-    "runs": 79
-   },
-   "temp": {
-    "offset": 0.416,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.509433962264151,
-     "days": 5
-    },
-    "temp": {
-     "offset": 0.20000000000000018,
-     "days": 5
-    }
-   }
-  },
-  "mammoth": {
-   "wind": {
-    "factor": 1.41,
-    "runs": 79
-   },
-   "temp": {
-    "offset": 0.302,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.394422310756972,
-     "days": 5
-    },
-    "temp": {
-     "offset": 1.2000000000000002,
-     "days": 5
-    }
-   }
-  },
-  "mt-baker": {
-   "wind": {
-    "factor": 2.106,
-    "runs": 77
-   },
-   "temp": {
-    "offset": 1.07,
-    "runs": 79
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.923076923076923,
-     "days": 1
-    },
-    "temp": {
-     "offset": 0.7000000000000002,
-     "days": 5
-    }
-   }
-  },
-  "crystal": {
-   "wind": {
-    "factor": 1.013,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -1.286,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.1450381679389314,
-     "days": 5
-    },
-    "temp": {
-     "offset": -1.1,
-     "days": 5
-    }
-   }
-  },
-  "stevens-pass": {
-   "wind": {
-    "factor": 0.981,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 0.052,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.9523809523809523,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.20000000000000018,
-     "days": 5
-    }
-   }
-  },
-  "mt-bachelor": {
-   "wind": {
-    "factor": 2.38,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 1.293,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2,
-     "days": 5
-    },
-    "temp": {
-     "offset": 1.7999999999999998,
-     "days": 5
-    }
-   }
-  },
-  "telluride": {
-   "wind": {
-    "factor": 1.128,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -0.666,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.2820512820512822,
-     "days": 5
-    },
-    "temp": {
-     "offset": -1.4,
-     "days": 5
-    }
-   }
-  },
-  "crested-butte": {
-   "wind": {
-    "factor": 0.717,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 0.494,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.6607929515418502,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.30000000000000004,
-     "days": 5
-    }
-   }
-  },
-  "aspen-highlands": {
-   "wind": {
-    "factor": 0.803,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -1.421,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.8875739644970415,
-     "days": 5
-    },
-    "temp": {
-     "offset": -2.6,
-     "days": 5
-    }
-   }
-  },
-  "steamboat": {
-   "wind": {
-    "factor": 2.02,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -0.268,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.8072289156626504,
-     "days": 5
-    },
-    "temp": {
-     "offset": -1.4000000000000004,
-     "days": 5
-    }
-   }
-  },
-  "vail": {
-   "wind": {
-    "factor": 0.716,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -1.395,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.7407407407407407,
-     "days": 5
-    },
-    "temp": {
-     "offset": -2.2,
-     "days": 5
-    }
-   }
-  },
-  "breckenridge": {
-   "wind": {
-    "factor": 0.965,
-    "runs": 78
-   },
-   "temp": {
-    "offset": -0.35,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.8241758241758242,
-     "days": 5
-    },
-    "temp": {
-     "offset": -1.1,
-     "days": 5
-    }
-   }
-  },
-  "arapahoe-basin": {
-   "wind": {
-    "factor": 0.709,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 0.063,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.6521739130434783,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.5,
-     "days": 5
-    }
-   }
-  },
-  "snowbird": {
-   "wind": {
-    "factor": 2.619,
-    "runs": 78
-   },
-   "temp": {
-    "offset": 0.493,
-    "runs": 78
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.6627218934911245,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.2999999999999998,
-     "days": 5
-    }
-   }
-  },
-  "alta": {
-   "wind": {
-    "factor": 2.71,
-    "runs": 77
-   },
-   "temp": {
-    "offset": 0.726,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.6627218934911245,
-     "days": 5
-    },
-    "temp": {
-     "offset": 0,
-     "days": 5
-    }
-   }
-  },
-  "brighton": {
-   "wind": {
-    "factor": 2.975,
-    "runs": 77
-   },
-   "temp": {
-    "offset": 0.179,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 3.5,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.19999999999999996,
-     "days": 5
-    }
-   }
-  },
-  "solitude": {
-   "wind": {
-    "factor": 2.934,
-    "runs": 77
-   },
-   "temp": {
-    "offset": -0.318,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 3.0864197530864197,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.4,
-     "days": 5
-    }
-   }
-  },
-  "snowbasin": {
-   "wind": {
-    "factor": 2.922,
-    "runs": 74
-   },
-   "temp": {
-    "offset": 0.071,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.8110944527736135,
-     "days": 4
-    },
-    "temp": {
-     "offset": -0.19999999999999996,
-     "days": 5
-    }
-   }
-  },
-  "powder-mountain": {
-   "wind": {
-    "factor": 2.691,
-    "runs": 77
-   },
-   "temp": {
-    "offset": -0.333,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.397260273972603,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.7,
-     "days": 5
-    }
-   }
-  },
-  "jackson-hole": {
-   "wind": {
-    "factor": 2.278,
-    "runs": 77
-   },
-   "temp": {
-    "offset": -0.43,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.5748031496062993,
-     "days": 5
-    },
-    "temp": {
-     "offset": -1.4,
-     "days": 5
-    }
-   }
-  },
-  "grand-targhee": {
-   "wind": {
-    "factor": 1.805,
-    "runs": 77
-   },
-   "temp": {
-    "offset": 1.336,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.689189189189189,
+     "factor": 1.6363636363636365,
      "days": 5
     },
     "temp": {
@@ -562,82 +62,582 @@
     }
    }
   },
-  "sun-valley": {
+  "sugar-bowl": {
    "wind": {
-    "factor": 1.646,
-    "runs": 77
+    "factor": 2.074,
+    "runs": 80
    },
    "temp": {
-    "offset": 0.492,
-    "runs": 77
+    "offset": 0.025,
+    "runs": 80
    },
    "lastRun": {
     "wind": {
-     "factor": 1.4705882352941178,
+     "factor": 1.7587939698492463,
      "days": 5
     },
     "temp": {
-     "offset": 0.5999999999999996,
+     "offset": 0.8999999999999999,
+     "days": 5
+    }
+   }
+  },
+  "northstar": {
+   "wind": {
+    "factor": 1.963,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 0.284,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.7587939698492463,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.6000000000000001,
+     "days": 5
+    }
+   }
+  },
+  "mt-rose": {
+   "wind": {
+    "factor": 2.101,
+    "runs": 80
+   },
+   "temp": {
+    "offset": -0.45,
+    "runs": 80
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.7628205128205128,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.5,
+     "days": 5
+    }
+   }
+  },
+  "sierra-at-tahoe": {
+   "wind": {
+    "factor": 1.738,
+    "runs": 80
+   },
+   "temp": {
+    "offset": 0.208,
+    "runs": 80
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.2727272727272727,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.7,
+     "days": 5
+    }
+   }
+  },
+  "homewood": {
+   "wind": {
+    "factor": 1.475,
+    "runs": 80
+   },
+   "temp": {
+    "offset": 0.593,
+    "runs": 80
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.12540192926045,
+     "days": 5
+    },
+    "temp": {
+     "offset": 1.3,
+     "days": 5
+    }
+   }
+  },
+  "mammoth": {
+   "wind": {
+    "factor": 1.364,
+    "runs": 80
+   },
+   "temp": {
+    "offset": 0.322,
+    "runs": 80
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.1811023622047245,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.4,
+     "days": 5
+    }
+   }
+  },
+  "mt-baker": {
+   "wind": {
+    "factor": 2.285,
+    "runs": 78
+   },
+   "temp": {
+    "offset": 1.196,
+    "runs": 80
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 3.2604895104895104,
+     "days": 2
+    },
+    "temp": {
+     "offset": 1.7000000000000002,
+     "days": 5
+    }
+   }
+  },
+  "crystal": {
+   "wind": {
+    "factor": 0.987,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -0.989,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.8849557522123893,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.20000000000000018,
+     "days": 5
+    }
+   }
+  },
+  "stevens-pass": {
+   "wind": {
+    "factor": 0.934,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 0.122,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.7462686567164178,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.4,
+     "days": 5
+    }
+   }
+  },
+  "mt-bachelor": {
+   "wind": {
+    "factor": 2.499,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 1.294,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.9761904761904763,
+     "days": 5
+    },
+    "temp": {
+     "offset": 1.3,
+     "days": 5
+    }
+   }
+  },
+  "telluride": {
+   "wind": {
+    "factor": 1.039,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -0.613,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.684931506849315,
+     "days": 5
+    },
+    "temp": {
+     "offset": -0.3999999999999999,
+     "days": 5
+    }
+   }
+  },
+  "crested-butte": {
+   "wind": {
+    "factor": 0.698,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 0.535,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.6211180124223602,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.7000000000000002,
+     "days": 5
+    }
+   }
+  },
+  "aspen-highlands": {
+   "wind": {
+    "factor": 0.749,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -1.317,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.5319148936170213,
+     "days": 5
+    },
+    "temp": {
+     "offset": -0.9,
+     "days": 5
+    }
+   }
+  },
+  "steamboat": {
+   "wind": {
+    "factor": 1.946,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -0.414,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.6483516483516485,
+     "days": 5
+    },
+    "temp": {
+     "offset": -1,
+     "days": 5
+    }
+   }
+  },
+  "vail": {
+   "wind": {
+    "factor": 0.719,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -1.216,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.7299270072992701,
+     "days": 5
+    },
+    "temp": {
+     "offset": -0.5,
+     "days": 5
+    }
+   }
+  },
+  "breckenridge": {
+   "wind": {
+    "factor": 0.939,
+    "runs": 79
+   },
+   "temp": {
+    "offset": -0.2,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.8333333333333334,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.3999999999999999,
+     "days": 5
+    }
+   }
+  },
+  "arapahoe-basin": {
+   "wind": {
+    "factor": 0.71,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 0.19,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.7117437722419928,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.7000000000000002,
+     "days": 5
+    }
+   }
+  },
+  "snowbird": {
+   "wind": {
+    "factor": 2.543,
+    "runs": 79
+   },
+   "temp": {
+    "offset": 0.494,
+    "runs": 79
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.2388059701492535,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.5,
+     "days": 5
+    }
+   }
+  },
+  "alta": {
+   "wind": {
+    "factor": 2.616,
+    "runs": 78
+   },
+   "temp": {
+    "offset": 0.661,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.2388059701492535,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.3999999999999999,
+     "days": 5
+    }
+   }
+  },
+  "brighton": {
+   "wind": {
+    "factor": 2.849,
+    "runs": 78
+   },
+   "temp": {
+    "offset": 0.303,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.34375,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.7999999999999998,
+     "days": 5
+    }
+   }
+  },
+  "solitude": {
+   "wind": {
+    "factor": 2.816,
+    "runs": 78
+   },
+   "temp": {
+    "offset": -0.134,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.34375,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.6000000000000001,
+     "days": 5
+    }
+   }
+  },
+  "snowbasin": {
+   "wind": {
+    "factor": 2.838,
+    "runs": 75
+   },
+   "temp": {
+    "offset": 0.177,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.5,
+     "days": 3
+    },
+    "temp": {
+     "offset": 0.6000000000000001,
+     "days": 5
+    }
+   }
+  },
+  "powder-mountain": {
+   "wind": {
+    "factor": 2.702,
+    "runs": 78
+   },
+   "temp": {
+    "offset": -0.346,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.7472527472527473,
+     "days": 5
+    },
+    "temp": {
+     "offset": -0.4,
+     "days": 5
+    }
+   }
+  },
+  "jackson-hole": {
+   "wind": {
+    "factor": 2.314,
+    "runs": 78
+   },
+   "temp": {
+    "offset": -0.404,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.459016393442623,
+     "days": 5
+    },
+    "temp": {
+     "offset": -0.2999999999999998,
+     "days": 5
+    }
+   }
+  },
+  "grand-targhee": {
+   "wind": {
+    "factor": 1.777,
+    "runs": 78
+   },
+   "temp": {
+    "offset": 1.449,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.6666666666666667,
+     "days": 5
+    },
+    "temp": {
+     "offset": 1.9000000000000004,
+     "days": 5
+    }
+   }
+  },
+  "sun-valley": {
+   "wind": {
+    "factor": 1.683,
+    "runs": 78
+   },
+   "temp": {
+    "offset": 0.674,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.829268292682927,
+     "days": 5
+    },
+    "temp": {
+     "offset": 1.4,
      "days": 5
     }
    }
   },
   "big-sky": {
    "wind": {
-    "factor": 2.215,
-    "runs": 77
+    "factor": 2.304,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.785,
-    "runs": 77
+    "offset": 1.068,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.8018018018018018,
+     "factor": 2.6595744680851063,
      "days": 5
     },
     "temp": {
-     "offset": 0.3000000000000007,
+     "offset": 2.2,
      "days": 5
     }
    }
   },
   "taos": {
    "wind": {
-    "factor": 2.014,
-    "runs": 77
+    "factor": 1.966,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.126,
-    "runs": 77
+    "offset": -0.881,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2,
+     "factor": 1.773049645390071,
      "days": 5
     },
     "temp": {
-     "offset": -1.4,
+     "offset": 0.09999999999999964,
      "days": 5
     }
    }
   },
   "wolf-creek": {
    "wind": {
-    "factor": 1.011,
-    "runs": 77
+    "factor": 0.945,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.087,
-    "runs": 77
+    "offset": -1.05,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 0.9316770186335402,
+     "factor": 0.6787330316742081,
      "days": 5
     },
     "temp": {
-     "offset": -1.1,
+     "offset": -0.8999999999999999,
      "days": 5
     }
    }
@@ -648,187 +648,130 @@
     "runs": 27
    },
    "temp": {
-    "offset": 0.294,
-    "runs": 77
+    "offset": 0.375,
+    "runs": 78
    },
    "lastRun": {
     "wind": null,
     "temp": {
-     "offset": 0.7999999999999998,
+     "offset": 0.7000000000000002,
      "days": 5
     }
    }
   },
   "whistler": {
    "wind": {
-    "factor": 1.002,
-    "runs": 77
+    "factor": 0.985,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.048,
-    "runs": 77
+    "offset": -0.938,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 0.9259259259259258,
-     "days": 3
+     "factor": 0.9186897239773861,
+     "days": 4
     },
     "temp": {
-     "offset": -0.7999999999999998,
+     "offset": -0.5,
      "days": 5
     }
    }
   },
   "lake-louise": {
    "wind": {
-    "factor": 2.018,
-    "runs": 69
+    "factor": 1.999,
+    "runs": 70
    },
    "temp": {
-    "offset": 0.746,
-    "runs": 77
+    "offset": 0.677,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.9607843137254903,
+     "factor": 1.923076923076923,
      "days": 3
     },
     "temp": {
-     "offset": 0.5999999999999996,
+     "offset": 0.40000000000000036,
      "days": 5
     }
    }
   },
   "kicking-horse": {
    "wind": {
-    "factor": 1.87,
-    "runs": 58
+    "factor": 1.86,
+    "runs": 59
    },
    "temp": {
-    "offset": -0.58,
-    "runs": 77
+    "offset": -0.284,
+    "runs": 78
    },
    "lastRun": {
-    "wind": null,
+    "wind": {
+     "factor": 1.8181818181818181,
+     "days": 1
+    },
     "temp": {
-     "offset": -0.3000000000000007,
+     "offset": 0.9000000000000004,
      "days": 5
     }
    }
   },
   "fernie": {
    "wind": {
-    "factor": 0.963,
-    "runs": 77
+    "factor": 0.922,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.904,
-    "runs": 77
+    "offset": -1.843,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 0.9090909090909091,
+     "factor": 0.7575757575757576,
      "days": 5
     },
     "temp": {
-     "offset": -1.7999999999999998,
+     "offset": -1.6,
      "days": 5
     }
    }
   },
   "red-mountain": {
    "wind": {
-    "factor": 2.075,
-    "runs": 70
+    "factor": 1.96,
+    "runs": 71
    },
    "temp": {
-    "offset": -0.114,
-    "runs": 77
+    "offset": -0.031,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.1971197119711972,
+     "factor": 1.5,
      "days": 2
     },
     "temp": {
-     "offset": -0.20000000000000018,
+     "offset": 0.2999999999999998,
      "days": 5
     }
    }
   },
   "whitewater": {
    "wind": {
-    "factor": 1.679,
-    "runs": 77
+    "factor": 1.74,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.085,
-    "runs": 77
+    "offset": -0.908,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.5763183753684902,
+     "factor": 1.9854721549636802,
      "days": 4
-    },
-    "temp": {
-     "offset": -0.7000000000000002,
-     "days": 5
-    }
-   }
-  },
-  "panorama": {
-   "wind": {
-    "factor": 1.183,
-    "runs": 77
-   },
-   "temp": {
-    "offset": -1.106,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.9262435677530017,
-     "days": 4
-    },
-    "temp": {
-     "offset": -0.9000000000000004,
-     "days": 5
-    }
-   }
-  },
-  "kimberley": {
-   "wind": {
-    "factor": 1.16,
-    "runs": 72
-   },
-   "temp": {
-    "offset": -2.043,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 0.8620689655172414,
-     "days": 5
-    },
-    "temp": {
-     "offset": -2.4000000000000004,
-     "days": 5
-    }
-   }
-  },
-  "big-white": {
-   "wind": {
-    "factor": 1.612,
-    "runs": 77
-   },
-   "temp": {
-    "offset": -0.563,
-    "runs": 77
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.7241379310344829,
-     "days": 5
     },
     "temp": {
      "offset": -0.20000000000000018,
@@ -836,218 +779,278 @@
     }
    }
   },
-  "silverstar": {
+  "panorama": {
    "wind": {
-    "factor": 2.397,
-    "runs": 73
+    "factor": 1.117,
+    "runs": 78
    },
    "temp": {
-    "offset": -0.258,
-    "runs": 77
+    "offset": -1.165,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.2058823529411766,
-     "days": 1
+     "factor": 0.8547632963179428,
+     "days": 4
     },
     "temp": {
-     "offset": 0.7999999999999998,
+     "offset": -1.4000000000000004,
+     "days": 5
+    }
+   }
+  },
+  "kimberley": {
+   "wind": {
+    "factor": 1.089,
+    "runs": 73
+   },
+   "temp": {
+    "offset": -1.894,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.8064516129032258,
+     "days": 5
+    },
+    "temp": {
+     "offset": -1.2999999999999998,
+     "days": 5
+    }
+   }
+  },
+  "big-white": {
+   "wind": {
+    "factor": 1.627,
+    "runs": 78
+   },
+   "temp": {
+    "offset": -0.43,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.689189189189189,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.09999999999999964,
+     "days": 5
+    }
+   }
+  },
+  "silverstar": {
+   "wind": {
+    "factor": 2.248,
+    "runs": 74
+   },
+   "temp": {
+    "offset": -0.166,
+    "runs": 78
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.6515761234071094,
+     "days": 2
+    },
+    "temp": {
+     "offset": 0.20000000000000018,
      "days": 5
     }
    }
   },
   "sun-peaks": {
    "wind": {
-    "factor": 1.686,
-    "runs": 77
+    "factor": 1.706,
+    "runs": 78
    },
    "temp": {
-    "offset": -1.192,
-    "runs": 77
+    "offset": -1.014,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.8987341772151898,
+     "factor": 1.7857142857142856,
      "days": 5
     },
     "temp": {
-     "offset": -0.7999999999999998,
+     "offset": -0.2999999999999998,
      "days": 5
     }
    }
   },
   "sunshine": {
    "wind": {
-    "factor": 1.314,
-    "runs": 77
+    "factor": 1.242,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.48,
-    "runs": 77
+    "offset": 0.424,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.1111111111111112,
+     "factor": 0.9523809523809523,
      "days": 5
     },
     "temp": {
-     "offset": 0.8000000000000007,
+     "offset": 0.1999999999999993,
      "days": 5
     }
    }
   },
   "norquay": {
    "wind": {
-    "factor": 2.149,
-    "runs": 70
+    "factor": 2.083,
+    "runs": 71
    },
    "temp": {
-    "offset": 1.166,
-    "runs": 77
+    "offset": 0.953,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2,
-     "days": 3
+     "factor": 1.8181818181818181,
+     "days": 4
     },
     "temp": {
-     "offset": 1.5,
+     "offset": 0.09999999999999964,
      "days": 5
     }
    }
   },
   "marmot": {
    "wind": {
-    "factor": 2.466,
-    "runs": 76
+    "factor": 2.392,
+    "runs": 77
    },
    "temp": {
-    "offset": 2.428,
-    "runs": 77
+    "offset": 2.502,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.7281746031746033,
+     "factor": 2.0940906483075157,
      "days": 4
     },
     "temp": {
-     "offset": 3.5,
+     "offset": 2.8000000000000007,
      "days": 5
     }
    }
   },
   "cypress": {
    "wind": {
-    "factor": 1.804,
-    "runs": 77
+    "factor": 1.856,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.842,
-    "runs": 77
+    "offset": 0.814,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.0491803278688527,
+     "factor": 2.066115702479339,
      "days": 5
     },
     "temp": {
-     "offset": -0.19999999999999996,
+     "offset": 0.7,
      "days": 5
     }
    }
   },
   "whiteface": {
    "wind": {
-    "factor": 1.929,
-    "runs": 77
+    "factor": 1.867,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.768,
-    "runs": 77
+    "offset": 0.974,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.243107769423559,
+     "factor": 1.6179001721170394,
      "days": 4
     },
     "temp": {
-     "offset": 0.7999999999999998,
+     "offset": 1.7999999999999998,
      "days": 5
     }
    }
   },
   "stowe": {
    "wind": {
-    "factor": 2.162,
-    "runs": 77
+    "factor": 2.117,
+    "runs": 78
    },
    "temp": {
-    "offset": 2.014,
-    "runs": 77
+    "offset": 2.491,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.7056277056277054,
+     "factor": 1.9375,
      "days": 4
     },
     "temp": {
-     "offset": 3.9000000000000004,
+     "offset": 4.4,
      "days": 5
     }
    }
   },
   "killington": {
    "wind": {
-    "factor": 1.751,
-    "runs": 77
+    "factor": 1.767,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.876,
-    "runs": 77
+    "offset": 1.181,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.0325203252032518,
+     "factor": 1.829268292682927,
      "days": 5
     },
     "temp": {
-     "offset": 1.2999999999999998,
+     "offset": 2.4,
      "days": 5
     }
    }
   },
   "jay-peak": {
    "wind": {
-    "factor": 2.242,
-    "runs": 77
+    "factor": 2.394,
+    "runs": 78
    },
    "temp": {
-    "offset": 2.741,
-    "runs": 77
+    "offset": 3.533,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 3.544333807491702,
-     "days": 4
+     "factor": 3.0384615384615383,
+     "days": 2
     },
     "temp": {
-     "offset": 5.1,
+     "offset": 6.7,
      "days": 5
     }
    }
   },
   "tremblant": {
    "wind": {
-    "factor": 1.259,
-    "runs": 77
+    "factor": 1.248,
+    "runs": 78
    },
    "temp": {
-    "offset": 2.256,
-    "runs": 77
+    "offset": 2.405,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.1194029850746268,
+     "factor": 1.2048192771084336,
      "days": 5
     },
     "temp": {
@@ -1058,236 +1061,136 @@
   },
   "le-massif": {
    "wind": {
-    "factor": 1.227,
-    "runs": 77
+    "factor": 1.167,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.706,
-    "runs": 77
+    "offset": 1.105,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 1.2578616352201257,
+     "factor": 0.9259259259259258,
      "days": 5
     },
     "temp": {
-     "offset": 1.0999999999999996,
+     "offset": 2.7,
      "days": 5
     }
    }
   },
   "mont-sainte-anne": {
    "wind": {
-    "factor": 1.607,
-    "runs": 77
+    "factor": 1.74,
+    "runs": 78
    },
    "temp": {
-    "offset": 2.668,
-    "runs": 77
+    "offset": 3.354,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 2.142857142857143,
+     "factor": 2.272727272727273,
      "days": 3
     },
     "temp": {
-     "offset": 5.699999999999999,
+     "offset": 6.1,
      "days": 5
     }
    }
   },
   "blue-mountain": {
    "wind": {
-    "factor": 0.959,
-    "runs": 77
+    "factor": 0.931,
+    "runs": 78
    },
    "temp": {
-    "offset": 0.377,
-    "runs": 77
+    "offset": 0.862,
+    "runs": 78
    },
    "lastRun": {
     "wind": {
-     "factor": 0.8928571428571428,
+     "factor": 0.819672131147541,
      "days": 5
     },
     "temp": {
-     "offset": 0,
+     "offset": 2.8,
      "days": 5
     }
    }
   },
   "park-city": {
    "wind": {
-    "factor": 2.048,
-    "runs": 48
+    "factor": 2.033,
+    "runs": 49
    },
    "temp": {
-    "offset": -0.755,
-    "runs": 48
+    "offset": -0.664,
+    "runs": 49
    },
    "lastRun": {
     "wind": {
-     "factor": 1.6949152542372883,
+     "factor": 1.973684210526316,
      "days": 5
     },
     "temp": {
-     "offset": -1.2,
+     "offset": -0.30000000000000004,
      "days": 5
     }
    }
   },
   "whitefish": {
    "wind": {
-    "factor": 1.462,
-    "runs": 25
+    "factor": 1.476,
+    "runs": 26
    },
    "temp": {
-    "offset": -2.286,
-    "runs": 25
+    "offset": -2.269,
+    "runs": 26
    },
    "lastRun": {
     "wind": {
-     "factor": 1.0869565217391306,
+     "factor": 1.530612244897959,
      "days": 5
     },
     "temp": {
-     "offset": -2.1,
+     "offset": -2.2,
      "days": 5
     }
    }
   },
   "ski-santa-fe": {
    "wind": {
-    "factor": 2.847,
-    "runs": 25
+    "factor": 2.657,
+    "runs": 26
    },
    "temp": {
-    "offset": -1.723,
-    "runs": 25
+    "offset": -1.358,
+    "runs": 26
    },
    "lastRun": {
     "wind": {
-     "factor": 2.5641025641025643,
+     "factor": 1.8987341772151898,
      "days": 5
     },
     "temp": {
-     "offset": -2.5,
+     "offset": 0.10000000000000009,
      "days": 5
     }
    }
   },
   "stratton": {
    "wind": {
-    "factor": 2.302,
-    "runs": 25
+    "factor": 2.214,
+    "runs": 26
    },
    "temp": {
-    "offset": 1.241,
-    "runs": 25
+    "offset": 1.233,
+    "runs": 26
    },
    "lastRun": {
     "wind": {
-     "factor": 3.2070113591852722,
-     "days": 4
-    },
-    "temp": {
-     "offset": 0.3999999999999999,
-     "days": 5
-    }
-   }
-  },
-  "sugarbush": {
-   "wind": {
-    "factor": 2.063,
-    "runs": 25
-   },
-   "temp": {
-    "offset": 2.529,
-    "runs": 25
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.496891835888935,
-     "days": 4
-    },
-    "temp": {
-     "offset": 4.699999999999999,
-     "days": 5
-    }
-   }
-  },
-  "gore": {
-   "wind": {
-    "factor": 1.749,
-    "runs": 25
-   },
-   "temp": {
-    "offset": 1.058,
-    "runs": 25
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.4705882352941178,
-     "days": 5
-    },
-    "temp": {
-     "offset": 0.9,
-     "days": 5
-    }
-   }
-  },
-  "smugglers-notch": {
-   "wind": {
-    "factor": 2.008,
-    "runs": 25
-   },
-   "temp": {
-    "offset": 1.588,
-    "runs": 25
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.7056277056277054,
-     "days": 4
-    },
-    "temp": {
-     "offset": 2.5999999999999996,
-     "days": 5
-    }
-   }
-  },
-  "mount-snow": {
-   "wind": {
-    "factor": 2.239,
-    "runs": 25
-   },
-   "temp": {
-    "offset": 1.438,
-    "runs": 25
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 2.755845733373823,
-     "days": 4
-    },
-    "temp": {
-     "offset": 1.1,
-     "days": 5
-    }
-   }
-  },
-  "pico": {
-   "wind": {
-    "factor": 2.408,
-    "runs": 25
-   },
-   "temp": {
-    "offset": 1.406,
-    "runs": 25
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 3.488822845328854,
+     "factor": 1.864156515319306,
      "days": 4
     },
     "temp": {
@@ -1296,74 +1199,194 @@
     }
    }
   },
-  "mt-hood-meadows": {
+  "sugarbush": {
    "wind": {
-    "factor": 1.327,
-    "runs": 10
+    "factor": 1.996,
+    "runs": 26
    },
    "temp": {
-    "offset": 0.227,
-    "runs": 10
+    "offset": 3.483,
+    "runs": 26
    },
    "lastRun": {
     "wind": {
-     "factor": 1.2987012987012987,
+     "factor": 1.7261904761904763,
+     "days": 4
+    },
+    "temp": {
+     "offset": 7.3,
+     "days": 5
+    }
+   }
+  },
+  "gore": {
+   "wind": {
+    "factor": 1.629,
+    "runs": 26
+   },
+   "temp": {
+    "offset": 1.166,
+    "runs": 26
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.149425287356322,
      "days": 5
     },
     "temp": {
-     "offset": 1,
+     "offset": 1.6,
+     "days": 5
+    }
+   }
+  },
+  "smugglers-notch": {
+   "wind": {
+    "factor": 2.056,
+    "runs": 26
+   },
+   "temp": {
+    "offset": 2.11,
+    "runs": 26
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.25,
+     "days": 4
+    },
+    "temp": {
+     "offset": 4.2,
+     "days": 5
+    }
+   }
+  },
+  "mount-snow": {
+   "wind": {
+    "factor": 2.164,
+    "runs": 26
+   },
+   "temp": {
+    "offset": 1.55,
+    "runs": 26
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.864156515319306,
+     "days": 4
+    },
+    "temp": {
+     "offset": 2,
+     "days": 5
+    }
+   }
+  },
+  "pico": {
+   "wind": {
+    "factor": 2.489,
+    "runs": 26
+   },
+   "temp": {
+    "offset": 1.905,
+    "runs": 26
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 2.813050037716872,
+     "days": 4
+    },
+    "temp": {
+     "offset": 3.9000000000000004,
+     "days": 5
+    }
+   }
+  },
+  "mt-hood-meadows": {
+   "wind": {
+    "factor": 1.339,
+    "runs": 11
+   },
+   "temp": {
+    "offset": 0.462,
+    "runs": 11
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 1.3888888888888888,
+     "days": 5
+    },
+    "temp": {
+     "offset": 1.4,
      "days": 5
     }
    }
   },
   "timberline": {
    "wind": {
-    "factor": 1.412,
-    "runs": 10
+    "factor": 1.407,
+    "runs": 11
    },
    "temp": {
-    "offset": 0.297,
-    "runs": 10
+    "offset": 0.658,
+    "runs": 11
    },
    "lastRun": {
     "wind": {
-     "factor": 1.2987012987012987,
+     "factor": 1.3888888888888888,
      "days": 5
     },
     "temp": {
-     "offset": 0.7999999999999998,
+     "offset": 2.0999999999999996,
      "days": 5
     }
    }
   },
   "mt-hood-skibowl": {
    "wind": {
-    "factor": 0.959,
-    "runs": 10
+    "factor": 0.928,
+    "runs": 11
    },
    "temp": {
-    "offset": -0.698,
-    "runs": 10
+    "offset": -0.518,
+    "runs": 11
    },
    "lastRun": {
     "wind": {
-     "factor": 0.7462686567164178,
+     "factor": 0.8021390374331551,
      "days": 5
     },
     "temp": {
-     "offset": -0.19999999999999996,
+     "offset": 0.20000000000000018,
      "days": 5
     }
    }
   },
   "june-mountain": {
    "wind": {
-    "factor": 1.261,
-    "runs": 7
+    "factor": 1.193,
+    "runs": 8
    },
    "temp": {
-    "offset": -0.072,
-    "runs": 7
+    "offset": -0.038,
+    "runs": 8
+   },
+   "lastRun": {
+    "wind": {
+     "factor": 0.9191176470588236,
+     "days": 5
+    },
+    "temp": {
+     "offset": 0.10000000000000009,
+     "days": 5
+    }
+   }
+  },
+  "bear-valley": {
+   "wind": {
+    "factor": 1.96,
+    "runs": 8
+   },
+   "temp": {
+    "offset": 0.641,
+    "runs": 8
    },
    "lastRun": {
     "wind": {
@@ -1371,27 +1394,7 @@
      "days": 5
     },
     "temp": {
-     "offset": -0.3999999999999999,
-     "days": 5
-    }
-   }
-  },
-  "bear-valley": {
-   "wind": {
-    "factor": 2.082,
-    "runs": 7
-   },
-   "temp": {
-    "offset": 0.551,
-    "runs": 7
-   },
-   "lastRun": {
-    "wind": {
-     "factor": 1.744186046511628,
-     "days": 5
-    },
-    "temp": {
-     "offset": -0.20000000000000018,
+     "offset": 1,
      "days": 5
     }
    }
