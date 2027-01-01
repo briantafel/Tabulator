@@ -24,6 +24,7 @@ import { load as loadSaved, save as saveLocal } from "./lib/store.js";
 import Terrain3D from "./components/Terrain3D.jsx";
 import { FLAG_DEFAULTS, resolveFlags, nextOverride, canChoose } from "./lib/flags.js";
 import { oursReadoutMatches } from "./lib/readout.js";
+import { markAvalanche } from "./lib/avalanche-safety.js";
 import { extendFeed, MAX_DAYS } from "./lib/projections.js";
 import { applyTemps } from "./lib/temps.js";
 import { applyOurs, applySnowfall, blendFresh } from "./lib/ours.js";
@@ -266,7 +267,9 @@ export default function Tabulator() {
        unless ours covers every one of its days, and a file that still begins
        yesterday has a day the blend never carries (2026-11-22: all 57 resorts
        ranked on Snow-Forecast's snow). */
-    return dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
+    const out = dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
+    // Safety, on no switch: every recommendation reads this mark.
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche) };
   }, [tempsOn, snowOn, bandsOn, feedRaw, source]);
   const wideMode = modes["radar.regionalWideStill"];
   const wideOn = flags["radar.regionalWideStill"];
@@ -282,7 +285,8 @@ export default function Tabulator() {
        Radar search). */
     const f = projections && source ? extendFeed(dropPast(source), Date.now(), { slr: slrOn }) : source;
     const g = tempsOn ? applyTemps(f, feedRaw.temps) : f;
-    return dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
+    const out = dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche) };
   }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source]);
   const dates = feed?.dates ?? [];
   const sfDates = feed?.sfDates ?? dates;

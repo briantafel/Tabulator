@@ -29,6 +29,7 @@
 
 import { tempSeverity, windSeverity, rainRisk } from "./scoring.js";
 import { snowWithUnit } from "./units.js";
+import { dangerLine } from "./avalanche-safety.js";
 import { rank, bestOf, vetoOf, inSpring, cornDay } from "./rank.js";
 import { coldLow } from "./temps.js";
 import {
@@ -240,6 +241,8 @@ export function tripVerdict(rows, metric) {
      sentence name the same resort by construction rather than by two files
      agreeing to. They did not, once. */
   const best = bestOf(ranked);
+  const warn = dangerLine(ranked);
+  if (!best) return [{ t: warn, hot: true }];
   const days = forecastDays(best.win).length;
   const { hi, lo, loNight, wind } = extremes(best.win);
   const spring = inSpring(best);
@@ -256,6 +259,7 @@ export function tripVerdict(rows, metric) {
     { t: temp.bang ? " " : ", and " },
     { t: `${temp.bang ? "W" : "w"}inds are ${windWord(wind)}`, hot: true },
     { t: closingWord({ total: best.total ?? 0, days, hi, lo, loNight, wind, rain: rainRisk(best), spring }) },
+    ...(warn ? [{ t: ` ${warn}`, hot: true }] : []),
   ];
 }
 

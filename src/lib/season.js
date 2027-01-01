@@ -129,7 +129,8 @@ export function regionTable(resorts, season, { minResorts = 2, stale = false, no
 export function tripRegions(trip, resorts, season, opts = {}) {
   const ranked = regionTable(resorts, season, opts);
   const all = regionTable(resorts, season, { ...opts, minResorts: 1 });
-  const leader = ranked[0] ?? null;
+  // A region leads only if it has a resort outside Extreme avalanche danger.
+  const leader = ranked.find((g) => g.rows.some((x) => !x.r.avyUnsafe)) ?? null;
   const inTrip = new Set((trip.resorts ?? []).map((e) => e.name));
   const pinnedNames = [...new Set((trip.resorts ?? [])
     .map((e) => regionOf(resorts.find((r) => r.name === e.name) ?? {})).filter(Boolean))];

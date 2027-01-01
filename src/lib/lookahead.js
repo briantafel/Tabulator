@@ -40,7 +40,8 @@ export function forecastRow(feedRows, metric) {
   const totals = withDays.map((r) => ({ r, t: total(r) })).filter((x) => x.t != null);
   if (!totals.length) return null;
   const typical = median(totals.map((x) => x.t));
-  const lead = totals.reduce((a, b) => (b.t > a.t ? b : a));
+  // No resort under Extreme avalanche danger is named as the leader.
+  const lead = totals.filter((x) => !x.r.avyUnsafe).reduce((a, b) => (b.t > (a?.t ?? -1) ? b : a), null);
   const byDay = days.map((date) => ({ date, v: median(withDays.map((r) => r.days.find((d) => d.date === date)?.snow)) }));
   const peak = byDay.reduce((a, b) => ((b.v ?? -1) > (a.v ?? -1) ? b : a));
   const segs = typical < 1
@@ -48,7 +49,7 @@ export function forecastRow(feedRows, metric) {
     : [{ t: "About " }, { t: snowWithUnit(typical, metric), hot: true }, { t: ` at a typical resort here over the next ${days.length} days` },
        ...(peak.v >= 1 && peak.v >= typical * 0.4 ? [{ t: ", most of it " }, { t: weekday(peak.date), hot: true }] : []),
        { t: "." },
-       ...(lead.t > typical * 1.25 ? [{ t: ` ${lead.r.name} leads with ${snowWithUnit(lead.t, metric)}.` }] : [])];
+       ...(lead && lead.t > typical * 1.25 ? [{ t: ` ${lead.r.name} leads with ${snowWithUnit(lead.t, metric)}.` }] : [])];
   return { horizon: `Next ${days.length} days`, conf: "likely", segs };
 }
 
