@@ -1,8 +1,8 @@
 {
- "generatedAt": "2027-01-01T14:11:35.257Z",
+ "generatedAt": "2027-01-01T15:11:37.402Z",
  "forecastGeneratedAt": "2027-01-01T06:07:50.870Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2027-01-01T14:11:32.222Z",
+ "blendGeneratedAt": "2027-01-01T15:11:34.574Z",
  "quiet": false,
  "writer": "template",
  "window": {
@@ -16,7 +16,7 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Bear Valley is forecast for about 64\". The National Weather Service has heavy snow at Bear Valley Saturday night and Sunday. Blizzard Warning at Bear Valley from Thursday to Saturday."
+   "text": "Bear Valley is forecast for about 65\". The National Weather Service has heavy snow at Bear Valley Saturday night and Sunday. Blizzard Warning at Bear Valley from Thursday to Saturday."
   },
   {
    "key": "Tahoe",
@@ -31,12 +31,12 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 41\", 24\" of it Friday. June Mountain follows. The National Weather Service has heavy snow at Mammoth New Year's Day and Sunday. Blizzard Warning at Mammoth from Thursday to Saturday."
+   "text": "Mammoth is forecast for about 38\", 21\" of it Friday. June Mountain follows. The National Weather Service has heavy snow at Mammoth New Year's Day and Sunday. Blizzard Warning at Mammoth from Thursday to Saturday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Cypress Mountain is forecast for about 42\". Whistler follows. Heavy snow at Cypress Mountain Sunday, Monday and Tuesday."
+   "text": "Cypress Mountain is forecast for about 41\". Whistler follows. Heavy snow at Cypress Mountain Sunday, Monday and Tuesday."
   },
   {
    "key": "the Wasatch",
@@ -46,7 +46,7 @@
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley is forecast for about 28\". Grand Targhee and Whitefish follow. The NWS is calling for more at Sun Valley: 24 to 47 inches New Year's Day through Tuesday night. Winter Storm Watch at Sun Valley from Friday night to Saturday night."
+   "text": "Sun Valley is forecast for about 27\". Grand Targhee and Whitefish follow. The NWS is calling for more at Sun Valley: 24 to 47 inches New Year's Day through Tuesday night. Winter Storm Watch at Sun Valley from Friday night to Saturday night."
   },
   {
    "key": "the Kootenays",
@@ -73,7 +73,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2027-01-01T14:11:32.222Z"
+   "issuedAt": "2027-01-01T15:11:34.574Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -81,7 +81,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2027-01-01T14:11:35.257Z"
+   "issuedAt": "2027-01-01T15:11:37.402Z"
   }
  ],
  "api": {
