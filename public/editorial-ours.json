@@ -1,8 +1,8 @@
 {
- "generatedAt": "2027-01-01T04:11:59.331Z",
+ "generatedAt": "2027-01-01T05:11:39.155Z",
  "forecastGeneratedAt": "2026-12-31T21:08:08.380Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2027-01-01T04:11:55.678Z",
+ "blendGeneratedAt": "2027-01-01T05:11:35.301Z",
  "quiet": false,
  "writer": "claude",
  "writtenAt": "2027-01-01T04:11:59.331Z",
@@ -18,14 +18,12 @@
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A strong atmospheric river and a deepening low are driving heavy snow and blizzard conditions through early Saturday. Bear Valley leads with 66\" for the week, with a blizzard warning in effect from Wednesday to Saturday. Kirkwood and Palisades follow close behind. Saturday brings a brief break before the next storm arrives late Saturday night, and the forecasters expect an unsettled pattern into the first week of January.",
-   "basis": "gs2gnd"
+   "text": "Bear Valley is forecast for about 65\". The National Weather Service has heavy snow at Bear Valley Saturday night and Sunday. Blizzard Warning at Bear Valley from Wednesday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Heavy snow from the same storm track that hits the Central Sierra. Kirkwood is the top resort here, at 57\" total, with a peak of 21\" on Sunday. A blizzard warning runs from Wednesday to Saturday. Snow levels stay low through Friday before climbing again.",
-   "basis": "1r3bjq5"
+   "text": "Kirkwood is forecast for about 56\". Palisades and Sugar Bowl follow. The National Weather Service has heavy snow at Kirkwood Saturday night and Sunday. Blizzard Warning at Kirkwood from Wednesday to Saturday."
   },
   {
    "key": "the Cascades",
@@ -37,13 +35,12 @@
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth is forecast for about 43\", 28\" of it Friday. June Mountain follows. The National Weather Service has heavy snow at Mammoth New Year's Day. Avalanche Warning at Mammoth from Thursday to Friday."
+   "text": "Mammoth is forecast for about 44\", 29\" of it Friday. June Mountain follows. The National Weather Service has heavy snow at Mammoth New Year's Day. Avalanche Warning at Mammoth from Thursday to Friday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Waves of moisture bring heavy snow to the northern Utah mountains Saturday. Powder Mountain leads with 32\" for the week, peaking at 18\" Saturday. The NWS also warns that the southern mountains could see significant accumulations from Friday evening through Saturday evening. Expect valley rain at lower elevations as the storm passes.",
-   "basis": "83pent"
+   "text": "Powder Mountain is forecast for about 34\", 18\" of it Saturday. Alta and Snowbird follow. The National Weather Service has heavy snow at Alta Saturday. Winter Weather Advisory at Powder Mountain from Friday night to Sunday."
   },
   {
    "key": "the Coast Mountains",
@@ -77,15 +74,14 @@
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light snow arrives this weekend and builds into Monday and Tuesday. Sun Peaks is the top Okanagan resort at 9\" total, with a 5\" Tuesday peak. Big White and SilverStar see lighter totals, with flurries in Kelowna and Kamloops along the way.",
-   "basis": "1y6dv3l"
+   "text": "Sun Peaks is forecast for about 9\", 5\" of it Tuesday. Big White and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2027-01-01T04:11:55.678Z"
+   "issuedAt": "2027-01-01T05:11:35.301Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -97,7 +93,7 @@
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2026-12-31T22:42:00+00:00"
+   "issuedAt": "2027-01-01T04:24:00+00:00"
   },
   {
    "name": "NWS PQR Area Forecast Discussion",
@@ -109,7 +105,7 @@
   },
   {
    "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2026-12-31T20:31:00+00:00"
+   "issuedAt": "2027-01-01T05:06:00+00:00"
   },
   {
    "name": "NWS PIH Area Forecast Discussion",
@@ -121,7 +117,7 @@
   },
   {
    "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2026-12-31T23:26:00+00:00"
+   "issuedAt": "2027-01-01T04:52:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -133,7 +129,7 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2027-01-01T04:11:59.331Z"
+   "issuedAt": "2027-01-01T05:11:39.155Z"
   }
  ],
  "api": {
