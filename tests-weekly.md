@@ -1,8 +1,8 @@
-# Tests, week of 2026-12-30
+# Tests, week of 2027-01-01
 
 What is recorded. Nothing here was scored for this report. Minimum samples are counted in storms, which means reading values, so they are not counted here.
 
-Data feeds as checked on 2026-12-30.
+Data feeds as checked on 2027-01-01.
 
 | test | stage | last ran | next look | our estimate | goal |
 |---|---|---|---|---|---|
@@ -69,7 +69,7 @@ Data feeds as checked on 2026-12-30.
 
 - Last ran: never
 - Found: Not read yet. It may not reach its 30 dates in time. (pointer: scripts/issued/forward-prereg.json)
-- Data: feeds PARTLY CHECKED. So far: not counted. Needed: 30 triggered valid dates; 10 since the last material blend change; 80% of cases scorable.
+- Data: feeds arriving. So far: not counted. Needed: 30 triggered valid dates; 10 since the last material blend change; 80% of cases scorable.
 - Next: One look on the fixed date. (forecasting, Opus 5.6), 2027-04-14
 - Could be used: Late April 2027, if it passes. Basis: Fixed look date, then the verifier and your yes.
 - Goal: goals not in this copy
@@ -80,7 +80,7 @@ Data feeds as checked on 2026-12-30.
 
 - Last ran: never
 - Found: Not read yet. (pointer: prereg-wet-snow-2026-12-28.md)
-- Data: feeds arriving. So far: not counted. Needed: A: 30 board-days and 12 storms West, 10 and 5 in CA+NV. B: acted days on 30 dates, 12 storms, 20 dates per lead.
+- Data: feeds BEHIND. So far: not counted. Needed: A: 30 board-days and 12 storms West, 10 and 5 in CA+NV. B: acted days on 30 dates, 12 storms, 20 dates per lead.
 - Next: First look on the fixed date. Report counts weekly so a shortfall shows early. (forecasting, Opus 5.6), 2027-05-01
 - Could be used: May 2027 for the limit, May 2028 for the ratio. Basis: The error budget expects the limit to fail again.
 - Goal: goals not in this copy
@@ -289,7 +289,7 @@ Data feeds as checked on 2026-12-30.
 
 - Last ran: 2026-12-07 (an earlier run; this entry itself has not run)
 - Found: Not run again. The first check found over-calling on warm days; the coast needs about 52 more warm dates, which that report put at one to two winters. (pointer: Run 47868582474)
-- Data: feeds arriving. So far: not counted. Needed: Coast was about 52 warm dates short.
+- Data: feeds BEHIND. So far: not counted. Needed: Coast was about 52 warm dates short.
 - Next: Stays its own open test until it has a result. It may be run inside the 6-hour trial. (forecasting, Opus 5.6), 2027-03-01
 - Could be used: can't estimate. March 2027 is the proposed rerun date, likely too early for the coast.
 - Goal: goals not in this copy
@@ -591,8 +591,8 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Open ideas and their age
 
-- fact-line: 1 days old
-- synoptic: 1 days old
+- fact-line: 3 days old
+- synoptic: 3 days old
 
 ### Rejected or dropped (do not propose again without a new fact)
 

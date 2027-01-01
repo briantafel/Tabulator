@@ -1,21 +1,21 @@
 {
- "date": "2026-12-30",
+ "date": "2027-01-01",
  "judged": {
   "our-forecast": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "benchmark": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "snotel": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "bc-asws": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "issued-score-run": {
    "state": "arriving",
@@ -23,27 +23,27 @@
   },
   "ensemble": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "forward-check-run": {
-   "state": "NOT CHECKED",
-   "note": "first due 2026-12-31"
-  },
-  "previous-runs": {
-   "state": "arriving",
-   "note": "newest 2026-12-30, 4 days with new files in the last 7"
-  },
-  "cocorahs": {
-   "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
-  },
-  "verify-table": {
    "state": "arriving",
    "note": "newest 2026-12-30"
   },
+  "previous-runs": {
+   "state": "BEHIND",
+   "note": "newest 2027-01-01, 2 days with new files in the last 7"
+  },
+  "cocorahs": {
+   "state": "arriving",
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
+  },
+  "verify-table": {
+   "state": "arriving",
+   "note": "newest 2026-12-31"
+  },
   "model-runs": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "refit-run": {
    "state": "arriving",
@@ -51,11 +51,11 @@
   },
   "wind-obs": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   },
   "ifs9": {
    "state": "arriving",
-   "note": "newest 2026-12-30, 7 days with new files in the last 7"
+   "note": "newest 2027-01-01, 7 days with new files in the last 7"
   }
  }
 }
