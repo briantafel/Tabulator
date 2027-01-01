@@ -1,144 +1,87 @@
 {
- "generatedAt": "2027-01-01T13:11:32.809Z",
+ "generatedAt": "2027-01-01T14:11:35.257Z",
  "forecastGeneratedAt": "2027-01-01T06:07:50.870Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2027-01-01T13:11:29.643Z",
+ "blendGeneratedAt": "2027-01-01T14:11:32.222Z",
  "quiet": false,
- "writer": "claude",
- "writtenAt": "2027-01-01T13:11:32.809Z",
- "model": "claude-haiku-5-5",
+ "writer": "template",
  "window": {
   "from": "2027-01-01",
   "to": "2027-01-05",
   "days": 5,
   "toLabel": "Tuesday Jan 5"
  },
- "overview": "A wet Pacific pattern runs through the week. A Sierra storm peaks Friday and again Sunday, a brief lull Saturday, then a warmer, wetter atmospheric river reaches the Pacific Northwest and Sierra by early next week.",
+ "overview": null,
  "regions": [
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "A blizzard warning, now a winter storm warning, covers the northern Sierra through early Saturday, with heavy snow and poor visibility. Bear Valley leads the region with 78\" on the season. Saturday offers a brief break before the next storm arrives late Saturday night, with heavy snow Sunday and the unsettled pattern holding into Tuesday, when snow levels rise.",
-   "basis": "11yalcb"
+   "text": "Bear Valley is forecast for about 64\". The National Weather Service has heavy snow at Bear Valley Saturday night and Sunday. Blizzard Warning at Bear Valley from Thursday to Saturday."
   },
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "Palisades leads Tahoe with 67\" on the season. A blizzard warning runs through Saturday, with strong southwest winds Saturday night and heavy snow Sunday. Snow levels climb later in the week, so expect the heaviest mid-mountain snow Sunday and again Tuesday.",
-   "basis": "e2dr4p"
+   "text": "Palisades is forecast for about 60\". Sugar Bowl and Kirkwood follow. The National Weather Service has heavy snow at Sugar Bowl Saturday night and Sunday. Blizzard Warning at Palisades from Thursday to Saturday."
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Crystal Mountain is forecast for about 50\", 32\" of it Tuesday. Mt. Hood Meadows and Timberline follow. The National Weather Service has rain mixed in at Crystal Mountain Tuesday night."
+   "text": "Crystal Mountain is forecast for about 57\", 37\" of it Tuesday. Mt. Hood Meadows and Timberline follow. The National Weather Service has rain mixed in at Crystal Mountain Tuesday night."
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Mammoth leads the region with 45\" on the season. Heavy snow falls Friday, with strong southwest winds and an avalanche warning through Friday. Sunday brings another round of heavy snow with gusts to 55 mph, then lighter snow Monday and Tuesday.",
-   "basis": "1x5j5ka"
+   "text": "Mammoth is forecast for about 41\", 24\" of it Friday. June Mountain follows. The National Weather Service has heavy snow at Mammoth New Year's Day and Sunday. Blizzard Warning at Mammoth from Thursday to Saturday."
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow builds Sunday and Monday, with heavy snow Tuesday. Cypress Mountain leads with 40\" on the season. In West Vancouver, showers are forecast Saturday, so expect more rain than snow at low elevations.",
-   "basis": "1ejagvw"
+   "text": "Cypress Mountain is forecast for about 42\". Whistler follows. Heavy snow at Cypress Mountain Sunday, Monday and Tuesday."
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "Alta leads with 32\" on the season. Snow arrives Friday night and continues through Saturday, with a brief lull Sunday and more snow Monday. Heavy snow falls Saturday, and gusty south winds accompany the storm.",
-   "basis": "1b3z5o7"
+   "text": "Alta is forecast for about 28\", 15\" of it Saturday. Snowbird and Brighton follow. Winter Weather Advisory at Alta from Thursday night to Friday."
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Sun Valley leads with 29\" on the season. The NWS is calling for more, 24 to 47 inches from New Year's Day through Tuesday night. A winter storm watch covers the Central Mountains Friday night through Saturday night, and another watch covers Tuesday night through Friday.",
-   "basis": "gqo9fw"
+   "text": "Sun Valley is forecast for about 28\". Grand Targhee and Whitefish follow. The NWS is calling for more at Sun Valley: 24 to 47 inches New Year's Day through Tuesday night. Winter Storm Watch at Sun Valley from Friday night to Saturday night."
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "RED Mountain leads with 20\" on the season. Snow is light through Monday, then heavy Tuesday. Trail forecasts periods of snow Monday and Tuesday.",
-   "basis": "1ltts04"
-  },
-  {
-   "key": "the southern Rockies",
-   "title": "Southern Rockies",
-   "text": "Wolf Creek leads with 18\" on the season. The NWS is calling for more, 17 to 30 inches from Friday night through Saturday night. A winter storm watch covers Saturday and Sunday, with heavy snow and strong winds Saturday.",
-   "basis": "o7x4wa"
+   "text": "RED Mountain is forecast for about 23\", 17\" of it Tuesday. Whitewater and Fernie follow. Heavy snow at RED Mountain Tuesday."
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Steamboat leads with 16\" on the season. Telluride sees heavy snow Saturday, with strong winds and a winter weather advisory Saturday into Sunday.",
-   "basis": "x8u7d0",
-   "trimmed": true
+   "text": "Steamboat is forecast for about 18\". Telluride and Crested Butte follow."
+  },
+  {
+   "key": "the southern Rockies",
+   "title": "Southern Rockies",
+   "text": "Wolf Creek is forecast for about 17\", 15\" of it Saturday. Ski Santa Fe and Taos follow. The NWS is calling for more at Wolf Creek: 17 to 30 inches Friday night through Saturday night. Winter Storm Watch at Wolf Creek from Saturday to Sunday."
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Big White leads with 8\" on the season. Light snow is expected Friday and Sunday, with heavier snow Tuesday. Kelowna forecasts periods of snow Tuesday.",
-   "basis": "14944sy"
+   "text": "Big White is forecast for about 10\", 5\" of it Tuesday. Sun Peaks and SilverStar follow."
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2027-01-01T13:11:29.643Z"
+   "issuedAt": "2027-01-01T14:11:32.222Z"
   },
   {
    "name": "National Weather Service point forecasts",
    "issuedAt": "2027-01-01T06:16:02.522Z"
   },
   {
-   "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:23:00+00:00"
-  },
-  {
-   "name": "NWS SEW Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:35:00+00:00"
-  },
-  {
-   "name": "NWS PQR Area Forecast Discussion",
-   "issuedAt": "2027-01-01T12:07:00+00:00"
-  },
-  {
-   "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2027-01-01T10:14:00+00:00"
-  },
-  {
-   "name": "NWS SLC Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:34:00+00:00"
-  },
-  {
-   "name": "NWS PIH Area Forecast Discussion",
-   "issuedAt": "2027-01-01T12:39:00+00:00"
-  },
-  {
-   "name": "NWS RIW Area Forecast Discussion",
-   "issuedAt": "2027-01-01T10:21:00+00:00"
-  },
-  {
-   "name": "NWS MSO Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:19:00+00:00"
-  },
-  {
-   "name": "NWS PUB Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:25:00+00:00"
-  },
-  {
-   "name": "NWS ABQ Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:27:00+00:00"
-  },
-  {
-   "name": "NWS GJT Area Forecast Discussion",
-   "issuedAt": "2027-01-01T11:40:00+00:00"
-  },
-  {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2027-01-01T13:11:32.809Z"
+   "issuedAt": "2027-01-01T14:11:35.257Z"
   }
  ],
  "api": {
