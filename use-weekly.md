@@ -1,4 +1,4 @@
-# What is used in the forecast, week of 2027-01-01
+# What is used in the forecast, week of 2027-01-02
 
 ## COLLECTED BUT UNUSED (4)
 
@@ -9,9 +9,9 @@
 
 ## Count by status
 
-- in the live forecast: 16
+- in the live forecast: 17
 - shown in the app, not a forecast input: 4
-- behind a switch, off: 7
+- behind a switch, off: 6
 - running alongside, not shown: 9
 - collected but unused: 4
 - waiting for a test: 38
@@ -19,7 +19,7 @@
 - failed: 8
 - dropped: 1
 
-## in the live forecast (16)
+## in the live forecast (17)
 
 ### No correction in Vermont and New York, days 4-7 (test)
 
@@ -110,6 +110,15 @@
 - Next: see Put it to use (data-engineer)
 - Make it better: no suggestion yet
 - Put it to use: Phase out once our public-data model matches it
+
+### forecast.projections (switch)
+
+- Proof: forecast.projections = on in public/flags.json
+- Feeds: forecast
+- Days since last use or test: in use
+- Next: No test in the list names this switch (forecasting)
+- Make it better: no suggestion yet
+- Put it to use: no suggestion yet
 
 ### forecast.snowfall (switch)
 
@@ -203,7 +212,7 @@
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
-## behind a switch, off (7)
+## behind a switch, off (6)
 
 ### NBM snow line on days 0 and 4-6 (test)
 
@@ -227,17 +236,8 @@
 
 - Proof: forecast.warmCapFar = off in public/flags.json
 - Feeds: Rain or snow
-- Days since last use or test: 9
+- Days since last use or test: 10
 - Next: Closed for last winter. Needs a new plan to retry. (forecasting, Opus 5.6)
-- Make it better: no suggestion yet
-- Put it to use: no suggestion yet
-
-### forecast.projections (switch)
-
-- Proof: forecast.projections = preview in public/flags.json
-- Feeds: forecast
-- Days since last use or test: no test listed
-- Next: No test in the list names this switch (forecasting)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
 
@@ -274,7 +274,7 @@
 
 - Proof: "cocorahs" in scripts/elevwater/extract.py
 - Feeds: Truth for snow depth, mostly in valleys
-- Days since last use or test: 9
+- Days since last use or test: 10
 - Next: no suggestion yet (data-engineer)
 - Make it better: Few boards sit near resort height
 - Put it to use: no suggestion yet
@@ -283,7 +283,7 @@
 
 - Proof: "noaa-hrrr" in scripts/verify/build.py
 - Feeds: Tests and profiles
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: see Put it to use (data-engineer)
 - Make it better: Compare runs of equal age
 - Put it to use: Join the blend on big days
@@ -440,7 +440,7 @@
 
 - Proof: run 52578987937 (2026-12-29): NO ANSWER
 - Feeds: Models and weights
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: Done. It is never run again. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -449,7 +449,7 @@
 
 - Proof: run 52545381813 (2026-12-29): HRRR PASS (day 1, winters 2023-24 to 2025-26), NBM UNRESOLVED (days 1-3, winter 2025-26). Verifier confirmed. claude/results-wind-past-winter-2026-12-29.md
 - Feeds: Wind
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: Done. HRRR may enter the live-season wind test. (forecasting, Opus 5.6)
 - Make it better: More ridge stations.
 - Put it to use: A public source to replace paid wind.
@@ -476,7 +476,7 @@
 
 - Proof: run 52627380031 (2026-12-29), past winters only; checked by the verifier. claude/results-wind-dev-2026-12-29.md
 - Feeds: Wind
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: Build the Iowa source for the fire-weather stations, then weekly runs on this winter's days. At 20 windy station-days, freeze D2's own rules so it joins the live test. (data-engineer, Sonnet 5.6, to build; ops, Sonnet 5.6, for the weekly runs; then forecasting, Opus 5.6)
 - Make it better: Exposure measured over a wider area, and a later HRRR run. Sharp summits are what it lacks: their free history goes back only 7 days.
 - Put it to use: Finds the candidate that replaces plain HRRR.
@@ -521,7 +521,7 @@
 
 - Proof: Census 50930689747
 - Feeds: Maps
-- Days since last use or test: 10
+- Days since last use or test: 11
 - Next: Find the Hood history. (data-engineer, Sonnet 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -530,7 +530,7 @@
 
 - Proof: Run 47868582474
 - Feeds: Rain or snow
-- Days since last use or test: 25
+- Days since last use or test: 26
 - Next: Stays its own open test until it has a result. It may be run inside the 6-hour trial. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -557,7 +557,7 @@
 
 - Proof: run 47868582474 (claude/state-2026-12-07-sheet-warm-days.md): warm-day over-calling FAIL in the Cascades and, barely, in Tahoe; Cypress NOT ENOUGH DATA for the warm-specific verdict; Colorado control NOT ENOUGH DATA, Wasatch control FAIL too
 - Feeds: Rain or snow
-- Days since last use or test: 25
+- Days since last use or test: 26
 - Next: Done. Its rerun is tracked separately. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -566,7 +566,7 @@
 
 - Proof: run 46489374122 (2026-11-30): method 2 PASS, method 1a FAIL (the last gate block in the log is the real one). Its next step, a rerun on this season, is the open entry event-model-rerun
 - Feeds: Models and weights
-- Days since last use or test: 32
+- Days since last use or test: 33
 - Next: Done. The rerun is tracked separately. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -575,7 +575,7 @@
 
 - Proof: run 45537283332 (2026-11-25): MIXED / NOT TOO WET (2024-25 MIXED; 2025-26 NOT TOO WET)
 - Feeds: Models and weights
-- Days since last use or test: 37
+- Days since last use or test: 38
 - Next: Add more pillows. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -584,7 +584,7 @@
 
 - Proof: Run 46489374122
 - Feeds: Models and weights
-- Days since last use or test: 32
+- Days since last use or test: 33
 - Next: Do NOT start event-model.yml: it has no date cut and would print and upload this season's live scores. Wait for the 2026-12-24, days 1-3 cut. (forecasting, Opus 5.6)
 - Make it better: Not ready as a printed percent: its level moved between winters.
 - Put it to use: Trial 1. Helps "will it snow", not powder days.
@@ -593,7 +593,7 @@
 
 - Proof: run 52816328209 (2026-12-30, code 671955de): x1.0 LOWER than the Canada factors at 10 mm, leads 1-3; NO DIFFERENCE SHOWN against NBM
 - Feeds: Models and weights
-- Days since last use or test: 2
+- Days since last use or test: 3
 - Next: Brian decides whether to design a proper test of the Whistler factor. Nothing changes until then. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -602,7 +602,7 @@
 
 - Proof: trials.json, run 52553885962
 - Feeds: Big storms
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: Nothing to build. Retest only for a changed idea written down first. (forecasting, Opus 5.6)
 - Make it better: Watch that it doesn't cut real 40 mm days.
 - Put it to use: no suggestion yet
@@ -611,7 +611,7 @@
 
 - Proof: trials.json, run 52553885962
 - Feeds: Big storms
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: No live comparison of these two as members. The open question is run age: how much a fresher run of our own three models gains. (forecasting, Opus 5.6)
 - Make it better: Compare model runs of the same age. Much of the old gain was just a newer run.
 - Put it to use: no suggestion yet
@@ -750,7 +750,7 @@
 
 - Proof: run 52448870389 (2026-12-29): FAIL
 - Feeds: Snow by height
-- Days since last use or test: 3
+- Days since last use or test: 4
 - Next: None. Its lessons went into the long-record version. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -759,7 +759,7 @@
 
 - Proof: run 52130394408: FAIL
 - Feeds: Big storms
-- Days since last use or test: 5
+- Days since last use or test: 6
 - Next: Done. A second version is inside the wet-snow test. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -768,7 +768,7 @@
 
 - Proof: run 46726877990 (2026-12-01): PASS-AMOUNT FAIL, PASS-PRIOR FAIL
 - Feeds: Models and weights
-- Days since last use or test: 31
+- Days since last use or test: 32
 - Next: Retry only with stations within 5 km, once pairing is fixed. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -777,7 +777,7 @@
 
 - Proof: runs 46643829349 and 46645590396 (2026-12-01): FAIL-F at 10 mm, leads 1-3 (the direction from observed wind did not carry over to forecast wind)
 - Feeds: Models and weights
-- Days since last use or test: 31
+- Days since last use or test: 32
 - Next: Done. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -786,7 +786,7 @@
 
 - Proof: run 45450719859 (2026-11-24): NBM as a fourth member, leads 1-3, FAIL; NBM alone beats blend-v1, FAIL
 - Feeds: Models and weights
-- Days since last use or test: 38
+- Days since last use or test: 39
 - Next: Done. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -795,7 +795,7 @@
 
 - Proof: run 45475246392 (2026-11-24): NBM latest, NBM earliest and HRRR latest UNKNOWABLE; HRRR first REAL (the day-1 lead of the blend holds); Test B (archive equals API) FAIL
 - Feeds: Models and weights
-- Days since last use or test: 38
+- Days since last use or test: 39
 - Next: Match run ages in every comparison. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -804,7 +804,7 @@
 
 - Proof: run 45066700832 (2026-11-22): FAIL (lead 1 at 10 mm, v2 minus v1 5th percentile -0.004, needed above 0; at 2.5 mm -0.001, needed above -0.02)
 - Feeds: Models and weights
-- Days since last use or test: 40
+- Days since last use or test: 41
 - Next: Done. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -813,7 +813,7 @@
 
 - Proof: runs 45234880808 (2026-11-23) and 52717953143 (2026-12-30): NOT SHOWN, refit not better at any lead group; v1 factors stay
 - Feeds: Models and weights
-- Days since last use or test: 2
+- Days since last use or test: 3
 - Next: Nothing. A new test needs its own entry. (forecasting)
 - Make it better: no suggestion yet
 - Put it to use: no suggestion yet
@@ -862,8 +862,8 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Open ideas and their age
 
-- fact-line: 3 days old
-- synoptic: 3 days old
+- fact-line: 4 days old
+- synoptic: 4 days old
 
 ### Rejected or dropped (do not propose again without a new fact)
 

@@ -1,8 +1,8 @@
-# Tests, week of 2027-01-01
+# Tests, week of 2027-01-02
 
 What is recorded. Nothing here was scored for this report. Minimum samples are counted in storms, which means reading values, so they are not counted here.
 
-Data feeds as checked on 2027-01-01.
+Data feeds as checked on 2027-01-02.
 
 | test | stage | last ran | next look | our estimate | goal |
 |---|---|---|---|---|---|
@@ -591,8 +591,8 @@ From `claude/ideas-ledger.json`. The weekly Claude step adds entries there (on a
 
 ### Open ideas and their age
 
-- fact-line: 3 days old
-- synoptic: 3 days old
+- fact-line: 4 days old
+- synoptic: 4 days old
 
 ### Rejected or dropped (do not propose again without a new fact)
 
