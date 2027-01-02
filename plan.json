@@ -279,13 +279,13 @@
     "SNOTEL gauges",
     "BC snow pillows"
    ],
-   "next": "First review: keep or revert.",
+   "next": "Too early on 2027-01-02 (14 of 21 warm scored dates, 10 of 12 warm-storm dates). Run once more about 2027-01-15: keep or revert.",
    "who": "forecasting, Opus 5.6",
-   "when": "2027-01-02",
+   "when": "2027-01-15",
    "launch": "Live since December 2026",
    "sort": "2026-12-12",
    "basis": "",
-   "last": "",
+   "last": "2027-01-02",
    "links": [
     {
      "to": "nbm-line-far",
@@ -307,19 +307,19 @@
    "stage": "testing",
    "title": "NBM snow line on days 0 and 4-6",
    "does": "Extends the same rule to more days.",
-   "found": "Not read yet.",
+   "found": "Too early on 2027-01-02, no score seen. As coded, lead 0 can never be scored: the last file of each day has no NBM line.",
    "data": [
     "NBM",
     "SNOTEL gauges",
     "BC snow pillows"
    ],
-   "next": "Read it with the first review.",
+   "next": "Brian rules on how lead 0 is scored, then run it once with the review about 2027-01-15.",
    "who": "forecasting, Opus 5.6",
-   "when": "2027-01-02",
+   "when": "2027-01-15",
    "launch": "January 2027, if the review says keep",
    "sort": "2027-01-15",
    "basis": "Also needs enough warm storms. If there are too few, it waits.",
-   "last": "",
+   "last": "2027-01-02",
    "links": [
     {
      "to": "nbm-line",

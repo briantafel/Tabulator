@@ -15,8 +15,8 @@ Data feeds as checked on 2027-01-02.
 | ewg-2 | design | never | 2027-01-10 | February 2027 at best: top half only, opt-in estimate | goals not in this copy |
 | any-snow-2024 | stopped | run 52578987937, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | replay-2024 | stopped | never | none set | can't estimate | goals not in this copy |
-| nbm-line | live | never | 2027-01-02 | Live since December 2026 | goals not in this copy |
-| nbm-line-far | testing | never | 2027-01-02 | January 2027, if the review says keep | goals not in this copy |
+| nbm-line | live | run 53326545891, 2027-01-02 | 2027-01-15 | Live since December 2026 | goals not in this copy |
+| nbm-line-far | testing | run 53326572485, 2027-01-02 | 2027-01-15 | January 2027, if the review says keep | goals not in this copy |
 | refit | testing | never | 2027-01-08 | can't estimate | goals not in this copy |
 | wind-past | stopped | run 52545381813, 2026-12-29 | none set | can't estimate | goals not in this copy |
 | wind-live | design | never | 2027-01-04 | can't estimate | goals not in this copy |
@@ -155,10 +155,10 @@ Data feeds as checked on 2027-01-02.
 
 ## nbm-line: NBM snow line in the sheet, days 1-3
 
-- Last ran: never
+- Last ran: run 53326545891, 2027-01-02
 - Found: Live. In the 12-08 test its combined hit score at 10 cm on day 1 went from 0.50 to 0.56. (pointer: scripts/verify/nbm_line_check.py)
 - Data: feeds arriving. So far: not counted. Needed: 21 days live AND 12 warm-day storms, whichever is later.
-- Next: First review: keep or revert. (forecasting, Opus 5.6), 2027-01-02
+- Next: Too early on 2027-01-02 (14 of 21 warm scored dates, 10 of 12 warm-storm dates). Run once more about 2027-01-15: keep or revert. (forecasting, Opus 5.6), 2027-01-15
 - Could be used: Live since December 2026. Basis: not stated
 - Goal: goals not in this copy
 - Make it better: Read the review on time.
@@ -166,10 +166,10 @@ Data feeds as checked on 2027-01-02.
 
 ## nbm-line-far: NBM snow line on days 0 and 4-6
 
-- Last ran: never
-- Found: Not read yet. (pointer: scripts/verify/nbm_line_check.py)
+- Last ran: run 53326572485, 2027-01-02
+- Found: Too early on 2027-01-02, no score seen. As coded, lead 0 can never be scored: the last file of each day has no NBM line. (pointer: scripts/verify/nbm_line_check.py)
 - Data: feeds arriving. So far: not counted. Needed: 21 scored dates, 12 warm-storm dates, 20 observed 10 cm resort-days at leads 4-6.
-- Next: Read it with the first review. (forecasting, Opus 5.6), 2027-01-02
+- Next: Brian rules on how lead 0 is scored, then run it once with the review about 2027-01-15. (forecasting, Opus 5.6), 2027-01-15
 - Could be used: January 2027, if the review says keep. Basis: Also needs enough warm storms. If there are too few, it waits.
 - Goal: goals not in this copy
 - Make it better: no suggestion yet

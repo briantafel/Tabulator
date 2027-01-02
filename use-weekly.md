@@ -44,7 +44,7 @@
 - Proof: forecast.nbmSnowLine = on in public/flags.json
 - Feeds: Rain or snow
 - Days since last use or test: in use
-- Next: First review: keep or revert. (forecasting, Opus 5.6)
+- Next: Too early on 2027-01-02 (14 of 21 warm scored dates, 10 of 12 warm-storm dates). Run once more about 2027-01-15: keep or revert. (forecasting, Opus 5.6)
 - Make it better: Read the review on time.
 - Put it to use: no suggestion yet
 
@@ -218,8 +218,8 @@
 
 - Proof: forecast.snowLineFar = off in public/flags.json
 - Feeds: Rain or snow
-- Days since last use or test: never run
-- Next: Read it with the first review. (forecasting, Opus 5.6)
+- Days since last use or test: 0
+- Next: Brian rules on how lead 0 is scored, then run it once with the review about 2027-01-15. (forecasting, Opus 5.6)
 - Make it better: no suggestion yet
 - Put it to use: The switch already exists and is off.
 
