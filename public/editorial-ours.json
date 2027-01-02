@@ -1,11 +1,11 @@
 {
- "generatedAt": "2027-01-02T16:11:56.585Z",
+ "generatedAt": "2027-01-02T17:11:44.924Z",
  "forecastGeneratedAt": "2027-01-02T06:08:08.344Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2027-01-02T16:11:52.534Z",
+ "blendGeneratedAt": "2027-01-02T17:11:40.267Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2027-01-02T16:11:56.585Z",
+ "writtenAt": "2027-01-02T17:11:44.924Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2027-01-02",
@@ -13,82 +13,91 @@
   "days": 5,
   "toLabel": "Wednesday Jan 6"
  },
- "overview": "A wet pattern runs west to east across the region this week. A storm sweeps the Sierra and Cascades through Sunday, a warmer atmospheric river follows Tuesday into midweek, and the Wasatch and Rockies get snow from a trough moving in from the Great Basin.",
+ "overview": "A wet, unsettled pattern runs from the Pacific Northwest to the Rockies this week. Storms arrive in waves, with mountain snow building Saturday through Monday.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A cold front and a follow-up storm bring heavy snow to the Sierra through Sunday, with strong southwest winds and a Winter Storm Watch from Saturday night to Sunday night. Palisades leads with 70\" this week, and its biggest day is Wednesday at 28\". Snow turns to rain at the base of Palisades on Tuesday.",
-   "basis": "ky6zxu"
+   "text": "A Pacific storm keeps the Sierra buried through Sunday, with a winter storm warning in place for the mountains. Sunday brings the heaviest snow and gusty southwest winds, and the next system adds more Monday and Tuesday. Palisades leads with 70 inches over the week, and Sugar Bowl and Kirkwood are close behind.",
+   "basis": "o6yup"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Heavy snow falls on the central Sierra Sunday, with strong winds and a Winter Storm Watch from Saturday night into Sunday night. Bear Valley gets 58\" this week, with its biggest day Sunday at 29\".",
+   "text": "Heavy mountain snow arrives Sunday with a winter storm watch in effect from Saturday evening through Sunday evening. Bear Valley looks for the biggest day, 29 inches on Sunday, with more on Wednesday. Its week total is 58 inches.",
    "basis": "wnd9zx"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "Snow builds through Sunday as a front arrives, then a warmer atmospheric river takes over from Tuesday into Wednesday. Snow levels rise sharply, and river flooding is a concern. Mt. Bachelor leads the Oregon resorts with 57\" this week, peaking at 18\" on Tuesday. The NWS is calling for more, 21 to 32 inches Saturday night through Monday.",
-   "basis": "l6phy8"
+   "text": "A series of fronts brings snow to the Oregon and Washington Cascades from Saturday night through Monday, with snow levels low enough for valley snow near the passes. A warmer atmospheric river follows Tuesday into Wednesday, and snow levels rise toward the mid-mountain. Mt. Bachelor tops the region at 57 inches, and Mt. Hood Meadows sees its biggest day Monday at 22 inches.",
+   "basis": "195f8ub"
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "A trough brings snow to the western mountains through Sunday, then another Pacific system brings active weather from Sunday night into next week. The NWS is calling for more, 29 to 59 inches at Sun Valley over Saturday through Wednesday night. Sun Valley sits under a Winter Storm Warning through Saturday night.",
-   "basis": "e4elq8"
+   "text": "The heavier pulse comes Tuesday and Wednesday as a Pacific trough arrives, with wind favoring the western mountains. Grand Targhee leads the region with 47 inches. The National Weather Service is calling for more at Sun Valley, 29 to 59 inches from Saturday through Wednesday night.",
+   "basis": "1lagury",
+   "trimmed": true
   },
   {
    "key": "the Coast Mountains",
    "title": "Coast Mountains",
-   "text": "Snow falls at Whistler on Sunday and Monday, with a rain and snow mix at the base on Tuesday. Whistler leads with 36\" this week, and its biggest day is Tuesday at 15\".",
-   "basis": "14fntpf"
+   "text": "Snow falls at the Whistler and Cypress elevations through Monday, then Tuesday brings a warmer surge. Rain is forecast in West Vancouver, and the resorts' lower slopes could see rain before snow returns higher up. Whistler's biggest day is Tuesday, at 15 inches, and its week total is 36 inches.",
+   "basis": "1d56d7m"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow arrives Sunday, and heavier snow builds Tuesday and Wednesday. RED Mountain has 27\" this week, with its biggest day Tuesday at 11\".",
-   "basis": "1mmrocf"
+   "text": "RED Mountain has its best day Tuesday at 11 inches, and Whitewater is close behind at 25 inches over the week. Fernie sees a smaller total, with its biggest day Wednesday.",
+   "basis": "1mmrocf",
+   "trimmed": true
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A moisture-rich trough crosses Utah through early Sunday, with a Winter Weather Advisory for most of the area. Brighton leads with 23\" this week, and its biggest day is Saturday at 12\". The NWS is calling for more, 20 to 37 inches Saturday through Wednesday night.",
-   "basis": "1gr49ti",
+   "text": "A moist trough brings heavy snow to Utah's northern mountains through Saturday, with a winter weather advisory in effect into Sunday. Snowbasin leads the range at 27 inches, with its biggest day Saturday.",
+   "basis": "1dkxdn9",
    "trimmed": true
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Snow arrives late Saturday and peaks Sunday with strong ridge winds, gusting 80 to 90 mph. Mammoth leads with 21\" this week, with its biggest day Sunday at 17\". The NWS is calling for more, 21 to 41 inches Saturday night through Wednesday night. Winter Storm Watch and avalanche warnings are in effect.",
+   "text": "A strong southwest wind arrives with heavy snow Sunday, with gusts to 60 mph at Mammoth, which leads the area with 21 inches. A winter storm watch is in effect from Saturday night through Sunday night, and snow continues Monday through Wednesday. The National Weather Service is calling for more at Mammoth, 21 to 41 inches from Saturday night through Wednesday night, and at June Mountain, 13 to 30 inches.",
    "basis": "emgqdf"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "An atmospheric-river remnant brings heavy mountain snow and gusty winds Saturday through Sunday morning, with a Winter Storm Warning in effect. Snow levels shift, so valleys may see rain before turning to snow. Steamboat has 16\" this week, with its biggest day Sunday and Monday at 6\" each.",
-   "basis": "ccln62",
+   "text": "Colorado's northern mountains get snow showers through the weekend, with a winter weather advisory for Steamboat Saturday and Sunday. Steamboat's totals are modest, 16 inches over the week.",
+   "basis": "1rhvoi8",
    "trimmed": true
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Heavy snow hits Wolf Creek on Saturday, with blowing snow and a Winter Storm Warning through Sunday. Wolf Creek leads with 14\" this week, and its biggest day is Saturday at 13\". The NWS is calling for more, 18 to 29 inches Saturday through Saturday night.",
-   "basis": "8sb3wk"
+   "text": "A winter storm warning covers Wolf Creek Saturday, with heavy snow and blowing snow. Wolf Creek's biggest day is Saturday at 13 inches, and the National Weather Service is calling for more, 18 to 29 inches through Saturday night.",
+   "basis": "5j4m4n",
+   "trimmed": true
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Snow is light to moderate through midweek as systems pass. Big White leads with 12\" this week, and its biggest day is Sunday at 5\".",
+   "text": "Snow falls at the Okanagan resorts Sunday through Tuesday, with lighter totals than the Kootenays. Big White leads with 12 inches, and Sun Peaks sees steady light snow. Kelowna's forecast calls for periods of snow Sunday night and Monday night.",
    "basis": "12sdr9v"
+  },
+  {
+   "key": "the Canadian Rockies",
+   "title": "Canadian Rockies",
+   "text": "Light snow and flurries dominate the Canadian Rockies this week, with totals low across the board. Banff Sunshine Village leads with 6 inches, and the forecast calls for wind chills near minus 14 Saturday. Snow is lightest Monday and Tuesday.",
+   "basis": "16xvdx2"
   }
  ],
  "ahead": null,
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2027-01-02T16:11:52.534Z"
+   "issuedAt": "2027-01-02T17:11:40.267Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -136,12 +145,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2027-01-02T16:11:56.585Z"
+   "issuedAt": "2027-01-02T17:11:44.924Z"
   }
  ],
  "api": {
   "day": "2027-01-02",
-  "calls": 18
+  "calls": 19
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
