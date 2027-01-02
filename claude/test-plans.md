@@ -78,7 +78,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: bound. Owner: forecasting.
 - Plan: rule in `scripts/verify/nbm_line_check.py`
-- Looks: 2027-01-02 (day 21) [earliest]
+- Looks: 2027-01-02 (day 21) [earliest], recorded: TOO EARLY, run 53326545891 (2027-01-02): 14 warm scored dates of 21, 10 warm-storm dates of 12. Nothing flipped; 2027-01-15 (second try, once, with far-live; date is an estimate) [earliest]
 - Needs: Live blend files with snowSrc nbm and their 2 C shadow, SNOTEL / BC truth, from 2026-12-12
 - How much: 21 days live AND 12 warm-day storms, whichever is later
 - From: git history, R2 snotel, bc-asws
@@ -88,7 +88,7 @@ A plan missing from this list is only noticed by its file name (prereg, pre-reg,
 
 - Status: bound. Owner: forecasting.
 - Plan: rule in `scripts/verify/nbm_line_check.py`
-- Looks: 2027-01-02 (read with the leads 1-3 review) [earliest]
+- Looks: 2027-01-02 (read with the leads 1-3 review) [earliest], recorded: TOO EARLY, run 53326572485 (2027-01-02): 17 scored dates of 21, 9 warm-storm dates of 12, 73 observed 10 cm resort-days of 20. No score printed; 2027-01-15 (second try, once, with the review; date is an estimate; lead 0 needs Brian's ruling first) [earliest]
 - Needs: Issued sheet at leads 0 and 4-6, SNOTEL / BC truth, from 2026-12-12
 - How much: 21 scored dates, 12 warm-storm dates, 20 observed 10 cm resort-days at leads 4-6
 - From: git history, R2 snotel, bc-asws

@@ -681,7 +681,13 @@
     {
      "date": "2027-01-02",
      "kind": "earliest",
-     "label": "day 21"
+     "label": "day 21",
+     "result": "TOO EARLY, run 53326545891 (2027-01-02): 14 warm scored dates of 21, 10 warm-storm dates of 12. Nothing flipped"
+    },
+    {
+     "date": "2027-01-15",
+     "kind": "earliest",
+     "label": "second try, once, with far-live; date is an estimate"
     }
    ],
    "needs": "Live blend files with snowSrc nbm and their 2 C shadow, SNOTEL / BC truth, from 2026-12-12",
@@ -705,9 +711,9 @@
     "SNOTEL gauges",
     "BC snow pillows"
    ],
-   "next": "First review: keep or revert.",
+   "next": "Too early on 2027-01-02 (14 of 21 warm scored dates, 10 of 12 warm-storm dates). Run once more about 2027-01-15: keep or revert.",
    "nextWho": "forecasting, Opus 5.6",
-   "nextDate": "2027-01-02",
+   "nextDate": "2027-01-15",
    "better": "Read the review on time.",
    "use": "",
    "links": [
@@ -723,7 +729,10 @@
    "usableEstimate": "Live since December 2026",
    "usableSort": "2026-12-12",
    "usableBasis": "",
-   "lastRun": null,
+   "lastRun": {
+    "run": 53326545891,
+    "date": "2027-01-02"
+   },
    "resultPointer": "scripts/verify/nbm_line_check.py",
    "flag": "forecast.nbmSnowLine",
    "pageTitle": "NBM snow line in the sheet, days 1-3",
@@ -740,7 +749,13 @@
     {
      "date": "2027-01-02",
      "kind": "earliest",
-     "label": "read with the leads 1-3 review"
+     "label": "read with the leads 1-3 review",
+     "result": "TOO EARLY, run 53326572485 (2027-01-02): 17 scored dates of 21, 9 warm-storm dates of 12, 73 observed 10 cm resort-days of 20. No score printed"
+    },
+    {
+     "date": "2027-01-15",
+     "kind": "earliest",
+     "label": "second try, once, with the review; date is an estimate; lead 0 needs Brian's ruling first"
     }
    ],
    "needs": "Issued sheet at leads 0 and 4-6, SNOTEL / BC truth, from 2026-12-12",
@@ -758,15 +773,15 @@
    "thread": "Rain or snow",
    "stage": "testing",
    "does": "Extends the same rule to more days.",
-   "found": "Not read yet.",
+   "found": "Too early on 2027-01-02, no score seen. As coded, lead 0 can never be scored: the last file of each day has no NBM line.",
    "dataUsed": [
     "NBM",
     "SNOTEL gauges",
     "BC snow pillows"
    ],
-   "next": "Read it with the first review.",
+   "next": "Brian rules on how lead 0 is scored, then run it once with the review about 2027-01-15.",
    "nextWho": "forecasting, Opus 5.6",
-   "nextDate": "2027-01-02",
+   "nextDate": "2027-01-15",
    "better": "",
    "use": "The switch already exists and is off.",
    "links": [
@@ -778,7 +793,10 @@
    "usableEstimate": "January 2027, if the review says keep",
    "usableSort": "2027-01-15",
    "usableBasis": "Also needs enough warm storms. If there are too few, it waits.",
-   "lastRun": null,
+   "lastRun": {
+    "run": 53326572485,
+    "date": "2027-01-02"
+   },
    "resultPointer": "scripts/verify/nbm_line_check.py",
    "flag": "forecast.snowLineFar",
    "pageTitle": "NBM snow line on days 0 and 4-6",
