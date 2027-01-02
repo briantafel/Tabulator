@@ -10,7 +10,7 @@ Data feeds as checked on 2027-01-02.
 | midpoint | testing | never | 2027-04-14 | Late April 2027, if it passes | goals not in this copy |
 | wet-snow | testing | never | 2027-05-01 | May 2027 for the limit, May 2028 for the ratio | goals not in this copy |
 | ne-factors | live | never | 2027-05-01 | Live since December 2026 | goals not in this copy |
-| ens-row | you | run 52467726401, 2026-12-29 | none set | can't estimate | goals not in this copy |
+| ens-row | live | run 52467726401, 2026-12-29 | none set | Sierra live since January 2027 | goals not in this copy |
 | ewg-1-f | waiting | never | 2027-05-01 | can't estimate | goals not in this copy |
 | ewg-2 | design | never | 2027-01-10 | February 2027 at best: top half only, opt-in estimate | goals not in this copy |
 | any-snow-2024 | stopped | run 52578987937, 2026-12-29 | none set | can't estimate | goals not in this copy |
@@ -101,13 +101,13 @@ Data feeds as checked on 2027-01-02.
 ## ens-row: Can the Beta label come off the odds row?
 
 - Last ran: run 52467726401, 2026-12-29
-- Found: Scored: the Sierra and Rockies passed, the Cascades and Wasatch failed. The Cascades live check could not be made. Not yet checked by the verifier. Forecasting calls the Rockies pass fragile. (pointer: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict)
+- Found: Verifier check passed 2027-01-02. Sierra passed and holds under all three truths. Rockies passed the rule but fails with the app's own stations. Cascades and Wasatch failed. The Cascades live check could not be made: forecasts existed for 3 of the 4 resorts needed until Mount Hood joined 12-22. (pointer: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict)
 - Data: feeds NOT CHECKED. So far: not counted. Needed: 5 storm cycles in 2025-26 per region; at least 20 live windows.
-- Next: Decide what to do with the Beta label, region by region, after the verifier checks the result. (verifier, Opus 5.6, then you)
-- Could be used: can't estimate. Waits on the verifier and your decision.
+- Next: Beta is off for the whole-Sierra row only (Brian, 2027-01-02). It stays on the Rockies, Wasatch and Cascades. (nobody for the Sierra; the other regions need new evidence)
+- Could be used: Sierra live since January 2027. Basis: not stated
 - Goal: goals not in this copy
 - Make it better: no suggestion yet
-- Put it to use: Removing the label for a region needs the verifier and your yes.
+- Put it to use: Sierra: label removed, only when all nine scored resorts are in the row. Other regions: Beta.
 
 ## ewg-1-f: Height fix, second look this winter
 

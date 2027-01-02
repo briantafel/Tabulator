@@ -35,9 +35,9 @@
 - Proof: run 52467726401 (2026-12-29), ECMWF held-out 2025-26: Sierra PASS, Rockies PASS, Cascades FAIL, Wasatch FAIL. A post hoc check (P1) cannot change a verdict
 - Feeds: Looking ahead
 - Days since last use or test: in use
-- Next: Decide what to do with the Beta label, region by region, after the verifier checks the result. (verifier, Opus 5.6, then you)
+- Next: Beta is off for the whole-Sierra row only (Brian, 2027-01-02). It stays on the Rockies, Wasatch and Cascades. (nobody for the Sierra; the other regions need new evidence)
 - Make it better: no suggestion yet
-- Put it to use: Removing the label for a region needs the verifier and your yes.
+- Put it to use: Sierra: label removed, only when all nine scored resorts are in the row. Other regions: Beta.
 
 ### NBM snow line in the sheet, days 1-3 (test)
 
