@@ -921,21 +921,21 @@
    "mt-hood-skibowl": 0
   },
   "2027-01-01": {
-   "palisades": 11,
+   "palisades": 9,
    "heavenly": 13,
-   "kirkwood": 15,
-   "sugar-bowl": 12,
-   "northstar": 11,
-   "mt-rose": 9,
-   "sierra-at-tahoe": 10,
-   "homewood": 10,
-   "mammoth": 30,
-   "june-mountain": 24,
-   "bear-valley": 13,
+   "kirkwood": 13,
+   "sugar-bowl": 10,
+   "northstar": 10,
+   "mt-rose": 8,
+   "sierra-at-tahoe": 8,
+   "homewood": 9,
+   "mammoth": 37,
+   "june-mountain": 32,
+   "bear-valley": 12,
    "mt-baker": 0,
    "crystal": 0,
    "stevens-pass": 0,
-   "mt-bachelor": 0,
+   "mt-bachelor": 1,
    "telluride": 0,
    "crested-butte": 0,
    "aspen-highlands": 0,
@@ -950,10 +950,10 @@
    "park-city": 1,
    "snowbasin": 0,
    "powder-mountain": 1,
-   "jackson-hole": 2,
+   "jackson-hole": 1,
    "grand-targhee": 0,
-   "sun-valley": 20,
-   "big-sky": 3,
+   "sun-valley": 26,
+   "big-sky": 2,
    "taos": 0,
    "wolf-creek": 0,
    "revelstoke": 1,
@@ -979,7 +979,7 @@
    "tremblant": 0,
    "le-massif": 0,
    "mont-sainte-anne": 0,
-   "blue-mountain": 2,
+   "blue-mountain": 3,
    "whitefish": 1,
    "ski-santa-fe": 0,
    "stratton": 0,
@@ -5493,8 +5493,8 @@
   "2027-01-01": {
    "palisades": {
     "am": 5,
-    "pm": 6,
-    "night": 0
+    "pm": 3,
+    "night": 1
    },
    "heavenly": {
     "am": 11,
@@ -5503,48 +5503,48 @@
    },
    "kirkwood": {
     "am": 10,
-    "pm": 5,
+    "pm": 3,
     "night": 0
    },
    "sugar-bowl": {
     "am": 5,
-    "pm": 7,
-    "night": 0
+    "pm": 4,
+    "night": 1
    },
    "northstar": {
     "am": 7,
-    "pm": 4,
-    "night": 0
+    "pm": 2,
+    "night": 1
    },
    "mt-rose": {
     "am": 7,
-    "pm": 2,
+    "pm": 1,
     "night": 0
    },
    "sierra-at-tahoe": {
     "am": 6,
-    "pm": 4,
+    "pm": 2,
     "night": 0
    },
    "homewood": {
     "am": 6,
-    "pm": 4,
-    "night": 0
+    "pm": 2,
+    "night": 1
    },
    "mammoth": {
     "am": 21,
-    "pm": 6,
-    "night": 3
+    "pm": 14,
+    "night": 2
    },
    "june-mountain": {
     "am": 19,
-    "pm": 4,
+    "pm": 12,
     "night": 1
    },
    "bear-valley": {
     "am": 8,
-    "pm": 5,
-    "night": 0
+    "pm": 3,
+    "night": 1
    },
    "mt-baker": {
     "am": 0,
@@ -5564,7 +5564,7 @@
    "mt-bachelor": {
     "am": 0,
     "pm": 0,
-    "night": 0
+    "night": 1
    },
    "telluride": {
     "am": 0,
@@ -5639,7 +5639,7 @@
    "jackson-hole": {
     "am": 1,
     "pm": 0,
-    "night": 1
+    "night": 0
    },
    "grand-targhee": {
     "am": 0,
@@ -5648,13 +5648,13 @@
    },
    "sun-valley": {
     "am": 0,
-    "pm": 3,
-    "night": 17
+    "pm": 4,
+    "night": 22
    },
    "big-sky": {
     "am": 0,
     "pm": 0,
-    "night": 3
+    "night": 2
    },
    "taos": {
     "am": 0,
@@ -5783,7 +5783,7 @@
    },
    "blue-mountain": {
     "am": 0,
-    "pm": 1,
+    "pm": 2,
     "night": 1
    },
    "whitefish": {
@@ -5843,5 +5843,5 @@
    }
   }
  },
- "updatedAt": "2027-01-01T21:07:48.633Z"
+ "updatedAt": "2027-01-02T06:08:08.344Z"
 }
