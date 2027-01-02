@@ -78,6 +78,11 @@ const ICON_BOX = { mountains: { viewBox: "0 0 28 28", at: "translate(3.5 3.5)" }
 const MONTH_MIN = -1;
 const MONTH_MAX = 6;
 
+/* The embedded demo has no ratings and needs none; the real app needs them to recommend anything. */
+const avyOptions = (feed, now) => (feed?.avyRequired
+  ? { now, down: ratingsDown(feed.season, now), noZone: feed.season?.avalancheNoZone ?? {} }
+  : {});
+
 export default function Tabulator() {
   const [feedRaw, setFeed] = useState(null);
   const [err, setErr] = useState(null);
@@ -261,6 +266,14 @@ export default function Tabulator() {
   /* Our temperatures go in AFTER the projected days are appended, so days
      1–10 all carry the same temperature. Off: untouched. */
   /* Snow-Forecast's six days with our temperatures: what the radar ranks on. */
+  /* Ratings age while the app stays open: checked again every ten minutes and on return. */
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setClock(Date.now());
+    const id = setInterval(tick, 600e3);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+  }, []);
   const base = useMemo(() => {
     const b = tempsOn ? applyTemps(source, feedRaw.temps) : source;
     /* Past days go BEFORE applySnowfall: it keeps a resort on Snow-Forecast
@@ -269,8 +282,8 @@ export default function Tabulator() {
        ranked on Snow-Forecast's snow). */
     const out = dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
     // Safety, on no switch: every recommendation reads this mark.
-    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, { down: !!feedRaw?.avyRequired && ratingsDown(feedRaw.season) }) };
-  }, [tempsOn, snowOn, bandsOn, feedRaw, source]);
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, avyOptions(feedRaw, clock)) };
+  }, [tempsOn, snowOn, bandsOn, feedRaw, source, clock]);
   const wideMode = modes["radar.regionalWideStill"];
   const wideOn = flags["radar.regionalWideStill"];
   const chooseWide = (on) => setWideOverride(nextOverride(on, wideMode));
@@ -286,8 +299,8 @@ export default function Tabulator() {
     const f = projections && source ? extendFeed(dropPast(source), Date.now(), { slr: slrOn }) : source;
     const g = tempsOn ? applyTemps(f, feedRaw.temps) : f;
     const out = dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
-    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, { down: !!feedRaw?.avyRequired && ratingsDown(feedRaw.season) }) };
-  }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source]);
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, avyOptions(feedRaw, clock)) };
+  }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source, clock]);
   const dates = feed?.dates ?? [];
   const sfDates = feed?.sfDates ?? dates;
   /* Switching projections off with a 7–10 day window picked: back to six,

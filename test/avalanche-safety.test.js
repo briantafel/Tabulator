@@ -85,3 +85,28 @@ test("one old rating rules out only that resort; an old Extreme stays Extreme", 
   assert.equal(m[2].avyUnsafe, 5);
   assert.match(dangerLine([m[2], m[3]]), /extreme at Palisades\..*unavailable for Alta/);
 });
+
+const strict = (ratings, noZone = { northstar: {} }) => markAvalanche(
+  [...resorts, { ...resort("verbier", "Verbier", 1), region: "Switzerland" }], ratings, { now: NOW_MS, noZone });
+const fresh = (max) => ({ max, issued: "2027-01-01T13:00:00+00:00" });
+
+test("blank, undated and absent ratings are unknown; outside US/Canada none is expected", () => {
+  const m = strict({ "bear-valley": { max: null, offSeason: false }, palisades: { max: 2 }, northstar: undefined });
+  assert.deepEqual(m.map((r) => r.avyUnsafe ?? null), [-1, -1, -1, -1, null]);
+  assert.equal(bestOf(m.slice(0, 4)), null);
+});
+
+test("a no-zone resort inherits unknown from its neighbours; a rated, fresh set is clean", () => {
+  const ok = strict({ "bear-valley": fresh(3), palisades: fresh(4), alta: fresh(2) });
+  assert.deepEqual(ok.map((r) => r.avyUnsafe ?? null), [null, null, null, null, null]);
+  const stale = strict({ "bear-valley": fresh(3), palisades: { max: 4, issued: "2026-12-20T13:00:00+00:00" }, alta: fresh(2) });
+  assert.equal(stale[1].avyUnsafe, UNKNOWN_LEVEL);
+});
+
+test("in winter a service whose entries are all blank is down, even marked off-season", () => {
+  const blank = { ...good, avalanche: { ...good.avalanche, whistler: { source: "avalanche.ca", max: null, offSeason: true } } };
+  assert.equal(ratingsDown(blank, NOW_MS), true);
+  const july = Date.parse("2027-07-01T18:00:00Z");
+  assert.equal(ratingsDown({ ...blank, generatedAt: "2027-07-01T14:00:00Z", avalanche: {
+    alta: { source: "avalanche.org", offSeason: true, max: null }, whistler: blank.avalanche.whistler } }, july), false);
+});
