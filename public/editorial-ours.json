@@ -1,11 +1,11 @@
 {
- "generatedAt": "2027-01-02T09:11:43.478Z",
+ "generatedAt": "2027-01-02T10:11:33.297Z",
  "forecastGeneratedAt": "2027-01-02T06:08:08.344Z",
  "snowfall": "tabulator",
- "blendGeneratedAt": "2027-01-02T09:11:37.792Z",
+ "blendGeneratedAt": "2027-01-02T10:11:29.486Z",
  "quiet": false,
  "writer": "claude",
- "writtenAt": "2027-01-02T09:11:43.478Z",
+ "writtenAt": "2027-01-02T10:11:33.297Z",
  "model": "claude-haiku-5-5",
  "window": {
   "from": "2027-01-02",
@@ -13,84 +13,82 @@
   "days": 5,
   "toLabel": "Wednesday Jan 6"
  },
- "overview": "A series of Pacific systems moves through the West this week. Sierra and Cascade mountains get snow first, then a warmer atmospheric river arrives midweek, bringing rain lower down and heavy snow up high.",
+ "overview": "A run of Pacific storms lines up across the West this week. Each system drives snow into the Sierra, then the Cascades, then the northern Rockies, with the heaviest totals falling Sunday and again Tuesday into Wednesday as a warmer atmospheric river arrives.",
  "regions": [
   {
    "key": "Tahoe",
    "title": "Tahoe",
-   "text": "A winter storm warning runs through Saturday morning for heavy snow and poor visibility. A second system brings moderate to heavy snow Sunday, then a wetter, warmer system arrives Tuesday. Palisades leads with 75 inches, and the mid-mountain snow line rises Tuesday, with rain at the base.",
-   "basis": "qjbtme"
+   "text": "A winter storm warning runs through Saturday morning, then a brief break. The next system brings moderate to heavy snow Sunday, with rain mixing in at lower elevations. Palisades leads the region with a peak of 31 inches on Wednesday. Forecasters expect unsettled weather early to mid next week, with a wetter and warmer system.",
+   "basis": "3veiu0"
   },
   {
    "key": "the Central Sierra",
    "title": "Central Sierra",
-   "text": "Heavy snow from the same Pacific storms covers the central Sierra through Sunday, with a break Saturday. Bear Valley has 59 inches so far.",
-   "basis": "he0jox",
-   "trimmed": true
+   "text": "Heavy mountain snow continues through early Saturday, followed by a brief break. A second system brings heavy snow Sunday, with the snow line near 4,000 feet. Bear Valley expects its biggest day, 26 inches, on Sunday, and another 20 inches is possible Wednesday.",
+   "basis": "o08bwy"
   },
   {
    "key": "the Cascades",
    "title": "Cascades",
-   "text": "A dry spell Saturday gives way to a system Sunday into Monday, then a moderate to strong atmospheric river midweek. Snow levels fall near 1,500 to 2,500 feet Sunday night, then climb Tuesday. Crystal Mountain leads with 54 inches, and Mt. Hood Meadows gets rain mid-mountain Tuesday.",
-   "basis": "1e22krn"
+   "text": "A moderate to strong atmospheric river then lifts the snow line through midweek. Crystal Mountain leads with a peak of 27 inches on Tuesday. The NWS Portland office warns of river flooding and landslides over steep terrain late in the week.",
+   "basis": "z8c57i",
+   "trimmed": true
   },
   {
    "key": "the northern Rockies",
    "title": "Northern Rockies",
-   "text": "Southwest wind and a low moving through Colorado shape the Wyoming and Idaho snow. Sun Valley faces a winter storm warning through Saturday night, and the NWS is calling for more snow, 29 to 59 inches from Saturday through Wednesday night. Grand Targhee has 39 inches.",
-   "basis": "111krd"
-  },
-  {
-   "key": "the Coast Mountains",
-   "title": "Coast Mountains",
-   "text": "Whistler has 34 inches. Cypress Mountain gets rain Tuesday in West Vancouver, while its upper slopes stay mixed.",
-   "basis": "1nwr9d0",
-   "trimmed": true
+   "text": "Western Wyoming gets snow Saturday, spreading east of the Divide Sunday. The Sun Valley area is under a winter storm warning through Saturday night, and the NWS has raised its snow outlook there to 59 inches from Saturday through Wednesday night. Grand Targhee expects 14 inches on Tuesday, and Sun Valley is looking at a peak of 10 inches on Wednesday.",
+   "basis": "147nbip"
   },
   {
    "key": "the Wasatch",
    "title": "Wasatch",
-   "text": "A winter weather advisory covers Friday night into Sunday. Snowbasin has 30 inches so far, and Powder Mountain 26.",
-   "basis": "38r1vk",
-   "trimmed": true
+   "text": "Snowbasin is forecast for about 30\", 15\" of it Saturday. Powder Mountain and Brighton follow. Winter Weather Advisory at Snowbasin from Friday night to Sunday."
+  },
+  {
+   "key": "the Coast Mountains",
+   "title": "Coast Mountains",
+   "text": "Snow is heavy Sunday and again Tuesday and Wednesday, with the snow line low at first. Whistler has a peak of 12 inches on Tuesday. Rain is forecast for West Vancouver on Tuesday, so the lower slopes at Cypress may see rain.",
+   "basis": "1o0mr2z"
   },
   {
    "key": "the Kootenays",
    "title": "Kootenays",
-   "text": "Light snow stays in the forecast through Monday, then heavier snow arrives Tuesday and Wednesday. RED Mountain and Whitewater each have 26 inches, and Fernie 18.",
-   "basis": "8y0ty4"
+   "text": "Whitewater's peak is 10 inches on Tuesday, and RED's is 11 inches on Tuesday. Nelson and Trail are forecast for snow Tuesday night.",
+   "basis": "skra8a",
+   "trimmed": true
   },
   {
    "key": "the Eastern Sierra",
    "title": "Eastern Sierra",
-   "text": "Winter storm and avalanche warnings run through Saturday. Heavy snow arrives Sunday with strong southwest wind gusting to 60 mph, and the NWS is calling for 21 to 41 inches from Saturday night through Wednesday night. Mammoth has 19 inches.",
-   "basis": "1jaf0vn"
+   "text": "A winter storm warning runs through Saturday, with avalanche warnings too. Sunday brings the region's heaviest snow, with Mammoth expecting 15 inches. The NWS has raised its Mammoth outlook to 41 inches from Saturday night through Wednesday night.",
+   "basis": "1s6xlaj"
   },
   {
    "key": "the southern Rockies",
    "title": "Southern Rockies",
-   "text": "Snow showers and blowing snow hit Saturday, with a winter storm warning in the San Juans. Wolf Creek gets 16 inches, and the NWS calls for 18 to 29 inches through Saturday night. Ski Santa Fe and Taos also see snow Saturday.",
-   "basis": "coyaj2"
+   "text": "Saturday brings the heaviest snow, with Wolf Creek expecting 15 inches and blowing snow at the top. Taos and Ski Santa Fe also get snow Saturday. A winter storm warning at Wolf Creek runs through Sunday.",
+   "basis": "txlk08"
   },
   {
    "key": "the central Rockies",
    "title": "Central Rockies",
-   "text": "Snow showers cross Steamboat Saturday and Sunday, with heavy snow Sunday and Monday. Steamboat has 16 inches, and Telluride 11 with blowing snow Saturday.",
-   "basis": "13rcexz"
+   "text": "Snow showers run through Saturday and Sunday, then heavier snow arrives Monday. Steamboat's peak is 7 inches on Monday. Telluride sees snow Saturday, with 8 inches expected, and the NWS outlook there is up to 16 inches through Monday.",
+   "basis": "1bqlxl9"
   },
   {
    "key": "the Okanagan",
    "title": "Okanagan",
-   "text": "Light to moderate snow runs through midweek. Big White has 9 inches and Sun Peaks 9, with snow most days and no single heavy day.",
-   "basis": "grluav"
+   "text": "Snow is light at the Okanagan resorts and comes mainly Sunday through Wednesday, with the heaviest snow on Tuesday. Big White's peak is 4 inches on Sunday, with 4 more inches on Tuesday.",
+   "basis": "vpw0ld"
   }
  ],
  "ahead": {
-  "text": "The Weather Prediction Center expects another system for the West around Friday Jan 8.",
+  "text": "The Weather Prediction Center says a storm could bring snow to western mountains around Friday Jan 8.",
   "sources": [
    {
     "name": "NWS STO Area Forecast Discussion",
-    "issuedAt": "2027-01-01T21:17:00+00:00",
+    "issuedAt": "2027-01-02T09:58:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=STO&issuedby=STO&product=AFD"
    },
    {
@@ -120,7 +118,7 @@
    },
    {
     "name": "NWS REV Area Forecast Discussion",
-    "issuedAt": "2027-01-01T21:02:00+00:00",
+    "issuedAt": "2027-01-02T09:59:00+00:00",
     "url": "https://forecast.weather.gov/product.php?site=REV&issuedby=REV&product=AFD"
    },
    {
@@ -153,7 +151,7 @@
  "sources": [
   {
    "name": "Tabulator model (totals)",
-   "issuedAt": "2027-01-02T09:11:37.792Z"
+   "issuedAt": "2027-01-02T10:11:29.486Z"
   },
   {
    "name": "National Weather Service point forecasts",
@@ -161,7 +159,7 @@
   },
   {
    "name": "NWS STO Area Forecast Discussion",
-   "issuedAt": "2027-01-01T21:17:00+00:00"
+   "issuedAt": "2027-01-02T09:58:00+00:00"
   },
   {
    "name": "NWS SEW Area Forecast Discussion",
@@ -193,7 +191,7 @@
   },
   {
    "name": "NWS REV Area Forecast Discussion",
-   "issuedAt": "2027-01-01T21:02:00+00:00"
+   "issuedAt": "2027-01-02T09:59:00+00:00"
   },
   {
    "name": "NWS PUB Area Forecast Discussion",
@@ -209,12 +207,12 @@
   },
   {
    "name": "NOAA buoys 51001 / 51101 (method: Powder Buoy, Mike Ruzek)",
-   "issuedAt": "2027-01-02T09:11:43.478Z"
+   "issuedAt": "2027-01-02T10:11:33.297Z"
   }
  ],
  "api": {
   "day": "2027-01-02",
-  "calls": 11
+  "calls": 12
  },
  "buoy": {
   "text": "Buoys 51001 and 51101 near Hawaii popped Dec 16, the swell signal Powder Buoy watches for a Wasatch storm about two weeks later — here Dec 27–Jan 2. In past winters a pop raised the chance of a Wasatch storm in that window by roughly 6 to 12 points. Experimental: promising, not proven.",
