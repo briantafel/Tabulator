@@ -3,7 +3,7 @@ import { fromIso } from "../lib/dates.js";
 import { snowWithUnit, cellSnowTxt, farCellSnowTxt, purpleAlpha, CELL_KO_FROM } from "../lib/units.js";
 import { outlook } from "../lib/outlook.js";
 import { readoutMatches } from "../lib/readout.js";
-import { dangerIn } from "../lib/avalanche-safety.js";
+import { dangerIn, UNKNOWN_LEVEL, UNAVAILABLE } from "../lib/avalanche-safety.js";
 import { GLASS, STAR } from "./tripIcons.js";
 import ResortSearch from "./ResortSearch.jsx";
 import { useResortSearch } from "../lib/useResortSearch.js";
@@ -58,6 +58,8 @@ export default function Radar({
   const max = Math.max(0.5, ...rows.flatMap((r) => r.days.map((d) => d.snow ?? 0)));
   /* Read over every resort, not just the twelve on the grid: a storm in the
      Northeast still belongs in the paragraph. */
+  /* Ratings down: the written overview and look-ahead can recommend, so they are not shown. */
+  const unrated = !!resorts?.length && resorts.every((r) => r.avyUnsafe === UNKNOWN_LEVEL);
   const said = useMemo(() => outlook(resorts, { metric, weather, namePeak }), [resorts, metric, weather, namePeak]);
 
   return (
@@ -159,7 +161,8 @@ export default function Radar({
           was written from the forecast on screen. Inches only for now. */}
       {readoutMatches(editorial, generatedAt) && (
         <section className="rd-read" aria-label="Read-out">
-          {editorial.overview && <p className="rd-read-p rd-read-lead">{editorial.overview}</p>}
+          {unrated && <p className="rd-read-p rd-read-lead">{UNAVAILABLE}</p>}
+          {!unrated && editorial.overview && <p className="rd-read-p rd-read-lead">{editorial.overview}</p>}
           {editorial.regions.map((g) => (
             <div key={g.key} className="rd-read-g">
               <h3 className="rd-read-h">{g.title}</h3>
@@ -172,7 +175,7 @@ export default function Radar({
               })()}
             </div>
           ))}
-          {(editorial.ahead || editorial.buoy?.text) && (
+          {!unrated && (editorial.ahead || editorial.buoy?.text) && (
             <div className="rd-read-g rd-ahead">
               <h3 className="rd-read-h">Looking ahead</h3>
               {editorial.ahead && <p className="rd-read-p">{editorial.ahead.text}</p>}

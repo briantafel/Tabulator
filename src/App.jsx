@@ -24,7 +24,7 @@ import { load as loadSaved, save as saveLocal } from "./lib/store.js";
 import Terrain3D from "./components/Terrain3D.jsx";
 import { FLAG_DEFAULTS, resolveFlags, nextOverride, canChoose } from "./lib/flags.js";
 import { oursReadoutMatches } from "./lib/readout.js";
-import { markAvalanche } from "./lib/avalanche-safety.js";
+import { markAvalanche, ratingsDown } from "./lib/avalanche-safety.js";
 import { extendFeed, MAX_DAYS } from "./lib/projections.js";
 import { applyTemps } from "./lib/temps.js";
 import { applyOurs, applySnowfall, blendFresh } from "./lib/ours.js";
@@ -269,7 +269,7 @@ export default function Tabulator() {
        ranked on Snow-Forecast's snow). */
     const out = dropPast(snowOn ? applySnowfall(dropPast(b), feedRaw.blend, Date.now(), { bands: bandsOn }) : b);
     // Safety, on no switch: every recommendation reads this mark.
-    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche) };
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, { down: !!feedRaw?.avyRequired && ratingsDown(feedRaw.season) }) };
   }, [tempsOn, snowOn, bandsOn, feedRaw, source]);
   const wideMode = modes["radar.regionalWideStill"];
   const wideOn = flags["radar.regionalWideStill"];
@@ -286,7 +286,7 @@ export default function Tabulator() {
     const f = projections && source ? extendFeed(dropPast(source), Date.now(), { slr: slrOn }) : source;
     const g = tempsOn ? applyTemps(f, feedRaw.temps) : f;
     const out = dropPast(snowOn ? applySnowfall(dropPast(g), feedRaw.blend, Date.now(), { bands: bandsOn }) : applyOurs(g, feedRaw?.blend));
-    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche) };
+    return out && { ...out, resorts: markAvalanche(out.resorts, feedRaw?.season?.avalanche, { down: !!feedRaw?.avyRequired && ratingsDown(feedRaw.season) }) };
   }, [projections, tempsOn, slrOn, snowOn, bandsOn, feedRaw, source]);
   const dates = feed?.dates ?? [];
   const sfDates = feed?.sfDates ?? dates;

@@ -277,8 +277,11 @@ export function outlook(resorts, { now = new Date(), metric = false, weather = n
   const units = unitsOf(safe);
   // Areas the storm reaches where a whole sub-range is ruled out: said out loud.
   const blocked = [...unitsOf(rows).values()]
-    .filter((rs) => rs.every((r) => r.avyUnsafe) && Math.max(...rs.map((r) => r.total)) >= enough);
-  const danger = blocked.length
+    .filter((rs) => rs.every((r) => r.avyUnsafe > 0) && Math.max(...rs.map((r) => r.total)) >= enough);
+  const unrated = rows.every((r) => r.avyUnsafe === -1); // lib/avalanche-safety.js UNKNOWN_LEVEL
+  const danger = unrated
+    ? [{ t: " Avalanche ratings unavailable.", hot: true }]
+    : blocked.length
     ? [{ t: ` Avalanche danger is ${blocked.some((rs) => rs.some((r) => r.avyUnsafe >= 5)) ? "extreme" : "high"} in ${blocked.map((rs) => rs[0].sub ?? rs[0].range).join(" and ")}, so don't plan to go there right now.`, hot: true }]
     : [];
   const safeTop = safe.reduce((a, b) => (b.total > (a?.total ?? -1) ? b : a), null);

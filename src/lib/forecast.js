@@ -195,6 +195,8 @@ export async function loadForecast() {
     temps,
     blend,
     season,
+    /* The real app needs avalanche ratings to recommend anything; the embedded demo has none. */
+    avyRequired: !preset,
     longrange,
   };
 }

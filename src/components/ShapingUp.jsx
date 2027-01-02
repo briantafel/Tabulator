@@ -1,5 +1,5 @@
 import { tripRegions, regionParagraph, surfaceChips, persistentLayerSegs, vsNormal, reported } from "../lib/season.js";
-import { dangerLine } from "../lib/avalanche-safety.js";
+import { dangerLine, UNKNOWN_LEVEL, UNAVAILABLE } from "../lib/avalanche-safety.js";
 import { snowpack } from "../lib/depths.js";
 import { lookAhead, CONF } from "../lib/lookahead.js";
 import { snowWithUnit } from "../lib/units.js";
@@ -19,7 +19,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
   if (!regions.length) {
     return (
       <div className="su">
-        <p className="su-small">No season data for these resorts yet. Shaping up covers US resorts with a SNOTEL station nearby; Canada, the Alps and Japan are coming.</p>
+        <p className="su-small">{resorts?.some((r) => r.avyUnsafe === UNKNOWN_LEVEL) ? UNAVAILABLE : "No season data for these resorts yet. Shaping up covers US resorts with a SNOTEL station nearby; Canada, the Alps and Japan are coming."}</p>
       </div>
     );
   }
