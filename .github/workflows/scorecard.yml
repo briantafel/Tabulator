@@ -1,0 +1,146 @@
+name: Daily scorecard (our issued forecast vs what fell)
+
+# 2027-01-02 (Brian: "a daily look at how accurate our forecast and predictions are"). Scores the forecast the app ISSUED, from
+# git history, against the station truth Verify just rebuilt, and commits public/scorecard.json (scripts/scorecard/build.py says what is in it).
+# For watching only: not a gate, not tuning data, not a look of any pre-registered test. Reads no paid value: the truth table is
+# queried with NOT paid, and public/forecast.json is never opened. So its log and its output may be public.
+#
+# Clock: runs when "Verify forecasts" finishes green on main. A red Verify means no new truth, so no new scorecard; Verify raises its own alert.
+# Skips, and says so, when the truth table and this code are what the last scorecard read. Newer forecasts alone never change a score:
+# the days they are for have no truth yet.
+# Off main (run by hand from a branch): same numbers, but to the log and an artifact; nothing is committed. Forecast history is always main's.
+# A push to a branch runs the tests only, and that also lets GitHub start this file by hand from that branch.
+# The site picks the file up with the next hourly deploy (blend.yml); it needs none of its own.
+on:
+  workflow_run:
+    workflows: ["Verify forecasts"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Score again even if nothing changed"
+        type: boolean
+        default: false
+  push:
+    branches-ignore: [main]
+    paths: ["scripts/scorecard/**", ".github/workflows/scorecard.yml"]
+
+permissions:
+  contents: write   # public/scorecard.json only
+  issues: write     # alert issue on failure
+
+concurrency:
+  group: scorecard-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  score:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the issued forecasts ARE the history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install duckdb==2.0.0 numpy==2.5.3 pytz==2025.2
+      - name: Tests
+        run: python3 scripts/scorecard/test_build.py
+
+      - name: Check the truth table and whether anything changed
+        id: check
+        if: github.event_name != 'push'
+        shell: bash
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          head_of() { aws s3api head-object --bucket "$R2_BUCKET" --key "verify/latest/$1" --query "$2" --output text --endpoint-url "$ENDPOINT"; }
+          # A truth table Verify stopped updating must fail here, not give old numbers a new date (same check as refit-blend.yml).
+          LM=$(head_of pairs.parquet LastModified)
+          python3 scripts/model/check_pairs_fresh.py "$LM" --max-hours 48 | tee -a "$GITHUB_STEP_SUMMARY"
+          ETAG=$(head_of pairs.parquet ETag)
+          # Verify removes the temperature table when it could not rebuild it: then temperature is marked not available, never old.
+          TETAG=none
+          HAVE=$(aws s3api list-objects-v2 --bucket "$R2_BUCKET" --prefix verify/latest/temp_pairs.parquet --no-paginate --query 'KeyCount' --output text --endpoint-url "$ENDPOINT")
+          if [ "$HAVE" != 0 ]; then
+            TLM=$(head_of temp_pairs.parquet LastModified)
+            if python3 scripts/model/check_pairs_fresh.py "$TLM" --max-hours 48 > /dev/null; then TETAG=$(head_of temp_pairs.parquet ETag); fi
+          fi
+          [ "$TETAG" != none ] || echo "::warning title=scorecard::no current temperature table; temperature is left out"
+          echo "temps=$([ "$TETAG" != none ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          FP=$({ echo "$ETAG $TETAG"; cat scripts/scorecard/build.py scripts/issued/score.py scripts/issued/export_git.py src/data/resorts.json; } | sha256sum | cut -c1-16)
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          LAST=$(python3 -c 'import json, os; p = "public/scorecard.json"; print(json.load(open(p))["inputs"]["fingerprint"] if os.path.exists(p) else "")')
+          if [ "$LAST" = "$FP" ] && [ "$FORCE" != true ]; then
+            echo "Skipped: the truth table and the code are unchanged since the last scorecard, so no score can have moved." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Score
+        if: github.event_name != 'push' && steps.check.outputs.skip == 'false'
+        shell: bash
+        env:
+          FP: ${{ steps.check.outputs.fingerprint }}
+          TEMPS: ${{ steps.check.outputs.temps }}
+        run: |
+          ENDPOINT="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "s3://$R2_BUCKET/verify/latest/pairs.parquet" "$RUNNER_TEMP/pairs.parquet" --endpoint-url "$ENDPOINT" --only-show-errors
+          EXTRA=()
+          if [ "$TEMPS" = true ]; then
+            aws s3 cp "s3://$R2_BUCKET/verify/latest/temp_pairs.parquet" "$RUNNER_TEMP/temp_pairs.parquet" --endpoint-url "$ENDPOINT" --only-show-errors
+            EXTRA=(--temp-pairs "$RUNNER_TEMP/temp_pairs.parquet")
+          fi
+          git worktree add -q --detach "$RUNNER_TEMP/main" origin/main
+          python3 scripts/scorecard/build.py --repo "$RUNNER_TEMP/main" --pairs "$RUNNER_TEMP/pairs.parquet" "${EXTRA[@]}" \
+            --fingerprint "$FP" --out "$RUNNER_TEMP/scorecard.json" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the scorecard
+        if: github.ref == 'refs/heads/main' && steps.check.outputs.skip == 'false'
+        shell: bash
+        run: |
+          cp "$RUNNER_TEMP/scorecard.json" public/scorecard.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/scorecard.json
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -q -m "scorecard: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && echo "pushed" && exit 0; sleep 10; done
+          echo "::error title=scorecard::push failed after 3 tries: today's scorecard is NOT saved"
+          exit 1
+
+      - name: Print it instead (not on main, nothing is committed)
+        if: github.ref != 'refs/heads/main' && steps.check.outputs.skip == 'false'
+        run: cat "$RUNNER_TEMP/scorecard.json"
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main' && steps.check.outputs.skip == 'false'
+        with:
+          name: scorecard
+          path: ${{ runner.temp }}/scorecard.json
+          retention-days: 30
+
+      # cancelled() too: a job-limit timeout ends grey, which failure() alone ignores. Branch runs are red only.
+      - name: Open an issue on failure
+        if: (failure() || cancelled()) && github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runUrl = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const body = `Run: ${runUrl}\n\nThe daily scorecard failed or timed out. The app and its forecasts are not affected. public/scorecard.json is still the last good one; its lastScoredDay says how old it is. See the red step.`;
+            const { data: existing } = await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "scorecard-failure" });
+            if (existing.length) await github.rest.issues.createComment({ owner, repo, issue_number: existing[0].number, body });
+            else await github.rest.issues.create({ owner, repo, title: "Daily scorecard failed", body, labels: ["scorecard-failure"] });

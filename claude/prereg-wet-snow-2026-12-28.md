@@ -94,3 +94,11 @@ After the verifier's third check, on commit 44a7285e. Still before any observati
 1. "Current" counted a day with a snow reading and any one model, so a look still ran when only GFS went on or when the boards' water readings had stopped. Now only complete rows count, from the same code that feeds the tests.
 2. One current board was enough. Now 11 of 22 boards and 25 of 31 stations must be current. The numbers were set from the late April counts of 2025 and 2026.
 3. Days after the last valid day could make old data look new. They are now ignored.
+
+## Fourth amendment, 2027-01-02
+
+Before any look, approved by Brian. No verdict rule, threshold, minimum, list or date changed.
+
+1. A daily public scorecard (`scripts/scorecard/build.py`, `public/scorecard.json`) scores our issued water at leads 1-3 against strict stations from 2026-11-18 on. That includes stations and days of Test B from 2026-12-29. It is an exception to scoring nothing outside the two looks, for this scorecard only.
+2. It shows our issued number (close to arm v1) and the public models: hit scores at 10 mm and the ratio of what we said to what fell, over all days. For the newest day it also lists what we said the evening before and what fell, per resort. It never computes arm L, a comparison of the two arms, or a score at 20, 25 or 40 mm. It reads no board, so Test A is untouched.
+3. It is not a look and gives no verdict. No recipe change, and no change, stop, extension or re-setting of these tests, may be justified by it.

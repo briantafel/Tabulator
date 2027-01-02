@@ -401,7 +401,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - What: Our issued forecasts set against the paid benchmark, valid days from 2026-12-01
 - Where: git history of public/ and R2 issued/ (sealed reports under issued/looks/)
 - Held by: issued-score. Why: Two fixed looks; reading early spoils them
-- May still use it: Collection and counts. No score, verdict or forecast value is printed.
+- May still use it: Collection and counts. No score, verdict or forecast value is printed. Exception, 2027-01-02, approved by Brian: the daily public scorecard (scripts/scorecard/build.py) may score and publish our own side of these days, 3-day snow at 15 and 30 cm included, and our water beside the public models. Nothing from the benchmark, and no difference from it, may stand beside it or be published anywhere in public until both looks are recorded.
 - Released when: Both looks are recorded or the test is closed
 - Rules: `scripts/issued/prereg.json`
 
@@ -410,7 +410,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - What: Forward days for the midpoint test
 - Where: R2 issued/forward/ and the archive
 - Held by: blend-ens-midpoint-forward. Why: One look on a fixed date
-- May still use it: Counts only, by the weekly forward check
+- May still use it: Counts only, by the weekly forward check. Exception, 2027-01-02, approved by Brian: the daily public scorecard (scripts/scorecard/build.py) may score and publish our issued forecast at leads 4-7 over all days, the public models beside it, and how often snow landed inside the public ensemble range with leads 6-9 pooled (leads 6-7 included). Never a score of the ensemble median at leads 4-7, the midpoint, the triggered days, or a split by the size of our call at those leads. The full list is in the amendment in forward-prereg.json.
 - Released when: The look is recorded or the test is closed
 - Rules: `scripts/issued/forward-prereg.json`
 
@@ -419,7 +419,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - What: Boards and stations frozen by id for the wet-snow test, new days
 - Where: R2 archive (CoCoRaHS, SNOTEL, previous model runs)
 - Held by: wet-snow. Why: Two looks, enforced in code
-- May still use it: Collection and counts. No scoring outside the two looks.
+- May still use it: Collection and counts. No scoring outside the two looks. Exception, 2027-01-02, approved by Brian: the daily public scorecard (scripts/scorecard/build.py) may score and publish our issued water and the public models at the strict stations, leads 1-3 included: hit scores at 10 mm, the ratio of what we said to what fell over all days, and the newest day per resort. Never arm L, a comparison of the arms, a higher threshold, or a board.
 - Released when: Both looks are recorded or the test is closed
 - Rules: `claude/prereg-wet-snow-2026-12-28.md`
 
@@ -437,7 +437,7 @@ Holding deletes nothing. Every hold has a release condition. PROPOSED means not 
 - What: Winter 2026-27 on live NBM, the forward set of ewg-1
 - Where: R2 archive; NBM grids have no live collector
 - Held by: ewg-1-set-f. Why: Reserved look on 2027-05-01
-- May still use it: Collection. ewg-2 binding cancels this hold by a dated amendment.
+- May still use it: Collection. ewg-2 binding cancels this hold by a dated amendment. Exception, 2027-01-02, approved by Brian: the daily public scorecard (scripts/scorecard/build.py) may score and publish NBM's water at mid-mountain stations, pooled by lead. Never by height, and never a low station against a high one.
 - Released when: The look is recorded, or the test is dropped or cancelled
 - Rules: `scripts/elevwater/ewg-1.json`, `claude/prereg-elevation-water-2026-12-28.md`
 

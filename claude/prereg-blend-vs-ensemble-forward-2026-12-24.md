@@ -59,3 +59,10 @@ Nothing new has to be collected. `.github/workflows/forward-check.yml` runs the 
 - Copy `verify/latest/pairs.parquet`, and `archive/source=dynamical-ens/month=2026-12` onward into `$RUNNER_TEMP/archive/`.
 - `python3 scripts/issued/forward.py check --issued "$RUNNER_TEMP/out" --archive "$RUNNER_TEMP/archive" --pairs "$RUNNER_TEMP/pairs.parquet"`
 - By hand on 2027-04-14: the same with `look --out "$RUNNER_TEMP/look.json"`, then copy that file to the private bucket under `issued/forward/`.
+
+## Note, 2027-01-02 (approved by Brian, before any look)
+
+A daily public scorecard scores our published forecast over all days at leads 4-7. The full list of what it publishes is in `amendments` in
+`scripts/issued/forward-prereg.json`. So "nothing has been seen" under "Too few dates" no longer holds in full: our side over all days has been seen, the
+triggered days and the midpoint have not. Carrying the sample over still needs a dated amendment and Brian's yes, must say this, and may not be
+justified by the scorecard. No rule changed.
