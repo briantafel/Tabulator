@@ -7,7 +7,7 @@
  *   ensembles  the projected days' members (ECMWF + GEFS, projections.json),
  *              added up member by member for the region: a probability.
  *              Labelled Beta until scored over several storm cycles (Brian,
- *              2026-11-17).
+ *              2026-11-17); see SCORED below.
  *   NOAA       CPC's 8–14 day outlook at the region's resorts (season.json):
  *              a tilt, "A lean".
  *   season     CPC's ENSO status (season.json): the backdrop.
@@ -198,6 +198,34 @@ export function ensoRow(season, region = null, start = null) {
   return { horizon: "The season", conf: "backdrop", segs, source: hist ? "NOAA CPC, our SNOTEL history" : "NOAA CPC" };
 }
 
+/* Where the odds row has passed its test, the Beta label is off (Brian,
+   2027-01-02; claude/prereg-ensemble-row-hindcast-2026-12-29.md, run
+   52467726401, verifier-checked). The Sierra only, and only the row as it was
+   scored: exactly these nine resorts, ECMWF alone, six days. A trip-narrowed
+   region, a resort added or missing, another model, mixed dates or the 7:1
+   ratio keeps Beta. */
+const SCORED = {
+  "the Sierra": {
+    resorts: ["palisades", "heavenly", "kirkwood", "sugar-bowl", "northstar", "mt-rose", "sierra-at-tahoe", "homewood", "bear-valley"],
+    models: ["ecmwf_ifs025"],
+    days: 6,
+  },
+};
+
+const usesOurRatio = (p) => !!p?.membersSlr && !!p.days?.length && p.days.every((d) => !d.snow || d.snowSlr);
+
+export function asScored(region, feedRows) {
+  const t = SCORED[region];
+  if (!t) return false;
+  const rows = feedRows.filter((r) => r?.projMembers);
+  const ids = new Set(rows.map((r) => r.id));
+  if (rows.length !== t.resorts.length || !t.resorts.every((id) => ids.has(id))) return false;
+  const dates = rows[0].projMembers.dates?.join();
+  return rows.every(({ projMembers: p }) => p.dates?.length === t.days && p.dates.join() === dates
+    && Object.keys(p.models ?? {}).join() === t.models.join()
+    && t.models.every((m) => p.models[m].length && p.models[m].every((v) => v?.length === t.days && v.every((y) => typeof y === "number"))));
+}
+
 /** All rows for a region, nearest horizon first; rows without data drop out. */
 export function lookAhead(g, { resorts, season, metric, projections = null, start = null }) {
   const ids = g.rows.map((x) => x.r.id);
@@ -208,13 +236,16 @@ export function lookAhead(g, { resorts, season, metric, projections = null, star
   const membersFor = (id) => {
     const p = projections?.resorts?.[id];
     if (!p?.days?.length) return null;
-    const useSlr = !!p.membersSlr && p.days.every((d) => !d.snow || d.snowSlr);
+    const useSlr = usesOurRatio(p);
     const mem = useSlr ? p.membersSlr : p.members;
     return mem ? { dates: p.days.map((d) => d.date), models: mem } : null;
   };
   const feedRows = ids.map((id) => resorts.find((r) => r.id === id)).filter(Boolean)
     .map((r) => (r.projMembers ? r : { ...r, projMembers: membersFor(r.id) }));
-  return [forecastRow(feedRows, metric), ensembleRow(feedRows, metric), noaaRow(ids, season), ensoRow(season, g.name, start)].filter(Boolean);
+  const odds = ensembleRow(feedRows, metric);
+  /* Scored with our snow ratio; the 7:1 fallback was not. */
+  if (odds && asScored(g.name, feedRows) && ids.every((id) => usesOurRatio(projections?.resorts?.[id]))) odds.beta = false;
+  return [forecastRow(feedRows, metric), odds, noaaRow(ids, season), ensoRow(season, g.name, start)].filter(Boolean);
 }
 
 export const CONF = {

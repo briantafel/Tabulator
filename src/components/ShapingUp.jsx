@@ -147,7 +147,7 @@ export default function ShapingUp({ trip, season, projections = null, resorts, m
       <p className="su-small su-sources">
         Snowpack and surface: NRCS SNOTEL, against the 1991–2020 median. Recent snow: the resorts' own reports
         (OnTheSnow), last seven days. Base and top depths: {observed ? "resort reports (OnTheSnow)" : "Snow-Forecast"}. Avalanche: avalanche.org
-        and Avalanche Canada. Looking ahead: our forecast, the ECMWF and GFS ensembles, NOAA CPC.
+        and Avalanche Canada. Looking ahead: our forecast, the ECMWF ensemble, NOAA CPC.
       </p>
     </div>
   );
